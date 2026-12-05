@@ -1,6 +1,6 @@
 import type { Track, TrackId } from "../types";
 
-// 트랙: 필수 개념의 여섯 분류에 과정 개요(0)·캡스톤(7)과 선택 분야인 개발 도구(T)·확장(X)을 더한 최상위 단위.
+// 트랙: 필수 개념의 여섯 분류에 과정 개요(0)·캡스톤(7)과 선택 분야를 더한 최상위 단위.
 // 화면의 표시 순서와 이름·설명·색은 이 파일 한 곳에서 정한다. 선택 분야(optional)의 규칙은 Track 타입의 주석을 따른다.
 
 export const TRACKS: Track[] = [
@@ -96,6 +96,17 @@ export const TRACKS: Track[] = [
     color: "var(--track-x)",
     optional: true,
   },
+  {
+    id: "electromagnetism",
+    number: -1,
+    code: "E",
+    title: "전자기학",
+    summary: "전하와 전기장, 전압·전류·저항, 직류 회로, 자기장과 전자기 유도.",
+    why: "전기력이 어떻게 생기는지부터 시작해 저항 회로에서 전류를 계산하고, 전류와 자기장의 관계로 발전기와 전자기파의 원리를 설명한다.",
+    color: "var(--track-e)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));
@@ -106,7 +117,7 @@ export function getTrack(id: TrackId): Track {
   return track;
 }
 
-/** 선택 분야(개발 도구·확장)인가: 필수 경로·기본 일정·학습 자료 파일에서 빠지고 완료 조건이 없다. */
+/** 선택 분야인가: AI 필수 경로·기본 일정·학습 자료 파일에서 빠진다. */
 export function isOptionalTrack(id: TrackId): boolean {
   return getTrack(id).optional === true;
 }

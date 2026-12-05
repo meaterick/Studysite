@@ -13,7 +13,7 @@ const fieldGroups = [
   { key: "Part 1", name: "Python과 수학", ids: ["programming", "math"] },
   { key: "Part 2", name: "데이터와 모델링", ids: ["data", "ml"] },
   { key: "Part 3", name: "신경망과 언어 모델", ids: ["dl", "genai"] },
-  { key: "Part 4", name: "프로젝트와 선택 분야", ids: ["capstone", "devtools", "extension"] },
+  { key: "Part 4", name: "프로젝트와 선택 분야", ids: ["capstone", "devtools", "extension", "electromagnetism"] },
 ] as const;
 
 function BrowseFields() {
@@ -87,7 +87,7 @@ export default async function Home() {
             <span className="j-gradient">직접 실습하며 학습합니다</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--j-2)] sm:text-lg">
-            Python, 데이터 처리, 머신러닝, 딥러닝 등 원하는 분야를 선택하고 직접 코드를 작성하며 배웁니다.
+            Python, 머신러닝, 전자기학 등 원하는 분야를 선택하고 예제와 확인 문제로 이해를 점검합니다.
           </p>
           <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2 text-[13px] text-[var(--j-1)] sm:text-sm">
             {[
@@ -140,7 +140,7 @@ export default async function Home() {
             {[
               {
                 q: "누구를 위한 과정인가요?",
-                a: "Python을 처음 배우는 분부터 데이터 분석이나 모델링을 심화하여 학습하려는 분까지, 필요한 분야를 골라 학습할 수 있습니다.",
+                a: "Python이나 전자기학을 처음 배우는 분부터 데이터 분석과 모델링을 더 깊이 공부하려는 분까지, 필요한 분야를 골라 학습할 수 있습니다.",
               },
               {
                 q: "무엇을 알고 시작해야 하나요?",

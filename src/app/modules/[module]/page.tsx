@@ -139,7 +139,7 @@ export default async function ModuleOverviewPage({ params, searchParams }: PageP
           </section>
         )}
 
-        {status.tiers.advanced.total === 0 && (
+        {!module.trackInfo.standalone && status.tiers.advanced.total === 0 && (
           <p className="text-sm text-ink-muted">이 모듈에는 선택 심화 레슨이 없습니다.</p>
         )}
 
@@ -202,7 +202,7 @@ export default async function ModuleOverviewPage({ params, searchParams }: PageP
           </section>
         )}
 
-        {!next && status.coreDone && (
+        {!next && status.coreDone && (!module.trackInfo.standalone || optionalTiers.length > 0) && (
           <p className="text-sm text-ink-muted">
             이 모듈의 핵심 활동을 마쳤습니다. <Link href={moduleContinueHref(status)} className="font-medium text-ink underline underline-offset-4">모듈 개요</Link>에서 선택 레슨을 이어 볼 수 있습니다.
           </p>

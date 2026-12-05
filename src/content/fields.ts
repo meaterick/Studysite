@@ -12,6 +12,10 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[] }> = {
   capstone: { description: "관심 있는 문제를 정해 실험을 설계하고 결과와 한계를 정리합니다.", topics: ["문제 정의", "실험과 평가", "보고서와 모델카드"] },
   devtools: { description: "Git으로 코드 변경 이력을 남기고, Jupyter Notebook에서 같은 결과를 다시 얻는 실행 방법을 익힙니다. 완료 조건이 없는 선택 분야입니다.", topics: ["Git과 버전 관리", "Jupyter Notebook", "재현 가능한 실행"] },
   extension: { description: "책임 있는 AI, 컴퓨터 비전, 생성 모델 등 관심 주제를 더 깊이 탐색합니다.", topics: ["책임 있는 AI", "컴퓨터 비전", "생성 모델"] },
+  electromagnetism: {
+    description: "물리를 처음 배우는 분도 사칙연산부터 시작할 수 있습니다. 전하와 전기장을 익히고, 직류 회로의 전류를 계산한 뒤 자기장과 전자기 유도를 살펴봅니다.",
+    topics: ["전하·전기장·전압", "전류·저항·직류 회로", "자기장·전자기 유도·전자기파"],
+  },
 };
 
 export function learningField(id: TrackId) {

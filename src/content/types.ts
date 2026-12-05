@@ -21,7 +21,7 @@ export type CalloutTone = "info" | "warn" | "example" | "quote" | "tip" | "task"
 
 // ─── 커리큘럼 계층: 트랙 → 모듈 → 레슨 ────────────────────────────────────────
 
-export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension";
+export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism";
 
 export interface Reference {
   title: string;
@@ -88,13 +88,13 @@ export interface LessonSource {
   title: string;
   /** core: 모듈 완료 조건 / supplement·advanced: 선택 */
   tier: Tier;
-  /** 이 레슨이 다루는 개념(src/content/curriculum/concepts.ts의 id). 핵심 레슨은 1개 이상 */
+  /** 이 레슨이 다루는 필수 경로 개념(src/content/curriculum/concepts.ts의 id) */
   concepts?: string[];
   /** 개념 선수관계 밖에서 먼저 보아야 하는 레슨 id */
   requires?: string[];
   /** 이 레슨을 마치면 할 수 있는 것(측정 가능한 한 문장) */
   goal: string;
-  /** 이 개념이 AI 시스템의 어디에 쓰이는지(한두 문장). 레슨 맨 위에 표시한다. */
+  /** 이 개념이 쓰이는 곳(한두 문장). 레슨 맨 위에 표시한다. */
   why: string;
   /** 본문(마크다운) */
   body: string;
@@ -222,22 +222,24 @@ export interface AssignmentSource {
 
 export interface Track {
   id: TrackId;
-  /** 0~7, 선택 분야(개발 도구·확장)는 -1 */
+  /** 0~7, 선택 분야는 -1 */
   number: number;
-  /** 화면 표기: "1", "T", "X" */
+  /** 화면 표기: "1", "T", "X", "E" 등 */
   code: string;
   title: string;
   /** 한 줄 소개 */
   summary: string;
-  /** 이 트랙이 AI 시스템의 어디에 쓰이는지 */
+  /** 이 분야에서 배우는 내용을 어디에 쓰는지 */
   why: string;
   /** 표식 색(CSS 변수) */
   color: string;
   /**
-   * 선택 분야: 필수 경로·기본 일정·학습 자료 파일(/course)에서 빠지고 완료 조건이 없다.
-   * 모듈에는 핵심 레슨을 두지 않고, 보충·심화 레슨마다 requires로 선수 레슨을 적는다.
+   * 선택 분야: AI 필수 경로·기본 일정·학습 자료 파일(/course)에서 빠진다.
+   * 개발 도구와 확장에는 보충·심화 레슨을 두고 requires로 선수 레슨을 적는다.
    */
   optional?: boolean;
+  /** 자체 모듈 순서와 핵심 레슨을 갖춘 선택 분야 */
+  standalone?: boolean;
 }
 
 export interface Lesson extends LessonSource {

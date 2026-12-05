@@ -32,10 +32,22 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[track]">
   const modules = modulesOfTrack(track.id);
   const concepts = CONCEPTS.filter((c) => c.track === track.id);
   const href = (path: string) => gatedHref(!!user, path);
+  const coreLessons = track.standalone ? modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core")) : [];
+  const nextLesson = coreLessons.find((l) => !isLessonComplete(record, l.id));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
-      <PageHeader back={{ href: "/curriculum", label: "커리큘럼" }} eyebrow="학습 분야" title={field.title} description={field.description} />
+      <PageHeader
+        back={{ href: "/curriculum", label: "커리큘럼" }}
+        eyebrow="학습 분야"
+        title={field.title}
+        description={field.description}
+        actions={nextLesson && (
+          <Link href={href(lessonHref(nextLesson.module, nextLesson.id))} prefetch={user ? undefined : false} className="btn btn-primary">
+            {nextLesson === coreLessons[0] ? "첫 레슨 시작하기" : "이어서 학습하기"}
+          </Link>
+        )}
+      />
 
       {field.topics.length > 0 && (
         <ul aria-label="주요 주제" className="mb-8 flex flex-wrap gap-2">

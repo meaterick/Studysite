@@ -182,7 +182,7 @@ function checkLesson(lesson: Lesson, mod: Module) {
   if (lesson.tier === "core" && lesson.minutes > maxMinutes) warn(`${ctx}: 예상 학습 시간 ${lesson.minutes}분 — ${mod.trackInfo.title} 분야의 핵심 레슨은 ${maxMinutes}분 이하를 권장합니다`);
 
   for (const c of lesson.concepts ?? []) if (!getConcept(c)) fail(`${ctx}: 없는 개념 id "${c}"`);
-  if (lesson.tier === "core" && !lesson.concepts?.length && mod.track !== "intro" && mod.track !== "capstone") warn(`${ctx}: 핵심 레슨인데 다루는 개념(concepts)이 없음`);
+  if (lesson.tier === "core" && !lesson.concepts?.length && !mod.trackInfo.standalone && mod.track !== "intro" && mod.track !== "capstone") warn(`${ctx}: 핵심 레슨인데 다루는 개념(concepts)이 없음`);
   if (lesson.tier !== "core" && lesson.concepts?.length) fail(`${ctx}: 개념(concepts)은 핵심 레슨에만 연결합니다(보충·심화는 requires로 선수 레슨을 적습니다)`);
   for (const r of lesson.requires ?? []) if (!getLesson(r)) fail(`${ctx}: requires의 레슨 "${r}"이(가) 없음`);
 
@@ -205,7 +205,7 @@ function checkLesson(lesson: Lesson, mod: Module) {
     checkRich(c.explanation, cctx);
     c.choices.forEach((t) => checkInline(t, cctx));
   }
-  if (lesson.tier === "core" && !lesson.exercises?.length) warn(`${ctx}: 핵심 레슨에 코딩 실습이 없음`);
+  if (lesson.tier === "core" && !lesson.exercises?.length && !mod.trackInfo.standalone) warn(`${ctx}: 핵심 레슨에 코딩 실습이 없음`);
   for (const e of lesson.exercises ?? []) {
     key(e.key, "실습");
     checkExercise(e, `${ctx} 실습 ${e.key}`);
@@ -328,7 +328,7 @@ for (const mod of MODULES) {
   if (mod.objectives.length < 2) fail(`${ctx}: 학습 목표(objectives)가 2개 미만`);
   mod.objectives.forEach((o) => checkInline(o, `${ctx} 학습 목표`));
   const core = mod.lessons.filter((l) => l.tier === "core");
-  if (mod.trackInfo.optional) {
+  if (mod.trackInfo.optional && !mod.trackInfo.standalone) {
     if (core.length > 0) fail(`${ctx}: 선택 분야(${mod.trackInfo.title}) 모듈에는 핵심 레슨을 두지 않음`);
     for (const l of mod.lessons) if (!l.requires?.length) fail(`${ctx} ${l.id}: 선택 분야의 레슨은 requires로 선수 레슨을 적어야 함`);
   } else {
