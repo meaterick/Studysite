@@ -322,7 +322,7 @@ export default async function LessonScreen({
 
                 <section aria-label="레슨 실습" className="mt-14 rounded-2xl border border-[var(--border-hairline)] p-5 sm:p-6">
                   <h3 className="text-lg font-semibold text-ink">이 레슨 실습하기</h3>
-                  <p className="mt-2 text-sm text-ink-secondary">확인 문제를 풀고 레슨을 완료하십시오. 코딩 실습과 출력 예측도 실습 페이지에서 수행할 수 있습니다.</p>
+                  <p className="mt-2 text-sm text-ink-secondary">확인 문제를 풀고 레슨을 완료하십시오.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {(lesson.exercises?.length ?? 0) > 0 && <Link id="practice" href={`${practicePath}#practice`} className="btn btn-secondary scroll-mt-24">코딩 실습</Link>}
                     {(lesson.predicts?.length ?? 0) > 0 && <Link id="predict" href={`${practicePath}#predict`} className="btn btn-secondary scroll-mt-24">출력 예측</Link>}

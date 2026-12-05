@@ -333,8 +333,10 @@ import InteractiveConv from "./InteractiveConv";
 import InteractiveAttention from "./InteractiveAttention";
 import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
 import InteractiveThreshold from "./InteractiveThreshold";
+import OhmsLawExperiment from "./OhmsLawExperiment";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
+  "ohms-law-experiment": OhmsLawExperiment,
   "class-objects": ClassObjects,
   "running-mean-trace": RunningMeanTrace,
   "venv-isolation": VenvIsolation,

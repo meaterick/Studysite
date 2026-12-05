@@ -168,7 +168,7 @@ export function modulesOfTrack(track: TrackId): Module[] {
   return MODULES.filter((m) => m.track === track);
 }
 
-/** 필수 경로: 선택 분야(개발 도구·확장)를 뺀 모든 모듈의 핵심 레슨을 기본 순서대로 */
+/** AI 필수 경로: 선택 분야를 뺀 모든 모듈의 핵심 레슨을 기본 순서대로 */
 export const CORE_PATH: Lesson[] = MODULES.filter((m) => !isOptionalTrack(m.track)).flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
 const PATH_INDEX = new Map(CORE_PATH.map((l, i) => [l.id, i]));
 
@@ -214,7 +214,8 @@ export function directPrerequisitesOf(lesson: Lesson): Lesson[] {
 
 const DEPENDENTS = (() => {
   const map = new Map<string, Lesson[]>();
-  for (const l of CORE_PATH) for (const p of directPrerequisitesOf(l)) {
+  const coreLessons = MODULES.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
+  for (const l of coreLessons) for (const p of directPrerequisitesOf(l)) {
     const list = map.get(p.id) ?? [];
     list.push(l);
     map.set(p.id, list);

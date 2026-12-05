@@ -156,7 +156,7 @@ export default async function CurriculumDetailsPage() {
                           <span className="text-[15px] font-medium text-ink">{m.title}</span>
                           <span className="mt-0.5 block truncate text-xs text-ink-muted">{m.summary}</span>
                         </span>
-                        <span className="shrink-0 text-[13px] text-ink-muted">선택 레슨 {m.lessons.length}개</span>
+                        <span className="shrink-0 text-[13px] text-ink-muted">{track.standalone ? "레슨" : "선택 레슨"} {m.lessons.length}개</span>
                         <Icon name="chevronRight" size={16} className="shrink-0 text-ink-muted" />
                       </Link>
                     </li>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, prerequisitesOf } from "../../src/content/course";
+import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
@@ -28,8 +28,8 @@ test("optional lessons without requires still use the mod core fallback", () => 
   assert.deepEqual(prerequisites(lesson.id), getModule(lesson.module)!.lessons.filter((l) => l.tier === "core").map((l) => l.id).sort());
 });
 
-test("every optional-track lesson has explicit, nonempty preparation guidance", () => {
-  for (const mod of MODULES.filter((m) => m.trackInfo.optional)) {
+test("optional tracks without standalone courses have explicit preparation guidance", () => {
+  for (const mod of MODULES.filter((m) => m.trackInfo.optional && !m.trackInfo.standalone)) {
     for (const lesson of mod.lessons) {
       assert.ok(lesson.requires?.length, lesson.id);
       assert.ok(prerequisitesOf(lesson).length, lesson.id);
@@ -39,14 +39,31 @@ test("every optional-track lesson has explicit, nonempty preparation guidance", 
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
-    assert.ok(mod.lessons.every((l) => l.tier !== "core" && !l.concepts?.length), mod.slug);
+    if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
+    assert.ok(mod.lessons.every((l) => !l.concepts?.length), mod.slug);
     assert.ok(!SCHEDULE.some((w) => w.modules.includes(mod.slug)), mod.slug);
     assert.ok(!docs.has(`/course/${mod.slug}.md`), mod.slug);
     for (const l of mod.lessons) assert.ok(!CORE_PATH.some((c) => c.id === l.id), l.id);
   }
+});
+
+test("electromagnetism has a beginner entry point and sequential prerequisites within the field", () => {
+  assert.equal(learningField("electromagnetism").standalone, true);
+  const modules = modulesOfTrack("electromagnetism");
+  assert.deepEqual(modules.map((m) => m.slug), ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"]);
+  const lessons = modules.flatMap((m) => m.lessons);
+  assert.equal(lessons[0].id, "electric-charge");
+  assert.deepEqual(prerequisites(lessons[0].id), []);
+  for (const [index, lesson] of lessons.slice(1).entries()) {
+    assert.deepEqual(prerequisites(lesson.id), [lessons[index].id]);
+  }
+
+  const start = moduleStatus(modules[0], emptyRecord(), "lock");
+  assert.equal(start.currentLesson?.id, "electric-charge");
+  assert.equal(canOpenLesson(start, "electric-charge", false), true);
 });
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the devtools track", () => {
