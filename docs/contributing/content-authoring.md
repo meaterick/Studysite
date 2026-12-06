@@ -10,8 +10,8 @@
 
 | 파일 | 작성 도우미 | 내용 |
 | --- | --- | --- |
-| `index.ts` | `defineModule` | `slug`, `track`, 트랙 안의 `order`, `title`, `summary`, `anchor`(목표 문제), `objectives`(학습 목표), `lessons`(핵심 → 보충 → 심화 순서), `recall`(백지 복습 3~5개), `assignment` |
-| `<레슨 id>.ts` | `defineLesson` | 레슨 하나: `id`, `title`, `tier`, `concepts`(핵심 레슨), `goal`, `why`, `body`, `checks`, `exercises`, `predicts`, `descriptive`, `references` |
+| `index.ts` | `defineModule` | `slug`, `track`, 트랙 안의 `order`, `title`, `summary`, `anchor`(목표 문제), `objectives`(학습 목표), `checkpoint`(분야 화면의 완료 점검), `lessons`(핵심 → 보충 → 심화 순서), `recall`(백지 복습 3~5개), `assignment` |
+| `<레슨 id>.ts` | `defineLesson` | 레슨 하나: `id`, `title`, `tier`, `concepts`(핵심 레슨), `goal`, `why`, `body`, `checks`, `experiment`, `exercises`, `predicts`, `descriptive`, `references` |
 | `labs/<레슨 id>.ts` | `defineExercises` | 레슨의 코딩 실습 |
 | `assignment.ts` | `defineAssignment` | 과제: `key`, `kind`, `summary`, `requirements`, `tasks`(셀 포함), `rubric`, `maxScore`, `autoTests`, `challenges`, `gradingNotes` |
 
@@ -31,6 +31,8 @@
 - **예상 학습 시간**은 본문 분량(450자/분), 실행 코드 셀(빈 줄을 뺀 줄 수에 비례해 1~3분: 두 줄 이하 1분, 10줄 이상 3분), 그림(1.5분), 확인 문제(1분), 실습(8분), 출력 예측(2분), 서술형(4분)으로 계산합니다(`src/content/course.ts`). 핵심 레슨은 45분 이하가 되도록 나눕니다. Python 분야는 입문자를 위한 단계별 풀이와 실행 예제가 많아 75분, 수학·데이터 처리·머신러닝·딥러닝 분야는 손계산 단계표·실행 예제·준비 실습을 더해 60분까지 허용합니다(`scripts/content/validate.ts`).
 
 `md`·`py`는 `String.raw`처럼 동작하므로 본문의 LaTeX는 `\frac`처럼 백슬래시 하나로 쓰고, 일반 문자열(문항, 선택지, 해설, 힌트, 핵심 요소)에서는 `\\frac`처럼 두 번 씁니다. 템플릿 안의 백틱은 `` \` ``로 씁니다.
+
+`experiment`는 실습 탭에 표시하는 브라우저 실험입니다. `diagram`에는 등록된 상호작용 그림의 ID를 적습니다. `instructions`에는 시작값과 한 번에 바꿀 변수, 기록할 값을 적고 `expected`에는 관찰값과 계산 근거를 적습니다. 학습자는 관찰 결과를 직접 펼쳐서 확인할 수 있습니다. 예상 학습 시간에는 실험당 5분이 반영됩니다.
 
 ## 문체와 용어
 
@@ -53,6 +55,8 @@
 ## 그림
 
 그림은 `src/components/diagrams/*.tsx`에 React 컴포넌트로 만들고 `index.tsx`의 `DIAGRAMS`에 id로 등록한 뒤, 본문에서 `[[diagram:id]]` 한 줄로 넣습니다. 캡션에도 본문과 같은 문체·용어 규칙을 적용하고, 본문 코드의 수치를 그린 그림은 코드의 실제 출력과 맞춥니다. 이미지 파일은 `public/images/`에 두고 출처(`credit`)를 적습니다.
+
+전자기학 도식은 Pillow와 Noto Sans CJK KR 글꼴이 있는 환경에서 `python3 scripts/content/draw-electromagnetism.py`를 실행해 다시 만들 수 있습니다.
 
 ## 검증
 

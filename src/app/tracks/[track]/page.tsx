@@ -5,11 +5,12 @@ import { CONCEPTS, TRACKS, lessonsOfConcept, modulesOfTrack } from "@/content/co
 import { LEARNING_FIELDS, learningField } from "@/content/fields";
 import PageHeader from "@/components/PageHeader";
 import Icon from "@/components/Icon";
+import { Inline } from "@/components/MarkdownBlocks";
 import { getCurrentUser } from "@/lib/dal";
 import { emptyRecord, getLearningRecord } from "@/lib/learningStore";
 import { isLessonComplete } from "@/lib/study";
 import { gatedHref } from "@/lib/returnPath";
-import { lessonHref, moduleHref, trackHref } from "@/lib/routes";
+import { experimentHref, lessonHref, moduleHref, trackHref } from "@/lib/routes";
 
 export function generateStaticParams() {
   return TRACKS.map((t) => ({ track: t.id }));
@@ -57,12 +58,14 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[track]">
 
       <section aria-labelledby="modules-heading" className="mb-16">
         <h2 id="modules-heading" className="section-title mb-4">
-          모듈
+          {field.studyGuide ? "학습 순서" : "모듈"}
         </h2>
+        {field.studyGuide && <p className="mb-5 max-w-3xl text-sm leading-relaxed text-ink-secondary">{field.studyGuide}</p>}
         <ol className="space-y-8">
           {modules.map((m) => {
             const optional = m.lessons.filter((lesson) => lesson.tier !== "core").length;
             const done = m.lessons.filter((l) => isLessonComplete(record, l.id)).length;
+            const coreMinutes = m.checkpoint && m.lessons.filter((l) => l.tier === "core").reduce((sum, l) => sum + l.minutes, 0);
             return (
               <li key={m.slug} className="border-t border-[var(--border-hairline)] pt-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -73,10 +76,17 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[track]">
                   <span className="text-[13px] tabular-nums text-ink-muted">
                     {user ? `레슨 ${done}/${m.lessons.length} 완료` : `레슨 ${m.lessons.length}개`}
                     {optional > 0 && ` · 선택 ${optional}`}
+                    {!!coreMinutes && ` · 핵심 약 ${coreMinutes}분`}
                     {m.assignment && " · 과제"}
                   </span>
                 </div>
                 <p className="mt-1.5 text-sm text-ink-muted">{m.summary}</p>
+                {m.checkpoint && (
+                  <dl className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm leading-relaxed text-ink-secondary">
+                    <dt className="font-semibold text-ink">완료 점검</dt>
+                    <dd><Inline text={m.checkpoint} /></dd>
+                  </dl>
+                )}
                 <ul className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
                   {m.lessons.map((l) => (
                     <li key={l.id} className="flex items-center gap-2 text-sm">
@@ -89,6 +99,16 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[track]">
                         {l.title}
                       </Link>
                       {l.tier !== "core" && <span className="shrink-0 text-xs text-ink-muted">선택</span>}
+                      {l.experiment && (
+                        <Link
+                          href={href(experimentHref(m.slug, l.id))}
+                          prefetch={user ? undefined : false}
+                          aria-label={`${l.title} 브라우저 실험`}
+                          className="shrink-0 text-xs font-semibold text-ink underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-current"
+                        >
+                          실험
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

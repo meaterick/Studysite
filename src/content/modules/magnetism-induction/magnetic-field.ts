@@ -36,6 +36,15 @@ export default defineLesson({
 | 관찰자 쪽으로 다가옴 | 반시계 방향 |
 | 관찰자에게서 멀어짐 | 시계 방향 |
 
+\`\`\`image
+src: /images/electromagnetism/wire-magnetic-field.png
+alt: 직선 도선의 단면에서 전류가 관찰자 쪽이면 자기장이 반시계 방향이고, 전류가 관찰자에게서 멀어지면 시계 방향이다.
+caption: 점은 화면 밖으로 나오는 전류, 십자 표시는 화면 안으로 들어가는 전류다. 바깥 원의 화살표는 도선 주위의 자기장 방향이다.
+credit: Studysite 도식
+width: 1040
+height: 520
+\`\`\`
+
 :::tip 전자 이동과 전류 방향
 금속에서 전자의 평균 이동과 관습적 전류의 방향은 반대다. 도선의 자기장을 구하는 오른손 법칙에는 관습적 전류를 쓴다.
 :::

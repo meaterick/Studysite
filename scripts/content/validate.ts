@@ -178,6 +178,14 @@ function checkLesson(lesson: Lesson, mod: Module) {
   else checkInline(lesson.why, `${ctx} 쓰이는 곳`);
   if (!lesson.body.trim()) fail(`${ctx}: 본문이 비어 있음`);
   checkBlocks(lesson.learn, `${ctx} 본문`);
+  if (lesson.experiment) {
+    const { title, diagram, instructions, expected } = lesson.experiment;
+    if (![title, instructions, expected].every((value) => value.trim())) fail(`${ctx}: 실험의 제목·절차·관찰 결과를 작성합니다`);
+    checkInline(title, `${ctx} 실험 제목`);
+    checkMarkdown(instructions, `${ctx} 실험 절차`);
+    checkMarkdown(expected, `${ctx} 실험 관찰 결과`);
+    checkBlocks([{ type: "diagram", id: diagram }], `${ctx} 실험`);
+  }
   const maxMinutes = MAX_CORE_MINUTES_BY_TRACK[mod.track] ?? MAX_CORE_MINUTES;
   if (lesson.tier === "core" && lesson.minutes > maxMinutes) warn(`${ctx}: 예상 학습 시간 ${lesson.minutes}분 — ${mod.trackInfo.title} 분야의 핵심 레슨은 ${maxMinutes}분 이하를 권장합니다`);
 
@@ -327,6 +335,7 @@ for (const mod of MODULES) {
   else checkMarkdown(mod.anchor, `${ctx} 목표 문제`);
   if (mod.objectives.length < 2) fail(`${ctx}: 학습 목표(objectives)가 2개 미만`);
   mod.objectives.forEach((o) => checkInline(o, `${ctx} 학습 목표`));
+  if (mod.checkpoint) checkInline(mod.checkpoint, `${ctx} 완료 점검`);
   const core = mod.lessons.filter((l) => l.tier === "core");
   if (mod.trackInfo.optional && !mod.trackInfo.standalone) {
     if (core.length > 0) fail(`${ctx}: 선택 분야(${mod.trackInfo.title}) 모듈에는 핵심 레슨을 두지 않음`);

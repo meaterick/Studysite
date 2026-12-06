@@ -1,7 +1,7 @@
 import { TRACKS, getTrack } from "./curriculum/tracks";
 import type { TrackId } from "./types";
 
-const fieldInfo: Record<TrackId, { description: string; topics: string[] }> = {
+const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyGuide?: string }> = {
   intro: { description: "AI 시스템의 개요를 학습하고 예측·생성 예제를 실행합니다.", topics: [] },
   programming: { description: "값과 연산부터 함수·자료구조·파일·예외 처리·클래스까지, 작은 프로그램을 직접 실행하며 Python 문법을 익힙니다.", topics: ["값·연산·조건문·반복문", "컬렉션과 함수", "파일·오류·모듈", "클래스와 시간복잡도"] },
   math: { description: "데이터와 모델을 설명하는 수학 개념을 손계산과 코드로 확인합니다.", topics: ["함수·수열·벡터와 행렬", "미분과 최적화", "확률·통계·가능도와 정보량"] },
@@ -15,6 +15,7 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[] }> = {
   electromagnetism: {
     description: "물리를 처음 배우는 분도 사칙연산부터 시작할 수 있습니다. 전하와 전기장을 익히고, 직류 회로의 전류를 계산한 뒤 자기장과 전자기 유도를 살펴봅니다.",
     topics: ["전하·전기장·전압", "전류·저항·직류 회로", "자기장·전자기 유도·전자기파"],
+    studyGuide: "핵심 레슨은 위에서부터 순서대로 공부하십시오. 실험에서는 먼저 결과를 예상하고, 한 번에 변수 하나를 바꿔 관찰값을 기록하십시오. 확인 문제와 모듈의 백지 복습으로 이해를 점검한 뒤, 보충 레슨에서 축전기·RC 회로·전동기에 적용할 수 있습니다.",
   },
 };
 

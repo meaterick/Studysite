@@ -62,6 +62,7 @@ function estimateMinutes(blocks: Block[], lesson: LessonSource): number {
     codeMinutes +
     figures * 1.5 +
     lesson.checks.length +
+    (lesson.experiment ? 5 : 0) +
     (lesson.exercises?.length ?? 0) * 8 +
     (lesson.predicts?.length ?? 0) * 2 +
     (lesson.descriptive?.length ?? 0) * 4;
@@ -98,6 +99,12 @@ function mapLessonText(l: LessonSource, f: (text: string) => string): LessonSour
     goal: f(l.goal),
     why: f(l.why),
     body: f(l.body),
+    experiment: l.experiment && {
+      ...l.experiment,
+      title: f(l.experiment.title),
+      instructions: f(l.experiment.instructions),
+      expected: f(l.experiment.expected),
+    },
     checks: l.checks.map((c) => ({ ...c, question: f(c.question), choices: c.choices.map(f), explanation: f(c.explanation) })),
     exercises: l.exercises?.map((e) => ({ ...e, prompt: f(e.prompt), hints: e.hints.map(f) })),
     predicts: l.predicts?.map((p) => ({ ...p, question: p.question && f(p.question), explanation: f(p.explanation) })),
@@ -109,6 +116,7 @@ function mapModuleText(m: ModuleSource, f: (text: string) => string): ModuleSour
   return {
     ...m,
     anchor: f(m.anchor),
+    checkpoint: m.checkpoint && f(m.checkpoint),
     recall: m.recall.map((r) => ({ prompt: f(r.prompt), hint: r.hint && f(r.hint), key: r.key })),
     lessons: m.lessons.map((l) => mapLessonText(l, f)),
     assignment: m.assignment && {

@@ -4,7 +4,7 @@ import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, mo
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
-import { emptyRecord } from "../../src/lib/learningStore";
+import { emptyRecord, readLessonState } from "../../src/lib/learningStore";
 import { canOpenLesson, moduleStatus } from "../../src/lib/study";
 
 function prerequisites(id: string) {
@@ -54,7 +54,11 @@ test("electromagnetism has a beginner entry point and sequential prerequisites w
   assert.equal(learningField("electromagnetism").standalone, true);
   const modules = modulesOfTrack("electromagnetism");
   assert.deepEqual(modules.map((m) => m.slug), ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"]);
-  const lessons = modules.flatMap((m) => m.lessons);
+  const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
+  assert.deepEqual(lessons.map((lesson) => lesson.id), [
+    "electric-charge", "electric-field", "electric-potential", "electric-current", "electrical-resistance",
+    "ohms-law", "dc-circuits", "magnetic-field", "electromagnetic-induction", "electromagnetic-waves",
+  ]);
   assert.equal(lessons[0].id, "electric-charge");
   assert.deepEqual(prerequisites(lessons[0].id), []);
   for (const [index, lesson] of lessons.slice(1).entries()) {
@@ -64,6 +68,19 @@ test("electromagnetism has a beginner entry point and sequential prerequisites w
   const start = moduleStatus(modules[0], emptyRecord(), "lock");
   assert.equal(start.currentLesson?.id, "electric-charge");
   assert.equal(canOpenLesson(start, "electric-charge", false), true);
+
+  const record = emptyRecord();
+  for (const lesson of lessons) {
+    record.lessons[lesson.id] = { ...readLessonState(record, lesson.id), completedAt: "2026-12-06T00:00:00Z" };
+  }
+  for (const courseModule of modules) {
+    assert.ok(courseModule.checkpoint, courseModule.slug);
+    assert.ok(courseModule.lessons.some((lesson) => lesson.experiment), courseModule.slug);
+    assert.equal(moduleStatus(courseModule, record, "lock").coreDone, true, courseModule.slug);
+  }
+  assert.deepEqual(prerequisites("capacitance"), ["electric-potential"]);
+  assert.deepEqual(prerequisites("rc-charging"), ["capacitance", "dc-circuits"]);
+  assert.deepEqual(prerequisites("magnetic-force"), ["magnetic-field"]);
 });
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the devtools track", () => {

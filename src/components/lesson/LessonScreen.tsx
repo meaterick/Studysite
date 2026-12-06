@@ -25,7 +25,7 @@ import { readLessonState, type LearningRecord } from "@/lib/learningStore";
 import { exerciseView } from "@/lib/labView";
 import { checkKey, descKey, predictKey } from "@/lib/progressIds";
 import { LESSON_LIST_COOKIE } from "@/lib/lessonListCookie";
-import { lessonHref, moduleHref, practiceHref, recallHref } from "@/lib/routes";
+import { experimentHref, lessonHref, moduleHref, practiceHref, recallHref } from "@/lib/routes";
 
 /** 준비 점검: 직접 선수 레슨에서 틀린 적 있는 확인 문제를 최대 두 개 다시 묻는다(인출 연습). */
 function warmUpChecks(lesson: Lesson, record: LearningRecord) {
@@ -59,6 +59,7 @@ export default async function LessonScreen({
   const found = getModuleLesson(slug, lessonId);
   if (!found) notFound();
   const lesson = found.lesson;
+  const experiment = lesson.experiment;
   if (!canOpenLesson(status, lesson.id, isAdmin)) redirect(`${moduleHref(slug)}?locked=lesson`);
 
   const state = readLessonState(record, lesson.id);
@@ -144,6 +145,7 @@ export default async function LessonScreen({
               </nav>
               {practice && (
                 <nav aria-label="실습 바로가기" className="mt-3 flex flex-wrap items-center gap-2">
+                  {experiment && <a href="#experiment" className="btn btn-secondary">브라우저 실험</a>}
                   {(lesson.exercises?.length ?? 0) > 0 && <a href="#practice" className="btn btn-secondary">코딩 실습</a>}
                   {(lesson.predicts?.length ?? 0) > 0 && <a href="#predict" className="btn btn-secondary">출력 예측</a>}
                   <a href="#check" className="btn btn-secondary">
@@ -193,6 +195,18 @@ export default async function LessonScreen({
                         );
                       })}
                     </div>
+                  </section>
+                )}
+
+                {experiment && (
+                  <section id="experiment" aria-labelledby="experiment-heading" className="mt-10 scroll-mt-24 border-t border-[var(--border-hairline)] pt-8">
+                    <h3 id="experiment-heading" className="mb-4 text-xl font-bold tracking-[-0.03em] text-ink">{experiment.title}</h3>
+                    <BlocksRenderer blocks={parseMarkdown(experiment.instructions)} />
+                    <BlocksRenderer blocks={[{ type: "diagram", id: experiment.diagram }]} />
+                    <details className="rounded-xl border border-[var(--border-hairline)] px-4 py-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-ink">관찰 결과 확인</summary>
+                      <div className="mt-3"><BlocksRenderer blocks={parseMarkdown(experiment.expected)} /></div>
+                    </details>
                   </section>
                 )}
 
@@ -324,6 +338,7 @@ export default async function LessonScreen({
                   <h3 className="text-lg font-semibold text-ink">이 레슨 실습하기</h3>
                   <p className="mt-2 text-sm text-ink-secondary">확인 문제를 풀고 레슨을 완료하십시오.</p>
                   <div className="mt-4 flex flex-wrap gap-2">
+                    {experiment && <Link id="experiment" href={experimentHref(slug, lesson.id)} className="btn btn-secondary scroll-mt-24">브라우저 실험</Link>}
                     {(lesson.exercises?.length ?? 0) > 0 && <Link id="practice" href={`${practicePath}#practice`} className="btn btn-secondary scroll-mt-24">코딩 실습</Link>}
                     {(lesson.predicts?.length ?? 0) > 0 && <Link id="predict" href={`${practicePath}#predict`} className="btn btn-secondary scroll-mt-24">출력 예측</Link>}
                     <Link id="check" href={`${practicePath}#check`} className="btn btn-primary scroll-mt-24">확인 문제</Link>
