@@ -19,8 +19,6 @@ export default function PageHeader({
   description?: ReactNode;
   back?: { href: string; label: string };
   actions?: ReactNode;
-  /** 예전 호출과의 호환용(색 구분은 더 이상 하지 않는다) */
-  tone?: "default" | "operator";
   className?: string;
 }) {
   return (

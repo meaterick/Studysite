@@ -7,7 +7,7 @@ import type { Role } from "./userStore";
 export const SESSION_COOKIE = "aegis_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30일
 
-export interface SessionPayload {
+interface SessionPayload {
   uid: string;
   role: Role;
   [key: string]: unknown;
@@ -40,12 +40,6 @@ export async function decryptSession(token: string | undefined): Promise<Session
   } catch {
     return null;
   }
-}
-
-export async function createSession(uid: string, role: Role) {
-  const token = await encryptSession({ uid, role });
-  const store = await cookies();
-  store.set(SESSION_COOKIE, token, sessionCookieOptions());
 }
 
 export async function deleteSession() {

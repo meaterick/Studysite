@@ -10,7 +10,7 @@ import { removeSubmissionUploads } from "./submissionStore";
 
 export type Role = "admin" | "member";
 
-export interface UserRecord {
+interface UserRecord {
   id: string;
   email: string;
   name: string;
@@ -68,11 +68,6 @@ export function countUsersByRole(): Record<Role, number> {
   const counts: Record<Role, number> = { admin: 0, member: 0 };
   for (const r of all<{ role: Role; n: number }>("SELECT role, COUNT(*) AS n FROM users GROUP BY role")) counts[r.role] = r.n;
   return counts;
-}
-
-export function findUserByEmail(email: string): UserRecord | undefined {
-  const row = get<UserRow>(`SELECT ${COLUMNS} FROM users WHERE email = ?`, email.trim().toLowerCase());
-  return row && fromRow(row);
 }
 
 export function findUserById(id: string): UserRecord | undefined {

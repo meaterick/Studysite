@@ -7,12 +7,12 @@ import { decryptSession, SESSION_COOKIE } from "./session";
 import { findUserById, toPublic, type PublicUser } from "./userStore";
 
 /** 낙관적 세션 확인 — 쿠키 서명만 검증합니다. 리다이렉트하지 않습니다. */
-export const verifySession = cache(async () => {
+const verifySession = cache(async () => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return decryptSession(token);
 });
 
-/** 현재 로그인한 사용자의 공개 정보(비밀번호 해시 제외)를 가져옵니다. 로그인하지 않았다면 null. */
+/** 현재 로그인한 사용자의 공개 정보를 반환합니다. 로그인하지 않았다면 null입니다. */
 export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   const session = await verifySession();
   if (!session) return null;

@@ -3,7 +3,7 @@ import SecurityCaseBoard from "@/components/security/SecurityCaseBoard";
 import HostTelemetryPanel from "@/components/security/HostTelemetryPanel";
 import { headers } from "next/headers";
 import Link from "next/link";
-import SecurityWorkspace from "@/components/security/SecurityWorkspace";
+import SecurityWorkspace, { SECURITY_TABS } from "@/components/security/SecurityWorkspace";
 import SecuritySystemPanel from "@/components/security/SecuritySystemPanel";
 import { securityCenterState } from "@/lib/securityCenter";
 import SecurityControls from "@/components/security/SecurityControls";
@@ -21,7 +21,6 @@ export const metadata = { title: "보안 센터" };
 export const dynamic = "force-dynamic";
 const base = "/operator/security";
 const input = "rounded-lg border border-[var(--border-hairline)] bg-card px-3 py-2.5 text-sm text-ink";
-const tabs = [{ key: "overview", label: "현황" }, { key: "alerts", label: "탐지·대응" }, { key: "events", label: "접근 기록" }, { key: "blocked", label: "IP 관리" }, { key: "host", label: "보호 점검" }];
 
 export default async function OperatorSecurityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdmin(base);
@@ -29,7 +28,7 @@ export default async function OperatorSecurityPage({ searchParams }: { searchPar
   // eslint-disable-next-line react-hooks/purity -- Request timestamp in this dynamic Server Component, passed once to the client.
   const requestTime = Date.now();
   const filters = securityFilters(raw);
-  const view = typeof raw.view === "string" && (tabs.some((t) => t.key === raw.view) || ["edge", "ssh"].includes(raw.view)) ? raw.view
+  const view = typeof raw.view === "string" && (SECURITY_TABS.some((t) => t.key === raw.view) || ["edge", "ssh"].includes(raw.view)) ? raw.view
     : filters.ip || filters.kind || filters.severity || filters.group ? "events" : "overview";
   const state = securityCenterState();
   const rules = ["blocked", "events"].includes(view) ? listIpRules() : [];

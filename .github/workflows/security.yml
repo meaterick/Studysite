@@ -24,18 +24,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:security
-      - run: python3 tests/security/security-inventory.test.py
-      - run: python3 tests/security/security-collector.test.py
+      - run: npm run test:security:python
       - run: npm run lint
       - run: npm run test:curriculum
       - run: npm run validate:content
       - run: npm run docs:check
       - run: npm run build
       - name: Assemble standalone for HTTP checks
-        run: |
-          mkdir -p .next/standalone/public .next/standalone/.next/static
-          cp -r public/. .next/standalone/public/
-          cp -r .next/static/. .next/standalone/.next/static/
+        run: npm run bundle:standalone
       - run: npm run test:security:http
       # Audit dependencies shipped with the production server.
       - run: npm audit --omit=dev --audit-level=low

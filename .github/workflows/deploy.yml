@@ -72,11 +72,7 @@ jobs:
         run: npm run build
 
       - name: Assemble standalone bundle
-        run: |
-          mkdir -p .next/standalone/public
-          [ -d public ] && cp -r public/. .next/standalone/public/ || true
-          mkdir -p .next/standalone/.next/static
-          cp -r .next/static/. .next/standalone/.next/static/
+        run: npm run bundle:standalone
 
       - name: Save standalone bundle to the Actions cache
         # build → deploy 잡 사이에 번들을 넘길 때 artifact 대신 캐시를 쓴다.

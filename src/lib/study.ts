@@ -1,7 +1,7 @@
 import "server-only";
 import type { Lesson, Module } from "@/content/types";
 import { TIER_ORDER, type Tier } from "@/content/tiers";
-import { CORE_PATH, MODULES, directPrerequisitesOf, getLesson, itemId } from "@/content/course";
+import { CORE_PATH, MODULES, directPrerequisitesOf, itemId } from "@/content/course";
 import { readLessonState, readRecallState, type LearningRecord, type LessonState } from "./learningStore";
 import { getProgressionMode, type ProgressionMode } from "./settingsStore";
 import { lessonHref, moduleHref, recallHref } from "./routes";
@@ -160,9 +160,4 @@ export function courseProgress(record: LearningRecord): CourseProgress {
   }
   const done = CORE_PATH.filter((l) => isLessonComplete(record, l.id)).length;
   return { coreDone: done, coreTotal: CORE_PATH.length, next: CORE_PATH.find((l) => !isLessonComplete(record, l.id)), byModule };
-}
-
-/** 레슨 id 목록을 레슨으로(없는 id는 버린다) */
-export function lessonsByIds(ids: string[]): Lesson[] {
-  return ids.map((id) => getLesson(id)).filter((l): l is Lesson => !!l);
 }

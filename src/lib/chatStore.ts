@@ -11,7 +11,7 @@ export const CHAT_LIMITS = { messageMax: 4000, messagesMax: 1000 } as const;
 
 export type ChatRole = "member" | "admin";
 
-export interface ChatMessage {
+interface ChatMessage {
   id: string;
   authorId: string;
   authorName: string;
@@ -97,7 +97,7 @@ export function unreadCount(conv: Conversation | undefined, viewer: ChatRole): n
 }
 
 /** 운영자 목록용: 대화마다 마지막 메시지와 운영자가 읽지 않은 메시지 수(최근 대화 순) */
-export interface ConversationSummary {
+interface ConversationSummary {
   userId: string;
   updatedAt: string;
   lastText?: string;
@@ -125,37 +125,17 @@ export function listConversationSummaries(): ConversationSummary[] {
   }));
 }
 
-/** 운영자가 읽지 않은 메시지가 있는 대화 수와 메시지 수 */
-export function adminUnreadTotals(): { conversations: number; messages: number } {
-  const row = get<{ conversations: number; messages: number }>(
-    `SELECT COUNT(DISTINCT m.user_id) AS conversations, COUNT(*) AS messages
+/** 운영자가 읽지 않은 메시지가 있는 대화 수 */
+export function adminUnreadConversationCount(): number {
+  const row = get<{ conversations: number }>(
+    `SELECT COUNT(DISTINCT m.user_id) AS conversations
        FROM chat_messages m JOIN conversations c ON c.user_id = m.user_id
       WHERE m.role = 'member' AND (c.admin_read_at IS NULL OR m.created_at > c.admin_read_at)`
   );
-  return { conversations: row?.conversations ?? 0, messages: row?.messages ?? 0 };
+  return row?.conversations ?? 0;
 }
 
 // ─── 쓰기 ────────────────────────────────────────────────────────────────
-
-const INSERT_MESSAGE =
-  "INSERT INTO chat_messages (id, user_id, author_id, author_name, role, text, created_at, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-/** 대화 하나를 메시지까지 통째로 써 넣는다(같은 사용자의 대화가 있으면 바꾼다). 옛 JSON 가져오기에 쓴다. */
-export function replaceConversation(conv: Conversation): void {
-  tx(() => {
-    run("DELETE FROM conversations WHERE user_id = ?", conv.userId);
-    run(
-      "INSERT INTO conversations (user_id, member_read_at, admin_read_at, updated_at) VALUES (?, ?, ?, ?)",
-      conv.userId,
-      conv.memberReadAt,
-      conv.adminReadAt,
-      conv.updatedAt
-    );
-    for (const m of conv.messages.slice(-CHAT_LIMITS.messagesMax)) {
-      run(INSERT_MESSAGE, m.id, conv.userId, m.authorId, m.authorName, m.role, m.text, m.createdAt, m.topic);
-    }
-  });
-}
 
 export function postChatMessage(input: {
   userId: string;
@@ -174,7 +154,11 @@ export function postChatMessage(input: {
     tx(() => {
       const now = message.createdAt;
       run("INSERT INTO conversations (user_id, updated_at) VALUES (?, ?) ON CONFLICT (user_id) DO NOTHING", input.userId, now);
-      run(INSERT_MESSAGE, message.id, input.userId, message.authorId, message.authorName, message.role, message.text, now, null);
+      run(
+        `INSERT INTO chat_messages (id, user_id, author_id, author_name, role, text, created_at, topic)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`,
+        message.id, input.userId, message.authorId, message.authorName, message.role, message.text, now
+      );
       // 대화마다 최근 메시지만 남긴다.
       run(
         `DELETE FROM chat_messages WHERE user_id = ? AND rowid NOT IN (
