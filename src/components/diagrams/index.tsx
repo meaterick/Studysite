@@ -335,6 +335,8 @@ import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
 import InteractiveThreshold from "./InteractiveThreshold";
 import OhmsLawExperiment from "./OhmsLawExperiment";
 import { CircuitExperiment, CoulombExperiment, InductionExperiment, RcExperiment, WaveExperiment } from "./ElectromagnetismExperiments";
+import { ElectricFluxExperiment, RcLowPassExperiment } from "./ElectromagnetismAdvancedExperiments";
+import { AcWaveform, PlaneWaveDirections, RcLowPassCircuit } from "./ElectromagnetismFields";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
@@ -343,6 +345,11 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "em-induction": InductionExperiment,
   "em-rc-charge": RcExperiment,
   "em-wave": WaveExperiment,
+  "em-ac-waveform": AcWaveform,
+  "em-rc-low-pass-circuit": RcLowPassCircuit,
+  "em-rc-low-pass-experiment": RcLowPassExperiment,
+  "em-electric-flux-experiment": ElectricFluxExperiment,
+  "em-plane-wave-directions": PlaneWaveDirections,
   "class-objects": ClassObjects,
   "running-mean-trace": RunningMeanTrace,
   "venv-isolation": VenvIsolation,
