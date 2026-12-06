@@ -31,6 +31,8 @@ import gitJupyter from "./git-jupyter";
 import electrostaticsBasics from "./electrostatics-basics";
 import dcCircuitBasics from "./dc-circuit-basics";
 import magnetismInduction from "./magnetism-induction";
+import acCircuitBasics from "./ac-circuit-basics";
+import electromagneticFieldLaws from "./electromagnetic-field-laws";
 
 // 모듈 등록: 트랙 순서와 트랙 안의 순서는 각 모듈의 track·order가 정한다. 여기의 나열 순서는 의미가 없다.
-export const MODULE_SOURCES: ModuleSource[] = [courseOverview, pythonFlow, pythonCollectionsFunctions, pythonFilesErrors, pythonObjectsTools, mathFunctions, linearAlgebra, calculusOptimization, probabilityBasics, descriptiveStatistics, inferenceInformation, numpy, pandas, dataPreparation, mlFraming, linearModels, generalization, mlAlgorithms, neuralNetworks, deepTraining, cnnRnn, transformers, llmTraining, llmSystems, llmAgentsOps, capstoneProject, gitJupyter, responsibleAi, visionGenerative, electrostaticsBasics, dcCircuitBasics, magnetismInduction];
+export const MODULE_SOURCES: ModuleSource[] = [courseOverview, pythonFlow, pythonCollectionsFunctions, pythonFilesErrors, pythonObjectsTools, mathFunctions, linearAlgebra, calculusOptimization, probabilityBasics, descriptiveStatistics, inferenceInformation, numpy, pandas, dataPreparation, mlFraming, linearModels, generalization, mlAlgorithms, neuralNetworks, deepTraining, cnnRnn, transformers, llmTraining, llmSystems, llmAgentsOps, capstoneProject, gitJupyter, responsibleAi, visionGenerative, electrostaticsBasics, dcCircuitBasics, magnetismInduction, acCircuitBasics, electromagneticFieldLaws];

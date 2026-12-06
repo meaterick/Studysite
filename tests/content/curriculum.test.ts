@@ -53,16 +53,18 @@ test("optional tracks stay out of the required path, schedule and course documen
 test("electromagnetism has a beginner entry point and sequential prerequisites within the field", () => {
   assert.equal(learningField("electromagnetism").standalone, true);
   const modules = modulesOfTrack("electromagnetism");
-  assert.deepEqual(modules.map((m) => m.slug), ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"]);
+  assert.deepEqual(modules.map((m) => m.slug), [
+    "electrostatics-basics", "dc-circuit-basics", "magnetism-induction", "ac-circuit-basics", "electromagnetic-field-laws",
+  ]);
+  const introductoryLessons = modules.slice(0, 3).flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
   const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
-  assert.deepEqual(lessons.map((lesson) => lesson.id), [
+  assert.deepEqual(introductoryLessons.map((lesson) => lesson.id), [
     "electric-charge", "electric-field", "electric-potential", "electric-current", "electrical-resistance",
     "ohms-law", "dc-circuits", "magnetic-field", "electromagnetic-induction", "electromagnetic-waves",
   ]);
-  assert.equal(lessons[0].id, "electric-charge");
-  assert.deepEqual(prerequisites(lessons[0].id), []);
-  for (const [index, lesson] of lessons.slice(1).entries()) {
-    assert.deepEqual(prerequisites(lesson.id), [lessons[index].id]);
+  assert.deepEqual(prerequisites(introductoryLessons[0].id), []);
+  for (const [index, lesson] of introductoryLessons.slice(1).entries()) {
+    assert.deepEqual(prerequisites(lesson.id), [introductoryLessons[index].id]);
   }
 
   const start = moduleStatus(modules[0], emptyRecord(), "lock");
@@ -81,6 +83,14 @@ test("electromagnetism has a beginner entry point and sequential prerequisites w
   assert.deepEqual(prerequisites("capacitance"), ["electric-potential"]);
   assert.deepEqual(prerequisites("rc-charging"), ["capacitance", "dc-circuits"]);
   assert.deepEqual(prerequisites("magnetic-force"), ["magnetic-field"]);
+  assert.deepEqual(prerequisites("ac-waveforms"), ["dc-circuits", "electromagnetic-induction"]);
+  assert.deepEqual(prerequisites("ac-reactance"), ["ac-waveforms", "capacitance"]);
+  assert.deepEqual(prerequisites("rc-low-pass"), ["ac-reactance"]);
+  assert.deepEqual(prerequisites("series-resonance"), ["rc-low-pass"]);
+  assert.deepEqual(prerequisites("electric-flux"), ["electric-field", "electromagnetic-induction"]);
+  assert.deepEqual(prerequisites("gauss-law"), ["electric-flux"]);
+  assert.deepEqual(prerequisites("ampere-maxwell"), ["gauss-law", "magnetic-field"]);
+  assert.deepEqual(prerequisites("maxwell-waves"), ["ampere-maxwell", "electromagnetic-waves"]);
 });
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the devtools track", () => {
