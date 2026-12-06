@@ -1,0 +1,12 @@
+import { cpSync, existsSync } from "node:fs";
+
+const root = new URL("../../", import.meta.url);
+const standalone = new URL(".next/standalone/", root);
+
+if (!existsSync(new URL("server.js", standalone))) {
+  throw new Error("Run npm run build before assembling the standalone bundle.");
+}
+
+// Next.js traces the server but leaves these directories outside standalone.
+cpSync(new URL("public", root), new URL("public", standalone), { recursive: true });
+cpSync(new URL(".next/static", root), new URL(".next/static", standalone), { recursive: true });

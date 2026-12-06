@@ -1,5 +1,5 @@
 import "server-only";
-import { adminUnreadTotals, findConversation, listConversationSummaries, unreadCount, type ChatRole, type Conversation } from "./chatStore";
+import { findConversation, listConversationSummaries, unreadCount, type ChatRole, type Conversation } from "./chatStore";
 import { listUsers } from "./userStore";
 import type { ConversationView, InboxItemView } from "@/components/chat/types";
 
@@ -40,8 +40,4 @@ export function inboxView(): InboxItemView[] {
     (a, b) =>
       (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "") || a.name.localeCompare(b.name, "ko")
   );
-}
-
-export function adminUnreadTotal(): { conversations: number; messages: number } {
-  return adminUnreadTotals();
 }

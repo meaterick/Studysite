@@ -17,7 +17,7 @@ export interface SiteSettings {
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const isDate = (v: unknown): v is string => typeof v === "string" && DATE_RE.test(v) && !Number.isNaN(Date.parse(v));
+export const isSettingsDate = (v: unknown): v is string => typeof v === "string" && DATE_RE.test(v) && !Number.isNaN(Date.parse(v));
 
 export function getSettings(): SiteSettings {
   const row = get<{ value: string }>("SELECT value FROM settings WHERE key = 'site'");
@@ -25,11 +25,11 @@ export function getSettings(): SiteSettings {
   try {
     const raw = JSON.parse(row.value) as Partial<SiteSettings>;
     const dueDates: Record<string, string> = {};
-    for (const [key, date] of Object.entries(raw.dueDates ?? {})) if (isDate(date)) dueDates[key] = date;
+    for (const [key, date] of Object.entries(raw.dueDates ?? {})) if (isSettingsDate(date)) dueDates[key] = date;
     return {
       progressionMode: raw.progressionMode === "lock" ? "lock" : "warn",
       dueDates,
-      cohortStart: isDate(raw.cohortStart) ? raw.cohortStart : undefined,
+      cohortStart: isSettingsDate(raw.cohortStart) ? raw.cohortStart : undefined,
       updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
     };
   } catch {
@@ -44,8 +44,8 @@ export function getProgressionMode(): ProgressionMode {
 export function saveSettings(next: Omit<SiteSettings, "updatedAt">): SiteSettings {
   const clean: SiteSettings = {
     progressionMode: next.progressionMode === "lock" ? "lock" : "warn",
-    dueDates: Object.fromEntries(Object.entries(next.dueDates).filter(([, d]) => isDate(d))),
-    cohortStart: isDate(next.cohortStart) ? next.cohortStart : undefined,
+    dueDates: Object.fromEntries(Object.entries(next.dueDates).filter(([, d]) => isSettingsDate(d))),
+    cohortStart: isSettingsDate(next.cohortStart) ? next.cohortStart : undefined,
     updatedAt: new Date().toISOString(),
   };
   run(

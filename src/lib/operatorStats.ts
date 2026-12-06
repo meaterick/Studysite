@@ -20,7 +20,7 @@ export interface ModuleActivity {
 }
 
 /** 스터디원(운영자 제외)의 레슨 완료 기록 */
-export function memberCompletions(): { memberIds: string[]; completed: Map<string, Set<string>> } {
+function memberCompletions(): { memberIds: string[]; completed: Map<string, Set<string>> } {
   const memberIds = listUsers()
     .filter((u) => u.role === "member")
     .map((u) => u.id);

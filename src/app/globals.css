@@ -339,13 +339,11 @@ code {
     padding: 0.7rem 1.5rem;
     font-size: 0.9375rem;
   }
-  .btn-primary,
-  .btn-operator {
+  .btn-primary {
     background: var(--inverse-bg);
     color: var(--inverse-fg);
   }
-  .btn-primary:hover:not(:disabled),
-  .btn-operator:hover:not(:disabled) {
+  .btn-primary:hover:not(:disabled) {
     background: var(--inverse-hover);
   }
   .btn-secondary {
@@ -400,14 +398,6 @@ code {
     border-radius: 1rem;
     background: var(--surface-card);
     box-shadow: var(--shadow-card);
-  }
-  .surface-link {
-    transition:
-      border-color 0.15s,
-      background-color 0.15s;
-  }
-  .surface-link:hover {
-    border-color: var(--border-strong);
   }
   /* 면 안의 줄 목록: 줄 사이에만 얇은 선 */
   .rows > * + * {

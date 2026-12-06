@@ -2,8 +2,7 @@ import Link from "next/link";
 import NavLink from "./NavLink";
 import { NAV_BADGE, NAV_STYLES, type NavVariant } from "./navStyles";
 import { getCurrentUser } from "@/lib/dal";
-import { findConversation, unreadCount } from "@/lib/chatStore";
-import { adminUnreadTotal } from "@/lib/chatView";
+import { adminUnreadConversationCount, findConversation, unreadCount } from "@/lib/chatStore";
 
 // 로그인 여부는 요청마다 쿠키를 읽어야 알 수 있는(=정적으로 미리 만들어둘 수
 // 없는) 유일한 부분이다. 이 조각만 따로 떼어 Suspense로 감싸두면, 나머지
@@ -11,7 +10,7 @@ import { adminUnreadTotal } from "@/lib/chatView";
 // 미리 만들어두고 이 작은 조각만 요청마다 스트리밍할 수 있다.
 export default async function HeaderAuthSection({ variant = "bar" }: { variant?: NavVariant }) {
   const user = await getCurrentUser();
-  const unread = !user ? 0 : user.role === "admin" ? adminUnreadTotal().conversations : unreadCount(findConversation(user.id), "member");
+  const unread = !user ? 0 : user.role === "admin" ? adminUnreadConversationCount() : unreadCount(findConversation(user.id), "member");
   const s = NAV_STYLES[variant];
   const link = (href: string, label: string, badge = 0, badgeLabel = "") => (
     <NavLink href={href} className={s.base} activeClassName={s.active} inactiveClassName={s.idle}>

@@ -43,8 +43,8 @@
 | `scripts/content/` | 콘텐츠 검증·실습 검증·참조 과제 | npm 명령으로 실행 |
 | `scripts/docs/` | 커리큘럼 문서(`docs/curriculum/`) 생성·문서 링크 검사 | 원본과 문서의 동기화 보장 |
 | `scripts/security/` | 격리 벤치마크·HTTP 스모크 검사 | 운영 데이터와 분리 |
-| `scripts/deploy/` | 배포·nginx·로그 회전·호스트 수집기 | 배포 워크플로와 연결 |
-| `tests/security/` | TypeScript·Python 보안 회귀 검사 | 테스트 코드는 실행 스크립트와 분리 |
+| `scripts/deploy/` | standalone 번들 조립, 배포, nginx, 로그 회전, 호스트 수집 | PR 검사와 배포에서 같은 번들 조립 명령 사용 |
+| `tests/` | 커리큘럼과 보안 회귀 검사 | 관련 검사 명령으로 실행 |
 | `docs/` | 학습 목차·개발·기여·운영·과거 검토 | [문서 홈](../README.md)에서 탐색 |
 | `.github/workflows/` | PR 검증과 main 배포 | 새 명령·경로를 함께 갱신 |
 | 루트 설정 파일 | 의존성·Next·TS·ESLint·PM2·환경 예제·에이전트 규칙 | 도구가 읽는 규약 위치 유지 |
@@ -55,8 +55,23 @@
 
 ## 변경 시 확인
 
-- 문서·커리큘럼: `npm run docs:check`, `npm run validate:content`.
-- TypeScript·UI: `npm run lint`, `npm run typecheck`, `npm run build` (`typecheck`는 Next.js 경로 타입을 먼저 생성).
-- 실습·과제 코드: `npm run check:labs`.
-- 학습자료 품질 감사(선택): `npm run audit:content`, `npm run audit:comments`. 채점 절차는 `.claude/skills/concept-auditor/`.
-- 인증·운영·보안: `npm run test:security`, `npm run test:security:python`, 필요시 standalone 빌드 후 `npm run test:security:http`.
+| 변경 범위 | 확인 명령 |
+| --- | --- |
+| 문서 | `npm run docs:check`로 커리큘럼 생성 결과와 내부 링크 확인 |
+| 커리큘럼 원본 | `npm run docs:generate`로 목차·모듈 문서·개념 색인·집계표 생성 후 `npm run docs:check`, `npm run validate:content`, `npm run test:curriculum` |
+| TypeScript와 UI | `npm run lint`, `npm run typecheck`, `npm run build` |
+| 실습과 과제 코드 | `npm run check:labs` |
+| 학습자료 품질 감사 | `npm run audit:content`, `npm run audit:comments`. 채점 절차는 [개념 감사 안내](../../.claude/skills/concept-auditor/SKILL.md) 참고 |
+| 인증·운영·보안 | `npm run test:security`, `npm run test:security:python`. HTTP 검사와 조립 순서는 [standalone 번들](#standalone-번들) 참고 |
+
+## standalone 번들
+
+Next.js 빌드가 만든 `.next/standalone/`에 `public/`과 `.next/static/`을 복사하는 작업은 PR 검사와 OCI 배포에서 같은 명령으로 실행합니다.
+
+```bash
+npm run build
+npm run bundle:standalone
+npm run test:security:http
+```
+
+로컬에서 번들을 직접 띄울 때는 `npm run start:standalone`을 사용합니다. 운영 서버의 실행 환경과 배포 흐름은 [배포 안내](../operations/deployment.md)를 참고하세요.

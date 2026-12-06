@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { securitySummary } from "@/lib/securityEvents";
 import { requireAdmin } from "@/lib/dal";
-import { adminUnreadTotal } from "@/lib/chatView";
+import { adminUnreadConversationCount } from "@/lib/chatStore";
 import { countUsersByRole } from "@/lib/userStore";
 import { checkStatMap, moduleActivity } from "@/lib/operatorStats";
 import { cohortWeek, getSettings } from "@/lib/settingsStore";
@@ -17,7 +17,7 @@ export const metadata = { title: "운영자 대시보드" };
 export default async function OperatorHome() {
   await requireAdmin("/operator");
   const security = securitySummary();
-  const questions = adminUnreadTotal().conversations;
+  const questions = adminUnreadConversationCount();
   const members = countUsersByRole().member;
   const lowChecks = [...checkStatMap().values()].filter((s) => s.low).length;
   const activity = moduleActivity().filter((a) => a.coreTotal > 0 || a.module.assignment);
@@ -46,12 +46,12 @@ export default async function OperatorHome() {
         <NextStep title={`답변을 기다리는 채팅 ${questions}건`} href="/operator/chat" cta="답변하기" />
       ) : null}
 
-      <dl className="mt-12 grid grid-cols-2 border-y border-[var(--border-hairline)] lg:grid-cols-2">
+      <dl className="mt-12 grid grid-cols-2 border-y border-[var(--border-hairline)]">
         {stats.map((st, i) => (
           <Link
             key={st.label}
             href={st.href}
-            className={`group py-6 pr-4 transition ${i % 2 === 1 ? "border-l border-[var(--border-hairline)] pl-5" : ""} ${i >= 2 ? "border-t border-[var(--border-hairline)] lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:pl-5" : ""}`}
+            className={`group py-6 pr-4 transition ${i === 1 ? "border-l border-[var(--border-hairline)] pl-5" : ""}`}
           >
             <dt className="text-xs text-ink-muted transition group-hover:text-ink">{st.label}</dt>
             <dd className={`mt-2 text-[2rem] font-semibold leading-none tracking-[-0.04em] tabular-nums ${st.hot ? "text-[var(--accent)]" : "text-ink"}`}>{st.value}</dd>
