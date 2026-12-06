@@ -334,9 +334,15 @@ import InteractiveAttention from "./InteractiveAttention";
 import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
 import InteractiveThreshold from "./InteractiveThreshold";
 import OhmsLawExperiment from "./OhmsLawExperiment";
+import { CircuitExperiment, CoulombExperiment, InductionExperiment, RcExperiment, WaveExperiment } from "./ElectromagnetismExperiments";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
+  "em-circuit": CircuitExperiment,
+  "em-coulomb": CoulombExperiment,
+  "em-induction": InductionExperiment,
+  "em-rc-charge": RcExperiment,
+  "em-wave": WaveExperiment,
   "class-objects": ClassObjects,
   "running-mean-trace": RunningMeanTrace,
   "venv-isolation": VenvIsolation,

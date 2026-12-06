@@ -81,6 +81,14 @@ export interface Descriptive {
   keyPoints: string[];
 }
 
+/** 실습 탭에서 변수를 조작하고 예상한 결과와 비교하는 활동. */
+export interface LessonExperiment {
+  title: string;
+  diagram: string;
+  instructions: string;
+  expected: string;
+}
+
 /** 레슨 원본: 파일 하나가 레슨 하나다(src/content/modules/<모듈>/<레슨>.ts). */
 export interface LessonSource {
   /** 전역에서 고유한 id(영문 소문자·숫자·하이픈). URL과 진도 저장 키다. 한 번 정하면 바꾸지 않는다. */
@@ -99,6 +107,7 @@ export interface LessonSource {
   /** 본문(마크다운) */
   body: string;
   checks: Check[];
+  experiment?: LessonExperiment;
   exercises?: Exercise[];
   predicts?: Predict[];
   descriptive?: Descriptive[];
@@ -132,6 +141,8 @@ export interface ModuleSource {
   anchor: string;
   /** 모듈을 마치면 할 수 있는 것 */
   objectives: string[];
+  /** 모듈을 마칠 때 설명하거나 계산할 수 있는 것 */
+  checkpoint?: string;
   /** 핵심 → 보충 → 심화 순서 */
   lessons: LessonSource[];
   recall: RecallItem[];

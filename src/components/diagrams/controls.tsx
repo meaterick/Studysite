@@ -20,7 +20,7 @@ export function Slider({
   color?: string;
 }) {
   return (
-    <label className="flex flex-1 min-w-[220px] flex-col gap-1.5 text-xs">
+    <label className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5 text-xs">
       <span className="flex items-center justify-between font-semibold text-ink">
         <span>{label}</span>
         <span className="font-mono" style={{ color }}>
@@ -33,6 +33,7 @@ export function Slider({
         max={max}
         step={step}
         value={value}
+        aria-valuetext={format?.(value)}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full accent-[var(--series-blue)]"
         style={{ accentColor: color }}
@@ -49,13 +50,13 @@ export function PresetButtons<T extends string | number>({
   formatLabel,
 }: {
   label: string;
-  options: T[];
+  options: readonly T[];
   value: T;
   onChange: (v: T) => void;
   formatLabel?: (v: T) => string;
 }) {
   return (
-    <div className="flex flex-1 min-w-[220px] flex-col gap-1.5 text-xs">
+    <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5 text-xs">
       <span className="font-semibold text-ink">{label}</span>
       <div className="flex flex-wrap gap-1.5">
         {options.map((opt) => {
@@ -64,6 +65,7 @@ export function PresetButtons<T extends string | number>({
             <button
               key={String(opt)}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange(opt)}
               className="rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-semibold transition"
               style={

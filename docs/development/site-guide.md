@@ -23,7 +23,7 @@ AI 필수 경로의 추천 일정은 16주이며(`src/content/curriculum/schedul
 | `/tracks/[track]` | 분야의 주요 주제와 모듈·레슨 목록 |
 | `/modules/[module]` | 모듈 개요: 목표 문제, 학습 목표, 핵심·보충·심화 레슨 목록과 진행 상태, 진단 평가·백지 복습·과제·복습 노트로 가는 길 |
 | `/modules/[module]/lessons/[lesson]` | 레슨 본문, 실행 예제, 선수·후속 레슨, 실습 바로가기 |
-| `/modules/[module]/practice/[lesson]` | 준비 점검, 코딩테스트, 출력 예측, 확인 문제, 서술형, 레슨 완료, 모듈 백지복습 링크 |
+| `/modules/[module]/practice/[lesson]` | 브라우저 실험, 준비 점검, 코딩 실습, 출력 예측, 확인 문제, 서술형, 레슨 완료, 모듈 백지 복습 링크 |
 | `/modules/[module]/diagnostic` | 진단 평가: 핵심 레슨의 확인 문제를 레슨별로 풀고, 모두 맞힌 레슨은 본문을 읽지 않아도 완료로 인정합니다 |
 | `/modules/[module]/recall` | 백지 복습: 자료를 보지 않고 모듈의 핵심을 써 본 뒤 제출하면 비교 자료가 열립니다 |
 | `/modules/[module]/assignment` | 과제: 요구사항, 작업 공간(코드 셀 실행·답안 작성·자동 저장), 자동 테스트, 자기 점검 기준, 심화 문제 |

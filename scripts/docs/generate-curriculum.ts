@@ -68,7 +68,7 @@ function lessonCounts(l: Lesson) {
     exercises: l.exercises?.length ?? 0,
     code: blocks.filter((b) => b.type === "code" && (b.lang === "python" || b.lang === "py")).length,
     colab: blocks.filter((b) => b.type === "code" && b.lang === "python-colab").length,
-    diagrams: blocks.filter((b) => b.type === "diagram").length,
+    diagrams: blocks.filter((b) => b.type === "diagram").length + (l.experiment ? 1 : 0),
     images: blocks.filter((b) => b.type === "image").length,
   };
 }
@@ -99,6 +99,7 @@ for (const m of MODULES) {
     "",
     ...src.objectives.map((v) => `- ${docText(v, m)}`),
     "",
+    ...(src.checkpoint ? ["## 완료 점검", "", docText(src.checkpoint, m), ""] : []),
     "## 레슨",
     "",
     "| 순서 | 레슨 | 구분 | 예상 시간 | 개념 |",
@@ -141,6 +142,7 @@ for (const m of MODULES) {
       ].filter(Boolean);
       lines.push(`**구성:** ${parts.join(" · ")}`, "");
       if (raw.exercises?.length) lines.push("**실습**", "", ...raw.exercises.map((e) => `- \`${e.key}\` ${oneLine(e.title)}`), "");
+      if (raw.experiment) lines.push(`**브라우저 실험 · ${oneLine(raw.experiment.title)}**`, "", docText(raw.experiment.instructions, m), "");
       if (raw.descriptive?.length) lines.push("**서술형**", "", ...raw.descriptive.map((d) => `- \`${d.key}\` ${oneLine(docText(d.question, m))}`), "");
       if (raw.references?.length) lines.push("**참고 자료**", "", ...raw.references.map((r) => `- [${oneLine(r.title).replace(/[[\]]/g, "")}](${r.url})${r.note ? ` — ${oneLine(r.note)}` : ""}`), "");
     }
