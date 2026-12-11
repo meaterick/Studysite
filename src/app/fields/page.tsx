@@ -40,11 +40,17 @@ export default async function FieldsCatalogPage() {
             <li key={field.slug}>
               <Link
                 href={fieldHref(field.slug)}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-raised)]"
+                className="glass-card glass-card-interactive group relative flex h-full flex-col overflow-hidden p-6 hover:-translate-y-0.5"
               >
-                <div className="h-1.5 w-full" style={{ background: field.color }} />
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="mb-3 flex items-center justify-between gap-3">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                  style={{
+                    background: `radial-gradient(65% 110% at 95% 0%, color-mix(in srgb, ${field.color} 14%, transparent), transparent 72%)`,
+                  }}
+                />
+                <div className="relative flex flex-1 flex-col">
+                  <div className="mb-3.5 flex items-center justify-between gap-3">
                     <span
                       className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold"
                       style={{
@@ -61,14 +67,17 @@ export default async function FieldsCatalogPage() {
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-bold tracking-[-0.025em] text-ink group-hover:text-[var(--accent)]">
+                  <h2 className="text-lg font-bold tracking-[-0.025em] text-ink transition-colors group-hover:text-[var(--accent)]">
                     {field.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{field.summary}</p>
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">{field.summary}</p>
 
                   <ul className="mt-4 flex flex-wrap gap-1.5">
                     {field.topics.map((topic) => (
-                      <li key={topic} className="rounded-lg bg-[var(--surface-card-2)] px-2 py-0.5 text-[11px] text-ink-secondary">
+                      <li
+                        key={topic}
+                        className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-2.5 py-0.5 text-[11px] text-ink-secondary"
+                      >
                         {topic}
                       </li>
                     ))}
@@ -82,14 +91,14 @@ export default async function FieldsCatalogPage() {
 
                   <div className="mt-auto pt-5">
                     {prog && (
-                      <div className="mb-2.5 flex items-center gap-2.5">
+                      <div className="mb-3 flex items-center gap-2.5">
                         <span className="meter block flex-1" aria-hidden="true">
                           <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
                         </span>
                         <span className="font-mono text-xs font-semibold tabular-nums text-ink-secondary">{pct}%</span>
                       </div>
                     )}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs tabular-nums text-ink-muted">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5 text-xs tabular-nums text-ink-muted">
                       <span>모듈 {field.modules.length} · 레슨 {field.lessons.length}</span>
                       <span>
                         {field.exercisesTotal > 0 ? `실습 ${field.exercisesTotal} · ` : ""}

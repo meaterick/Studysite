@@ -267,7 +267,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     <article
       ref={ref}
       id={`exercise-${view.id}`}
-      className={`scroll-mt-24 rounded-2xl border p-5 sm:p-7 ${passed ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]" : "border-[var(--border-hairline)]"}`}
+      className={`surface scroll-mt-24 p-5 sm:p-6 ${passed ? "border-[color-mix(in_srgb,var(--status-good)_38%,transparent)]" : ""}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -291,10 +291,10 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
             type="button"
             onClick={() => setCollapsed((c) => !c)}
             aria-expanded={!collapsed}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2 py-1 text-xs text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             <span>{collapsed ? "펼치기" : "접기"}</span>
-            <Icon name="chevronDown" size={13} className={`transition-transform ${collapsed ? "" : "rotate-180"}`} />
+            <Icon name="chevronDown" size={13} className={`transition-transform duration-200 ${collapsed ? "" : "rotate-180"}`} />
           </button>
         </div>
       </header>

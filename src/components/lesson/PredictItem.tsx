@@ -171,7 +171,7 @@ export default function PredictItem({
   };
 
   return (
-    <div id={`predict-item-${itemKey}`} className={`scroll-mt-24 rounded-2xl border p-5 sm:p-6 ${solved ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]" : "border-[var(--border-hairline)]"}`}>
+    <div id={`predict-item-${itemKey}`} className={`surface scroll-mt-24 p-5 sm:p-6 ${solved ? "border-[color-mix(in_srgb,var(--status-good)_38%,transparent)]" : ""}`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-medium text-ink-muted">{label}</span>

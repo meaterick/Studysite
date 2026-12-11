@@ -120,7 +120,7 @@ export default function CheckQuestion({
           <button
             type="button"
             onClick={startRetry}
-            className="shrink-0 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:border-[var(--border-strong)] hover:text-ink"
+            className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3 py-1 text-xs font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             다시 풀기
           </button>
@@ -132,7 +132,7 @@ export default function CheckQuestion({
               setRetrying(false);
               setRetryStatus("idle");
             }}
-            className="shrink-0 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1 text-xs text-ink-muted hover:text-ink"
+            className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3 py-1 text-xs text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             정답 보기
           </button>

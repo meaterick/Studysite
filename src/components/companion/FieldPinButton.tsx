@@ -24,23 +24,33 @@ export default function FieldPinButton({
     });
   };
 
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={pending}
+        aria-pressed={pinned}
+        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+          pinned
+            ? "bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-ink hover:bg-[color-mix(in_srgb,var(--status-critical)_14%,transparent)] hover:text-[var(--status-critical)]"
+            : "bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] text-ink-secondary hover:bg-[var(--surface-card-2)] hover:text-ink"
+        }`}
+      >
+        {pinned ? "허브 고정됨 ✓" : "+ 허브 담기"}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       onClick={toggle}
       disabled={pending}
       aria-pressed={pinned}
-      className={
-        compact
-          ? `rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-              pinned
-                ? "border-[var(--border-strong)] bg-[var(--surface-card-2)] text-ink hover:text-[var(--status-critical)]"
-                : "border-[var(--border-hairline)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
-            }`
-          : `btn btn-sm ${pinned ? "btn-secondary" : "btn-ghost"}`
-      }
+      className={`btn btn-sm ${pinned ? "btn-secondary" : "btn-ghost"}`}
     >
-      {pinned ? (compact ? "허브 고정됨 ✓" : "내 허브에 담김 ✓") : "+ 내 허브에 담기"}
+      {pinned ? "내 허브에 담김 ✓" : "+ 내 허브에 담기"}
     </button>
   );
 }
