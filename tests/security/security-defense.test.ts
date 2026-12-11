@@ -10,9 +10,9 @@ test("IP defense and detection", async (t) => {
   Object.assign(process.env, { DATA_DIR: dir, SESSION_SECRET: "a-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", NODE_ENV: "production", TRUST_PROXY: "1", ADMIN_EMAILS: "owner@example.com" });
   const { all, get, run, tx } = await import("../../src/lib/db");
   const { normalizeIp, isBannableIp } = await import("../../src/lib/ipAddress");
-  const { activeIpRule, saveIpRule, removeIpRule, setAutoBanEnabled, MAX_IP_RULES, pruneIpDefense, listIpRules, ipRuleHistory } = await import("../../src/lib/ipRules");
+  const { activeIpRule, saveIpRule, removeIpRule, setAutoBanEnabled, MAX_IP_RULES, pruneIpDefense, listIpRules, ipRuleHistory, invalidateIpRuleCache } = await import("../../src/lib/ipRules");
   const { applySecurityChange } = await import("../../src/lib/securityManagement");
-  const { recordSecurityEvent, securitySummary } = await import("../../src/lib/securityEvents");
+  const { recordSecurityEvent, securitySummary, pruneSecurityTableCaps } = await import("../../src/lib/securityEvents");
   const { observeSecuritySignal } = await import("../../src/lib/securityDetection");
   const { pollSecurityEdgeLog } = await import("../../src/lib/securityEdgeMonitor");
   const { findOrCreateGoogleUser } = await import("../../src/lib/userStore");
@@ -81,6 +81,7 @@ test("IP defense and detection", async (t) => {
     assert.equal(get("SELECT 1 FROM security_detection_windows WHERE ip = ?", ip), undefined);
     saveIpRule({ ip, mode: "deny", source: "manual", actorId: admin.id, reason: "Expired test", minutes: 15 });
     run("UPDATE security_ip_rules SET expires_at = ? WHERE ip = ?", new Date(Date.now() - 1000).toISOString(), ip);
+    invalidateIpRuleCache(ip);
     assert.equal(activeIpRule(ip), undefined);
     assert.equal((await proxy(req(ip))).status, 200);
     pruneIpDefense();
@@ -106,6 +107,7 @@ test("IP defense and detection", async (t) => {
     const ip = "203.0.113.71";
     saveIpRule({ ip, mode: "deny", source: "manual", actorId: admin.id, reason: "Permanent rule test", minutes: 60 });
     run("UPDATE security_ip_rules SET expires_at = NULL WHERE ip = ?", ip);
+    invalidateIpRuleCache(ip);
     const blocked = await proxy(req(ip, "/"));
     assert.equal(blocked.status, 403);
     assert.ok(Number.isFinite(Number(blocked.headers.get("retry-after"))) && Number(blocked.headers.get("retry-after")) > 0);
@@ -189,6 +191,7 @@ test("IP defense and detection", async (t) => {
         INSERT INTO security_detection_windows (ip, family, started_at, last_at, count, paths)
         SELECT 'cap-' || x, 'probe', 1, 1, 1, '[]' FROM nums`);
     });
+    pruneSecurityTableCaps();
     assert.equal(get<{ n: number }>("SELECT COUNT(*) AS n FROM security_detection_windows")?.n, 5000);
   });
 });

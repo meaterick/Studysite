@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import "@/lib/monacoSetup";
-import Editor, { type OnMount } from "@monaco-editor/react";
 import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
 import { forceStop, preloadPyodide, runPython, type RunStatus } from "@/lib/pyRunner";
+import PythonEditor from "./editor/PythonEditor";
 import { useUserScope } from "./UserScope";
-import { defineEditorThemes, useEditorTheme } from "./assignment/useEditorTheme";
 import Icon from "./Icon";
 
 const STATUS_LABEL: Record<RunStatus, string> = {
@@ -28,27 +26,26 @@ export default function CodeCell({
   /** 편집기를 연 직후 바로 한 번 실행한다(정적 코드 블록의 ▶ 실행 버튼에서 넘어온 경우) */
   autoRun?: boolean;
 }) {
-  // 공용 브라우저에서 다른 계정이 작성한 코드가 보이지 않도록 계정별로 키를 나눈다.
   const uid = useUserScope();
   const cellId = `${uid}::${rawCellId}`;
   const [code, setCode] = useState(starterCode);
+  const codeRef = useRef(starterCode);
   const [loaded, setLoaded] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState<RunStatus | null>(null);
-  // 출력: 표준 출력·오류 글자와, matplotlib 그림(PNG base64). 그림은 셀 실행이 끝난 뒤 워커가 모아 보낸다.
   const [output, setOutput] = useState<{ stream: "stdout" | "stderr" | "image"; text: string }[]>([]);
   const [errored, setErrored] = useState(false);
-  const theme = useEditorTheme();
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dirtyRef = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     loadCellCode(cellId).then((saved) => {
       if (cancelled) return;
-      // 저장된 코드가 없으면 예제 코드로 되돌린다 — 계정이 바뀌었을 때
-      // 이전 계정이 작성하던 코드가 화면에 남아있지 않도록.
-      setCode(saved ?? starterCode);
+      const initial = saved ?? starterCode;
+      codeRef.current = initial;
+      setCode(initial);
       setLoaded(true);
     });
     return () => {
@@ -56,8 +53,20 @@ export default function CodeCell({
     };
   }, [cellId, starterCode]);
 
-  // 코드 셀이 화면에 보이면 Pyodide를 미리 준비시켜, 사용자가 실행 버튼을
-  // 눌렀을 때 로딩을 기다리는 시간을 줄인다.
+  // 언마운트 시 대기 중인 디바운스 저장이 유실되지 않게 즉시 플러시한다.
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+      }
+      if (dirtyRef.current) {
+        dirtyRef.current = false;
+        void saveCellCode(cellId, codeRef.current);
+      }
+    };
+  }, [cellId]);
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -75,11 +84,15 @@ export default function CodeCell({
   }, []);
 
   const onChange = useCallback(
-    (value: string | undefined) => {
-      const next = value ?? "";
+    (next: string) => {
+      codeRef.current = next;
+      dirtyRef.current = true;
       setCode(next);
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => saveCellCode(cellId, next), 400);
+      saveTimer.current = setTimeout(() => {
+        dirtyRef.current = false;
+        void saveCellCode(cellId, next);
+      }, 400);
     },
     [cellId]
   );
@@ -90,7 +103,7 @@ export default function CodeCell({
     setOutput([]);
     setStatus("loading-runtime");
     const result = await runPython(
-      code,
+      codeRef.current,
       {
         onStatus: setStatus,
         onStream: (stream, text) =>
@@ -102,7 +115,7 @@ export default function CodeCell({
             return [...prev, { stream, text }];
           }),
       },
-      { ns: `cell:${cellId.split(":")[0] || cellId}`, timeoutMs: 30_000 }
+      { ns: `cell:${rawCellId.split(":")[0] || rawCellId}`, timeoutMs: 30_000 }
     );
     setStatus(null);
     setRunning(false);
@@ -117,7 +130,7 @@ export default function CodeCell({
       }
       onComplete?.();
     }
-  }, [cellId, code, onComplete]);
+  }, [rawCellId, onComplete]);
 
   const autoRan = useRef(false);
   useEffect(() => {
@@ -135,49 +148,35 @@ export default function CodeCell({
   }, []);
 
   const handleReset = useCallback(async () => {
-    if (!confirm("코드를 처음 상태로 되돌리시겠습니까? 수정한 내용은 사라집니다.")) return;
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
+    dirtyRef.current = false;
     await resetCellCode(cellId);
+    codeRef.current = starterCode;
     setCode(starterCode);
     setOutput([]);
     setErrored(false);
   }, [cellId, starterCode]);
 
-  const handleMount: OnMount = (editor) => {
-    editor.updateOptions({ minimap: { enabled: false } });
-  };
-
   const lineCount = Math.max(code.split("\n").length, 3);
-  const editorHeight = Math.min(Math.max(lineCount * 19 + 16, 90), 420);
-  // 저장된 코드를 읽는 동안과 Monaco가 뜨는 동안에도 같은 높이로 코드를 보여 줘서
-  // 편집기로 바뀔 때 화면이 출렁이지 않게 한다.
-  const placeholder = (
-    <pre
-      aria-busy="true"
-      style={{ height: editorHeight }}
-      className="m-0 w-full overflow-hidden bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[12.5px] leading-[19px] text-ink"
-    >
-      {code}
-    </pre>
-  );
+  const minHeight = Math.min(Math.max(lineCount * 21 + 20, 96), 420);
 
   return (
     <div ref={containerRef} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
         <span className="font-mono text-[11px] text-ink-muted">Python · 편집·실행 가능</span>
         <div className="flex items-center gap-1">
-          <button onClick={handleReset} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
+          <button type="button" onClick={handleReset} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
             초기화
           </button>
           {running ? (
-            <button onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
               중단
             </button>
           ) : (
-            <button onClick={handleRun} disabled={!loaded} className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={handleRun} disabled={!loaded} title="Shift+Enter" className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
               <Icon name="play" size={12} />
               실행
             </button>
@@ -185,27 +184,15 @@ export default function CodeCell({
         </div>
       </div>
       {loaded ? (
-        <Editor
-          height={editorHeight}
-          defaultLanguage="python"
-          value={code}
-          onChange={onChange}
-          theme={theme}
-          beforeMount={defineEditorThemes}
-          onMount={handleMount}
-          options={{
-            fontSize: 12.5,
-            fontFamily: "var(--font-mono, ui-monospace, monospace)",
-            lineNumbers: "on",
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            padding: { top: 10, bottom: 10 },
-            renderLineHighlight: "none",
-          }}
-          loading={placeholder}
-        />
+        <PythonEditor value={code} onChange={onChange} onRun={handleRun} readOnly={running} minHeight={minHeight} maxHeight={440} />
       ) : (
-        placeholder
+        <pre
+          aria-busy="true"
+          style={{ minHeight }}
+          className="m-0 w-full overflow-hidden bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[13px] leading-[1.6] text-ink"
+        >
+          {code}
+        </pre>
       )}
       {(status || output.length > 0) && (
         <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 font-mono text-[12.5px] leading-relaxed">

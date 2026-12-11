@@ -669,7 +669,7 @@ body,
 }
 
 body:has(.journey) {
-  font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-ui);
   letter-spacing: normal;
 }
 

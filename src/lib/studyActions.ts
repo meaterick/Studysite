@@ -8,9 +8,9 @@ import { parseMarkdown } from "@/content/markdown";
 import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateRule } from "./rateLimit";
-import { ensureLessonState, getLearningRecord, readRecallState, updateLearningRecord, type RecallMark, type ReviewStatus } from "./learningStore";
+import { getLearningRecord, updateLessonItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
 import { normalizeOutput } from "./labHarness";
-import { canOpenLesson, lessonProgress, moduleStatus } from "./study";
+import { canOpenLesson, moduleStatus } from "./study";
 import { lessonHref, moduleHref, recallHref } from "./routes";
 
 // 모든 액션은 브라우저에서 임의로 호출될 수 있으므로, 화면에서 이미 막았더라도 여기서 로그인·잠금·입력값을 다시 검증한다.
@@ -55,8 +55,7 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
   const check = lesson.checks.find((c) => c.key === key);
   if (!check || !Number.isInteger(choice) || choice < 0 || choice >= check.choices.length) throw new Error("INVALID_CHOICE");
   const correct = choice === check.answer;
-  const result = await updateLearningRecord(user.id, (record) => {
-    const st = ensureLessonState(record, lesson.id);
+  const result = updateLessonItem(user.id, lesson.id, (st) => {
     st.startedAt ??= new Date().toISOString();
     const prev = st.checks[key] ?? { correct: false, attempts: 0, wrong: [] };
     if (!prev.correct) {
@@ -67,7 +66,8 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
       };
     }
     let credited = false;
-    if (credit && !st.completedAt && !st.creditedAt && lessonProgress(lesson, st, record).ready) {
+    const allChecksDone = lesson.checks.every((c) => st.checks[c.key]?.correct);
+    if (credit && !st.completedAt && !st.creditedAt && allChecksDone) {
       st.creditedAt = new Date().toISOString();
       credited = true;
     }
@@ -94,8 +94,7 @@ export async function saveDescriptive(lessonId: string, key: string, text: strin
   if (!item) throw new Error("INVALID_QUESTION");
   const trimmed = String(text ?? "").trim().slice(0, ANSWER_MAX);
   if (!trimmed) return { ok: false as const, error: "답안을 먼저 작성해 주십시오." };
-  await updateLearningRecord(user.id, (record) => {
-    const st = ensureLessonState(record, lesson.id);
+  updateLessonItem(user.id, lesson.id, (st) => {
     st.startedAt ??= new Date().toISOString();
     const prev = st.answers[key];
     st.answers[key] = { text: trimmed, answeredAt: new Date().toISOString(), review: prev?.review, checkedPoints: prev?.checkedPoints };
@@ -115,8 +114,8 @@ export async function reviewDescriptive(lessonId: string, key: string, review: R
   const item = lesson.descriptive?.find((d) => d.key === key);
   if (!item || (review !== "correct" && review !== "incorrect")) throw new Error("INVALID_REVIEW");
   const points = [...new Set((Array.isArray(checkedPoints) ? checkedPoints : []).filter((i) => Number.isInteger(i) && i >= 0 && i < item.keyPoints.length))];
-  const saved = await updateLearningRecord(user.id, (record) => {
-    const answer = ensureLessonState(record, lesson.id).answers[key];
+  const saved = updateLessonItem(user.id, lesson.id, (st) => {
+    const answer = st.answers[key];
     if (answer) {
       answer.review = review;
       answer.checkedPoints = points;
@@ -156,8 +155,8 @@ export async function answerPredict(lessonId: string, key: string, answer: strin
   if (!text.trim()) return { ok: false as const, error: "예상 출력을 먼저 적어 주십시오." };
   const accepted = [item.expected, ...(item.alternatives ?? [])].map(normalizeOutput);
   const correct = accepted.includes(normalizeOutput(text));
-  const s = await updateLearningRecord(user.id, (record) => {
-    const st = ensureLessonState(record, lesson.id);
+  const s = updateLessonItem(user.id, lesson.id, (st) => {
+    st.startedAt ??= new Date().toISOString();
     const prev = st.predicts[key] ?? { attempts: 0 };
     if (prev.correct) return prev;
     const attempts = prev.attempts + 1;
@@ -173,8 +172,8 @@ export async function revealPredict(lessonId: string, key: string): Promise<Pred
   limit(user.id, "learn", RATE_RULES.learningWrite);
   const item = lesson.predicts?.find((p) => p.key === key);
   if (!item) throw new Error("INVALID_QUESTION");
-  const s = await updateLearningRecord(user.id, (record) => {
-    const st = ensureLessonState(record, lesson.id);
+  const s = updateLessonItem(user.id, lesson.id, (st) => {
+    st.startedAt ??= new Date().toISOString();
     st.predicts[key] = { ...(st.predicts[key] ?? { attempts: 0 }), revealed: true };
     return st.predicts[key];
   });
@@ -186,12 +185,13 @@ export async function revealPredict(lessonId: string, key: string): Promise<Pred
 /** 확인 문제를 모두 맞힌 레슨을 완료로 기록하고 다음 레슨으로 이동한다. */
 export async function completeLesson(lessonId: string) {
   const { user, lesson, module } = await loadLessonContext(lessonId);
-  const record = getLearningRecord(user.id);
-  const st = ensureLessonState(record, lesson.id);
-  if (!lessonProgress(lesson, st, record).ready) return { ok: false as const, error: "확인 문제를 모두 맞힌 뒤에 레슨을 완료할 수 있습니다." };
-  await updateLearningRecord(user.id, (r) => {
-    ensureLessonState(r, lesson.id).completedAt ??= new Date().toISOString();
+  limit(user.id, "learn", RATE_RULES.learningWrite);
+  const ready = updateLessonItem(user.id, lesson.id, (st) => {
+    const ok = lesson.checks.every((c) => st.checks[c.key]?.correct);
+    if (ok) st.completedAt ??= new Date().toISOString();
+    return ok;
   });
+  if (!ready) return { ok: false as const, error: "확인 문제를 모두 맞힌 뒤에 레슨을 완료할 수 있습니다." };
   // 핵심 레슨은 같은 모듈의 다음 핵심 레슨으로, 마지막 핵심 레슨이면 백지 복습(없으면 모듈 개요)으로 간다.
   // 보충·심화 레슨은 다음 선택 레슨으로, 없으면 모듈 개요로 간다.
   const after = module.lessons.slice(lesson.order);
@@ -223,10 +223,12 @@ export async function saveRecall(moduleSlug: string, answers: Record<string, str
   if (submit && Object.values(clean).some((v) => !v.trim())) {
     return { ok: false as const, error: "모든 칸을 채운 뒤 제출해 주십시오. 떠오르지 않는 부분은 '기억나지 않음'이라고 적어도 됩니다." };
   }
-  await updateLearningRecord(user.id, (record) => {
-    const prev = readRecallState(record, module.slug);
+  updateRecallItem(user.id, module.slug, (prev) => {
     const now = new Date().toISOString();
-    record.recalls[module.slug] = { ...prev, answers: clean, savedAt: now, submittedAt: submit ? prev.submittedAt ?? now : prev.submittedAt };
+    return {
+      next: { ...prev, answers: clean, savedAt: now, submittedAt: submit ? prev.submittedAt ?? now : prev.submittedAt },
+      result: undefined,
+    };
   });
   refresh();
   return { ok: true as const };
@@ -237,9 +239,9 @@ export async function markRecall(moduleSlug: string, field: string, mark: Recall
   limit(user.id, "learn", RATE_RULES.learningWrite);
   const keys = module.recall.map(recallKey);
   if (!keys.includes(field) || (mark !== "ok" && mark !== "weak")) throw new Error("INVALID_MARK");
-  await updateLearningRecord(user.id, (record) => {
-    const prev = readRecallState(record, module.slug);
-    record.recalls[module.slug] = { ...prev, marks: { ...prev.marks, [field]: mark } };
-  });
+  updateRecallItem(user.id, module.slug, (prev) => ({
+    next: { ...prev, marks: { ...prev.marks, [field]: mark } },
+    result: undefined,
+  }));
   refresh();
 }

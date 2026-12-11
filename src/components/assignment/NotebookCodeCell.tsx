@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import "@/lib/monacoSetup";
-import Editor, { type OnMount } from "@monaco-editor/react";
+import { memo, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
+import PythonEditor from "@/components/editor/PythonEditor";
 import type { NotebookCell } from "@/lib/notebook";
 import CellOutputs from "./CellOutputs";
-import { defineEditorThemes, useEditorTheme } from "./useEditorTheme";
 
 /**
- * 과제 노트북의 코드 셀. 화면 근처에 오기 전까지는 가벼운 정적 코드 블록으로 보여 주고,
- * 가까워지면 Monaco 편집기로 바꾼다(셀이 많아도 처음 열 때 느려지지 않도록).
+ * 과제/프로젝트 노트북의 코드 셀. React.memo로 감싸 다른 셀 입력 시 전체 재렌더를 막는다.
  */
-export default function NotebookCodeCell({
+const NotebookCodeCell = memo(function NotebookCodeCell({
   cell,
   label,
   execCount,
@@ -39,12 +36,6 @@ export default function NotebookCodeCell({
 }) {
   const [active, setActive] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const runRef = useRef(onRun);
-  const theme = useEditorTheme();
-
-  useEffect(() => {
-    runRef.current = onRun;
-  }, [onRun]);
 
   useEffect(() => {
     if (active) return;
@@ -57,20 +48,14 @@ export default function NotebookCodeCell({
           io.disconnect();
         }
       },
-      { rootMargin: "600px" }
+      { rootMargin: "400px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [active]);
 
-  const handleMount: OnMount = (editor, monaco) => {
-    editor.updateOptions({ minimap: { enabled: false } });
-    // Shift+Enter로 셀 실행 (Jupyter와 같은 단축키)
-    editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => runRef.current());
-  };
-
   const lineCount = Math.max(cell.source.split("\n").length, 3);
-  const editorHeight = Math.min(Math.max(lineCount * 19 + 20, 90), 520);
+  const minHeight = Math.min(Math.max(lineCount * 21 + 20, 96), 400);
   const state = !cell.executedAt
     ? { text: "실행 전", cls: "text-ink-muted" }
     : cell.stale
@@ -89,12 +74,7 @@ export default function NotebookCodeCell({
         </div>
         <div className="flex items-center gap-1.5">
           {onReset && (
-            <button
-              type="button"
-              onClick={onReset}
-              disabled={running}
-              className="btn btn-ghost btn-sm min-h-7 px-3 text-xs"
-            >
+            <button type="button" onClick={onReset} disabled={running} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
               시작 코드로
             </button>
           )}
@@ -120,33 +100,23 @@ export default function NotebookCodeCell({
         </div>
       </div>
       {active ? (
-        <Editor
-          height={editorHeight}
-          defaultLanguage="python"
+        <PythonEditor
           value={cell.source}
-          onChange={(v) => onChange(v ?? "")}
-          theme={theme}
-          beforeMount={defineEditorThemes}
-          onMount={handleMount}
-          loading={<div className="py-6 text-center text-xs text-ink-muted">편집기를 불러오고 있습니다…</div>}
-          options={{
-            fontSize: 12.5,
-            fontFamily: "var(--font-mono, ui-monospace, monospace)",
-            lineNumbers: "on",
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            padding: { top: 10, bottom: 10 },
-            renderLineHighlight: "none",
-            tabSize: 4,
-            readOnly: running,
-          }}
+          onChange={onChange}
+          onRun={onRun}
+          readOnly={running}
+          minHeight={minHeight}
+          maxHeight={520}
+          ariaLabel={label ?? "노트북 코드 셀"}
         />
       ) : (
-        <div onClick={() => setActive(true)} className="cursor-text">
+        <button type="button" onClick={() => setActive(true)} className="block w-full cursor-text text-left">
           <CodeBlock lang="python" code={cell.source || " "} />
-        </div>
+        </button>
       )}
       <CellOutputs outputs={cell.outputs} status={status} />
     </div>
   );
-}
+});
+
+export default NotebookCodeCell;

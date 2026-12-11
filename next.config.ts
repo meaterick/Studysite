@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
   // server + pruned node_modules into .next/standalone so the OCI box only
   // ever has to run `node server.js`, never `npm install`/`next build`.
   output: "standalone",
+  // images.unoptimized=true이므로 미사용 sharp/@img 네이티브 바이너리(~38 MB)를 standalone 번들에서 제외한다.
+  outputFileTracingExcludes: {
+    "/**": ["./node_modules/@img/**", "./node_modules/sharp/**"],
+  },
   // 응답에 프레임워크 이름(x-powered-by: Next.js)을 싣지 않는다. 자동 스캐너가 버전별 취약점을 고르는 단서를 줄인다.
   poweredByHeader: false,
   experimental: {

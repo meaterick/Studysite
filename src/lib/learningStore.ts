@@ -126,24 +126,33 @@ function flatten(record: LearningRecord): FlatItem[] {
   return items;
 }
 
+function safeParseJson<T>(raw: string): T | null {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
 function assemble(rows: ItemRow[]): LearningRecord {
   const record = emptyRecord();
   for (const row of rows) {
-    const value = JSON.parse(row.data);
+    const value = safeParseJson<Record<string, unknown>>(row.data);
+    if (!value || typeof value !== "object") continue;
     switch (row.kind) {
       case "lesson":
-        record.lessons[row.item_id] = value;
+        record.lessons[row.item_id] = value as unknown as LessonState;
         break;
       case "exercise":
-        record.exercises[row.item_id] = value;
+        record.exercises[row.item_id] = value as unknown as ExerciseState;
         break;
       case "recall":
-        record.recalls[row.week_slug] = value;
+        record.recalls[row.week_slug] = value as unknown as RecallState;
         break;
       case "meta": {
-        const { feedbackSeenAt, seenGrades, ...rest } = value ?? {};
-        record.feedbackSeenAt = feedbackSeenAt;
-        record.seenGrades = seenGrades;
+        const { feedbackSeenAt, seenGrades, ...rest } = value;
+        record.feedbackSeenAt = typeof feedbackSeenAt === "string" ? feedbackSeenAt : undefined;
+        record.seenGrades = Array.isArray(seenGrades) ? (seenGrades as string[]) : undefined;
         record.metaExtra = rest;
         break;
       }
@@ -180,6 +189,79 @@ function writeItems(userId: string, record: LearningRecord, updatedAt: string, p
 
 export function getLearningRecord(userId: string): LearningRecord {
   return assemble(readItems(userId));
+}
+
+/** 단일 레슨 행만 트랜잭션 안에서 읽고 갱신한다(전체 180+ 레슨 재직렬화 방지). */
+export function updateLessonItem<T>(userId: string, lessonId: string, mutate: (state: LessonState) => T): T {
+  return tx(() => {
+    const row = get<{ data: string }>(
+      "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'lesson' AND week_slug = '' AND item_id = ?",
+      userId,
+      lessonId
+    );
+    const parsed = row ? safeParseJson<LessonState>(row.data) : null;
+    const state: LessonState = {
+      checks: parsed?.checks ?? {},
+      answers: parsed?.answers ?? {},
+      predicts: parsed?.predicts ?? {},
+      startedAt: parsed?.startedAt,
+      completedAt: parsed?.completedAt,
+      creditedAt: parsed?.creditedAt,
+    };
+    const result = mutate(state);
+    const serialized = JSON.stringify(state);
+    if (!row || row.data !== serialized) {
+      run(UPSERT_ITEM, userId, "lesson", "", lessonId, serialized, state.completedAt ?? state.creditedAt ?? null, new Date().toISOString());
+    }
+    return result;
+  });
+}
+
+/** 단일 코딩 실습 행만 트랜잭션 안에서 읽고 갱신한다. */
+export function updateExerciseItem<T>(userId: string, exerciseId: string, mutate: (prev: ExerciseState | undefined) => { next: ExerciseState; result: T }): T {
+  return tx(() => {
+    const row = get<{ data: string }>(
+      "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'exercise' AND week_slug = '' AND item_id = ?",
+      userId,
+      exerciseId
+    );
+    const prev = row ? safeParseJson<ExerciseState>(row.data) ?? undefined : undefined;
+    const { next, result } = mutate(prev);
+    const serialized = JSON.stringify(next);
+    if (!row || row.data !== serialized) {
+      run(UPSERT_ITEM, userId, "exercise", "", exerciseId, serialized, next.passedAt ?? null, new Date().toISOString());
+    }
+    return result;
+  });
+}
+
+/** 단일 모듈 백지 복습 행만 트랜잭션 안에서 읽고 갱신한다. */
+export function updateRecallItem<T>(userId: string, moduleSlug: string, mutate: (prev: RecallState) => { next: RecallState; result: T }): T {
+  return tx(() => {
+    const row = get<{ data: string }>(
+      "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'recall' AND week_slug = ? AND item_id = ''",
+      userId,
+      moduleSlug
+    );
+    const parsed = row ? safeParseJson<RecallState>(row.data) : null;
+    const prev: RecallState = { ...parsed, answers: parsed?.answers ?? {}, marks: parsed?.marks ?? {} };
+    const { next, result } = mutate(prev);
+    const serialized = JSON.stringify(next);
+    if (!row || row.data !== serialized) {
+      run(UPSERT_ITEM, userId, "recall", moduleSlug, "", serialized, next.submittedAt ?? null, new Date().toISOString());
+    }
+    return result;
+  });
+}
+
+/** 단일 코딩 실습 행만 읽기 */
+export function getExerciseItem(userId: string, exerciseId: string): ExerciseState | undefined {
+  const row = get<{ data: string }>(
+    "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'exercise' AND week_slug = '' AND item_id = ?",
+    userId,
+    exerciseId
+  );
+  return row ? safeParseJson<ExerciseState>(row.data) ?? undefined : undefined;
 }
 
 /** 기록을 읽고 고친 뒤 바뀐 부분만 저장한다. 읽기부터 쓰기까지 한 트랜잭션이라 동시 저장에도 안전하다. */
@@ -286,7 +368,12 @@ export function readLessonAnswers(lessonId: string): Map<string, Record<string, 
     `SELECT user_id, data FROM learning_items WHERE kind = 'lesson' AND item_id = ? AND json_extract(data, '$.answers') != '{}'`,
     lessonId
   );
-  return new Map(rows.map((r) => [r.user_id, (JSON.parse(r.data) as LessonState).answers ?? {}]));
+  const out = new Map<string, Record<string, AnswerState>>();
+  for (const r of rows) {
+    const parsed = safeParseJson<LessonState>(r.data);
+    if (parsed) out.set(r.user_id, parsed.answers ?? {});
+  }
+  return out;
 }
 
 /** 서술형 답안 수(레슨별, 스터디원 기준): 전체·보완 필요로 자기평가한 수 */
@@ -303,7 +390,12 @@ export function descriptiveCountsByLesson(): Map<string, { total: number; weak: 
 /** 한 모듈의 백지 복습(사용자 id → 상태) */
 export function readModuleRecalls(moduleSlug: string): Map<string, RecallState> {
   const rows = all<{ user_id: string; data: string }>(`SELECT user_id, data FROM learning_items WHERE kind = 'recall' AND week_slug = ?`, moduleSlug);
-  return new Map(rows.map((r) => [r.user_id, JSON.parse(r.data) as RecallState]));
+  const out = new Map<string, RecallState>();
+  for (const r of rows) {
+    const parsed = safeParseJson<RecallState>(r.data);
+    if (parsed) out.set(r.user_id, parsed);
+  }
+  return out;
 }
 
 /** 서술형 답안 수(사용자별): 전체·보완 필요로 자기평가한 수 */

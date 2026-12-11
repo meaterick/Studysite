@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { findExercise } from "@/content/course";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES } from "./rateLimit";
-import { getLearningRecord, updateLearningRecord, type ExerciseState } from "./learningStore";
+import { getExerciseItem, getLearningRecord, updateExerciseItem, type ExerciseState } from "./learningStore";
 import { canOpenLesson, moduleStatus } from "./study";
 import { assignmentHref, lessonHref } from "./routes";
 
@@ -37,19 +37,21 @@ export async function recordExerciseGrade(exerciseId: string, passed: number, to
   if (!consumeRate(`learn:${userId}`, RATE_RULES.learningWrite)) return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   const t = count(total, 100);
   const p = Math.min(count(passed, 100), t);
-  const firstPass = await updateLearningRecord(userId, (record) => {
-    const prev = record.exercises[exerciseId] ?? emptyState(t);
+  const firstPass = updateExerciseItem(userId, exerciseId, (existing) => {
+    const prev = existing ?? emptyState(t);
     const now = new Date().toISOString();
     const solved = t > 0 && p === t;
-    record.exercises[exerciseId] = {
-      ...prev,
-      attempts: prev.attempts + 1,
-      bestPassed: Math.max(prev.bestPassed, p),
-      total: t,
-      lastGradedAt: now,
-      passedAt: prev.passedAt ?? (solved ? now : undefined),
+    return {
+      next: {
+        ...prev,
+        attempts: prev.attempts + 1,
+        bestPassed: Math.max(prev.bestPassed, p),
+        total: t,
+        lastGradedAt: now,
+        passedAt: prev.passedAt ?? (solved ? now : undefined),
+      },
+      result: solved && !prev.passedAt,
     };
-    return solved && !prev.passedAt;
   });
   if (firstPass) refresh();
   return { ok: true as const };
@@ -60,9 +62,9 @@ export async function recordExerciseHint(exerciseId: string, shown: number) {
   const { userId, exercise } = await loadExercise(exerciseId);
   if (!consumeRate(`learn:${userId}`, RATE_RULES.learningWrite)) throw new RateLimitError();
   const n = count(shown, exercise.hints.length);
-  await updateLearningRecord(userId, (record) => {
-    const prev = record.exercises[exerciseId] ?? emptyState();
-    record.exercises[exerciseId] = { ...prev, hintsUsed: Math.max(prev.hintsUsed, n) };
+  updateExerciseItem(userId, exerciseId, (existing) => {
+    const prev = existing ?? emptyState();
+    return { next: { ...prev, hintsUsed: Math.max(prev.hintsUsed, n) }, result: undefined };
   });
 }
 
@@ -73,12 +75,12 @@ export async function recordExerciseHint(exerciseId: string, shown: number) {
 export async function getExerciseSolution(exerciseId: string) {
   const { userId, exercise } = await loadExercise(exerciseId);
   if (!consumeRate(`learn:${userId}`, RATE_RULES.learningWrite)) throw new RateLimitError();
-  const state = getLearningRecord(userId).exercises[exerciseId];
+  const state = getExerciseItem(userId, exerciseId);
   const allowed = !!state?.passedAt || (!!state && state.attempts > 0 && state.hintsUsed >= exercise.hints.length);
   if (!allowed) return { ok: false as const, error: "한 번 이상 채점하고 힌트를 모두 확인한 뒤에 모범 답안을 볼 수 있습니다." };
-  await updateLearningRecord(userId, (r) => {
-    const prev = r.exercises[exerciseId];
-    if (prev) prev.solutionViewedAt ??= new Date().toISOString();
+  updateExerciseItem(userId, exerciseId, (existing) => {
+    const prev = existing ?? emptyState();
+    return { next: { ...prev, solutionViewedAt: prev.solutionViewedAt ?? new Date().toISOString() }, result: undefined };
   });
   return { ok: true as const, solution: exercise.solution };
 }

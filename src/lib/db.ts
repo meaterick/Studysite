@@ -295,6 +295,17 @@ MIGRATIONS.push({ version: 8, name: "session-version-and-content-reports", sql: 
   CREATE INDEX IF NOT EXISTS idx_content_reports_status ON content_reports (status, created_at DESC);
 ` });
 
+// v9: learning_items 집계용 복합 인덱스 추가 및 보안 테이블 매 INSERT O(N) 트리거 제거(60초 배치 프루닝으로 이관).
+MIGRATIONS.push({ version: 9, name: "learning-indexes-and-batched-security-caps", sql: `
+  CREATE INDEX IF NOT EXISTS idx_learning_items_kind_item ON learning_items (kind, item_id);
+  CREATE INDEX IF NOT EXISTS idx_learning_items_kind_week ON learning_items (kind, week_slug);
+  DROP TRIGGER IF EXISTS security_events_cap;
+  DROP TRIGGER IF EXISTS security_detection_cap;
+  DROP TRIGGER IF EXISTS security_ip_history_cap;
+  DROP TRIGGER IF EXISTS security_case_history_cap;
+  DROP TRIGGER IF EXISTS security_host_seen_cap;
+` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

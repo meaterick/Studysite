@@ -17,7 +17,7 @@ test("security regression", async (t) => {
   const { SignJWT } = await import("jose");
   const { all, get, run, tx, SCHEMA_VERSION } = await import("../../src/lib/db");
   const { findOrCreateGoogleUser } = await import("../../src/lib/userStore");
-  const { recordSecurityEvent, securityRequest, securityFilters, querySecurityEvents, pruneSecurityEvents } = await import("../../src/lib/securityEvents");
+  const { recordSecurityEvent, securityRequest, securityFilters, querySecurityEvents, pruneSecurityEvents, pruneSecurityTableCaps } = await import("../../src/lib/securityEvents");
   const { isProbePath, logPath } = await import("../../src/lib/securityPolicy");
   const { recentEdgeEvents } = await import("../../src/lib/securityEdgeLog");
   const { proxy } = await import("../../src/proxy");
@@ -135,6 +135,7 @@ test("security regression", async (t) => {
         INSERT INTO security_events (bucket, first_at, last_at, kind, severity, path)
         SELECT 'cap', ?, ?, 'probe', 'high', '/cap/' || x FROM nums`, new Date().toISOString(), new Date().toISOString());
     });
+    pruneSecurityTableCaps();
     assert.equal(get<{ n: number }>("SELECT COUNT(*) AS n FROM security_events")?.n, 10000);
     assert.equal(get("SELECT id FROM security_events WHERE bucket = 'cap' AND path = '/cap/1'"), undefined);
     assert.ok(get("SELECT id FROM security_events WHERE path = '/cap/10005'"));

@@ -109,14 +109,32 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     return () => io.disconnect();
   }, [active, view.locked]);
 
+  const dirtyRef = useRef(false);
   const onChange = useCallback(
     (next: string) => {
       setCode(next);
+      dirtyRef.current = true;
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => saveCellCode(storeKey, next), 400);
+      saveTimer.current = setTimeout(() => {
+        dirtyRef.current = false;
+        void saveCellCode(storeKey, next);
+      }, 400);
     },
     [storeKey, setCode]
   );
+
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+      }
+      if (dirtyRef.current) {
+        dirtyRef.current = false;
+        void saveCellCode(storeKey, codeRef.current);
+      }
+    };
+  }, [storeKey]);
 
   const execute = useCallback(async (program: string, ns: string, onStream?: RunHandlers["onStream"]) => {
     let timer: ReturnType<typeof setTimeout> | null = null;

@@ -173,7 +173,7 @@ export async function deleteUser(id: string): Promise<void> {
     return ids;
   });
   removeSubmissionUploads(submissionIds);
-  deleteUserDrafts(id);
+  await deleteUserDrafts(id);
 }
 
 export { toPublic };
