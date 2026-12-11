@@ -31,6 +31,11 @@ if exists "${LIVE}/fullchain.pem" && exists "${LIVE}/privkey.pem"; then HAS_CERT
 common_server() {
   cat <<NGINX
     server_tokens off;
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
     access_log ${SECURITY_LOG} aegis_security buffer=32k flush=5s if=\$aegis_security_loggable;
     client_max_body_size 10m;            # 과제 첨부(합계 9MB) — next.config.ts의 bodySizeLimit과 맞춤
     client_header_timeout 15s;
@@ -82,12 +87,6 @@ map \$status \$aegis_security_loggable {
     default 0;
 }
 
-gzip on;
-gzip_vary on;
-gzip_comp_level 5;
-gzip_min_length 1024;
-gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
-
 upstream aegis_app {
     server 127.0.0.1:${PORT};
     keepalive 16;
@@ -121,8 +120,8 @@ server {
 }
 
 server {
-    listen 443 ssl default_server;
-    listen [::]:443 ssl default_server;
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
     server_name _;
     server_tokens off;
     ssl_reject_handshake on;
