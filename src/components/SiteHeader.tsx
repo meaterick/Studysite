@@ -15,7 +15,7 @@ function AuthSkeleton() {
   return <span aria-hidden className="h-8 w-20 animate-pulse rounded-full bg-[var(--surface-card-2)]" />;
 }
 
-/** 픽셀 감성의 간결한 meatericked 브랜드 마크 */
+/** 픽셀 감성의 간결한 meaterickedu 브랜드 마크 */
 function BrandMark() {
   return (
     <svg width="24" height="24" viewBox="0 0 12 12" aria-hidden="true" className="pixelated h-6 w-6 shrink-0">
@@ -35,9 +35,9 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-page/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="meatericked 홈" className="flex shrink-0 items-center gap-2.5">
+        <Link href="/" aria-label="meaterickedu 홈" className="flex shrink-0 items-center gap-2.5">
           <BrandMark />
-          <span className="font-mono text-[15px] font-bold tracking-[-0.03em] text-ink">meatericked</span>
+          <span className="font-mono text-[15px] font-bold tracking-[-0.03em] text-ink">meaterickedu</span>
         </Link>
 
         {/* md 이상: 한 줄 가로 메뉴 */}

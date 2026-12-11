@@ -1,12 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import PythonEditor from "@/components/editor/PythonEditor";
 import { forceStop, runPython, type RunStatus } from "@/lib/pyRunner";
 import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
 import { useUserScope } from "@/components/UserScope";
 import Icon from "@/components/Icon";
+
+const COLLAPSE_KEY = "meaterickedu:workbench-collapsed";
+const collapseListeners = new Set<() => void>();
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeCollapsed(next: boolean) {
+  try {
+    if (next) localStorage.setItem(COLLAPSE_KEY, "1");
+    else localStorage.removeItem(COLLAPSE_KEY);
+  } catch {
+    // 무시
+  }
+  collapseListeners.forEach((cb) => cb());
+}
+
+function subscribeCollapsed(cb: () => void) {
+  collapseListeners.add(cb);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === COLLAPSE_KEY) cb();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    collapseListeners.delete(cb);
+    window.removeEventListener("storage", onStorage);
+  };
+}
 
 export type WorkbenchTabId = "exercises" | "predicts" | "checks" | "scratchpad";
 
@@ -85,8 +118,24 @@ export default function SplitLessonWorkspace({
   const [mobileView, setMobileView] = useState<"reading" | "workbench">("reading");
   const [tab, setTab] = useState<WorkbenchTabId>(defaultTab);
   const [menuOpen, setMenuOpen] = useState(false);
+  const workbenchCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const draggingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const toggleWorkbench = useCallback(() => {
+    writeCollapsed(!readCollapsed());
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "\\") {
+        e.preventDefault();
+        toggleWorkbench();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleWorkbench]);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -197,6 +246,22 @@ export default function SplitLessonWorkspace({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* 데스크톱 실습 워크벤치 접기/펼치기 버튼 */}
+            <button
+              type="button"
+              onClick={toggleWorkbench}
+              aria-expanded={!workbenchCollapsed}
+              aria-controls="lesson-workbench-pane"
+              title={workbenchCollapsed ? "실습 패널 펼치기 (Ctrl+\\)" : "실습 패널 접기 (Ctrl+\\)"}
+              className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition lg:inline-flex ${
+                workbenchCollapsed
+                  ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-ink hover:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)]"
+                  : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
+              }`}
+            >
+              <Icon name={workbenchCollapsed ? "panelRightOpen" : "panelRightClose"} size={14} />
+              <span>{workbenchCollapsed ? `실습 펼치기 (${totalAutoItems})` : "실습 접기"}</span>
+            </button>
             {topRightActions}
             <div className="hidden items-center gap-1 sm:flex">
               {prevHref && (
@@ -258,13 +323,27 @@ export default function SplitLessonWorkspace({
         {/* 좌측: 개념 본문 패널 */}
         <section
           aria-label="개념 본문"
-          style={{ flexBasis: `${splitPct}%` }}
-          className={`min-w-0 lg:block lg:h-full lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-[var(--border-hairline)] ${
-            mobileView === "reading" ? "block" : "hidden"
-          }`}
+          style={workbenchCollapsed ? undefined : { flexBasis: `${splitPct}%` }}
+          className={`min-w-0 lg:block lg:h-full lg:overflow-y-auto ${
+            workbenchCollapsed ? "lg:flex-1" : "lg:shrink-0 lg:border-r lg:border-[var(--border-hairline)]"
+          } ${mobileView === "reading" ? "block" : "hidden"}`}
         >
-          <div className="mx-auto max-w-[44rem] px-4 py-8 sm:px-7 sm:py-10">
+          <div className={`mx-auto px-4 py-8 sm:px-7 sm:py-10 ${workbenchCollapsed ? "max-w-[50rem]" : "max-w-[44rem]"}`}>
             {readingPane}
+
+            {/* 데스크톱에서 실습 패널이 접혀 있을 때 본문 하단에서 바로 펼치기 */}
+            {workbenchCollapsed && (
+              <div className="mt-10 hidden items-center justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-4 lg:flex">
+                <div>
+                  <p className="text-sm font-semibold text-ink">개념을 다 읽으셨나요?</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">접어 둔 실습·문제 패널을 펼쳐 바로 확인하고 도트 캐릭터 경험치를 쌓아 보세요.</p>
+                </div>
+                <button type="button" onClick={() => writeCollapsed(false)} className="btn btn-primary btn-sm shrink-0">
+                  <Icon name="panelRightOpen" size={14} />
+                  실습 · 문제 펼치기 ({totalAutoItems})
+                </button>
+              </div>
+            )}
 
             {/* 모바일에서 바로 실습으로 넘어가기 버튼 */}
             <div className="mt-10 lg:hidden">
@@ -307,28 +386,31 @@ export default function SplitLessonWorkspace({
         </section>
 
         {/* 데스크톱 드래그 분할 핸들 */}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="본문과 실습 영역 너비 조절"
-          tabIndex={0}
-          onMouseDown={startDrag}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") setSplitPct((p) => Math.max(32, p - 4));
-            if (e.key === "ArrowRight") setSplitPct((p) => Math.min(68, p + 4));
-          }}
-          className="hidden w-1.5 shrink-0 cursor-col-resize bg-transparent transition hover:bg-[color-mix(in_srgb,var(--accent)_30%,transparent)] focus:bg-[var(--accent)] lg:block"
-        />
+        {!workbenchCollapsed && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="본문과 실습 영역 너비 조절"
+            tabIndex={0}
+            onMouseDown={startDrag}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") setSplitPct((p) => Math.max(32, p - 4));
+              if (e.key === "ArrowRight") setSplitPct((p) => Math.min(68, p + 4));
+            }}
+            className="hidden w-1.5 shrink-0 cursor-col-resize bg-transparent transition hover:bg-[color-mix(in_srgb,var(--accent)_30%,transparent)] focus:bg-[var(--accent)] lg:block"
+          />
+        )}
 
-        {/* 우측: 고정 인터랙티브 워크벤치 패널 */}
+        {/* 우측: 고정 인터랙티브 워크벤치 패널(접힘 시 DOM 유지로 코드·출력 보존) */}
         <section
+          id="lesson-workbench-pane"
           aria-label="실습 및 자동 채점 워크벤치"
-          className={`min-w-0 flex-1 flex-col bg-[var(--surface-page)] lg:flex lg:h-full lg:overflow-hidden ${
-            mobileView === "workbench" ? "flex" : "hidden"
-          }`}
+          className={`min-w-0 flex-1 flex-col bg-[var(--surface-page)] lg:h-full lg:overflow-hidden ${
+            workbenchCollapsed ? "lg:hidden" : "lg:flex"
+          } ${mobileView === "workbench" ? "flex" : "hidden"}`}
         >
           {/* 워크벤치 탭 바 */}
-          <div className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-2.5 sm:px-6">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-2.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="워크벤치 활동">
               {tabs.map((t) => {
                 const active = tab === t.id;
@@ -353,6 +435,16 @@ export default function SplitLessonWorkspace({
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => writeCollapsed(true)}
+              title="실습 패널 접기 (Ctrl+\\)"
+              aria-label="실습 패널 접기"
+              className="hidden shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink lg:inline-flex"
+            >
+              <Icon name="panelRightClose" size={14} />
+              <span>접기</span>
+            </button>
           </div>
 
           {/* 워크벤치 본체(각 탭을 DOM에 유지해 편집 코드와 출력을 보존) */}

@@ -44,7 +44,7 @@ export default function SettingsForm({
             <span>
               <span className="font-medium text-ink">레거시 설정 호환 모드</span>
               <span className="mt-1 block text-sm leading-relaxed text-ink-secondary">
-                구버전 설정 호환용 값입니다. 현재 meatericked 통합 레슨은 모든 학습자에게 자유 탐색을 기본 제공합니다.
+                구버전 설정 호환용 값입니다. 현재 meaterickedu 통합 레슨은 모든 학습자에게 자유 탐색을 기본 제공합니다.
               </span>
             </span>
           </label>

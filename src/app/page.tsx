@@ -14,7 +14,7 @@ import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
 export const metadata = {
-  title: "meatericked | 다분야 자율 학습",
+  title: "meaterickedu | 다분야 자율 학습",
 };
 
 export default async function HomePage() {
@@ -255,7 +255,7 @@ function PublicLanding() {
       {/* 히어로 */}
       <section className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)] lg:items-center">
         <div>
-          <p className="kicker">meatericked · multi-field self-directed learning</p>
+          <p className="kicker">meaterickedu · multi-field self-directed learning</p>
           <h1 className="mt-3 text-3xl font-bold leading-[1.15] tracking-[-0.04em] text-ink sm:text-5xl">
             원하는 분야를 골라,
             <br />

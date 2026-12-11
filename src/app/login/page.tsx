@@ -28,7 +28,7 @@ export default async function LoginPage({
         <rect x="6.5" y="4" width="1.5" height="2" fill="var(--on-accent)" />
         <rect x="5.25" y="5.5" width="1.5" height="2" fill="var(--on-accent)" />
       </svg>
-      <h1 className="page-title">meatericked 로그인</h1>
+      <h1 className="page-title">meaterickedu 로그인</h1>
       <p className="mt-3 text-[15px] text-ink-secondary">처음 로그인하면 학습자 계정이 자동으로 만들어지며 진도와 도트 캐릭터 성장이 저장됩니다.</p>
       {from && returnPath !== "/account" && <p className="callout mt-8 w-full text-left">로그인하면 보려던 페이지로 이동합니다.</p>}
       {error && (

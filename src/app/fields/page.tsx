@@ -20,7 +20,7 @@ export default async function FieldsCatalogPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader
-        eyebrow="meatericked · Open Learning Catalog"
+        eyebrow="meaterickedu · Open Learning Catalog"
         title="학습 분야"
         description="모든 분야는 동등하며 정해진 순서나 잠금이 없습니다. 관심 있는 분야를 선택해 개념 본문과 자동 채점 실습을 한 화면에서 바로 시작해 보십시오."
         actions={
@@ -35,50 +35,68 @@ export default async function FieldsCatalogPage() {
           const prog = record ? fieldAutoProgress(field, record) : undefined;
           const pct = prog ? Math.round(prog.ratio * 100) : 0;
           const prereqs = field.recommendedPrerequisites.map((slug) => getField(slug)).filter(Boolean);
+          const totalHours = Math.max(1, Math.round(field.lessons.reduce((n, l) => n + l.minutes, 0) / 60));
           return (
             <li key={field.slug}>
               <Link
                 href={fieldHref(field.slug)}
-                className="group flex h-full flex-col rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6 transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-card-2)]/60"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-raised)]"
               >
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-ink-muted">
-                    <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />
-                    {field.code}
-                  </span>
-                  <Icon name="arrowRight" size={16} className="text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
-                </div>
+                <div className="h-1.5 w-full" style={{ background: field.color }} />
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold"
+                      style={{
+                        background: `color-mix(in srgb, ${field.color} 15%, transparent)`,
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: field.color }} />
+                      {field.code}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+                      약 {totalHours}시간
+                      <Icon name="arrowRight" size={14} className="transition group-hover:translate-x-0.5 group-hover:text-ink" />
+                    </span>
+                  </div>
 
-                <h2 className="text-lg font-semibold tracking-[-0.02em] text-ink">{field.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{field.summary}</p>
+                  <h2 className="text-lg font-bold tracking-[-0.025em] text-ink group-hover:text-[var(--accent)]">
+                    {field.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{field.summary}</p>
 
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {field.topics.map((topic) => (
-                    <li key={topic} className="rounded-md bg-[var(--surface-card-2)] px-2 py-0.5 text-[11px] text-ink-muted">
-                      {topic}
-                    </li>
-                  ))}
-                </ul>
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {field.topics.map((topic) => (
+                      <li key={topic} className="rounded-lg bg-[var(--surface-card-2)] px-2 py-0.5 text-[11px] text-ink-secondary">
+                        {topic}
+                      </li>
+                    ))}
+                  </ul>
 
-                {prereqs.length > 0 && (
-                  <p className="mt-4 text-xs text-ink-muted">
-                    추천 선수: <span className="text-ink-secondary">{prereqs.map((p) => p!.title).join(", ")}</span>
-                  </p>
-                )}
-
-                <div className="mt-auto pt-5">
-                  {prog && (
-                    <div className="mb-2.5 flex items-center gap-2.5">
-                      <span className="meter block flex-1" aria-hidden="true">
-                        <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
-                      </span>
-                      <span className="text-xs font-medium tabular-nums text-ink-secondary">{pct}%</span>
-                    </div>
+                  {prereqs.length > 0 && (
+                    <p className="mt-4 text-xs text-ink-muted">
+                      추천 선수: <span className="text-ink-secondary">{prereqs.map((p) => p!.title).join(", ")}</span>
+                    </p>
                   )}
-                  <p className="border-t border-[var(--border-hairline)] pt-3 text-xs tabular-nums text-ink-muted">
-                    모듈 {field.modules.length}개 · 레슨 {field.lessons.length}개 · 자동 채점{" "}
-                    {prog ? `${prog.done}/${prog.total}` : `${field.autoGradableTotal}문항`}
-                  </p>
+
+                  <div className="mt-auto pt-5">
+                    {prog && (
+                      <div className="mb-2.5 flex items-center gap-2.5">
+                        <span className="meter block flex-1" aria-hidden="true">
+                          <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
+                        </span>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-ink-secondary">{pct}%</span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 text-xs tabular-nums text-ink-muted">
+                      <span>모듈 {field.modules.length} · 레슨 {field.lessons.length}</span>
+                      <span>
+                        {field.exercisesTotal > 0 ? `실습 ${field.exercisesTotal} · ` : ""}
+                        채점 {prog ? `${prog.done}/${prog.total}` : `${field.autoGradableTotal}`}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </Link>
             </li>

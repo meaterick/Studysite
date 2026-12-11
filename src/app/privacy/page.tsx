@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
-  description: "meatericked 개인정보처리방침",
+  description: "meaterickedu 개인정보처리방침",
 };
 
 const UPDATED_AT = "2026년 12월 12일";
@@ -23,7 +23,7 @@ export default function PrivacyPage() {
     <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader title="개인정보처리방침" description={`시행일 ${UPDATED_AT}`} />
       <p className="text-[15px] leading-8 text-ink-body">
-        meatericked(이하 “서비스”)는 학습 서비스 제공에 필요한 최소한의 개인정보만 처리합니다. 이 방침은
+        meaterickedu(이하 “서비스”)는 학습 서비스 제공에 필요한 최소한의 개인정보만 처리합니다. 이 방침은
         서비스에서 어떤 정보를 왜 처리하는지와 이용자가 행사할 수 있는 권리를 설명합니다.
       </p>
 
