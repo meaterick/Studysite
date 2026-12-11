@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { safeReturnPath } from "@/lib/returnPath";
 
 export const metadata = { title: "로그인" };
@@ -21,9 +20,16 @@ export default async function LoginPage({
 
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center px-4 py-20 text-center sm:py-28">
-      <Image src="/images/aegis-mark.svg" alt="" width={40} height={40} className="mb-8 h-10 w-10" />
-      <h1 className="page-title">로그인</h1>
-      <p className="mt-3 text-[15px] text-ink-secondary">처음 로그인하면 스터디원 계정이 만들어집니다.</p>
+      <svg width="44" height="44" viewBox="0 0 12 12" aria-hidden="true" className="pixelated mb-8 h-11 w-11">
+        <rect x="1" y="1" width="10" height="10" rx="2" fill="var(--accent)" />
+        <rect x="2.5" y="3" width="1.5" height="6" fill="var(--on-accent)" />
+        <rect x="8" y="3" width="1.5" height="6" fill="var(--on-accent)" />
+        <rect x="4" y="4" width="1.5" height="2" fill="var(--on-accent)" />
+        <rect x="6.5" y="4" width="1.5" height="2" fill="var(--on-accent)" />
+        <rect x="5.25" y="5.5" width="1.5" height="2" fill="var(--on-accent)" />
+      </svg>
+      <h1 className="page-title">meatericked 로그인</h1>
+      <p className="mt-3 text-[15px] text-ink-secondary">처음 로그인하면 학습자 계정이 자동으로 만들어지며 진도와 도트 캐릭터 성장이 저장됩니다.</p>
       {from && returnPath !== "/account" && <p className="callout mt-8 w-full text-left">로그인하면 보려던 페이지로 이동합니다.</p>}
       {error && (
         <p role="alert" className="callout callout-danger mt-8 w-full text-left text-[var(--status-critical)]">

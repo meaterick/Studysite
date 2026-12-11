@@ -4,31 +4,26 @@ import { requireAdmin } from "@/lib/dal";
 import { countOpenContentReports } from "@/lib/reportStore";
 import { countUsersByRole } from "@/lib/userStore";
 import { checkStatMap, moduleActivity } from "@/lib/operatorStats";
-import { cohortWeek, getSettings } from "@/lib/settingsStore";
-import { SCHEDULE } from "@/content/curriculum/schedule";
-import { getModule } from "@/content/course";
-import { formatDate } from "@/lib/datetime";
+import { FIELDS, fieldModuleCode } from "@/content/catalog";
 import PageHeader from "@/components/PageHeader";
 import NextStep from "@/components/NextStep";
 
 export const metadata = { title: "운영자 대시보드" };
 
-// 운영자 화면 사이 이동은 위의 운영자 메뉴가 맡는다. 대시보드는 지금 할 일과 모듈별 학습 현황을 보여 준다.
 export default async function OperatorHome() {
   await requireAdmin("/operator");
   const security = securitySummary();
   const openReports = countOpenContentReports();
   const members = countUsersByRole().member;
   const lowChecks = [...checkStatMap().values()].filter((s) => s.low).length;
-  const activity = moduleActivity().filter((a) => a.coreTotal > 0 || a.module.assignment);
-  const settings = getSettings();
-  const week = cohortWeek();
-  const thisWeek = week ? SCHEDULE.find((w) => w.week === week) : undefined;
+  const activity = moduleActivity();
 
   const stats = [
     { label: "미처리 제보", value: openReports, href: "/operator/reports", hot: openReports > 0 },
     { label: "학습자", value: members, href: "/operator/members", hot: false },
+    { label: "학습 분야", value: FIELDS.length, href: "/operator/content", hot: false },
   ];
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader
@@ -46,44 +41,18 @@ export default async function OperatorHome() {
         <NextStep title={`확인이 필요한 오류 제보 ${openReports}건`} href="/operator/reports" cta="제보 확인하기" />
       ) : null}
 
-      <dl className="mt-12 grid grid-cols-2 border-y border-[var(--border-hairline)]">
+      <dl className="mt-12 grid grid-cols-3 border-y border-[var(--border-hairline)]">
         {stats.map((st, i) => (
           <Link
             key={st.label}
             href={st.href}
-            className={`group py-6 pr-4 transition ${i === 1 ? "border-l border-[var(--border-hairline)] pl-5" : ""}`}
+            className={`group py-6 pr-4 transition ${i > 0 ? "border-l border-[var(--border-hairline)] pl-5" : ""}`}
           >
             <dt className="text-xs text-ink-muted transition group-hover:text-ink">{st.label}</dt>
             <dd className={`mt-2 text-[2rem] font-semibold leading-none tracking-[-0.04em] tabular-nums ${st.hot ? "text-[var(--accent)]" : "text-ink"}`}>{st.value}</dd>
           </Link>
         ))}
       </dl>
-
-      <section aria-labelledby="week-heading" className="mt-14">
-        <h2 id="week-heading" className="section-title mb-3">
-          이번 주 일정
-        </h2>
-        {!settings.cohortStart ? (
-          <p className="text-sm leading-relaxed text-ink-muted">
-            기수 시작일을 정하면 기본 일정표(16주)에 따라 이번 주 학습 범위을 보여 줍니다.{" "}
-            <Link href="/operator/settings" className="font-medium text-ink underline underline-offset-4">
-              운영 설정
-            </Link>
-          </p>
-        ) : !thisWeek ? (
-          <p className="text-sm text-ink-muted">
-            {week === 0 ? `기수 시작 전입니다(시작일 ${formatDate(`${settings.cohortStart}T00:00:00+09:00`)}).` : "기본 일정표의 16주가 끝났습니다."}
-          </p>
-        ) : (
-          <div className="border-y border-[var(--border-hairline)] py-4 text-sm">
-            <p className="font-medium text-ink">{thisWeek.week}주 차</p>
-            <p className="mt-1.5 text-ink-secondary">
-              학습: {thisWeek.modules.map((slug) => getModule(slug)).filter(Boolean).map((m) => `${m!.code} ${m!.title}`).join(", ")}
-            </p>
-            {thisWeek.milestone && <p className="mt-1 text-ink-secondary">캡스톤 준비: {thisWeek.milestone}</p>}
-          </div>
-        )}
-      </section>
 
       <section aria-labelledby="activity-heading" className="mt-14">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
@@ -94,35 +63,33 @@ export default async function OperatorHome() {
             {lowChecks > 0 ? `첫 시도 정답률이 낮은 확인 문제 ${lowChecks}개 →` : "콘텐츠 통계 →"}
           </Link>
         </div>
-        <p className="mb-4 text-xs text-ink-muted">스터디원 {members}명 기준 · 시작: 핵심 레슨을 하나 이상 완료 · 완료: 핵심 레슨을 모두 완료</p>
+        <p className="mb-4 text-xs text-ink-muted">학습자 {members}명 기준 · 시작: 레슨 1개 이상 완료 · 완료: 모듈 내 핵심 레슨 완료</p>
         <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)]">
           <table className="data-table">
             <thead>
               <tr>
-                {["모듈", "핵심 레슨", "시작", "완료", ""].map((h) => (
+                {["모듈", "레슨", "시작", "완료", ""].map((h) => (
                   <th key={h}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {activity.map(({ module, coreTotal, started, finished }) => {
-                return (
-                  <tr key={module.slug}>
-                    <td className="min-w-[14rem]">
-                      <span className="mr-2 font-mono text-xs text-ink-muted">{module.code}</span>
-                      <span className="text-ink">{module.title}</span>
-                    </td>
-                    <td className="tabular-nums text-ink-secondary">{coreTotal || "—"}</td>
-                    <td className="tabular-nums text-ink-secondary">{coreTotal ? started : "—"}</td>
-                    <td className="tabular-nums text-ink-secondary">{coreTotal ? finished : "—"}</td>
-                    <td className="text-right">
-                      <Link href={`/operator/content/${module.slug}`} className="btn btn-ghost btn-sm">
-                        문항 통계
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
+              {activity.map(({ module, coreTotal, started, finished }) => (
+                <tr key={module.slug}>
+                  <td className="min-w-[14rem]">
+                    <span className="mr-2 font-mono text-xs text-ink-muted">{fieldModuleCode(module.slug)}</span>
+                    <span className="text-ink">{module.title}</span>
+                  </td>
+                  <td className="tabular-nums text-ink-secondary">{module.lessons.length}</td>
+                  <td className="tabular-nums text-ink-secondary">{coreTotal ? started : "—"}</td>
+                  <td className="tabular-nums text-ink-secondary">{coreTotal ? finished : "—"}</td>
+                  <td className="text-right">
+                    <Link href={`/operator/content/${module.slug}`} className="btn btn-ghost btn-sm">
+                      문항 통계
+                    </Link>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

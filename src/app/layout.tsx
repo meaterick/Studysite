@@ -17,11 +17,11 @@ import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {
   title: {
-    default: "Aegis 스터디 | 분야별 학습",
-    template: "%s | Aegis 스터디",
+    default: "meatericked | 다분야 자율 학습",
+    template: "%s | meatericked",
   },
   description:
-    "Python, 수학과 통계, 데이터 처리, 머신러닝, 딥러닝, 생성형 AI를 분야별로 학습하고 브라우저에서 실습하는 Aegis 스터디입니다.",
+    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meatericked입니다.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -43,9 +43,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-page text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--inverse-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--inverse-fg)] focus:shadow-lg"
+        >
+          본문으로 건너뛰기
+        </a>
         <UserScopeProvider uid={user?.id ?? "guest"}>
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" className="flex-1">{children}</main>
           <SiteFooter />
         </UserScopeProvider>
       </body>

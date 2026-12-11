@@ -124,9 +124,6 @@ export async function proxy(req: NextRequest) {
 
 function isLearningArea(pathname: string): boolean {
   return (
-    pathname === "/progress" ||
-    pathname === "/feedback" ||
-    pathname.startsWith("/modules/") ||
     pathname.startsWith("/learn/") ||
     (pathname.startsWith("/images/") && !PUBLIC_IMAGE_PATHS.has(pathname))
   );

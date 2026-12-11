@@ -76,7 +76,7 @@ export default function AnswerCell({
           value={cell.source}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder ?? "여기에 답안을 작성합니다."}
-          aria-label="답안"
+          aria-label={`답안 (${cell.id})`}
           spellCheck={false}
           className="block w-full resize-none bg-card px-4 py-3 font-[inherit] text-[15px] leading-relaxed text-ink outline-none placeholder:text-ink-muted"
         />

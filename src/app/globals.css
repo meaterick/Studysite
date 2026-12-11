@@ -636,17 +636,19 @@ code {
   }
 }
 
-/* 스크롤바는 모든 화면에서 숨긴다. 스크롤 자체(휠·터치·키보드·드래그)는 그대로 동작한다. */
+/* 얇고 정돈된 스크롤바를 유지해 스크롤 가능 영역을 시각적으로 알 수 있게 한다. */
 html,
 body,
 * {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* 구형 Edge */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
-*::-webkit-scrollbar {
-  display: none; /* Chrome·Safari·Edge */
-  width: 0;
-  height: 0;
+
+/* 픽셀 아트 스프라이트 선명 렌더링 */
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
 /* 화면 모드 버튼: 화이트 모드에서는 달, 블랙 모드에서는 해를 보여 준다. */

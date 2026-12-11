@@ -1,5 +1,6 @@
 import "server-only";
 import type { Lesson, Module } from "@/content/types";
+import type { Field } from "@/content/catalog";
 import { TIER_ORDER, type Tier } from "@/content/tiers";
 import { CORE_PATH, MODULES, directPrerequisitesOf, itemId } from "@/content/course";
 import { readLessonState, readRecallState, type LearningRecord, type LessonState } from "./learningStore";
@@ -160,4 +161,82 @@ export function courseProgress(record: LearningRecord): CourseProgress {
   }
   const done = CORE_PATH.filter((l) => isLessonComplete(record, l.id)).length;
   return { coreDone: done, coreTotal: CORE_PATH.length, next: CORE_PATH.find((l) => !isLessonComplete(record, l.id)), byModule };
+}
+
+// ─── 통일된 자동 채점 진도 지표(허브·분야 카탈로그·분야 상세·통합 레슨 공통) ─────
+
+export interface AutoGradableProgress {
+  checksDone: number;
+  checksTotal: number;
+  predictsDone: number;
+  predictsTotal: number;
+  exercisesDone: number;
+  exercisesTotal: number;
+  projectsDone: number;
+  projectsTotal: number;
+  done: number;
+  total: number;
+  ratio: number;
+}
+
+export function lessonAutoProgress(lesson: Lesson, record: LearningRecord): AutoGradableProgress {
+  const st = readLessonState(record, lesson.id);
+  const checksTotal = lesson.checks.length;
+  const checksDone = lesson.checks.filter((c) => !!st.checks[c.key]?.correct).length;
+  const predictsTotal = lesson.predicts?.length ?? 0;
+  const predictsDone = (lesson.predicts ?? []).filter((p) => !!st.predicts[p.key]?.correct).length;
+  const exercisesTotal = lesson.exercises?.length ?? 0;
+  const exercisesDone = (lesson.exercises ?? []).filter((e) => !!record.exercises[itemId(lesson.id, e.key)]?.passedAt).length;
+  const done = checksDone + predictsDone + exercisesDone;
+  const total = checksTotal + predictsTotal + exercisesTotal;
+  return {
+    checksDone,
+    checksTotal,
+    predictsDone,
+    predictsTotal,
+    exercisesDone,
+    exercisesTotal,
+    projectsDone: 0,
+    projectsTotal: 0,
+    done,
+    total,
+    ratio: total > 0 ? done / total : 0,
+  };
+}
+
+export function moduleAutoProgress(mod: Module, record: LearningRecord): AutoGradableProgress {
+  let checksDone = 0, checksTotal = 0, predictsDone = 0, predictsTotal = 0, exercisesDone = 0, exercisesTotal = 0;
+  for (const lesson of mod.lessons) {
+    const p = lessonAutoProgress(lesson, record);
+    checksDone += p.checksDone;
+    checksTotal += p.checksTotal;
+    predictsDone += p.predictsDone;
+    predictsTotal += p.predictsTotal;
+    exercisesDone += p.exercisesDone;
+    exercisesTotal += p.exercisesTotal;
+  }
+  const hasAutoProject = (mod.assignment?.autoTests.length ?? 0) > 0;
+  const projectsTotal = hasAutoProject ? 1 : 0;
+  const projectsDone = hasAutoProject && mod.assignment && record.projects[mod.assignment.key]?.passedAt ? 1 : 0;
+  const done = checksDone + predictsDone + exercisesDone + projectsDone;
+  const total = checksTotal + predictsTotal + exercisesTotal + projectsTotal;
+  return { checksDone, checksTotal, predictsDone, predictsTotal, exercisesDone, exercisesTotal, projectsDone, projectsTotal, done, total, ratio: total > 0 ? done / total : 0 };
+}
+
+export function fieldAutoProgress(field: Field, record: LearningRecord): AutoGradableProgress {
+  let checksDone = 0, checksTotal = 0, predictsDone = 0, predictsTotal = 0, exercisesDone = 0, exercisesTotal = 0, projectsDone = 0, projectsTotal = 0;
+  for (const mod of field.modules) {
+    const p = moduleAutoProgress(mod, record);
+    checksDone += p.checksDone;
+    checksTotal += p.checksTotal;
+    predictsDone += p.predictsDone;
+    predictsTotal += p.predictsTotal;
+    exercisesDone += p.exercisesDone;
+    exercisesTotal += p.exercisesTotal;
+    projectsDone += p.projectsDone;
+    projectsTotal += p.projectsTotal;
+  }
+  const done = checksDone + predictsDone + exercisesDone + projectsDone;
+  const total = checksTotal + predictsTotal + exercisesTotal + projectsTotal;
+  return { checksDone, checksTotal, predictsDone, predictsTotal, exercisesDone, exercisesTotal, projectsDone, projectsTotal, done, total, ratio: total > 0 ? done / total : 0 };
 }

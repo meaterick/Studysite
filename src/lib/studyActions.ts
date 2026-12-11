@@ -3,18 +3,18 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createElement, type ReactNode } from "react";
-import { getLesson, getModule, recallKey } from "@/content/course";
+import { getLesson, getModule, moduleOfAssignment, recallKey } from "@/content/course";
+import { fieldOfModule } from "@/content/catalog";
 import { parseMarkdown } from "@/content/markdown";
 import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateRule } from "./rateLimit";
-import { getLearningRecord, updateLessonItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
+import { updateLessonItem, updateProjectItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
 import { normalizeOutput } from "./labHarness";
-import { canOpenLesson, moduleStatus } from "./study";
-import { lessonHref, moduleHref, recallHref } from "./routes";
+import { learnHref, recallHref } from "./routes";
 
-// 모든 액션은 브라우저에서 임의로 호출될 수 있으므로, 화면에서 이미 막았더라도 여기서 로그인·잠금·입력값을 다시 검증한다.
-// 문항 액션은 화면 전체를 다시 그리지 않고(refresh 없음) 바뀐 문항의 결과만 돌려준다. 화면은 그 결과로 문항과 진행 숫자를 고친다.
+// 모든 액션은 브라우저에서 임의로 호출될 수 있으므로 로그인·입력값을 검증한다.
+// 개편 후 학습자는 잠금 없이 원하는 분야·레슨을 자유롭게 열 수 있으며, 자동 채점 최초 통과 시 보상이 연동된다.
 
 const ANSWER_MAX = 4000;
 
@@ -26,10 +26,9 @@ async function loadLessonContext(lessonId: string) {
   const lesson = getLesson(lessonId);
   if (!lesson) throw new Error("NOT_FOUND");
   const mod = getModule(lesson.module)!;
-  const user = await requireUser(lessonHref(mod.slug, lesson.id));
-  const status = moduleStatus(mod, getLearningRecord(user.id));
-  if (!canOpenLesson(status, lesson.id, user.role === "admin")) throw new Error("LESSON_LOCKED");
-  return { user, lesson, module: mod };
+  const field = fieldOfModule(mod.slug);
+  const user = await requireUser(learnHref(field.slug, mod.slug, lesson.id));
+  return { user, lesson, module: mod, field };
 }
 
 // ─── 확인 문제 ───────────────────────────────────────────────────────────
@@ -43,21 +42,39 @@ export interface CheckResult {
   explanation?: ReactNode;
   /** 진단 평가에서 이 답으로 레슨의 확인 문제를 모두 맞혀 완료로 인정되었는가 */
   credited?: boolean;
+  /** 이번 제출로 최초 정답 달성 여부(Phase 3 도트 성장 보상 트리거용) */
+  firstPass?: boolean;
+  /** 이미 맞힌 문항을 "다시 풀기"로 연습했을 때의 단발 채점 결과 */
+  retryCorrect?: boolean;
 }
 
 /**
- * 확인 문제 답 제출. credit이 true(진단 평가 화면)이고 이 답으로 레슨의 확인 문제를 모두 맞히게 되면
- * 레슨을 읽지 않고도 완료로 인정한다(creditedAt).
+ * 확인 문제 답 제출.
+ * - practiceRetry=true: 이미 맞힌 문항을 연습으로 다시 풀 때 사용(기존 기록/보상 중복 없이 정오답만 판정).
  */
-export async function answerCheck(lessonId: string, key: string, choice: number, credit = false): Promise<CheckResult> {
+export async function answerCheck(lessonId: string, key: string, choice: number, credit = false, practiceRetry = false): Promise<CheckResult> {
   const { user, lesson } = await loadLessonContext(lessonId);
   limit(user.id, "check", RATE_RULES.checkAnswer);
   const check = lesson.checks.find((c) => c.key === key);
   if (!check || !Number.isInteger(choice) || choice < 0 || choice >= check.choices.length) throw new Error("INVALID_CHOICE");
   const correct = choice === check.answer;
+
+  if (practiceRetry) {
+    const existing = updateLessonItem(user.id, lesson.id, (st) => st.checks[key] ?? { correct: true, attempts: 1, wrong: [] });
+    return {
+      correct: existing.correct,
+      retryCorrect: correct,
+      state: { correct: existing.correct, wrong: existing.wrong, attempts: existing.attempts },
+      correctIndex: correct ? check.answer : undefined,
+      explanation: correct ? createElement(Inline, { text: check.explanation }) : undefined,
+      firstPass: false,
+    };
+  }
+
   const result = updateLessonItem(user.id, lesson.id, (st) => {
     st.startedAt ??= new Date().toISOString();
     const prev = st.checks[key] ?? { correct: false, attempts: 0, wrong: [] };
+    const firstPass = !prev.correct && correct;
     if (!prev.correct) {
       st.checks[key] = {
         correct,
@@ -65,13 +82,17 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
         wrong: correct || prev.wrong.includes(choice) ? prev.wrong : [...prev.wrong, choice],
       };
     }
-    let credited = false;
     const allChecksDone = lesson.checks.every((c) => st.checks[c.key]?.correct);
-    if (credit && !st.completedAt && !st.creditedAt && allChecksDone) {
-      st.creditedAt = new Date().toISOString();
-      credited = true;
+    let credited = false;
+    if (allChecksDone && !st.completedAt && !st.creditedAt) {
+      if (credit) {
+        st.creditedAt = new Date().toISOString();
+        credited = true;
+      } else {
+        st.completedAt = new Date().toISOString();
+      }
     }
-    return { state: st.checks[key], credited };
+    return { state: st.checks[key], credited, firstPass };
   });
   const state = result.state;
   const reveal = state.correct || state.wrong.length >= 2;
@@ -81,6 +102,7 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
     correctIndex: state.correct ? check.answer : undefined,
     explanation: reveal ? createElement(Inline, { text: check.explanation }) : undefined,
     credited: result.credited,
+    firstPass: result.firstPass,
   };
 }
 
@@ -133,20 +155,28 @@ export interface PredictResult {
   /** 공개된 뒤에만 */
   expected?: string;
   explanation?: ReactNode;
+  firstPass?: boolean;
+  retryCorrect?: boolean;
 }
 
-function predictResult(item: { expected: string; explanation: string }, s: { correct?: boolean; attempts: number; lastAnswer?: string; revealed?: boolean }): PredictResult {
+function predictResult(
+  item: { expected: string; explanation: string },
+  s: { correct?: boolean; attempts: number; lastAnswer?: string; revealed?: boolean },
+  extra?: { firstPass?: boolean; retryCorrect?: boolean }
+): PredictResult {
   const revealed = !!s.correct || !!s.revealed;
   return {
     correct: !!s.correct,
     state: { correct: !!s.correct, attempts: s.attempts, lastAnswer: s.lastAnswer, revealed },
     expected: revealed ? item.expected : undefined,
     explanation: revealed ? createElement(Inline, { text: item.explanation }) : undefined,
+    firstPass: extra?.firstPass,
+    retryCorrect: extra?.retryCorrect,
   };
 }
 
-/** 출력 예측: 줄 끝 공백·연속 공백 차이는 무시하고 비교한다. 두 번 틀리면 정답과 해설을 공개한다. */
-export async function answerPredict(lessonId: string, key: string, answer: string) {
+/** 출력 예측: 줄 끝 공백·연속 공백 차이는 무시하고 비교한다. 정답 공개 뒤에도 재도전·다시 풀기를 허용한다. */
+export async function answerPredict(lessonId: string, key: string, answer: string, practiceRetry = false) {
   const { user, lesson } = await loadLessonContext(lessonId);
   limit(user.id, "learn", RATE_RULES.learningWrite);
   const item = lesson.predicts?.find((p) => p.key === key);
@@ -155,18 +185,25 @@ export async function answerPredict(lessonId: string, key: string, answer: strin
   if (!text.trim()) return { ok: false as const, error: "예상 출력을 먼저 적어 주십시오." };
   const accepted = [item.expected, ...(item.alternatives ?? [])].map(normalizeOutput);
   const correct = accepted.includes(normalizeOutput(text));
-  const s = updateLessonItem(user.id, lesson.id, (st) => {
+
+  if (practiceRetry) {
+    const existing = updateLessonItem(user.id, lesson.id, (st) => st.predicts[key] ?? { attempts: 1, correct: true, revealed: true });
+    return { ok: true as const, ...predictResult(item, existing, { firstPass: false, retryCorrect: correct }) };
+  }
+
+  const { state: s, firstPass } = updateLessonItem(user.id, lesson.id, (st) => {
     st.startedAt ??= new Date().toISOString();
     const prev = st.predicts[key] ?? { attempts: 0 };
-    if (prev.correct) return prev;
+    if (prev.correct) return { state: prev, firstPass: false };
     const attempts = prev.attempts + 1;
-    st.predicts[key] = { ...prev, attempts, correct, lastAnswer: text, revealed: prev.revealed || correct || attempts >= 2 };
-    return st.predicts[key];
+    const next = { ...prev, attempts, correct, lastAnswer: text, revealed: prev.revealed || correct || attempts >= 2 };
+    st.predicts[key] = next;
+    return { state: next, firstPass: correct };
   });
-  return { ok: true as const, ...predictResult(item, s) };
+  return { ok: true as const, ...predictResult(item, s, { firstPass }) };
 }
 
-/** 출력 예측: 정답 보기. 정답으로 기록하지 않는다. */
+/** 출력 예측: 정답 보기. 정답으로 기록하지 않으며, 이후에도 다시 도전해 맞힐 수 있다. */
 export async function revealPredict(lessonId: string, key: string): Promise<PredictResult> {
   const { user, lesson } = await loadLessonContext(lessonId);
   limit(user.id, "learn", RATE_RULES.learningWrite);
@@ -180,11 +217,41 @@ export async function revealPredict(lessonId: string, key: string): Promise<Pred
   return predictResult(item, s);
 }
 
+// ─── 자동 테스트 미니 프로젝트 통과 기록 ──────────────────────────────────
+
+export async function recordProjectAutoTests(assignmentKey: string, passed: number, total: number) {
+  const mod = moduleOfAssignment(assignmentKey);
+  if (!mod?.assignment) throw new Error("NOT_FOUND");
+  const field = fieldOfModule(mod.slug);
+  const user = await requireUser(`/learn/${field.slug}/${mod.slug}/project`);
+  if (!consumeRate(`learn:${user.id}`, RATE_RULES.learningWrite)) return { ok: false as const, error: RATE_LIMIT_MESSAGE };
+  const expectedTotal = mod.assignment.autoTests.length;
+  if (expectedTotal <= 0) return { ok: false as const, error: "자동 테스트가 없는 참고 프로젝트입니다." };
+  const t = Math.min(Math.max(0, Math.floor(total)), expectedTotal);
+  const p = Math.min(Math.max(0, Math.floor(passed)), t);
+  const firstPass = updateProjectItem(user.id, assignmentKey, (existing) => {
+    const prev = existing ?? { attempts: 0, bestPassed: 0, total: expectedTotal };
+    const now = new Date().toISOString();
+    const solved = t === expectedTotal && p === expectedTotal;
+    return {
+      next: {
+        attempts: prev.attempts + 1,
+        bestPassed: Math.max(prev.bestPassed, p),
+        total: expectedTotal,
+        lastRunAt: now,
+        passedAt: prev.passedAt ?? (solved ? now : undefined),
+      },
+      result: solved && !prev.passedAt,
+    };
+  });
+  return { ok: true as const, firstPass };
+}
+
 // ─── 레슨 완료 ───────────────────────────────────────────────────────────
 
 /** 확인 문제를 모두 맞힌 레슨을 완료로 기록하고 다음 레슨으로 이동한다. */
 export async function completeLesson(lessonId: string) {
-  const { user, lesson, module } = await loadLessonContext(lessonId);
+  const { user, lesson, module, field } = await loadLessonContext(lessonId);
   limit(user.id, "learn", RATE_RULES.learningWrite);
   const ready = updateLessonItem(user.id, lesson.id, (st) => {
     const ok = lesson.checks.every((c) => st.checks[c.key]?.correct);
@@ -192,23 +259,18 @@ export async function completeLesson(lessonId: string) {
     return ok;
   });
   if (!ready) return { ok: false as const, error: "확인 문제를 모두 맞힌 뒤에 레슨을 완료할 수 있습니다." };
-  // 핵심 레슨은 같은 모듈의 다음 핵심 레슨으로, 마지막 핵심 레슨이면 백지 복습(없으면 모듈 개요)으로 간다.
-  // 보충·심화 레슨은 다음 선택 레슨으로, 없으면 모듈 개요로 간다.
   const after = module.lessons.slice(lesson.order);
-  const next = lesson.tier === "core" ? after.find((l) => l.tier === "core") : after.find((l) => l.tier !== "core");
-  if (next) redirect(lessonHref(module.slug, next.id));
-  if (lesson.tier === "core" && module.recall.length > 0) redirect(`${recallHref(module.slug)}?finished=1`);
-  redirect(`${moduleHref(module.slug)}?finished=1`);
+  const next = after[0];
+  if (next) redirect(learnHref(field.slug, module.slug, next.id));
+  redirect(`/fields/${field.slug}`);
 }
 
-// ─── 백지 복습 ───────────────────────────────────────────────────────────
+// ─── 백지 복습(선택 참고) ────────────────────────────────────────────────
 
 async function loadRecallContext(moduleSlug: string) {
   const mod = getModule(moduleSlug);
   if (!mod) throw new Error("NOT_FOUND");
   const user = await requireUser(recallHref(moduleSlug));
-  const status = moduleStatus(mod, getLearningRecord(user.id));
-  if (!status.finaleOpen && user.role !== "admin") throw new Error("LESSONS_NOT_DONE");
   return { user, module: mod };
 }
 

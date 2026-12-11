@@ -75,65 +75,51 @@ try {
     await new Promise((r) => setTimeout(r, 100));
   }
   assert.equal(ready, true);
-  // A week-10 member must be able to read capstone preparation even when
-  // the actual capstone lesson is still locked. The public page needs no session.
-  const cohortStart = new Date(Date.now() - 64 * 86_400_000).toISOString().slice(0, 10);
-  const setProgression = (mode) => {
-    const result = spawnSync(process.execPath, ["--conditions=react-server", "--import", "tsx", "-e",
-      `require('./src/lib/settingsStore.ts').saveSettings(${JSON.stringify({ progressionMode: mode, dueDates: {}, cohortStart })})`], { env, encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr);
-  };
-  setProgression("lock");
-  try {
-    const locked = await request("/modules/capstone-project/lessons/capstone-design", { cookie: cookies.member });
-    assert.equal(locked.status, 307);
-    assert.ok(locked.headers.get("location")?.includes("locked=lesson"));
-    const progress = await request("/progress", { cookie: cookies.member });
-    assert.equal(progress.status, 200);
-    assert.ok((await progress.text()).includes('href="/curriculum/details#capstone-plan"'));
-    const plan = await request("/curriculum/details");
-    assert.equal(plan.status, 200);
-    const html = await plan.text();
-    assert.ok(html.includes('id="capstone-plan"'));
-    for (const title of ["주제 초안", "데이터와 기준 모델", "평가와 위험 점검", "최종 자기 점검"]) assert.ok(html.includes(title), title);
-  } finally {
-    setProgression("warn");
-  }
-  const assignment = await request("/modules/python-objects-tools/assignment", { cookie: cookies.member });
-  assert.equal(assignment.status, 200);
-  const assignmentHtml = await assignment.text();
-  assert.ok(assignmentHtml.includes('id="self-check"'), "assignments have a self-check");
-  assert.equal(assignmentHtml.includes('id="submit-files"'), false, "assignments cannot upload submissions");
-  for (const path of ["/operator/guide", "/operator/submissions", "/api/submissions/old/files/old"]) {
-    assert.equal((await request(path, { cookie: cookies.admin })).status, 404, `removed route: ${path}`);
-  }
+  // Equal 9-field catalog, search, 2-column split lesson, and legacy 308 redirects.
+  const fieldsRes = await request("/fields");
+  assert.equal(fieldsRes.status, 200);
+  const fieldsHtml = await fieldsRes.text();
+  assert.ok(fieldsHtml.includes("임베디드"), "public /fields lists embedded as 1st-class field");
+  assert.ok(fieldsHtml.includes("전자기학"), "public /fields lists electromagnetism as 1st-class field");
 
-  const lessonPath = "/modules/numpy/lessons/numpy-arrays";
-  const practicePath = "/modules/numpy/practice/numpy-arrays";
-  const lesson = await request(lessonPath, { cookie: cookies.member });
-  assert.equal(lesson.status, 200);
-  const lessonHtml = await lesson.text();
-  assert.ok(lessonHtml.includes('id="learn"'), "lesson renders the reading");
-  assert.ok(lessonHtml.includes(`href="${practicePath}#check"`), "lesson links to practice");
-  assert.equal(lessonHtml.includes('id="check-heading"'), false, "questions stay off the reading page");
-  const practice = await request(practicePath, { cookie: cookies.member });
-  assert.equal(practice.status, 200);
-  const practiceHtml = await practice.text();
-  assert.ok(practiceHtml.includes('id="check-heading"'), "practice renders the check questions");
-  assert.ok(practiceHtml.includes('id="practice-heading"'), "practice renders the coding exercises");
-  assert.ok(practiceHtml.includes('id="predict-heading"'), "practice renders the output predictions");
-  assert.ok(practiceHtml.includes('href="/modules/numpy/recall"'), "practice links to module recall");
-  assert.equal(practiceHtml.includes('id="learn"'), false, "reading stays off the practice page");
+  const searchRes = await request("/api/search?q=UART");
+  assert.equal(searchRes.status, 200);
+  const searchJson = await searchRes.json();
+  assert.ok(Array.isArray(searchJson.results) && searchJson.results.some((r) => r.href.includes("/learn/embedded/")), "search API returns embedded lesson");
 
-  const recall = await request("/modules/linear-algebra/recall", { cookie: cookies.member });
-  assert.equal(recall.status, 200);
-  const recallHtml = await recall.text();
-  const tensorPrompt = [...recallHtml.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)]
-    .find(([, label]) => label.includes("컬러 이미지 묶음 텐서"))?.[1];
-  assert.ok(tensorPrompt?.includes('class="katex"'), "recall prompt renders inline math");
-  assert.ok(tensorPrompt.includes("(16, 28, 28, 3)"), "recall prompt preserves the tensor shape");
-  assert.equal(tensorPrompt.includes("$(16, 28, 28, 3)$"), false, "recall prompt hides raw math delimiters");
-  assert.equal(recallHtml.includes("id=\"recall-review\""), false, "comparison material is hidden before submission");
+  // Unauthenticated access to private learning lessons and non-whitelisted images is blocked.
+  assert.equal((await request("/learn/data/numpy/numpy-arrays")).status, 307);
+  assert.equal((await request("/images/electromagnetism/charge-forces.png")).status, 401);
+  assert.equal((await request("/images/electromagnetism/charge-forces.png", { cookie: cookies.member })).status, 200);
+
+  // Legacy URLs return 308 permanent redirects to the new canonical routes.
+  const legacyTrack = await request("/tracks/programming");
+  assert.equal(legacyTrack.status, 308);
+  assert.ok(legacyTrack.headers.get("location")?.endsWith("/fields/python"));
+  const legacyLesson = await request("/modules/numpy/lessons/numpy-arrays");
+  assert.equal(legacyLesson.status, 308);
+  assert.ok(legacyLesson.headers.get("location")?.endsWith("/learn/data/numpy/numpy-arrays"));
+
+  // Unified 2-column split lesson renders both reading and interactive workbench in one view without lock walls.
+  const splitLessonPath = "/learn/data/numpy/numpy-arrays";
+  const splitLesson = await request(splitLessonPath, { cookie: cookies.member });
+  assert.equal(splitLesson.status, 200);
+  const splitHtml = await splitLesson.text();
+  assert.ok(splitHtml.includes('id="learn"'), "split lesson renders the reading");
+  assert.ok(splitHtml.includes('id="check-heading"'), "split lesson renders the check questions");
+  assert.ok(splitHtml.includes('id="practice-heading"'), "split lesson renders the coding exercises");
+  assert.ok(splitHtml.includes('id="predict-heading"'), "split lesson renders the output predictions");
+
+  // Module project workspace renders cleanly at the new route without legacy upload controls.
+  const projectRes = await request("/learn/python/python-objects-tools/project", { cookie: cookies.member });
+  assert.equal(projectRes.status, 200);
+  const projectHtml = await projectRes.text();
+  assert.ok(projectHtml.includes('id="self-check"'), "projects have a self-check");
+  assert.equal(projectHtml.includes('id="submit-files"'), false, "projects cannot upload submissions");
+
+  for (const removed of ["/operator/guide", "/operator/submissions", "/api/submissions/old/files/old", "/chat", "/api/chat/stream"]) {
+    assert.equal((await request(removed, { cookie: cookies.admin })).status, 404, `removed route: ${removed}`);
+  }
 
   const initial = await request("/operator/security", { cookie: cookies.admin });
   assert.equal(initial.status, 200);

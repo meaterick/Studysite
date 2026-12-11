@@ -1,27 +1,22 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { findExercise } from "@/content/course";
+import { fieldOfModule } from "@/content/catalog";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES } from "./rateLimit";
-import { getExerciseItem, getLearningRecord, updateExerciseItem, type ExerciseState } from "./learningStore";
-import { canOpenLesson, moduleStatus } from "./study";
-import { assignmentHref, lessonHref } from "./routes";
+import { getExerciseItem, updateExerciseItem, type ExerciseState } from "./learningStore";
+import { learnHref, projectHref } from "./routes";
 
-// 코딩 실습 서버 액션. 학습자 코드는 브라우저(Pyodide)에서만 실행되고, 여기서는 채점 결과·힌트 사용을 기록하고
-// 공개 조건을 만족한 학습자에게만 모범 답안을 내려준다. 화면에서 막았더라도 로그인·잠금·입력값을 다시 검증한다.
+// 코딩 실습 서버 액션. 학습자 코드는 브라우저(Pyodide)에서만 실행되고, 여기서는 채점 결과·힌트 사용을 기록한다.
+// 개편 후 잠금 없이 자율 학습을 지원한다.
 
-/** 레슨 실습은 레슨 잠금을, 과제 심화 문제는 백지 복습·과제 잠금을 따른다. */
 async function loadExercise(exerciseId: string) {
   const found = findExercise(exerciseId);
   if (!found) throw new Error("NOT_FOUND");
-  const from = found.challenge ? assignmentHref(found.module.slug) : lessonHref(found.module.slug, found.lesson.id);
+  const field = fieldOfModule(found.module.slug);
+  const from = found.challenge ? projectHref(field.slug, found.module.slug) : learnHref(field.slug, found.module.slug, found.lesson.id);
   const user = await requireUser(from);
-  const isAdmin = user.role === "admin";
-  const status = moduleStatus(found.module, getLearningRecord(user.id));
-  const open = found.challenge ? status.finaleOpen || isAdmin : canOpenLesson(status, found.lesson.id, isAdmin);
-  if (!open) throw new Error("LOCKED");
-  return { userId: user.id, exercise: found.exercise };
+  return { userId: user.id, exercise: found.exercise, field, module: found.module };
 }
 
 function count(value: unknown, max: number): number {
@@ -31,7 +26,7 @@ function count(value: unknown, max: number): number {
 
 const emptyState = (total = 0): ExerciseState => ({ attempts: 0, bestPassed: 0, total, hintsUsed: 0 });
 
-/** 브라우저에서 채점한 결과를 기록한다. 처음으로 전부 통과했을 때만 화면을 새로 그린다(진행 표시 갱신). */
+/** 브라우저에서 채점한 결과를 기록한다. 최초 통과 여부를 반환해 도트 캐릭터 보상에 연동한다. */
 export async function recordExerciseGrade(exerciseId: string, passed: number, total: number) {
   const { userId } = await loadExercise(exerciseId);
   if (!consumeRate(`learn:${userId}`, RATE_RULES.learningWrite)) return { ok: false as const, error: RATE_LIMIT_MESSAGE };
@@ -53,8 +48,7 @@ export async function recordExerciseGrade(exerciseId: string, passed: number, to
       result: solved && !prev.passedAt,
     };
   });
-  if (firstPass) refresh();
-  return { ok: true as const };
+  return { ok: true as const, firstPass };
 }
 
 /** 열어 본 힌트 수를 기록한다(모범 답안 공개 조건). */

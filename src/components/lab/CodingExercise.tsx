@@ -211,7 +211,11 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     if (solved) setPassed(true);
     try {
       const r = await recordExerciseGrade(view.id, ok, rep.tests.length || total);
-      if (r && !r.ok) setNotice(r.error);
+      if (r && !r.ok) {
+        setNotice(r.error);
+      } else if (r?.ok && (r.firstPass || (r as { reward?: unknown }).reward) && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("meatericked:companion-event", { detail: { kind: "lab_pass", reward: (r as { reward?: unknown }).reward } }));
+      }
     } catch {
       setNotice("채점 결과를 서버에 기록하지 못했습니다. 결과는 이 화면에서만 보입니다.");
     }

@@ -4,21 +4,17 @@ import { NAV_BADGE, NAV_STYLES, type NavVariant } from "./navStyles";
 import { getCurrentUser } from "@/lib/dal";
 import { countOpenContentReports } from "@/lib/reportStore";
 
-// 로그인 여부는 요청마다 쿠키를 읽어야 알 수 있는(=정적으로 미리 만들어둘 수
-// 없는) 유일한 부분이다. 이 조각만 따로 떼어 Suspense로 감싸두면, 나머지
-// 페이지 전체(레슨 본문 같은 무거운 콘텐츠)는 빌드 시점에 정적 HTML로
-// 미리 만들어두고 이 작은 조각만 요청마다 스트리밍할 수 있다.
 export default async function HeaderAuthSection({ variant = "bar" }: { variant?: NavVariant }) {
   const user = await getCurrentUser();
   const openReports = user?.role === "admin" ? countOpenContentReports() : 0;
   const s = NAV_STYLES[variant];
-  const link = (href: string, label: string, badge = 0, badgeLabel = "") => (
-    <NavLink href={href} className={s.base} activeClassName={s.active} inactiveClassName={s.idle}>
+  const link = (href: string, label: string, options?: { exact?: boolean; badge?: number; badgeLabel?: string }) => (
+    <NavLink href={href} exact={options?.exact} className={s.base} activeClassName={s.active} inactiveClassName={s.idle}>
       {label}
-      {badge > 0 && (
+      {(options?.badge ?? 0) > 0 && (
         <span className={NAV_BADGE}>
-          {badge}
-          <span className="sr-only">{badgeLabel}</span>
+          {options!.badge}
+          <span className="sr-only">{options!.badgeLabel}</span>
         </span>
       )}
     </NavLink>
@@ -35,9 +31,8 @@ export default async function HeaderAuthSection({ variant = "bar" }: { variant?:
   const initial = user.name.slice(0, 1);
   return (
     <>
-      {user.role === "admin" && link("/operator", "운영자", openReports, "개의 미처리 오류 제보")}
-      {link("/progress", "내 진도")}
-      {user.role !== "admin" && link("/feedback", "내 복습")}
+      {link("/", "내 허브", { exact: true })}
+      {user.role === "admin" && link("/operator", "운영자", { badge: openReports, badgeLabel: "개의 미처리 오류 제보" })}
       {variant === "bar" ? (
         <NavLink
           href="/account"

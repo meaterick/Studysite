@@ -28,23 +28,23 @@ export default function SettingsForm({
   return (
     <form action={submit} className="space-y-14">
       <fieldset className="min-w-0">
-        <legend className="section-title mb-4">레슨 진행 방식</legend>
+        <legend className="section-title mb-4">학습 안내 방식</legend>
         <div className="space-y-3">
           <label className="flex cursor-pointer gap-3 rounded-2xl border border-[var(--border-hairline)] p-4 transition has-[:checked]:border-[var(--text-primary)] has-[:checked]:bg-[var(--surface-card-2)]">
             <input type="radio" name="progressionMode" value="warn" defaultChecked={mode === "warn"} className="mt-1 accent-[var(--text-primary)]" />
             <span>
-              <span className="font-medium text-ink">미완료 경고 (기본)</span>
+              <span className="font-medium text-ink">자유 탐색 · 권장 선수 안내 (기본)</span>
               <span className="mt-1 block text-sm leading-relaxed text-ink-secondary">
-                학습 순서는 권장 사항으로 안내합니다. 앞 레슨을 끝내지 않아도 다음 레슨·백지 복습·과제로 넘어갈 수 있고, 먼저 마쳐야 할 레슨이 남아 있으면 경고를 보여 줍니다. 보충·심화 레슨은 언제든 열 수 있습니다.
+                모든 분야와 레슨이 잠금 없이 열려 있으며, 먼저 보면 좋은 선수 개념만 비차단 배너로 안내합니다.
               </span>
             </span>
           </label>
           <label className="flex cursor-pointer gap-3 rounded-2xl border border-[var(--border-hairline)] p-4 transition has-[:checked]:border-[var(--text-primary)] has-[:checked]:bg-[var(--surface-card-2)]">
             <input type="radio" name="progressionMode" value="lock" defaultChecked={mode === "lock"} className="mt-1 accent-[var(--text-primary)]" />
             <span>
-              <span className="font-medium text-ink">잠금</span>
+              <span className="font-medium text-ink">레거시 설정 호환 모드</span>
               <span className="mt-1 block text-sm leading-relaxed text-ink-secondary">
-                모듈 안에서 앞 핵심 레슨을 완료해야 다음 핵심 레슨이 열리고, 핵심 레슨을 모두 마치면 백지 복습·과제와 보충·심화 레슨이 열립니다. 진단 평가로 인정받은 레슨도 완료로 처리합니다.
+                구버전 설정 호환용 값입니다. 현재 meatericked 통합 레슨은 모든 학습자에게 자유 탐색을 기본 제공합니다.
               </span>
             </span>
           </label>
@@ -52,9 +52,9 @@ export default function SettingsForm({
       </fieldset>
 
       <fieldset className="min-w-0">
-        <legend className="section-title">기수 시작일</legend>
+        <legend className="section-title">기준 시작일 (선택)</legend>
         <p className="mb-4 mt-1 text-sm leading-relaxed text-ink-muted">
-          정하면 기본 일정표(16주)를 기준으로 스터디원의 진도 화면과 운영자 대시보드에 이번 주 학습 범위을 보여 줍니다. 1주 차의 월요일을 권장합니다. 비워 두면 일정을 표시하지 않습니다.
+          필요한 경우 운영 참고용 기준일을 기록해 둘 수 있습니다. 학습자 화면에는 노출되지 않습니다.
         </p>
         <input
           type="date"

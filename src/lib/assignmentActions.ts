@@ -1,25 +1,19 @@
 "use server";
 
 import { moduleOfAssignment } from "@/content/course";
+import { fieldOfModule } from "@/content/catalog";
 import { requireUser } from "./dal";
-import { getLearningRecord } from "./learningStore";
-import { moduleStatus } from "./study";
-import { assignmentHref } from "./routes";
+import { projectHref } from "./routes";
 import { updateDraftAtomically, writeDraft } from "./assignmentDraftStore";
 import { applyDraftPatch, sanitizeDraft } from "./notebook";
 import { consumeRate, RATE_LIMIT_MESSAGE, RATE_RULES } from "./rateLimit";
 import { DISK_FULL_MESSAGE, hasDiskSpaceFor } from "./diskGuard";
 
-// 개인 과제 작업 공간 저장 액션. 모든 액션은 브라우저에서 임의로 호출될 수 있으므로
-// 로그인, 과제 열림 여부(lock 모드에서는 모듈의 핵심 레슨 완료), 입력값을 여기서 다시 검증한다.
-// key는 과제 저장 키(AssignmentSource.key)다.
-
 async function loadAssignmentContext(key: string) {
   const mod = moduleOfAssignment(key);
   if (!mod?.assignment) throw new Error("NOT_FOUND");
-  const user = await requireUser(assignmentHref(mod.slug));
-  const status = moduleStatus(mod, getLearningRecord(user.id));
-  if (!status.finaleOpen && user.role !== "admin") throw new Error("LESSONS_NOT_DONE");
+  const field = fieldOfModule(mod.slug);
+  const user = await requireUser(projectHref(field.slug, mod.slug));
   return { user, spec: mod.assignment };
 }
 

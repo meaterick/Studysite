@@ -75,11 +75,21 @@ export interface RecallState {
   marks: Record<string, RecallMark>;
 }
 
+export interface ProjectState {
+  attempts: number;
+  bestPassed: number;
+  total: number;
+  passedAt?: string;
+  lastRunAt?: string;
+}
+
 export interface LearningRecord {
   /** 레슨 id → 상태 */
   lessons: Record<string, LessonState>;
   /** 실습 전역 id → 기록 */
   exercises: Record<string, ExerciseState>;
+  /** 자동 테스트 미니 프로젝트 키 → 기록 */
+  projects: Record<string, ProjectState>;
   /** 모듈 slug → 백지 복습 */
   recalls: Record<string, RecallState>;
   /** 피드백함을 마지막으로 확인한 시각. 이보다 새 채점·코멘트를 "새 피드백"으로 표시한다. */
@@ -93,7 +103,7 @@ export interface LearningRecord {
 
 // ─── 기록 ↔ 행 ───────────────────────────────────────────────────────────
 
-const KINDS = ["lesson", "exercise", "recall", "meta"] as const;
+const KINDS = ["lesson", "exercise", "project", "recall", "meta"] as const;
 type ItemKind = (typeof KINDS)[number];
 const KIND_SQL = KINDS.map((k) => `'${k}'`).join(", ");
 
@@ -111,7 +121,7 @@ interface FlatItem extends ItemRow {
 const keyOf = (r: Pick<ItemRow, "kind" | "week_slug" | "item_id">) => `${r.kind}\u0001${r.week_slug}\u0001${r.item_id}`;
 
 export function emptyRecord(): LearningRecord {
-  return { lessons: {}, exercises: {}, recalls: {} };
+  return { lessons: {}, exercises: {}, projects: {}, recalls: {} };
 }
 
 function flatten(record: LearningRecord): FlatItem[] {
@@ -121,6 +131,7 @@ function flatten(record: LearningRecord): FlatItem[] {
   // completed_at 열은 운영자 집계용이다. 진단 평가로 인정받은 레슨도 완료로 센다.
   for (const [id, state] of Object.entries(record.lessons)) push("lesson", "", id, state, state.completedAt ?? state.creditedAt ?? null);
   for (const [id, state] of Object.entries(record.exercises)) push("exercise", "", id, state, state.passedAt ?? null);
+  for (const [id, state] of Object.entries(record.projects)) push("project", "", id, state, state.passedAt ?? null);
   for (const [slug, state] of Object.entries(record.recalls)) push("recall", slug, "", state, state.submittedAt ?? null);
   push("meta", "", "", { ...record.metaExtra, feedbackSeenAt: record.feedbackSeenAt, seenGrades: record.seenGrades });
   return items;
@@ -145,6 +156,9 @@ function assemble(rows: ItemRow[]): LearningRecord {
         break;
       case "exercise":
         record.exercises[row.item_id] = value as unknown as ExerciseState;
+        break;
+      case "project":
+        record.projects[row.item_id] = value as unknown as ProjectState;
         break;
       case "recall":
         record.recalls[row.week_slug] = value as unknown as RecallState;
@@ -249,6 +263,24 @@ export function updateRecallItem<T>(userId: string, moduleSlug: string, mutate: 
     const serialized = JSON.stringify(next);
     if (!row || row.data !== serialized) {
       run(UPSERT_ITEM, userId, "recall", moduleSlug, "", serialized, next.submittedAt ?? null, new Date().toISOString());
+    }
+    return result;
+  });
+}
+
+/** 단일 자동 테스트 미니 프로젝트 행만 트랜잭션 안에서 읽고 갱신한다. */
+export function updateProjectItem<T>(userId: string, projectKey: string, mutate: (prev: ProjectState | undefined) => { next: ProjectState; result: T }): T {
+  return tx(() => {
+    const row = get<{ data: string }>(
+      "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'project' AND week_slug = '' AND item_id = ?",
+      userId,
+      projectKey
+    );
+    const prev = row ? safeParseJson<ProjectState>(row.data) ?? undefined : undefined;
+    const { next, result } = mutate(prev);
+    const serialized = JSON.stringify(next);
+    if (!row || row.data !== serialized) {
+      run(UPSERT_ITEM, userId, "project", "", projectKey, serialized, next.passedAt ?? null, new Date().toISOString());
     }
     return result;
   });

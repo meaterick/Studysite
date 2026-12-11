@@ -13,6 +13,7 @@ import {
   type NotebookOutput,
 } from "@/lib/notebook";
 import { saveAssignmentDraft, saveAssignmentDraftPatch, type ActionResult } from "@/lib/assignmentActions";
+import { recordProjectAutoTests } from "@/lib/studyActions";
 import { forceStop, onRuntimeReset, preloadPyodide, resetNamespace, runPython, writeRuntimeFiles, type RunStatus } from "@/lib/pyRunner";
 import AnswerCell from "./AnswerCell";
 import AutoTestPanel, { type AutoTestView } from "@/components/lab/AutoTestPanel";
@@ -573,7 +574,19 @@ export default function Workspace({
 
         {autoTests && autoTests.length > 0 && (
           <div id="autotests" className="scroll-mt-32">
-            <AutoTestPanel ns={ns} tests={autoTests} beforeRun={runAll} disabled={busy} />
+            <AutoTestPanel
+              ns={ns}
+              tests={autoTests}
+              beforeRun={runAll}
+              disabled={busy}
+              onResult={(passedCount, totalCount) => {
+                void recordProjectAutoTests(assignmentKey, passedCount, totalCount).then((res) => {
+                  if (res?.ok && (res.firstPass || (res as { reward?: unknown }).reward) && typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("meatericked:companion-event", { detail: { kind: "project_pass", reward: (res as { reward?: unknown }).reward } }));
+                  }
+                });
+              }}
+            />
           </div>
         )}
 

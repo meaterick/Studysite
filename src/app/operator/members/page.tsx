@@ -3,18 +3,18 @@ import { redirect } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
-import { deleteUser, findUserById, listUsers } from "@/lib/userStore";
+import { deleteUser, findUserById, listUsers, setUserRole } from "@/lib/userStore";
 import { recordSecurityEvent, securityRequest } from "@/lib/securityEvents";
 import { completedLessonsByUser, descriptiveCountsByUser, lastLearningActivity } from "@/lib/learningStore";
-import { CORE_PATH, getModule } from "@/content/course";
-import { nextCoreLesson } from "@/lib/operatorStats";
+import { MODULES } from "@/content/course";
 import { formatDateTime, formatDate } from "@/lib/datetime";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import MembersTabs from "./MembersTabs";
 
-export const metadata = { title: "스터디원 관리" };
+export const metadata = { title: "학습자 관리" };
 
-const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "스터디원" };
+const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "학습자" };
+const TOTAL_LESSONS = MODULES.reduce((n, m) => n + m.lessons.length, 0);
 
 type AnswerCount = { total: number; weak: number };
 
@@ -23,10 +23,33 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
   const { error } = await searchParams;
   const members = listUsers();
   const adminCount = members.filter((m) => m.role === "admin").length;
-  // 모든 학습 기록을 읽지 않고 DB에서 사용자별 숫자만 모아 온다.
   const completed = completedLessonsByUser();
   const lastActivity = lastLearningActivity();
   const answerCounts = descriptiveCountsByUser();
+
+  async function toggleRole(formData: FormData) {
+    "use server";
+    const actingAdmin = await requireAdmin("/operator/members");
+    const id = String(formData.get("id") ?? "");
+    const nextRole = formData.get("role") === "admin" ? "admin" : "member";
+    const target = findUserById(id);
+    if (!target) redirect("/operator/members");
+    try {
+      setUserRole(id, nextRole);
+    } catch (err) {
+      if (err instanceof Error && err.message === "LAST_ADMIN") {
+        redirect("/operator/members?error=lastadmin");
+      }
+      throw err;
+    }
+    recordSecurityEvent("admin_change", {
+      ...securityRequest({ headers: await headers(), method: "POST" }, actingAdmin.id),
+      path: "/operator/members/role",
+      status: 200,
+      detail: `권한 변경 (${target.id}: ${target.role} -> ${nextRole})`,
+    });
+    redirect("/operator/members");
+  }
 
   async function removeMember(formData: FormData) {
     "use server";
@@ -57,12 +80,12 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
-      <PageHeader title="스터디원 관리" description={`가입 ${members.length}명 · 관리자 ${adminCount}명. 이름을 누르면 해당 스터디원의 전체 학습 기록을 확인할 수 있습니다.`} />
+      <PageHeader title="학습자 관리" description={`가입 ${members.length}명 · 관리자 ${adminCount}명. 이름을 누르면 전체 학습 기록을 확인할 수 있습니다.`} />
       <MembersTabs current="list" />
 
       {error === "lastadmin" && (
         <p role="alert" className="callout callout-danger mb-6 text-[var(--status-critical)]">
-          마지막 관리자 계정은 스터디원으로 변경하거나 삭제할 수 없습니다.
+          마지막 관리자 계정은 학습자로 변경하거나 삭제할 수 없습니다.
         </p>
       )}
       {error === "self" && (
@@ -75,7 +98,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
         <table className="data-table">
           <thead>
             <tr>
-              {["이름", "역할", "가입일", "필수 경로", "지금 학습 중", "서술형 답", "마지막 기록", ""].map((h) => (
+              {["이름", "역할", "가입일", "완료 레슨", "서술형 기록", "마지막 활동", ""].map((h) => (
                 <th key={h}>{h}</th>
               ))}
             </tr>
@@ -89,6 +112,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
                 done={completed.get(m.id)}
                 lastActivity={lastActivity.get(m.id)}
                 answers={answerCounts.get(m.id) ?? { total: 0, weak: 0 }}
+                toggleRole={toggleRole}
                 removeMember={removeMember}
               />
             ))}
@@ -105,6 +129,7 @@ function MemberRow({
   done,
   lastActivity,
   answers,
+  toggleRole,
   removeMember,
 }: {
   member: ReturnType<typeof listUsers>[number];
@@ -112,11 +137,11 @@ function MemberRow({
   done: Set<string> | undefined;
   lastActivity: string | undefined;
   answers: AnswerCount;
+  toggleRole: (formData: FormData) => Promise<void>;
   removeMember: (formData: FormData) => Promise<void>;
 }) {
-  const coreDone = done ? CORE_PATH.filter((l) => done.has(l.id)).length : 0;
-  const next = nextCoreLesson(done);
-  const nextModule = next ? getModule(next.module) : undefined;
+  const doneCount = done ? done.size : 0;
+  const nextRole = member.role === "admin" ? "member" : "admin";
 
   return (
     <tr>
@@ -130,16 +155,12 @@ function MemberRow({
       <td className="whitespace-nowrap text-ink-secondary">{ROLE_LABEL[member.role]}</td>
       <td className="whitespace-nowrap tabular-nums text-ink-secondary">{formatDate(member.createdAt)}</td>
       <td className="whitespace-nowrap tabular-nums text-ink-secondary">
-        {coreDone} / {CORE_PATH.length}
-      </td>
-      <td className="min-w-[10rem] text-xs text-ink-secondary">
-        {member.role === "admin" ? "—" : nextModule ? `${nextModule.code} ${next!.title}` : "필수 경로 완료"}
+        {doneCount} / {TOTAL_LESSONS}
       </td>
       <td className="whitespace-nowrap tabular-nums text-ink-secondary">
         {answers.total > 0 ? (
           <Link href={`/operator/members/${member.id}`} className="underline-offset-2 hover:text-ink hover:underline">
             {answers.total}개
-            {answers.weak > 0 && <span className="text-[var(--status-critical)]"> · 보완 필요 {answers.weak}</span>}
           </Link>
         ) : (
           <span className="text-ink-muted">없음</span>
@@ -151,10 +172,22 @@ function MemberRow({
           <Link href={`/operator/members/${member.id}`} className="btn btn-secondary btn-sm">
             학습 기록
           </Link>
+          {member.id !== adminId && (
+            <form action={toggleRole}>
+              <input type="hidden" name="id" value={member.id} />
+              <input type="hidden" name="role" value={nextRole} />
+              <ConfirmSubmitButton
+                message={`${member.name}님의 역할을 ${ROLE_LABEL[nextRole]}(으)로 변경합니다. 기존 로그인 세션은 즉시 만료됩니다. 계속하시겠습니까?`}
+                className="btn btn-ghost btn-sm"
+              >
+                {member.role === "admin" ? "해제" : "관리자 지정"}
+              </ConfirmSubmitButton>
+            </form>
+          )}
           <form action={removeMember}>
             <input type="hidden" name="id" value={member.id} />
             <ConfirmSubmitButton
-              message={`${member.name}님의 계정과 학습 기록·과제를 모두 삭제합니다. 되돌릴 수 없습니다. 계속하시겠습니까?`}
+              message={`${member.name}님의 계정과 학습 기록·초안을 모두 삭제합니다. 되돌릴 수 없습니다. 계속하시겠습니까?`}
               className="btn btn-ghost btn-sm text-[var(--status-critical)] hover:text-[var(--status-critical)]"
             >
               삭제

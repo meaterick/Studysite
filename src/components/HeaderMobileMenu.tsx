@@ -21,19 +21,18 @@ export default function HeaderMobileMenu({ children }: { children: ReactNode }) 
 function MobileMenuPanel({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // 바깥을 클릭하거나 Esc를 누르면 닫는다. header 자체가 backdrop-blur를
-  // 쓰는데, backdrop-filter가 걸린 조상 안에서는 position:fixed 오버레이의
-  // 기준(containing block)이 뷰포트가 아니라 그 조상으로 바뀌어버려서
-  // "화면 전체를 덮는 fixed 배경"으로 바깥 클릭을 감지하는 방식은 여기서는
-  // 동작하지 않는다. 그래서 document 클릭을 직접 감지하는 방식을 쓴다.
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -46,16 +45,19 @@ function MobileMenuPanel({ children }: { children: ReactNode }) {
   return (
     <div ref={rootRef} className="relative md:hidden">
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
         aria-expanded={open}
+        aria-controls="mobile-nav-panel"
         className="icon-btn"
       >
         <Icon name={open ? "close" : "menu"} size={20} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-[var(--border-hairline)] bg-[var(--menu-bg,var(--surface-card))] p-2 shadow-[var(--shadow-raised)]">
+        <div id="mobile-nav-panel" className="absolute right-0 top-full z-50 mt-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-[var(--border-hairline)] bg-[var(--menu-bg,var(--surface-card))] p-2 shadow-[var(--shadow-raised)]">
           {children}
         </div>
       )}
