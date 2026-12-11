@@ -107,6 +107,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "embedded",
+    number: -1,
+    code: "ES",
+    title: "임베디드",
+    summary: "마이크로컨트롤러 구조와 메모리·비트 제어, GPIO·인터럽트·타이머·ADC, 직렬 통신 버스, RTOS와 실시간 신뢰성.",
+    why: "센서에서 물리 신호를 읽고 제한된 메모리와 시간 제약 안에서 제어 출력을 만드는 원리를, 레지스터 비트 제어부터 통신 버스와 RTOS 스케줄링까지 단계별로 익힌다.",
+    color: "var(--track-es)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));

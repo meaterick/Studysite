@@ -17,6 +17,11 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyG
     topics: ["전하·전기장·전압", "전류·저항·직류 회로", "자기장·전자기 유도·전자기파"],
     studyGuide: "핵심 레슨은 위에서부터 순서대로 공부하십시오. 실험에서는 먼저 결과를 예상하고, 한 번에 변수 하나를 바꿔 관찰값을 기록하십시오. 확인 문제와 모듈의 백지 복습으로 이해를 점검한 뒤, 보충 레슨에서 축전기·RC 회로·전동기에 적용할 수 있습니다.",
   },
+  embedded: {
+    description: "마이크로컨트롤러의 메모리 구조와 비트 연산부터 시작해 GPIO·인터럽트·타이머·ADC, UART·SPI·I2C 통신 버스, RTOS 스케줄링과 시스템 신뢰성까지 학습합니다.",
+    topics: ["MCU 구조·비트 연산·MMIO", "GPIO·인터럽트·타이머·ADC", "UART·SPI·I2C 통신 버스", "RTOS 스케줄링·동기화·신뢰성"],
+    studyGuide: "핵심 레슨은 위에서부터 순서대로 공부하십시오. 본문의 C 펌웨어 패턴을 확인하고 Python 시뮬레이션 셀을 직접 실행해 레지스터 값과 타이밍을 검증하십시오. 브라우저 실험에서는 먼저 결과를 계산해 예상한 뒤 변수를 바꿔 관찰값과 비교하고, 확인 문제·코딩 실습·백지 복습으로 이해를 점검하십시오.",
+  },
 };
 
 export function learningField(id: TrackId) {

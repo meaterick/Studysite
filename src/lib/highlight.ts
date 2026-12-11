@@ -26,6 +26,9 @@ const KEYWORDS: Record<string, Set<string>> = {
   javascript: new Set(
     "const let var function return if else for while in of import from export default class new this async await true false null undefined typeof instanceof try catch finally throw break continue switch case yield".split(" ")
   ),
+  c: new Set(
+    "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool true false NULL".split(" ")
+  ),
 };
 KEYWORDS.py = KEYWORDS.python;
 // 브라우저(Pyodide)에 없는 패키지(torch·transformers 등)를 쓰는 코드는 실행
@@ -36,9 +39,10 @@ KEYWORDS.ts = KEYWORDS.javascript;
 KEYWORDS.typescript = KEYWORDS.javascript;
 KEYWORDS.sh = KEYWORDS.bash;
 KEYWORDS.shell = KEYWORDS.bash;
+KEYWORDS.cpp = KEYWORDS.c;
 
 const BUILTINS = new Set(
-  "self print len range np numpy pd torch nn F plt enumerate zip map filter sum max min abs int float str list dict tuple set super".split(
+  "self print len range np numpy pd torch nn F plt enumerate zip map filter sum max min abs int float str list dict tuple set super uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t size_t bool uintptr_t".split(
     " "
   )
 );
@@ -54,11 +58,11 @@ const COMMENT_CHAR: Record<string, string> = {
 
 function lineCommentChar(lang: string): string | undefined {
   if (lang in COMMENT_CHAR) return COMMENT_CHAR[lang];
-  if (["javascript", "js", "typescript", "ts"].includes(lang)) return "//";
+  if (["javascript", "js", "typescript", "ts", "c", "cpp"].includes(lang)) return "//";
   return undefined;
 }
 
-const TOKEN_RE = /(#.*$)|(\/\/.*$)|('''[\s\S]*?'''|"""[\s\S]*?""")|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(@\w+)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
+const TOKEN_RE = /(#.*$)|(\/\/.*$)|(\/\*[\s\S]*?\*\/)|('''[\s\S]*?'''|"""[\s\S]*?""")|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(@\w+)|(\b0[xX][0-9A-Fa-f_]+[uUlL]*\b|\b0[bB][01_]+[uUlL]*\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
 
 // 콘텐츠(code)는 빌드에 포함된 상수라 매 요청마다 다시 토큰화할 필요가 없다.
 const highlightCache = new Map<string, Token[][]>();
@@ -90,6 +94,7 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
         ,
         hashComment,
         slashComment,
+        blockComment,
         tripleString,
         string,
         decorator,
@@ -101,10 +106,14 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
       ] = match;
       if (hashComment !== undefined) {
         if (commentChar === "#") tokens.push({ kind: "comment", text: hashComment });
+        else if (language === "c" || language === "cpp") tokens.push({ kind: "decorator", text: hashComment });
         else tokens.push({ kind: "plain", text: hashComment });
       } else if (slashComment !== undefined) {
         if (commentChar === "//") tokens.push({ kind: "comment", text: slashComment });
         else tokens.push({ kind: "plain", text: slashComment });
+      } else if (blockComment !== undefined) {
+        if (commentChar === "//") tokens.push({ kind: "comment", text: blockComment });
+        else tokens.push({ kind: "plain", text: blockComment });
       } else if (tripleString !== undefined) {
         tokens.push({ kind: "string", text: tripleString });
       } else if (string !== undefined) {

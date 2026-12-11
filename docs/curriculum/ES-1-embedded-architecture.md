@@ -1,0 +1,137 @@
+<!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
+# ES-1 MCU 구조와 메모리·비트 제어
+
+[전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/embedded-architecture/index.ts)
+
+마이크로컨트롤러의 메모리 맵과 부팅 과정을 익히고, 고정 폭 정수·비트 연산·volatile로 하드웨어 레지스터를 제어한다.
+
+## 목표 문제
+
+전원이 켜진 직후 수십 KB의 SRAM만 가진 소형 제어 보드가 온도 센서를 읽고 상태 LED를 켜는 과정을 추적한다. 운영체제 없이 펌웨어가 Flash에서 실행되어 SRAM을 초기화하고, 특정 메모리 주소의 한 비트만 안전하게 바꾸는 원리를 확인한다.
+
+## 학습 목표
+
+- 임베디드 시스템의 실시간성·메모리 제약을 설명하고 MCU 메모리 맵과 링커 섹션의 배치를 구분한다.
+- 고정 폭 정수, 2의 보수, 비트 마스크 연산을 적용해 레지스터 비트를 설정·해제·반전하고 엔디언을 변환한다.
+- MMIO 레지스터 접근에서 volatile 키워드가 막는 최적화와 막지 못하는 동시성 문제를 판별한다.
+
+## 완료 점검
+
+32비트 레지스터의 특정 비트 필드만 바꾸는 C 비트 마스크 식을 작성하고, Flash·SRAM 섹션 배치와 volatile의 역할을 설명한다.
+
+## 레슨
+
+| 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
+| ---: | --- | --- | ---: | --- |
+| 1 | [임베디드 시스템과 MCU 구조](#lesson-embedded-systems-mcu) | 핵심 | 15분 | — |
+| 2 | [고정 폭 정수와 비트 연산](#lesson-binary-fixed-width-bits) | 핵심 | 30분 | — |
+| 3 | [메모리 맵 I/O와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 20분 | — |
+| 4 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 15분 | — |
+
+## 핵심 레슨
+
+<a id="lesson-embedded-systems-mcu"></a>
+
+### 1. 임베디드 시스템과 MCU 구조
+
+핵심 · 15분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-systems-mcu.ts)
+
+**학습 목표:** 임베디드 시스템의 핵심 제약을 설명하고, MCU 메모리 맵에서 Flash·SRAM·MMIO 영역과 링커 섹션의 역할을 구분한다.
+
+**쓰이는 곳:** 펌웨어의 변수 크기, 스택 한도, 주변장치 제어 주소는 모두 MCU의 메모리 구조와 부팅 절차에서 결정된다.
+
+**본문 절:** 임베디드 시스템은 물리 세계와 직접 맞닿아 있다 · MCU와 MPU의 차이 · 32비트 메모리 맵과 링커 섹션 · 작은 SRAM에서 메모리 예산 계산하기
+
+**구성:** 확인 문제 4 · 서술형 1 · 코드 셀 1 · 그림 1
+
+**서술형**
+
+- `d1` `.data` 섹션이 Flash와 SRAM을 모두 차지하는 이유와, `.bss` 섹션이 Flash 용량을 쓰지 않는 이유를 부팅 절차와 연결해 설명하라.
+
+**참고 자료**
+
+- [Lee & Seshia · Introduction to Embedded Systems (2nd ed.)](https://ptolemy.berkeley.edu/books/leeseshia/) — 임베디드·사이버물리 시스템의 정의, 실시간성과 플랫폼 구조 개론 (영문)
+- [Arm Developer · ARMv7-M Architecture Reference Manual](https://developer.arm.com/documentation/ddi0403/latest/) — Cortex-M 시스템 주소 공간(Flash, SRAM, Peripheral, SCS) 공식 규격 (영문)
+
+<a id="lesson-binary-fixed-width-bits"></a>
+
+### 2. 고정 폭 정수와 비트 연산
+
+핵심 · 30분 · [본문 원본](../../src/content/modules/embedded-architecture/binary-fixed-width-bits.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/binary-fixed-width-bits.ts)
+
+**학습 목표:** 고정 폭 정수 표현과 2의 보수 범위를 계산하고, 비트 마스크 연산과 엔디언 변환으로 레지스터와 센서 바이트를 다룬다.
+
+**쓰이는 곳:** 하드웨어 레지스터와 통신 패킷은 1비트 단위 의미와 정확한 바이트 크기를 가지므로 고정 폭 정수와 비트 연산이 필수다.
+
+**본문 절:** 왜 `int` 대신 고정 폭 정수를 쓰는가 · 레지스터를 제어하는 4가지 비트 연산 패턴 · 엔디언과 멀티바이트 센서 데이터 복원
+
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 2 · 코드 셀 1
+
+**실습**
+
+- `ex0` 준비: 단일 비트 설정과 해제
+- `ex1` 비트 필드 갱신과 16비트 센서 값 복원
+
+**참고 자료**
+
+- [Barr Group · Embedded C Coding Standard](https://barrgroup.com/embedded-c-coding-standard) — 고정 폭 정수(<stdint.h>)와 안전한 비트 연산 작성 규칙 (영문)
+
+<a id="lesson-mmio-registers-volatile"></a>
+
+### 3. 메모리 맵 I/O와 volatile
+
+핵심 · 20분 · [본문 원본](../../src/content/modules/embedded-architecture/mmio-registers-volatile.ts)
+
+**학습 목표:** MMIO 레지스터에 접근할 때 volatile이 컴파일러 최적화를 제어하는 원리를 설명하고, Read-Modify-Write 경쟁 상태를 진단한다.
+
+**쓰이는 곳:** 펌웨어에서 LED를 켜거나 센서 상태를 읽는 일은 모두 특정 주소의 하드웨어 레지스터를 읽고 쓰는 연산으로 이루어진다.
+
+**본문 절:** 하드웨어를 주소로 다루는 MMIO · `volatile`이 막는 컴파일러 최적화 · Read-Modify-Write(RMW) 경쟁 상태와 BSRR
+
+**구성:** 확인 문제 4 · 서술형 1 · 코드 셀 1 · 그림 1
+
+**브라우저 실험 · 8비트 MMIO 레지스터 비트 마스크 조작**
+
+1. 초기 레지스터 값을 `0x25`(`0b00100101`)로 두고 연산을 `SET (|=)`, 대상 비트를 `bit 3`으로 맞추십시오. 결과 16진수와 바뀐 비트를 기록하십시오.
+2. 같은 초기값 `0x25`에서 연산을 `CLEAR (&= ~)`, 대상 비트를 `bit 2`로 바꾸십시오. 나머지 비트가 유지되는지 확인하십시오.
+3. 초기값을 `0xA0`으로 바꾸고 `TOGGLE (^=)`로 `bit 5`와 `bit 0`을 각각 선택해 반전 결과를 예상값과 비교하십시오.
+
+**서술형**
+
+- `d1` MMIO 레지스터 제어에서 `volatile`이 필요한 이유와, 그럼에도 불구하고 `ODR |= mask` 형태의 코드에 별도의 동시성 보호(BSRR 또는 임계 구역)가 필요한 이유를 구분해 설명하라.
+
+**참고 자료**
+
+- [Barr Group · How to Use C's volatile Keyword](https://barrgroup.com/embedded-systems/how-to/c-volatile-keyword) — MMIO 레지스터, ISR 공유 변수와 volatile 한정자의 정확한 의미 (영문)
+- [Arm Developer · ARMv7-M Architecture Reference Manual](https://developer.arm.com/documentation/ddi0403/latest/) — Device 메모리 속성과 주변장치 레지스터 접근 순서 규칙 (영문)
+
+## 보충 레슨
+
+<a id="lesson-fixed-point-arithmetic"></a>
+
+### 4. 고정소수점 연산과 FPU 없는 계산
+
+보충 · 15분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
+
+**학습 목표:** Q 형식 고정소수점 수의 해상도와 범위를 계산하고, 정수 연산과 비트 시프트만으로 덧셈·곱셈·포화 연산을 구현한다.
+
+**쓰이는 곳:** 부동소수점 장치(FPU)가 없는 저전력 MCU에서 float 대신 고정소수점을 쓰면 제어 루프 실행 시간과 코드 크기를 크게 줄일 수 있다.
+
+**본문 절:** FPU가 없는 MCU에서 실수 계산의 비용 · $Q_{m.n}$ 형식의 정의 · 고정소수점 곱셈과 중간 폭 확장
+
+**구성:** 확인 문제 3 · 실습 1 · 코드 셀 1
+
+**실습**
+
+- `ex1` Q8.8 고정소수점 변환·곱셈·포화 연산
+
+**참고 자료**
+
+- [Arm Developer · CMSIS-DSP Fixed-Point Documentation](https://arm-software.github.io/CMSIS-DSP/latest/) — Cortex-M에서 Q7·Q15·Q31 고정소수점 연산과 포화 처리 규약 (영문)
+
+## 백지 복습
+
+1. MCU와 일반 PC용 MPU의 구조적 차이를 메모리·주변장치 통합과 실시간성 관점에서 쓰라.
+2. 전원이 켜졌을 때 링커 섹션 .text, .rodata, .data, .bss가 Flash와 SRAM에 각각 어떻게 배치되고 초기화되는지 설명하라.
+3. 부호 없는 8비트 레지스터 0x25의 3번 비트를 1로 설정하고 0번 비트를 0으로 해제하는 비트 식과 결과를 16진수로 계산하라.
+4. MMIO 레지스터 포인터에 volatile을 생략했을 때 컴파일러 최적화로 발생하는 문제를 쓰고, volatile이 원자성을 보장하지 않는 이유를 설명하라.

@@ -335,6 +335,21 @@ import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
 import InteractiveThreshold from "./InteractiveThreshold";
 import OhmsLawExperiment from "./OhmsLawExperiment";
 import { CircuitExperiment, CoulombExperiment, InductionExperiment, RcExperiment, WaveExperiment } from "./ElectromagnetismExperiments";
+import {
+  GpioCircuitDiagram,
+  I2cFrameDiagram,
+  InterruptFlowDiagram,
+  McuMemoryMapDiagram,
+  RtosStatesDiagram,
+  SpiModesDiagram,
+} from "./EmbeddedDiagrams";
+import {
+  AdcQuantizationExperiment,
+  RegisterBitsExperiment,
+  RtosScheduleExperiment,
+  TimerPwmExperiment,
+  UartFrameExperiment,
+} from "./EmbeddedExperiments";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
@@ -343,6 +358,17 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "em-induction": InductionExperiment,
   "em-rc-charge": RcExperiment,
   "em-wave": WaveExperiment,
+  "emb-memory-map": McuMemoryMapDiagram,
+  "emb-gpio-circuit": GpioCircuitDiagram,
+  "emb-interrupt-flow": InterruptFlowDiagram,
+  "emb-spi-modes": SpiModesDiagram,
+  "emb-i2c-frame": I2cFrameDiagram,
+  "emb-rtos-states": RtosStatesDiagram,
+  "emb-register-bits": RegisterBitsExperiment,
+  "emb-timer-pwm": TimerPwmExperiment,
+  "emb-adc-quantization": AdcQuantizationExperiment,
+  "emb-uart-frame": UartFrameExperiment,
+  "emb-rtos-schedule": RtosScheduleExperiment,
   "class-objects": ClassObjects,
   "running-mean-trace": RunningMeanTrace,
   "venv-isolation": VenvIsolation,

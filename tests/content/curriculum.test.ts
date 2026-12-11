@@ -39,7 +39,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -81,6 +81,55 @@ test("electromagnetism has a beginner entry point and sequential prerequisites w
   assert.deepEqual(prerequisites("capacitance"), ["electric-potential"]);
   assert.deepEqual(prerequisites("rc-charging"), ["capacitance", "dc-circuits"]);
   assert.deepEqual(prerequisites("magnetic-force"), ["magnetic-field"]);
+});
+
+test("embedded has a beginner entry point, sequential prerequisites, and hands-on experiments", () => {
+  assert.equal(learningField("embedded").standalone, true);
+  const modules = modulesOfTrack("embedded");
+  assert.deepEqual(modules.map((m) => m.slug), [
+    "embedded-architecture",
+    "gpio-interrupts-timers",
+    "serial-communication-buses",
+    "rtos-realtime-reliability",
+  ]);
+  const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
+  assert.deepEqual(lessons.map((lesson) => lesson.id), [
+    "embedded-systems-mcu",
+    "binary-fixed-width-bits",
+    "mmio-registers-volatile",
+    "gpio-electrical-io",
+    "interrupts-nvic-concurrency",
+    "timers-pwm-control",
+    "adc-sampling-sensors",
+    "uart-async-serial",
+    "spi-sync-bus",
+    "i2c-open-drain-bus",
+    "superloop-fsm-rtos",
+    "realtime-scheduling-sync",
+    "watchdog-power-reliability",
+  ]);
+  assert.deepEqual(prerequisites(lessons[0].id), []);
+  for (const [index, lesson] of lessons.slice(1).entries()) {
+    assert.deepEqual(prerequisites(lesson.id), [lessons[index].id]);
+  }
+
+  const start = moduleStatus(modules[0], emptyRecord(), "lock");
+  assert.equal(start.currentLesson?.id, "embedded-systems-mcu");
+  assert.equal(canOpenLesson(start, "embedded-systems-mcu", false), true);
+
+  const record = emptyRecord();
+  for (const lesson of lessons) {
+    record.lessons[lesson.id] = { ...readLessonState(record, lesson.id), completedAt: "2026-12-12T00:00:00Z" };
+  }
+  for (const courseModule of modules) {
+    assert.ok(courseModule.checkpoint, courseModule.slug);
+    assert.ok(courseModule.lessons.some((lesson) => lesson.experiment), courseModule.slug);
+    assert.equal(moduleStatus(courseModule, record, "lock").coreDone, true, courseModule.slug);
+  }
+  assert.deepEqual(prerequisites("fixed-point-arithmetic"), ["binary-fixed-width-bits"]);
+  assert.deepEqual(prerequisites("dma-zero-copy"), ["adc-sampling-sensors", "interrupts-nvic-concurrency"]);
+  assert.deepEqual(prerequisites("protocol-selection-checksum"), ["i2c-open-drain-bus"]);
+  assert.deepEqual(prerequisites("response-time-analysis-edf"), ["realtime-scheduling-sync"]);
 });
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the devtools track", () => {
