@@ -306,6 +306,40 @@ MIGRATIONS.push({ version: 9, name: "learning-indexes-and-batched-security-caps"
   DROP TRIGGER IF EXISTS security_host_seen_cap;
 ` });
 
+// v10: 사용자 선택 분야(user_fields), 도트 캐릭터 성장 상태(character_state), 멱등 보상 원장(reward_events).
+MIGRATIONS.push({ version: 10, name: "companion-and-user-fields", sql: `
+  CREATE TABLE IF NOT EXISTS user_fields (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    field_slug TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 1,
+    last_lesson TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, field_slug)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE IF NOT EXISTS character_state (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    character_id TEXT NOT NULL DEFAULT 'core-bot',
+    xp INTEGER NOT NULL DEFAULT 0,
+    stage INTEGER NOT NULL DEFAULT 1,
+    field_affinity_json TEXT NOT NULL DEFAULT '{}',
+    equipped_json TEXT NOT NULL DEFAULT '{}',
+    unlocks_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL
+  ) WITHOUT ROWID;
+
+  CREATE TABLE IF NOT EXISTS reward_events (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source_kind TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    field_slug TEXT NOT NULL,
+    xp_delta INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, source_kind, source_id)
+  ) WITHOUT ROWID;
+  CREATE INDEX IF NOT EXISTS idx_reward_events_user_time ON reward_events (user_id, created_at DESC);
+` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {
@@ -471,7 +505,7 @@ export function setMeta(key: string, value: string): void {
   run("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
 }
 
-const COUNTED_TABLES = ["users", "learning_items", "submissions", "submission_versions", "content_reports", "server_errors"] as const;
+const COUNTED_TABLES = ["users", "learning_items", "character_state", "reward_events", "content_reports", "server_errors"] as const;
 
 /** 운영자 시스템 화면용 테이블별 행 수 */
 export function tableCounts(): Record<(typeof COUNTED_TABLES)[number], number> {

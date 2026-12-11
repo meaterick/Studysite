@@ -8,6 +8,8 @@ import Icon from "@/components/Icon";
 import { Inline } from "@/components/MarkdownBlocks";
 import { getCurrentUser } from "@/lib/dal";
 import { emptyRecord, getLearningRecord } from "@/lib/learningStore";
+import { getUserFields } from "@/lib/companion/engine";
+import FieldPinButton from "@/components/companion/FieldPinButton";
 import { fieldAutoProgress, lessonAutoProgress, moduleAutoProgress } from "@/lib/study";
 import { gatedHref } from "@/lib/returnPath";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
@@ -29,6 +31,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
 
   const user = await getCurrentUser();
   const record = user ? getLearningRecord(user.id) : emptyRecord();
+  const isPinned = user ? getUserFields(user.id).some((f) => f.fieldSlug === field.slug && f.pinned) : false;
   const fieldProg = fieldAutoProgress(field, record);
   const pct = Math.round(fieldProg.ratio * 100);
   const href = (path: string) => gatedHref(!!user, path);
@@ -55,11 +58,14 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
         title={field.title}
         description={field.description}
         actions={
-          nextLesson ? (
-            <Link href={href(learnHref(field.slug, nextLesson.module, nextLesson.id))} prefetch={user ? undefined : false} className="btn btn-primary">
-              {startedAny ? "이어서 학습하기" : "첫 레슨 시작하기"}
-            </Link>
-          ) : undefined
+          <div className="flex flex-wrap items-center gap-2">
+            {user && <FieldPinButton fieldSlug={field.slug} initialPinned={isPinned} />}
+            {nextLesson && (
+              <Link href={href(learnHref(field.slug, nextLesson.module, nextLesson.id))} prefetch={user ? undefined : false} className="btn btn-primary">
+                {startedAny ? "이어서 학습하기" : "첫 레슨 시작하기"}
+              </Link>
+            )}
+          </div>
         }
       />
 

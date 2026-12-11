@@ -60,8 +60,8 @@ jobs:
       - name: Lint & Typecheck
         run: npm run lint && npm run typecheck
 
-      - name: Curriculum regression checks
-        run: npm run test:curriculum
+      - name: Curriculum & companion regression checks
+        run: npm run test:curriculum && npm run test:companion
 
       - name: Validate content (quiz/answers 정합성, LaTeX, 이미지)
         run: npm run validate:content

@@ -75,7 +75,20 @@ try {
     await new Promise((r) => setTimeout(r, 100));
   }
   assert.equal(ready, true);
-  // Equal 9-field catalog, search, 2-column split lesson, and legacy 308 redirects.
+  // Equal 9-field catalog, landing, logged-in Hub with pixel companion, search, 2-column split lesson, and legacy 308 redirects.
+  const landingRes = await request("/");
+  assert.equal(landingRes.status, 200);
+  const landingHtml = await landingRes.text();
+  assert.ok(landingHtml.includes("meatericked"), "public landing renders meatericked brand");
+  assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
+  assert.equal((await request("/sprites/characters/core-bot/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
+
+  const hubRes = await request("/", { cookie: cookies.member });
+  assert.equal(hubRes.status, 200);
+  const hubHtml = await hubRes.text();
+  assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
+  assert.ok(hubHtml.includes("픽셀 코어"), "logged-in hub renders Stage 1 pixel companion");
+
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);
   const fieldsHtml = await fieldsRes.text();
@@ -109,6 +122,7 @@ try {
   assert.ok(splitHtml.includes('id="check-heading"'), "split lesson renders the check questions");
   assert.ok(splitHtml.includes('id="practice-heading"'), "split lesson renders the coding exercises");
   assert.ok(splitHtml.includes('id="predict-heading"'), "split lesson renders the output predictions");
+  assert.ok(splitHtml.includes("도트 파트너"), "split lesson mounts live MiniCompanion widget");
 
   // Module project workspace renders cleanly at the new route without legacy upload controls.
   const projectRes = await request("/learn/python/python-objects-tools/project", { cookie: cookies.member });

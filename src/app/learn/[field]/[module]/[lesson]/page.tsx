@@ -20,6 +20,8 @@ import CodingExercise from "@/components/lab/CodingExercise";
 import DescriptiveItem from "@/components/lesson/DescriptiveItem";
 import TierBadge from "@/components/TierBadge";
 import ReportIssueButton from "@/components/ReportIssueButton";
+import MiniCompanion from "@/components/companion/MiniCompanion";
+import { getCompanionSnapshot, touchFieldActivity } from "@/lib/companion/engine";
 import Icon from "@/components/Icon";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[field]/[module]/[lesson]">): Promise<Metadata> {
@@ -46,6 +48,12 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   }
 
   const user = await requireUser(learnHref(canonicalField.slug, found.module.slug, found.lesson.id));
+  try {
+    touchFieldActivity(user.id, canonicalField.slug, found.lesson.id);
+  } catch {
+    // 읽기 화면 렌더링을 막지 않는다.
+  }
+  const companion = getCompanionSnapshot(user.id);
   const record = getLearningRecord(user.id);
   const { module: mod, lesson } = found;
   const modCode = fieldModuleCode(mod.slug);
@@ -320,7 +328,18 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         checksPane={checksPane}
         checksCount={checksCount}
         defaultTab={defaultTab}
-        topRightActions={<ReportIssueButton fieldSlug={canonicalField.slug} lessonId={lesson.id} />}
+        topRightActions={
+          <div className="flex items-center gap-1.5">
+            <MiniCompanion
+              initialXp={companion.xp}
+              initialStage={companion.stage}
+              initialStageName={companion.stageMeta.name}
+              initialSpriteUrl={companion.stageMeta.spriteUrl}
+              initialPct={companion.pct}
+            />
+            <ReportIssueButton fieldSlug={canonicalField.slug} lessonId={lesson.id} />
+          </div>
+        }
       />
     </ProgressProvider>
   );

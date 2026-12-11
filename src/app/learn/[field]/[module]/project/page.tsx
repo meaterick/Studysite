@@ -8,6 +8,8 @@ import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
 import Workspace from "@/components/assignment/Workspace";
 import CodingExercise from "@/components/lab/CodingExercise";
 import ReportIssueButton from "@/components/ReportIssueButton";
+import MiniCompanion from "@/components/companion/MiniCompanion";
+import { getCompanionSnapshot } from "@/lib/companion/engine";
 import Icon from "@/components/Icon";
 import { requireUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
@@ -34,6 +36,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
   }
 
   const user = await requireUser(projectHref(field.slug, mod.slug));
+  const companion = getCompanionSnapshot(user.id);
   const record = getLearningRecord(user.id);
   const spec = mod.assignment;
   const key = spec.key;
@@ -67,7 +70,16 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
             </span>
           )}
         </nav>
-        <ReportIssueButton fieldSlug={field.slug} lessonId={`project:${key}`} />
+        <div className="flex items-center gap-2">
+          <MiniCompanion
+            initialXp={companion.xp}
+            initialStage={companion.stage}
+            initialStageName={companion.stageMeta.name}
+            initialSpriteUrl={companion.stageMeta.spriteUrl}
+            initialPct={companion.pct}
+          />
+          <ReportIssueButton fieldSlug={field.slug} lessonId={`project:${key}`} />
+        </div>
       </div>
 
       <header className="mb-12">

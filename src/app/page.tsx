@@ -1,329 +1,388 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import CountUp from "@/components/home/CountUp";
-import Journey, { type JourneyScene } from "@/components/journey/Journey";
-import { MODULES, modulesOfTrack } from "@/content/course";
-import { LEARNING_FIELDS, learningField } from "@/content/fields";
+import { FIELDS, getField, type Field } from "@/content/catalog";
+import { getLesson } from "@/content/course";
 import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
-import { isLessonComplete } from "@/lib/study";
-import { trackHref } from "@/lib/routes";
+import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
+import { fieldHref, learnHref } from "@/lib/routes";
+import { getCompanionDefinition } from "@/lib/companion/catalog";
+import { companionGreeting } from "@/lib/companion/rules";
+import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
+import PixelStage from "@/components/companion/PixelStage";
+import PixelSprite from "@/components/companion/PixelSprite";
+import FieldPinButton from "@/components/companion/FieldPinButton";
+import Icon from "@/components/Icon";
 
-const fieldGroups = [
-  { key: "Part 1", name: "Python과 수학", ids: ["programming", "math"] },
-  { key: "Part 2", name: "데이터와 모델링", ids: ["data", "ml"] },
-  { key: "Part 3", name: "신경망과 언어 모델", ids: ["dl", "genai"] },
-  { key: "Part 4", name: "프로젝트와 선택 분야", ids: ["capstone", "devtools", "extension", "electromagnetism", "embedded"] },
-] as const;
+export const metadata = {
+  title: "meatericked | 다분야 자율 학습",
+};
 
-function BrowseFields() {
+export default async function HomePage() {
+  const user = await getCurrentUser();
+  if (user) {
+    return <LearningHub userId={user.id} userName={user.name} />;
+  }
+  return <PublicLanding />;
+}
+
+function resolveResumeLesson(field: Field, lastLessonId: string, record: ReturnType<typeof getLearningRecord>) {
+  if (lastLessonId) {
+    const remembered = getLesson(lastLessonId);
+    if (remembered && field.modules.some((m) => m.slug === remembered.module)) {
+      const p = lessonAutoProgress(remembered, record);
+      if (p.total === 0 || p.done < p.total) return remembered;
+    }
+  }
   return (
-    <a
-      href="#fields"
-      className="flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-black transition hover:bg-white/85"
-    >
-      학습 분야 확인하기
-    </a>
+    field.lessons.find((l) => {
+      const p = lessonAutoProgress(l, record);
+      return p.total > 0 && p.done < p.total;
+    }) ?? field.lessons[0]
   );
 }
 
-// 위쪽 네 단계가 필수 흐름이고, 각 영역에서 고를 수 있는 선택 과정을 그 아래에 붙인다.
-const FLOW = [
-  {
-    area: "학습 자료",
-    when: "핵심 레슨부터",
-    steps: [
-      { name: "개념 학습", desc: "글과 그림, 직접 실행하는 코드로 원리를 익힙니다." },
-      { name: "확인 문제", desc: "레슨별 확인 문제로 이해도를 점검합니다." },
-    ],
-    extras: [
-      { name: "보충", desc: "실무 도구와 추가 기법으로 학습 범위를 확장합니다." },
-      { name: "심화", desc: "수식 유도와 최신 기법까지 다룹니다." },
-    ],
-  },
-  {
-    area: "적용과 복습",
-    when: "핵심 레슨을 마친 뒤",
-    steps: [
-      { name: "백지 복습", desc: "학습 자료를 보지 않고 핵심 내용을 작성해 이해도를 점검합니다." },
-      { name: "과제", desc: "실제 문제에 적용하고 자동 테스트와 점검 기준으로 결과를 확인합니다." },
-    ],
-    extras: [
-      { name: "서술형", desc: "개념을 직접 설명하고 답안을 스스로 평가합니다." },
-      { name: "추가 퀴즈", desc: "객관식과 코드 출력 예측 문제를 풉니다." },
-      { name: "코딩 실습", desc: "시작 코드의 미완성 부분을 작성하고 자동 테스트로 검증합니다." },
-    ],
-  },
-];
+function LearningHub({ userId, userName }: { userId: string; userName: string }) {
+  const record = getLearningRecord(userId);
+  const snapshot = getCompanionSnapshot(userId);
+  const def = getCompanionDefinition(snapshot.characterId);
+  const userFields = getUserFields(userId);
+  const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
 
-const OUTCOMES = [
-  "Python으로 파일을 읽고 반복 작업을 자동화합니다.",
-  "수학과 통계로 데이터를 해석하고 NumPy와 pandas로 정리합니다.",
-  "머신러닝 모델과 신경망을 학습시키고 결과를 평가합니다.",
-  "언어 모델로 검색·도구를 활용하는 시스템을 만들거나 관심 주제로 프로젝트를 진행합니다."
-];
+  // 분야별 친화도 정렬
+  const affinities = Object.entries(snapshot.fieldAffinity)
+    .map(([slug, xp]) => {
+      const f = getField(slug);
+      return f ? { slug: f.slug, title: f.title, color: f.color, xp } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x && x.xp > 0)
+    .sort((a, b) => b.xp - a.xp);
 
-function Label({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--j-3)]">{children}</p>;
-}
+  const greeting = companionGreeting(snapshot.stage, snapshot.xp, affinities[0]?.title);
 
-export default async function Home() {
-  const user = await getCurrentUser();
-  const record = user ? getLearningRecord(user.id) : undefined;
-  const lessonCount = MODULES.reduce((sum, module) => sum + module.lessons.length, 0);
-  const assignmentCount = MODULES.filter((module) => module.assignment).length;
+  const recentRewards = snapshot.recentRewards.map((r) => ({
+    sourceKind: r.sourceKind,
+    fieldTitle: getField(r.fieldSlug)?.title ?? r.fieldSlug,
+    xpDelta: r.xpDelta,
+  }));
 
-  const scenes: JourneyScene[] = [
-    // ── 01 소개 ───────────────────────────────────────────────
-    {
-      id: "start",
-      label: "소개",
-      content: (
-        <div className="mx-auto max-w-4xl text-center">
-          <Label>Aegis Study · Learning Library</Label>
-          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-7xl">
-            관심 있는 분야부터
-            <br />
-            <span className="j-gradient">직접 실습하며 학습합니다</span>
+  // 내 학습 분야: 핀 고정되었거나 자동 채점 진행 이력이 있는 분야(최근 활동 순)
+  const myFields = FIELDS.filter((f) => {
+    const entry = userFieldMap.get(f.slug);
+    if (entry) return entry.pinned;
+    return fieldAutoProgress(f, record).done > 0;
+  }).sort((a, b) => {
+    const ua = userFieldMap.get(a.slug)?.updatedAt ?? "";
+    const ub = userFieldMap.get(b.slug)?.updatedAt ?? "";
+    return ub.localeCompare(ua);
+  });
+
+  const myFieldSlugs = new Set(myFields.map((f) => f.slug));
+  const otherFields = FIELDS.filter((f) => !myFieldSlugs.has(f.slug));
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="kicker">내 학습 허브</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
+            안녕하세요, {userName}님
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[var(--j-2)] sm:text-lg">
-            Python, 머신러닝, 전자기학, 임베디드 등 원하는 분야를 선택하고 예제와 확인 문제로 이해를 점검합니다.
-          </p>
-          <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2 text-[13px] text-[var(--j-1)] sm:text-sm">
-            {[
-              "무료 · 누구나 이용 가능",
-              "분야별 모듈과 레슨",
-              "확인 문제와 코딩 실습",
-              "설치 없이 브라우저에서 실습",
-            ].map((t) => (
-              <li key={t} className="rounded-full border border-[var(--j-line)] bg-white/5 px-3 py-1">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mx-auto mt-10 max-w-sm">
-            <BrowseFields />
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/search" className="btn btn-secondary btn-sm">
+            주제 검색
+          </Link>
+          <Link href="/fields" className="btn btn-secondary btn-sm">
+            전체 9개 분야
+          </Link>
+        </div>
+      </div>
+
+      {/* 도트 캐릭터 메인 스테이지 */}
+      <PixelStage
+        userName={userName}
+        stage={snapshot.stage}
+        stageName={snapshot.stageMeta.name}
+        tagline={snapshot.stageMeta.tagline}
+        spriteUrl={snapshot.stageMeta.spriteUrl}
+        accentColor={snapshot.stageMeta.accentColor}
+        xp={snapshot.xp}
+        nextStageName={snapshot.nextStage?.name}
+        xpToNext={snapshot.xpToNext}
+        pct={snapshot.pct}
+        greeting={greeting}
+        affinities={affinities}
+        recentRewards={recentRewards}
+        totalStages={def.stages.length}
+      />
+
+      {/* 내가 선택한 / 진행 중인 학습 분야 */}
+      <section aria-labelledby="my-fields-heading" className="mt-12">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="my-fields-heading" className="section-title">
+              내 학습 분야
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted">관심 분야를 담아 두고 바로 이어서 학습할 수 있습니다.</p>
           </div>
-          <dl className="mx-auto mt-14 grid max-w-2xl grid-cols-4 border-t border-[var(--j-line)] pt-6">
-            {[
-              { v: LEARNING_FIELDS.length, u: "", l: "학습 분야" },
-              { v: MODULES.length, u: "", l: "모듈" },
-              { v: lessonCount, u: "", l: "레슨" },
-              { v: assignmentCount, u: "", l: "과제" },
-            ].map((s) => (
-              <div key={s.l} className="flex flex-col-reverse gap-1">
-                <dt className="text-[11px] text-[var(--j-3)] sm:text-xs">{s.l}</dt>
-                <dd className="text-xl font-semibold tabular-nums text-white sm:text-3xl">
-                  <CountUp value={s.v} scene={0} />
-                  {s.u}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <span className="font-mono text-xs tabular-nums text-ink-muted">{myFields.length}개 선택됨</span>
         </div>
-      ),
-    },
 
-    // ── 02 이런 분께(선택에 필요한 정보) ─────────────────────
-    {
-      id: "fit",
-      label: "대상",
-      content: (
-        <div className="mx-auto max-w-5xl">
-          <Label>02 — Is it for me?</Label>
-          <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-5xl">
-            시작하기 전에
-            <br />
-            <span className="j-gradient">확인할 사항</span>
-          </h2>
-          <dl className="mt-6 grid border-t border-[var(--j-line)] sm:mt-10 sm:grid-cols-2">
-            {[
-              {
-                q: "누구를 위한 과정인가요?",
-                a: "Python, 전자기학, 임베디드를 처음 배우는 분부터 데이터 분석과 모델링을 더 깊이 공부하려는 분까지, 필요한 분야를 골라 학습할 수 있습니다.",
-              },
-              {
-                q: "무엇을 알고 시작해야 하나요?",
-                a: "Python이 처음이면 프로그래밍 분야부터 시작하십시오. 다른 분야를 선택했다면 모듈과 레슨에 표시된 선수 지식을 먼저 확인하십시오.",
-              },
-              {
-                q: "얼마나 걸리나요?",
-                a: "레슨마다 예상 학습 시간이 표시됩니다. 여러 분야를 순서대로 공부하고 싶다면 커리큘럼의 기본 일정을 참고하십시오.",
-              },
-              {
-                q: "비용이 드나요? 누가 이용할 수 있나요?",
-                a: "무료이며, 동아리원이 아니어도 누구나 이용할 수 있습니다. 코드는 브라우저에서 바로 실행되므로 별도의 프로그램을 설치할 필요가 없습니다.",
-              },
-            ].map((item) => (
-              <div key={item.q} className="border-b border-[var(--j-line)] py-3 sm:py-5 sm:pr-10">
-                <dt className="text-base font-semibold text-white sm:text-lg">{item.q}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-pretty text-[var(--j-2)] sm:text-[15px]">{item.a}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ),
-    },
-
-    // ── 03 학습 방법 ──────────────────────────────────────────
-    {
-      id: "cycle",
-      label: "학습 방법",
-      content: (
-        <div className="mx-auto max-w-5xl">
-          <Label>03 — Method</Label>
-          <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-5xl">
-            한 모듈은 네 단계로
-            <br />
-            <span className="j-gradient">진행됩니다.</span>
-          </h2>
-          <div className="mt-6 grid gap-y-5 sm:mt-11 sm:gap-y-8 lg:grid-cols-2">
-            {FLOW.map((part, p) => {
-              const first = FLOW.slice(0, p).reduce((sum, f) => sum + f.steps.length, 0) + 1;
+        {myFields.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-10 text-center">
+            <p className="text-sm font-medium text-ink">아직 담아 둔 학습 분야가 없습니다.</p>
+            <p className="mt-1.5 text-xs text-ink-muted">
+              아래 9개 분야 중 관심 있는 분야를 담거나 바로 첫 레슨을 열어 보세요. 모든 분야는 잠금 없이 동등하게 열려 있습니다.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {myFields.map((field) => {
+              const prog = fieldAutoProgress(field, record);
+              const pct = Math.round(prog.ratio * 100);
+              const entry = userFieldMap.get(field.slug);
+              const resumeLesson = resolveResumeLesson(field, entry?.lastLesson ?? "", record);
               return (
-                <section key={part.area} aria-label={part.area} className="flex flex-col">
-                  <p className="flex items-baseline gap-2.5 text-[13px]">
-                    <span className="font-semibold text-white">{part.area}</span>
-                    <span className="text-[var(--j-3)]">{part.when}</span>
-                  </p>
-                  <ol start={first} className="mt-2.5 grid grid-cols-2 sm:mt-4">
-                    {part.steps.map((step, s) => {
-                      const lastInArea = s === part.steps.length - 1;
-                      const lastOverall = lastInArea && p === FLOW.length - 1;
-                      return (
-                        <li key={step.name}>
-                          <div aria-hidden="true" className="flex items-center">
-                            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border sm:h-7 sm:w-7 border-[color-mix(in_srgb,var(--journey-accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--journey-accent)_10%,transparent)] font-mono text-[11px] text-[var(--journey-accent)]">
-                              {String(first + s).padStart(2, "0")}
-                            </span>
-                            {/* 영역의 마지막 단계에서 나가는 선은 두 영역이 나란히 놓이는 넓은 화면에서만 다음 영역으로 이어진다. */}
-                            {!lastOverall && <span className={`h-px flex-1 bg-[var(--j-line-strong)] ${lastInArea ? "hidden lg:block" : ""}`} />}
-                          </div>
-                          <div className="pr-4 sm:pr-6">
-                            <p className="mt-2 text-base font-semibold text-white sm:mt-3 sm:text-lg">{step.name}</p>
-                            <p className="mt-1 text-[13px] leading-relaxed text-[var(--j-2)] sm:text-sm">{step.desc}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  <div
-                    className={`mt-3 flex-1 rounded-2xl border border-dashed border-[var(--j-line-strong)] bg-white/[0.02] px-3.5 py-2.5 sm:mt-5 sm:px-5 sm:py-3.5 ${p === 0 ? "lg:mr-6" : ""}`}
-                  >
-                    <p className="text-[11px] font-medium tracking-[0.06em] text-[var(--j-3)]">선택 과정</p>
-                    <dl className="mt-1.5 space-y-1 text-[13px] leading-relaxed sm:mt-2 sm:text-sm">
-                      {part.extras.map((x) => (
-                        <div key={x.name} className="flex gap-2 sm:gap-3">
-                          <dt className="w-14 shrink-0 font-semibold text-white sm:w-[4.25rem]">{x.name}</dt>
-                          <dd className="text-[var(--j-2)]">{x.desc}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                <article
+                  key={field.slug}
+                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 transition hover:border-[var(--border-strong)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <Link href={fieldHref(field.slug)} className="group min-w-0">
+                        <p className="flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
+                          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />
+                          <span>{field.code}</span>
+                        </p>
+                        <h3 className="mt-1 text-base font-bold tracking-[-0.02em] text-ink group-hover:underline group-hover:underline-offset-4">
+                          {field.title}
+                        </h3>
+                      </Link>
+                      <FieldPinButton fieldSlug={field.slug} initialPinned={true} compact />
+                    </div>
+
+                    <div className="mt-4">
+                      <div className="mb-1.5 flex items-center justify-between text-xs tabular-nums">
+                        <span className="text-ink-secondary">자동 채점 진행</span>
+                        <span className="font-mono text-ink-muted">
+                          {prog.done}/{prog.total} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="meter">
+                        <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
+                      </div>
+                    </div>
+
+                    {resumeLesson && (
+                      <p className="mt-3 truncate text-xs text-ink-muted">
+                        다음: <span className="text-ink-secondary">{resumeLesson.title}</span>
+                      </p>
+                    )}
                   </div>
-                </section>
+
+                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5">
+                    <Link href={fieldHref(field.slug)} className="text-xs font-medium text-ink-muted hover:text-ink">
+                      모듈 목록
+                    </Link>
+                    {resumeLesson && (
+                      <Link href={learnHref(field.slug, resumeLesson.module, resumeLesson.id)} className="btn btn-primary btn-sm">
+                        {prog.done > 0 ? "이어서 학습" : "시작하기"}
+                        <Icon name="arrowRight" size={13} />
+                      </Link>
+                    )}
+                  </div>
+                </article>
               );
             })}
           </div>
-        </div>
-      ),
-    },
+        )}
+      </section>
 
-    // ── 04 학습 분야 ──────────────────────────────
-    {
-      id: "fields",
-      label: "학습 분야",
-      content: (
-        <div className="mx-auto max-w-5xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Label>04 — Fields</Label>
-              <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] text-white sm:text-5xl">학습 분야</h2>
-            </div>
-            <Link href="/curriculum" className="text-sm text-[var(--j-2)] underline-offset-4 transition hover:text-white hover:underline">
-              전체 분야 보기 →
+      {/* 다른 분야 둘러보기 */}
+      {otherFields.length > 0 && (
+        <section aria-labelledby="explore-fields-heading" className="mt-14">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="explore-fields-heading" className="section-title">
+              다른 분야 둘러보기
+            </h2>
+            <Link href="/fields" className="text-xs font-medium text-ink-muted transition hover:text-ink">
+              상세 카탈로그 →
             </Link>
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-x-10 border-t border-[var(--j-line)] sm:mt-10 md:grid-cols-2">
-            {fieldGroups.map((phase) => (
-              <section key={phase.key} aria-label={`${phase.key} ${phase.name}`} className="border-b border-[var(--j-line)] py-3 sm:py-4">
-                <p className="mb-1 flex items-baseline gap-3 text-[11px] uppercase tracking-[0.2em] text-[var(--j-3)]">
-                  <span className="font-mono">{phase.key}</span>
-                  <span className="normal-case tracking-normal">{phase.name}</span>
-                </p>
-                <ul>
-                  {phase.ids.map((id) => {
-                    const track = learningField(id);
-                    const modules = modulesOfTrack(id);
-                    const lessons = modules.flatMap((module) => module.lessons);
-                    const done = record ? lessons.filter((lesson) => isLessonComplete(record, lesson.id)).length : 0;
-                    const pct = lessons.length > 0 ? Math.round((done / lessons.length) * 100) : 0;
-                    return (
-                      <li key={id}>
-                        <Link href={trackHref(id)} className="journey-week group flex items-center gap-3 py-2 sm:gap-4 sm:py-2.5">
-                          <span className="w-6 shrink-0 font-mono text-xs text-[var(--j-3)] group-hover:text-[var(--journey-accent)] sm:w-7">
-                            {track.code.padStart(2, "0")}
-                          </span>
-                          {/* 좁은 화면에서는 오른쪽 표시를 빼고 제목을 잘라내지 않고 줄바꿈한다(진행률은 제목 아래 선으로 보인다). */}
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-[15px] font-medium leading-snug text-[var(--j-1)] transition group-hover:text-white sm:truncate sm:text-base">
-                              {track.title}
-                            </span>
-                            <span className="mt-1 block h-px w-full bg-[var(--j-line)]">
-                              <span className="block h-px bg-[var(--journey-accent)] transition-all" style={{ width: `${pct}%` }} />
-                            </span>
-                          </span>
-                          <span className="hidden w-16 shrink-0 text-right text-xs tabular-nums text-[var(--j-3)] sm:block">
-                            {record && lessons.length > 0 ? `${pct}%` : `모듈 ${modules.length}개`}
-                          </span>
-                          <span aria-hidden="true" className="hidden text-[var(--j-4)] transition group-hover:translate-x-0.5 group-hover:text-white sm:inline">
-                            →
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {otherFields.map((field) => (
+              <div
+                key={field.slug}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 transition hover:border-[var(--border-strong)]"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <Link href={fieldHref(field.slug)} className="group min-w-0">
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
+                        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: field.color }} />
+                        {field.title}
+                      </span>
+                    </Link>
+                    <FieldPinButton fieldSlug={field.slug} initialPinned={false} compact />
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">{field.summary}</p>
+                </div>
+                <div className="mt-3 flex items-center justify-between text-[11px] tabular-nums text-ink-muted">
+                  <span>
+                    모듈 {field.modules.length} · 레슨 {field.lessons.length}
+                  </span>
+                  <Link href={fieldHref(field.slug)} className="font-medium text-ink-secondary hover:text-ink">
+                    살펴보기 →
+                  </Link>
+                </div>
+              </div>
             ))}
           </div>
-        </div>
-      ),
-    },
+        </section>
+      )}
+    </div>
+  );
+}
 
-    // ── 05 학습 목표 ───────────────────────────────────────────────
-    {
-      id: "outcomes",
-      label: "학습 목표",
-      content: (
-        <div className="mx-auto max-w-5xl">
-          <Label>05 — Outcomes</Label>
-          <h2 className="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-5xl">
-            분야별 실습으로
-            <br />
-            <span className="j-gradient">학습 후 수행할 수 있는 작업</span>
-          </h2>
-          <ol className="mt-7 grid border-t border-[var(--j-line)] sm:mt-9 sm:grid-cols-2">
-            {OUTCOMES.map((g, i) => (
-              <li key={i} className="flex gap-4 border-b border-[var(--j-line)] py-3 sm:pr-8">
-                <span className="w-6 shrink-0 pt-0.5 font-mono text-xs text-[var(--journey-accent)]">0{i + 1}</span>
-                <p className="text-sm leading-relaxed text-[var(--j-2)] sm:text-[15px]">{g}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 grid items-center gap-4 sm:mt-10 sm:grid-cols-[minmax(0,22rem)_1fr] sm:gap-6">
-            <BrowseFields />
-            <p className="text-xs leading-relaxed text-[var(--j-3)]">
-              Stanford CS229·CS231n·CS224n·CS336, MIT 6.S191, Berkeley CS188, CMU 10-601의 강의 구성을 참고해 설계했습니다.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-  ];
+function PublicLanding() {
+  const def = getCompanionDefinition();
+  const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
+  const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
+  const showcaseStages = [def.stages[0], def.stages[2], def.stages[4]];
 
   return (
-    <div className="journey-theme">
-      <Journey scenes={scenes} />
+    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      {/* 히어로 */}
+      <section className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)] lg:items-center">
+        <div>
+          <p className="kicker">meatericked · multi-field self-directed learning</p>
+          <h1 className="mt-3 text-3xl font-bold leading-[1.15] tracking-[-0.04em] text-ink sm:text-5xl">
+            원하는 분야를 골라,
+            <br />
+            브라우저에서 바로 실습하며
+            <br />
+            <span className="text-[var(--accent)]">함께 성장</span>하세요
+          </h1>
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 나만의 레트로 도트 파트너가 진화합니다.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/login" className="btn btn-primary btn-lg">
+              Google로 시작하기
+            </Link>
+            <Link href="/fields" className="btn btn-secondary btn-lg">
+              9개 분야 둘러보기
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-ink-muted">
+            설치 없이 브라우저에서 즉시 Python 실행 · 자동 채점 문항 {totalAuto.toLocaleString()}개 · 카탈로그 전체 공개
+          </p>
+        </div>
+
+        {/* 레트로 도트 파트너 진화 미리보기 카드 */}
+        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6 shadow-[var(--shadow-raised)]">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-mono font-bold text-ink">PIXEL PARTNER EVOLUTION</span>
+            <span className="rounded-full bg-[var(--surface-card-2)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+              5 STAGES · 무처벌 성장
+            </span>
+          </div>
+          <div
+            className="mt-4 grid grid-cols-3 gap-3 rounded-2xl border-2 border-[var(--border-strong)] p-4 text-center"
+            style={{
+              background:
+                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 72%, color-mix(in srgb, var(--border-strong) 32%, var(--surface-card)) 72%)",
+            }}
+          >
+            {showcaseStages.map((st, idx) => (
+              <div key={st.stage} className="flex flex-col items-center">
+                <PixelSprite
+                  spriteUrl={st.spriteUrl}
+                  mood={idx === 2 ? "celebrate" : idx === 1 ? "studying" : "idle"}
+                  scale={2}
+                  alt={st.name}
+                />
+                <span className="mt-2 font-mono text-[10px] font-bold text-ink">Lv.{st.stage}</span>
+                <span className="text-[11px] text-ink-secondary">{st.name}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
+            확인 문제·출력 예측·코딩 실습을 최초로 통과할 때마다 경험치와 분야 에너지가 쌓입니다. 며칠 쉬었다 돌아와도 경험치가 줄어들거나 불이익이 생기지 않습니다.
+          </p>
+        </div>
+      </section>
+
+      {/* 3대 핵심 특징 */}
+      <section aria-label="핵심 학습 구조" className="mt-16 grid gap-4 sm:grid-cols-3">
+        {[
+          {
+            title: "9개 분야 완전 동등",
+            body: "필수/선택 계층이나 잠금 벽 없이 Python부터 전자기학·임베디드까지 원하는 분야를 자유롭게 선택해 시작합니다.",
+          },
+          {
+            title: "2단 분할 통합 워크벤치",
+            body: "왼쪽 본문과 오른쪽 CodeMirror 6 + Pyodide 실습창을 한 화면에 두고, 페이지 이동 없이 읽고 바로 실행·채점합니다.",
+          },
+          {
+            title: "재도전과 즉각 피드백",
+            body: "이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점 통과와 함께 도트 캐릭터가 실시간으로 반응합니다.",
+          },
+        ].map((item) => (
+          <div key={item.title} className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5">
+            <h2 className="text-sm font-bold text-ink">{item.title}</h2>
+            <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{item.body}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* 9개 분야 공개 카탈로그 그리드 */}
+      <section aria-labelledby="landing-fields-heading" className="mt-20">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="landing-fields-heading" className="section-title">
+              학습 분야 ({FIELDS.length})
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted">로그인 전에도 모든 분야의 커리큘럼과 레슨 구성을 자유롭게 살펴볼 수 있습니다.</p>
+          </div>
+          <Link href="/fields" className="text-xs font-medium text-[var(--accent)] hover:underline">
+            전체 카탈로그 보기 →
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FIELDS.map((field) => (
+            <Link
+              key={field.slug}
+              href={fieldHref(field.slug)}
+              className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />
+                    {field.code}
+                  </span>
+                  <span className="text-[11px] tabular-nums text-ink-muted">
+                    레슨 {field.lessons.length}개
+                  </span>
+                </div>
+                <h3 className="mt-2 text-base font-bold tracking-[-0.02em] text-ink group-hover:text-[var(--accent)]">
+                  {field.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{field.summary}</p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {field.topics.slice(0, 3).map((t) => (
+                  <span key={t} className="pill text-[11px]">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

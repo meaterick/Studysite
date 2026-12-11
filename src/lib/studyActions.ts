@@ -12,6 +12,7 @@ import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateR
 import { updateLessonItem, updateProjectItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
 import { normalizeOutput } from "./labHarness";
 import { learnHref, recallHref } from "./routes";
+import { checkAndGrantMilestones, grantCompanionReward, touchFieldActivity, type RewardGrantResult } from "./companion/engine";
 
 // 모든 액션은 브라우저에서 임의로 호출될 수 있으므로 로그인·입력값을 검증한다.
 // 개편 후 학습자는 잠금 없이 원하는 분야·레슨을 자유롭게 열 수 있으며, 자동 채점 최초 통과 시 보상이 연동된다.
@@ -42,10 +43,11 @@ export interface CheckResult {
   explanation?: ReactNode;
   /** 진단 평가에서 이 답으로 레슨의 확인 문제를 모두 맞혀 완료로 인정되었는가 */
   credited?: boolean;
-  /** 이번 제출로 최초 정답 달성 여부(Phase 3 도트 성장 보상 트리거용) */
+  /** 이번 제출로 최초 정답 달성 여부(도트 성장 보상 트리거용) */
   firstPass?: boolean;
   /** 이미 맞힌 문항을 "다시 풀기"로 연습했을 때의 단발 채점 결과 */
   retryCorrect?: boolean;
+  reward?: RewardGrantResult;
 }
 
 /**
@@ -53,11 +55,12 @@ export interface CheckResult {
  * - practiceRetry=true: 이미 맞힌 문항을 연습으로 다시 풀 때 사용(기존 기록/보상 중복 없이 정오답만 판정).
  */
 export async function answerCheck(lessonId: string, key: string, choice: number, credit = false, practiceRetry = false): Promise<CheckResult> {
-  const { user, lesson } = await loadLessonContext(lessonId);
+  const { user, lesson, module, field } = await loadLessonContext(lessonId);
   limit(user.id, "check", RATE_RULES.checkAnswer);
   const check = lesson.checks.find((c) => c.key === key);
   if (!check || !Number.isInteger(choice) || choice < 0 || choice >= check.choices.length) throw new Error("INVALID_CHOICE");
   const correct = choice === check.answer;
+  touchFieldActivity(user.id, field.slug, lesson.id);
 
   if (practiceRetry) {
     const existing = updateLessonItem(user.id, lesson.id, (st) => st.checks[key] ?? { correct: true, attempts: 1, wrong: [] });
@@ -94,6 +97,29 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
     }
     return { state: st.checks[key], credited, firstPass };
   });
+
+  let reward: RewardGrantResult | undefined;
+  if (result.firstPass) {
+    reward = grantCompanionReward(user.id, {
+      sourceKind: "check_pass",
+      sourceId: `${lesson.id}:${key}`,
+      fieldSlug: field.slug,
+    });
+    const milestones = checkAndGrantMilestones(user.id, field.slug, module.slug);
+    if (milestones.length > 0) {
+      const last = milestones[milestones.length - 1];
+      reward = {
+        ...reward,
+        totalXp: last.totalXp,
+        stage: last.stage,
+        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
+        stageName: last.stageName,
+        spriteUrl: last.spriteUrl,
+        milestones,
+      };
+    }
+  }
+
   const state = result.state;
   const reveal = state.correct || state.wrong.length >= 2;
   return {
@@ -103,6 +129,7 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
     explanation: reveal ? createElement(Inline, { text: check.explanation }) : undefined,
     credited: result.credited,
     firstPass: result.firstPass,
+    reward,
   };
 }
 
@@ -157,12 +184,13 @@ export interface PredictResult {
   explanation?: ReactNode;
   firstPass?: boolean;
   retryCorrect?: boolean;
+  reward?: RewardGrantResult;
 }
 
 function predictResult(
   item: { expected: string; explanation: string },
   s: { correct?: boolean; attempts: number; lastAnswer?: string; revealed?: boolean },
-  extra?: { firstPass?: boolean; retryCorrect?: boolean }
+  extra?: { firstPass?: boolean; retryCorrect?: boolean; reward?: RewardGrantResult }
 ): PredictResult {
   const revealed = !!s.correct || !!s.revealed;
   return {
@@ -172,12 +200,13 @@ function predictResult(
     explanation: revealed ? createElement(Inline, { text: item.explanation }) : undefined,
     firstPass: extra?.firstPass,
     retryCorrect: extra?.retryCorrect,
+    reward: extra?.reward,
   };
 }
 
 /** 출력 예측: 줄 끝 공백·연속 공백 차이는 무시하고 비교한다. 정답 공개 뒤에도 재도전·다시 풀기를 허용한다. */
 export async function answerPredict(lessonId: string, key: string, answer: string, practiceRetry = false) {
-  const { user, lesson } = await loadLessonContext(lessonId);
+  const { user, lesson, module, field } = await loadLessonContext(lessonId);
   limit(user.id, "learn", RATE_RULES.learningWrite);
   const item = lesson.predicts?.find((p) => p.key === key);
   if (!item) throw new Error("INVALID_QUESTION");
@@ -185,6 +214,7 @@ export async function answerPredict(lessonId: string, key: string, answer: strin
   if (!text.trim()) return { ok: false as const, error: "예상 출력을 먼저 적어 주십시오." };
   const accepted = [item.expected, ...(item.alternatives ?? [])].map(normalizeOutput);
   const correct = accepted.includes(normalizeOutput(text));
+  touchFieldActivity(user.id, field.slug, lesson.id);
 
   if (practiceRetry) {
     const existing = updateLessonItem(user.id, lesson.id, (st) => st.predicts[key] ?? { attempts: 1, correct: true, revealed: true });
@@ -200,7 +230,30 @@ export async function answerPredict(lessonId: string, key: string, answer: strin
     st.predicts[key] = next;
     return { state: next, firstPass: correct };
   });
-  return { ok: true as const, ...predictResult(item, s, { firstPass }) };
+
+  let reward: RewardGrantResult | undefined;
+  if (firstPass) {
+    reward = grantCompanionReward(user.id, {
+      sourceKind: "predict_pass",
+      sourceId: `${lesson.id}:${key}`,
+      fieldSlug: field.slug,
+    });
+    const milestones = checkAndGrantMilestones(user.id, field.slug, module.slug);
+    if (milestones.length > 0) {
+      const last = milestones[milestones.length - 1];
+      reward = {
+        ...reward,
+        totalXp: last.totalXp,
+        stage: last.stage,
+        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
+        stageName: last.stageName,
+        spriteUrl: last.spriteUrl,
+        milestones,
+      };
+    }
+  }
+
+  return { ok: true as const, ...predictResult(item, s, { firstPass, reward }) };
 }
 
 /** 출력 예측: 정답 보기. 정답으로 기록하지 않으며, 이후에도 다시 도전해 맞힐 수 있다. */
@@ -244,7 +297,29 @@ export async function recordProjectAutoTests(assignmentKey: string, passed: numb
       result: solved && !prev.passedAt,
     };
   });
-  return { ok: true as const, firstPass };
+
+  let reward: RewardGrantResult | undefined;
+  if (firstPass) {
+    reward = grantCompanionReward(user.id, {
+      sourceKind: "project_pass",
+      sourceId: mod.slug,
+      fieldSlug: field.slug,
+    });
+    const milestones = checkAndGrantMilestones(user.id, field.slug, mod.slug);
+    if (milestones.length > 0) {
+      const last = milestones[milestones.length - 1];
+      reward = {
+        ...reward,
+        totalXp: last.totalXp,
+        stage: last.stage,
+        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
+        stageName: last.stageName,
+        spriteUrl: last.spriteUrl,
+        milestones,
+      };
+    }
+  }
+  return { ok: true as const, firstPass, reward };
 }
 
 // ─── 레슨 완료 ───────────────────────────────────────────────────────────

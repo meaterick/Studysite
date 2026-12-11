@@ -6,6 +6,7 @@ import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES } from "./rateLimit";
 import { getExerciseItem, updateExerciseItem, type ExerciseState } from "./learningStore";
 import { learnHref, projectHref } from "./routes";
+import { checkAndGrantMilestones, grantCompanionReward, touchFieldActivity, type RewardGrantResult } from "./companion/engine";
 
 // 코딩 실습 서버 액션. 학습자 코드는 브라우저(Pyodide)에서만 실행되고, 여기서는 채점 결과·힌트 사용을 기록한다.
 // 개편 후 잠금 없이 자율 학습을 지원한다.
@@ -16,7 +17,7 @@ async function loadExercise(exerciseId: string) {
   const field = fieldOfModule(found.module.slug);
   const from = found.challenge ? projectHref(field.slug, found.module.slug) : learnHref(field.slug, found.module.slug, found.lesson.id);
   const user = await requireUser(from);
-  return { userId: user.id, exercise: found.exercise, field, module: found.module };
+  return { userId: user.id, exercise: found.exercise, field, module: found.module, lessonId: found.challenge ? undefined : found.lesson.id };
 }
 
 function count(value: unknown, max: number): number {
@@ -28,8 +29,9 @@ const emptyState = (total = 0): ExerciseState => ({ attempts: 0, bestPassed: 0, 
 
 /** 브라우저에서 채점한 결과를 기록한다. 최초 통과 여부를 반환해 도트 캐릭터 보상에 연동한다. */
 export async function recordExerciseGrade(exerciseId: string, passed: number, total: number) {
-  const { userId } = await loadExercise(exerciseId);
+  const { userId, field, module, lessonId } = await loadExercise(exerciseId);
   if (!consumeRate(`learn:${userId}`, RATE_RULES.learningWrite)) return { ok: false as const, error: RATE_LIMIT_MESSAGE };
+  if (lessonId) touchFieldActivity(userId, field.slug, lessonId);
   const t = count(total, 100);
   const p = Math.min(count(passed, 100), t);
   const firstPass = updateExerciseItem(userId, exerciseId, (existing) => {
@@ -48,7 +50,29 @@ export async function recordExerciseGrade(exerciseId: string, passed: number, to
       result: solved && !prev.passedAt,
     };
   });
-  return { ok: true as const, firstPass };
+
+  let reward: RewardGrantResult | undefined;
+  if (firstPass) {
+    reward = grantCompanionReward(userId, {
+      sourceKind: "lab_pass",
+      sourceId: exerciseId,
+      fieldSlug: field.slug,
+    });
+    const milestones = checkAndGrantMilestones(userId, field.slug, module.slug);
+    if (milestones.length > 0) {
+      const last = milestones[milestones.length - 1];
+      reward = {
+        ...reward,
+        totalXp: last.totalXp,
+        stage: last.stage,
+        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
+        stageName: last.stageName,
+        spriteUrl: last.spriteUrl,
+        milestones,
+      };
+    }
+  }
+  return { ok: true as const, firstPass, reward };
 }
 
 /** 열어 본 힌트 수를 기록한다(모범 답안 공개 조건). */
