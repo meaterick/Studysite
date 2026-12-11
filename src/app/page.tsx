@@ -145,16 +145,23 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
               return (
                 <article
                   key={field.slug}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 transition hover:border-[var(--border-strong)]"
+                  className="glass-card glass-card-interactive relative flex flex-col justify-between overflow-hidden p-5"
                 >
-                  <div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-24"
+                    style={{
+                      background: `radial-gradient(60% 100% at 95% 0%, color-mix(in srgb, ${field.color} 12%, transparent), transparent 72%)`,
+                    }}
+                  />
+                  <div className="relative">
                     <div className="flex items-start justify-between gap-2">
                       <Link href={fieldHref(field.slug)} className="group min-w-0">
                         <p className="flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
-                          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />
+                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: field.color }} />
                           <span>{field.code}</span>
                         </p>
-                        <h3 className="mt-1 text-base font-bold tracking-[-0.02em] text-ink group-hover:underline group-hover:underline-offset-4">
+                        <h3 className="mt-1 text-base font-bold tracking-[-0.02em] text-ink transition-colors group-hover:text-[var(--accent)]">
                           {field.title}
                         </h3>
                       </Link>
@@ -180,8 +187,8 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
                     )}
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5">
-                    <Link href={fieldHref(field.slug)} className="text-xs font-medium text-ink-muted hover:text-ink">
+                  <div className="relative mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5">
+                    <Link href={fieldHref(field.slug)} className="text-xs font-medium text-ink-muted transition hover:text-ink">
                       모듈 목록
                     </Link>
                     {resumeLesson && (
@@ -213,7 +220,7 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
             {otherFields.map((field) => (
               <div
                 key={field.slug}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 transition hover:border-[var(--border-strong)]"
+                className="glass-card glass-card-interactive flex flex-col justify-between p-4"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -280,18 +287,18 @@ function PublicLanding() {
         </div>
 
         {/* 레트로 도트 파트너 진화 미리보기 카드 */}
-        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6 shadow-[var(--shadow-raised)]">
+        <div className="glass-card relative overflow-hidden p-6">
           <div className="flex items-center justify-between text-xs">
             <span className="font-mono font-bold text-ink">PIXEL PARTNER EVOLUTION</span>
-            <span className="rounded-full bg-[var(--surface-card-2)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+            <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
               5 STAGES · 무처벌 성장
             </span>
           </div>
           <div
-            className="mt-4 grid grid-cols-3 gap-3 rounded-2xl border-2 border-[var(--border-strong)] p-4 text-center"
+            className="mt-4 grid grid-cols-3 gap-3 rounded-2xl p-4 text-center ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
             style={{
               background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 72%, color-mix(in srgb, var(--border-strong) 32%, var(--surface-card)) 72%)",
+                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 72%, color-mix(in srgb, var(--border-strong) 36%, var(--surface-card)) 72%)",
             }}
           >
             {showcaseStages.map((st, idx) => (
@@ -329,7 +336,7 @@ function PublicLanding() {
             body: "이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점 통과와 함께 도트 캐릭터가 실시간으로 반응합니다.",
           },
         ].map((item) => (
-          <div key={item.title} className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5">
+          <div key={item.title} className="glass-card p-5">
             <h2 className="text-sm font-bold text-ink">{item.title}</h2>
             <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{item.body}</p>
           </div>
@@ -355,9 +362,16 @@ function PublicLanding() {
             <Link
               key={field.slug}
               href={fieldHref(field.slug)}
-              className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 transition hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+              className="glass-card glass-card-interactive group relative flex flex-col justify-between overflow-hidden p-5 hover:-translate-y-0.5"
             >
-              <div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-20"
+                style={{
+                  background: `radial-gradient(60% 100% at 95% 0%, color-mix(in srgb, ${field.color} 12%, transparent), transparent 72%)`,
+                }}
+              />
+              <div className="relative">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
                     <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />

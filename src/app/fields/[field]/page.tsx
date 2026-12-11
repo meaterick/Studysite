@@ -37,7 +37,6 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
   const href = (path: string) => gatedHref(!!user, path);
   const totalMinutes = field.lessons.reduce((sum, l) => sum + l.minutes, 0);
 
-  // 모든 분야에 동등하게 '첫 레슨 시작하기 / 이어서 학습하기' CTA 제공
   const nextLesson =
     field.lessons.find((l) => {
       const p = lessonAutoProgress(l, record);
@@ -45,7 +44,6 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
     }) ?? field.lessons[0];
   const startedAny = fieldProg.done > 0;
 
-  // 비강제 교차 선수 추천: 아직 활동이 없는 추천 선수 분야만 가볍게 안내
   const prereqRecommendations = field.recommendedPrerequisites
     .map((pSlug) => getField(pSlug))
     .filter((f): f is NonNullable<typeof f> => !!f)
@@ -108,110 +106,123 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      {/* 뒤로 가기 */}
       <Link
         href="/fields"
-        className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink"
+        className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink"
       >
         <Icon name="arrowLeft" size={14} />
         전체 학습 분야
       </Link>
 
-      {/* 분야 히어로 카드 */}
-      <header className="mb-8 overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)]">
-        <div className="h-1.5 w-full" style={{ background: field.color }} />
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+      {/* 분야 히어로 — 은은한 방사형 앰비언트 글로우 + 중첩 박스 없는 스펙 스트립 */}
+      <header className="glass-card relative mb-10 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(58% 95% at 92% 0%, color-mix(in srgb, ${field.color} 15%, transparent), transparent 68%)`,
+          }}
+        />
+        <div className="relative p-6 sm:p-9">
+          <div className="flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold"
                   style={{
                     background: `color-mix(in srgb, ${field.color} 16%, transparent)`,
                     color: "var(--text-primary)",
                   }}
                 >
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: field.color }} />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: field.color }} />
                   {field.code}
                 </span>
-                <span className="text-xs text-ink-muted">잠금 없는 자율 학습 분야 · 약 {Math.max(1, Math.round(totalMinutes / 60))}시간 분량</span>
+                <span className="text-xs text-ink-muted">자율 학습 분야 · 약 {Math.max(1, Math.round(totalMinutes / 60))}시간 분량</span>
               </div>
 
-              <h1 className="mt-3 text-2xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">{field.title}</h1>
-              <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[15px]">{field.description}</p>
+              <h1 className="mt-3.5 text-3xl font-bold tracking-[-0.04em] text-ink sm:text-[2.5rem] sm:leading-[1.15]">
+                {field.title}
+              </h1>
+              <p className="mt-3.5 text-[15px] leading-relaxed text-ink-secondary">{field.description}</p>
 
-              <ul className="mt-4 flex flex-wrap gap-1.5">
+              <ul className="mt-5 flex flex-wrap gap-1.5">
                 {field.topics.map((topic) => (
-                  <li key={topic} className="rounded-lg bg-[var(--surface-card-2)] px-2.5 py-1 text-xs text-ink-secondary">
+                  <li
+                    key={topic}
+                    className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3 py-1 text-xs text-ink-secondary"
+                  >
                     {topic}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:flex-col lg:items-stretch">
               {nextLesson && (
                 <Link
                   href={href(learnHref(field.slug, nextLesson.module, nextLesson.id))}
                   prefetch={user ? undefined : false}
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-lg"
                 >
                   {startedAny ? "이어서 학습하기" : "첫 레슨 시작하기"}
-                  <Icon name="arrowRight" size={14} />
+                  <Icon name="arrowRight" size={15} />
                 </Link>
               )}
               {user && <FieldPinButton fieldSlug={field.slug} initialPinned={isPinned} />}
             </div>
           </div>
-
-          {/* 4칸 핵심 요약 지표 */}
-          <dl className="mt-7 grid grid-cols-2 gap-3 border-t border-[var(--border-hairline)] pt-5 sm:grid-cols-4">
-            <div className="rounded-2xl bg-[var(--surface-card-2)]/70 px-4 py-3">
-              <dt className="text-[11px] text-ink-muted">모듈 · 레슨</dt>
-              <dd className="mt-1 font-mono text-sm font-bold tabular-nums text-ink">
-                {field.modules.length}모듈 · {field.lessons.length}레슨
-              </dd>
-            </div>
-            <div className="rounded-2xl bg-[var(--surface-card-2)]/70 px-4 py-3">
-              <dt className="text-[11px] text-ink-muted">확인 문제</dt>
-              <dd className="mt-1 font-mono text-sm font-bold tabular-nums text-ink">{field.checksTotal}문항</dd>
-            </div>
-            <div className="rounded-2xl bg-[var(--surface-card-2)]/70 px-4 py-3">
-              <dt className="text-[11px] text-ink-muted">코딩 실습 · 예측</dt>
-              <dd className="mt-1 font-mono text-sm font-bold tabular-nums text-ink">
-                실습 {field.exercisesTotal} · 예측 {field.predictsTotal}
-              </dd>
-            </div>
-            <div className="rounded-2xl bg-[var(--surface-card-2)]/70 px-4 py-3">
-              <dt className="text-[11px] text-ink-muted">{user ? "내 자동 채점 진행" : "전체 자동 채점"}</dt>
-              <dd className="mt-1">
-                {user ? (
-                  <div className="flex items-center gap-2">
-                    <span className="meter block flex-1" aria-hidden="true">
-                      <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
-                    </span>
-                    <span className="font-mono text-xs font-bold tabular-nums text-ink">{pct}%</span>
-                  </div>
-                ) : (
-                  <span className="font-mono text-sm font-bold tabular-nums text-ink">{fieldProg.total}문항</span>
-                )}
-              </dd>
-            </div>
-          </dl>
         </div>
+
+        {/* 일체형 헤어라인 분할 스펙 스트립 (이중 박스 제거) */}
+        <dl className="relative grid grid-cols-2 divide-y divide-[var(--border-hairline)] border-t border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--text-primary)_2%,transparent)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="px-6 py-4 sm:px-7">
+            <dt className="text-[11px] font-medium text-ink-muted">구성</dt>
+            <dd className="mt-1 text-[15px] font-semibold tracking-[-0.015em] tabular-nums text-ink">
+              {field.modules.length}모듈 · {field.lessons.length}레슨
+            </dd>
+          </div>
+          <div className="px-6 py-4 sm:px-7">
+            <dt className="text-[11px] font-medium text-ink-muted">확인 문제</dt>
+            <dd className="mt-1 text-[15px] font-semibold tracking-[-0.015em] tabular-nums text-ink">{field.checksTotal}문항</dd>
+          </div>
+          <div className="px-6 py-4 sm:px-7">
+            <dt className="text-[11px] font-medium text-ink-muted">코딩 실습 · 예측</dt>
+            <dd className="mt-1 text-[15px] font-semibold tracking-[-0.015em] tabular-nums text-ink">
+              실습 {field.exercisesTotal} · 예측 {field.predictsTotal}
+            </dd>
+          </div>
+          <div className="px-6 py-4 sm:px-7">
+            <dt className="text-[11px] font-medium text-ink-muted">{user ? "내 자동 채점 진행" : "전체 자동 채점"}</dt>
+            <dd className="mt-1.5">
+              {user ? (
+                <div className="flex items-center gap-2.5">
+                  <span className="meter block flex-1" aria-hidden="true">
+                    <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
+                  </span>
+                  <span className="font-mono text-xs font-semibold tabular-nums text-ink">{pct}%</span>
+                </div>
+              ) : (
+                <span className="text-[15px] font-semibold tracking-[-0.015em] tabular-nums text-ink">{fieldProg.total}문항</span>
+              )}
+            </dd>
+          </div>
+        </dl>
       </header>
 
-      {/* 가벼운 교차 선수 추천 배너 (비강제) */}
+      {/* 비강제 선수 추천 스트립 */}
       {prereqRecommendations.length > 0 && (
-        <aside aria-label="추천 선수 분야" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)]/70 px-5 py-4 text-sm">
+        <aside
+          aria-label="추천 선수 분야"
+          className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--surface-card)] px-5 py-4 text-sm ring-1 ring-[var(--border-hairline)]"
+        >
           <div className="min-w-0">
-            <p className="font-semibold text-ink">함께 보면 도움이 되는 선수 분야 (선택)</p>
-            <p className="mt-0.5 text-xs text-ink-muted">잠금 없이 바로 시작할 수 있으며, 기초 개념이 필요할 때 참고할 수 있습니다.</p>
+            <p className="text-[13px] font-semibold text-ink">함께 보면 도움이 되는 선수 분야 (선택)</p>
+            <p className="mt-0.5 text-xs text-ink-muted">잠금 없이 바로 시작할 수 있으며, 기초가 필요할 때 참고할 수 있습니다.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {prereqRecommendations.map((pre) => (
               <Link key={pre.slug} href={fieldHref(pre.slug)} className="btn btn-secondary btn-sm">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: pre.color }} />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: pre.color }} />
                 {pre.title} →
               </Link>
             ))}
@@ -220,12 +231,11 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
       )}
 
       {field.studyGuide && (
-        <p className="mb-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-4 text-sm leading-relaxed text-ink-secondary">
+        <p className="mb-9 border-l-2 border-[var(--border-strong)] pl-4 text-sm leading-relaxed text-ink-secondary">
           {field.studyGuide}
         </p>
       )}
 
-      {/* 구조화된 모듈 & 레슨 아코디언 뷰 */}
       <FieldModulesView
         fieldColor={field.color}
         loggedIn={!!user}
@@ -233,8 +243,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
         modules={moduleViews}
       />
 
-      {/* 다른 분야 이동 */}
-      <nav aria-labelledby="other-fields" className="border-t border-[var(--border-hairline)] pt-8">
+      <nav aria-labelledby="other-fields" className="border-t border-[var(--border-hairline)] pt-9">
         <h2 id="other-fields" className="section-title mb-4">
           다른 학습 분야
         </h2>
@@ -242,7 +251,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
           {FIELDS.filter((other) => other.slug !== field.slug).map((other) => (
             <li key={other.slug}>
               <Link href={fieldHref(other.slug)} className="btn btn-secondary btn-sm">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: other.color }} />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: other.color }} />
                 {other.title}
               </Link>
             </li>

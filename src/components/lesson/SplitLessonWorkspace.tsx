@@ -253,10 +253,10 @@ export default function SplitLessonWorkspace({
               aria-expanded={!workbenchCollapsed}
               aria-controls="lesson-workbench-pane"
               title={workbenchCollapsed ? "실습 패널 펼치기 (Ctrl+\\)" : "실습 패널 접기 (Ctrl+\\)"}
-              className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition lg:inline-flex ${
+              className={`hidden items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition lg:inline-flex ${
                 workbenchCollapsed
-                  ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-ink hover:bg-[color-mix(in_srgb,var(--accent)_22%,transparent)]"
-                  : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
+                  ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] shadow-[var(--shadow-btn-primary)] hover:bg-[var(--inverse-hover)]"
+                  : "bg-[var(--surface-card-2)] text-ink-secondary ring-1 ring-[var(--border-hairline)] hover:text-ink hover:ring-[var(--border-strong)]"
               }`}
             >
               <Icon name={workbenchCollapsed ? "panelRightOpen" : "panelRightClose"} size={14} />
@@ -409,9 +409,9 @@ export default function SplitLessonWorkspace({
             workbenchCollapsed ? "lg:hidden" : "lg:flex"
           } ${mobileView === "workbench" ? "flex" : "hidden"}`}
         >
-          {/* 워크벤치 탭 바 */}
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-2.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="워크벤치 활동">
+          {/* 워크벤치 탭 바 — 정제된 세그먼트 필 */}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-card)]/90 px-4 py-2 sm:px-6">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[var(--surface-page)] p-1 ring-1 ring-[var(--border-hairline)]" role="tablist" aria-label="워크벤치 활동">
               {tabs.map((t) => {
                 const active = tab === t.id;
                 return (
@@ -421,15 +421,15 @@ export default function SplitLessonWorkspace({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTab(t.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold transition ${
                       active
-                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
-                        : "border border-[var(--border-hairline)] bg-[var(--surface-page)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
+                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {t.label}
                     {typeof t.count === "number" && (
-                      <span className={`tabular-nums text-[11px] ${active ? "opacity-80" : "text-ink-muted"}`}>{t.count}</span>
+                      <span className={`tabular-nums text-[11px] ${active ? "opacity-75" : "opacity-60"}`}>{t.count}</span>
                     )}
                   </button>
                 );
@@ -440,7 +440,7 @@ export default function SplitLessonWorkspace({
               onClick={() => writeCollapsed(true)}
               title="실습 패널 접기 (Ctrl+\\)"
               aria-label="실습 패널 접기"
-              className="hidden shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink lg:inline-flex"
+              className="hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink lg:inline-flex"
             >
               <Icon name="panelRightClose" size={14} />
               <span>접기</span>

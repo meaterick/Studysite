@@ -55,24 +55,31 @@ export default function PixelStage({
   return (
     <section
       aria-label="내 도트 학습 파트너"
-      className="relative overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 sm:p-7"
+      className="glass-card relative overflow-hidden p-5 sm:p-7"
     >
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `radial-gradient(50% 100% at 12% 0%, color-mix(in srgb, ${accentColor} 12%, transparent), transparent 68%)`,
+        }}
+      />
+      <div className="relative grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-center">
         {/* 레트로 픽셀 룸 스테이지 */}
         <button
           type="button"
           onClick={handlePoke}
           title="캐릭터를 눌러 인사해 보세요!"
-          className="group relative flex h-52 flex-col items-center justify-end overflow-hidden rounded-2xl border-2 border-[var(--border-strong)] p-4 text-center transition hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          className="group relative flex h-52 flex-col items-center justify-end overflow-hidden rounded-2xl p-4 text-center ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_30px_-18px_rgba(0,0,0,0.65)] transition hover:ring-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           style={{
             background:
-              "linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, var(--surface-card-2)) 0%, color-mix(in srgb, var(--surface-card-2) 92%, transparent) 68%, color-mix(in srgb, var(--border-strong) 38%, var(--surface-card)) 68%, color-mix(in srgb, var(--border-hairline) 75%, var(--surface-card)) 100%)",
+              "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, color-mix(in srgb, var(--surface-card-2) 94%, transparent) 68%, color-mix(in srgb, var(--border-strong) 42%, var(--surface-card)) 68%, color-mix(in srgb, var(--surface-page) 65%, var(--surface-card)) 100%)",
           }}
         >
           {/* 레트로 픽셀 창문/그리드 장식 */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[68%] opacity-25"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[68%] opacity-20"
             style={{
               backgroundImage:
                 "linear-gradient(to right, var(--border-strong) 1px, transparent 1px), linear-gradient(to bottom, var(--border-strong) 1px, transparent 1px)",
@@ -81,7 +88,7 @@ export default function PixelStage({
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-3 rounded-md border border-[var(--border-strong)] bg-[var(--surface-page)]/90 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-ink"
+            className="pointer-events-none absolute left-3 top-3 rounded-full bg-[var(--surface-page)]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-ink ring-1 ring-[var(--border-hairline)] backdrop-blur-sm"
           >
             STAGE {stage}/{totalStages}
           </span>
@@ -129,7 +136,7 @@ export default function PixelStage({
               </span>
             </div>
             <div
-              className="h-3 overflow-hidden rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card-2)]"
+              className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]"
               role="progressbar"
               aria-valuenow={pct}
               aria-valuemin={0}
@@ -158,7 +165,7 @@ export default function PixelStage({
                   <Link
                     key={a.slug}
                     href={`/fields/${a.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-page)] px-2.5 py-0.5 text-[11px] text-ink-secondary transition hover:border-[var(--border-strong)] hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-2.5 py-0.5 text-[11px] text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
                   >
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />
                     <span>{a.title}</span>

@@ -76,13 +76,13 @@ export default function SearchButton({ compact = false }: { compact?: boolean })
         aria-label="전체 검색 열기 (Ctrl+K)"
         className={
           compact
-            ? "inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1.5 text-xs text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
-            : "inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1.5 text-xs text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
+            ? "inline-flex items-center rounded-full bg-[var(--surface-card)] px-3 py-1.5 text-xs text-ink-secondary ring-1 ring-[var(--border-hairline)] transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            : "inline-flex items-center gap-2.5 rounded-full bg-[var(--surface-card)] py-1.5 pl-3.5 pr-2 text-xs text-ink-secondary ring-1 ring-[var(--border-hairline)] transition hover:bg-[var(--surface-card-2)] hover:text-ink hover:ring-[var(--border-strong)]"
         }
       >
         <span>검색</span>
         {!compact && (
-          <kbd className="hidden rounded border border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+          <kbd className="hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
             Ctrl K
           </kbd>
         )}
@@ -93,12 +93,12 @@ export default function SearchButton({ compact = false }: { compact?: boolean })
           role="dialog"
           aria-modal="true"
           aria-label="학습 자료 빠른 검색"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-20"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-20 backdrop-blur-sm"
           onClick={(e) => {
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-page)] shadow-2xl">
+          <div className="w-full max-w-xl overflow-hidden rounded-3xl bg-[var(--surface-card)] shadow-[var(--shadow-raised)] ring-1 ring-[var(--border-strong)]">
             <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] px-4 py-3">
               <input
                 ref={inputRef}
