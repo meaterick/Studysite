@@ -4,7 +4,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import CellOutputs from "@/components/assignment/CellOutputs";
 import type { NotebookOutput } from "@/lib/notebook";
-import { forceStop, resetNamespace, runPython } from "@/lib/pyRunner";
+import { resetNamespace, runPython } from "@/lib/pyRunner";
 import { answerPredict, revealPredict, type PredictResult } from "@/lib/studyActions";
 import { predictKey } from "@/lib/progressIds";
 import { useProgressItem } from "@/components/progress/ProgressStore";
@@ -92,18 +92,18 @@ export default function PredictItem({
     setOutputs([]);
     const ns = `predict:${lessonId}/${itemKey}`;
     await resetNamespace(ns);
-    const timer = setTimeout(() => forceStop(), 20_000);
     const res = await runPython(
       code,
       {
         onStream: (name, text) => {
-          collected.push({ type: "stream", name, text });
+          const last = collected[collected.length - 1];
+          if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
+          else collected.push({ type: "stream", name, text });
           setOutputs([...collected]);
         },
       },
-      { ns }
+      { ns, timeoutMs: 20_000 }
     );
-    clearTimeout(timer);
     if (!res.ok) collected.push({ type: "error", text: res.error ?? "오류" });
     setOutputs([...collected]);
     setRunning(false);

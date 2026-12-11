@@ -35,7 +35,11 @@ ${DEPLOY_DIR}/logs/*.log ${PM2_HOME_DIR}/logs/*.log ${PM2_HOME_DIR}/pm2.log {
     delaycompress
     missingok
     notifempty
-    copytruncate
+    create 0640 root ${GROUP_NAME}
+    sharedscripts
+    postrotate
+        [ -s /run/nginx.pid ] && kill -USR1 \$(cat /run/nginx.pid) 2>/dev/null || true
+    endscript
 }
 CONF
 sudo mkdir -p /etc/aegis-ai-study /var/lib/logrotate

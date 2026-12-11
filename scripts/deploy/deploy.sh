@@ -15,22 +15,46 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 RELEASES="$DEPLOY_DIR/releases"
 STATE_PORT="$DEPLOY_DIR/active-port"
 STATE_NAME="$DEPLOY_DIR/active-name"
+LOCK_FILE="$DEPLOY_DIR/.deploy.lock"
+NGINX_CONF="/etc/nginx/sites-available/aegis-ai-study.conf"
 BASE_NAME="aegis-ai-study"
 
-# 지금 트래픽을 받는 버전. 처음 이 방식으로 배포할 때는 예전 방식의 앱(이름 aegis-ai-study, 3000번)이다.
-ACTIVE_PORT="$(cat "$STATE_PORT" 2>/dev/null || echo 3000)"
-ACTIVE_NAME="$(cat "$STATE_NAME" 2>/dev/null || echo "$BASE_NAME")"
+mkdir -p "$RELEASES" "$DEPLOY_DIR/logs"
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  echo "::error::다른 배포가 이미 실행 중입니다($LOCK_FILE)."
+  exit 1
+fi
+
+write_state_atomic() {
+  local target="$1" value="$2" tmp
+  tmp="$(mktemp "${target}.XXXXXX")"
+  printf '%s\n' "$value" > "$tmp"
+  mv -f "$tmp" "$target"
+}
+
+# 실제 트래픽을 받는 포트는 nginx 활성 업스트림 설정을 최우선 진실 원천으로 판별한다.
+NGINX_PORT=""
+if [ -f "$NGINX_CONF" ]; then
+  NGINX_PORT="$(grep -oE '127\.0\.0\.1:(3000|3001)' "$NGINX_CONF" | head -n 1 | cut -d: -f2 || true)"
+fi
+ACTIVE_PORT="${NGINX_PORT:-$(cat "$STATE_PORT" 2>/dev/null || echo 3000)}"
+ACTIVE_NAME="${BASE_NAME}-${ACTIVE_PORT}"
+if ! pm2 describe "$ACTIVE_NAME" >/dev/null 2>&1; then
+  ACTIVE_NAME="$(cat "$STATE_NAME" 2>/dev/null || echo "$BASE_NAME")"
+fi
 if [ "$ACTIVE_PORT" = "3000" ]; then NEW_PORT=3001; else NEW_PORT=3000; fi
 NEW_NAME="${BASE_NAME}-${NEW_PORT}"
 RELEASE="$RELEASES/${GITHUB_RUN_ID:-manual}-${GITHUB_RUN_ATTEMPT:-$(date +%s)}"
 
 echo "active: ${ACTIVE_NAME} @ ${ACTIVE_PORT} -> new: ${NEW_NAME} @ ${NEW_PORT}"
 
-mkdir -p "$RELEASES" "$DEPLOY_DIR/logs"
 rm -rf "$RELEASE"
 cp -a "$BUNDLE" "$RELEASE"
 # cp -a는 원본 시각을 그대로 두므로, 아래 "최근 3개" 정리가 배포 순서를 알 수 있게 시각을 새로 찍는다.
 touch "$RELEASE"
+# 워크스페이스 원본 번들은 릴리스 디렉터리로 복사가 끝났으므로 디스크 절약을 위해 즉시 정리한다.
+rm -rf "$BUNDLE"
 
 # 이전에 실패한 배포가 남긴 같은 이름의 프로세스가 있으면 먼저 지운다(트래픽을 받지 않는 쪽이다).
 if [ "$NEW_NAME" != "$ACTIVE_NAME" ]; then
@@ -54,23 +78,17 @@ if [ "$healthy" != 1 ]; then
   exit 1
 fi
 
-# nginx를 돌리기 전에 PM2 목록(재부팅 때 PM2가 되살리는 목록)을 저장해, 이후 어느 시점에 서버가 재부팅돼도
-# nginx가 가리키는 버전이 되살아나게 한다. 예전에는 맨 끝에서만 저장해서, nginx를 새 포트로 돌린 뒤 서버가
-# 멈추면 재부팅 후 PM2가 옛 버전만 되살리고 nginx는 새 포트를 가리켜 502가 났다.
-pm2 save
-
 # nginx를 새 포트로 돌린다. 실패하면 새 버전만 지우고 끝낸다(nginx는 이전 설정 그대로).
 if ! DOMAIN="$DOMAIN" bash "$HERE/nginx-site.sh" "$NEW_PORT"; then
   pm2 delete "$NEW_NAME" || true
-  pm2 save || true
   rm -rf "$RELEASE"
   exit 1
 fi
-echo "$NEW_PORT" > "$STATE_PORT"
-echo "$NEW_NAME" > "$STATE_NAME"
+write_state_atomic "$STATE_PORT" "$NEW_PORT"
+write_state_atomic "$STATE_NAME" "$NEW_NAME"
 
-# 옛 버전이 받던 요청(채팅 스트림 포함)을 정리할 시간을 준다. 채팅 창은 끊기면 자동으로 새 버전에 다시 붙는다.
-sleep 10
+# SSE 장기 연결이 없으므로 진행 중 HTTP 요청 정리 후 옛 버전을 우아하게 종료하고 단일 프로세스만 저장한다.
+sleep 3
 if [ "$ACTIVE_NAME" != "$NEW_NAME" ]; then
   pm2 delete "$ACTIVE_NAME" >/dev/null 2>&1 || true
 fi

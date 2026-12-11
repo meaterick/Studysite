@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { securitySummary } from "@/lib/securityEvents";
 import { requireAdmin } from "@/lib/dal";
-import { adminUnreadConversationCount } from "@/lib/chatStore";
+import { countOpenContentReports } from "@/lib/reportStore";
 import { countUsersByRole } from "@/lib/userStore";
 import { checkStatMap, moduleActivity } from "@/lib/operatorStats";
 import { cohortWeek, getSettings } from "@/lib/settingsStore";
@@ -13,11 +13,11 @@ import NextStep from "@/components/NextStep";
 
 export const metadata = { title: "운영자 대시보드" };
 
-// 운영자 화면 사이 이동은 위의 운영자 메뉴가 맡는다. 대시보드는 지금 할 일, 이번 주 일정, 모듈별 학습 현황을 보여 준다.
+// 운영자 화면 사이 이동은 위의 운영자 메뉴가 맡는다. 대시보드는 지금 할 일과 모듈별 학습 현황을 보여 준다.
 export default async function OperatorHome() {
   await requireAdmin("/operator");
   const security = securitySummary();
-  const questions = adminUnreadConversationCount();
+  const openReports = countOpenContentReports();
   const members = countUsersByRole().member;
   const lowChecks = [...checkStatMap().values()].filter((s) => s.low).length;
   const activity = moduleActivity().filter((a) => a.coreTotal > 0 || a.module.assignment);
@@ -26,8 +26,8 @@ export default async function OperatorHome() {
   const thisWeek = week ? SCHEDULE.find((w) => w.week === week) : undefined;
 
   const stats = [
-    { label: "새 메시지", value: questions, href: "/operator/chat", hot: questions > 0 },
-    { label: "스터디원", value: members, href: "/operator/members", hot: false },
+    { label: "미처리 제보", value: openReports, href: "/operator/reports", hot: openReports > 0 },
+    { label: "학습자", value: members, href: "/operator/members", hot: false },
   ];
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
@@ -42,8 +42,8 @@ export default async function OperatorHome() {
       <Link href="/operator/security" className={`callout mt-6 block ${security.high > 0 ? "callout-warn" : "callout-good"}`}>
         보안 센터 · 최근 24시간 높은 위험 신호 {security.high}건 · 요청 한도 초과 {security.limited}건 → 확인하기
       </Link>
-      {questions > 0 ? (
-        <NextStep title={`답변을 기다리는 채팅 ${questions}건`} href="/operator/chat" cta="답변하기" />
+      {openReports > 0 ? (
+        <NextStep title={`확인이 필요한 오류 제보 ${openReports}건`} href="/operator/reports" cta="제보 확인하기" />
       ) : null}
 
       <dl className="mt-12 grid grid-cols-2 border-y border-[var(--border-hairline)]">

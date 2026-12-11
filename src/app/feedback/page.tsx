@@ -7,6 +7,7 @@ import { reviewModules } from "@/lib/feedback";
 import PageHeader from "@/components/PageHeader";
 import NextStep from "@/components/NextStep";
 import Icon from "@/components/Icon";
+import ReportIssueButton from "@/components/ReportIssueButton";
 
 export const metadata: Metadata = { title: "내 복습" };
 
@@ -22,12 +23,7 @@ export default async function FeedbackPage() {
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader
         title="내 복습"
-        actions={
-          <Link href="/chat" className="btn btn-secondary">
-            <Icon name="message" size={15} />
-            운영자에게 질문
-          </Link>
-        }
+        actions={<ReportIssueButton fieldSlug="general" lessonId="feedback" label="오류·개선 제보" className="btn btn-secondary btn-sm" />}
       />
 
       {firstWeak ? (

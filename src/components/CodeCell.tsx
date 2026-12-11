@@ -89,10 +89,21 @@ export default function CodeCell({
     setErrored(false);
     setOutput([]);
     setStatus("loading-runtime");
-    const result = await runPython(code, {
-      onStatus: setStatus,
-      onStream: (stream, text) => setOutput((prev) => [...prev, { stream, text }]),
-    });
+    const result = await runPython(
+      code,
+      {
+        onStatus: setStatus,
+        onStream: (stream, text) =>
+          setOutput((prev) => {
+            const last = prev[prev.length - 1];
+            if (last && last.stream === stream) {
+              return [...prev.slice(0, -1), { stream, text: `${last.text}\n${text}` }];
+            }
+            return [...prev, { stream, text }];
+          }),
+      },
+      { ns: `cell:${cellId.split(":")[0] || cellId}`, timeoutMs: 30_000 }
+    );
     setStatus(null);
     setRunning(false);
     const images = (result.images ?? []).map((png) => ({ stream: "image" as const, text: png }));
@@ -106,7 +117,7 @@ export default function CodeCell({
       }
       onComplete?.();
     }
-  }, [code, onComplete]);
+  }, [cellId, code, onComplete]);
 
   const autoRan = useRef(false);
   useEffect(() => {
@@ -125,6 +136,10 @@ export default function CodeCell({
 
   const handleReset = useCallback(async () => {
     if (!confirm("코드를 처음 상태로 되돌리시겠습니까? 수정한 내용은 사라집니다.")) return;
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
     await resetCellCode(cellId);
     setCode(starterCode);
     setOutput([]);

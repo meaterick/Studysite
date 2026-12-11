@@ -151,7 +151,9 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     const collected: NotebookOutput[] = [];
     setOutputs([]);
     const { res, timedOut } = await execute(codeRef.current, `lab-run:${view.id}`, (name, text) => {
-      collected.push({ type: "stream", name, text });
+      const last = collected[collected.length - 1];
+      if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
+      else collected.push({ type: "stream", name, text });
       setOutputs([...collected]);
     });
     if (res.ok && res.result !== undefined) collected.push({ type: "result", text: res.result });
@@ -206,6 +208,10 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
 
   const handleReset = async () => {
     if (!confirm("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다.")) return;
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
     await resetCellCode(storeKey);
     setCode(view.starter);
     setOutputs([]);

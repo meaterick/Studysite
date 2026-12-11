@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
-import { deleteUser, listUsers } from "@/lib/userStore";
+import { deleteUser, findUserById, listUsers } from "@/lib/userStore";
+import { recordSecurityEvent, securityRequest } from "@/lib/securityEvents";
 import { completedLessonsByUser, descriptiveCountsByUser, lastLearningActivity } from "@/lib/learningStore";
 import { CORE_PATH, getModule } from "@/content/course";
 import { nextCoreLesson } from "@/lib/operatorStats";
@@ -33,11 +35,23 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
     if (id === actingAdmin.id) {
       redirect("/operator/members?error=self");
     }
-    const target = listUsers().find((u) => u.id === id);
-    if (target?.role === "admin" && listUsers().filter((u) => u.role === "admin").length <= 1) {
-      redirect("/operator/members?error=lastadmin");
+    const target = findUserById(id);
+    try {
+      await deleteUser(id);
+    } catch (err) {
+      if (err instanceof Error && err.message === "LAST_ADMIN") {
+        redirect("/operator/members?error=lastadmin");
+      }
+      throw err;
     }
-    await deleteUser(id);
+    if (target) {
+      recordSecurityEvent("admin_change", {
+        ...securityRequest({ headers: await headers(), method: "POST" }, actingAdmin.id),
+        path: "/operator/members/delete",
+        status: 200,
+        detail: `관리자 회원 삭제 (${target.id}, ${target.role})`,
+      });
+    }
     redirect("/operator/members");
   }
 

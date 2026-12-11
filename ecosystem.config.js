@@ -58,7 +58,9 @@ module.exports = {
       instances: 1,
       exec_mode: "fork",
       autorestart: true,
+      exp_backoff_restart_delay: 200,
       watch: false,
+      node_args: "--max-old-space-size=256",
       // Conservative ceiling — the whole box only has 1GB.
       max_memory_restart: "400M",
       // 옛 버전을 끌 때 처리 중인 요청을 마칠 시간을 준다.

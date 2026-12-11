@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
       email: profile.email,
       name: typeof profile.name === "string" ? profile.name : "Google 사용자",
     });
-    const session = await encryptSession({ uid: user.id, role: user.role });
+    const session = await encryptSession({ uid: user.id, role: user.role, sv: user.sessionVersion });
     recordSecurityEvent("login_success", securityRequest(request, user.id));
     const response = NextResponse.redirect(new URL(returnPath, publicOrigin(request)));
     response.cookies.set(SESSION_COOKIE, session, sessionCookieOptions());

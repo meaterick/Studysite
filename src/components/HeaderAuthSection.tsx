@@ -2,7 +2,7 @@ import Link from "next/link";
 import NavLink from "./NavLink";
 import { NAV_BADGE, NAV_STYLES, type NavVariant } from "./navStyles";
 import { getCurrentUser } from "@/lib/dal";
-import { adminUnreadConversationCount, findConversation, unreadCount } from "@/lib/chatStore";
+import { countOpenContentReports } from "@/lib/reportStore";
 
 // 로그인 여부는 요청마다 쿠키를 읽어야 알 수 있는(=정적으로 미리 만들어둘 수
 // 없는) 유일한 부분이다. 이 조각만 따로 떼어 Suspense로 감싸두면, 나머지
@@ -10,7 +10,7 @@ import { adminUnreadConversationCount, findConversation, unreadCount } from "@/l
 // 미리 만들어두고 이 작은 조각만 요청마다 스트리밍할 수 있다.
 export default async function HeaderAuthSection({ variant = "bar" }: { variant?: NavVariant }) {
   const user = await getCurrentUser();
-  const unread = !user ? 0 : user.role === "admin" ? adminUnreadConversationCount() : unreadCount(findConversation(user.id), "member");
+  const openReports = user?.role === "admin" ? countOpenContentReports() : 0;
   const s = NAV_STYLES[variant];
   const link = (href: string, label: string, badge = 0, badgeLabel = "") => (
     <NavLink href={href} className={s.base} activeClassName={s.active} inactiveClassName={s.idle}>
@@ -35,10 +35,9 @@ export default async function HeaderAuthSection({ variant = "bar" }: { variant?:
   const initial = user.name.slice(0, 1);
   return (
     <>
-      {user.role === "admin" && link("/operator", "운영자")}
+      {user.role === "admin" && link("/operator", "운영자", openReports, "개의 미처리 오류 제보")}
       {link("/progress", "내 진도")}
       {user.role !== "admin" && link("/feedback", "내 복습")}
-      {link(user.role === "admin" ? "/operator/chat" : "/chat", "채팅", unread, "개의 새 메시지")}
       {variant === "bar" ? (
         <NavLink
           href="/account"

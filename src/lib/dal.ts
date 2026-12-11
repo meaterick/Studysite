@@ -17,7 +17,8 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
   const session = await verifySession();
   if (!session) return null;
   const user = findUserById(session.uid);
-  return user ? toPublic(user) : null;
+  if (!user || (session.sv ?? 1) !== user.sessionVersion) return null;
+  return toPublic(user);
 });
 
 /** 로그인이 필요한 페이지/액션에서 사용 — 없으면 로그인 페이지로 보냅니다. */

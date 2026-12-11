@@ -15,37 +15,72 @@ export interface RunResult {
   ok: boolean;
   result?: string;
   error?: string;
+  timedOut?: boolean;
   /** 실행 중에 그린 matplotlib 그림(PNG, base64) */
   images?: string[];
 }
 
 export interface RunOptions {
-  /** 이름공간 id. 같은 id로 실행한 코드끼리 변수를 공유한다(과제 노트북). 생략하면 전역 이름공간. */
+  /** 이름공간 id. 같은 id로 실행한 코드끼리 변수를 공유한다(레슨·과제 격리). 생략하면 전역 이름공간. */
   ns?: string;
+  /** 실제 실행 시작("running") 이후 타임아웃(ms). 기본 30초, 0이면 무제한. */
+  timeoutMs?: number;
 }
+
+const DEFAULT_TIMEOUT_MS = 30_000;
 
 let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<
   number,
-  { resolve: (r: RunResult) => void; handlers?: RunHandlers }
+  {
+    resolve: (r: RunResult) => void;
+    handlers?: RunHandlers;
+    timeoutMs: number;
+    timer: ReturnType<typeof setTimeout> | null;
+  }
 >();
+
+function clearEntryTimer(entry: { timer: ReturnType<typeof setTimeout> | null }) {
+  if (entry.timer) {
+    clearTimeout(entry.timer);
+    entry.timer = null;
+  }
+}
+
+function failAllAndReset(message: string, timedOut = false) {
+  if (worker) {
+    worker.terminate();
+    worker = null;
+  }
+  for (const [, entry] of pending) {
+    clearEntryTimer(entry);
+    entry.resolve({ ok: false, error: message, timedOut });
+  }
+  pending.clear();
+  resetListeners.forEach((l) => l());
+}
 
 function getWorker(): Worker {
   if (worker) return worker;
   worker = new Worker("/pyodide-worker.js");
+  worker.onerror = () => {
+    failAllAndReset("Python 실행 환경에 오류가 발생해 초기화했습니다. 다시 실행해 주십시오.");
+  };
+  worker.onmessageerror = () => {
+    failAllAndReset("Python 실행 결과를 전달받지 못했습니다. 다시 실행해 주십시오.");
+  };
   worker.onmessage = (event: MessageEvent) => {
     const data = event.data as
       | { id: number; type: "status"; status: RunStatus }
-      | { id: number; type: "stream"; stream: "stdout" | "stderr"; text: string }
+      | { id: number | null; type: "stream"; stream: "stdout" | "stderr"; text: string }
       | { id: number; type: "result"; result?: string; images?: string[] }
       | { id: number; type: "error"; message: string; images?: string[] }
       | { id: number; type: "ready" }
       | { id: number; type: "interrupted" };
 
     if (data.type === "stream") {
-      // stdout/stderr 스트림은 현재 실행 중인(가장 최근) 요청으로 라우팅한다.
-      const entry = [...pending.values()].pop();
+      const entry = typeof data.id === "number" ? pending.get(data.id) : undefined;
       entry?.handlers?.onStream?.(data.stream, data.text);
       return;
     }
@@ -54,15 +89,23 @@ function getWorker(): Worker {
     if (!entry) return;
 
     if (data.type === "status") {
+      if (data.status === "running" && entry.timeoutMs > 0 && !entry.timer) {
+        const seconds = Math.round(entry.timeoutMs / 1000);
+        entry.timer = setTimeout(() => {
+          failAllAndReset(`실행 시간이 ${seconds}초를 넘어 중단했습니다. 반복문의 종료 조건을 확인하십시오.`, true);
+        }, entry.timeoutMs);
+      }
       entry.handlers?.onStatus?.(data.status);
       return;
     }
     if (data.type === "result") {
+      clearEntryTimer(entry);
       pending.delete(data.id);
       entry.resolve({ ok: true, result: data.result, images: data.images });
       return;
     }
     if (data.type === "error") {
+      clearEntryTimer(entry);
       pending.delete(data.id);
       entry.resolve({ ok: false, error: data.message, images: data.images });
       return;
@@ -80,7 +123,8 @@ export function preloadPyodide() {
 export function runPython(code: string, handlers?: RunHandlers, options?: RunOptions): Promise<RunResult> {
   return new Promise((resolve) => {
     const id = ++seq;
-    pending.set(id, { resolve, handlers });
+    const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    pending.set(id, { resolve, handlers, timeoutMs, timer: null });
     getWorker().postMessage({ id, type: "run", code, ns: options?.ns });
   });
 }
@@ -88,7 +132,7 @@ export function runPython(code: string, handlers?: RunHandlers, options?: RunOpt
 function request(message: Record<string, unknown>): Promise<RunResult> {
   return new Promise((resolve) => {
     const id = ++seq;
-    pending.set(id, { resolve });
+    pending.set(id, { resolve, timeoutMs: 0, timer: null });
     getWorker().postMessage({ id, ...message });
   });
 }
@@ -118,13 +162,5 @@ export function onRuntimeReset(listener: () => void): () => void {
  * 준비하는 것이다. 그만큼 다음 실행 때 초기화 시간이 다시 든다.
  */
 export function forceStop() {
-  if (worker) {
-    worker.terminate();
-    worker = null;
-  }
-  for (const [, entry] of pending) {
-    entry.resolve({ ok: false, error: "실행을 중단했습니다." });
-  }
-  pending.clear();
-  resetListeners.forEach((l) => l());
+  failAllAndReset("실행을 중단했습니다.", false);
 }

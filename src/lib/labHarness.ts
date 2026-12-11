@@ -35,12 +35,25 @@ function pyString(text: string): string {
 export function importHints(...sources: string[]): string {
   const modules = new Set<string>();
   for (const source of sources) {
+    let inTriple: string | null = null;
     for (const line of source.split("\n")) {
+      const trimmed = line.trim();
+      if (inTriple) {
+        if (trimmed.includes(inTriple)) inTriple = null;
+        continue;
+      }
+      if (trimmed.startsWith('"""') || trimmed.startsWith("'''")) {
+        const delim = trimmed.slice(0, 3);
+        const rest = trimmed.slice(3);
+        if (!rest.includes(delim)) inTriple = delim;
+        continue;
+      }
+      if (trimmed.startsWith("#")) continue;
       const from = line.match(/^\s*from\s+([A-Za-z_][\w.]*)\s+import\b/);
       if (from) modules.add(from[1].split(".")[0]);
       const imp = line.match(/^\s*import\s+(.+)$/);
       if (imp) {
-        for (const part of imp[1].split(",")) {
+        for (const part of imp[1].split("#")[0].split(",")) {
           const name = part.trim().split(/\s+/)[0]?.split(".")[0];
           if (name && /^[A-Za-z_]\w*$/.test(name)) modules.add(name);
         }
@@ -53,10 +66,37 @@ export function importHints(...sources: string[]): string {
 
 const GRADE_HARNESS = `
 def __aegis_lab_grade(src, tests):
-    import io, json, contextlib, traceback, math
+    import io, json, contextlib, traceback, math, sys
+
+    class _BoundedOut:
+        def __init__(self, limit=24000):
+            self._chunks = []
+            self._size = 0
+            self._limit = limit
+            self._truncated = False
+        def write(self, s):
+            if not s:
+                return 0
+            if self._size < self._limit:
+                take = s[: self._limit - self._size]
+                self._chunks.append(take)
+                self._size += len(take)
+                if len(take) < len(s):
+                    self._truncated = True
+            else:
+                self._truncated = True
+            return len(s)
+        def flush(self):
+            pass
+        def getvalue(self):
+            text = "".join(self._chunks)
+            if self._truncated:
+                text += "\\n...(출력 한도를 초과해 이후 내용은 생략했습니다)"
+            return text
+
     report = {"stdout": "", "error": None, "tests": []}
     ns = {"__name__": "__main__"}
-    out = io.StringIO()
+    out = _BoundedOut()
     try:
         code = compile(src, "<내 코드>", "exec")
     except SyntaxError as e:
@@ -78,28 +118,29 @@ def __aegis_lab_grade(src, tests):
     def test(name):
         def run(fn):
             try:
-                with contextlib.redirect_stdout(io.StringIO()):
+                with contextlib.redirect_stdout(_BoundedOut(4096)):
                     fn()
                 results.append({"name": name, "ok": True})
             except AssertionError as e:
                 results.append({"name": name, "ok": False, "message": str(e) or "기대한 결과와 다릅니다."})
-            except Exception as e:
+            except BaseException as e:
                 results.append({"name": name, "ok": False, "message": f"{type(e).__name__}: {e}"})
             return fn
         return run
 
     def approx(a, b, tol=1e-6):
-        try:
-            import numpy as np
+        np = sys.modules.get("numpy")
+        if np is not None:
             return bool(np.allclose(np.asarray(a, dtype=float), np.asarray(b, dtype=float), atol=tol, rtol=tol))
-        except ImportError:
-            return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
+        if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+            return len(a) == len(b) and all(approx(x, y, tol) for x, y in zip(a, b))
+        return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
 
     scope = dict(ns)
     scope.update(test=test, approx=approx, output=report["stdout"])
     try:
         exec(compile(tests, "<채점 코드>", "exec"), scope)
-    except Exception as e:
+    except BaseException as e:
         results.append({"name": "채점 코드 실행", "ok": False, "message": f"{type(e).__name__}: {e}"})
     return json.dumps(report, ensure_ascii=False)
 `;
@@ -139,7 +180,7 @@ def __aegis_assignment_tests(payload):
             results.append({"id": t["id"], "ok": False, "message": str(e) or "조건을 만족하지 않습니다."})
         except NameError as e:
             results.append({"id": t["id"], "ok": False, "message": f"{e}: 관련 코드 셀을 먼저 실행했는지 확인하십시오."})
-        except Exception as e:
+        except BaseException as e:
             results.append({"id": t["id"], "ok": False, "message": f"{type(e).__name__}: {e}"})
     return json.dumps(results, ensure_ascii=False)
 `;

@@ -6,6 +6,7 @@ import { safeReturnPath } from "./returnPath";
 
 export const GOOGLE_OAUTH_STATE_COOKIE = "aegis_google_oauth_state";
 const OAUTH_STATE_TTL_SECONDS = 10 * 60;
+const OAUTH_STATE_AUDIENCE = "meatericked:oauth_state";
 
 type GoogleOAuthState = {
   nonce: string;
@@ -24,7 +25,8 @@ export async function createGoogleOAuthState(returnPath: string): Promise<string
     returnPath: safeReturnPath(returnPath),
   };
   return new SignJWT(payload)
-    .setProtectedHeader({ alg: "HS256" })
+    .setProtectedHeader({ alg: "HS256", typ: "oauth_state" })
+    .setAudience(OAUTH_STATE_AUDIENCE)
     .setIssuedAt()
     .setExpirationTime(`${OAUTH_STATE_TTL_SECONDS}s`)
     .sign(signingKey());
@@ -33,7 +35,11 @@ export async function createGoogleOAuthState(returnPath: string): Promise<string
 export async function verifyGoogleOAuthState(token: string): Promise<GoogleOAuthState | null> {
   if (token.length > 4096) return null;
   try {
-    const { payload } = await jwtVerify(token, signingKey(), { algorithms: ["HS256"] });
+    const { payload, protectedHeader } = await jwtVerify(token, signingKey(), {
+      algorithms: ["HS256"],
+      audience: OAUTH_STATE_AUDIENCE,
+    });
+    if (protectedHeader.typ !== "oauth_state") return null;
     if (typeof payload.nonce !== "string" || typeof payload.returnPath !== "string") return null;
     return { nonce: payload.nonce, returnPath: safeReturnPath(payload.returnPath) };
   } catch {
