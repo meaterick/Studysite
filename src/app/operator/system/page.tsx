@@ -81,7 +81,7 @@ export default async function OperatorSystemPage() {
           items={[
             { label: "계정", value: counts.users.toLocaleString() },
             { label: "학습 기록 항목", value: counts.learning_items.toLocaleString() },
-            { label: "채팅 메시지", value: counts.chat_messages.toLocaleString() },
+            { label: "오류 제보", value: counts.content_reports.toLocaleString() },
             { label: "DB 크기", value: bytes(size.db + size.wal) },
             { label: "보관 중인 첨부 파일", value: bytes(uploads) },
             { label: "디스크 남은 공간", value: disk ? `${bytes(disk.free)} / ${bytes(disk.total)}` : "확인 불가", warn: lowDisk },

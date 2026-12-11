@@ -25,6 +25,16 @@ export function ipRuleHistory(ip: string, requestedPage: number) {
   const entries = all<IpRuleHistory>(`SELECT * FROM security_ip_history ${where} ORDER BY id DESC LIMIT 50 OFFSET ?`, ...params, (page - 1) * 50);
   return { entries, total, pages, page };
 }
+const IP_CACHE_TTL_MS = 1500;
+const IP_CACHE_MAX = 2000;
+const ipCacheHolder = globalThis as unknown as { __aegisIpRuleCache?: Map<string, { rule: IpRule | undefined; at: number }> };
+const ipRuleCache = (ipCacheHolder.__aegisIpRuleCache ??= new Map());
+
+export function invalidateIpRuleCache(ip?: string): void {
+  if (ip) ipRuleCache.delete(ip);
+  else ipRuleCache.clear();
+}
+
 export const MAX_IP_RULES = 500;
 export const BAN_MINUTES = [15, 60, 1440, 10080, 43200] as const;
 export function ipEnforcementEnabled(): boolean { return process.env.SECURITY_IP_ENFORCEMENT !== "0"; }
@@ -32,12 +42,26 @@ export function autoBanEnabled(): boolean {
   return get<{ value: string }>("SELECT value FROM settings WHERE key = 'security_auto_ban'")?.value !== "0";
 }
 export function setAutoBanEnabled(enabled: boolean): void {
+  invalidateIpRuleCache();
   run(`INSERT INTO settings (key, value, updated_at) VALUES ('security_auto_ban', ?, ?)
     ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`, enabled ? "1" : "0", new Date().toISOString());
 }
 export function activeIpRule(raw: string): IpRule | undefined {
   const ip = normalizeIp(raw);
-  return ip ? get<IpRule>("SELECT * FROM security_ip_rules WHERE ip = ? AND (expires_at IS NULL OR expires_at > ?)", ip, new Date().toISOString()) : undefined;
+  if (!ip) return undefined;
+  const nowMs = Date.now();
+  const cached = ipRuleCache.get(ip);
+  if (cached && nowMs - cached.at < IP_CACHE_TTL_MS) {
+    if (cached.rule?.expires_at && Date.parse(cached.rule.expires_at) <= nowMs) {
+      ipRuleCache.delete(ip);
+    } else {
+      return cached.rule;
+    }
+  }
+  const rule = get<IpRule>("SELECT * FROM security_ip_rules WHERE ip = ? AND (expires_at IS NULL OR expires_at > ?)", ip, new Date(nowMs).toISOString());
+  if (ipRuleCache.size >= IP_CACHE_MAX) ipRuleCache.clear();
+  ipRuleCache.set(ip, { rule, at: nowMs });
+  return rule;
 }
 export function listIpRules(): IpRule[] {
   return all<IpRule>("SELECT * FROM security_ip_rules WHERE expires_at IS NULL OR expires_at > ? ORDER BY created_at DESC, ip", new Date().toISOString()).map((row) => ({ ...row }));
@@ -55,6 +79,7 @@ export function pruneIpDefense(): void {
     run("DELETE FROM security_ip_rules WHERE expires_at IS NOT NULL AND expires_at <= ?", now);
     run("DELETE FROM security_ip_history WHERE at < ?", new Date(Date.now() - 30 * 86400_000).toISOString());
     run("DELETE FROM security_detection_windows WHERE last_at < ?", Date.now() - 10 * 60_000);
+    if (expired.length > 0) invalidateIpRuleCache();
   });
 }
 
@@ -68,6 +93,7 @@ export function saveIpRule(input: { ip: string; mode: "allow" | "deny"; source: 
   if (!reason) throw new Error("REASON_REQUIRED");
   return tx(() => {
     pruneIpDefense();
+    invalidateIpRuleCache(ip);
     const old = activeIpRule(ip);
     // A detector never overwrites an explicit operator decision, including allow rules.
     if (input.source === "auto" && old) return old;
@@ -79,6 +105,7 @@ export function saveIpRule(input: { ip: string; mode: "allow" | "deny"; source: 
       created_by = excluded.created_by, created_at = excluded.created_at, expires_at = excluded.expires_at`,
       ip, input.mode, input.source, reason, input.actorId, now, expires);
     run("DELETE FROM security_detection_windows WHERE ip = ?", ip);
+    invalidateIpRuleCache(ip);
     const saved = activeIpRule(ip)!;
     recordRuleChange(saved, "saved", input.actorId, now);
     return saved;
@@ -89,9 +116,12 @@ export function removeIpRule(raw: string, actorId = ""): boolean {
   if (!ip) throw new Error("INVALID_IP");
   return tx(() => {
     pruneIpDefense();
+    invalidateIpRuleCache(ip);
     const old = activeIpRule(ip);
     if (old) recordRuleChange(old, "removed", actorId);
     run("DELETE FROM security_detection_windows WHERE ip = ?", ip);
-    return run("DELETE FROM security_ip_rules WHERE ip = ?", ip).changes > 0;
+    const removed = run("DELETE FROM security_ip_rules WHERE ip = ?", ip).changes > 0;
+    invalidateIpRuleCache(ip);
+    return removed;
   });
 }

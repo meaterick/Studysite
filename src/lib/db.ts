@@ -279,16 +279,97 @@ MIGRATIONS.push({ version: 7, name: "split-llm-systems-recall", sql: `
   WHERE kind = 'recall' AND week_slug = 'llm-systems';
 ` });
 
+// v8: 세션 개별 폐기(session_version)와 경량 콘텐츠 오류 제보/피드백 저장소(content_reports).
+MIGRATIONS.push({ version: 8, name: "session-version-and-content-reports", sql: `
+  ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 1;
+  CREATE TABLE IF NOT EXISTS content_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    field_slug TEXT NOT NULL,
+    lesson_id TEXT NOT NULL,
+    category TEXT NOT NULL CHECK (category IN ('typo', 'code', 'concept', 'other')),
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_content_reports_status ON content_reports (status, created_at DESC);
+` });
+
+// v9: learning_items 집계용 복합 인덱스 추가 및 보안 테이블 매 INSERT O(N) 트리거 제거(60초 배치 프루닝으로 이관).
+MIGRATIONS.push({ version: 9, name: "learning-indexes-and-batched-security-caps", sql: `
+  CREATE INDEX IF NOT EXISTS idx_learning_items_kind_item ON learning_items (kind, item_id);
+  CREATE INDEX IF NOT EXISTS idx_learning_items_kind_week ON learning_items (kind, week_slug);
+  DROP TRIGGER IF EXISTS security_events_cap;
+  DROP TRIGGER IF EXISTS security_detection_cap;
+  DROP TRIGGER IF EXISTS security_ip_history_cap;
+  DROP TRIGGER IF EXISTS security_case_history_cap;
+  DROP TRIGGER IF EXISTS security_host_seen_cap;
+` });
+
+// v10: 사용자 선택 분야(user_fields), 도트 캐릭터 성장 상태(character_state), 멱등 보상 원장(reward_events).
+MIGRATIONS.push({ version: 10, name: "companion-and-user-fields", sql: `
+  CREATE TABLE IF NOT EXISTS user_fields (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    field_slug TEXT NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 1,
+    last_lesson TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, field_slug)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE IF NOT EXISTS character_state (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    character_id TEXT NOT NULL DEFAULT 'core-bot',
+    xp INTEGER NOT NULL DEFAULT 0,
+    stage INTEGER NOT NULL DEFAULT 1,
+    field_affinity_json TEXT NOT NULL DEFAULT '{}',
+    equipped_json TEXT NOT NULL DEFAULT '{}',
+    unlocks_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL
+  ) WITHOUT ROWID;
+
+  CREATE TABLE IF NOT EXISTS reward_events (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source_kind TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    field_slug TEXT NOT NULL,
+    xp_delta INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, source_kind, source_id)
+  ) WITHOUT ROWID;
+  CREATE INDEX IF NOT EXISTS idx_reward_events_user_time ON reward_events (user_id, created_at DESC);
+` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {
   conn: DatabaseSync;
   statements: Map<string, StatementSync>;
   txDepth: number;
+  closed: boolean;
 }
 
+const MAX_CACHED_STATEMENTS = 256;
+
 // 개발 서버의 모듈 다시 불러오기에도 연결이 하나만 유지되도록 globalThis에 둔다.
-const holder = globalThis as unknown as { __aegisDb?: DbState };
+const holder = globalThis as unknown as { __aegisDb?: DbState; __aegisDbSignalsBound?: boolean };
+
+export function closeDb(): void {
+  const s = holder.__aegisDb;
+  if (!s || s.closed) return;
+  s.closed = true;
+  try {
+    s.conn.exec("PRAGMA wal_checkpoint(PASSIVE)");
+    s.conn.exec("PRAGMA optimize");
+  } catch {
+    // 종료 중 체크포인트 실패는 무시하고 연결만 안전하게 닫는다.
+  }
+  try {
+    s.conn.close();
+  } catch {
+    // 이미 닫혔으면 무시
+  }
+}
 
 function open(): DbState {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -297,18 +378,23 @@ function open(): DbState {
   const conn = new DatabaseSync(DB_FILE, { timeout: 5000 });
   conn.exec("PRAGMA busy_timeout = 5000");
   conn.exec("PRAGMA journal_mode = WAL");
+  conn.exec("PRAGMA journal_size_limit = 67108864");
   conn.exec("PRAGMA synchronous = NORMAL");
   conn.exec("PRAGMA foreign_keys = ON");
   migrate(conn);
+  const dbState: DbState = { conn, statements: new Map(), txDepth: 0, closed: false };
   // 프로세스가 끝날 때 WAL을 본 파일에 합쳐 둔다(다음 시작이 가벼워진다).
-  process.once("exit", () => {
-    try {
-      conn.close();
-    } catch {
-      // 이미 닫혔으면 무시
-    }
-  });
-  return { conn, statements: new Map(), txDepth: 0 };
+  if (!holder.__aegisDbSignalsBound) {
+    holder.__aegisDbSignalsBound = true;
+    process.once("exit", closeDb);
+    const onSignal = (signal: NodeJS.Signals) => {
+      closeDb();
+      process.kill(process.pid, signal);
+    };
+    process.once("SIGTERM", () => onSignal("SIGTERM"));
+    process.once("SIGINT", () => onSignal("SIGINT"));
+  }
+  return dbState;
 }
 
 function migrate(conn: DatabaseSync) {
@@ -350,6 +436,10 @@ function statement(sql: string): StatementSync {
   const s = state();
   let st = s.statements.get(sql);
   if (!st) {
+    if (s.statements.size >= MAX_CACHED_STATEMENTS) {
+      const oldest = s.statements.keys().next().value;
+      if (oldest !== undefined) s.statements.delete(oldest);
+    }
     st = s.conn.prepare(sql);
     s.statements.set(sql, st);
   }
@@ -415,7 +505,7 @@ export function setMeta(key: string, value: string): void {
   run("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value);
 }
 
-const COUNTED_TABLES = ["users", "learning_items", "submissions", "submission_versions", "chat_messages", "server_errors"] as const;
+const COUNTED_TABLES = ["users", "learning_items", "character_state", "reward_events", "content_reports", "server_errors"] as const;
 
 /** 운영자 시스템 화면용 테이블별 행 수 */
 export function tableCounts(): Record<(typeof COUNTED_TABLES)[number], number> {
@@ -427,7 +517,13 @@ export function tableCounts(): Record<(typeof COUNTED_TABLES)[number], number> {
 
 /** 운영자 시스템 화면용 DB 파일 크기(본 파일과 WAL) */
 export function databaseSize(): { db: number; wal: number } {
-  const size = (f: string) => (fs.existsSync(f) ? fs.statSync(f).size : 0);
+  const size = (f: string) => {
+    try {
+      return fs.statSync(f).size;
+    } catch {
+      return 0;
+    }
+  };
   return { db: size(DB_FILE), wal: size(`${DB_FILE}-wal`) };
 }
 

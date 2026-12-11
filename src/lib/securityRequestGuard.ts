@@ -11,7 +11,10 @@ export function consumeAuthRequest(rawIp: string | undefined, operation: "start"
     const now = Date.now(), ttl = 5 * 60_000, limit = operation === "start" ? 30 : 60, key = `${operation}:${ip}`;
     run("DELETE FROM security_request_limits WHERE expires_at <= ?", now);
     const old = get<{ count: number; expires_at: number }>("SELECT count, expires_at FROM security_request_limits WHERE key = ?", key);
-    if (!old && (get<{ n: number }>("SELECT COUNT(*) AS n FROM security_request_limits")?.n ?? 0) >= 5000) return { allowed: false, retryAfter: 60 };
+    if (!old && (get<{ n: number }>("SELECT COUNT(*) AS n FROM security_request_limits")?.n ?? 0) >= 5000) {
+      // 분산 플러드 시 전체 로그인을 막지 않고 가장 오래된 1건만 축출해 정상 사용자의 로그인을 보호한다.
+      run("DELETE FROM security_request_limits WHERE key = (SELECT key FROM security_request_limits ORDER BY started_at ASC LIMIT 1)");
+    }
     if (old && old.count >= limit) return { allowed: false, retryAfter: Math.max(1, Math.ceil((old.expires_at - now) / 1000)) };
     run(`INSERT INTO security_request_limits (key, started_at, count, expires_at) VALUES (?, ?, 1, ?)
       ON CONFLICT(key) DO UPDATE SET count = count + 1`, key, now, now + ttl);

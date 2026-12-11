@@ -53,22 +53,13 @@ common_server() {
     proxy_set_header Upgrade \$http_upgrade;
     proxy_set_header Connection \$aegis_connection_upgrade;
 
-    # 빌드 산출물·편집기 파일은 요청이 많고 가벼우므로 빈도 제한에서 뺀다(연결 수 제한만).
+    # 빌드 산출물·편집기·스프라이트는 요청이 많고 가벼우므로 빈도 제한에서 뺀다(연결 수 제한만).
     location /_next/static/ {
         limit_conn aegis_conn 60;
         proxy_pass http://aegis_app;
     }
-    location /vendor/ {
+    location /sprites/ {
         limit_conn aegis_conn 60;
-        proxy_pass http://aegis_app;
-    }
-
-    # 채팅 실시간 스트림(SSE): 응답을 모아 두지 않고, 오래 열려 있도록 한다. IP당 동시 연결 수를 따로 제한한다.
-    location = /api/chat/stream {
-        limit_conn aegis_sse 20;
-        proxy_buffering off;
-        proxy_cache off;
-        proxy_read_timeout 1h;
         proxy_pass http://aegis_app;
     }
 
@@ -91,6 +82,12 @@ map \$status \$aegis_security_loggable {
     default 0;
 }
 
+gzip on;
+gzip_vary on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+
 upstream aegis_app {
     server 127.0.0.1:${PORT};
     keepalive 16;
@@ -101,19 +98,35 @@ map \$http_upgrade \$aegis_connection_upgrade {
     ''      '';
 }
 
-# IP별 제한. 같은 공유기(학교·카페 NAT)를 쓰는 여러 명이 한 IP로 보일 수 있어 넉넉하게 잡았다.
+# IP별 제한. 1 GB RAM 인스턴스에 맞춰 2m 공유 메모리 존으로 제한(~34 MB RAM 절감).
 map \$request_method \$aegis_post_limit_key {
     POST    \$binary_remote_addr;
     default "";
 }
-limit_req_zone \$binary_remote_addr zone=aegis_req:10m rate=30r/s;
-limit_req_zone \$aegis_post_limit_key zone=aegis_post:10m rate=5r/s;
-limit_conn_zone \$binary_remote_addr zone=aegis_conn:10m;
-limit_conn_zone \$binary_remote_addr zone=aegis_sse:10m;
+limit_req_zone \$binary_remote_addr zone=aegis_req:2m rate=30r/s;
+limit_req_zone \$aegis_post_limit_key zone=aegis_post:2m rate=5r/s;
+limit_conn_zone \$binary_remote_addr zone=aegis_conn:2m;
 NGINX
 
   if [ "$HAS_CERT" = 1 ]; then
     cat <<NGINX
+
+# 미등록 Host 헤더나 직접 IP 접근을 앱으로 넘기지 않고 즉시 끊는다.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    server_tokens off;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    server_tokens off;
+    ssl_reject_handshake on;
+}
 
 server {
     listen 80;
@@ -121,8 +134,9 @@ server {
     server_name ${DOMAIN};
     server_tokens off;
     # certbot 갱신(nginx 플러그인)이 /.well-known/acme-challenge/<토큰> 위치를 잠시 추가해 쓴다.
+    # \$host 대신 고정 DOMAIN을 써서 Host 헤더 기반 오픈 리다이렉트를 차단한다.
     location / {
-        return 301 https://\$host\$request_uri;
+        return 301 https://${DOMAIN}\$request_uri;
     }
 }
 
@@ -146,6 +160,14 @@ NGINX
     cat <<NGINX
 
 server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    server_tokens off;
+    return 444;
+}
+
+server {
     listen 80;
     listen [::]:80;
     server_name ${DOMAIN};
@@ -157,15 +179,15 @@ NGINX
 }
 
 TMP="$(mktemp)"
-render > "$TMP"
-# 새 설정이 검사를 통과하지 못하면 되돌릴 수 있도록 지금 설정을 임시 파일에 잠시 둔다(검사 후 지운다).
 PREVIOUS_CONF=""
+trap 'rm -f "$TMP" ${PREVIOUS_CONF:+"$PREVIOUS_CONF"}' EXIT
+render > "$TMP"
+# 새 설정이 검사를 통과하지 못하면 되돌릴 수 있도록 지금 설정을 임시 파일에 잠시 둔다(검사 후 trap이 지운다).
 if [ -f "$CONF" ]; then
   PREVIOUS_CONF="$(mktemp)"
   sudo cp "$CONF" "$PREVIOUS_CONF"
 fi
 sudo install -m 644 "$TMP" "$CONF"
-rm -f "$TMP"
 sudo ln -sf "$CONF" /etc/nginx/sites-enabled/aegis-ai-study.conf
 sudo rm -f /etc/nginx/sites-enabled/default
 
@@ -174,7 +196,6 @@ if ! sudo nginx -t; then
   if [ -n "$PREVIOUS_CONF" ]; then sudo install -m 644 "$PREVIOUS_CONF" "$CONF"; else sudo rm -f "$CONF" /etc/nginx/sites-enabled/aegis-ai-study.conf; fi
   exit 1
 fi
-[ -n "$PREVIOUS_CONF" ] && rm -f "$PREVIOUS_CONF"
 sudo systemctl enable --now nginx >/dev/null 2>&1 || true
 # reload는 기존 연결을 끊지 않고 새 설정으로 넘어간다(무중단).
 sudo systemctl reload nginx

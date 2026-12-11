@@ -17,7 +17,7 @@ test("security regression", async (t) => {
   const { SignJWT } = await import("jose");
   const { all, get, run, tx, SCHEMA_VERSION } = await import("../../src/lib/db");
   const { findOrCreateGoogleUser } = await import("../../src/lib/userStore");
-  const { recordSecurityEvent, securityRequest, securityFilters, querySecurityEvents, pruneSecurityEvents } = await import("../../src/lib/securityEvents");
+  const { recordSecurityEvent, securityRequest, securityFilters, querySecurityEvents, pruneSecurityEvents, pruneSecurityTableCaps } = await import("../../src/lib/securityEvents");
   const { isProbePath, logPath } = await import("../../src/lib/securityPolicy");
   const { recentEdgeEvents } = await import("../../src/lib/securityEdgeLog");
   const { proxy } = await import("../../src/proxy");
@@ -74,11 +74,36 @@ test("security regression", async (t) => {
     assert.equal(logPath("/x?code=secret#fragment"), "/x");
   });
 
-  await t.test("chat inbox streaming rejects member sessions", async () => {
+  await t.test("P0 hardening: non-weekN image auth, CSRF fail-closed, JWT typ/aud isolation, session_version revocation, last-admin tx guard", async () => {
     const member = get<{ id: string }>("SELECT id FROM users WHERE google_subject = 'visitor'")!;
-    const ownCookie = await encryptSession({ uid: member.id, role: "member" });
-    const { GET: stream } = await import("../../src/app/api/chat/stream/route");
-    assert.equal((await stream(request("/api/chat/stream?inbox=1", ownCookie))).status, 403);
+    const owner = get<{ id: string }>("SELECT id FROM users WHERE google_subject = 'owner'")!;
+    const { createGoogleOAuthState, verifyGoogleOAuthState } = await import("../../src/lib/googleOAuth");
+    const { bumpSessionVersion, deleteUser } = await import("../../src/lib/userStore");
+
+    // 1. Non-weekN lesson images require auth; whitelisted public images remain accessible.
+    assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png"))).status, 401);
+    assert.equal((await proxy(request("/images/aegis-mark.svg"))).status, 200);
+    const validMemberToken = await encryptSession({ uid: member.id, role: "member", sv: 1 });
+    assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png", validMemberToken))).status, 200);
+
+    // 2. Fail-closed CSRF: POST without Origin and Sec-Fetch-Site is rejected.
+    assert.equal((await proxy(request("/logout", undefined, { method: "POST" }))).status, 403);
+    assert.equal((await proxy(request("/logout", undefined, { method: "POST", headers: { "sec-fetch-site": "same-origin" } }))).status, 200);
+
+    // 3. OAuth state JWT cannot be used as a session JWT and vice versa.
+    const oauthState = await createGoogleOAuthState("/account");
+    assert.equal(await decryptSession(oauthState), null);
+    assert.equal(await verifyGoogleOAuthState(validMemberToken), null);
+
+    // 4. Bumping session_version immediately revokes older session tokens.
+    const nextSv = bumpSessionVersion(member.id);
+    assert.equal(nextSv, 2);
+    assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png", validMemberToken))).status, 401);
+    const freshToken = await encryptSession({ uid: member.id, role: "member", sv: nextSv });
+    assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png", freshToken))).status, 200);
+
+    // 5. Deleting the last administrator is rejected atomically inside deleteUser().
+    await assert.rejects(() => deleteUser(owner.id), /LAST_ADMIN/);
   });
 
   await t.test("logs aggregate, exclude query secrets and safely filter untrusted search values", () => {
@@ -110,6 +135,7 @@ test("security regression", async (t) => {
         INSERT INTO security_events (bucket, first_at, last_at, kind, severity, path)
         SELECT 'cap', ?, ?, 'probe', 'high', '/cap/' || x FROM nums`, new Date().toISOString(), new Date().toISOString());
     });
+    pruneSecurityTableCaps();
     assert.equal(get<{ n: number }>("SELECT COUNT(*) AS n FROM security_events")?.n, 10000);
     assert.equal(get("SELECT id FROM security_events WHERE bucket = 'cap' AND path = '/cap/1'"), undefined);
     assert.ok(get("SELECT id FROM security_events WHERE path = '/cap/10005'"));

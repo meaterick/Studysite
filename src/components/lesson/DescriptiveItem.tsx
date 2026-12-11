@@ -117,7 +117,16 @@ export default function DescriptiveItem({
   };
 
   return (
-    <div id={`desc-${itemKey}`} className={`scroll-mt-24 rounded-2xl border p-5 sm:p-7 ${review ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]" : "border-[var(--border-hairline)]"}`}>
+    <div
+      id={`desc-${itemKey}`}
+      className={`scroll-mt-24 rounded-2xl border p-5 sm:p-7 ${
+        review === "correct"
+          ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]"
+          : review === "incorrect"
+            ? "border-[color-mix(in_srgb,var(--status-critical)_40%,transparent)]"
+            : "border-[var(--border-hairline)]"
+      }`}
+    >
       <div className="mb-5 flex flex-col gap-2">
         <span className="text-xs font-medium text-ink-muted">{label}</span>
         <div className="text-base font-medium leading-relaxed text-ink">{question}</div>
@@ -180,7 +189,7 @@ export default function DescriptiveItem({
               disabled={pending}
               aria-pressed={review === "correct"}
               className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                review === "correct" ? "bg-[var(--status-good)] text-white" : "border border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
+                review === "correct" ? "border-transparent bg-[var(--status-good)] text-[var(--on-accent)]" : "border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
               }`}
             >
               핵심 요소를 포함했습니다
@@ -191,7 +200,7 @@ export default function DescriptiveItem({
               disabled={pending}
               aria-pressed={review === "incorrect"}
               className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                review === "incorrect" ? "bg-[var(--status-critical)] text-white" : "border border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
+                review === "incorrect" ? "border-transparent bg-[var(--status-critical)] text-[var(--on-accent)]" : "border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
               }`}
             >
               보완이 필요합니다

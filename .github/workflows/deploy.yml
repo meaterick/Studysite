@@ -42,6 +42,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -49,15 +50,18 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
-          # 서버(Node 26)와 크게 벌어지지 않도록 현재 LTS로 빌드한다.
+          # 빌드 러너와 OCI 운영 서버 모두 Node 24 LTS로 일치시킨다.
           node-version: "24"
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Curriculum regression checks
-        run: npm run test:curriculum
+      - name: Lint & Typecheck
+        run: npm run lint && npm run typecheck
+
+      - name: Curriculum & companion regression checks
+        run: npm run test:curriculum && npm run test:companion
 
       - name: Validate content (quiz/answers 정합성, LaTeX, 이미지)
         run: npm run validate:content
@@ -66,13 +70,16 @@ jobs:
         run: npm run docs:check
 
       - name: Security regression checks
-        run: npm run test:security
+        run: npm run test:security && npm run test:security:python
 
       - name: Build
         run: npm run build
 
       - name: Assemble standalone bundle
         run: npm run bundle:standalone
+
+      - name: Production HTTP security smoke test
+        run: npm run test:security:http
 
       - name: Save standalone bundle to the Actions cache
         # build → deploy 잡 사이에 번들을 넘길 때 artifact 대신 캐시를 쓴다.
@@ -88,6 +95,7 @@ jobs:
   deploy:
     needs: build
     runs-on: self-hosted
+    timeout-minutes: 10
     permissions:
       contents: read
       # 마지막 단계에서 이번 실행의 빌드 캐시를 삭제하기 위해 필요하다.
@@ -178,6 +186,7 @@ jobs:
             exit 1
           fi
           umask 077
+          ENV_TMP="$(mktemp "$DEPLOY_DIR/.env.production.local.XXXXXX")"
           {
             echo "SESSION_SECRET=${SESSION_SECRET}"
             echo "ADMIN_EMAILS=${ADMIN_EMAILS}"
@@ -188,8 +197,9 @@ jobs:
             echo "TRUST_PROXY=1"
             echo "SECURITY_NGINX_LOG=/var/log/aegis-security/events.log"
             echo "SECURITY_HOST_TELEMETRY=/var/lib/aegis-security/telemetry.json"
-          } > "$DEPLOY_DIR/.env.production.local"
-          chmod 600 "$DEPLOY_DIR/.env.production.local"
+          } > "$ENV_TMP"
+          chmod 600 "$ENV_TMP"
+          mv -f "$ENV_TMP" "$DEPLOY_DIR/.env.production.local"
 
 
       - name: Install nginx (first deploy only)
@@ -243,26 +253,30 @@ jobs:
         continue-on-error: true
         run: python3 scripts/deploy/security-inventory.py "$DEPLOY_DIR/data"
 
-      - name: Verify the site actually responds
-        # Runs from the OCI box itself, so it isn't affected by whatever
-        # network path a browser or CI runner elsewhere on the internet
-        # takes to get here. Never fails the job (informational). The
-        # loopback checks send a Host header matching DOMAIN -- the nginx
-        # config only serves that host.
+      - name: Verify the site actually responds (rollback on loopback failure)
         run: |
           sleep 2
+          HEALTH_CODE="$(curl -m 5 -s -H "Host: ${DOMAIN}" -o /dev/null -w "%{http_code}" http://127.0.0.1:$(cat "$DEPLOY_DIR/active-port")/api/health || echo 000)"
+          echo "app loopback /api/health -> ${HEALTH_CODE}"
+          if [ "$HEALTH_CODE" != "200" ]; then
+            echo "::error::배포 후 헬스체크 실패(${HEALTH_CODE}). 이전 릴리스로 자동 롤백합니다."
+            bash scripts/deploy/rollback.sh || true
+            exit 1
+          fi
           curl -m 5 -s -H "Host: ${DOMAIN}" -o /dev/null -w "http://127.0.0.1/ -> %{http_code} (expect 301)\n" http://127.0.0.1/ || echo "http://127.0.0.1/ -> (connection failed)"
           curl -m 5 -sk --resolve "${DOMAIN}:443:127.0.0.1" -o /dev/null -w "https://${DOMAIN}/ (loopback) -> %{http_code}\n" "https://${DOMAIN}/" || echo "https (loopback) -> (connection failed)"
           curl -m 5 -s -o /dev/null -w "https://${DOMAIN}/ -> %{http_code}\n" "https://${DOMAIN}/" || echo "https://${DOMAIN}/ -> (connection failed -- check DNS / OCI Security List for 80+443, 'sudo certbot certificates', and 'pm2 logs')"
 
       - name: Delete the build cache entry
-        # 번들(약 34MB)은 위에서 DEPLOY_DIR/releases로 복사한 뒤에는 쓸 일이 없으니 바로
-        # 지운다. 앞 단계가 실패하면 이 단계는 건너뛰므로, "Re-run failed jobs"로
-        # deploy 잡만 다시 돌려도 캐시가 남아 있다(안 쓰는 캐시는 7일 뒤 자동 삭제).
+        if: always()
         uses: actions/github-script@v8
         with:
           script: |
             const { owner, repo } = context.repo;
             const key = `standalone-build-${context.runId}`;
-            await github.rest.actions.deleteActionsCacheByKey({ owner, repo, key });
-            core.info(`Deleted cache ${key}`);
+            try {
+              await github.rest.actions.deleteActionsCacheByKey({ owner, repo, key });
+              core.info(`Deleted cache ${key}`);
+            } catch (err) {
+              core.warning(`Could not delete cache ${key}: ${err instanceof Error ? err.message : String(err)}`);
+            }

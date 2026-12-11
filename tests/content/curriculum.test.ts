@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
+import { FIELDS, fieldOfModule, unmappedModules } from "../../src/content/catalog";
+import { searchCatalog } from "../../src/content/searchIndex";
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
@@ -188,4 +190,29 @@ test("assignment summaries describe self-checking instead of promising operator 
   for (const mod of MODULES) {
     if (mod.assignment) assert.doesNotMatch(mod.assignment.summary, /점수 대신 피드백|채점 기준|항목들만 채점/, mod.slug);
   }
+});
+
+test("equal 9-field catalog covers every module uniquely without orphans", () => {
+  assert.equal(FIELDS.length, 9);
+  assert.deepEqual(unmappedModules(), []);
+  const seen = new Set<string>();
+  for (const field of FIELDS) {
+    assert.ok(field.modules.length > 0, `empty field ${field.slug}`);
+    for (const mod of field.modules) {
+      assert.ok(getModule(mod.slug), `unknown module ${mod.slug} in field ${field.slug}`);
+      assert.equal(seen.has(mod.slug), false, `duplicate module ${mod.slug}`);
+      seen.add(mod.slug);
+      assert.equal(fieldOfModule(mod.slug)?.slug, field.slug);
+    }
+  }
+  assert.equal(seen.size, MODULES.length);
+});
+
+test("catalog search finds Korean and English topics across all fields", () => {
+  const uart = searchCatalog("UART");
+  assert.ok(uart.some((hit) => hit.fieldSlug === "embedded"), "finds embedded UART lesson");
+  const backprop = searchCatalog("역전파");
+  assert.ok(backprop.some((hit) => hit.fieldSlug === "dl"), "finds DL backprop");
+  const ohm = searchCatalog("옴의 법칙");
+  assert.ok(ohm.some((hit) => hit.fieldSlug === "electromagnetism"), "finds electromagnetism Ohm's law");
 });

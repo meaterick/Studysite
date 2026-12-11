@@ -57,7 +57,17 @@ const holder = globalThis as unknown as { __aegisSecurityPrunedAt?: number };
 export function pruneSecurityEvents(): void {
   if (Date.now() - (holder.__aegisSecurityPrunedAt ?? 0) < 60_000) return;
   run("DELETE FROM security_events WHERE last_at < ?", retention());
+  pruneSecurityTableCaps();
   holder.__aegisSecurityPrunedAt = Date.now();
+}
+
+/** 5개 보안 테이블의 행 수 상한을 요청 경로(AFTER INSERT 트리거) 밖에서 배치로 유지한다. */
+export function pruneSecurityTableCaps(): void {
+  run("DELETE FROM security_events WHERE id IN (SELECT id FROM security_events ORDER BY id DESC LIMIT -1 OFFSET 10000)");
+  run("DELETE FROM security_detection_windows WHERE (ip, family) IN (SELECT ip, family FROM security_detection_windows ORDER BY last_at DESC, ip, family LIMIT -1 OFFSET 5000)");
+  run("DELETE FROM security_ip_history WHERE id IN (SELECT id FROM security_ip_history ORDER BY id DESC LIMIT -1 OFFSET 3000)");
+  run("DELETE FROM security_case_history WHERE id IN (SELECT id FROM security_case_history ORDER BY id DESC LIMIT -1 OFFSET 3000)");
+  run("DELETE FROM security_host_seen WHERE id IN (SELECT id FROM security_host_seen ORDER BY at DESC, id DESC LIMIT -1 OFFSET 5000)");
 }
 
 export interface SecurityEvent {

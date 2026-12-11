@@ -2,7 +2,7 @@ import "server-only";
 import { pruneSecurityCases } from "./securityCases";
 import { startHostTelemetryMonitor } from "./hostTelemetry";
 import { validateSecurityConfig } from "./securityConfig";
-import { pruneSecurityEvents } from "./securityEvents";
+import { pruneSecurityEvents, pruneSecurityTableCaps } from "./securityEvents";
 import { pruneIpDefense } from "./ipRules";
 import { startSecurityEdgeMonitor } from "./securityEdgeMonitor";
 import { ensureDb } from "./db";
@@ -21,6 +21,11 @@ export function startDataServices(): void {
   pruneSecurityCases();
   startHostTelemetryMonitor();
   startSecurityEdgeMonitor();
+  // 보안 테이블 상한 정리는 60초 주기로 배치 실행해 요청 경로 O(N) 스캔을 없앤다.
+  const capTimer = setInterval(() => {
+    try { pruneSecurityTableCaps(); } catch { console.error("[security] cap cleanup unavailable"); }
+  }, 60_000);
+  capTimer.unref();
   const pruneTimer = setInterval(() => {
     try { pruneSecurityEvents(); pruneIpDefense(); pruneSecurityCases(); } catch { console.error("[security] retention cleanup unavailable"); }
   }, 60 * 60_000);

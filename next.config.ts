@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
   // server + pruned node_modules into .next/standalone so the OCI box only
   // ever has to run `node server.js`, never `npm install`/`next build`.
   output: "standalone",
+  // images.unoptimized=true이므로 미사용 sharp/@img 네이티브 바이너리(~38 MB)를 standalone 번들에서 제외한다.
+  outputFileTracingExcludes: {
+    "/**": ["./node_modules/@img/**", "./node_modules/sharp/**"],
+  },
   // 응답에 프레임워크 이름(x-powered-by: Next.js)을 싣지 않는다. 자동 스캐너가 버전별 취약점을 고르는 단서를 줄인다.
   poweredByHeader: false,
   experimental: {
@@ -41,7 +45,6 @@ const nextConfig: NextConfig = {
       { source: "/operator/answers", destination: "/operator/members/answers", permanent: false },
       { source: "/operator/quiz-answers", destination: "/operator/content", permanent: false },
       { source: "/operator/quality-log", destination: "/operator/content", permanent: false },
-      { source: "/operator/threads/:userId/:rest*", destination: "/operator/chat/:userId", permanent: false },
     ];
   },
   async headers() {
@@ -60,15 +63,15 @@ const nextConfig: NextConfig = {
       },
       {
         // (아래 규칙이 위 규칙보다 뒤에 있어야 워커 응답의 CSP를 덮어쓴다.)
-        // Python 실행 워커는 사용자(스터디원)가 쓴 코드를 돌린다. 워커 자신의 CSP로 Pyodide CDN 외의
+        // Python 실행 워커는 사용자가 쓴 코드를 돌린다. 워커 자신의 CSP로 Pyodide 고정 버전 CDN 외의
         // 모든 연결·스크립트 로드를 막아, 코드가 로그인 쿠키로 이 사이트에 요청하지 못하게 한다.
         source: "/pyodide-worker.js",
         headers: [
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'none'; script-src https://cdn.jsdelivr.net/pyodide/ 'unsafe-eval' 'wasm-unsafe-eval'; " +
-              "connect-src https://cdn.jsdelivr.net/pyodide/; worker-src 'none'; frame-ancestors 'none'",
+              "default-src 'none'; script-src https://cdn.jsdelivr.net/pyodide/v0.29.5/full/ 'unsafe-eval' 'wasm-unsafe-eval'; " +
+              "connect-src https://cdn.jsdelivr.net/pyodide/v0.29.5/full/; worker-src 'none'; frame-ancestors 'none'",
           },
           { key: "Cache-Control", value: "no-cache" },
         ],

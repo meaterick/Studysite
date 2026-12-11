@@ -1,11 +1,12 @@
 import { requireUser } from "@/lib/dal";
 import { formatDate } from "@/lib/datetime";
+import { logoutAllDevices } from "@/lib/accountActions";
 import DeleteAccountButton from "@/components/account/DeleteAccountButton";
 import PageHeader from "@/components/PageHeader";
 
 export const metadata = { title: "내 계정" };
 
-const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "스터디원" };
+const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "학습자" };
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
@@ -38,9 +39,14 @@ export default async function AccountPage() {
         ))}
       </dl>
 
-      <form action="/logout" method="post" className="mt-6">
-        <button className="btn btn-secondary w-full">로그아웃</button>
-      </form>
+      <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+        <form action="/logout" method="post" className="flex-1">
+          <button className="btn btn-secondary w-full">로그아웃</button>
+        </form>
+        <form action={logoutAllDevices} className="flex-1">
+          <button className="btn btn-ghost w-full border border-[var(--border-hairline)]">모든 기기 로그아웃</button>
+        </form>
+      </div>
 
       <section aria-labelledby="danger-heading" className="mt-20 border-t border-[var(--border-hairline)] pt-8">
         <h2 id="danger-heading" className="text-sm font-semibold text-ink">

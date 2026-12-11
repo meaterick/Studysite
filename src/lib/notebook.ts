@@ -165,7 +165,7 @@ export function sanitizeDraft(spec: AssignmentSpec, raw: unknown): AssignmentDra
     tasks[task.id] = { cells };
   }
   const draft: AssignmentDraft = { tasks, updatedAt: new Date().toISOString() };
-  if (JSON.stringify(draft).length > NOTEBOOK_LIMITS.draftBytes) return null;
+  if (new TextEncoder().encode(JSON.stringify(draft)).byteLength > NOTEBOOK_LIMITS.draftBytes) return null;
   return draft;
 }
 

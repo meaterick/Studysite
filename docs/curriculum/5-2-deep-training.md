@@ -25,7 +25,7 @@
 | 2 | [정규화 층: BatchNorm과 LayerNorm](#lesson-normalization-layers) | 핵심 | 35분 | #68 가중치 초기화, 기울기 소실·폭주, 정규화 층 |
 | 3 | [드롭아웃과 잔차 연결](#lesson-dropout-residual) | 핵심 | 40분 | #69 드롭아웃, 잔차 연결, 전이학습 |
 | 4 | [전이학습과 학습 진단](#lesson-transfer-learning) | 핵심 | 30분 | #69 드롭아웃, 잔차 연결, 전이학습 |
-| 5 | [PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch) | 핵심 | 40분 | #70 PyTorch 텐서, 데이터 로더, 학습 루프, GPU |
+| 5 | [PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch) | 핵심 | 35분 | #70 PyTorch 텐서, 데이터 로더, 학습 루프, GPU |
 | 6 | [GPU, 혼합 정밀도와 PyTorch 실습](#lesson-pytorch-practice) | 보충 | 35분 | — |
 | 7 | [가중치 감쇠와 학습률 스케줄](#lesson-training-schedules) | 보충 | 25분 | — |
 | 8 | [기울기 전달의 수학과 기울기 클리핑](#lesson-gradient-flow) | 심화 | 35분 | — |
@@ -150,7 +150,7 @@
 
 ### 5. PyTorch 텐서, 데이터 로더, 학습 루프, GPU
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/deep-training/pytorch.ts) · [실습 원본](../../src/content/modules/deep-training/labs/pytorch.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/deep-training/pytorch.ts) · [실습 원본](../../src/content/modules/deep-training/labs/pytorch.ts)
 
 **학습 목표:** Tensor, autograd, nn.Module, 옵티마이저, DataLoader가 직접 구현한 자동미분과 경사하강법의 어느 부분을 대신하는지 대응시키고, GPU를 쓰는 학습 루프와 검증 루프를 작성하며, autograd가 계산하는 2층 신경망의 기울기를 NumPy로 직접 구한다.
 

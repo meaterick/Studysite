@@ -19,7 +19,7 @@ function legacyTarget(path: string[]): string {
     const mod = getModule(LEGACY_WEEK_ASSIGNMENT_MODULE[week] ?? "");
     if (mod?.assignment) return assignmentHref(mod.slug);
   }
-  return "/curriculum";
+  return "/fields";
 }
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/weeks/[[...path]]">) {

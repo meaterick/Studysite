@@ -19,7 +19,7 @@ export interface RateRule {
 }
 
 export const RATE_RULES = {
-  chatMessage: { burst: 8, perSecond: 1 / 3 },
+  contentReport: { burst: 5, perSecond: 1 / 20 },
   draftSave: { burst: 10, perSecond: 1 },
   checkAnswer: { burst: 20, perSecond: 1 / 2 },
   learningWrite: { burst: 20, perSecond: 1 / 2 },

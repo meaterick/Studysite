@@ -6,10 +6,12 @@ import type { Role } from "./userStore";
 
 export const SESSION_COOKIE = "aegis_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30일
+const SESSION_AUDIENCE = "meatericked:session";
 
 interface SessionPayload {
   uid: string;
   role: Role;
+  sv?: number;
   [key: string]: unknown;
 }
 
@@ -24,8 +26,9 @@ export function sessionCookieOptions() {
 }
 
 export async function encryptSession(payload: SessionPayload): Promise<string> {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: "HS256" })
+  return new SignJWT({ ...payload, sv: payload.sv ?? 1 })
+    .setProtectedHeader({ alg: "HS256", typ: "session" })
+    .setAudience(SESSION_AUDIENCE)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
     .sign(signingKey());
@@ -34,9 +37,14 @@ export async function encryptSession(payload: SessionPayload): Promise<string> {
 export async function decryptSession(token: string | undefined): Promise<SessionPayload | null> {
   if (!token || token.length > 4096) return null;
   try {
-    const { payload } = await jwtVerify(token, signingKey(), { algorithms: ["HS256"] });
+    const { payload, protectedHeader } = await jwtVerify(token, signingKey(), {
+      algorithms: ["HS256"],
+      audience: SESSION_AUDIENCE,
+    });
+    if (protectedHeader.typ !== "session") return null;
     if (typeof payload.uid !== "string" || !payload.uid || !["admin", "member"].includes(String(payload.role))) return null;
-    return payload as unknown as SessionPayload;
+    const sv = typeof payload.sv === "number" && Number.isInteger(payload.sv) && payload.sv >= 1 ? payload.sv : 1;
+    return { ...(payload as unknown as SessionPayload), sv };
   } catch {
     return null;
   }

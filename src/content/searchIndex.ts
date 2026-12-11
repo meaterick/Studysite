@@ -1,0 +1,107 @@
+import { FIELDS, fieldModuleCode } from "./catalog";
+import { fieldHref, learnHref } from "@/lib/routes";
+import type { Block } from "./types";
+
+export interface SearchEntry {
+  kind: "field" | "module" | "lesson";
+  title: string;
+  subtitle: string;
+  snippet: string;
+  href: string;
+  fieldSlug: string;
+  fieldTitle: string;
+  fieldColor: string;
+  searchText: string;
+}
+
+function headingTexts(blocks: Block[]): string[] {
+  const out: string[] = [];
+  for (const b of blocks) {
+    if (b.type === "heading") out.push(b.text);
+    else if (b.type === "callout") out.push(...headingTexts(b.blocks));
+  }
+  return out;
+}
+
+function buildSearchIndex(): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+  for (const field of FIELDS) {
+    entries.push({
+      kind: "field",
+      title: field.title,
+      subtitle: `학습 분야 · 모듈 ${field.modules.length}개 · 레슨 ${field.lessons.length}개`,
+      snippet: field.summary,
+      href: fieldHref(field.slug),
+      fieldSlug: field.slug,
+      fieldTitle: field.title,
+      fieldColor: field.color,
+      searchText: `${field.title} ${field.slug} ${field.code} ${field.summary} ${field.description} ${field.topics.join(" ")}`.toLowerCase(),
+    });
+    for (const mod of field.modules) {
+      const mCode = fieldModuleCode(mod.slug);
+      const firstLesson = mod.lessons[0];
+      entries.push({
+        kind: "module",
+        title: mod.title,
+        subtitle: `${field.title} · ${mCode} · 레슨 ${mod.lessons.length}개`,
+        snippet: mod.summary,
+        href: firstLesson ? learnHref(field.slug, mod.slug, firstLesson.id) : fieldHref(field.slug),
+        fieldSlug: field.slug,
+        fieldTitle: field.title,
+        fieldColor: field.color,
+        searchText: `${mod.title} ${mod.slug} ${mCode} ${mod.summary} ${mod.objectives.join(" ")} ${field.title}`.toLowerCase(),
+      });
+      for (const lesson of mod.lessons) {
+        const headings = headingTexts(lesson.learn);
+        entries.push({
+          kind: "lesson",
+          title: lesson.title,
+          subtitle: `${field.title} · ${mCode} ${mod.title}`,
+          snippet: lesson.goal || lesson.why,
+          href: learnHref(field.slug, mod.slug, lesson.id),
+          fieldSlug: field.slug,
+          fieldTitle: field.title,
+          fieldColor: field.color,
+          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase(),
+        });
+      }
+    }
+  }
+  return entries;
+}
+
+const INDEX: SearchEntry[] = buildSearchIndex();
+
+export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "searchText">[] {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return [];
+  const tokens = q.split(/\s+/).filter(Boolean).slice(0, 6);
+  const scored: { score: number; entry: SearchEntry }[] = [];
+
+  for (const entry of INDEX) {
+    if (!tokens.every((t) => entry.searchText.includes(t))) continue;
+    const titleLower = entry.title.toLowerCase();
+    let score = 1;
+    if (titleLower === q) score += 100;
+    else if (titleLower.startsWith(q)) score += 50;
+    else if (titleLower.includes(q)) score += 30;
+    if (entry.kind === "field") score += 15;
+    else if (entry.kind === "module") score += 8;
+    for (const t of tokens) {
+      if (titleLower.includes(t)) score += 10;
+    }
+    scored.push({ score, entry });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map(({ entry }) => ({
+    kind: entry.kind,
+    title: entry.title,
+    subtitle: entry.subtitle,
+    snippet: entry.snippet,
+    href: entry.href,
+    fieldSlug: entry.fieldSlug,
+    fieldTitle: entry.fieldTitle,
+    fieldColor: entry.fieldColor,
+  }));
+}

@@ -12,8 +12,20 @@ SIZE_MB="${1:-2048}"
 SWAPFILE=/swapfile
 [[ "$SIZE_MB" =~ ^[0-9]+$ ]] && (( SIZE_MB >= 256 )) || { echo "invalid swap size"; exit 1; }
 
+tune_swappiness() {
+  sudo sysctl -w vm.swappiness=15 >/dev/null 2>&1 || true
+  echo "vm.swappiness=15" | sudo tee /etc/sysctl.d/99-meatericked-swap.conf >/dev/null 2>&1 || true
+}
+
 if [ -n "$(swapon --noheadings --show=NAME)" ]; then
-  echo "swap already on"
+  CURRENT_MB=$(( $(swapon --noheadings --bytes --show=SIZE | awk '{s+=$1} END {print int(s/1024/1024)}') ))
+  tune_swappiness
+  if (( CURRENT_MB >= SIZE_MB - 64 )); then
+    echo "swap already on (${CURRENT_MB}MB)"
+    swapon --show
+    exit 0
+  fi
+  echo "::warning::현재 스왑 크기(${CURRENT_MB}MB)가 권장(${SIZE_MB}MB)보다 작습니다."
   swapon --show
   exit 0
 fi
@@ -41,6 +53,7 @@ if ! sudo swapon "$SWAPFILE" 2>/dev/null; then
   sudo swapon "$SWAPFILE"
 fi
 grep -qE "^${SWAPFILE}[[:space:]]" /etc/fstab || echo "${SWAPFILE} none swap sw 0 0" | sudo tee -a /etc/fstab >/dev/null
+tune_swappiness
 
 echo "swap enabled (${SIZE_MB}MB at ${SWAPFILE})"
 swapon --show

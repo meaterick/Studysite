@@ -13,8 +13,8 @@ export default function NotFound() {
         <Link href="/" className="btn btn-primary">
           메인으로
         </Link>
-        <Link href="/curriculum" className="btn btn-secondary">
-          커리큘럼
+        <Link href="/fields" className="btn btn-secondary">
+          학습 분야
         </Link>
       </div>
     </div>

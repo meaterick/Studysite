@@ -13,6 +13,7 @@ import {
   type NotebookOutput,
 } from "@/lib/notebook";
 import { saveAssignmentDraft, saveAssignmentDraftPatch, type ActionResult } from "@/lib/assignmentActions";
+import { recordProjectAutoTests } from "@/lib/studyActions";
 import { forceStop, onRuntimeReset, preloadPyodide, resetNamespace, runPython, writeRuntimeFiles, type RunStatus } from "@/lib/pyRunner";
 import AnswerCell from "./AnswerCell";
 import AutoTestPanel, { type AutoTestView } from "@/components/lab/AutoTestPanel";
@@ -268,7 +269,12 @@ export default function Workspace({
   const ensureFiles = useCallback(async () => {
     if (!courseDocs || courseDocs.length === 0) return;
     if (!filesReady.current) {
-      filesReady.current = writeRuntimeFiles(courseDocs).then(() => undefined);
+      filesReady.current = writeRuntimeFiles(courseDocs).then((res) => {
+        if (!res.ok) {
+          filesReady.current = null;
+          throw new Error(res.error ?? "실습 데이터 파일을 준비하지 못했습니다.");
+        }
+      });
     }
     await filesReady.current;
   }, [courseDocs]);
@@ -280,9 +286,19 @@ export default function Workspace({
       setRunningCell(cellId);
       setNotice(null);
       setRunStatus(STATUS_TEXT["loading-runtime"]);
-      await ensureFiles();
+      try {
+        await ensureFiles();
+      } catch (err) {
+        setRunningCell(null);
+        setRunStatus(null);
+        setNotice(err instanceof Error ? err.message : "실습 데이터 파일을 준비하지 못했습니다.");
+        return false;
+      }
       const outputs: NotebookOutput[] = [];
+      let streamChars = 0;
       const pushStream = (name: "stdout" | "stderr", text: string) => {
+        if (streamChars >= 20_000) return;
+        streamChars += text.length;
         const last = outputs[outputs.length - 1];
         if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
         else outputs.push({ type: "stream", name, text });
@@ -558,7 +574,19 @@ export default function Workspace({
 
         {autoTests && autoTests.length > 0 && (
           <div id="autotests" className="scroll-mt-32">
-            <AutoTestPanel ns={ns} tests={autoTests} beforeRun={runAll} disabled={busy} />
+            <AutoTestPanel
+              ns={ns}
+              tests={autoTests}
+              beforeRun={runAll}
+              disabled={busy}
+              onResult={(passedCount, totalCount) => {
+                void recordProjectAutoTests(assignmentKey, passedCount, totalCount).then((res) => {
+                  if (res?.ok && (res.firstPass || (res as { reward?: unknown }).reward) && typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("meatericked:companion-event", { detail: { kind: "project_pass", reward: (res as { reward?: unknown }).reward } }));
+                  }
+                });
+              }}
+            />
           </div>
         )}
 

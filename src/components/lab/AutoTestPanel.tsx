@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { runPython, type RunStatus } from "@/lib/pyRunner";
+import { resetNamespace, runPython, type RunStatus } from "@/lib/pyRunner";
 import { buildAutoTestProgram, parseAutoTestResults, type AutoTestResult } from "@/lib/labHarness";
 import Icon from "@/components/Icon";
 
@@ -31,6 +31,7 @@ export default function AutoTestPanel({
   beforeRunLabel = "전체 실행 후 테스트",
   disabled,
   note,
+  onResult,
 }: {
   ns: string;
   tests: AutoTestView[];
@@ -39,6 +40,7 @@ export default function AutoTestPanel({
   beforeRunLabel?: string;
   disabled?: boolean;
   note?: string;
+  onResult?: (passed: number, total: number) => void;
 }) {
   const [results, setResults] = useState<Record<string, AutoTestResult> | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -51,7 +53,8 @@ export default function AutoTestPanel({
     setError(null);
     try {
       if (withCells && beforeRun) {
-        setStatus("코드 셀을 위에서부터 차례로 실행하고 있습니다…");
+        setStatus("실행 환경을 초기화하고 코드 셀을 순서대로 실행하고 있습니다…");
+        await resetNamespace(ns);
         const ok = await beforeRun();
         if (!ok) {
           setStatus(null);
@@ -59,13 +62,16 @@ export default function AutoTestPanel({
           return;
         }
       }
-      const res = await runPython(buildAutoTestProgram(tests), { onStatus: (s) => setStatus(STATUS_TEXT[s]) }, { ns });
+      const res = await runPython(buildAutoTestProgram(tests), { onStatus: (s) => setStatus(STATUS_TEXT[s]) }, { ns, timeoutMs: 30_000 });
       const parsed = res.ok ? parseAutoTestResults(res.result) : null;
       if (!parsed) {
         setError(`자동 테스트를 실행하지 못했습니다. ${res.error ?? ""}`);
         return;
       }
-      setResults(Object.fromEntries(parsed.map((r) => [r.id, r])));
+      const map = Object.fromEntries(parsed.map((r) => [r.id, r]));
+      setResults(map);
+      const passedCount = tests.filter((t) => map[t.id]?.ok).length;
+      onResult?.(passedCount, tests.length);
     } finally {
       setStatus(null);
       setRunning(false);

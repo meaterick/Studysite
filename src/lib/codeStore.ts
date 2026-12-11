@@ -3,8 +3,6 @@
 import { openDB, type IDBPDatabase } from "idb";
 
 // 실습/과제 코드 셀의 내용을 저장하는 IndexedDB 래퍼.
-// localStorage(progress.ts)는 작은 문자열(백지공부, 체크리스트)에 쓰고,
-// 코드처럼 더 커질 수 있고 빈번히 갱신되는 데이터는 IndexedDB에 둔다.
 const DB_NAME = "aegis-code-store";
 const STORE = "cells";
 const DB_VERSION = 1;
@@ -19,12 +17,16 @@ function getDb(): Promise<IDBPDatabase> {
           db.createObjectStore(STORE);
         }
       },
+    }).catch((err) => {
+      // 일시적 IndexedDB 초기화 실패 시 다음 접근에서 재시도할 수 있도록 캐시를 비운다.
+      dbPromise = null;
+      throw err;
     });
   }
   return dbPromise;
 }
 
-/** cellId는 보통 `${slug}:${docKey}:${index}` 형태의 안정적인 키다. */
+/** cellId는 보통 `${uid}::${slug}:${docKey}:${index}` 형태의 안정적인 키다. */
 export async function loadCellCode(cellId: string): Promise<string | undefined> {
   if (typeof indexedDB === "undefined") return undefined;
   try {
@@ -41,8 +43,7 @@ export async function saveCellCode(cellId: string, code: string): Promise<void> 
     const db = await getDb();
     await db.put(STORE, code, cellId);
   } catch {
-    // IndexedDB를 못 쓰는 환경(사생활 보호 모드 등)에서는 조용히 무시 —
-    // 에디터 자체는 계속 동작해야 하므로 저장 실패가 사용을 막으면 안 된다.
+    // IndexedDB를 못 쓰는 환경(사생활 보호 모드 등)에서는 조용히 무시한다.
   }
 }
 
@@ -51,6 +52,26 @@ export async function resetCellCode(cellId: string): Promise<void> {
   try {
     const db = await getDb();
     await db.delete(STORE, cellId);
+  } catch {
+    // no-op
+  }
+}
+
+/** 로그아웃·탈퇴 시 특정 계정의 로컬 코드 캐시를 정리한다. */
+export async function clearUserCellCodes(uid: string): Promise<void> {
+  if (typeof indexedDB === "undefined" || !uid) return;
+  try {
+    const db = await getDb();
+    const prefix = `${uid}::`;
+    const tx = db.transaction(STORE, "readwrite");
+    let cursor = await tx.store.openCursor();
+    while (cursor) {
+      if (typeof cursor.key === "string" && cursor.key.startsWith(prefix)) {
+        await cursor.delete();
+      }
+      cursor = await cursor.continue();
+    }
+    await tx.done;
   } catch {
     // no-op
   }

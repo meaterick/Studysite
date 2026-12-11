@@ -109,14 +109,32 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     return () => io.disconnect();
   }, [active, view.locked]);
 
+  const dirtyRef = useRef(false);
   const onChange = useCallback(
     (next: string) => {
       setCode(next);
+      dirtyRef.current = true;
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => saveCellCode(storeKey, next), 400);
+      saveTimer.current = setTimeout(() => {
+        dirtyRef.current = false;
+        void saveCellCode(storeKey, next);
+      }, 400);
     },
     [storeKey, setCode]
   );
+
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+      }
+      if (dirtyRef.current) {
+        dirtyRef.current = false;
+        void saveCellCode(storeKey, codeRef.current);
+      }
+    };
+  }, [storeKey]);
 
   const execute = useCallback(async (program: string, ns: string, onStream?: RunHandlers["onStream"]) => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -151,7 +169,9 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     const collected: NotebookOutput[] = [];
     setOutputs([]);
     const { res, timedOut } = await execute(codeRef.current, `lab-run:${view.id}`, (name, text) => {
-      collected.push({ type: "stream", name, text });
+      const last = collected[collected.length - 1];
+      if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
+      else collected.push({ type: "stream", name, text });
       setOutputs([...collected]);
     });
     if (res.ok && res.result !== undefined) collected.push({ type: "result", text: res.result });
@@ -191,7 +211,11 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     if (solved) setPassed(true);
     try {
       const r = await recordExerciseGrade(view.id, ok, rep.tests.length || total);
-      if (r && !r.ok) setNotice(r.error);
+      if (r && !r.ok) {
+        setNotice(r.error);
+      } else if (r?.ok && (r.firstPass || (r as { reward?: unknown }).reward) && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("meatericked:companion-event", { detail: { kind: "lab_pass", reward: (r as { reward?: unknown }).reward } }));
+      }
     } catch {
       setNotice("채점 결과를 서버에 기록하지 못했습니다. 결과는 이 화면에서만 보입니다.");
     }
@@ -206,6 +230,10 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
 
   const handleReset = async () => {
     if (!confirm("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다.")) return;
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
     await resetCellCode(storeKey);
     setCode(view.starter);
     setOutputs([]);

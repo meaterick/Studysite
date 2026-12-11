@@ -50,14 +50,9 @@ export default async function MemberLearningPage({ params, searchParams }: PageP
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader
-        back={{ href: "/operator/members", label: "스터디원 관리" }}
+        back={{ href: "/operator/members", label: "학습자 관리" }}
         title={`${member.name}님의 학습 기록`}
         description={`${member.email} · 가입일 ${formatDate(member.createdAt)}`}
-        actions={
-          <Link href={`/operator/chat/${member.id}`} className="btn btn-secondary btn-sm">
-            채팅
-          </Link>
-        }
       />
 
       <div className="mb-14 grid grid-cols-1 border-y border-[var(--border-hairline)] sm:grid-cols-2">
