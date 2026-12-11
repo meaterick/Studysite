@@ -79,7 +79,7 @@ try {
   const landingRes = await request("/");
   assert.equal(landingRes.status, 200);
   const landingHtml = await landingRes.text();
-  assert.ok(landingHtml.includes("meatericked"), "public landing renders meatericked brand");
+  assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
   assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
   assert.equal((await request("/sprites/characters/core-bot/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
 
@@ -123,6 +123,7 @@ try {
   assert.ok(splitHtml.includes('id="practice-heading"'), "split lesson renders the coding exercises");
   assert.ok(splitHtml.includes('id="predict-heading"'), "split lesson renders the output predictions");
   assert.ok(splitHtml.includes("도트 파트너"), "split lesson mounts live MiniCompanion widget");
+  assert.ok(splitHtml.includes("실습 접기"), "split lesson includes collapsible workbench toggle");
 
   // Module project workspace renders cleanly at the new route without legacy upload controls.
   const projectRes = await request("/learn/python/python-objects-tools/project", { cookie: cookies.member });

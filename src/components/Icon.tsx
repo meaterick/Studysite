@@ -33,6 +33,18 @@ const PATHS = {
   menu: <path d="M3.5 6.5h13m-13 7h13" />,
   close: <path d="M5 5l10 10M15 5L5 15" />,
   message: <path d="M4 5.5h12v8H8.5L5 16.5v-3H4v-8z" />,
+  panelRightClose: (
+    <>
+      <rect x="3" y="3.5" width="14" height="13" rx="2" />
+      <path d="M12.5 3.5v13M7 8l2 2-2 2" />
+    </>
+  ),
+  panelRightOpen: (
+    <>
+      <rect x="3" y="3.5" width="14" height="13" rx="2" />
+      <path d="M12.5 3.5v13M9.5 8l-2 2 2 2" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof PATHS;

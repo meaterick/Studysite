@@ -17,11 +17,11 @@ import { getCurrentUser } from "@/lib/dal";
 
 export const metadata: Metadata = {
   title: {
-    default: "meatericked | 다분야 자율 학습",
-    template: "%s | meatericked",
+    default: "meaterickedu | 다분야 자율 학습",
+    template: "%s | meaterickedu",
   },
   description:
-    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meatericked입니다.",
+    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meaterickedu입니다.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

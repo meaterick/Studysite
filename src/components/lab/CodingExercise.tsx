@@ -75,6 +75,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const [hintsShown, setHintsShown] = useState(Math.min(view.state.hintsUsed, view.hints.length));
   const [solution, setSolution] = useState<string | null>(null);
   const [solutionError, setSolutionError] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -269,24 +270,36 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
       className={`scroll-mt-24 rounded-2xl border p-5 sm:p-7 ${passed ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]" : "border-[var(--border-hairline)]"}`}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           {view.label && <p className="text-xs text-ink-muted">{view.label}</p>}
-          <h3 className="mt-2 text-lg font-bold tracking-[-0.03em] text-ink">{view.title}</h3>
+          <h3 className="mt-1.5 text-lg font-bold tracking-[-0.03em] text-ink">{view.title}</h3>
         </div>
-        <p className={`flex shrink-0 items-center gap-1 text-xs ${passed ? "font-medium text-[var(--status-good)]" : "text-ink-muted"}`} aria-live="polite">
-          {passed ? (
-            <>
-              <Icon name="check" size={14} />
-              통과
-            </>
-          ) : attempts > 0 ? (
-            `채점 ${attempts}회 · 최고 ${best}/${total}`
-          ) : (
-            "채점 전"
-          )}
-        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <p className={`flex items-center gap-1 text-xs ${passed ? "font-medium text-[var(--status-good)]" : "text-ink-muted"}`} aria-live="polite">
+            {passed ? (
+              <>
+                <Icon name="check" size={14} />
+                통과
+              </>
+            ) : attempts > 0 ? (
+              `채점 ${attempts}회 · 최고 ${best}/${total}`
+            ) : (
+              "채점 전"
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-expanded={!collapsed}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2 py-1 text-xs text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
+          >
+            <span>{collapsed ? "펼치기" : "접기"}</span>
+            <Icon name="chevronDown" size={13} className={`transition-transform ${collapsed ? "" : "rotate-180"}`} />
+          </button>
+        </div>
       </header>
 
+      <div className={collapsed ? "hidden" : ""}>
       <div className="mt-4 text-[15px] leading-relaxed text-ink-body">{view.prompt}</div>
 
       {view.locked ? (
@@ -404,6 +417,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
           </div>
         </>
       )}
+      </div>
     </article>
   );
 }
