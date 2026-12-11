@@ -57,6 +57,7 @@
   --track-t: #0284c7;
   --track-x: #94a3b8;
   --track-e: #c2410c;
+  --track-es: #047857;
 
   /* 코드 강조색: 밝은 바탕에서도 4.5:1 이상 */
   --syn-keyword: #7c3aed;
@@ -134,6 +135,7 @@
     --track-t: #7dd3fc;
     --track-x: #6b6b6b;
     --track-e: #fdba74;
+    --track-es: #34d399;
 
     --syn-keyword: #c4b5fd;
     --syn-string: #5eead4;
@@ -200,6 +202,7 @@
   --track-t: #7dd3fc;
   --track-x: #6b6b6b;
   --track-e: #fdba74;
+  --track-es: #34d399;
 
   --syn-keyword: #c4b5fd;
   --syn-string: #5eead4;

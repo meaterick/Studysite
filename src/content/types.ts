@@ -21,7 +21,7 @@ export type CalloutTone = "info" | "warn" | "example" | "quote" | "tip" | "task"
 
 // ─── 커리큘럼 계층: 트랙 → 모듈 → 레슨 ────────────────────────────────────────
 
-export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism";
+export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded";
 
 export interface Reference {
   title: string;

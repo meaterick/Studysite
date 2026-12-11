@@ -24,6 +24,8 @@ const LANG_LABEL: Record<string, string> = {
   js: "JavaScript",
   typescript: "TypeScript",
   ts: "TypeScript",
+  c: "C (임베디드 참고 코드)",
+  cpp: "C++",
   text: "Text",
   // 본문에서 바로 위 코드 셀을 실행했을 때 나오는 출력을 보여 준다(실행되지 않는 블록).
   output: "실행 결과",
