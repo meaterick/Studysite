@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/dal";
 import { getLearningRecord, readLessonState } from "@/lib/learningStore";
 import { lessonAutoProgress } from "@/lib/study";
 import { exerciseView } from "@/lib/labView";
-import { checkKey, descKey, predictKey } from "@/lib/progressIds";
+import { checkKey, descKey, exerciseKey, predictKey } from "@/lib/progressIds";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
 import { BlocksRenderer, Inline, RichText } from "@/components/MarkdownBlocks";
 import { ProgressProvider, type ProgressStatus } from "@/components/progress/ProgressStore";
@@ -80,11 +80,30 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   const nextItem = curIdx >= 0 && curIdx < fieldSeq.length - 1 ? fieldSeq[curIdx + 1] : undefined;
   const isLastInModule = mod.lessons[mod.lessons.length - 1]?.id === lesson.id;
 
+  const nextLessonUrl = nextItem ? learnHref(canonicalField.slug, nextItem.mod.slug, nextItem.lesson.id) : undefined;
+  const modProjectUrl = mod.assignment ? projectHref(canonicalField.slug, mod.slug) : undefined;
+
   const progressItems: Record<string, ProgressStatus> = {};
-  for (const c of lesson.checks) progressItems[checkKey(lesson.id, c.key)] = { done: !!state.checks[c.key]?.correct, weak: false };
+  const checkIds: string[] = [];
+  const predictIds: string[] = [];
+  const exerciseIds: string[] = [];
+
+  for (const c of lesson.checks) {
+    const id = checkKey(lesson.id, c.key);
+    checkIds.push(id);
+    progressItems[id] = { done: !!state.checks[c.key]?.correct, weak: false };
+  }
   for (const p of lesson.predicts ?? []) {
+    const id = predictKey(lesson.id, p.key);
+    predictIds.push(id);
     const s = state.predicts[p.key];
-    progressItems[predictKey(lesson.id, p.key)] = { done: !!s?.correct, weak: !!s?.revealed && !s?.correct };
+    progressItems[id] = { done: !!s?.correct, weak: !!s?.revealed && !s?.correct };
+  }
+  for (const ex of lesson.exercises ?? []) {
+    const labId = itemId(lesson.id, ex.key);
+    const id = exerciseKey(labId);
+    exerciseIds.push(id);
+    progressItems[id] = { done: !!record.exercises[labId]?.passedAt, weak: false };
   }
   for (const d of lesson.descriptive ?? []) {
     progressItems[descKey(lesson.id, d.key)] = { done: !!state.answers[d.key]?.review, weak: state.answers[d.key]?.review === "incorrect" };
@@ -97,41 +116,41 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
 
   const readingPane = (
     <article id="learn">
-      <header className="mb-8">
-        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+      <header className="mb-7">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
           <TierBadge tier={lesson.tier} />
+          <span aria-hidden="true" className="opacity-40">·</span>
           <span className="font-mono">{modCode}</span>
-          <span aria-hidden="true">·</span>
+          <span aria-hidden="true" className="opacity-40">·</span>
           <span>약 {lesson.minutes}분</span>
-          {lesson.tier !== "core" && <span className="pill">선택 심화</span>}
         </p>
-        <h1 className="mt-3 text-[1.65rem] font-bold leading-[1.25] tracking-[-0.035em] text-ink sm:text-[2rem]">
+        <h1 className="mt-2.5 text-[1.625rem] font-bold leading-[1.24] tracking-[-0.035em] text-ink sm:text-[1.95rem]">
           {lesson.title}
         </h1>
         {lesson.goal && (
-          <p className="mt-3 text-[15px] leading-relaxed text-ink-secondary">
+          <p className="mt-2.5 text-[15px] leading-relaxed text-ink-secondary">
             <Inline text={lesson.goal} />
           </p>
         )}
       </header>
 
       {lesson.why && (
-        <aside aria-label="개념 활용" className="mb-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-5 py-4">
-          <p className="text-xs font-semibold text-ink">이 개념이 쓰이는 곳</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-body">
+        <aside aria-label="개념 활용" className="mb-7 border-l-2 border-[var(--border-strong)] pl-4">
+          <p className="text-[11px] font-semibold text-ink-muted">이 개념이 쓰이는 곳</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
             <Inline text={lesson.why} />
           </p>
         </aside>
       )}
 
-      <section aria-label="학습 본문" className="border-t border-[var(--border-hairline)] pt-8">
+      <section aria-label="학습 본문" className="border-t border-[var(--border-hairline)] pt-7">
         <BlocksRenderer blocks={lesson.learn} docKey={`lesson:${lesson.id}`} interactiveCode />
       </section>
 
       {lesson.experiment && (
         <section id="experiment" aria-labelledby="experiment-heading" className="mt-10 scroll-mt-24 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 sm:p-6">
-          <p className="kicker mb-1">인터랙티브 실험</p>
-          <h2 id="experiment-heading" className="mb-4 text-lg font-bold tracking-[-0.025em] text-ink">
+          <p className="text-[11px] font-semibold text-ink-muted">인터랙티브 실험</p>
+          <h2 id="experiment-heading" className="mt-1 mb-4 text-lg font-bold tracking-[-0.025em] text-ink">
             {lesson.experiment.title}
           </h2>
           <BlocksRenderer blocks={parseMarkdown(lesson.experiment.instructions)} />
@@ -147,15 +166,15 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         </section>
       )}
 
-      {/* 비자동채점 활동(서술형·모듈 백지 복습)은 보상 없는 선택 참고 자료로 접이식 제공 */}
+      {/* 비자동채점 활동(서술형·모듈 백지 복습)은 접이식으로 차분하게 제공 */}
       {((lesson.descriptive?.length ?? 0) > 0 || (isLastInModule && mod.recall.length > 0)) && (
-        <section aria-label="선택 참고 점검" className="mt-10 space-y-3 border-t border-[var(--border-hairline)] pt-8">
-          <details className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <section aria-label="선택 참고 점검" className="mt-10 border-t border-[var(--border-hairline)] pt-7">
+          <details className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
               <span>
-                스스로 점검해 보기 <span className="ml-1.5 text-xs font-normal text-ink-muted">(선택 참고 · 자동 채점 보상 없음)</span>
+                스스로 점검해 보기 <span className="ml-1.5 text-xs font-normal text-ink-muted">선택</span>
               </span>
-              <Icon name="chevronDown" size={16} className="shrink-0 text-ink-muted transition group-open:rotate-180" />
+              <Icon name="chevronDown" size={15} className="shrink-0 text-ink-muted transition group-open:rotate-180" />
             </summary>
             <div className="mt-5 space-y-5">
               {(lesson.descriptive ?? []).map((d, i) => {
@@ -165,7 +184,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                     key={d.key}
                     lessonId={lesson.id}
                     itemKey={d.key}
-                    label={`서술형 참고 ${i + 1}`}
+                    label={`서술형 ${i + 1}`}
                     question={<RichText text={d.question} />}
                     savedText={a?.text}
                     review={a?.review}
@@ -176,10 +195,9 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                 );
               })}
               {isLastInModule && mod.recall.length > 0 && (
-                <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] p-4">
-                  <p className="text-xs font-semibold text-ink">모듈 핵심 인출 질문 ({mod.recall.length}문항)</p>
-                  <p className="mt-1 text-xs text-ink-muted">자료를 보지 않고 머릿속으로 답해 본 뒤 부족한 개념을 다시 확인해 보십시오.</p>
-                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-ink-body">
+                <div className="rounded-xl bg-[var(--surface-card-2)] p-4">
+                  <p className="text-xs font-semibold text-ink">모듈 핵심 질문 ({mod.recall.length})</p>
+                  <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-sm text-ink-body">
                     {mod.recall.map((r, i) => (
                       <li key={i}>
                         <Inline text={r.prompt} />
@@ -194,8 +212,8 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       )}
 
       {lesson.references && lesson.references.length > 0 && (
-        <section aria-labelledby="refs-heading" className="mt-10 border-t border-[var(--border-hairline)] pt-8">
-          <h2 id="refs-heading" className="mb-3 text-xs font-semibold text-ink-muted">
+        <section aria-labelledby="refs-heading" className="mt-10 border-t border-[var(--border-hairline)] pt-7">
+          <h2 id="refs-heading" className="mb-2.5 text-xs font-medium text-ink-muted">
             참고 자료
           </h2>
           <ul className="rows border-y border-[var(--border-hairline)]">
@@ -206,7 +224,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                     <span className="font-medium text-ink group-hover:underline group-hover:underline-offset-4">{ref.title}</span>
                     {ref.note && <span className="mt-0.5 block text-xs text-ink-muted">{ref.note}</span>}
                   </span>
-                  <Icon name="arrowUpRight" size={15} className="mt-0.5 shrink-0 text-ink-muted" />
+                  <Icon name="arrowUpRight" size={14} className="mt-0.5 shrink-0 text-ink-muted" />
                 </a>
               </li>
             ))}
@@ -218,13 +236,10 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
 
   const exercisesPane =
     exercisesCount > 0 ? (
-      <div id="practice" className="space-y-6">
-        <div>
-          <h2 id="practice-heading" className="text-lg font-bold tracking-[-0.02em] text-ink">
-            코딩 실습 ({exercisesCount})
-          </h2>
-          <p className="mt-1 text-xs text-ink-muted">TODO를 채우고 브라우저에서 바로 채점합니다(Shift+Enter 실행 · Ctrl+Enter 채점). 최초 통과 시 도트 캐릭터가 성장합니다.</p>
-        </div>
+      <div id="practice" className="space-y-5">
+        <h2 id="practice-heading" className="sr-only">
+          코딩 실습 ({exercisesCount})
+        </h2>
         {lesson.exercises!.map((ex, i) => (
           <CodingExercise key={ex.key} view={exerciseView(itemId(lesson.id, ex.key), ex, record, `실습 ${i + 1}`)} />
         ))}
@@ -233,13 +248,10 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
 
   const predictsPane =
     predictsCount > 0 ? (
-      <div id="predict" className="space-y-6">
-        <div>
-          <h2 id="predict-heading" className="text-lg font-bold tracking-[-0.02em] text-ink">
-            출력 예측 ({predictsCount})
-          </h2>
-          <p className="mt-1 text-xs text-ink-muted">실행 결과를 먼저 예측해 입력하십시오. 정답을 확인한 뒤에도 다시 도전하거나 재풀기할 수 있습니다.</p>
-        </div>
+      <div id="predict" className="space-y-5">
+        <h2 id="predict-heading" className="sr-only">
+          출력 예측 ({predictsCount})
+        </h2>
         {lesson.predicts!.map((p, i) => {
           const s = state.predicts[p.key];
           const revealed = !!s?.correct || !!s?.revealed;
@@ -249,7 +261,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               lessonId={lesson.id}
               itemKey={p.key}
               label={`예측 ${i + 1}`}
-              question={<Inline text={p.question ?? "출력 결과를 예측해 적으십시오."} />}
+              question={<Inline text={p.question ?? "출력 결과를 예측해 보세요."} />}
               code={p.code}
               state={s ? { correct: !!s.correct, attempts: s.attempts, lastAnswer: s.lastAnswer, revealed: !!s.revealed } : null}
               expected={revealed ? p.expected : undefined}
@@ -261,17 +273,38 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       </div>
     ) : undefined;
 
+  const checkSummaryAction = nextLessonUrl ? (
+    <Link href={nextLessonUrl} className="btn btn-primary btn-sm">
+      다음 레슨
+      <Icon name="arrowRight" size={14} />
+    </Link>
+  ) : modProjectUrl ? (
+    <Link href={modProjectUrl} className="btn btn-primary btn-sm">
+      모듈 프로젝트
+      <Icon name="arrowRight" size={14} />
+    </Link>
+  ) : (
+    <Link href={fieldHref(canonicalField.slug)} className="btn btn-primary btn-sm">
+      커리큘럼으로
+    </Link>
+  );
+
   const checksPane = (
     <div id="check" className="space-y-5">
-      <div>
-        <h2 id="check-heading" className="text-lg font-bold tracking-[-0.02em] text-ink">
-          확인 문제 ({checksCount})
-        </h2>
-        <p className="mt-1 text-xs text-ink-muted">정답을 맞힌 문제도 언제든 “다시 풀기”로 복습할 수 있습니다.</p>
-      </div>
+      <h2 id="check-heading" className="sr-only">
+        확인 문제 ({checksCount})
+      </h2>
       <CheckSequence
         lessonId={lesson.id}
         completed={false}
+        summaryMessage={
+          nextLessonUrl
+            ? "다음 레슨으로 넘어가거나 위 번호를 눌러 다시 복습할 수 있습니다."
+            : modProjectUrl
+              ? "모듈 프로젝트로 이어서 실습하거나 다시 복습할 수 있습니다."
+              : "위 번호를 눌러 언제든 다시 복습할 수 있습니다."
+        }
+        summaryAction={checkSummaryAction}
         items={lesson.checks.map((check) => {
           const s = state.checks[check.key] ?? null;
           const reveal = !!s && (s.correct || s.wrong.length >= 2);
@@ -285,20 +318,17 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
           };
         })}
       />
-      {mod.assignment && (
-        <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-ink">
-                {mod.assignment.autoTests.length > 0 ? "자동 테스트 미니 프로젝트" : "선택 참고 프로젝트"}
-              </p>
-              <p className="mt-0.5 text-sm font-medium text-ink-secondary">{mod.assignment.title}</p>
-            </div>
-            <Link href={projectHref(canonicalField.slug, mod.slug)} className="btn btn-secondary btn-sm">
-              열기 →
-            </Link>
+      {mod.assignment && isLastInModule && (
+        <Link
+          href={projectHref(canonicalField.slug, mod.slug)}
+          className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5 transition hover:border-[var(--border-strong)]"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-ink-muted">모듈 프로젝트</p>
+            <p className="mt-0.5 truncate text-sm font-semibold text-ink group-hover:text-[var(--accent)]">{mod.assignment.title}</p>
           </div>
-        </div>
+          <Icon name="arrowRight" size={15} className="shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
+        </Link>
       )}
     </div>
   );
@@ -316,29 +346,37 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         lessons={navItems}
         prevHref={prevItem ? learnHref(canonicalField.slug, prevItem.mod.slug, prevItem.lesson.id) : undefined}
         prevTitle={prevItem?.lesson.title}
-        nextHref={nextItem ? learnHref(canonicalField.slug, nextItem.mod.slug, nextItem.lesson.id) : undefined}
+        nextHref={nextLessonUrl}
         nextTitle={nextItem?.lesson.title}
-        projectHref={mod.assignment ? projectHref(canonicalField.slug, mod.slug) : undefined}
+        projectHref={modProjectUrl}
         projectTitle={mod.assignment?.title}
         readingPane={readingPane}
+        readingFooterExtra={
+          <ReportIssueButton
+            fieldSlug={canonicalField.slug}
+            lessonId={lesson.id}
+            label="내용 오류 제보"
+            className="text-xs text-ink-muted transition hover:text-ink"
+          />
+        }
         exercisesPane={exercisesPane}
         exercisesCount={exercisesCount}
+        exerciseIds={exerciseIds}
         predictsPane={predictsPane}
         predictsCount={predictsCount}
+        predictIds={predictIds}
         checksPane={checksPane}
         checksCount={checksCount}
+        checkIds={checkIds}
         defaultTab={defaultTab}
         topRightActions={
-          <div className="flex items-center gap-1.5">
-            <MiniCompanion
-              initialXp={companion.xp}
-              initialStage={companion.stage}
-              initialStageName={companion.stageMeta.name}
-              initialSpriteUrl={companion.stageMeta.spriteUrl}
-              initialPct={companion.pct}
-            />
-            <ReportIssueButton fieldSlug={canonicalField.slug} lessonId={lesson.id} />
-          </div>
+          <MiniCompanion
+            initialXp={companion.xp}
+            initialStage={companion.stage}
+            initialStageName={companion.stageMeta.name}
+            initialSpriteUrl={companion.stageMeta.spriteUrl}
+            initialPct={companion.pct}
+          />
         }
       />
     </ProgressProvider>

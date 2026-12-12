@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import CodeBlock from "@/components/CodeBlock";
 import CellOutputs from "@/components/assignment/CellOutputs";
 import { useUserScope } from "@/components/UserScope";
+import { useProgressItem } from "@/components/progress/ProgressStore";
+import { exerciseKey } from "@/lib/progressIds";
 import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
 import { forceStop, preloadPyodide, resetNamespace, runPython, type RunHandlers, type RunStatus } from "@/lib/pyRunner";
 import { buildGradeProgram, countTodos, parseGradeReport, type LabGradeReport } from "@/lib/labHarness";
@@ -14,7 +16,7 @@ import Icon from "@/components/Icon";
 
 const LabEditor = dynamic(() => import("./LabEditor"), {
   ssr: false,
-  loading: () => <div className="py-8 text-center text-xs text-ink-muted">코드 편집기를 불러오고 있습니다…</div>,
+  loading: () => <div className="py-8 text-center text-xs text-ink-muted">편집기를 불러오는 중…</div>,
 });
 
 export interface ExerciseView {
@@ -35,8 +37,8 @@ export interface ExerciseView {
 }
 
 const STATUS_TEXT: Record<RunStatus, string> = {
-  "loading-runtime": "Python 실행 환경을 준비하고 있습니다. 최초 실행 시 준비 시간이 필요합니다.",
-  "loading-packages": "필요한 패키지를 불러오고 있습니다…",
+  "loading-runtime": "Python 실행 환경을 준비하고 있습니다…",
+  "loading-packages": "패키지를 불러오고 있습니다…",
   running: "실행 중…",
 };
 
@@ -55,6 +57,11 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const uid = useUserScope();
   const storeKey = `${uid}::lab:${view.id}`;
   const total = countTests(view.tests);
+  const [progressEntry, updateProgress] = useProgressItem(exerciseKey(view.id), {
+    done: view.state.passed,
+    weak: false,
+    view: { passed: view.state.passed },
+  });
   const [code, setCodeState] = useState(view.starter);
   // 실행·채점은 렌더를 기다리지 않고 편집기의 최신 내용을 읽는다(마지막 입력 직후 Ctrl+Enter를 눌러도 이전 코드로 채점하지 않도록).
   const codeRef = useRef(view.starter);
@@ -71,7 +78,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(view.state.attempts);
   const [best, setBest] = useState(view.state.bestPassed);
-  const [passed, setPassed] = useState(view.state.passed);
+  const [passed, setPassed] = useState(progressEntry.done || view.state.passed);
   const [hintsShown, setHintsShown] = useState(Math.min(view.state.hintsUsed, view.hints.length));
   const [solution, setSolution] = useState<string | null>(null);
   const [solutionError, setSolutionError] = useState<string | null>(null);
@@ -209,7 +216,10 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     const solved = !rep.error && rep.tests.length > 0 && ok === rep.tests.length;
     setAttempts((n) => n + 1);
     setBest((b) => Math.max(b, ok));
-    if (solved) setPassed(true);
+    if (solved) {
+      setPassed(true);
+      updateProgress({ done: true, weak: false, view: { passed: true } });
+    }
     try {
       const r = await recordExerciseGrade(view.id, ok, rep.tests.length || total);
       if (r && !r.ok) {
@@ -220,7 +230,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     } catch {
       setNotice("채점 결과를 서버에 기록하지 못했습니다. 결과는 이 화면에서만 보입니다.");
     }
-  }, [busy, execute, total, view.id, view.tests]);
+  }, [busy, execute, total, updateProgress, view.id, view.tests]);
 
   const handleStop = () => {
     forceStop();
@@ -267,156 +277,179 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     <article
       ref={ref}
       id={`exercise-${view.id}`}
-      className={`surface scroll-mt-24 p-5 sm:p-6 ${passed ? "border-[color-mix(in_srgb,var(--status-good)_38%,transparent)]" : ""}`}
+      className={`scroll-mt-24 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
+        passed
+          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
+          : "border-[var(--border-hairline)]"
+      }`}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          {view.label && <p className="text-xs text-ink-muted">{view.label}</p>}
-          <h3 className="mt-1.5 text-lg font-bold tracking-[-0.03em] text-ink">{view.title}</h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <p className={`flex items-center gap-1 text-xs ${passed ? "font-medium text-[var(--status-good)]" : "text-ink-muted"}`} aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2">
+            {view.label && <span className="font-mono text-[11px] font-medium text-ink-muted">{view.label}</span>}
             {passed ? (
-              <>
-                <Icon name="check" size={14} />
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-good)]" aria-live="polite">
+                <Icon name="check" size={13} strokeWidth={2.2} />
                 통과
-              </>
+              </span>
             ) : attempts > 0 ? (
-              `채점 ${attempts}회 · 최고 ${best}/${total}`
-            ) : (
-              "채점 전"
-            )}
-          </p>
-          <button
-            type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-expanded={!collapsed}
-            className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
-          >
-            <span>{collapsed ? "펼치기" : "접기"}</span>
-            <Icon name="chevronDown" size={13} className={`transition-transform duration-200 ${collapsed ? "" : "rotate-180"}`} />
-          </button>
+              <span className="text-xs tabular-nums text-ink-muted" aria-live="polite">
+                최고 {best}/{total}
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{view.title}</h3>
         </div>
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? `${view.title} 펼치기` : `${view.title} 접기`}
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+        >
+          <Icon name="chevronDown" size={15} className={`transition-transform duration-200 ${collapsed ? "" : "rotate-180"}`} />
+        </button>
       </header>
 
       <div className={collapsed ? "hidden" : ""}>
-      <div className="mt-4 text-[15px] leading-relaxed text-ink-body">{view.prompt}</div>
+        <div className="mt-3 text-[14.5px] leading-relaxed text-ink-body">{view.prompt}</div>
 
-      {view.locked ? (
-        <p className="mt-5 flex items-center gap-2 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm text-ink-muted">
-          <Icon name="lock" size={14} />
-          {view.locked}
-        </p>
-      ) : (
-        <>
-          <div className="mt-5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-              <span className="font-mono text-[11px] text-ink-muted">
-                Python
-                <span className={`ml-2 ${todos > 0 ? "text-[var(--tier-advanced)]" : "text-[var(--status-good)]"}`}>· {todos > 0 ? `TODO ${todos}` : "TODO 없음"}</span>
-              </span>
-              <div className="flex flex-wrap items-center gap-1">
-                <button type="button" onClick={() => void handleReset()} disabled={!!busy} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
-                  초기화
-                </button>
-                {busy ? (
-                  <button type="button" onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
-                    중단
+        {view.locked ? (
+          <p className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm text-ink-muted">
+            <Icon name="lock" size={14} />
+            {view.locked}
+          </p>
+        ) : (
+          <>
+            <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
+                <span className="font-mono text-[11px] text-ink-muted">
+                  Python
+                  {todos > 0 && (
+                    <span className="ml-2 text-[var(--tier-advanced)]">· TODO {todos}</span>
+                  )}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleReset()}
+                    disabled={!!busy}
+                    className="btn btn-ghost btn-sm min-h-7 px-2.5 text-xs"
+                  >
+                    초기화
                   </button>
+                  {busy ? (
+                    <button type="button" onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
+                      중단
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleRun()}
+                        disabled={!loaded}
+                        title="코드 실행 (Shift+Enter)"
+                        className="btn btn-secondary btn-sm min-h-7 px-3 text-xs"
+                      >
+                        <Icon name="play" size={11} />
+                        실행
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleGrade()}
+                        disabled={!loaded}
+                        title="자동 채점 (Ctrl+Enter)"
+                        className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
+                      >
+                        <Icon name="check" size={13} strokeWidth={2} />
+                        채점
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              {active && loaded ? (
+                <LabEditor value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
+              ) : (
+                <div onClick={() => setActive(true)} className="cursor-text">
+                  <CodeBlock lang="python" code={code} bare />
+                </div>
+              )}
+              <CellOutputs outputs={outputs} status={status ? STATUS_TEXT[status] : null} />
+            </div>
+
+            {notice && (
+              <p className="callout callout-warn mt-3.5" role="status">
+                {notice}
+              </p>
+            )}
+
+            {report && (
+              <div className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
+                {report.error ? (
+                  <>
+                    <p className="font-medium text-[var(--status-critical)]">실행 오류로 채점을 마치지 못했습니다.</p>
+                    <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
+                  </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => void handleRun()} disabled={!loaded} title="Shift+Enter" className="btn btn-secondary btn-sm min-h-7 px-3 text-xs">
-                      <Icon name="play" size={11} />
-                      실행
-                    </button>
-                    <button type="button" onClick={() => void handleGrade()} disabled={!loaded} title="Ctrl+Enter" className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
-                      <Icon name="check" size={13} strokeWidth={2} />
-                      채점
-                    </button>
+                    <p className={`text-xs font-semibold tabular-nums ${passedNow === report.tests.length ? "text-[var(--status-good)]" : "text-ink"}`}>
+                      {passedNow}/{report.tests.length} 통과
+                    </p>
+                    <ul className="mt-2 space-y-1.5 text-[13px]">
+                      {report.tests.map((t, i) => (
+                        <li key={i} className={`flex items-start gap-2 ${t.ok ? "text-[var(--status-good)]" : "text-ink-secondary"}`}>
+                          <Icon name={t.ok ? "check" : "close"} size={13} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
+                          <span className="min-w-0">
+                            {t.name}
+                            <span className="sr-only">{t.ok ? " (통과)" : " (미통과)"}</span>
+                            {!t.ok && t.message && <span className="ml-1 font-mono text-xs text-[var(--status-critical)]"> — {t.message}</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 )}
               </div>
-            </div>
-            {active && loaded ? (
-              <LabEditor value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
-            ) : (
-              <div onClick={() => setActive(true)} className="cursor-text">
-                <CodeBlock lang="python" code={code} bare />
-              </div>
             )}
-            <CellOutputs outputs={outputs} status={status ? STATUS_TEXT[status] : null} />
-          </div>
 
-          {notice && (
-            <p className="callout callout-warn mt-4" role="status">
-              {notice}
-            </p>
-          )}
-
-          {report && (
-            <div className="mt-4 rounded-xl border border-[var(--border-hairline)] px-4 py-3.5 text-sm" aria-live="polite">
-              {report.error ? (
-                <>
-                  <p className="font-medium text-[var(--status-critical)]">실행 중 오류가 발생해 채점 항목을 검사하지 못했습니다.</p>
-                  <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
-                </>
-              ) : (
-                <>
-                  <p className={`font-medium tabular-nums ${passedNow === report.tests.length ? "text-[var(--status-good)]" : "text-ink"}`}>
-                    채점 결과 {passedNow}/{report.tests.length} 통과
-                  </p>
-                  <ul className="mt-2 space-y-1.5">
-                    {report.tests.map((t, i) => (
-                      <li key={i} className={`flex items-start gap-2 ${t.ok ? "text-[var(--status-good)]" : "text-ink-secondary"}`}>
-                        <Icon name={t.ok ? "check" : "close"} size={14} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
-                        <span className="min-w-0">
-                          {t.name}
-                          <span className="sr-only">{t.ok ? " (통과)" : " (미통과)"}</span>
-                          {!t.ok && t.message && <span className="ml-1 font-mono text-xs text-[var(--status-critical)]"> — {t.message}</span>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="mt-4 space-y-3">
-            {view.hints.slice(0, hintsShown).map((hint, i) => (
-              <div key={i} className="callout callout-good">
-                <p className="mb-1 text-xs font-medium text-[var(--status-good)]">힌트 {i + 1}</p>
-                <div className="text-ink-body">{hint}</div>
-              </div>
-            ))}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {hintsShown < view.hints.length && (
-                <button type="button" onClick={showHint} className="btn btn-secondary btn-sm">
-                  {hintsShown === 0 ? "힌트 보기" : "다음 힌트"}
-                  <span className="tabular-nums text-ink-muted">
-                    {hintsShown + 1}/{view.hints.length}
-                  </span>
-                </button>
-              )}
-              {solution === null &&
-                (canSeeSolution ? (
-                  <button type="button" onClick={() => void loadSolution()} className="btn btn-secondary btn-sm">
-                    {passed ? "모범 답안과 비교" : "모범 답안 보기"}
-                  </button>
-                ) : (
-                  <span className="text-ink-muted">모범 답안은 모든 테스트를 통과하거나, 한 번 이상 채점한 뒤 모든 힌트를 확인하면 열립니다.</span>
+            {(view.hints.length > 0 || canSeeSolution || solution !== null) && (
+              <div className="mt-3.5 space-y-2.5">
+                {view.hints.slice(0, hintsShown).map((hint, i) => (
+                  <div key={i} className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-body">
+                    <p className="mb-1 text-[11px] font-semibold text-ink-muted">힌트 {i + 1}</p>
+                    <div>{hint}</div>
+                  </div>
                 ))}
-              {solutionError && <span className="text-[var(--status-critical)]">{solutionError}</span>}
-            </div>
-            {solution !== null && (
-              <div>
-                <p className="mb-2 text-xs font-medium text-ink-muted">모범 답안 · 풀이는 하나가 아닙니다</p>
-                <CodeBlock lang="python" code={solution} />
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {hintsShown < view.hints.length && (
+                    <button type="button" onClick={showHint} className="btn btn-ghost btn-sm -ml-2 text-xs">
+                      {hintsShown === 0 ? "힌트 보기" : "다음 힌트"}
+                      <span className="tabular-nums text-ink-muted">
+                        {hintsShown + 1}/{view.hints.length}
+                      </span>
+                    </button>
+                  )}
+                  {solution === null && canSeeSolution && (
+                    <button type="button" onClick={() => void loadSolution()} className="btn btn-ghost btn-sm text-xs">
+                      {passed ? "모범 답안 비교" : "모범 답안 보기"}
+                    </button>
+                  )}
+                  {solution === null && !canSeeSolution && attempts === 0 && hintsShown >= view.hints.length && view.hints.length > 0 && (
+                    <span className="text-ink-muted">한 번 채점하면 모범 답안을 볼 수 있습니다</span>
+                  )}
+                  {solutionError && <span className="text-[var(--status-critical)]">{solutionError}</span>}
+                </div>
+                {solution !== null && (
+                  <div className="pt-1">
+                    <p className="mb-1.5 text-xs font-medium text-ink-muted">모범 답안</p>
+                    <CodeBlock lang="python" code={solution} />
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        </>
-      )}
+          </>
+        )}
       </div>
     </article>
   );

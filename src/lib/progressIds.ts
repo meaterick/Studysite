@@ -2,3 +2,4 @@
 export const checkKey = (lessonId: string, key: string) => `check:${lessonId}/${key}`;
 export const descKey = (lessonId: string, key: string) => `desc:${lessonId}/${key}`;
 export const predictKey = (lessonId: string, key: string) => `predict:${lessonId}/${key}`;
+export const exerciseKey = (id: string) => `exercise:${id}`;

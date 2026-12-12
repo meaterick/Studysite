@@ -18,18 +18,23 @@ export interface CheckItem {
 
 /**
  * 확인 문제를 한 번에 하나씩 보여 준다. 처음에는 아직 맞히지 못한 첫 문제를 보여 주고,
- * 맞히면 해설을 읽은 뒤 「다음 문제」로 넘어간다. 위의 번호 막대로 이미 푼 문제를 다시 볼 수 있다.
- * 채점과 기록은 CheckQuestion(서버 액션)이 하고, 맞혔는지는 진행 저장소(ProgressStore)에서 읽는다.
+ * 맞히면 해설을 읽은 뒤 「다음 문제」로 넘어간다. 위의 번호 막대로 어느 문제든 자유롭게 오갈 수 있다.
  */
 export default function CheckSequence({
   lessonId,
   items,
   completed,
+  summaryMessage,
+  summaryAction,
 }: {
   lessonId: string;
   items: CheckItem[];
-  /** 이미 「레슨 완료」를 누른 레슨인지 */
+  /** 이미 「레슨 완료」를 누른 레슨인지(레거시 화면 호환) */
   completed: boolean;
+  /** 모든 문제를 맞혔을 때 요약 화면에 표시할 안내 문구 */
+  summaryMessage?: string;
+  /** 모든 문제를 맞혔을 때 요약 화면에 보여 줄 다음 행동 버튼 */
+  summaryAction?: ReactNode;
 }) {
   const statuses = useProgressStatuses();
   const isSolved = (it: CheckItem | undefined) => !!it && (statuses?.[checkKey(lessonId, it.itemKey)]?.done ?? !!it.state?.correct);
@@ -64,41 +69,43 @@ export default function CheckSequence({
     return before === -1 ? items.length : before;
   };
 
-  const canOpen = (i: number) => i === index || isSolved(items[i]) || i === firstUnsolved;
-
   if (items.length === 0) return null;
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p ref={headingRef} tabIndex={-1} className="text-sm font-medium tabular-nums text-ink outline-none" aria-live="polite">
-          {index < items.length ? `문제 ${index + 1} / ${items.length}` : "결과"}
-          <span className="ml-2 font-normal text-ink-muted">맞힌 문제 {solvedCount}</span>
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <p ref={headingRef} tabIndex={-1} className="text-xs font-medium tabular-nums text-ink-muted outline-none" aria-live="polite">
+          {index < items.length ? (
+            <>
+              <span className="font-semibold text-ink">문제 {index + 1}</span>
+              <span className="mx-1 opacity-40">/</span>
+              <span>{items.length}</span>
+            </>
+          ) : (
+            <span className="font-semibold text-ink">완료</span>
+          )}
+          <span className="ml-2.5">· {solvedCount}/{items.length} 정답</span>
         </p>
         <ol className="flex flex-wrap items-center gap-1" aria-label="확인 문제 목록">
           {items.map((it, i) => {
             const solved = isSolved(it);
             const active = i === index;
-            const open = canOpen(i);
             return (
               <li key={it.itemKey}>
                 <button
                   type="button"
                   onClick={() => go(i)}
-                  disabled={!open}
                   aria-current={active ? "step" : undefined}
-                  aria-label={`문제 ${i + 1}${solved ? " (맞힘)" : open ? "" : " (앞 문제를 풀면 열립니다)"}`}
-                  className={`grid h-7 w-7 place-items-center rounded-full text-xs tabular-nums transition ${
+                  aria-label={`문제 ${i + 1}${solved ? " (맞힘)" : ""}`}
+                  className={`grid h-6 w-6 place-items-center rounded-full font-mono text-[11px] tabular-nums transition ${
                     active
                       ? "bg-[var(--inverse-bg)] font-semibold text-[var(--inverse-fg)]"
                       : solved
                         ? "bg-[color-mix(in_srgb,var(--status-good)_14%,transparent)] text-[var(--status-good)] hover:opacity-80"
-                        : open
-                          ? "border border-[var(--border-strong)] text-ink-secondary hover:border-[var(--text-primary)]"
-                          : "border border-[var(--border-hairline)] text-ink-muted opacity-60"
-                  } disabled:cursor-not-allowed`}
+                        : "bg-[var(--surface-card-2)] text-ink-muted hover:text-ink"
+                  }`}
                 >
-                  {solved && !active ? <Icon name="check" size={13} strokeWidth={2} /> : i + 1}
+                  {solved && !active ? <Icon name="check" size={11} strokeWidth={2.3} /> : i + 1}
                 </button>
               </li>
             );
@@ -119,9 +126,9 @@ export default function CheckSequence({
             explanation={current.explanation}
             correctIndex={current.correctIndex}
           />
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="mt-3.5 flex items-center justify-between gap-3">
             {index > 0 ? (
-              <button type="button" onClick={() => go(index - 1)} className="btn btn-ghost btn-sm -ml-3">
+              <button type="button" onClick={() => go(index - 1)} className="btn btn-ghost btn-sm -ml-2.5 text-xs">
                 <Icon name="arrowLeft" size={14} />
                 이전 문제
               </button>
@@ -133,34 +140,42 @@ export default function CheckSequence({
                 ref={nextRef}
                 type="button"
                 onClick={() => go(nextTarget())}
-                className="btn btn-primary"
+                className="btn btn-primary btn-sm"
               >
                 {items.some((it, i) => i !== index && !isSolved(it)) ? "다음 문제" : "결과 보기"}
-                <Icon name="arrowRight" size={15} />
+                <Icon name="arrowRight" size={14} />
               </button>
             )}
           </div>
         </>
       ) : (
-        <div className="surface p-6" aria-live="polite">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6" aria-live="polite">
           {allSolved ? (
             <>
-              <p className="flex items-center gap-2 font-semibold text-ink">
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-[color-mix(in_srgb,var(--status-good)_14%,transparent)] text-[var(--status-good)]">
-                  <Icon name="check" size={13} strokeWidth={2} />
+                  <Icon name="check" size={13} strokeWidth={2.2} />
                 </span>
-                {items.length}문제를 모두 맞혔습니다
+                확인 문제 {items.length}개를 모두 맞혔습니다
               </p>
-              <p className="mt-2 text-sm text-ink-muted">{completed ? "완료한 레슨입니다." : "아래의 레슨 완료를 눌러 마무리하십시오."}</p>
+              <p className="mt-2 text-sm text-ink-muted">
+                {summaryMessage ?? (completed ? "완료한 레슨입니다." : "아래의 레슨 완료를 눌러 마무리하십시오.")}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {summaryAction}
+                <button type="button" onClick={() => go(0)} className="btn btn-ghost btn-sm text-xs">
+                  1번부터 다시 보기
+                </button>
+              </div>
             </>
           ) : (
             <>
               <p className="font-semibold text-ink">
                 {items.length}문제 중 {solvedCount}문제를 맞혔습니다
               </p>
-              <button type="button" onClick={() => go(firstUnsolved)} className="btn btn-primary mt-4">
+              <button type="button" onClick={() => go(firstUnsolved)} className="btn btn-primary btn-sm mt-4">
                 남은 문제 풀기
-                <Icon name="arrowRight" size={15} />
+                <Icon name="arrowRight" size={14} />
               </button>
             </>
           )}
