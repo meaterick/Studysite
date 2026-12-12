@@ -112,7 +112,13 @@ export default function CheckQuestion({
   };
 
   return (
-    <fieldset className={`surface min-w-0 p-5 sm:p-6 ${solved ? "border-[color-mix(in_srgb,var(--status-good)_45%,transparent)]" : ""}`}>
+    <fieldset
+      className={`min-w-0 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
+        solved
+          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
+          : "border-[var(--border-hairline)]"
+      }`}
+    >
       <legend className="sr-only">확인 문제 {index + 1}</legend>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="text-[15px] font-medium leading-relaxed text-ink">{question}</div>
@@ -120,7 +126,7 @@ export default function CheckQuestion({
           <button
             type="button"
             onClick={startRetry}
-            className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3 py-1 text-xs font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             다시 풀기
           </button>
@@ -132,7 +138,7 @@ export default function CheckQuestion({
               setRetrying(false);
               setRetryStatus("idle");
             }}
-            className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-3 py-1 text-xs text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             정답 보기
           </button>
@@ -157,29 +163,29 @@ export default function CheckQuestion({
                 if (retrying) setRetryStatus("idle");
               }}
               onKeyDown={(e) => handleRadioKeyDown(e, i)}
-              className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm leading-relaxed transition ${
+              className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm leading-relaxed transition ${
                 isCorrect
-                  ? "border-[var(--status-good)] bg-[color-mix(in_srgb,var(--status-good)_8%,transparent)] text-ink"
+                  ? "border-[color-mix(in_srgb,var(--status-good)_55%,transparent)] bg-[color-mix(in_srgb,var(--status-good)_7%,transparent)] text-ink"
                   : isWrong
-                    ? "border-[color-mix(in_srgb,var(--status-critical)_35%,transparent)] text-ink-muted line-through decoration-[color-mix(in_srgb,var(--status-critical)_60%,transparent)]"
+                    ? "border-[color-mix(in_srgb,var(--status-critical)_25%,transparent)] text-ink-muted line-through decoration-[color-mix(in_srgb,var(--status-critical)_50%,transparent)]"
                     : isSelected
                       ? "border-[var(--text-primary)] bg-[var(--surface-card-2)] text-ink"
-                      : "border-[var(--border-hairline)] text-ink-body hover:border-[var(--border-strong)] hover:bg-[color-mix(in_srgb,var(--surface-card-2)_50%,transparent)]"
+                      : "border-[var(--border-hairline)] text-ink-body hover:border-[var(--border-strong)] hover:bg-[color-mix(in_srgb,var(--surface-card-2)_45%,transparent)]"
               } disabled:cursor-default`}
             >
               <span
                 aria-hidden="true"
-                className={`mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
+                className={`mt-0.5 grid h-[20px] w-[20px] shrink-0 place-items-center rounded-full font-mono text-[11px] font-semibold ${
                   isCorrect
                     ? "bg-[var(--status-good)] text-[var(--on-accent)]"
                     : isWrong
                       ? "text-[var(--status-critical)]"
                       : isSelected
                         ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
-                        : "border border-[var(--border-strong)] text-ink-muted"
+                        : "bg-[var(--surface-card-2)] text-ink-muted"
                 }`}
               >
-                {isCorrect ? <Icon name="check" size={12} strokeWidth={2.4} /> : isWrong ? <Icon name="close" size={12} strokeWidth={2} /> : String.fromCharCode(65 + i)}
+                {isCorrect ? <Icon name="check" size={11} strokeWidth={2.4} /> : isWrong ? <Icon name="close" size={11} strokeWidth={2} /> : String.fromCharCode(65 + i)}
               </span>
               <span className="min-w-0">{choice}</span>
             </button>
@@ -190,16 +196,16 @@ export default function CheckQuestion({
       {!solved && (
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" onClick={submit} disabled={selected === null || pending || lastWrong} className="btn btn-primary btn-sm">
-            {pending ? "채점 중…" : retrying ? "다시 채점" : "정답 확인"}
+            {pending ? "확인 중…" : retrying ? "다시 확인" : "정답 확인"}
           </button>
           {retrying && retryStatus === "wrong" && (
             <p className="text-xs font-medium text-[var(--status-critical)]" aria-live="polite">
-              오답입니다. 다른 선택지를 골라 다시 확인해 보십시오.
+              오답입니다. 다른 선택지를 골라 보세요.
             </p>
           )}
           {!retrying && wrong.size > 0 && (
             <p className="text-xs text-[var(--status-critical)]" aria-live="polite">
-              오답입니다.{wrong.size < 2 && " 한 번 더 틀리면 해설이 공개됩니다."}
+              오답입니다.{wrong.size < 2 && " 한 번 더 틀리면 해설이 열립니다."}
             </p>
           )}
           {error && <p className="text-xs text-[var(--status-critical)]">{error}</p>}
@@ -207,14 +213,14 @@ export default function CheckQuestion({
       )}
 
       {solved && (
-        <p className="mt-4 flex items-center gap-1.5 text-sm font-medium text-[var(--status-good)]" aria-live="polite">
-          <Icon name="check" size={15} />
-          {retryStatus === "correct" ? "다시 풀기 정답입니다!" : `정답입니다${state && state.attempts > 1 ? ` · ${state.attempts}번째 시도` : ""}`}
+        <p className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[var(--status-good)]" aria-live="polite">
+          <Icon name="check" size={14} strokeWidth={2.2} />
+          {retryStatus === "correct" ? "다시 풀기 정답" : `정답${state && state.attempts > 1 ? ` · ${state.attempts}번째 시도` : ""}`}
         </p>
       )}
       {!retrying && explanation && (
-        <div className="mt-3.5 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm leading-relaxed text-ink-secondary">
-          <p className="mb-1 text-xs font-medium text-ink-muted">해설</p>
+        <div className="mt-3 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-secondary">
+          <p className="mb-1 text-[11px] font-semibold text-ink-muted">해설</p>
           {explanation}
         </div>
       )}

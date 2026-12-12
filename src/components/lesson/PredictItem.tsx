@@ -9,6 +9,7 @@ import { answerPredict, revealPredict, type PredictResult } from "@/lib/studyAct
 import { predictKey } from "@/lib/progressIds";
 import { useProgressItem } from "@/components/progress/ProgressStore";
 import { useUserScope } from "@/components/UserScope";
+import Icon from "@/components/Icon";
 
 export interface PredictState {
   correct: boolean;
@@ -62,7 +63,7 @@ export default function PredictItem({
   const [running, setRunning] = useState(false);
   const [outputs, setOutputs] = useState<NotebookOutput[]>([]);
   const solved = !!state?.correct && !retrying;
-  const revealed = (!retrying && (solved || !!state?.revealed));
+  const revealed = !retrying && (solved || !!state?.revealed);
 
   useEffect(() => {
     if (state?.correct) return;
@@ -171,17 +172,32 @@ export default function PredictItem({
   };
 
   return (
-    <div id={`predict-item-${itemKey}`} className={`surface scroll-mt-24 p-5 sm:p-6 ${solved ? "border-[color-mix(in_srgb,var(--status-good)_38%,transparent)]" : ""}`}>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-ink-muted">{label}</span>
-          <div className="text-[15px] font-medium leading-relaxed text-ink">{question}</div>
+    <div
+      id={`predict-item-${itemKey}`}
+      className={`scroll-mt-24 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
+        solved
+          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
+          : "border-[var(--border-hairline)]"
+      }`}
+    >
+      <div className="mb-3.5 flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] font-medium text-ink-muted">{label}</span>
+            {solved && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-good)]">
+                <Icon name="check" size={13} strokeWidth={2.2} />
+                정답
+              </span>
+            )}
+          </div>
+          <div className="mt-1 text-[15px] font-medium leading-relaxed text-ink">{question}</div>
         </div>
         {state?.correct && !retrying && (
           <button
             type="button"
             onClick={startRetry}
-            className="shrink-0 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1 text-xs font-medium text-ink-secondary transition hover:border-[var(--border-strong)] hover:text-ink"
+            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             다시 풀기
           </button>
@@ -193,15 +209,17 @@ export default function PredictItem({
               setRetrying(false);
               setRetryFeedback("idle");
             }}
-            className="shrink-0 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1 text-xs text-ink-muted hover:text-ink"
+            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
           >
             정답 보기
           </button>
         )}
       </div>
+
       <CodeBlock lang="python" code={code} />
-      <label htmlFor={`predict-${lessonId}-${itemKey}`} className="mt-4 block text-xs font-medium text-ink-muted">
-        예상 출력(실제 출력 형식과 줄바꿈 포함)
+
+      <label htmlFor={`predict-${lessonId}-${itemKey}`} className="mt-3.5 block text-xs font-medium text-ink-muted">
+        예상 출력
       </label>
       <textarea
         id={`predict-${lessonId}-${itemKey}`}
@@ -211,57 +229,64 @@ export default function PredictItem({
         rows={Math.max(2, code.split("\n").filter((l) => l.includes("print")).length)}
         maxLength={4000}
         spellCheck={false}
-        placeholder="코드를 실행하지 않고 각 연산의 결과를 확인해 예상 출력을 작성하십시오."
-        className="mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-card px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink placeholder:text-ink-muted"
+        placeholder="실행 결과를 예측해 적어 주세요"
+        className="mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-card px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink placeholder:text-ink-muted"
       />
       {!solved && (
         <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" onClick={submit} disabled={!answer.trim() || pending} className="btn btn-primary btn-sm">
-            {pending ? "채점 중…" : retrying ? "다시 채점" : revealed ? "다시 제출해 통과하기" : "정답 확인"}
+            {pending ? "확인 중…" : retrying ? "다시 확인" : revealed ? "다시 제출" : "정답 확인"}
           </button>
           {!revealed && !retrying && (
-            <button type="button" onClick={giveUp} disabled={pending} className="text-xs font-medium text-ink-muted underline-offset-4 transition hover:text-ink hover:underline">
+            <button
+              type="button"
+              onClick={giveUp}
+              disabled={pending}
+              className="text-xs font-medium text-ink-muted transition hover:text-ink"
+            >
               정답 보기
             </button>
           )}
           {retrying && retryFeedback === "wrong" && (
             <p className="text-xs font-medium text-[var(--status-critical)]" aria-live="polite">
-              예상과 실제 출력이 다릅니다. 다시 확인해 보십시오.
+              예상과 다릅니다. 다시 확인해 보세요.
             </p>
           )}
           {!retrying && state && state.attempts > 0 && !state.correct && (
             <p className="text-xs font-medium text-[var(--status-critical)]" aria-live="polite">
-              예상과 실제 출력이 다릅니다. 해설을 확인한 뒤 정확한 출력을 다시 제출해 통과할 수 있습니다.
+              예상과 다릅니다. 해설을 확인한 뒤 다시 제출해 보세요.
             </p>
           )}
           {error && <p className="text-xs text-[var(--status-critical)]">{error}</p>}
         </div>
       )}
-      {solved && (
-        <p className="mt-3.5 text-sm font-medium text-[var(--status-good)]" aria-live="polite">
-          {retryFeedback === "correct" ? "다시 풀기 정답입니다!" : `정답입니다${state && state.attempts > 1 ? ` (${state.attempts}번째 시도)` : ""}.`}
+      {solved && retryFeedback === "correct" && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--status-good)]" aria-live="polite">
+          <Icon name="check" size={14} strokeWidth={2.2} />
+          다시 풀기 정답
         </p>
       )}
       {revealed && (
-        <div className="mt-4 space-y-3.5">
+        <div className="mt-4 space-y-3">
           <div>
-            <p className="mb-1 text-xs font-medium text-ink-muted">실제 출력</p>
-            <pre className="overflow-x-auto rounded-xl bg-[var(--code-bg)] px-4 py-3 font-mono text-[13px] text-ink">{expected}</pre>
+            <p className="mb-1 text-[11px] font-semibold text-ink-muted">실제 출력</p>
+            <pre className="overflow-x-auto rounded-xl bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[13px] text-ink">{expected}</pre>
           </div>
           {explanation && (
-            <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm leading-relaxed text-ink-secondary">
-              <p className="mb-1 text-xs font-medium text-ink-muted">해설</p>
+            <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-secondary">
+              <p className="mb-1 text-[11px] font-semibold text-ink-muted">해설</p>
               {explanation}
             </div>
           )}
           <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-              <span className="font-mono text-[11px] text-ink-muted">직접 실행해 확인하기</span>
-              <button type="button" onClick={() => void runCode()} disabled={running} className="btn btn-primary btn-sm">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
+              <span className="font-mono text-[11px] text-ink-muted">직접 실행해 확인</span>
+              <button type="button" onClick={() => void runCode()} disabled={running} className="btn btn-secondary btn-sm min-h-7 px-3 text-xs">
+                <Icon name="play" size={11} />
                 {running ? "실행 중…" : "실행"}
               </button>
             </div>
-            <CellOutputs outputs={outputs} status={running && outputs.length === 0 ? "실행 중… (최초 실행 시 환경 준비 시간이 필요합니다)" : null} />
+            <CellOutputs outputs={outputs} status={running && outputs.length === 0 ? "실행 중…" : null} />
           </div>
         </div>
       )}

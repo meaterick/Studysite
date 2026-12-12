@@ -384,12 +384,12 @@ export default function Workspace({
             : "아직 저장한 내용 없음";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <aside className="print:hidden" aria-label="과제 목록">
-        <div className="lg:sticky lg:top-20">
+        <div className="lg:sticky lg:top-24">
           <nav className="lg:border-l lg:border-[var(--border-hairline)] lg:pl-4">
-            <p className="px-2 text-[13px] font-medium text-ink">과제 목록</p>
-            <ol className="mt-3 space-y-0.5">
+            <p className="px-2 text-xs font-semibold text-ink-muted">목차</p>
+            <ol className="mt-2.5 space-y-0.5">
               {tasks.map((t, i) => {
                 const c = checks.find((x) => x.taskId === t.id);
                 return (
@@ -398,10 +398,10 @@ export default function Workspace({
                       href={`#task-${t.id}`}
                       className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
                     >
-                      <StepMarker size={20} state={c?.complete ? "done" : "todo"} label={i + 1} />
+                      <StepMarker size={18} state={c?.complete ? "done" : "todo"} label={i + 1} />
                       <span className="min-w-0 leading-snug">
                         {t.title}
-                        {t.optional && <span className="ml-1 text-xs text-ink-muted">· {TIER_INFO[t.tier].label} 선택</span>}
+                        {t.optional && <span className="ml-1 text-[11px] text-ink-muted">· {TIER_INFO[t.tier].label}</span>}
                       </span>
                     </a>
                   </li>
@@ -417,7 +417,7 @@ export default function Workspace({
               <li className={autoTests && autoTests.length > 0 ? "" : "mt-2 border-t border-[var(--border-hairline)] pt-2"}>
                 <a href="#self-check" className="group flex items-center justify-between rounded-lg px-2 py-1.5 text-[13px] font-medium text-ink transition hover:bg-[var(--surface-card-2)]">
                   자기 점검
-                  <Icon name="arrowRight" size={14} className="text-ink-muted transition group-hover:translate-x-0.5" />
+                  <Icon name="arrowRight" size={13} className="text-ink-muted transition group-hover:translate-x-0.5" />
                 </a>
               </li>
             </ol>
@@ -425,46 +425,46 @@ export default function Workspace({
         </div>
       </aside>
 
-      <div className="min-w-0 space-y-12">
-        <div className="sticky top-[4.75rem] z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--surface-card)_94%,transparent)] py-2 pl-4 pr-2 shadow-[var(--shadow-raised)] backdrop-blur-xl">
+      <div className="min-w-0 space-y-10">
+        <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/95 py-2.5 backdrop-blur-md">
           <p
             className={`text-xs ${saveState === "error" ? "text-[var(--status-critical)]" : "text-ink-muted"}`}
             aria-live="polite"
           >
             {saveLabel}
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => void saveNow()}
               disabled={saveState === "saving"}
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm text-xs"
             >
-              지금 저장
+              저장
             </button>
             <button
               type="button"
               onClick={() => void restartRuntime()}
               disabled={busy}
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm text-xs"
             >
-              실행 환경 초기화
+              초기화
             </button>
             {busy ? (
               <button
                 type="button"
                 onClick={() => forceStop()}
-                className="btn btn-danger btn-sm"
+                className="btn btn-danger btn-sm text-xs"
               >
-                실행 중단
+                중단
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => void runAll()}
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm text-xs"
               >
-                <Icon name="play" size={12} />
+                <Icon name="play" size={11} />
                 전체 실행
               </button>
             )}
@@ -488,26 +488,27 @@ export default function Workspace({
           return (
             <section key={task.id} id={`task-${task.id}`} aria-labelledby={`task-title-${task.id}`} className="scroll-mt-32">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-                <h3 id={`task-title-${task.id}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-bold tracking-[-0.03em] text-ink">
+                <h3 id={`task-title-${task.id}`} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-base font-bold tracking-[-0.025em] text-ink">
                   <span className="font-mono text-xs font-normal text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
-                  {task.title}
-                  <span className="text-sm font-normal tracking-normal">
-                    <TierBadge tier={task.tier} />
-                  </span>
-                  {task.optional && <span className="pill">선택</span>}
+                  <span>{task.title}</span>
+                  {task.tier !== "core" && (
+                    <span className="text-xs font-normal tracking-normal">
+                      <TierBadge tier={task.tier} />
+                    </span>
+                  )}
                 </h3>
                 {c && (
                   <p className="text-xs">
                     {c.complete ? (
                       <span className="flex items-center gap-1 font-medium text-[var(--status-good)]">
-                        <Icon name="check" size={14} />
+                        <Icon name="check" size={13} strokeWidth={2.2} />
                         작성 완료
                       </span>
                     ) : (
                       <span className="text-ink-muted">
                         {[
-                          c.missingAnswers.length > 0 && `답안 ${c.missingAnswers.length}개 남음`,
-                          c.unrunCode > 0 && `실행할 코드 ${c.unrunCode}개`,
+                          c.missingAnswers.length > 0 && `답안 ${c.missingAnswers.length}개`,
+                          c.unrunCode > 0 && `미실행 ${c.unrunCode}개`,
                           c.failedCode > 0 && `오류 ${c.failedCode}개`,
                         ]
                           .filter(Boolean)

@@ -701,6 +701,12 @@ body:has(.journey) {
   letter-spacing: normal;
 }
 
+@media (min-width: 1024px) {
+  body:has(.split-lesson-shell) > footer {
+    display: none;
+  }
+}
+
 /* ─── 메인 화면 ────────────────────────────────────────────────
    거의 검은 배경, 흰 글자의 밝기 차이, 강조색 하나, 얇은 선으로만 구성한다.
    기본(자바스크립트 없음·동작 줄이기): 장면을 세로로 차례대로 보여 준다.
