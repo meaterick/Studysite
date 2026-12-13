@@ -106,7 +106,10 @@ print(isinstance(p, Perceptron))         # True
 print(isinstance(3, int), isinstance(3.0, int))       # True False
 print(isinstance(3.0, (int, float)))     # True
 print(isinstance("3", (int, float)))     # False
+print(isinstance(True, int))             # True (bool은 int의 하위 클래스)
 \`\`\`
+
+파이썬에서 \`bool\`은 \`int\`의 하위 클래스이므로 \`isinstance(True, (int, float))\`가 \`True\`가 된다. 순수 숫자만 받아야 할 때는 \`isinstance(x, (int, float)) and not isinstance(x, bool)\`처럼 \`bool\`을 명시적으로 제외한다.
 
 ### 클래스가 필요한 경우
 
@@ -194,6 +197,47 @@ print(p1, len(p1))            # Playlist(2곡) 2
 print(bool(p1), bool(p2))     # True False
 if not p2:
     print("빈 재생목록")        # 빈 재생목록
+\`\`\`
+
+### 상속과 호출·인덱싱 특수 메서드
+
+기존 클래스의 속성과 메서드를 물려받아 기능을 확장할 때 **상속(inheritance)**을 쓴다. 자식 클래스 정의에 \`class 자식(부모):\`처럼 부모 이름을 적고, \`__init__\` 안에서 \`super().__init__(...)\`으로 부모의 초기화를 먼저 실행한다. PyTorch 모델은 \`nn.Module\`을 상속하고(\`super().__init__()\` 호출), 데이터셋은 \`Dataset\`을 상속해 \`__len__\`과 \`__getitem__\`을 정의한다([[lesson:pytorch]]).
+
+특수 메서드 \`__getitem__(self, idx)\`을 정의하면 \`객체[idx]\` 인덱싱이 동작하고, \`__call__(self, x)\`를 정의하면 인스턴스를 함수처럼 \`객체(x)\`로 호출할 수 있다. PyTorch에서 \`model(x)\`를 실행하면 내부적으로 \`__call__\`이 호출되어 훅(hook)을 처리한 뒤 \`forward(x)\`를 부른다.
+
+\`\`\`python
+class BaseLayer:
+    def __init__(self, name):
+        self.name = name
+
+    def forward(self, x):
+        return x
+
+    def __call__(self, x):
+        return self.forward(x)
+
+class ScaleLayer(BaseLayer):
+    def __init__(self, name, factor):
+        super().__init__(name)        # 부모 클래스의 __init__ 실행
+        self.factor = factor
+
+    def forward(self, x):
+        return x * self.factor
+
+class PairDataset:
+    def __init__(self, xs, ys):
+        self.xs, self.ys = xs, ys
+
+    def __len__(self):
+        return len(self.xs)
+
+    def __getitem__(self, idx):
+        return self.xs[idx], self.ys[idx]
+
+layer = ScaleLayer("scale2", 2.0)
+print(layer.name, layer(3.5))         # scale2 7.0 (__call__ -> forward)
+ds = PairDataset([10, 20], [1, 0])
+print(len(ds), ds[1])                 # 2 (20, 0)
 \`\`\`
 
 ### 클래스 속성과 인스턴스 속성

@@ -2,11 +2,60 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "준비 실습: 몫·나머지와 f-string 출력",
+    prompt: md`
+쿠키 17개를 한 상자에 5개씩 담고, 결과를 f-string으로 요약합니다.
+
+1. \`boxes\`: \`cookies\`를 \`per_box\`로 나눈 정수 몫(\`//\`)을 저장합니다.
+2. \`leftover\`: \`cookies\`를 \`per_box\`로 나눈 나머지(\`%\`)를 저장합니다.
+3. \`summary\`: f-string을 써서 \`"상자 3개, 남음 2개, 정확도 84.5%"\` 문자열을 만듭니다. \`acc\`는 소수점 아래 한 자리 백분율(\`:.1%\`)로 적습니다.
+`,
+    starter: py`
+cookies = 17
+per_box = 5
+acc = 0.845
+
+boxes = 0      # TODO: // 연산자로 꽉 찬 상자 수를 구합니다.
+leftover = 0   # TODO: % 연산자로 남는 쿠키 수를 구합니다.
+summary = ""   # TODO: f"상자 {boxes}개, 남음 {leftover}개, 정확도 {acc:.1%}"
+
+print(boxes, leftover)
+print(summary)
+`,
+    tests: py`
+@test("boxes는 정수 3, leftover는 정수 2")
+def _():
+    assert type(boxes) is int and boxes == 3, f"boxes={boxes!r}"
+    assert type(leftover) is int and leftover == 2, f"leftover={leftover!r}"
+
+@test("summary가 서식에 맞는다")
+def _():
+    assert summary == "상자 3개, 남음 2개, 정확도 84.5%", f"summary={summary!r}"
+`,
+    hints: [
+      "`boxes = cookies // per_box`, `leftover = cookies % per_box`로 몫과 나머지를 구합니다.",
+      "f-string 안에서 `{acc:.1%}`는 0.845를 `84.5%`로 바꿉니다.",
+    ],
+    solution: py`
+cookies = 17
+per_box = 5
+acc = 0.845
+
+boxes = cookies // per_box
+leftover = cookies % per_box
+summary = f"상자 {boxes}개, 남음 {leftover}개, 정확도 {acc:.1%}"
+
+print(boxes, leftover)
+print(summary)
+`,
+  },
+  {
     key: "ex1",
     title: "몫·나머지와 결과 서식",
     prompt: md`
 :::info 실습 시작 코드 안내
-함수(def·return)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 구조를 유지하고 TODO 안에 이 레슨의 문법을 적용합니다. split·strip·lower 같은 문자열 메서드는 [[lesson:operators]]의 문자열 부분을 참고합니다.
+함수(\`def\`·\`return\`)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 뼈대를 유지하고 TODO 자리에 이 레슨의 몫(\`//\`)·나머지(\`%\`)와 f-string 서식을 적용합니다.
 :::
 
 

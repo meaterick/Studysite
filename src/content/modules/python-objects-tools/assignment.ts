@@ -6,7 +6,7 @@ export default defineAssignment({
   title: "학생 기록 정리 리포트",
   summary: md`
 
-과목별 점수 기록이 담긴 CSV 파일을 **표준 라이브러리만으로** 읽어, 잘못된 줄을 종류별로 기록하고, 과목별·학생별 요약을 계산해 JSON 파일로 저장합니다. 트랙 1의 파일 입출력, 컬렉션과 함수, 예외 처리, 클래스, 시간복잡도, 재현 가능한 실행을 한 작업 공간에서 함께 씁니다. 모든 코드는 브라우저에서 실행됩니다.
+과목별 점수 기록이 담긴 CSV 파일을 **표준 라이브러리만으로** 읽어, 잘못된 줄을 종류별로 기록하고, 과목별·학생별 요약을 계산해 JSON 파일로 저장합니다. Python 분야의 파일 입출력, 컬렉션과 함수, 예외 처리, 클래스, 시간복잡도와 재현 가능한 실행을 한 작업 공간에서 함께 씁니다. 모든 코드는 브라우저에서 실행됩니다.
 
 **핵심** 단계 네 개(기록 읽기·요약 계산·기록부 클래스·리포트 저장)를 먼저 완료합니다. **보충**(빠진 과목 찾기)과 **심화**(큰 데이터에서 조회 시간 비교) 단계는 선택입니다. 마지막으로 "실행 환경 초기화" 후 "전체 실행"으로 처음부터 같은 결과가 나오는지 확인합니다.
 `,
@@ -282,13 +282,13 @@ assert m.get("이서연") == 93.0 and m.get("김민준") == 86.33, f"학생별 �
 assert top_students(m, 3) == ["이서연", "정하은", "조예준"], f"상위 3명: {top_students(m, 3)}"
 assert top_students({"b": 90, "a": 90, "c": 80}, 2) == ["a", "b"], "평균이 같으면 이름순입니다."
 ` },
-    { id: "r1-at-class", taskId: "class", title: "RecordBook이 잘못된 점수를 거부하고 복사본을 돌려준다", hint: "`isinstance(score, int)`와 `0 <= score <= 100`을 먼저 검사한 뒤에 추가합니다.", code: py`
+    { id: "r1-at-class", taskId: "class", title: "RecordBook이 잘못된 점수를 거부하고 복사본을 돌려준다", hint: "`isinstance(score, int) and not isinstance(score, bool)`과 `0 <= score <= 100`을 먼저 검사한 뒤에 추가합니다.", code: py`
 b = RecordBook()
 b.add({"name": "가", "subject": "수학", "score": 80})
 b.add({"name": "가", "subject": "영어", "score": 90})
 assert len(b) == 2 and b.scores_of("가") == [80, 90] and b.scores_of("없음") == [], "추가·조회 결과가 다릅니다."
 assert b.mean_of("수학") == 80, f"mean_of('수학') = {b.mean_of('수학')}"
-for bad in (101, -1, "90"):
+for bad in (101, -1, "90", True):
     try:
         b.add({"name": "나", "subject": "수학", "score": bad})
         raised = False

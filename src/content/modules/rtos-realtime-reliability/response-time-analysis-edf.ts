@@ -61,11 +61,11 @@ def rta(tasks):
         while True:
             interference = sum(math.ceil(r / tasks[j][1]) * tasks[j][2] for j in range(i))
             nxt = c + b + interference
-            if nxt == r:
-                results.append((name, r, True))
-                break
             if nxt > d:
                 results.append((name, nxt, False))
+                break
+            if nxt == r:
+                results.append((name, r, True))
                 break
             r = nxt
     return results

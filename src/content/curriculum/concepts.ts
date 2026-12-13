@@ -93,9 +93,9 @@ export const CONCEPTS: Concept[] = [
   C(65, "dl", "perceptron-mlp", "퍼셉트론, 다층 신경망, 활성화 함수", ["logistic-regression", "matrix-operations"]),
   C(66, "dl", "backprop-autodiff", "순전파, 역전파, 계산 그래프, 자동미분", ["perceptron-mlp", "chain-rule", "classes-objects"]),
   C(67, "dl", "optimizers", "배치, 에포크, 학습률, SGD, Adam", ["backprop-autodiff"]),
-  C(68, "dl", "initialization-normalization", "가중치 초기화, 기울기 소실·폭주, 정규화 층", ["optimizers", "random-variables"]),
-  C(69, "dl", "dropout-residual-transfer", "드롭아웃, 잔차 연결, 전이학습", ["initialization-normalization", "regularization"]),
-  C(70, "dl", "pytorch", "PyTorch 텐서, 데이터 로더, 학습 루프, GPU", ["optimizers", "classes-objects", "numpy-arrays"]),
+  C(68, "dl", "pytorch", "PyTorch 텐서, 데이터 로더, 학습 루프, GPU", ["optimizers", "classes-objects", "numpy-arrays"]),
+  C(69, "dl", "initialization-normalization", "가중치 초기화, 기울기 소실·폭주, 정규화 층", ["optimizers", "random-variables"]),
+  C(70, "dl", "dropout-residual-transfer", "드롭아웃, 잔차 연결, 전이학습", ["initialization-normalization", "regularization"]),
   C(71, "dl", "cnn", "합성곱, CNN, 이미지 증강", ["pytorch", "array-indexing-broadcasting"]),
   C(72, "dl", "sequences-rnn", "시퀀스 데이터, 임베딩, RNN의 기본 구조", ["backprop-autodiff", "dot-product-similarity"]),
 

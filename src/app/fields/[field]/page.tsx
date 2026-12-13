@@ -6,6 +6,8 @@ import { TIER_INFO } from "@/content/tiers";
 import Icon from "@/components/Icon";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import FieldModulesView, { type FieldModuleView } from "@/components/field/FieldModulesView";
+import { parseMarkdown } from "@/content/markdown";
+import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
 import { getCurrentUser } from "@/lib/dal";
 import { emptyRecord, getLearningRecord } from "@/lib/learningStore";
 import { getUserFields } from "@/lib/companion/engine";
@@ -37,11 +39,14 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
   const totalMinutes = field.lessons.reduce((sum, l) => sum + l.minutes, 0);
   const totalHours = Math.max(1, Math.round(totalMinutes / 60));
 
+  const isIncomplete = (l: (typeof field.lessons)[number]) => {
+    const p = lessonAutoProgress(l, record);
+    return p.total > 0 && p.done < p.total;
+  };
   const nextLesson =
-    field.lessons.find((l) => {
-      const p = lessonAutoProgress(l, record);
-      return p.total > 0 && p.done < p.total;
-    }) ?? field.lessons[0];
+    field.lessons.find((l) => l.tier === "core" && isIncomplete(l)) ??
+    field.lessons.find(isIncomplete) ??
+    field.lessons[0];
   const startedAny = fieldProg.done > 0;
 
   const prereqRecommendations = field.recommendedPrerequisites
@@ -60,6 +65,9 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
       code: mCode,
       title: mod.title,
       summary: mod.summary,
+      anchorNode: mod.anchor ? <BlocksRenderer blocks={parseMarkdown(mod.anchor)} /> : undefined,
+      objectiveNodes: mod.objectives.map((o, i) => <Inline key={i} text={o} />),
+      checkpointNode: mod.checkpoint ? <Inline text={mod.checkpoint} /> : undefined,
       totalMinutes: mod.lessons.reduce((sum, l) => sum + l.minutes, 0),
       done: mProg.done,
       total: mProg.total,
@@ -167,6 +175,16 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
               </Link>
             ))}
           </p>
+        )}
+
+        {field.studyGuide && (
+          <aside
+            aria-label="학습 방법 안내"
+            className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 text-[13px] leading-relaxed text-ink-secondary"
+          >
+            <span className="mr-2 font-semibold text-ink">학습 안내</span>
+            {field.studyGuide}
+          </aside>
         )}
       </header>
 

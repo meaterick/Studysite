@@ -56,6 +56,8 @@ for i, c in enumerate(chunk(demo, size=30, overlap=10)):    # 결과를 확인�
 
 청크의 **크기**도 트레이드오프다. 조각이 너무 크면 관련 없는 내용이 섞여 유사도가 낮아지고, 프롬프트가 길어져 비용이 늘며, 긴 입력의 가운데에 놓인 정보를 모델이 잘 활용하지 못하는 현상(Liu et al., 2023)의 영향도 커진다. 조각이 너무 작으면 문장이 앞뒤 문맥 없이 잘리고, 답에 필요한 정보가 여러 조각으로 흩어진다. 적절한 크기는 문서와 질문의 성격에 따라 다르므로 평가 문항으로 실험해 정한다([[lesson:llm-evaluation]]).
 
+실무 문서(Markdown, 기술 문서, 코드, 규정집)에는 이미 **구조 경계**가 있다. 무조건 글자 수로 자르기보다 제목(\`#\`, \`##\`) → 빈 줄(문단) → 문장 경계 순서로 먼저 나누고, 그래도 최대 길이를 넘는 문단만 슬라이딩 윈도우로 재분할하는 **구조 기반(재귀적) 청킹**이 문맥을 훨씬 잘 보존한다. 코드 블록이나 표는 한가운데가 잘리지 않게 묶어 두고, 각 조각의 앞부분이나 메타데이터에 문서 제목과 상위 섹션 경로를 함께 붙여 두면 짧은 조각도 문맥을 잃지 않는다.
+
 \`\`\`image
 src: /images/week7/lost-in-the-middle.png
 alt: 가로축은 정답이 든 문서의 위치(1번째~20번째), 세로축은 정확도인 꺾은선 그래프. 1번째에서 약 76%로 가장 높고 가운데(10번째 근처)에서 약 54%로 가장 낮다가 20번째에서 약 63%로 다시 오르는 U자 모양이며, 문서 없이 답한 경우의 정확도(약 56%)가 빨간 점선으로 표시되어 있다.
@@ -221,7 +223,7 @@ print(build_rag_prompt("과제는 언제까지 내야 해?", retrieved))
       code: py`
 def chunk(text, size, overlap):
     step = size - overlap
-    return [text[i:i + size] for i in range(0, len(text), step)]
+    return [text[i:i + size] for i in range(0, max(1, len(text) - overlap), step)]
 
 print([len(c) for c in chunk("a" * 25, 10, 3)])
 `,

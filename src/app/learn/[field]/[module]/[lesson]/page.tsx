@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getField, fieldModuleCode, fieldOfModule } from "@/content/catalog";
-import { getLesson, getModuleLesson, itemId } from "@/content/course";
+import { dependentsOf, directPrerequisitesOf, getLesson, getModuleLesson, itemId } from "@/content/course";
 import { parseMarkdown } from "@/content/markdown";
 import { TIER_INFO } from "@/content/tiers";
 import { requireUser } from "@/lib/dal";
@@ -79,6 +79,30 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   const prevItem = curIdx > 0 ? fieldSeq[curIdx - 1] : undefined;
   const nextItem = curIdx >= 0 && curIdx < fieldSeq.length - 1 ? fieldSeq[curIdx + 1] : undefined;
   const isLastInModule = mod.lessons[mod.lessons.length - 1]?.id === lesson.id;
+  const coreLessons = mod.lessons.filter((l) => l.tier === "core");
+  const isLastCoreInModule = coreLessons[coreLessons.length - 1]?.id === lesson.id;
+  const showModuleRecall = (isLastCoreInModule || isLastInModule) && mod.recall.length > 0;
+
+  const prereqs = directPrerequisitesOf(lesson).map((p) => {
+    const pField = fieldOfModule(p.module);
+    const prog = lessonAutoProgress(p, record);
+    return {
+      id: p.id,
+      code: fieldModuleCode(p.module),
+      title: p.title,
+      href: learnHref(pField.slug, p.module, p.id),
+      done: prog.total > 0 && prog.done === prog.total,
+    };
+  });
+  const dependents = dependentsOf(lesson).slice(0, 6).map((d) => {
+    const dField = fieldOfModule(d.module);
+    return {
+      id: d.id,
+      code: fieldModuleCode(d.module),
+      title: d.title,
+      href: learnHref(dField.slug, d.module, d.id),
+    };
+  });
 
   const nextLessonUrl = nextItem ? learnHref(canonicalField.slug, nextItem.mod.slug, nextItem.lesson.id) : undefined;
   const modProjectUrl = mod.assignment ? projectHref(canonicalField.slug, mod.slug) : undefined;
@@ -134,6 +158,27 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         )}
       </header>
 
+      {prereqs.length > 0 && (
+        <aside aria-label="선수 레슨 안내" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="mr-1 font-medium text-ink-muted">먼저 보면 좋은 레슨</span>
+          {prereqs.map((p) => (
+            <Link
+              key={p.id}
+              href={p.href}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition ${
+                p.done
+                  ? "border-[color-mix(in_srgb,var(--status-good)_30%,transparent)] bg-[color-mix(in_srgb,var(--status-good)_6%,transparent)] text-ink-secondary hover:text-ink"
+                  : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
+              }`}
+            >
+              {p.done && <Icon name="check" size={11} strokeWidth={2.3} className="text-[var(--status-good)]" />}
+              <span className="font-mono text-[10.5px] text-ink-muted">{p.code}</span>
+              <span>{p.title}</span>
+            </Link>
+          ))}
+        </aside>
+      )}
+
       {lesson.why && (
         <aside aria-label="개념 활용" className="mb-7 border-l-2 border-[var(--border-strong)] pl-4">
           <p className="text-[11px] font-semibold text-ink-muted">이 개념이 쓰이는 곳</p>
@@ -167,7 +212,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       )}
 
       {/* 비자동채점 활동(서술형·모듈 백지 복습)은 접이식으로 차분하게 제공 */}
-      {((lesson.descriptive?.length ?? 0) > 0 || (isLastInModule && mod.recall.length > 0)) && (
+      {((lesson.descriptive?.length ?? 0) > 0 || showModuleRecall) && (
         <section aria-label="선택 참고 점검" className="mt-10 border-t border-[var(--border-hairline)] pt-7">
           <details className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -194,13 +239,22 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                   />
                 );
               })}
-              {isLastInModule && mod.recall.length > 0 && (
+              {showModuleRecall && (
                 <div className="rounded-xl bg-[var(--surface-card-2)] p-4">
-                  <p className="text-xs font-semibold text-ink">모듈 핵심 질문 ({mod.recall.length})</p>
-                  <ol className="mt-2.5 list-decimal space-y-2 pl-5 text-sm text-ink-body">
+                  <p className="text-xs font-semibold text-ink">모듈 핵심 백지 복습 ({mod.recall.length})</p>
+                  <p className="mt-1 text-xs text-ink-muted">자료를 가리고 스스로 답을 정리해 본 뒤 힌트로 확인해 보십시오.</p>
+                  <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm text-ink-body">
                     {mod.recall.map((r, i) => (
-                      <li key={i}>
+                      <li key={r.key ?? i}>
                         <Inline text={r.prompt} />
+                        {r.hint && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-xs font-medium text-ink-muted hover:text-ink">힌트 보기</summary>
+                            <p className="mt-1 text-xs text-ink-secondary">
+                              <Inline text={r.hint} />
+                            </p>
+                          </details>
+                        )}
                       </li>
                     ))}
                   </ol>
@@ -208,6 +262,26 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               )}
             </div>
           </details>
+        </section>
+      )}
+
+      {dependents.length > 0 && (
+        <section aria-labelledby="dependents-heading" className="mt-10 border-t border-[var(--border-hairline)] pt-7">
+          <h2 id="dependents-heading" className="mb-2.5 text-xs font-medium text-ink-muted">
+            이 개념을 다시 만나는 곳
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {dependents.map((d) => (
+              <Link
+                key={d.id}
+                href={d.href}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs text-ink-secondary transition hover:border-[var(--border-strong)] hover:text-ink"
+              >
+                <span className="font-mono text-[10.5px] text-ink-muted">{d.code}</span>
+                <span>{d.title}</span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 

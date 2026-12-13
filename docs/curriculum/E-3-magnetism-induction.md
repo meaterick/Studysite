@@ -23,10 +23,10 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [자석과 전류가 만드는 자기장](#lesson-magnetic-field) | 핵심 | 10분 | — |
-| 2 | [전자기 유도와 발전기](#lesson-electromagnetic-induction) | 핵심 | 15분 | — |
-| 3 | [빛과 전자기파](#lesson-electromagnetic-waves) | 핵심 | 15분 | — |
-| 4 | [자기력이 도선을 움직이는 원리](#lesson-magnetic-force) | 보충 | 10분 | — |
+| 1 | [자석과 전류가 만드는 자기장](#lesson-magnetic-field) | 핵심 | 15분 | — |
+| 2 | [전자기 유도와 발전기](#lesson-electromagnetic-induction) | 핵심 | 30분 | — |
+| 3 | [빛과 전자기파](#lesson-electromagnetic-waves) | 핵심 | 30분 | — |
+| 4 | [자기력이 도선을 움직이는 원리](#lesson-magnetic-force) | 보충 | 20분 | — |
 
 ## 핵심 레슨
 
@@ -34,65 +34,79 @@
 
 ### 1. 자석과 전류가 만드는 자기장
 
-핵심 · 10분 · [본문 원본](../../src/content/modules/magnetism-induction/magnetic-field.ts)
+핵심 · 15분 · [본문 원본](../../src/content/modules/magnetism-induction/magnetic-field.ts)
 
-**학습 목표:** 나침반의 방향과 오른손 법칙을 이용해 막대자석과 직선 도선 주변의 자기장 방향을 찾는다.
+**학습 목표:** 오른손 법칙으로 막대자석과 직선 도선 주변의 자기장 방향을 판단하고, 직선 도선의 자기장 크기를 계산한다.
 
-**쓰이는 곳:** 나침반은 주변 자기장의 방향에 반응한다. 같은 원리를 이용하면 도선에 흐르는 전류가 만드는 자기장도 확인할 수 있다.
+**쓰이는 곳:** 전류가 자기장을 만든다는 원리는 전자석, 릴레이, 스피커, 전동기, 전류 센서의 출발점이다.
 
-**본문 절:** 자석 주변의 자기장 · 도선에 전류를 흘리면 · 오른손 법칙으로 방향 정하기
+**본문 절:** 자석과 자기장의 크기 감각(테슬라) · 직선 도선 전류가 만드는 자기장: 방향과 크기
 
-**구성:** 확인 문제 4 · 이미지 1
+**구성:** 확인 문제 5 · 출력 예측 1 · 코드 셀 1 · 이미지 1
+
+**참고 자료**
+
+- [OpenStax · Magnetic Fields and Their Sources (11.1, 12.1~12.2)](https://openstax.org/books/university-physics-volume-2/pages/12-2-magnetic-field-due-to-a-thin-straight-wire) — 직선 도선 자기장 $B = \mu_0 I / (2\pi r)$와 오른손 법칙 (영문)
 
 <a id="lesson-electromagnetic-induction"></a>
 
 ### 2. 전자기 유도와 발전기
 
-핵심 · 15분 · [본문 원본](../../src/content/modules/magnetism-induction/electromagnetic-induction.ts)
+핵심 · 30분 · [본문 원본](../../src/content/modules/magnetism-induction/electromagnetic-induction.ts) · [실습 원본](../../src/content/modules/magnetism-induction/labs/electromagnetic-induction.ts)
 
-**학습 목표:** 자기선속 변화로 유도 전압의 크기를 계산하고 유도 전류가 만드는 자기장의 방향을 판단한다.
+**학습 목표:** 자기선속($\Phi = BA\cos\theta$)의 변화로 유도 기전력과 유도 자기장 방향을 계산하고, 발전기·변압기·인덕터의 원리를 설명한다.
 
-**쓰이는 곳:** 발전기는 코일을 지나는 자기선속을 바꾸어 전압을 만든다. 이 관계가 변압기와 무선 충전에서도 사용된다.
+**쓰이는 곳:** 전자기 유도는 발전소의 교류 발전, 충전기 변압기, 무선 충전, 그리고 모터·릴레이 차단 시 발생하는 역기전력(인덕터)의 핵심 원리다.
 
-**본문 절:** 코일 면을 지나는 자기장 · 자속이 변하면 전압이 생긴다 · 유도 전류의 방향
+**본문 절:** 자기선속 $\Phi = B A \cos\theta$ · 패러데이 법칙과 렌츠 법칙 · 교류 발전기, 변압기, 그리고 인덕터
 
-**구성:** 확인 문제 4 · 서술형 1 · 그림 1 · 이미지 1
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1 · 이미지 1
+
+**실습**
+
+- `ex1` 패러데이 유도 기전력과 변압기 전압 계산
 
 **브라우저 실험 · 자석의 운동과 유도 기전력 측정하기**
 
-자석의 장이 코일을 통과하는 방향을 자기선속의 양의 기준으로 정한다. 평균 기전력은 $-N\Delta\Phi/\Delta t$이다. 자기선속이 증가하면 기전력의 부호는 음이고, 유도 자기장은 자석의 장과 반대 방향을 향한다.
+자석의 장이 코일을 통과하는 방향을 자기선속의 양의 기준으로 정한다. 평균 기전력은 $-N\Delta\Phi/\Delta t$이다.
 
-1. 코일을 10회, 시간을 0.1초에 두고 자석을 접근, 정지, 멀어짐으로 바꾸십시오. 기전력의 부호와 유도 자기장을 기록하십시오.
-2. 접근 상태에서 다른 값은 고정하고 코일을 20회로 바꾸십시오. 기전력의 크기를 예상하고 비교하십시오.
-3. 코일을 10회로 되돌리고 시간을 0.2초로 늘리십시오. 같은 자기선속 변화가 느리게 일어날 때의 차이를 설명하십시오.
+1. 코일을 $10$회, 시간을 $0.1$초에 두고 자석을 접근, 정지, 멀어짐으로 바꾸며 기전력의 부호와 유도 자기장 방향을 기록하십시오.
+2. 접근 상태에서 코일을 $20$회로 바꾸었을 때와 시간을 $0.2$초로 늘렸을 때의 기전력 크기를 예상하고 비교하십시오.
 
 **서술형**
 
-- `d1` 같은 자석을 코일 옆에 고정했을 때와 코일 쪽으로 움직일 때 유도 전압이 어떻게 다른지 자기선속을 이용해 설명하라.
+- `d1` 같은 자석을 코일 옆에 고정했을 때와 코일 쪽으로 움직일 때 유도 전압이 어떻게 다른지 자기선속으로 설명하고, 변압기에 직류(DC) 대신 교류(AC)를 쓰는 이유를 쓰라.
 
 **참고 자료**
 
-- [OpenStax · Faraday’s Law](https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law) — 코일의 면적과 방향, 자기선속 변화가 유도 전압에 미치는 영향 (영문)
+- [OpenStax · Faraday's Law & Inductance (13.1, 14.1~14.2)](https://openstax.org/books/university-physics-volume-2/pages/13-1-faradays-law) — 자기선속 $\Phi = BA\cos\theta$, 패러데이 법칙, 변압기, 인덕턴스 (영문)
 
 <a id="lesson-electromagnetic-waves"></a>
 
 ### 3. 빛과 전자기파
 
-핵심 · 15분 · [본문 원본](../../src/content/modules/magnetism-induction/electromagnetic-waves.ts)
+핵심 · 30분 · [본문 원본](../../src/content/modules/magnetism-induction/electromagnetic-waves.ts) · [실습 원본](../../src/content/modules/magnetism-induction/labs/electromagnetic-waves.ts)
 
-**학습 목표:** 전자기파가 전달하는 것을 설명하고 진공에서 주파수로부터 파장을 계산한다.
+**학습 목표:** 전자기파의 횡파 구조와 스펙트럼 대역을 설명하고, 진공에서 주파수와 파장·광자 에너지의 관계를 계산한다.
 
-**쓰이는 곳:** 안테나는 전자기파를 보내고 받을 수 있다. 라디오의 주파수와 안테나 크기가 관련되는 이유를 파장으로 설명할 수 있다.
+**쓰이는 곳:** Wi-Fi·블루투스 안테나 설계, 광통신, 카메라 센서, 열화상 카메라는 모두 전자기파의 파장과 주파수 대역을 활용한다.
 
-**본문 절:** 전자기파는 무엇이 전달되는가 · 파장과 주파수 · 입문에서 연결되는 주제
+**본문 절:** 전자기파의 구조와 $c = \lambda f$ · 전자기파 스펙트럼과 실생활 예시
 
-**구성:** 확인 문제 4 · 그림 1 · 이미지 1
+**구성:** 확인 문제 5 · 출력 예측 1 · 실습 1 · 코드 셀 1 · 그림 1 · 이미지 1
+
+**실습**
+
+- `ex1` 전자기파 파장·1/4 파장 안테나 길이와 대역 분류
 
 **브라우저 실험 · 주파수를 바꾸고 파장 비교하기**
 
-1. 100 MHz에서 두 점선 사이 거리인 파장을 읽으십시오. 같은 순간을 그린 곡선에서 한 마루와 그 오른쪽 마루의 간격도 비교하십시오.
-2. 주파수를 200 MHz와 300 MHz로 올릴 때의 파장을 각각 예상한 뒤 화면에서 확인하십시오.
-3. 가로축이 시간 대신 위치일 때 그림에서 무엇을 잴 수 있는지 한 문장으로 설명하십시오.
+1. $100\,\mathrm{MHz}$에서 두 마루 사이의 간격(파장)을 읽으십시오.
+2. 주파수를 $200\,\mathrm{MHz}$와 $300\,\mathrm{MHz}$로 올릴 때의 파장을 먼저 계산한 뒤 화면과 비교하십시오.
+
+**참고 자료**
+
+- [OpenStax · The Electromagnetic Spectrum (16.5)](https://openstax.org/books/university-physics-volume-2/pages/16-5-the-electromagnetic-spectrum) — 전자기파 횡파 구조, $c = \lambda f$, 스펙트럼 대역별 파장과 활용 (영문)
 
 ## 보충 레슨
 
@@ -100,19 +114,23 @@
 
 ### 4. 자기력이 도선을 움직이는 원리
 
-보충 · 10분 · [본문 원본](../../src/content/modules/magnetism-induction/magnetic-force.ts)
+보충 · 20분 · [본문 원본](../../src/content/modules/magnetism-induction/magnetic-force.ts) · [실습 원본](../../src/content/modules/magnetism-induction/labs/magnetic-force.ts)
 
-**학습 목표:** 전류가 흐르는 직선 도선이 외부 자기장에서 받는 힘을 구하고, 코일이 회전하는 이유를 설명한다.
+**학습 목표:** 전류 도선의 자기력($F = BIL\sin\theta$)과 이동 전하의 로런츠 힘($F = qvB\sin\theta$)을 계산하고 직류 전동기 회전 원리를 설명한다.
 
-**쓰이는 곳:** 전동기는 외부 자기장 속에서 코일의 양쪽에 작용하는 자기력으로 회전한다.
+**쓰이는 곳:** 전기 에너지를 기계적 회전으로 바꾸는 직류 전동기, 스피커 진동판, 자기장을 전압으로 감지하는 홀(Hall) 센서는 모두 자기력의 응용이다.
 
-**본문 절:** 전류가 흐르는 도선이 힘을 받는 조건 · 오른손으로 힘 방향 찾기 · 코일 양쪽 힘이 회전을 만든다
+**본문 절:** 전류 도선과 이동 전하가 받는 자기력 · 오른손 법칙과 직류 전동기 코일의 돌림힘
 
-**구성:** 확인 문제 4
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 1 · 코드 셀 1 · 그림 1
+
+**실습**
+
+- `ex1` 도선 자기력과 로런츠 힘 계산
 
 **참고 자료**
 
-- [OpenStax · Magnetic Force on a Current-Carrying Conductor](https://openstax.org/books/university-physics-volume-2/pages/11-4-magnetic-force-on-a-current-carrying-conductor) — 직선 도선에 작용하는 자기력과 방향 예제 (영문)
+- [OpenStax · Magnetic Force & Lorentz Force (11.2~11.5)](https://openstax.org/books/university-physics-volume-2/pages/11-4-magnetic-force-on-a-current-carrying-conductor) — 도선 자기력 $F = BIL\sin\theta$, 로런츠 힘, 직류 전동기 돌림힘 (영문)
 
 ## 백지 복습
 

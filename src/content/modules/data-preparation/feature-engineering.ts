@@ -183,14 +183,14 @@ print(pd.cut(s, bins=[0, 60, 85, 200], labels=["small", "mid", "large"]).tolist(
     },
     {
       key: "p2",
-      question: "면적을 세 구간으로 나눈다. 경계값이 어느 구간에 들어가는지 생각해 출력을 예측하십시오.",
+      question: "`right=False`를 주어 왼쪽 끝을 포함하는 구간 `[0, 60)`, `[60, 85)`, `[85, 200)`으로 나눈다. 경계값 60과 85가 어느 구간에 들어가는지 생각해 출력을 예측하십시오.",
       code: py`
 import pandas as pd
 area = pd.Series([50, 60, 85, 120])
-print(pd.cut(area, bins=[0, 60, 85, 200], labels=["small", "mid", "large"]).tolist())
+print(pd.cut(area, bins=[0, 60, 85, 200], labels=["small", "mid", "large"], right=False).tolist())
 `,
-      expected: "['small', 'small', 'mid', 'large']",
-      explanation: "`pd.cut`의 구간은 기본으로 오른쪽 끝을 포함한다($(0, 60]$, $(60, 85]$, $(85, 200]$). 그래서 60은 `small`, 85는 `mid`다. 왼쪽 끝을 포함하려면 `right=False`를 준다.",
+      expected: "['small', 'mid', 'large', 'large']",
+      explanation: "`right=False`를 주면 구간이 왼쪽 끝을 포함하고 오른쪽 끝을 제외한다($[0, 60)$, $[60, 85)$, $[85, 200)$). 따라서 50은 `small`, 60은 `mid`, 85와 120은 `large`가 된다. 기본값(`right=True`)과 경계값 처리가 반대다.",
     },
   ],
   descriptive: [

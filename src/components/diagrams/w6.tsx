@@ -38,7 +38,7 @@ export function LlmPipeline() {
           </g>
         );
       })}
-      <Label x={340} y={190} text="④ 추론 시 계산·도구·검색으로 확장 (W7)" color={inkMuted} />
+      <Label x={340} y={190} text="④ 추론 시 계산·도구·검색으로 확장 (LLM 시스템·에이전트)" color={inkMuted} />
     </DiagramFrame>
   );
 }

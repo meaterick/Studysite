@@ -21,7 +21,7 @@
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
 | 1 | [미분과 도함수](#lesson-derivatives) | 핵심 | 45분 | #23 미분과 도함수, 변화율 |
-| 2 | [편미분과 기울기](#lesson-gradient) | 핵심 | 45분 | #24 편미분과 기울기 |
+| 2 | [편미분과 기울기](#lesson-gradient) | 핵심 | 50분 | #24 편미분과 기울기 |
 | 3 | [연쇄법칙](#lesson-chain-rule) | 핵심 | 50분 | #25 연쇄법칙과 합성함수의 미분 |
 | 4 | [최솟값과 경사하강법](#lesson-gradient-descent) | 핵심 | 60분 | #26 최솟값·최댓값, 경사하강법 |
 | 5 | [경사하강법의 수렴 조건과 조건수](#lesson-gd-convergence) | 심화 | 40분 | — |
@@ -60,7 +60,7 @@
 
 ### 2. 편미분과 기울기
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/calculus-optimization/gradient.ts) · [실습 원본](../../src/content/modules/calculus-optimization/labs/gradient.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/calculus-optimization/gradient.ts) · [실습 원본](../../src/content/modules/calculus-optimization/labs/gradient.ts)
 
 **학습 목표:** 다변수 함수의 편미분을 계산해 기울기 벡터를 만들고, 기울기가 함수가 가장 빠르게 증가하는 방향이며 등고선에 수직이라는 사실을 방향도함수로 설명하며, 파라미터와 같은 모양의 기울기를 수치미분으로 검산한다.
 

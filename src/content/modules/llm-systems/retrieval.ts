@@ -18,12 +18,14 @@ export default defineLesson({
 질문 벡터 $q$와 문서 벡터 $d$의 코사인 유사도는 다음과 같다([[lesson:dot-product]]).
 
 \`\`\`math
-\cos(\theta) = \dfrac{q \cdot d}{|q||d|}
+\cos(\theta) = \dfrac{q \cdot d}{\lVert q \rVert \lVert d \rVert}
 \`\`\`
 
 ### 전수 비교와 ANN
 
-질문 벡터를 저장된 모든 문서 벡터와 비교하는 **전수 비교**(brute-force search)는 벡터가 $n$개, 차원이 $d$일 때 질의 하나에 $O(nd)$번의 곱셈이 든다. 768차원 벡터 1억 개라면 질의 하나에 약 $7.7 \times 10^{10}$번이다. 그래서 대규모 검색에서는 **근사 최근접 이웃 탐색**(ANN, approximate nearest neighbor)을 쓴다. 벡터를 미리 비슷한 것끼리 묶어 두거나(IVF) 여러 층의 그래프로 연결해 두고(HNSW), 질의와 가까울 가능성이 높은 일부 벡터만 비교한다. 실제 최근접 이웃 중 일부를 놓칠 수 있는 대신(재현율이 100%보다 조금 낮아지는 대신) 속도가 크게 빨라진다. 이런 인덱스에 벡터를 저장하고 갱신하며 질의를 처리하는 시스템이 **벡터 데이터베이스**(Pinecone, Weaviate, Milvus, pgvector 등)다. 인덱스의 속도와 재현율의 관계, 날짜나 권한 같은 조건으로 거르는 메타데이터 필터의 문제는 [[lesson:ann-indexes]]에서 다룬다.
+질문 벡터를 저장된 모든 문서 벡터와 비교하는 **전수 비교**(brute-force search)는 벡터가 $n$개, 차원이 $d$일 때 질의 하나에 $O(nd)$번의 곱셈이 든다. 768차원 벡터 1억 개라면 질의 하나에 약 $7.7 \times 10^{10}$번이다. 그래서 대규모 검색에서는 **근사 최근접 이웃 탐색**(ANN, approximate nearest neighbor)을 쓴다. 벡터를 미리 비슷한 것끼리 묶어 두거나(IVF) 여러 층의 그래프로 연결해 두고(HNSW), 질의와 가까울 가능성이 높은 일부 벡터만 비교한다.
+
+실제 최근접 이웃 중 일부를 놓칠 수 있는 대신(재현율이 100%보다 조금 낮아지는 대신) 속도가 크게 빨라진다. 이런 인덱스에 벡터를 저장하고 갱신하며 질의를 처리하는 시스템이 **벡터 데이터베이스**(Pinecone, Weaviate, Milvus, pgvector 등)다. 인덱스의 속도와 재현율의 관계, 날짜나 권한 같은 조건으로 거르는 메타데이터 필터의 문제는 [[lesson:ann-indexes]]에서 다룬다.
 
 ### Sparse 검색: BM25
 

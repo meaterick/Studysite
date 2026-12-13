@@ -27,7 +27,7 @@
 | 1 | [GPIO와 디지털 입출력 회로](#lesson-gpio-electrical-io) | 핵심 | 20분 | — |
 | 2 | [인터럽트, NVIC와 동시성 기초](#lesson-interrupts-nvic-concurrency) | 핵심 | 20분 | — |
 | 3 | [하드웨어 타이머와 PWM 제어](#lesson-timers-pwm-control) | 핵심 | 25분 | — |
-| 4 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 20분 | — |
+| 4 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 30분 | — |
 | 5 | [DMA와 CPU 부하 절감](#lesson-dma-zero-copy) | 보충 | 10분 | — |
 
 ## 핵심 레슨
@@ -75,7 +75,7 @@
 
 **참고 자료**
 
-- [Arm Developer · Cortex-M33 NVIC Register Summary](https://developer.arm.com/documentation/100230/latest/behavioral-sol/nvic-register-summary) — NVIC 레지스터 구조(ISER, ICER, ISPR, IPR)와 메모리 맵 공식 문서 (영문)
+- [Arm Developer · Cortex-M4 Generic User Guide (NVIC)](https://developer.arm.com/documentation/dui0553/latest/) — NVIC 레지스터 구조(ISER, ICER, ISPR, IPR)와 예외 모델 공식 문서 (영문)
 - [Lee & Seshia · Introduction to Embedded Systems (Ch. 10 Interrupts)](https://ptolemy.berkeley.edu/books/leeseshia/) — 인터럽트 기반 동시성, 임계 구역과 경쟁 상태 분석 (영문)
 
 <a id="lesson-timers-pwm-control"></a>
@@ -88,7 +88,7 @@
 
 **쓰이는 곳:** 정확한 주기 샘플링, LED 밝기 조절, DC·서보 모터 제어는 모두 소프트웨어 지연 루프가 아니라 하드웨어 타이머로 만든다.
 
-**본문 절:** 하드웨어 타이머의 3대 핵심 레지스터 · PWM(펄스 폭 변조)과 평균 전압 · 32비트 밀리초 카운터 랩어라운드와 안전한 타임아웃
+**본문 절:** 하드웨어 타이머의 3대 핵심 레지스터 · PWM(펄스 폭 변조)과 평균 전압 · 32비트 밀리초 카운터 랩어라운드와 안전한 타임아웃 · 주변장치 클록(RCC)과 고전류 부하 구동 주의
 
 **구성:** 확인 문제 4 · 실습 1 · 코드 셀 1 · 그림 1
 
@@ -111,7 +111,7 @@
 
 ### 4. ADC와 아날로그 센서 계측
 
-핵심 · 20분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/adc-sampling-sensors.ts)
+핵심 · 30분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/adc-sampling-sensors.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/adc-sampling-sensors.ts)
 
 **학습 목표:** N비트 ADC의 1 LSB 크기와 양자화 오차를 계산하고, 나이퀴스트 표본화 조건과 디지털 필터로 센서 신호를 해석한다.
 
@@ -119,7 +119,11 @@
 
 **본문 절:** 표본화와 양자화 · 나이퀴스트 조건과 에일리어싱 · 센서 노이즈를 줄이는 지수 이동 평균(EMA) 필터
 
-**구성:** 확인 문제 4 · 서술형 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+
+**실습**
+
+- `ex1` ADC 전압·분압 센서 복원과 누산기 정수 EMA 필터
 
 **브라우저 실험 · ADC 분해능(4~12비트)과 양자화 오차 측정**
 

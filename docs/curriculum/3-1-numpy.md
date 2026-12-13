@@ -20,7 +20,7 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [NumPy 배열, 축, 형태, 자료형](#lesson-numpy-arrays) | 핵심 | 50분 | #37 NumPy 배열, 축, 형태, 자료형 |
+| 1 | [NumPy 배열, 축, 형태, 자료형](#lesson-numpy-arrays) | 핵심 | 55분 | #37 NumPy 배열, 축, 형태, 자료형 |
 | 2 | [인덱싱, 불리언 마스킹, 브로드캐스팅](#lesson-array-indexing) | 핵심 | 55분 | #38 배열 인덱싱, 불리언 마스킹, 브로드캐스팅 |
 | 3 | [벡터화 연산과 난수 시드](#lesson-vectorization) | 핵심 | 45분 | #39 벡터화 연산과 난수 시드 |
 
@@ -30,15 +30,15 @@
 
 ### 1. NumPy 배열, 축, 형태, 자료형
 
-핵심 · 50분 · [본문 원본](../../src/content/modules/numpy/numpy-arrays.ts) · [실습 원본](../../src/content/modules/numpy/labs/numpy-arrays.ts)
+핵심 · 55분 · [본문 원본](../../src/content/modules/numpy/numpy-arrays.ts) · [실습 원본](../../src/content/modules/numpy/labs/numpy-arrays.ts)
 
 **학습 목표:** NumPy 배열을 만들고 자료형(dtype)을 확인·변환하며, 원소별 연산과 축(axis)을 지정한 집계의 결과와 그 모양을 실행 전에 예측한다.
 
 **쓰이는 곳:** 머신러닝 라이브러리는 데이터와 파라미터를 모두 NumPy 배열이나 같은 규칙을 따르는 텐서로 다룬다([5-2 PyTorch 텐서, 데이터 로더, 학습 루프, GPU](5-2-deep-training.md#lesson-pytorch)). pandas의 열도 내부적으로 NumPy 배열이고([3-2 pandas의 Series와 DataFrame](3-2-pandas.md#lesson-dataframes)), 배열의 자료형은 메모리 사용량과 계산 정밀도를 정한다.
 
-**본문 절:** 리스트 대신 배열을 쓰는 이유 · 배열 만들기 · 자료형 · 원소별 연산 · 축을 따라 집계하기 · 1차원 배열과 2차원 배열을 구분하기
+**본문 절:** 리스트 대신 배열을 쓰는 이유 · 배열 만들기 · 자료형 · 원소별 연산 · 축을 따라 집계하기 · 1차원 배열과 2차원 배열을 구분하기 · 배열 합치기: concatenate, vstack, column_stack
 
-**구성:** 확인 문제 6 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 6 · 그림 2
+**구성:** 확인 문제 6 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 7 · 그림 3
 
 **실습**
 

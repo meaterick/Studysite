@@ -29,6 +29,7 @@
 
 ## 검토 기록
 
+- 2026-12-12 · [학습자료 전문가 전수 검토 및 전면 보완](development/concept-audit-2026-12-12.md)
 - 2026-11-26 · [학습자료 개념 감사](development/concept-audit-2026-11-26.md)
 - 2026-11-23 · [단계별 학습 보완](development/step-by-step-learning-2026-11-23.md) · [보안 점검](archive/security-review-2026-11-23.md)
 - 2026-11-05 · [커리큘럼 구조](archive/design/curriculum-structure-review-2026-11-05.md) · [콘텐츠 품질](development/content-review-2026-11-05.md) · [한국어 문장](development/korean-style-review-2026-11-05.md) · [후속 반영](development/review-followups-2026-11-05.md)

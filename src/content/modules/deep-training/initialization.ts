@@ -7,7 +7,7 @@ export default defineLesson({
   tier: "core",
   concepts: ["initialization-normalization"],
   goal: "역전파에서 국소 미분이 층마다 곱해져 기울기가 소실되거나 폭주하는 원리와 dead ReLU 문제를 설명하고, 가중치를 같은 값으로 초기화하면 안 되는 이유를 확인하며, $\\mathrm{Var}(z) \\approx \\text{fan\\_in}\\cdot\\mathrm{Var}(w)\\cdot\\mathrm{Var}(x)$에서 Xavier·He 초기화를 유도해 깊은 신경망의 활성화 크기를 비교한다.",
-  why: "깊은 신경망이 학습되지 않는 가장 흔한 원인은 기울기가 앞쪽 층에 도달하기 전에 사라지거나 지나치게 커지는 것이다. 초기화는 PyTorch의 층이 기본으로 해 주지만([[lesson:pytorch]]), 층을 직접 만들거나 깊이를 늘릴 때 활성화의 크기가 유지되는지 확인할 수 있어야 한다. 정규화 층([[lesson:normalization-layers]])과 잔차 연결([[lesson:dropout-residual]])도 같은 문제를 다룬다.",
+  why: "깊은 신경망이 학습되지 않는 가장 흔한 원인은 기울기가 앞쪽 층에 도달하기 전에 사라지거나 지나치게 커지는 것이다. [[lesson:pytorch]]에서 쓴 PyTorch의 `nn.Linear`는 기본 초기화를 적용해 주지만, `nn.Module`로 층을 직접 설계하거나 깊이를 늘릴 때 활성화의 크기가 유지되는지 확인할 수 있어야 한다. 정규화 층([[lesson:normalization-layers]])과 잔차 연결([[lesson:dropout-residual]])도 같은 문제를 다룬다.",
   body: md`
 ### 기울기 소실과 폭주
 

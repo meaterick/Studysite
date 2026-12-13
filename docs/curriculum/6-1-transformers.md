@@ -21,14 +21,15 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [토큰화, 서브워드, 토큰 임베딩, 위치 정보](#lesson-tokenization) | 핵심 | 45분 | #73 토큰화, 서브워드, 토큰 임베딩, 위치 정보 |
+| 1 | [토큰화, 서브워드, 토큰 임베딩, 위치 정보](#lesson-tokenization) | 핵심 | 50분 | #73 토큰화, 서브워드, 토큰 임베딩, 위치 정보 |
 | 2 | [어텐션의 필요성: Seq2Seq의 병목](#lesson-attention-motivation) | 핵심 | 40분 | #74 쿼리·키·값, 셀프 어텐션, 트랜스포머 |
 | 3 | [셀프 어텐션: 쿼리·키·값](#lesson-self-attention) | 핵심 | 45분 | #74 쿼리·키·값, 셀프 어텐션, 트랜스포머 |
 | 4 | [멀티헤드 어텐션과 인과 마스크](#lesson-multi-head-attention) | 핵심 | 45분 | #74 쿼리·키·값, 셀프 어텐션, 트랜스포머 |
-| 5 | [트랜스포머 디코더 블록](#lesson-transformer-block) | 핵심 | 40분 | #74 쿼리·키·값, 셀프 어텐션, 트랜스포머 |
-| 6 | [긴 문맥의 비용: 온라인 softmax와 FlashAttention](#lesson-efficient-attention) | 심화 | 30분 | — |
+| 5 | [트랜스포머 디코더 블록](#lesson-transformer-block) | 핵심 | 45분 | #74 쿼리·키·값, 셀프 어텐션, 트랜스포머 |
+| 6 | [긴 문맥의 비용: 온라인 softmax와 FlashAttention](#lesson-efficient-attention) | 심화 | 35분 | — |
 | 7 | [선형 어텐션](#lesson-linear-attention) | 심화 | 30분 | — |
 | 8 | [위치 인코딩의 수학과 길이 외삽](#lesson-position-extrapolation) | 심화 | 35분 | — |
+| 9 | [트랜스포머의 크기 계산](#lesson-transformer-params) | 심화 | 35분 | — |
 
 ## 핵심 레슨
 
@@ -36,7 +37,7 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
 
 ### 1. 토큰화, 서브워드, 토큰 임베딩, 위치 정보
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/transformers/tokenization.ts) · [실습 원본](../../src/content/modules/transformers/labs/tokenization.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/transformers/tokenization.ts) · [실습 원본](../../src/content/modules/transformers/labs/tokenization.ts)
 
 **학습 목표:** BPE가 가장 자주 나오는 쌍을 반복해서 병합해 어휘를 만드는 과정을 직접 계산하고 OOV 완화·한국어 토큰 수·철자 세기 약점과의 관계를 설명하며, 토큰 임베딩에 사인파 위치 인코딩을 더해 Transformer의 입력을 만든다.
 
@@ -152,13 +153,13 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
 
 ### 5. 트랜스포머 디코더 블록
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/transformers/transformer-block.ts) · [실습 원본](../../src/content/modules/transformers/labs/transformer-block.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/transformers/transformer-block.ts) · [실습 원본](../../src/content/modules/transformers/labs/transformer-block.ts)
 
 **학습 목표:** 마스크 없는 self-attention이 순열 등변 연산이라 위치 정보가 필요한 이유와 causal mask가 이를 바꾸는 방식을 설명하고, GPT형 디코더 블록에서 attention, MLP, 잔차 연결, LayerNorm이 맡는 역할을 코드로 확인한다.
 
-**쓰이는 곳:** GPT를 포함한 현재의 LLM은 이 레슨의 디코더 블록을 수십 개 쌓은 구조다([6-2 LLM 구조: BERT, GPT, T5](6-2-llm-training.md#lesson-llm-architectures)). 블록의 구성 요소별 역할을 알아야 모델의 파라미터 수와 계산량을 계산할 수 있고([6-4 트랜스포머의 크기 계산](6-4-llm-agents-ops.md#lesson-transformer-params)), 미니 GPT 블록을 직접 구현할 수 있다.
+**쓰이는 곳:** GPT를 포함한 현재의 LLM은 이 레슨의 디코더 블록을 수십 개 쌓은 구조다([6-2 LLM 구조: BERT, GPT, T5](6-2-llm-training.md#lesson-llm-architectures)). 블록의 구성 요소별 역할을 알아야 모델의 파라미터 수와 계산량을 계산할 수 있고([6-1 트랜스포머의 크기 계산](#lesson-transformer-params)), 미니 GPT 블록을 직접 구현할 수 있다.
 
-**본문 절:** 인코더와 디코더 · 위치 정보가 필요한 이유 · Attention과 MLP · 잔차 연결과 LayerNorm
+**본문 절:** 인코더와 디코더 · 위치 정보가 필요한 이유 · Attention과 MLP · 잔차 연결과 LayerNorm · 현대 LLM 블록의 표준 변경: Pre-LN, RMSNorm, SwiGLU
 
 **구성:** 확인 문제 6 · 출력 예측 1 · 서술형 2 · 실습 1 · 코드 셀 2 · 그림 3 · 이미지 1
 
@@ -183,7 +184,7 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
 
 ### 6. 긴 문맥의 비용: 온라인 softmax와 FlashAttention
 
-심화 · 30분 · [본문 원본](../../src/content/modules/transformers/efficient-attention.ts) · [실습 원본](../../src/content/modules/transformers/labs/efficient-attention.ts)
+심화 · 35분 · [본문 원본](../../src/content/modules/transformers/efficient-attention.ts) · [실습 원본](../../src/content/modules/transformers/labs/efficient-attention.ts)
 
 **학습 목표:** 최댓값을 빼는 안전한 softmax와 온라인 softmax 갱신식을 유도하고 구현하며, FlashAttention이 GPU 메모리 계층에서 HBM 읽기·쓰기를 줄여 빨라지는 이유와 한계를 설명한다.
 
@@ -261,6 +262,33 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
 - [Su et al. (2021) — RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864) — RoPE 원 논문 (영문)
 - [Chen et al. (2023) — Extending Context Window of Large Language Models via Positional Interpolation](https://arxiv.org/abs/2306.15595) — 위치 보간 (영문)
 - [Peng et al. (2023) — YaRN](https://arxiv.org/abs/2309.00071) — 주파수별 보간으로 문맥 확장 (영문)
+
+<a id="lesson-transformer-params"></a>
+
+### 9. 트랜스포머의 크기 계산
+
+심화 · 35분 · [본문 원본](../../src/content/modules/transformers/transformer-params.ts) · [실습 원본](../../src/content/modules/transformers/labs/transformer-params.ts)
+
+**학습 목표:** 디코더 블록의 파라미터가 약 $12d^2$인 이유를 구성 요소별로 계산하고, 토큰당 연산량 $2N$·학습 연산량 $6ND$, 추론 가중치·학습 상태·KV 캐시의 메모리를 계산한다.
+
+**쓰이는 곳:** 모델카드의 파라미터 수와 학습 토큰 수만으로 학습 비용, 추론에 필요한 GPU 메모리, 긴 문맥에서의 KV 캐시 크기를 어림할 수 있어야 모델과 하드웨어를 고를 수 있다. 스케일링 법칙의 $C \approx 6ND$와 서빙 비용의 메모리 계산도 이 레슨의 계산에서 나온다.
+
+**본문 절:** 블록 하나의 파라미터: 약 $12d^2$ · 연산량: 토큰당 약 $2N$, 학습은 약 $6N$ · 메모리: 가중치·학습 상태·KV 캐시
+
+**구성:** 확인 문제 6 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 2
+
+**실습**
+
+- `ex1` GPT형 모델의 파라미터·연산량·메모리 계산기
+
+**서술형**
+
+- `d1` 은닉 차원 $d$인 디코더 블록 하나의 파라미터가 약 $12d^2$인 이유를 구성 요소별로 설명하라. 파라미터 $N$인 모델이 토큰당 약 $2N$ FLOPs(학습은 약 $6N$)를 쓰는 이유와, 혼합 정밀도 Adam 학습에 파라미터당 약 16바이트가 드는 이유도 쓰라.
+
+**참고 자료**
+
+- [Kaplan et al. (2020) — Scaling Laws for Neural Language Models, 2.1절](https://arxiv.org/abs/2001.08361) — 파라미터 수와 FLOPs 계산의 표준 근사 (영문)
+- [EleutherAI — Transformer Math 101](https://blog.eleuther.ai/transformer-math/) — 학습 메모리와 연산량 계산 정리 (영문)
 
 ## 백지 복습
 

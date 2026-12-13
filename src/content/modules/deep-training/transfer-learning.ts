@@ -15,7 +15,7 @@ export default defineLesson({
 
 전이학습은 두 방식으로 나뉜다.
 
-- **특성 추출**(feature extraction): 사전학습한 층을 모두 고정하고(\`requires_grad = False\`로 두어 기울기를 계산하지 않는다), 마지막 분류층만 새 문제의 클래스 수에 맞게 바꿔 학습한다.
+- **특성 추출**(feature extraction): [[lesson:pytorch]]에서 배운 autograd 설정을 활용해 사전학습한 층의 파라미터를 \`requires_grad = False\`로 고정하고(기울기를 계산하지 않는다), 마지막 분류층만 새 문제의 클래스 수에 맞게 바꿔 학습한다.
 - **미세조정**(fine-tuning): 새 분류층과 함께 사전학습한 층의 가중치도 작은 학습률로 갱신한다.
 
 데이터의 양과, 새 데이터가 사전학습 데이터와 얼마나 비슷한지에 따라 방식을 고른다.

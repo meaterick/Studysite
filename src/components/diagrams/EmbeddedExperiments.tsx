@@ -212,12 +212,14 @@ export function TimerPwmExperiment() {
 
 const bitOptions = [4, 8, 10, 12] as const;
 const vrefOptions = [3.3, 5.0] as const;
-const adcPlot = { left: 52, top: 24, width: 374, height: 158 };
+const adcViewOptions = ["자동 확대 (고분해능)", "전체 범위 (0~Vref)"] as const;
+const adcPlot = { left: 58, top: 24, width: 368, height: 158 };
 
 export function AdcQuantizationExperiment() {
   const [bits, setBits] = useState<(typeof bitOptions)[number]>(4);
   const [vref, setVref] = useState<(typeof vrefOptions)[number]>(3.3);
   const [vinRatio, setVinRatio] = useState<number>(50);
+  const [viewMode, setViewMode] = useState<(typeof adcViewOptions)[number]>("자동 확대 (고분해능)");
 
   const levels = 2 ** bits;
   const lsb = vref / levels;
@@ -226,19 +228,39 @@ export function AdcQuantizationExperiment() {
   const reconstructed = code * lsb;
   const quantError = vin - reconstructed;
 
-  const x = linear(0, vref, adcPlot.left, adcPlot.left + adcPlot.width);
-  const y = linear(0, vref, adcPlot.top + adcPlot.height, adcPlot.top);
+  const isZoomed = bits >= 8 && viewMode === "자동 확대 (고분해능)";
+  const windowSteps = 10;
+  const startCode = isZoomed ? Math.max(0, Math.min(levels - windowSteps, code - Math.floor(windowSteps / 2))) : 0;
+  const endCode = isZoomed ? startCode + windowSteps : levels;
+  const vMin = isZoomed ? startCode * lsb : 0;
+  const vMax = isZoomed ? endCode * lsb : vref;
 
-  // For visualization, draw full staircase for 4-bit (16 steps) or sampled curve for higher bits
-  const stepCount = Math.min(levels, 32);
+  const x = linear(vMin, vMax, adcPlot.left, adcPlot.left + adcPlot.width);
+  const y = linear(vMin, vMax, adcPlot.top + adcPlot.height, adcPlot.top);
+
   const stairPts: [number, number][] = [];
-  for (let i = 0; i < stepCount; i++) {
-    const v0 = (i / stepCount) * vref;
-    const v1 = ((i + 1) / stepCount) * vref;
-    const qv = (Math.floor((v0 / vref) * levels) / levels) * vref;
-    stairPts.push([x(v0), y(qv)], [x(v1), y(qv)]);
+  if (isZoomed || levels <= 256) {
+    for (let c = startCode; c < endCode; c++) {
+      const v0 = c * lsb;
+      const v1 = (c + 1) * lsb;
+      const qv = c * lsb;
+      stairPts.push([x(v0), y(qv)], [x(v1), y(qv)]);
+    }
+  } else {
+    // Full-range view for 10/12-bit: evaluate exact quantization at sub-pixel intervals and include the sampled step
+    const samples = 368;
+    const vs: number[] = [];
+    for (let i = 0; i <= samples; i++) vs.push((i / samples) * vref);
+    vs.push(code * lsb, vin, Math.min(vref, (code + 1) * lsb));
+    vs.sort((a, b) => a - b);
+    for (const v of vs) {
+      const c = Math.min(levels - 1, Math.floor(v / lsb));
+      stairPts.push([x(v), y(c * lsb)]);
+    }
   }
   const stairPath = linePath(stairPts);
+  const tickFmt = (v: number) => (isZoomed ? v.toFixed(3) : Number(v.toFixed(2)).toString());
+  const ticks = [vMin, (vMin + vMax) / 2, vMax];
 
   return (
     <DiagramFrame
@@ -251,6 +273,7 @@ export function AdcQuantizationExperiment() {
           <ControlRow>
             <PresetButtons label="분해능 (N비트)" options={bitOptions} value={bits} onChange={setBits} formatLabel={(v) => `${v}-bit`} />
             <PresetButtons label="기준 전압 (Vref)" options={vrefOptions} value={vref} onChange={setVref} formatLabel={(v) => `${v.toFixed(1)} V`} />
+            <PresetButtons label="표시 구간" options={adcViewOptions} value={viewMode} onChange={setViewMode} />
           </ControlRow>
           <Slider
             label="아날로그 입력 전압 (Vin)"
@@ -273,21 +296,31 @@ export function AdcQuantizationExperiment() {
           />
         </div>
       }
-      caption="점선은 이상적인 연속 직선이고 파란 계단선은 디지털 코드의 복원 전압이다. 분해능이 높을수록 계단이 촘촘해져 1 LSB와 양자화 오차가 줄어든다."
+      caption="점선은 이상적인 연속 직선이고 파란 계단선은 디지털 코드의 복원 전압이다. 8비트 이상에서는 선택한 입력 전압 주변 10 LSB 구간을 확대해 실제 계단 크기와 양자화 오차를 정밀하게 보여 준다."
     >
       <Axes
         {...adcPlot}
         sx={x}
         sy={y}
-        xTicks={[0, Number((vref / 2).toFixed(2)), vref]}
-        yTicks={[0, Number((vref / 2).toFixed(2)), vref]}
+        xTicks={ticks}
+        yTicks={ticks}
+        fmtX={tickFmt}
+        fmtY={tickFmt}
         xLabel="입력 전압 Vin (V)"
         yLabel="복원 전압 (V)"
       />
-      <line x1={x(0)} y1={y(0)} x2={x(vref)} y2={y(vref)} stroke={inkMuted} strokeDasharray="4 3" />
+      <line x1={x(vMin)} y1={y(vMin)} x2={x(vMax)} y2={y(vMax)} stroke={inkMuted} strokeDasharray="4 3" />
       <path d={stairPath} fill="none" stroke={colors.blue} strokeWidth="2.2" />
-      <line x1={x(vin)} y1={y(0)} x2={x(vin)} y2={y(reconstructed)} stroke={colors.orange} strokeDasharray="3 3" />
+      <line x1={x(vin)} y1={y(vMin)} x2={x(vin)} y2={y(reconstructed)} stroke={colors.orange} strokeDasharray="3 3" />
+      {quantError > 0 && (
+        <line x1={x(vin)} y1={y(reconstructed)} x2={x(vin)} y2={y(vin)} stroke={colors.red} strokeWidth="2.2" />
+      )}
       <circle cx={x(vin)} cy={y(reconstructed)} r="4.5" fill={colors.orange} />
+      <text x={adcPlot.left + 8} y={adcPlot.top + 13} fontSize="10" fontWeight="600" fill={inkSecondary}>
+        {isZoomed
+          ? `확대: 코드 ${startCode}~${endCode - 1} (10 LSB, 폭 ${fmt(lsb * windowSteps * 1000)} mV)`
+          : `전체 범위: 0~${vref.toFixed(1)} V (${levels.toLocaleString("ko-KR")}단계)`}
+      </text>
     </DiagramFrame>
   );
 }

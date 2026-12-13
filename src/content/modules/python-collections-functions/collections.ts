@@ -161,6 +161,7 @@ print(len(config))            # 2
 | --- | --- |
 | \`d[k]\` | 키 k의 값. 키가 없으면 \`KeyError\` |
 | \`d.get(k, 기본값)\` | 키 k의 값. 키가 없으면 기본값(생략하면 \`None\`) |
+| \`d.setdefault(k, 기본값)\` | 키 k가 있으면 그 값을 돌려주고, 없으면 기본값을 넣어 저장한 뒤 돌려준다 |
 | \`d[k] = v\` | 추가하거나 값을 바꾼다 |
 | \`del d[k]\`, \`d.pop(k)\` | 키 k를 지운다 |
 | \`k in d\` | 키가 있는지 검사(값이 아니라 **키**를 검사한다) |
@@ -238,6 +239,22 @@ for word in text.split():
 print(counts)                        # {'the': 3, 'model': 2, 'learns': 1, 'data': 1, 'and': 1, 'improves': 1}
 print(max(counts, key=counts.get))   # the
 \`\`\`
+
+**그룹별로 모으기: \`setdefault\`.** 과목별 점수 목록처럼 같은 키에 속하는 값들을 리스트로 모을 때는 \`dict.setdefault(key, default)\`가 유용하다. \`d.setdefault(k, [])\`는 키 \`k\`가 이미 있으면 기존 리스트를 돌려주고, 없으면 \`d[k] = []\`로 빈 리스트를 먼저 저장한 뒤 그 리스트를 돌려준다. \`get()\`은 없는 키를 딕셔너리에 저장하지 않지만 \`setdefault()\`는 저장까지 한 번에 처리한다.
+
+\`\`\`python
+records = [("수학", 90), ("영어", 85), ("수학", 78), ("영어", 92)]
+groups = {}
+for subject, score in records:
+    groups.setdefault(subject, []).append(score)
+print(groups)
+\`\`\`
+
+\`\`\`output
+{'수학': [90, 78], '영어': [85, 92]}
+\`\`\`
+
+\`if subject not in groups: groups[subject] = []\` 뒤에 \`groups[subject].append(score)\`를 쓰는 두 단계를 한 줄로 줄인 것이다.
 
 딕셔너리의 키에는 바뀔 수 없는 값(문자열, 숫자, 원소가 모두 바뀔 수 없는 튜플)만 쓸 수 있다. 리스트를 키로 쓰면 \`TypeError: unhashable type: 'list'\`가 난다. 값에는 리스트·딕셔너리를 포함해 어떤 자료형이든 쓸 수 있다.
 

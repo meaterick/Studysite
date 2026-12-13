@@ -3,11 +3,11 @@
 
 [전체 목차](README.md) · 트랙 6 생성형 AI와 언어 모델 · [모듈 원본](../../src/content/modules/llm-systems/index.ts)
 
-벡터 검색과 RAG, 검색 품질 지표, 환각과 LLM 평가
+벡터 검색과 RAG, 검색 품질 지표, 환각과 LLM 평가, 멀티모달 검색
 
 ## 목표 문제
 
-LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실과 다른 내용을 자연스러운 문장으로 생성할 수 있다. 이 모듈은 문서를 근거로 답하는 시스템을 만들고, 그 시스템이 얼마나 믿을 만한지 평가한다. 문서를 조각으로 나눠 벡터로 색인하고, 질문과 관련된 조각을 검색해 프롬프트에 넣는 RAG 파이프라인을 구현한다. 검색 품질을 Recall@k와 MRR로 측정하고, 환각의 원인을 분석하며, 골든셋과 LLM 채점관으로 시스템을 평가한다. 과제에서는 이 과정의 학습 자료로 QA 봇을 만들고, 골든셋으로 평가한 리포트를 작성한다. 도구를 호출하는 에이전트와 서빙·운영 모니터링은 다음 모듈([6-4 도구 호출과 에이전트 루프](6-4-llm-agents-ops.md#lesson-agents))에서 다룬다.
+LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실과 다른 내용을 자연스러운 문장으로 생성할 수 있다. 이 모듈은 문서를 근거로 답하는 시스템을 만들고, 그 시스템이 얼마나 믿을 만한지 평가한다. 문서를 조각으로 나눠 벡터로 색인하고, 질문과 관련된 조각을 검색해 프롬프트에 넣는 RAG 파이프라인을 구현한다. 검색 품질을 Recall@k와 MRR로 측정하고, 환각의 원인을 분석하며, 골든셋과 LLM 채점관으로 시스템을 평가한다. 보충·심화 레슨에서는 ANN 색인, CLIP·VLM 멀티모달 정렬, 대조 학습의 InfoNCE 손실과 평가 통계를 다룬다. 과제에서는 이 과정의 학습 자료로 QA 봇을 만들고, 골든셋으로 평가한 리포트를 작성한다. 도구를 호출하는 에이전트와 서빙·운영 모니터링은 다음 모듈([6-4 도구 호출과 에이전트 루프](6-4-llm-agents-ops.md#lesson-agents))에서 다룬다.
 
 ## 학습 목표
 
@@ -25,9 +25,10 @@ LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실�
 | 3 | [검색 품질 지표: Recall@k와 MRR](#lesson-retrieval-metrics) | 핵심 | 35분 | #77 벡터 검색, RAG, 도구 호출, 에이전트 |
 | 4 | [환각과 한계](#lesson-hallucination) | 핵심 | 40분 | #78 환각·안전성 평가, 모델 서빙, 추론 비용, 운영 모니터링 |
 | 5 | [LLM 평가와 안전성 평가](#lesson-llm-evaluation) | 핵심 | 40분 | #78 환각·안전성 평가, 모델 서빙, 추론 비용, 운영 모니터링 |
-| 6 | [근사 최근접 이웃 인덱스와 재순위화](#lesson-ann-indexes) | 보충 | 45분 | — |
-| 7 | [대조 학습의 수학: InfoNCE, 온도, 배치 크기](#lesson-contrastive-learning) | 심화 | 35분 | — |
-| 8 | [LLM 평가의 통계](#lesson-eval-statistics) | 심화 | 35분 | — |
+| 6 | [근사 최근접 이웃 인덱스와 재순위화](#lesson-ann-indexes) | 보충 | 50분 | — |
+| 7 | [멀티모달 모델: CLIP과 VLM](#lesson-multimodal) | 보충 | 50분 | — |
+| 8 | [대조 학습의 수학: InfoNCE, 온도, 배치 크기](#lesson-contrastive-learning) | 심화 | 35분 | — |
+| 9 | [LLM 평가의 통계](#lesson-eval-statistics) | 심화 | 35분 | — |
 
 ## 핵심 레슨
 
@@ -179,7 +180,7 @@ LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실�
 
 ### 6. 근사 최근접 이웃 인덱스와 재순위화
 
-보충 · 45분 · [본문 원본](../../src/content/modules/llm-systems/ann-indexes.ts) · [실습 원본](../../src/content/modules/llm-systems/labs/ann-indexes.ts)
+보충 · 50분 · [본문 원본](../../src/content/modules/llm-systems/ann-indexes.ts) · [실습 원본](../../src/content/modules/llm-systems/labs/ann-indexes.ts)
 
 **학습 목표:** IVF의 칸 수와 $n_\text{probe}$, HNSW의 $M$·efSearch, PQ 압축이 속도·재현율·메모리를 어떻게 맞바꾸는지 설명하고, 사후·사전 메타데이터 필터의 차이와 bi-encoder·cross-encoder 2단계 검색을 Recall@k′·nDCG로 나눠 평가할 수 있다.
 
@@ -205,11 +206,41 @@ LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실�
 - [Pinecone — Hierarchical Navigable Small Worlds (HNSW)](https://www.pinecone.io/learn/series/faiss/hnsw/) — HNSW의 층 구조를 그림으로 설명한 글 (영문)
 - [Nogueira & Cho (2019) — Passage Re-ranking with BERT](https://arxiv.org/abs/1901.04085) — BERT cross-encoder로 재순위화 성능을 크게 높인 논문 (영문)
 
+<a id="lesson-multimodal"></a>
+
+### 7. 멀티모달 모델: CLIP과 VLM
+
+보충 · 50분 · [본문 원본](../../src/content/modules/llm-systems/multimodal.ts) · [실습 원본](../../src/content/modules/llm-systems/labs/multimodal.ts)
+
+**학습 목표:** Joint Embedding이 필요한 이유와 CLIP의 대조 학습($N \times N$ 유사도 행렬의 대각선은 올리고 나머지는 내림)을 설명하고, 문장 템플릿과 프롬프트 앙상블로 zero-shot 분류를 하며, VLM이 비전 인코더를 LLM에 잇는 구조와 Image Captioning·VQA·Multimodal LLM을 구분할 수 있다.
+
+**쓰이는 곳:** 이미지 검색, 이미지 질의응답, 스크린샷을 읽는 LLM 도우미는 이미지와 텍스트를 같은 공간에서 비교하거나 함께 입력받는 멀티모달 모델로 만든다. CLIP의 대조 학습과 VLM의 구조를 알아야 zero-shot 분류의 문장을 설계하고, 이미지 입력이 늘리는 토큰 비용과 보안 위험을 판단할 수 있다.
+
+**본문 절:** zero-shot 분류: 클래스 이름을 문장으로 바꿔 검색하기 · 이미지를 보고 말하는 모델: VLM과 Multimodal LLM
+
+**구성:** 확인 문제 6 · 출력 예측 1 · 서술형 4 · 실습 1 · 코드 셀 1 · 그림 2 · 이미지 1
+
+**실습**
+
+- `ex1` 공동 임베딩으로 zero-shot 분류하고 프롬프트 앙상블 효과 재기
+
+**서술형**
+
+- `d1` CLIP의 대조 학습(Contrastive Learning) 목표를 배치 안 이미지 $N$장·캡션 $N$개가 만드는 $N \times N$ 유사도 행렬 관점에서 설명하라.
+- `d2` Joint Embedding은 왜 필요한가? Vision Encoder와 Text Encoder를 각각 독립적으로만 학습시키면 어떤 문제가 생기는가?
+- `d3` Image Captioning과 VQA(Visual Question Answering)의 차이를 쓰라.
+- `d4` Multimodal LLM이 CLIP과 어떻게 다른지 판별 능력과 생성 능력의 관점에서 설명하고, 이미지를 LLM에 넣는 대표적인 구조를 쓰라.
+
+**참고 자료**
+
+- [Radford et al. (2021) — Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020) — 그림 1에 대조 학습과 zero-shot 분류가 정리되어 있다 (영문)
+- [OpenAI — CLIP: Connecting text and images](https://openai.com/index/clip/) — CLIP 소개 글 (영문)
+
 ## 심화 레슨
 
 <a id="lesson-contrastive-learning"></a>
 
-### 7. 대조 학습의 수학: InfoNCE, 온도, 배치 크기
+### 8. 대조 학습의 수학: InfoNCE, 온도, 배치 크기
 
 심화 · 35분 · [본문 원본](../../src/content/modules/llm-systems/contrastive-learning.ts) · [실습 원본](../../src/content/modules/llm-systems/labs/contrastive-learning.ts)
 
@@ -238,7 +269,7 @@ LLM은 학습 데이터에 없는 문서의 내용을 알지 못하고, 사실�
 
 <a id="lesson-eval-statistics"></a>
 
-### 8. LLM 평가의 통계
+### 9. LLM 평가의 통계
 
 심화 · 35분 · [본문 원본](../../src/content/modules/llm-systems/eval-statistics.ts) · [실습 원본](../../src/content/modules/llm-systems/labs/eval-statistics.ts)
 

@@ -146,6 +146,46 @@ def f(a=1, b):
 SyntaxError: parameter without a default follows parameter with a default
 \`\`\`
 
+### 가변 인자: \`*args\`와 \`**kwargs\`
+
+PyTorch, NumPy, scikit-learn 같은 라이브러리 문서를 읽다 보면 \`def forward(self, *args, **kwargs):\`처럼 별표가 붙은 매개변수를 자주 만난다. 인자의 개수가 고정되지 않았을 때 쓰는 문법이다.
+
+- **\`*args\`**: 개수가 정해지지 않은 **위치 인자**들을 하나의 **튜플**로 모아 받는다.
+- **\`**kwargs\`**: 개수가 정해지지 않은 **키워드 인자**들을 하나의 **딕셔너리**로 모아 받는다.
+
+\`args\`와 \`kwargs\`는 관례적인 이름이며 핵심은 별표 개수(\`*\` 하나는 위치 인자 튜플, \`**\` 두 개는 키워드 인자 딕셔너리)다.
+
+\`\`\`python
+def mean_all(*nums):
+    """전달받은 모든 숫자의 평균"""
+    return sum(nums) / len(nums)
+
+def describe_model(name, **options):
+    """이름과 임의의 설정 항목을 정리"""
+    return f"{name}: {options}"
+
+print(mean_all(10, 20, 30))
+print(mean_all(4, 8))
+print(describe_model("MLP", lr=0.01, epochs=20))
+\`\`\`
+
+\`\`\`output
+20.0
+6.0
+MLP: {'lr': 0.01, 'epochs': 20}
+\`\`\`
+
+함수를 **호출**할 때 \`*\`와 \`**\`를 쓰면 반대로 튜플·리스트나 딕셔너리를 풀어서(언패킹해서) 인자로 넘긴다.
+
+\`\`\`python
+cfg = {"lr": 0.05, "verbose": False}
+print(train(10, **cfg))     # train(10, lr=0.05, verbose=False)와 같다
+\`\`\`
+
+\`\`\`output
+0.5
+\`\`\`
+
 ### 여러 값을 돌려주기
 
 \`return a, b\`는 튜플 \`(a, b)\`를 돌려준다. 받는 쪽에서 언패킹해 나눠 받는다([[lesson:collections]]의 튜플).

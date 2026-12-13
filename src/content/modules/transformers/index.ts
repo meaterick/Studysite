@@ -7,6 +7,7 @@ import transformerBlock from "./transformer-block";
 import efficientAttention from "./efficient-attention";
 import linearAttention from "./linear-attention";
 import positionExtrapolation from "./position-extrapolation";
+import transformerParams from "./transformer-params";
 import assignment from "./assignment";
 
 export default defineModule({
@@ -25,7 +26,7 @@ GPT 같은 언어 모델은 문장을 토큰으로 나누고, 토큰마다 앞�
     "멀티헤드 attention의 텐서 모양을 계산하고, causal mask를 구현해 올바르게 적용되었는지 검사한다.",
     "디코더 블록에서 attention, MLP, 잔차 연결, LayerNorm의 역할과 위치 정보가 필요한 이유를 설명한다.",
   ],
-  lessons: [tokenization, attentionMotivation, selfAttention, multiHeadAttention, transformerBlock, efficientAttention, linearAttention, positionExtrapolation],
+  lessons: [tokenization, attentionMotivation, selfAttention, multiHeadAttention, transformerBlock, efficientAttention, linearAttention, positionExtrapolation, transformerParams],
   recall: [
     { prompt: "Seq2Seq의 병목 문제를 쓰고, attention이 출력 스텝마다 문맥 벡터 $c_t$를 만드는 식을 쓰라. RNN과 self-attention의 정보 경로 길이와 연산량도 비교하라." },
     { prompt: "self-attention에서 Query, Key, Value가 하는 일과 $\\text{softmax}(QK^\\top/\\sqrt{d_k})V$의 계산 순서를 쓰라. 토큰 $n$개일 때 $Q$, $QK^\\top$, 출력의 모양도 쓰라." },

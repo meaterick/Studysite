@@ -23,9 +23,10 @@
 | ---: | --- | --- | ---: | --- |
 | 1 | [일반화, 과적합, 과소적합, 편향과 분산](#lesson-bias-variance) | 핵심 | 50분 | #59 일반화, 과적합, 과소적합, 편향·분산 |
 | 2 | [L1·L2 규제, 조기 종료, 학습 곡선](#lesson-regularization) | 핵심 | 50분 | #60 L1·L2 규제, 조기 종료, 학습 곡선 |
-| 3 | [교차검증, 시계열 검증, 하이퍼파라미터 탐색](#lesson-cross-validation) | 핵심 | 45분 | #61 교차검증, 시계열 검증, 하이퍼파라미터 탐색 |
-| 4 | [편향-분산 분해의 유도와 이중 하강](#lesson-bias-variance-theory) | 심화 | 30분 | — |
-| 5 | [모델 평가의 통계: 선택 편향과 짝지은 비교](#lesson-model-evaluation-stats) | 심화 | 35분 | — |
+| 3 | [교차검증, 시계열 검증, 하이퍼파라미터 탐색](#lesson-cross-validation) | 핵심 | 50분 | #61 교차검증, 시계열 검증, 하이퍼파라미터 탐색 |
+| 4 | [손실함수의 확률적 기원](#lesson-loss-likelihood) | 심화 | 35분 | — |
+| 5 | [편향-분산 분해의 유도와 이중 하강](#lesson-bias-variance-theory) | 심화 | 30분 | — |
+| 6 | [모델 평가의 통계: 선택 편향과 짝지은 비교](#lesson-model-evaluation-stats) | 심화 | 40분 | — |
 
 ## 핵심 레슨
 
@@ -92,15 +93,15 @@
 
 ### 3. 교차검증, 시계열 검증, 하이퍼파라미터 탐색
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/generalization/cross-validation.ts) · [실습 원본](../../src/content/modules/generalization/labs/cross-validation.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/generalization/cross-validation.ts) · [실습 원본](../../src/content/modules/generalization/labs/cross-validation.ts)
 
 **학습 목표:** K-Fold 교차검증으로 모든 샘플을 한 번씩 검증에 쓰고, 층화·그룹·시계열 분할을 데이터 구조에 맞게 고르며, 전처리를 포함한 파이프라인을 교차검증하고, GridSearchCV·RandomizedSearchCV로 하이퍼파라미터를 고른 뒤 best_score_가 낙관적인 이유를 설명한다.
 
 **쓰이는 곳:** 검증 데이터를 한 번만 떼어 두면 데이터가 적을 때 점수가 그 분할에 크게 좌우된다([4-1 기준 모델과 단순한 예측 기준](4-1-ml-framing.md#lesson-baselines)). 교차검증은 같은 데이터로 더 안정된 추정을 얻는 방법이고, 하이퍼파라미터 탐색과 모델 비교의 기본 절차다. 두 모델의 점수 차이를 통계적으로 판단하는 방법은 [4-3 모델 평가의 통계: 선택 편향과 짝지은 비교](#lesson-model-evaluation-stats)에서 다룬다.
 
-**본문 절:** K-Fold 교차검증 · 파이프라인을 교차검증한다 · 그룹과 시간이 있는 데이터 · 하이퍼파라미터 탐색
+**본문 절:** K-Fold 교차검증 · 파이프라인을 교차검증한다 · 그룹과 시간이 있는 데이터 · 하이퍼파라미터 탐색 · 혼합 열 전처리 파이프라인, `cross_validate`, `RandomizedSearchCV`
 
-**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 3 · 그림 2
+**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 4 · 그림 2
 
 **실습**
 
@@ -119,9 +120,36 @@
 
 ## 심화 레슨
 
+<a id="lesson-loss-likelihood"></a>
+
+### 4. 손실함수의 확률적 기원
+
+심화 · 35분 · [본문 원본](../../src/content/modules/generalization/loss-likelihood.ts) · [실습 원본](../../src/content/modules/generalization/labs/loss-likelihood.ts)
+
+**학습 목표:** 가우시안·베르누이 가능도에서 MSE와 교차 엔트로피를 유도하고, L2·L1 규제를 가우시안·라플라스 사전분포의 MAP로 설명하며, 로지스틱 손실의 볼록성과 선형분리 데이터에서의 발산을 분석할 수 있다.
+
+**쓰이는 곳:** 손실함수와 규제를 확률 모델의 가정으로 이해하면, 이상치가 많은 데이터나 새로운 형태의 출력처럼 정해진 규칙이 없는 상황에서도 손실을 직접 정할 수 있다. 언어 모델의 학습 목표인 다음 토큰의 음의 로그가능도와 그 평가에 쓰는 퍼플렉시티도 같은 원리에서 나온다([6-2 다음 토큰 예측, 사전학습, 문맥 창](6-2-llm-training.md#lesson-pretraining)).
+
+**본문 절:** MSE = 가우시안 잡음의 음의 로그가능도 · 교차 엔트로피 = 베르누이·범주 분포의 음의 로그가능도 · 규제 = 사전분포를 넣은 MAP · 로지스틱 손실의 볼록성과 선형분리 데이터
+
+**구성:** 확인 문제 6 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 4
+
+**실습**
+
+- `ex1` Ridge = MAP, 로지스틱 손실의 헤세 행렬
+
+**서술형**
+
+- `d1` 잡음이 정규분포라고 가정하면 최대가능도 추정이 MSE 최소화와 같아지는 이유를 유도하라. L2 규제가 어떤 사전분포의 MAP와 같은지, 그때 $\lambda$가 무엇으로 정해지는지도 설명하라.
+
+**참고 자료**
+
+- [Bishop — Pattern Recognition and Machine Learning, 3.1·4.3절](https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/) — 최대가능도·MAP로 본 선형회귀와 로지스틱 회귀 (영문, 무료 PDF)
+- [Soudry et al. (2018) — The Implicit Bias of Gradient Descent on Separable Data](https://arxiv.org/abs/1710.10345) — 규제 없는 로지스틱 회귀가 최대 마진 방향으로 수렴함을 증명 (영문, 연구 논문)
+
 <a id="lesson-bias-variance-theory"></a>
 
-### 4. 편향-분산 분해의 유도와 이중 하강
+### 5. 편향-분산 분해의 유도와 이중 하강
 
 심화 · 30분 · [본문 원본](../../src/content/modules/generalization/bias-variance-theory.ts) · [실습 원본](../../src/content/modules/generalization/labs/bias-variance-theory.ts)
 
@@ -149,9 +177,9 @@
 
 <a id="lesson-model-evaluation-stats"></a>
 
-### 5. 모델 평가의 통계: 선택 편향과 짝지은 비교
+### 6. 모델 평가의 통계: 선택 편향과 짝지은 비교
 
-심화 · 35분 · [본문 원본](../../src/content/modules/generalization/model-evaluation-stats.ts) · [실습 원본](../../src/content/modules/generalization/labs/model-evaluation-stats.ts)
+심화 · 40분 · [본문 원본](../../src/content/modules/generalization/model-evaluation-stats.ts) · [실습 원본](../../src/content/modules/generalization/labs/model-evaluation-stats.ts)
 
 **학습 목표:** fold 표준편차의 의미와 한계를 설명하고, 튜닝 점수의 선택 편향을 중첩 교차검증으로 바로잡으며, 반복 교차검증의 짝지은 차이에 보정된 t 검정을 적용할 수 있다.
 
@@ -159,7 +187,7 @@
 
 **본문 절:** fold 표준편차는 신뢰구간이 아니다 · 선택 편향과 중첩 교차검증 · 두 모델의 우열: 짝지은 비교와 보정된 t 검정
 
-**구성:** 확인 문제 5 · 서술형 2 · 실습 1 · 그림 5
+**구성:** 확인 문제 5 · 서술형 2 · 실습 1 · 코드 셀 1 · 그림 5
 
 **실습**
 

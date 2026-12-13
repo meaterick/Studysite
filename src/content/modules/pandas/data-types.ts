@@ -120,6 +120,38 @@ print((df["signup"] - df["signup"].min()).dt.days.tolist())    # [0, 19, 36, 46]
 
 날짜 자체는 모델에 그대로 넣기 어렵다. 요일, 월, 경과 일수처럼 의미 있는 값으로 바꿔 특성으로 쓴다([[lesson:feature-engineering]]). 시간 순서가 있는 데이터는 무작위로 섞어 나누면 미래의 정보로 과거를 예측하게 되므로, 과거 구간으로 학습하고 이후 구간으로 평가한다([[lesson:data-splits]]).
 
+### 문자열 정리(\`.str\`)와 시계열 창 계산(\`shift\`·\`rolling\`)
+
+문자열 열에는 \`.str\` 접근자를 붙여 공백 제거(\`strip\`), 대소문자 통일(\`lower\`), 접두사 검사(\`startswith\`), 구분자 분리(\`split\`)를 열 전체에 한 번에 적용한다. 시간 순서로 정렬된 시계열 열에서는 바로 이전 시점의 값을 가져오는 \`shift(1)\`과 최근 $k$개 구간의 이동평균을 구하는 \`rolling(k).mean()\`을 자주 쓴다.
+
+\`\`\`python
+tags = pd.Series(["  Seoul-Gangnam ", "Busan-Haeundae", "seoul-Mapo"])
+clean = tags.str.strip().str.lower()
+print(clean.str.startswith("seoul").tolist())
+print(clean.str.split("-").str[0].tolist())
+
+ts = pd.DataFrame({
+    "day": pd.date_range("2024-01-01", periods=5, freq="D"),
+    "sales": [100, 120, 110, 140, 160],
+})
+ts["prev_sales"] = ts["sales"].shift(1)               # 하루 전 매출 (첫 행은 NaN)
+ts["ma3"] = ts["sales"].rolling(3).mean().round(1)    # 최근 3일 이동평균
+print(ts[["sales", "prev_sales", "ma3"]])
+\`\`\`
+
+\`\`\`output
+[True, False, True]
+['seoul', 'busan', 'seoul']
+   sales  prev_sales    ma3
+0    100         NaN    NaN
+1    120       100.0    NaN
+2    110       120.0  110.0
+3    140       110.0  123.3
+4    160       140.0  136.7
+\`\`\`
+
+\`shift(1)\`과 \`rolling(3)\`은 앞쪽 행에 참조할 과거 데이터가 부족하므로 처음 몇 행이 \`NaN\`이 된다. 시계열 특성을 만들 때는 반드시 시간순 정렬을 먼저 확인하고, 음수 이동(\`shift(-1)\`)처럼 미래 값을 가져오지 않도록 주의한다.
+
 :::warn 흔한 실수
 - **숫자로 적힌 범주를 수치형으로 쓴다.** 우편번호, ID, 상품 코드의 평균과 크기 비교는 의미가 없다.
 - **\`errors="coerce"\`로 생긴 결측값을 확인하지 않는다.** 형식 오류가 결측값으로 바뀌어 조용히 사라질 수 있다. 변환 전후의 결측 수를 비교한다.

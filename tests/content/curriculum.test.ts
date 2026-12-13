@@ -7,6 +7,7 @@ import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { emptyRecord, readLessonState } from "../../src/lib/learningStore";
+import { MODULE_FIELD_MAP } from "../../src/lib/routes";
 import { canOpenLesson, moduleStatus } from "../../src/lib/study";
 
 function prerequisites(id: string) {
@@ -98,6 +99,7 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   assert.deepEqual(lessons.map((lesson) => lesson.id), [
     "embedded-systems-mcu",
     "binary-fixed-width-bits",
+    "embedded-c-pointers-structs",
     "mmio-registers-volatile",
     "gpio-electrical-io",
     "interrupts-nvic-concurrency",
@@ -134,8 +136,23 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   assert.deepEqual(prerequisites("response-time-analysis-edf"), ["realtime-scheduling-sync"]);
 });
 
-test("the Python track keeps only Python lessons; Git and Jupyter live in the devtools track", () => {
+test("the Python track keeps only Python lessons; Git and Jupyter live in the standalone devtools track", () => {
   assert.equal(getModule("python-objects-tools")!.trackInfo.title, "Python");
+  assert.equal(learningField("devtools").standalone, true);
+  const devtoolsModules = modulesOfTrack("devtools");
+  assert.deepEqual(devtoolsModules.map((m) => m.slug), ["git-jupyter"]);
+  const coreLessons = devtoolsModules[0].lessons.filter((l) => l.tier === "core");
+  assert.deepEqual(coreLessons.map((l) => l.id), [
+    "terminal-cli-basics",
+    "git-basics",
+    "git-branches-github",
+    "notebooks-reproducibility",
+  ]);
+  assert.equal(devtoolsModules[0].assignment?.key, "git-workflow-repro");
+  assert.deepEqual(prerequisites(coreLessons[0].id), []);
+  for (const [index, lesson] of coreLessons.slice(1).entries()) {
+    assert.deepEqual(prerequisites(lesson.id), [coreLessons[index].id]);
+  }
   for (const id of ["git-basics", "notebooks-reproducibility"]) {
     const lesson = getLesson(id)!;
     assert.equal(lesson.module, "git-jupyter");
@@ -172,10 +189,14 @@ test("concept numbering follows prerequisites while keeping IDs and the core les
   }
 });
 
-test("capstone preparation links outside locked lessons and matches milestone weeks", () => {
-  const status = moduleStatus(getModule("capstone-project")!, emptyRecord(), "lock");
-  assert.equal(canOpenLesson(status, "capstone-design", false), false);
-  assert.equal(CAPSTONE_PLAN_HREF, "/curriculum/details#capstone-plan");
+test("capstone preparation link points to capstone-design #capstone-plan heading and matches milestone weeks", () => {
+  assert.equal(CAPSTONE_PLAN_HREF, "/learn/llm/capstone-project/capstone-design#capstone-plan");
+  const capstoneDesign = getLesson("capstone-design");
+  assert.ok(capstoneDesign, "Missing capstone-design lesson");
+  assert.ok(
+    capstoneDesign.learn.some((b) => b.type === "heading" && b.id === "capstone-plan"),
+    "capstone-design must define explicit {#capstone-plan} heading anchor"
+  );
   for (const week of SCHEDULE.filter((w) => w.milestone)) {
     assert.equal(CAPSTONE_PLAN.find((step) => step.week === week.week)?.title, week.milestone);
   }
@@ -192,7 +213,7 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 9-field catalog covers every module uniquely without orphans", () => {
+test("equal 9-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
   assert.equal(FIELDS.length, 9);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
@@ -203,9 +224,11 @@ test("equal 9-field catalog covers every module uniquely without orphans", () =>
       assert.equal(seen.has(mod.slug), false, `duplicate module ${mod.slug}`);
       seen.add(mod.slug);
       assert.equal(fieldOfModule(mod.slug)?.slug, field.slug);
+      assert.equal(MODULE_FIELD_MAP[mod.slug], field.slug, `MODULE_FIELD_MAP out of sync for ${mod.slug}`);
     }
   }
   assert.equal(seen.size, MODULES.length);
+  assert.equal(Object.keys(MODULE_FIELD_MAP).length, MODULES.length);
 });
 
 test("catalog search finds Korean and English topics across all fields", () => {

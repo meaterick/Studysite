@@ -74,13 +74,13 @@
 | 65 | 퍼셉트론, 다층 신경망, 활성화 함수 | 딥러닝 기초 | [5-1 퍼셉트론, 다층 신경망, 활성화 함수](5-1-neural-networks.md#lesson-perceptron-mlp) | #56, #21 |
 | 66 | 순전파, 역전파, 계산 그래프, 자동미분 | 딥러닝 기초 | [5-1 순전파, 역전파, 계산 그래프](5-1-neural-networks.md#lesson-backprop) · [5-1 자동미분 엔진 구현](5-1-neural-networks.md#lesson-micrograd) | #65, #25, #13 |
 | 67 | 배치, 에포크, 학습률, SGD, Adam | 딥러닝 기초 | [5-1 배치, 에포크, 학습률, SGD, Adam](5-1-neural-networks.md#lesson-optimizers) | #66 |
-| 68 | 가중치 초기화, 기울기 소실·폭주, 정규화 층 | 딥러닝 기초 | [5-2 가중치 초기화와 기울기 소실·폭주](5-2-deep-training.md#lesson-initialization) · [5-2 정규화 층: BatchNorm과 LayerNorm](5-2-deep-training.md#lesson-normalization-layers) | #67, #29 |
-| 69 | 드롭아웃, 잔차 연결, 전이학습 | 딥러닝 기초 | [5-2 드롭아웃과 잔차 연결](5-2-deep-training.md#lesson-dropout-residual) · [5-2 전이학습과 학습 진단](5-2-deep-training.md#lesson-transfer-learning) | #68, #60 |
-| 70 | PyTorch 텐서, 데이터 로더, 학습 루프, GPU | 딥러닝 기초 | [5-2 PyTorch 텐서, 데이터 로더, 학습 루프, GPU](5-2-deep-training.md#lesson-pytorch) | #67, #13, #37 |
-| 71 | 합성곱, CNN, 이미지 증강 | 딥러닝 기초 | [5-3 합성곱](5-3-cnn-rnn.md#lesson-convolution) · [5-3 풀링과 수용영역](5-3-cnn-rnn.md#lesson-pooling) · [5-3 CNN 학습과 이미지 증강](5-3-cnn-rnn.md#lesson-cnn-training) | #70, #38 |
+| 68 | PyTorch 텐서, 데이터 로더, 학습 루프, GPU | 딥러닝 기초 | [5-2 PyTorch 텐서, 데이터 로더, 학습 루프, GPU](5-2-deep-training.md#lesson-pytorch) | #67, #13, #37 |
+| 69 | 가중치 초기화, 기울기 소실·폭주, 정규화 층 | 딥러닝 기초 | [5-2 가중치 초기화와 기울기 소실·폭주](5-2-deep-training.md#lesson-initialization) · [5-2 정규화 층: BatchNorm과 LayerNorm](5-2-deep-training.md#lesson-normalization-layers) | #67, #29 |
+| 70 | 드롭아웃, 잔차 연결, 전이학습 | 딥러닝 기초 | [5-2 드롭아웃과 잔차 연결](5-2-deep-training.md#lesson-dropout-residual) · [5-2 전이학습과 학습 진단](5-2-deep-training.md#lesson-transfer-learning) | #69, #60 |
+| 71 | 합성곱, CNN, 이미지 증강 | 딥러닝 기초 | [5-3 합성곱](5-3-cnn-rnn.md#lesson-convolution) · [5-3 풀링과 수용영역](5-3-cnn-rnn.md#lesson-pooling) · [5-3 CNN 학습과 이미지 증강](5-3-cnn-rnn.md#lesson-cnn-training) | #68, #38 |
 | 72 | 시퀀스 데이터, 임베딩, RNN의 기본 구조 | 딥러닝 기초 | [5-3 시퀀스 데이터와 임베딩](5-3-cnn-rnn.md#lesson-embeddings) · [5-3 RNN의 구조와 시간 역전파](5-3-cnn-rnn.md#lesson-rnn) | #66, #20 |
 | 73 | 토큰화, 서브워드, 토큰 임베딩, 위치 정보 | 생성형 AI와 언어 모델 | [6-1 토큰화, 서브워드, 토큰 임베딩, 위치 정보](6-1-transformers.md#lesson-tokenization) | #72, #5 |
-| 74 | 쿼리·키·값, 셀프 어텐션, 트랜스포머 | 생성형 AI와 언어 모델 | [6-1 어텐션의 필요성: Seq2Seq의 병목](6-1-transformers.md#lesson-attention-motivation) · [6-1 셀프 어텐션: 쿼리·키·값](6-1-transformers.md#lesson-self-attention) · [6-1 멀티헤드 어텐션과 인과 마스크](6-1-transformers.md#lesson-multi-head-attention) · [6-1 트랜스포머 디코더 블록](6-1-transformers.md#lesson-transformer-block) | #73, #21, #68 |
+| 74 | 쿼리·키·값, 셀프 어텐션, 트랜스포머 | 생성형 AI와 언어 모델 | [6-1 어텐션의 필요성: Seq2Seq의 병목](6-1-transformers.md#lesson-attention-motivation) · [6-1 셀프 어텐션: 쿼리·키·값](6-1-transformers.md#lesson-self-attention) · [6-1 멀티헤드 어텐션과 인과 마스크](6-1-transformers.md#lesson-multi-head-attention) · [6-1 트랜스포머 디코더 블록](6-1-transformers.md#lesson-transformer-block) | #73, #21, #69 |
 | 75 | 다음 토큰 예측, 사전학습, 문맥 창, 샘플링 | 생성형 AI와 언어 모델 | [6-2 다음 토큰 예측, 사전학습, 문맥 창](6-2-llm-training.md#lesson-pretraining) · [6-2 샘플링과 디코딩 전략](6-2-llm-training.md#lesson-decoding) | #74, #36, #30 |
 | 76 | 지시 미세조정, LoRA, 선호도 학습, 프롬프트 설계 | 생성형 AI와 언어 모델 | [6-2 지시 미세조정과 LoRA](6-2-llm-training.md#lesson-instruction-tuning) · [6-2 선호도 학습: RLHF와 DPO](6-2-llm-training.md#lesson-preference-learning) · [6-2 프롬프트 설계](6-2-llm-training.md#lesson-prompt-design) | #75 |
 | 77 | 벡터 검색, RAG, 도구 호출, 에이전트 | 생성형 AI와 언어 모델 | [6-3 임베딩과 벡터 검색](6-3-llm-systems.md#lesson-retrieval) · [6-3 RAG 파이프라인](6-3-llm-systems.md#lesson-rag) · [6-3 검색 품질 지표: Recall@k와 MRR](6-3-llm-systems.md#lesson-retrieval-metrics) · [6-4 도구 호출과 에이전트 루프](6-4-llm-agents-ops.md#lesson-agents) · [6-4 에이전트 설계와 안전](6-4-llm-agents-ops.md#lesson-agent-design) | #75, #20, #10, #14 |

@@ -101,6 +101,57 @@ print(round(search.score(X_te, y_te), 3))                  # 0.982: 떼어 둔 �
 
 \`best_score_\`는 여러 후보의 교차검증 점수 가운데 최댓값이다. 고르는 데 쓴 점수는 실제 성능보다 높게 나오므로([[lesson:data-splits]]) 이 값도 낙관적이다. 고른 모델의 성능은 떼어 둔 테스트 데이터로 한 번 재거나, 데이터가 적으면 탐색 전체를 바깥 교차검증 안에 넣는 중첩 교차검증으로 잰다([[lesson:model-evaluation-stats]]).
 
+### 혼합 열 전처리 파이프라인, \`cross_validate\`, \`RandomizedSearchCV\`
+
+실무 표 데이터에는 결측이 있는 수치 열과 범주 열이 함께 들어 있다([[lesson:encoding-scaling]]). \`ColumnTransformer\`로 수치 열과 범주 열의 전처리를 묶어 \`Pipeline\`에 넣으면, 교차검증의 모든 fold 안에서 결측 대체·표준화·원-핫 인코딩이 학습 부분으로만 \`fit\`된다. 여러 지표를 한 번에 재려면 \`cross_validate(..., scoring=[...])\`를, 탐색 지표와 횟수를 지정하려면 \`RandomizedSearchCV(..., n_iter=..., scoring=...)\`을 쓴다.
+
+\`\`\`python
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_validate, RandomizedSearchCV
+
+rng = np.random.default_rng(0)
+n = 120
+age = rng.integers(20, 65, n).astype(float)
+income = rng.normal(350, 90, n)
+city = rng.choice(["Seoul", "Busan", "Daegu"], n)
+logit = 0.05 * (age - 42) + 0.01 * (income - 350) + np.where(city == "Seoul", 0.7, -0.3)
+y = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype(int)
+income[rng.random(n) < 0.1] = np.nan
+X_df = pd.DataFrame({"age": age, "income": income, "city": city})
+
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), ["age", "income"]),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), ["city"]),
+])
+pipe = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+res = cross_validate(pipe, X_df, y, cv=cv, scoring=["accuracy", "roc_auc"])
+print("accuracy:", round(float(res["test_accuracy"].mean()), 3), "roc_auc:", round(float(res["test_roc_auc"].mean()), 3))
+
+rand = RandomizedSearchCV(
+    pipe,
+    {"clf__C": np.logspace(-2, 2, 20)},
+    n_iter=6,
+    cv=cv,
+    scoring="roc_auc",
+    random_state=0,
+).fit(X_df, y)
+print("best C:", round(float(rand.best_params_["clf__C"]), 3), "best roc_auc:", round(float(rand.best_score_), 3))
+\`\`\`
+
+\`\`\`output
+accuracy: 0.692 roc_auc: 0.744
+best C: 0.483 best roc_auc: 0.745
+\`\`\`
+
+\`Pipeline([("pre", pre), ("clf", ...)])\`처럼 단계 이름을 직접 붙이면 \`clf__C\`처럼 간결하게 하이퍼파라미터를 지정할 수 있다. 불균형 분류에서는 기본 \`scoring\`(정확도) 대신 \`"roc_auc"\`, \`"average_precision"\`, \`"f1"\`처럼 문제에 맞는 지표를 명시한다.
+
 :::warn 흔한 실수
 - **교차검증 바깥에서 전처리를 fit한다.** 전처리는 파이프라인에 넣어 fold마다 학습 부분으로만 fit한다.
 - **같은 환자·사용자의 샘플이 여러 개인데 일반 K-Fold를 쓴다.** GroupKFold로 그룹 단위로 나눈다.

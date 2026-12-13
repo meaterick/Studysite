@@ -11,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 퍼셉트론과 뉴런
 
-**퍼셉트론**은 입력에 가중치를 곱해 더하고 편향을 더한 점수 $z = w^\top x + b$가 0 이상이면 1, 아니면 0을 출력한다. 트랙 1에서 클래스로 만든 \`Perceptron\`의 계산 $wx + b$에 이 판정을 붙인 것이다([[lesson:classes-objects]]). 결정 경계 $w^\top x + b = 0$이 직선(초평면)이므로, 계단 함수 대신 시그모이드를 쓰는 로지스틱 회귀와 같은 선형 분류기다([[lesson:logistic-regression]]).
+**퍼셉트론**은 입력에 가중치를 곱해 더하고 편향을 더한 점수 $z = w^\top x + b$가 0 이상이면 1, 아니면 0을 출력한다. [[lesson:classes-objects]]에서 클래스로 만든 \`Perceptron\`의 계산 $wx + b$에 이 판정을 붙인 것이다. 결정 경계 $w^\top x + b = 0$이 직선(초평면)이므로, 계단 함수 대신 시그모이드를 쓰는 로지스틱 회귀와 같은 선형 분류기다([[lesson:logistic-regression]]).
 
 퍼셉트론의 학습 규칙은 틀린 샘플에서만 가중치를 고친다. 예측 $\hat y$와 정답 $y$에 대해 $w \leftarrow w + \eta (y - \hat y) x$, $b \leftarrow b + \eta (y - \hat y)$다. 직선으로 나뉘는 데이터에서는 이 규칙이 유한 번 안에 모든 샘플을 맞히는 가중치에 도달한다. AND 함수(두 입력이 모두 1일 때만 1)에 학습률 0.1로 적용하면 네 번째 반복에서 $w = (0.2, 0.1)$, $b = -0.2$가 되어 네 입력을 모두 맞힌다.
 

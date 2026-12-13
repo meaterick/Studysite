@@ -128,7 +128,7 @@ for epoch in range(20):
 
 [[diagram:training-loop]]
 
-검증 루프에서는 두 가지가 달라진다. \`model.eval()\`은 드롭아웃을 끄고 BatchNorm이 학습 중에 계산한 이동평균을 쓰도록 층의 동작을 바꾼다([[lesson:dropout-residual]], [[lesson:normalization-layers]]). \`torch.no_grad()\`는 그 블록 안에서 계산 그래프를 기록하지 않게 한다. 검증에서는 역전파를 하지 않으므로 그래프를 기록하면 메모리와 계산만 더 든다.
+검증 루프에서는 두 가지가 달라진다. \`model.eval()\`은 이어지는 레슨에서 다룰 BatchNorm과 드롭아웃처럼 학습과 평가에서 동작이 다른 층을 평가 모드로 전환한다([[lesson:normalization-layers]], [[lesson:dropout-residual]]). \`torch.no_grad()\`는 그 블록 안에서 계산 그래프를 기록하지 않게 한다. 검증에서는 역전파를 하지 않으므로 그래프를 기록하면 메모리와 계산만 더 든다.
 
 **체크포인트**(checkpoint)는 학습 중 모델의 파라미터를 파일로 저장한 것이다. \`torch.save(model.state_dict(), "ckpt.pt")\`로 저장하고 \`model.load_state_dict(torch.load("ckpt.pt"))\`로 불러온다. 학습이 오래 걸리면 중단에 대비해 주기적으로 저장하고, 검증 성능이 가장 좋았던 시점의 체크포인트를 최종 모델로 쓴다([[lesson:training-schedules]]의 조기 종료).
 
@@ -147,6 +147,12 @@ PyTorch 코드는 오류 없이 실행되는데 학습 결과가 이상한 경�
 세 번째 오류는 발견하기 어렵다. 브로드캐스팅 규칙([[lesson:array-indexing]])에 따라 $(N, 1) - (N,)$은 $(N, N)$이 되어, 모든 예측과 모든 정답 사이의 차이를 평균 낸다. 오류 메시지가 나오지 않으므로, 학습 결과가 이상하면 텐서의 모양(\`.shape\`)부터 출력해 확인한다.
 
 [[diagram:broadcast-bug]]
+
+:::warn 흔한 실수
+- **\`optimizer.zero_grad()\`를 빠뜨리거나 \`backward()\` 뒤에 호출한다.** \`.grad\`는 \`+=\`로 누적되므로 매 반복 역전파 전에 0으로 초기화해야 하며, \`backward()\` 직후에 호출하면 방금 구한 기울기가 지워져 파라미터가 갱신되지 않는다.
+- **검증할 때 \`model.eval()\`과 \`torch.no_grad()\` 중 하나만 쓴다.** \`model.eval()\`은 드롭아웃·BatchNorm의 동작 모드를 바꾸고, \`torch.no_grad()\`는 계산 그래프 기록을 중지한다. 역할이 다르므로 검증 루프에는 둘을 함께 쓴다.
+- **모델만 GPU로 옮기고 입력 배치는 CPU에 둔다.** PyTorch는 텐서를 자동으로 GPU로 옮기지 않으므로, \`model.to(device)\`를 썼다면 매 반복 \`xb.to(device)\`, \`yb.to(device)\`로 같은 장치에 맞춰야 장치 불일치 오류를 피할 수 있다.
+:::
 `,
   checks: [
     {

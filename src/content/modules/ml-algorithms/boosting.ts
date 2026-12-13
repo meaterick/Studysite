@@ -85,7 +85,7 @@ for m in (1, 2):
 
 세 하이퍼파라미터가 함께 복잡도를 정한다. 학습률이 작으면 한 번에 조금씩 보완하므로 트리가 많이 필요하지만 검증 성능이 좋은 경우가 많다. 트리는 보통 깊이 2~6의 얕은 트리를 쓴다. 트리 수는 검증 오차를 보며 멈추는 조기 종료로 정한다([[lesson:regularization]]). 같은 데이터에서 학습률 1.0, 깊이 6으로 학습하면 트리 20개 만에 학습 오차가 0이 되지만 검증 오차는 0.091로, 학습률 0.1의 0.049보다 크다.
 
-scikit-learn의 \`GradientBoostingClassifier\`·\`HistGradientBoostingClassifier\`와, 따로 설치하는 XGBoost·LightGBM이 같은 원리를 쓴다. \`HistGradientBoosting\`과 LightGBM은 특성값을 구간으로 묶어 분할을 빠르게 찾고, 결측값을 그대로 처리한다.
+scikit-learn의 \`GradientBoostingClassifier\`·\`HistGradientBoostingClassifier\`와, 따로 설치하는 XGBoost·LightGBM이 같은 원리를 쓴다. \`HistGradientBoostingClassifier\`와 LightGBM은 연속형 특성값을 최대 255개 구간(히스토그램)으로 묶어 분할을 빠르게 찾고 결측값과 범주형 열도 직접 처리하므로, 샘플이 수만 건 이상인 실무 표 데이터에서는 기본 \`GradientBoostingClassifier\`보다 \`HistGradientBoostingClassifier(early_stopping=True)\`를 먼저 시도하는 편이 훨씬 빠르고 효율적이다.
 
 | | 배깅(랜덤 포레스트) | 부스팅 |
 | --- | --- | --- |

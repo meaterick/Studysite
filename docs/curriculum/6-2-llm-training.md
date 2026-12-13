@@ -193,7 +193,7 @@ GPT 같은 LLM은 대규모 텍스트로 다음 토큰을 예측하도록 사전
 
 **쓰이는 곳:** 문장 분류와 임베딩에는 Encoder-only 모델을, 대화와 글 생성에는 Decoder-only 모델을 쓰는 것처럼, 과제에 맞는 모델을 고르려면 구조의 차이를 알아야 한다. RAG에서 문서를 벡터로 바꾸는 임베딩 모델([6-3 임베딩과 벡터 검색](6-3-llm-systems.md#lesson-retrieval))은 주로 Encoder-only 구조이고, 이 모듈에서 다루는 LLM은 Decoder-only 구조다.
 
-**본문 절:** Encoder-only: BERT · Decoder-only: GPT · Encoder-Decoder: T5 · 세 구조의 비교 · 대형 LLM이 Decoder-only 구조를 쓰는 이유 · 창발 능력과 In-Context Learning
+**본문 절:** Encoder-only: BERT · Decoder-only: GPT · Encoder-Decoder: T5 · 세 구조의 비교 · 대형 LLM이 Decoder-only 구조를 쓰는 이유 · 창발 능력과 In-Context Learning · 희소 전문가 혼합(MoE: Mixture of Experts)
 
 **구성:** 확인 문제 5 · 서술형 2 · 실습 1 · 그림 3 · 이미지 1
 
@@ -310,7 +310,7 @@ GPT 같은 LLM은 대규모 텍스트로 다음 토큰을 예측하도록 사전
 
 **쓰이는 곳:** 추론 모델은 답을 내기 전에 긴 추론을 생성하거나 여러 후보를 만들어 고르는 방식으로 정답률을 높인다. 이 방법은 요청마다 비용과 지연시간을 늘리므로, 어떤 문제에서 계산을 더 쓸 가치가 있는지, 검증기의 품질이 결과의 상한을 어떻게 정하는지 계산할 수 있어야 한다.
 
-**본문 절:** 생성 토큰과 계산량 · 자기일관성: 다수결 · best-of-n과 검증기 · 비용과 문제 난이도
+**본문 절:** 생성 토큰과 계산량 · 자기일관성: 다수결 · best-of-n과 검증기 · 비용과 문제 난이도 · 추론 특화 모델(Reasoning Models): RLVR과 GRPO
 
 **구성:** 확인 문제 6 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 2
 

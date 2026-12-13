@@ -23,7 +23,7 @@
 | 1 | [확률, 사건, 독립성](#lesson-probability-rules) | 핵심 | 45분 | #27 확률, 사건, 독립성 |
 | 2 | [조건부확률과 베이즈 정리](#lesson-bayes) | 핵심 | 55분 | #28 조건부확률과 베이즈 정리 |
 | 3 | [확률변수, 기댓값, 분산](#lesson-random-variables) | 핵심 | 45분 | #29 확률변수, 확률분포, 기댓값, 분산 |
-| 4 | [정규분포, 이항분포, 표준정규분포](#lesson-distributions) | 핵심 | 50분 | #30 정규분포, 이항분포, 표준정규분포 |
+| 4 | [정규분포, 이항분포, 표준정규분포](#lesson-distributions) | 핵심 | 55분 | #30 정규분포, 이항분포, 표준정규분포 |
 
 ## 핵심 레슨
 
@@ -96,7 +96,7 @@
 
 **본문 절:** 확률변수 · 이산확률분포와 확률질량함수 · 연속확률분포와 확률밀도함수 · 기댓값 · 분산과 표준편차 · 기댓값과 분산의 성질
 
-**구성:** 확인 문제 6 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 2
+**구성:** 확인 문제 6 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 2 · 그림 1
 
 **실습**
 
@@ -116,7 +116,7 @@
 
 ### 4. 정규분포, 이항분포, 표준정규분포
 
-핵심 · 50분 · [본문 원본](../../src/content/modules/probability-basics/distributions.ts) · [실습 원본](../../src/content/modules/probability-basics/labs/distributions.ts)
+핵심 · 55분 · [본문 원본](../../src/content/modules/probability-basics/distributions.ts) · [실습 원본](../../src/content/modules/probability-basics/labs/distributions.ts)
 
 **학습 목표:** 베르누이·이항·균등·정규분포의 확률질량함수나 확률밀도함수와 평균·분산을 쓰고, 이항분포로 성공 횟수의 확률을 계산하며, 정규분포를 표준화해 z-점수와 표준정규분포로 구간의 확률을 구한다.
 

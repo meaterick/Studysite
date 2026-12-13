@@ -17,6 +17,7 @@
  */
 import fs from "fs";
 import { MODULES } from "../../src/content/course";
+import { MODULE_SOURCES } from "../../src/content/modules";
 import type { Block, Check, Lesson, Module, TrackId } from "../../src/content/types";
 
 // ─── 설정 ──────────────────────────────────────────────────────────────────
@@ -246,6 +247,10 @@ function analyseCheck(c: Check): CheckSignal {
   };
 }
 
+const RAW_LESSON_TEXT = new Map(
+  MODULE_SOURCES.flatMap((m) => m.lessons.map((l) => [l.id, `${l.why}\n${l.body}`] as const)),
+);
+
 function analyseLesson(lesson: Lesson, mod: Module): LessonSignals {
   const prose = collectProse(lesson.learn);
   const proseText = [...prose.paragraphs, ...prose.items].join(" ");
@@ -259,7 +264,7 @@ function analyseLesson(lesson: Lesson, mod: Module): LessonSignals {
   const self = ORDER.get(lesson.id) ?? 0;
   let backwardRefs = 0;
   let forwardRefs = 0;
-  const allText = [lesson.why, lesson.body].join("\n");
+  const allText = RAW_LESSON_TEXT.get(lesson.id) ?? [lesson.why, lesson.body].join("\n");
   for (const m of allText.matchAll(/\[\[lesson:([a-z0-9-]+)/g)) {
     const target = ORDER.get(m[1]);
     if (target === undefined || m[1] === lesson.id) continue;

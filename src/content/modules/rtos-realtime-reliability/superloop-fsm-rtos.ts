@@ -1,4 +1,5 @@
 import { defineLesson, md } from "../../kit";
+import exercises from "./labs/superloop-fsm-rtos";
 
 export default defineLesson({
   id: "superloop-fsm-rtos",
@@ -84,6 +85,7 @@ print(" | ".join(log))
 
 각 10 ms 스텝마다 함수가 즉시 반환되므로 같은 루프 안에서 통신 수신이나 버튼 검사도 막히지 않고 동시에 실행된다. 다음 레슨인 [[lesson:realtime-scheduling-sync]]에서는 RTOS가 여러 태스크의 마감 시한을 지키는 선점 스케줄링과 우선순위 역전 문제를 정량적으로 분석한다.
 `,
+  exercises,
   checks: [
     {
       key: "c1",
@@ -111,15 +113,15 @@ print(" | ".join(log))
     },
     {
       key: "c3",
-      question: "실행 시간이 매번 1 ms에서 4 ms 사이로 달라지는 제어 태스크를 정확히 20 ms 주기로 실행하려 한다. `vTaskDelay(20)` 대신 `vTaskDelayUntil(&last, 20)`을 써야 하는 이유는?",
+      question: "실행 시간이 매번 1 ms에서 4 ms 사이로 달라지는 제어 태스크를 정확히 20 ms 주기로 실행하려 한다. `vTaskDelay(pdMS_TO_TICKS(20))` 대신 `vTaskDelayUntil(&last, pdMS_TO_TICKS(20))`을 써야 하는 이유는?",
       choices: [
         "`vTaskDelay`는 태스크를 Blocked 대신 바쁜 대기(busy-wait) 상태로 두어 전력을 낭비하기 때문이다.",
         "`vTaskDelayUntil`은 호출 즉시 태스크 우선순위를 커널 최고 단계로 자동 승격시켜 주기 때문이다.",
         "`vTaskDelay`는 내부적으로 16비트 틱 카운터만 지원해 약 65초마다 주기가 멈추기 때문이다.",
-        "`vTaskDelay(20)`은 호출 시점 기준 상대 지연이라 실행 시간만큼 주기가 밀리기 때문이다.",
+        "`vTaskDelay(pdMS_TO_TICKS(20))`은 호출 시점 기준 상대 지연이라 실행 시간만큼 주기가 밀리기 때문이다.",
       ],
       answer: 3,
-      explanation: "`vTaskDelay(20)`은 작업이 끝난 시점 기준의 상대 지연이므로 작업 실행 시간(1~4 ms)이 매 주기마다 더해져 누적 드리프트가 발생한다. `vTaskDelayUntil`은 이전 기상 시각 기준 절대 주기를 유지한다. 두 함수 모두 태스크를 Blocked 상태로 보낸다.",
+      explanation: "`vTaskDelay(pdMS_TO_TICKS(20))`은 작업이 끝난 시점 기준의 상대 지연이므로 작업 실행 시간(1~4 ms)이 매 주기마다 더해져 누적 드리프트가 발생한다. `vTaskDelayUntil`은 이전 기상 시각 기준 절대 주기를 유지하며, `pdMS_TO_TICKS`로 밀리초를 틱 주기에 독립적으로 변환한다. 두 함수 모두 태스크를 Blocked 상태로 보낸다.",
     },
     {
       key: "c4",

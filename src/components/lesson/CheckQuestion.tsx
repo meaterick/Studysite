@@ -13,6 +13,29 @@ export interface CheckStateView {
 }
 
 /**
+ * 문항별 고정 시드(lessonId:itemKey)로 선택지 표시 순서를 결정적으로 섞는다.
+ * 서버 채점과 기존 DB 기록은 원본 인덱스(origIdx)를 그대로 유지하므로 학습 기록이 깨지지 않으며,
+ * SSR·클라이언트 하이드레이션 결과도 항상 일치한다.
+ */
+function deterministicChoiceOrder(seed: string, length: number): number[] {
+  const order = Array.from({ length }, (_, i) => i);
+  if (length <= 1) return order;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  for (let i = length - 1; i > 0; i--) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    const j = h % (i + 1);
+    const tmp = order[i];
+    order[i] = order[j];
+    order[j] = tmp;
+  }
+  return order;
+}
+
+/**
  * 객관식 확인 문제.
  * - 최초 정답 시 서버에서 1회 자동 채점 통과 기록(도트 캐릭터 성장 연동).
  * - 이미 맞힌 문제도 "다시 풀기"로 정답·해설을 가리고 연습할 수 있다(중복 보상 없음).
@@ -54,6 +77,7 @@ export default function CheckQuestion({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  const displayOrder = deterministicChoiceOrder(`${lessonId}:${itemKey}`, choices.length);
   const solved = !!state?.correct && !retrying;
   const wrong = retrying ? new Set<number>() : new Set(state?.wrong ?? []);
   const lastWrong = !solved && !retrying && selected !== null && wrong.has(selected);
@@ -94,18 +118,19 @@ export default function CheckQuestion({
     setError(null);
   };
 
-  const handleRadioKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+  const handleRadioKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentDisplayPos: number) => {
     if (solved || pending) return;
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
     e.preventDefault();
-    for (let offset = 1; offset <= choices.length; offset++) {
-      const next = (currentIndex + step * offset + choices.length) % choices.length;
-      if (!wrong.has(next)) {
-        setSelected(next);
+    for (let offset = 1; offset <= displayOrder.length; offset++) {
+      const nextDisplayPos = (currentDisplayPos + step * offset + displayOrder.length) % displayOrder.length;
+      const nextOrigIdx = displayOrder[nextDisplayPos];
+      if (!wrong.has(nextOrigIdx)) {
+        setSelected(nextOrigIdx);
         const container = e.currentTarget.parentElement;
         const buttons = container?.querySelectorAll<HTMLButtonElement>('button[role="radio"]');
-        buttons?.[next]?.focus();
+        buttons?.[nextDisplayPos]?.focus();
         break;
       }
     }
@@ -146,23 +171,24 @@ export default function CheckQuestion({
       </div>
 
       <div className="space-y-2" role="radiogroup" aria-label={`확인 문제 ${index + 1} 선택지`}>
-        {choices.map((choice, i) => {
-          const isCorrect = solved && correctIndex === i;
-          const isWrong = wrong.has(i);
-          const isSelected = selected === i && !solved;
+        {displayOrder.map((origIdx, displayPos) => {
+          const choice = choices[origIdx];
+          const isCorrect = solved && correctIndex === origIdx;
+          const isWrong = wrong.has(origIdx);
+          const isSelected = selected === origIdx && !solved;
           const disabled = solved || isWrong || pending;
           return (
             <button
-              key={i}
+              key={origIdx}
               type="button"
               role="radio"
               aria-checked={isSelected || isCorrect}
               disabled={disabled}
               onClick={() => {
-                setSelected(i);
+                setSelected(origIdx);
                 if (retrying) setRetryStatus("idle");
               }}
-              onKeyDown={(e) => handleRadioKeyDown(e, i)}
+              onKeyDown={(e) => handleRadioKeyDown(e, displayPos)}
               className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm leading-relaxed transition ${
                 isCorrect
                   ? "border-[color-mix(in_srgb,var(--status-good)_55%,transparent)] bg-[color-mix(in_srgb,var(--status-good)_7%,transparent)] text-ink"
@@ -185,7 +211,7 @@ export default function CheckQuestion({
                         : "bg-[var(--surface-card-2)] text-ink-muted"
                 }`}
               >
-                {isCorrect ? <Icon name="check" size={11} strokeWidth={2.4} /> : isWrong ? <Icon name="close" size={11} strokeWidth={2} /> : String.fromCharCode(65 + i)}
+                {isCorrect ? <Icon name="check" size={11} strokeWidth={2.4} /> : isWrong ? <Icon name="close" size={11} strokeWidth={2} /> : String.fromCharCode(65 + displayPos)}
               </span>
               <span className="min-w-0">{choice}</span>
             </button>

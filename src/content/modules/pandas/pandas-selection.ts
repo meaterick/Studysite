@@ -107,6 +107,8 @@ print(s.iloc[3:5])   # 위에서 네 번째와 다섯 번째 행(위치 3, 4)
 2      1003  25000
 \`\`\`
 
+[[diagram:pandas-loc-iloc]]
+
 ### 조건으로 행 고르기
 
 bool Series를 \`df[...]\`에 넣으면 \`True\`인 행만 남는다. NumPy의 불리언 마스킹과 같고, 여러 조건은 \`&\`, \`|\`, \`~\`로 묶어 조건마다 괄호를 씌운다([[lesson:array-indexing]]).

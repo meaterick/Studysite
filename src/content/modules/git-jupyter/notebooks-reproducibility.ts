@@ -4,14 +4,27 @@ import exercises from "./labs/notebooks-reproducibility";
 export default defineLesson({
   id: "notebooks-reproducibility",
   title: "Jupyter Notebook과 재현 가능한 실행",
-  tier: "advanced",
-  requires: ["file-io", "modules-environments"],
-  goal: "노트북의 셀 실행 순서와 커널 상태가 결과에 주는 영향을 설명하고, 처음부터 다시 실행·시드 고정·환경과 데이터 기록으로 같은 결과를 다시 얻는다.",
-  why: "실험 결과는 다른 사람이 같은 코드를 실행해 같은 숫자를 얻을 수 있을 때 근거가 된다. 이 과정의 과제는 '실행 환경 초기화 후 전체 실행'으로 재현되는지 확인하고 채점하며, 모델 비교([[lesson:cross-validation]])와 연구 보고([[lesson:research-methods]])도 여러 시드의 결과로 판단한다.",
+  tier: "core",
+  requires: ["git-branches-github"],
+  goal: "노트북의 기본 셀 조작과 커널 실행 순서가 결과에 주는 영향을 설명하고, 처음부터 다시 실행·시드 고정·환경과 데이터 기록으로 같은 결과를 다시 얻는다.",
+  why: "실험 결과는 다른 사람이 같은 코드를 실행해 같은 숫자를 얻을 수 있을 때 근거가 된다. 이 사이트의 과제는 '실행 환경 초기화 후 전체 실행'으로 재현되는지 확인하며, 모델 비교([[lesson:cross-validation]])와 연구 보고([[lesson:research-methods]])도 여러 시드의 결과로 판단한다.",
   body: md`
-### 노트북과 커널
+### 노트북, 셀 조작과 커널
 
-**Jupyter Notebook**은 코드를 셀 단위로 나눠 실행하고, 결과(출력·표·그림)를 셀 아래에 바로 보여 주는 문서 형식이다(\`.ipynb\`). Google Colab은 Jupyter 노트북을 클라우드에서 실행하는 서비스다. 셀을 실행하는 파이썬 프로세스를 **커널(kernel)**이라고 하며, 커널은 지금까지 실행한 모든 셀의 결과(변수, 함수, 불러온 모듈)를 메모리에 유지한다. 이 사이트의 레슨 코드 셀과 과제 작업 공간도 같은 방식으로 동작한다.
+**Jupyter Notebook**은 코드를 셀(cell) 단위로 나눠 실행하고, 결과(출력·표·그림)를 셀 아래에 바로 보여 주는 문서 형식이다(\`.ipynb\`). Google Colab은 별도 설치 없이 브라우저에서 Jupyter 노트북을 실행하는 클라우드 서비스다. 셀을 실행하는 파이썬 프로세스를 **커널(kernel)**이라고 하며, 커널은 지금까지 실행한 모든 셀의 결과(변수, 함수, 불러온 모듈)를 메모리에 유지한다.
+
+노트북을 처음 열면 두 가지 셀 종류와 기본 단축키부터 익힌다.
+
+| 항목 | 설명 |
+| --- | --- |
+| **코드 셀(Code)** | 파이썬 코드를 작성하고 실행해 출력과 그래프를 얻는 셀 |
+| **마크다운 셀(Markdown)** | 제목, 설명, 수식을 문서로 적는 셀(실행하면 서식이 렌더링된다) |
+| **편집 모드 / 명령 모드** | 셀 안을 누르거나 \`Enter\`를 누르면 코드 입력(편집 모드), \`Esc\`를 누르면 셀 선택·추가·삭제(명령 모드) |
+| \`Shift + Enter\` | 현재 셀을 실행하고 다음 셀로 이동한다(가장 자주 쓰는 실행 단축키) |
+| \`Ctrl + Enter\` | 현재 셀만 실행하고 같은 셀에 머문다 |
+| \`Restart & Run All\` | 커널 메모리를 비우고 맨 위 셀부터 순서대로 끝까지 다시 실행한다 |
+
+\`.ipynb\` 파일의 실체는 JSON 텍스트다. 셀 출력(특히 그래프 이미지의 base64 문자열)이 그대로 저장되므로, Git([[lesson:git-branches-github]])에 노트북을 올리기 전에 **출력을 비우고(Clear All Outputs)** 커밋하거나 \`nbstripout\` 같은 도구를 쓰면 불필요한 병합 충돌과 용량 증가를 크게 줄일 수 있다.
 
 ### 숨은 상태
 
@@ -113,7 +126,7 @@ record = {
 print(json.dumps(record, ensure_ascii=False, indent=2))
 \`\`\`
 
-경로는 내 컴퓨터에서만 존재하는 절대 경로(\`C:/Users/me/Downloads/data.csv\`) 대신 프로젝트 폴더를 기준으로 한 상대 경로(\`data/data.csv\`)로 쓴다.
+경로는 내 컴퓨터에서만 존재하는 절대 경로(\`C:/Users/me/Downloads/data.csv\`) 대신 프로젝트 폴더를 기준으로 한 상대 경로(\`data/data.csv\`)로 쓴다([[lesson:terminal-cli-basics]]).
 
 ### 이 사이트와 Colab
 
@@ -131,6 +144,7 @@ print(json.dumps(record, ensure_ascii=False, indent=2))
 - **이전 결과를 덮어쓰는 셀을 여러 번 실행한다.** \`x = x * 2\` 대신 새 이름에 대입한다.
 - **시드를 바꿔 가며 가장 좋은 결과만 보고한다.** 여러 시드의 평균과 표준편차를 보고한다.
 - **절대 경로를 쓴다.** 다른 컴퓨터에서 \`FileNotFoundError\`가 난다.
+- **그래프 출력이 가득 담긴 \`.ipynb\`를 그대로 Git에 커밋한다.** JSON diff가 거대해지고 병합 충돌이 잦아지므로 커밋 전 출력을 비우거나 핵심 코드를 \`.py\` 모듈로 분리한다.
 :::
 `,
   checks: [
@@ -144,14 +158,14 @@ print(json.dumps(record, ensure_ascii=False, indent=2))
         "셀 A가 자동으로 복구된다",
       ],
       answer: 1,
-      explanation: "지운 셀의 변수는 그 커널이 살아 있는 동안만 남아 있다. 커널을 새로 시작하면 `threshold`를 정의하는 코드가 없으므로 `NameError`가 난다.",
+      explanation: "지운 셀의 변수는 그 커널이 살아 있는 동안만 메모리에 남아 있다. 커널을 새로 시작하면 `threshold`를 정의하는 코드가 없으므로 셀 B에서 `NameError`가 난다. 삭제된 셀이 자동 복구되거나 변수가 0으로 초기화되지는 않는다.",
     },
     {
       key: "c2",
       question: "`random.Random(42)`로 만든 생성기 두 개에서 각각 `random()`을 세 번씩 호출하면?",
       choices: ["두 수열이 같다", "두 수열이 다르다", "첫 번째 값만 같다", "오류가 난다"],
       answer: 0,
-      explanation: "의사 난수 생성기는 시드에서 정해진 규칙으로 수를 만든다. 시드가 같으면 수열 전체가 같다.",
+      explanation: "의사 난수 생성기는 시드에서 정해진 결정적 규칙으로 수를 만든다. 두 생성기가 독립적으로 같은 시드 42에서 출발하므로 첫 값뿐 아니라 세 번의 수열 전체가 같고, 오류도 나지 않는다.",
     },
     {
       key: "c3",
@@ -163,7 +177,7 @@ print(json.dumps(record, ensure_ascii=False, indent=2))
         "평가 데이터를 바꿔 가며 가장 좋은 결과를 보고한다",
       ],
       answer: 1,
-      explanation: "결과는 시드에 따라 흔들린다. 평균과 표준편차를 함께 보아야 차이가 모델 때문인지 무작위성 때문인지 판단할 수 있다. 가장 좋은 값만 고르면 성능을 부풀린다.",
+      explanation: "결과는 시드에 따라 흔들린다. 여러 시드의 평균과 표준편차를 함께 보아야 차이가 모델 때문인지 무작위성 때문인지 판단할 수 있다. 가장 좋은 시드나 평가 데이터를 고르는 방식은 성능을 부풀리고, 고정 없는 1회 실행은 재현할 수 없다.",
     },
     {
       key: "c4",
@@ -175,7 +189,7 @@ print(json.dumps(record, ensure_ascii=False, indent=2))
         "파일을 더 빨리 읽으려고",
       ],
       answer: 1,
-      explanation: "해시 값은 내용이 조금만 달라도 완전히 달라진다. 기록해 둔 값과 지금 데이터의 해시 값이 같으면 같은 데이터라는 것을 확인할 수 있다. 해시는 암호화가 아니므로 파일 내용을 숨기지 않는다.",
+      explanation: "해시 값은 파일 내용이 한 바이트만 달라도 완전히 달라진다. 기록해 둔 값과 지금 데이터의 해시 값이 같으면 같은 데이터로 실험했음을 검증할 수 있다. 해시는 암호화·압축·속도 향상 기능이 아니다.",
     },
     {
       key: "c5",
@@ -187,7 +201,7 @@ print(json.dumps(record, ensure_ascii=False, indent=2))
         "GPU는 파이썬에서 쓸 수 없다",
       ],
       answer: 1,
-      explanation: "이 사이트의 코드 셀은 브라우저 안의 Pyodide에서 실행되어 GPU가 없고 PyTorch를 지원하지 않는다. Google Colab에서 GPU 런타임을 고르면 PyTorch 코드를 GPU로 실행할 수 있다.",
+      explanation: "이 사이트의 코드 셀은 브라우저 안의 Pyodide에서 실행되어 GPU와 PyTorch를 지원하지 않으며, 브라우저 개발자 도구 콘솔은 JavaScript 환경이다. Google Colab에서 GPU 런타임을 고르면 파이썬으로 PyTorch 코드를 GPU에서 실행할 수 있다.",
     },
   ],
   exercises,

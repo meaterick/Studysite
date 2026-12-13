@@ -41,7 +41,7 @@ export default defineLesson({
 UART 하드웨어 수신 레지스터(\`RDR\`)는 보통 1바이트만 담는다. 115200 bps에서는 $86.8\,\mu\mathrm{s}$마다 새 바이트가 도착하므로, 메인 루프가 그 안에 읽지 못하면 이전 바이트가 덮어씌워지는 **오버런 오류(Overrun Error)**가 생긴다. 수신 ISR이 도착 즉시 **원형 링 버퍼(Ring Buffer)**에 넣고 메인 루프가 꺼내 써야 한다.
 :::
 
-아래 코드는 문자 \`'A'\`(\`0x41\`)의 8N1 LSB-first 비트열, 클록 오차별 위상 이탈, 그리고 원형 링 버퍼의 동작을 보여 준다.
+아래 코드는 문자 \`'A'\`(\`0x41\`)의 8N1 LSB-first 비트열, 클록 오차별 위상 이탈, 그리고 4바이트 원형 링 버퍼(SPSC \`head\`/\`tail\`)의 동작을 보여 준다.
 
 \`\`\`python
 byte_val = 0x41  # 'A' = 0b0100_0001
@@ -54,6 +54,18 @@ print(f"실효 전송률: {baud // 10} B/s, 1프레임: {10 / baud * 1e6:.2f} us
 for drift in (0.02, 0.06):
     shift_pct = 9.5 * drift * 100
     print(f"클록 오차 {drift:.0%} -> Stop 비트 이탈 {shift_pct:.1f}% ({'오류' if shift_pct >= 50 else '정상'})")
+
+# 단일 생산자(ISR)-단일 소비자(메인) 링 버퍼(1칸 비워 full/empty 구분)
+buf, head, tail = [0] * 4, 0, 0
+for b in (0x41, 0x42, 0x43):
+    nxt = (head + 1) % 4
+    if nxt != tail:
+        buf[head], head = b, nxt
+popped = []
+while tail != head:
+    popped.append(hex(buf[tail]))
+    tail = (tail + 1) % 4
+print("링 버퍼 출력:", popped)
 \`\`\`
 
 \`\`\`output
@@ -61,7 +73,10 @@ for drift in (0.02, 0.06):
 실효 전송률: 11520 B/s, 1프레임: 86.81 us
 클록 오차 2% -> Stop 비트 이탈 19.0% (정상)
 클록 오차 6% -> Stop 비트 이탈 57.0% (오류)
+링 버퍼 출력: ['0x41', '0x42', '0x43']
 \`\`\`
+
+실제 MCU에서 \`count\` 변수를 ISR(\`count++\`)과 메인 루프(\`count--\`)가 함께 수정하면 RMW 경쟁 상태가 생긴다. 따라서 실제 펌웨어에서는 \`count\` 갱신을 짧은 임계 구역으로 감싸거나, 위 코드처럼 ISR은 \`head\`만, 메인 루프는 \`tail\`만 수정하는 **무잠금 SPSC(단일 생산자-단일 소비자) 링 버퍼**를 사용한다.
 
 다음 레슨인 [[lesson:spi-sync-bus]]에서는 공유 클록 선을 이용해 훨씬 빠른 전이중 통신을 수행하는 SPI 버스를 다룬다.
 `,

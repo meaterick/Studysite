@@ -7,7 +7,7 @@ export interface ScheduleWeek {
   modules: string[];
   /** 이번 주에 자기 점검을 권장하는 과제의 저장 키(기존 필드명 due는 호환 유지) */
   due: string[];
-  /** 이번 주까지 마칠 캡스톤 준비 단계. 단계별 할 일은 /curriculum/details#capstone-plan 에서 잠금 없이 볼 수 있다. */
+  /** 이번 주까지 마칠 캡스톤 준비 단계. 단계별 할 일은 /learn/llm/capstone-project/capstone-design#capstone-plan 에서 볼 수 있다. */
   milestone?: string;
 }
 
@@ -26,6 +26,6 @@ export const SCHEDULE: ScheduleWeek[] = [
   { week: 12, modules: ["cnn-rnn"], due: ["cnn-ablation"], milestone: "데이터와 기준 모델" },
   { week: 13, modules: ["transformers"], due: ["mini-gpt-block"] },
   { week: 14, modules: ["llm-training"], due: ["llm-anatomy"] },
-  { week: 15, modules: ["llm-systems", "llm-agents-ops"], due: ["rag-qa-bot"], milestone: "평가와 위험 점검" },
+  { week: 15, modules: ["llm-systems", "llm-agents-ops"], due: ["rag-qa-bot", "llm-agent-eval"], milestone: "평가와 위험 점검" },
   { week: 16, modules: ["capstone-project"], due: ["capstone"] },
 ];

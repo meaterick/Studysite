@@ -2,6 +2,60 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "준비 실습: 변수 대입과 기본 형 변환",
+    prompt: md`
+문자열로 들어온 세 값 \`raw_age\`, \`raw_height\`, \`raw_member\`를 알맞은 자료형으로 바꿉니다.
+
+1. \`age\`: \`raw_age\`를 정수(\`int\`)로 바꿉니다.
+2. \`next_age\`: \`age\`에 1을 더한 값을 저장합니다.
+3. \`height\`: \`raw_height\`를 실수(\`float\`)로 바꿉니다.
+4. \`is_member\`: \`raw_member\`의 앞뒤 공백을 없애고 소문자로 바꾼 값이 \`"yes"\`와 같은지 비교한 불리언(\`bool\`)을 저장합니다.
+`,
+    starter: py`
+raw_age = "21"
+raw_height = "168.5"
+raw_member = " Yes "
+
+age = 0            # TODO: raw_age를 정수로 바꿉니다.
+next_age = 0       # TODO: age에 1을 더합니다.
+height = 0.0       # TODO: raw_height를 실수로 바꿉니다.
+is_member = False  # TODO: 공백 제거·소문자 변환 뒤 "yes"와 비교합니다.
+
+print(age, next_age, height, is_member)
+`,
+    tests: py`
+@test("age는 정수 21, next_age는 22")
+def _():
+    assert type(age) is int and age == 21, f"age={age!r} ({type(age).__name__})"
+    assert type(next_age) is int and next_age == 22, f"next_age={next_age!r}"
+
+@test("height는 실수 168.5")
+def _():
+    assert type(height) is float and height == 168.5, f"height={height!r} ({type(height).__name__})"
+
+@test("is_member는 True (bool)")
+def _():
+    assert type(is_member) is bool and is_member is True, f"is_member={is_member!r}"
+`,
+    hints: [
+      "`age = int(raw_age)`와 `height = float(raw_height)`로 문자열을 숫자로 바꿉니다.",
+      "`is_member = raw_member.strip().lower() == \"yes\"`처럼 비교 연산 결과를 대입합니다.",
+    ],
+    solution: py`
+raw_age = "21"
+raw_height = "168.5"
+raw_member = " Yes "
+
+age = int(raw_age)
+next_age = age + 1
+height = float(raw_height)
+is_member = raw_member.strip().lower() == "yes"
+
+print(age, next_age, height, is_member)
+`,
+  },
+  {
     key: "ex1",
     title: "문자열 기록을 자료형에 맞게 변환하기",
     prompt: md`

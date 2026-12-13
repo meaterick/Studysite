@@ -3,6 +3,7 @@ import biasVariance from "./bias-variance";
 import regularization from "./regularization";
 import crossValidation from "./cross-validation";
 import biasVarianceTheory from "./bias-variance-theory";
+import lossLikelihood from "./loss-likelihood";
 import modelEvaluationStats from "./model-evaluation-stats";
 
 export default defineModule({
@@ -21,7 +22,7 @@ export default defineModule({
     "K-Fold·층화·그룹·시계열 교차검증을 데이터 구조에 맞게 고르고, 파이프라인을 교차검증한다.",
     "GridSearchCV·RandomizedSearchCV로 하이퍼파라미터를 고르고, best_score_가 낙관적인 이유와 최종 성능을 재는 방법을 설명한다.",
   ],
-  lessons: [biasVariance, regularization, crossValidation, biasVarianceTheory, modelEvaluationStats],
+  lessons: [biasVariance, regularization, crossValidation, lossLikelihood, biasVarianceTheory, modelEvaluationStats],
   recall: [
     { prompt: "편향과 분산을 학습 데이터를 바꿔 반복 학습한 예측으로 정의하고, 복잡도를 높일 때 학습 오차와 검증 오차가 어떻게 바뀌는지 과소적합·과적합과 연결해 쓰라." },
     { prompt: "L1 규제와 L2 규제가 가중치를 줄이는 방식의 차이를 규제항의 기울기로 쓰고, 조기 종료가 무엇을 기준으로 어느 시점의 파라미터를 남기는지 쓰라." },

@@ -10,7 +10,7 @@ export default defineModule({
   title: "클래스와 시간복잡도",
   summary: "클래스와 객체, 자료구조와 시간복잡도",
   anchor: md`
-학생 기록을 이름별·과목별로 바로 조회하는 기록부 클래스를 만들고, 데이터가 수만 건으로 늘어나도 조회가 느려지지 않도록 자료구조를 고른다. 이 모듈을 마치면 트랙 프로젝트 「학생 기록 정리 리포트」를 제출할 수 있으며, 이후 모델 클래스([[lesson:linear-regression]])와 자동미분 엔진([[lesson:micrograd]])이 같은 방식을 따른다. 과제의 마지막 단계에서 쓰는 시드 고정과 재현 확인은 선택 분야 레슨 [[lesson:notebooks-reproducibility]]에서 더 자세히 다룬다.
+학생 기록을 이름별·과목별로 바로 조회하는 기록부 클래스를 만들고, 데이터가 수만 건으로 늘어나도 조회가 느려지지 않도록 자료구조를 고른다. 이 모듈을 마치면 Python 종합 과제 「학생 기록 정리 리포트」를 스스로 점검할 수 있으며, 이후 모델 클래스([[lesson:linear-regression]])와 자동미분 엔진([[lesson:micrograd]])이 같은 방식을 따른다. 과제의 마지막 단계에서 쓰는 시드 고정과 재현 확인은 개발 도구 분야의 [[lesson:notebooks-reproducibility]]에서 더 자세히 다룬다.
 `,
   objectives: [
     "클래스로 상태와 동작을 묶고, fit·predict 형태의 모델 클래스를 작성한다.",

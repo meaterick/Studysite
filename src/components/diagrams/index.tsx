@@ -335,6 +335,23 @@ import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
 import InteractiveThreshold from "./InteractiveThreshold";
 import OhmsLawExperiment from "./OhmsLawExperiment";
 import { CircuitExperiment, CoulombExperiment, InductionExperiment, RcExperiment, WaveExperiment } from "./ElectromagnetismExperiments";
+import { VoltageDividerDiagram, LorentzMotorForceDiagram } from "./ElectromagnetismExtraDiagrams";
+import {
+  IfElifFlowDiagram,
+  LoopTraceTableDiagram,
+  BigOGrowthDiagram,
+  FunctionMachineCompositionDiagram,
+  ExpLogMirrorDiagram,
+  SigmaAnatomyDiagram,
+  TensorAxesShapesDiagram,
+  PmfPdfCdfCompareDiagram,
+} from "./BeginnerPythonMathDiagrams";
+import {
+  NumpyShapes1d2dDiagram,
+  PandasAnatomyDiagram,
+  PandasLocIlocDiagram,
+  PandasGroupbyMergeDiagram,
+} from "./DataBeginnerDiagrams";
 import {
   GpioCircuitDiagram,
   I2cFrameDiagram,
@@ -358,6 +375,20 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "em-induction": InductionExperiment,
   "em-rc-charge": RcExperiment,
   "em-wave": WaveExperiment,
+  "voltage-divider-circuit": VoltageDividerDiagram,
+  "lorentz-motor-force": LorentzMotorForceDiagram,
+  "if-elif-flow": IfElifFlowDiagram,
+  "loop-trace-table": LoopTraceTableDiagram,
+  "big-o-growth": BigOGrowthDiagram,
+  "function-machine-composition": FunctionMachineCompositionDiagram,
+  "exp-log-mirror": ExpLogMirrorDiagram,
+  "sigma-anatomy": SigmaAnatomyDiagram,
+  "tensor-axes-shapes": TensorAxesShapesDiagram,
+  "pmf-pdf-cdf-compare": PmfPdfCdfCompareDiagram,
+  "numpy-shapes-1d-2d": NumpyShapes1d2dDiagram,
+  "pandas-anatomy": PandasAnatomyDiagram,
+  "pandas-loc-iloc": PandasLocIlocDiagram,
+  "pandas-groupby-merge": PandasGroupbyMergeDiagram,
   "emb-memory-map": McuMemoryMapDiagram,
   "emb-gpio-circuit": GpioCircuitDiagram,
   "emb-interrupt-flow": InterruptFlowDiagram,

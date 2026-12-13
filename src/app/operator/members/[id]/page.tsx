@@ -6,6 +6,7 @@ import { getLearningRecord, learningActivityByItem, learningUpdatedAt } from "@/
 import { findUserById } from "@/lib/userStore";
 import { courseProgress, moduleStatus } from "@/lib/study";
 import { MODULES, findExercise } from "@/content/course";
+import { fieldModuleCode } from "@/content/catalog";
 import type { Tier } from "@/content/tiers";
 import { tierRecord } from "@/lib/achievement";
 import ProgressRing from "@/components/ProgressRing";
@@ -86,7 +87,7 @@ export default async function MemberLearningPage({ params, searchParams }: PageP
                 <ProgressRing ratio={t.core.total > 0 ? status.ratio : t.supplement.total + t.advanced.total > 0 ? (t.supplement.done + t.advanced.done) / (t.supplement.total + t.advanced.total) : 0} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium text-ink">
-                    <span className="mr-2 font-mono text-xs text-ink-muted">{module.code}</span>
+                    <span className="mr-2 font-mono text-xs text-ink-muted">{fieldModuleCode(module.slug)}</span>
                     {module.title}
                   </span>
                   <span className="mt-1 block text-xs tabular-nums text-ink-muted">{parts.join(" · ")}</span>
@@ -102,7 +103,7 @@ export default async function MemberLearningPage({ params, searchParams }: PageP
       <section id="module-record" aria-labelledby="module-record-heading" className="mt-16 scroll-mt-20">
         <p className="eyebrow">{member.name}님의 기록</p>
         <h2 id="module-record-heading" className="mt-1 text-[1.5rem] font-bold tracking-[-0.03em] text-ink">
-          {selected.module.code} · {selected.module.title}
+          {fieldModuleCode(selected.module.slug)} · {selected.module.title}
         </h2>
         <div className="mt-5">
           <MemberModuleRecord

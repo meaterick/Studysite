@@ -2,6 +2,68 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "기초 워밍업: 로짓에서 확률과 클래스 판정하기",
+    prompt: md`
+경사하강법을 구현하기 전에, 선형 점수(로짓) $z$를 시그모이드 확률로 바꾸고 임계값으로 클래스(0 또는 1)를 판정하는 두 함수를 먼저 만듭니다.
+
+1. \`logit_to_prob(z)\`: $\sigma(z) = \frac{1}{1 + e^{-z}}$를 계산합니다.
+2. \`classify_logit(z, threshold=0.5)\`: 확률이 \`threshold\` 이상이면 \`1\`, 아니면 \`0\`인 정수 배열을 돌려줍니다.
+`,
+    starter: py`
+import numpy as np
+
+def logit_to_prob(z):
+    z = np.asarray(z, dtype=float)
+    return np.zeros_like(z)  # TODO: 1 / (1 + np.exp(-z))
+
+def classify_logit(z, threshold=0.5):
+    p = logit_to_prob(z)
+    return np.zeros(len(p), dtype=int)  # TODO: (p >= threshold).astype(int)
+
+scores = np.array([-2.0, 0.0, 1.5])
+print("확률:", np.round(logit_to_prob(scores), 3))
+print("판정(0.5):", classify_logit(scores))
+print("판정(0.8):", classify_logit(scores, threshold=0.8))
+`,
+    tests: py`
+import numpy as np
+
+@test("logit_to_prob([-2, 0, 2])의 대칭성과 0.5 기준")
+def _():
+    p = logit_to_prob([-2.0, 0.0, 2.0])
+    assert approx(p[1], 0.5) and approx(p[0] + p[2], 1.0)
+
+@test("임계값 0.5에서 z = 0은 클래스 1로 판정")
+def _():
+    assert classify_logit([-1.0, 0.0, 2.0]).tolist() == [0, 1, 1]
+
+@test("임계값을 0.8로 높이면 확실한 샘플만 1이 된다")
+def _():
+    assert classify_logit([-1.0, 0.0, 1.0, 2.0], threshold=0.8).tolist() == [0, 0, 0, 1]
+`,
+    hints: [
+      "`logit_to_prob`은 `1 / (1 + np.exp(-z))`입니다.",
+      "`classify_logit`은 `(p >= threshold).astype(int)`를 돌려주면 됩니다.",
+    ],
+    solution: py`
+import numpy as np
+
+def logit_to_prob(z):
+    z = np.asarray(z, dtype=float)
+    return 1 / (1 + np.exp(-z))
+
+def classify_logit(z, threshold=0.5):
+    p = logit_to_prob(z)
+    return (p >= threshold).astype(int)
+
+scores = np.array([-2.0, 0.0, 1.5])
+print("확률:", np.round(logit_to_prob(scores), 3))
+print("판정(0.5):", classify_logit(scores))
+print("판정(0.8):", classify_logit(scores, threshold=0.8))
+`,
+  },
+  {
     key: "ex1",
     title: "로지스틱 회귀의 손실과 기울기 (p − y)x",
     prompt: md`

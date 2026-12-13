@@ -32,7 +32,7 @@
 
 핵심 · 50분 · [본문 원본](../../src/content/modules/python-files-errors/file-io.ts) · [실습 원본](../../src/content/modules/python-files-errors/labs/file-io.ts)
 
-**학습 목표:** open과 with로 텍스트 파일을 읽고 쓰며, csv·json 모듈로 표 형식과 중첩 구조의 데이터를 저장한 뒤 같은 내용으로 다시 읽어 들인다.
+**학습 목표:** open과 with로 텍스트·CSV·JSON 파일을 읽고 쓰며, 인코딩과 자료형 변환 오류를 예방·검증한다.
 
 **쓰이는 곳:** 학습 데이터는 대부분 CSV나 JSON 파일로 주어지고, 실험 설정과 결과도 파일로 남겨야 나중에 비교하고 재현할 수 있다. [3-2 pandas의 Series와 DataFrame](3-2-pandas.md#lesson-dataframes)의 `read_csv`는 이 레슨의 CSV 읽기와 자료형 변환을 한 번에 해 주는 도구다.
 

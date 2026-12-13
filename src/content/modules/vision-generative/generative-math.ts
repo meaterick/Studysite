@@ -58,6 +58,12 @@ $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t,\,x_0,\,\varepsilon}\big\lVert \va
 무작위 시점 $t$를 고르고, 위 식으로 노이즈를 섞은 뒤, 신경망이 섞인 노이즈 $\varepsilon$을 맞히게 하는 MSE다. 노이즈를 정확히 맞히면 $x_0 = (x_t - \sqrt{1-\bar\alpha_t}\,\varepsilon)/\sqrt{\bar\alpha_t}$로 원본을 되찾을 수 있다. 이 노이즈 예측은 데이터 분포의 로그밀도 기울기(score) $\nabla_x \log p(x_t)$를 추정하는 것과 같다는 것이 알려져 있어(Song et al., 2021), 확산 모델은 "점수 기반 생성 모델"이라고도 불린다.
 
 [[diagram:ddpm-training-step]]
+
+:::warn 흔한 실수
+- **VAE 인코더가 분산 $\sigma^2$ 대신 로그 분산 $\log \sigma^2$을 출력하는 이유를 놓치고 바로 제곱근을 씌운다.** 신경망 출력은 음수가 될 수 있으므로 $\log\sigma^2$을 예측한 뒤 $\sigma = \exp(0.5 \log\sigma^2)$로 항상 양수가 되게 만든다.
+- **순확산 식에서 제곱근을 빠뜨리고 $\bar\alpha_t x_0 + (1 - \bar\alpha_t)\varepsilon$로 쓴다.** 두 독립 항의 분산 합이 $\bar\alpha_t + (1 - \bar\alpha_t) = 1$로 유지되려면 계수에 반드시 제곱근을 씌워야 한다.
+- **VAE 손실에서 KL 항의 부호나 가중치를 잘못 설정한다.** KL을 너무 강하게 주면 인코더가 입력과 무관하게 $\mathcal{N}(0, I)$만 내는 사후 붕괴(posterior collapse)가 생기고, KL을 0으로 두면 잠재공간이 불연속해져 생성이 망가진다.
+:::
 `,
   checks: [
     {

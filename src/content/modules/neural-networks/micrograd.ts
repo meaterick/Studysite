@@ -7,11 +7,11 @@ export default defineLesson({
   tier: "core",
   concepts: ["backprop-autodiff"],
   goal: "연산자 메서드·클로저·재귀로 만든 Value 클래스가 계산 그래프를 기록하고 위상정렬의 역순으로 `_backward`를 실행하는 과정을 설명하고, 기울기를 `+=`로 누적하는 이유를 계산하며, 이 엔진으로 경사하강법 학습 루프를 구현한다.",
-  why: "PyTorch의 자동미분은 연산마다 계산 그래프를 기록하고 `loss.backward()`에서 역순으로 국소 미분을 실행한다. 같은 구조의 엔진을 직접 만들면 `backward()`, `zero_grad()`, 기울기 누적 같은 학습 코드의 동작을 정확히 설명할 수 있고([[lesson:pytorch]]), 트랙 과제에서 이 엔진으로 MLP를 학습한다.",
+  why: "PyTorch의 자동미분은 연산마다 계산 그래프를 기록하고 `loss.backward()`에서 역순으로 국소 미분을 실행한다. 같은 구조의 엔진을 직접 만들면 `backward()`, `zero_grad()`, 기울기 누적 같은 학습 코드의 동작을 정확히 설명할 수 있고([[lesson:pytorch]]), 이 모듈의 과제에서 이 엔진으로 MLP를 학습한다.",
   body: md`
 ### 이 레슨에서 쓰는 파이썬 문법
 
-엔진은 트랙 1의 클래스([[lesson:classes-objects]])와 함수([[lesson:functions-scope]])에 세 가지 문법을 더해 쓴다.
+엔진은 Python 분야의 클래스([[lesson:classes-objects]])와 함수([[lesson:functions-scope]])에 세 가지 문법을 더해 쓴다.
 
 - **연산자 메서드**: \`a + b\`를 실행하면 파이썬은 \`a.__add__(b)\`를 호출한다. 클래스에 \`__add__\`, \`__mul__\`을 정의하면 그 클래스의 객체끼리 \`+\`, \`*\`를 쓸 수 있다.
 - **클로저**: 함수 안에서 정의한 함수는 바깥 함수의 변수를 참조할 수 있고, 바깥 함수가 끝난 뒤에도 그 참조가 유지된다.

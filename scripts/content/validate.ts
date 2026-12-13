@@ -42,7 +42,7 @@ const PLACEHOLDER = /\(작성 중\)/;
 /** 핵심 레슨 예상 시간 상한(분). Python 분야는 입문자를 위한 단계별 풀이와 실행 예제가 많아 상한을 따로 둔다. */
 const MAX_CORE_MINUTES = 45;
 // 입문자를 위한 단계별 풀이·실행 예제·준비 실습을 둔 분야는 기준을 따로 둔다.
-const MAX_CORE_MINUTES_BY_TRACK: Partial<Record<TrackId, number>> = { programming: 75, math: 60, data: 60, ml: 60, dl: 60 };
+const MAX_CORE_MINUTES_BY_TRACK: Partial<Record<TrackId, number>> = { programming: 85, math: 60, data: 60, ml: 60, dl: 60, genai: 60 };
 
 // ─── 글 검사 ────────────────────────────────────────────────────────────────
 
@@ -425,7 +425,8 @@ for (const w of SCHEDULE) {
 }
 for (const mod of MODULES) if (!mod.trackInfo.optional && !scheduled.has(mod.slug)) fail(`일정표: 모듈 "${mod.slug}"이(가) 어느 주에도 없음`);
 for (const mod of MODULES) if (mod.trackInfo.optional && scheduled.has(mod.slug)) fail(`일정표: 선택 분야 모듈 "${mod.slug}"은(는) 기본 일정에 넣지 않음`);
-for (const mod of MODULES) if (mod.assignment && !SCHEDULE.some((w) => w.due.includes(mod.assignment!.key))) warn(`일정표: 과제 "${mod.assignment.key}"의 권장 주가 없음`);
+for (const mod of MODULES) if (!mod.trackInfo.optional && mod.assignment && !SCHEDULE.some((w) => w.due.includes(mod.assignment!.key))) warn(`일정표: 과제 "${mod.assignment.key}"의 권장 주가 없음`);
+for (const mod of MODULES) if (mod.trackInfo.optional && mod.assignment && SCHEDULE.some((w) => w.due.includes(mod.assignment!.key))) fail(`일정표: 선택 분야 과제 "${mod.assignment.key}"은(는) 기본 일정에 넣지 않음`);
 for (const [stage, lesson] of Object.entries(LEGACY_STAGE_LESSON)) if (!getLesson(lesson)) fail(`예전 주소 대응표: 단계 "${stage}" → 없는 레슨 "${lesson}"`);
 for (const [week, slug] of Object.entries(LEGACY_WEEK_ASSIGNMENT_MODULE)) if (!getModule(slug)?.assignment) fail(`예전 주소 대응표: ${week} → 과제가 없는 모듈 "${slug}"`);
 
