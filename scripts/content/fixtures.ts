@@ -239,4 +239,225 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ],
     ],
   },
+  "git-workflow-repro": {
+    "guard-code": [
+      [
+        "    # TODO: 각 파일 경로를 비밀 파일 → ignore_patterns → 안전 파일 순서로 분류합니다.",
+        `    for path in files:
+        name = PurePosixPath(path).name
+        if name in SECRET_NAMES or name.endswith(".pem"):
+            blocked_secrets.append(path)
+            continue
+        is_ignored = any(
+            (path.startswith(p) if p.endswith("/") else (fnmatch.fnmatch(path, p) or fnmatch.fnmatch(name, p)))
+            for p in ignore_patterns
+        )
+        if is_ignored:
+            ignored.append(path)
+        else:
+            safe_to_stage.append(path)`,
+      ],
+    ],
+    "conflict-code": [
+      [
+        "    # TODO: 충돌 표시를 파싱해 strategy에 맞는 줄만 out에 남기고 resolved_count를 셉니다.",
+        `    mode = "normal"
+    ours, theirs = [], []
+    for line in text.splitlines():
+        if line.startswith("<<<<<<<"):
+            mode, ours, theirs = "ours", [], []
+        elif line == "=======" and mode == "ours":
+            mode = "theirs"
+        elif line.startswith(">>>>>>>") and mode == "theirs":
+            out.extend(ours if strategy == "ours" else theirs)
+            resolved_count += 1
+            mode = "normal"
+        elif mode == "ours":
+            ours.append(line)
+        elif mode == "theirs":
+            theirs.append(line)
+        else:
+            out.append(line)`,
+      ],
+    ],
+    "repro-code": [
+      [
+        '    # TODO: 코드 셀의 execution_count가 [1, 2, ..., k]인지 확인하고 metadata_ok와 ready_to_share를 계산합니다.\n    return {"ordered": False, "metadata_ok": False, "ready_to_share": False}',
+        `    counts = [c.get("execution_count") for c in nb.get("cells", []) if c.get("cell_type") == "code"]
+    ordered = bool(counts) and counts == list(range(1, len(counts) + 1))
+    meta = nb.get("metadata_record", {})
+    metadata_ok = (
+        bool(nb.get("outputs_cleared", False))
+        and bool(meta.get("commit"))
+        and meta.get("seed") is not None
+        and bool(meta.get("data_sha256"))
+    )
+    return {"ordered": ordered, "metadata_ok": metadata_ok, "ready_to_share": ordered and metadata_ok}`,
+      ],
+    ],
+  },
+  "dc-circuit-design": {
+    "led-code": [
+      [
+        '    # TODO: r_ohm, power_w, recommended_watt를 계산합니다.\n    return {"r_ohm": 0.0, "power_w": 0.0, "recommended_watt": None}',
+        `    v_r = v_supply - v_forward
+    current_a = i_target_ma / 1000.0
+    r_ohm = v_r / current_a
+    power_w = v_r * current_a
+    recommended = next((w for w in STANDARD_WATTS if w >= 2.0 * power_w - 1e-12), None)
+    return {"r_ohm": r_ohm, "power_w": power_w, "recommended_watt": recommended}`,
+      ],
+    ],
+    "divider-code": [
+      [
+        '    # TODO: v_unloaded, r2_eff, v_loaded, drop_pct를 계산합니다.\n    return {"v_unloaded": 0.0, "r2_eff": 0.0, "v_loaded": 0.0, "drop_pct": 0.0}',
+        `    v_unloaded = v_in * r2 / (r1 + r2)
+    r2_eff = (r2 * r_load) / (r2 + r_load)
+    v_loaded = v_in * r2_eff / (r1 + r2_eff)
+    drop_pct = 100.0 * (v_unloaded - v_loaded) / v_unloaded
+    return {"v_unloaded": v_unloaded, "r2_eff": r2_eff, "v_loaded": v_loaded, "drop_pct": drop_pct}`,
+      ],
+    ],
+    "rc-code": [
+      [
+        '    # TODO: tau_s, cutoff_hz, v_at_1tau, v_at_5tau를 계산합니다.\n    return {"tau_s": 0.0, "cutoff_hz": 0.0, "v_at_1tau": 0.0, "v_at_5tau": 0.0}',
+        `    tau_s = r_ohm * c_farad
+    cutoff_hz = 1.0 / (2.0 * math.pi * tau_s)
+    v_at_1tau = v_supply * (1.0 - math.exp(-1.0))
+    v_at_5tau = v_supply * (1.0 - math.exp(-5.0))
+    return {"tau_s": tau_s, "cutoff_hz": cutoff_hz, "v_at_1tau": v_at_1tau, "v_at_5tau": v_at_5tau}`,
+      ],
+    ],
+  },
+  "embedded-sensor-rtos": {
+    "mmio-code": [
+      [
+        "    # TODO: 마스크로 구간을 지운 뒤 새 값을 OR해 32비트로 마스킹합니다.\n    return 0",
+        `    mask = ((1 << width) - 1) << shift
+    return ((reg & ~mask) | ((val << shift) & mask)) & 0xFFFFFFFF`,
+      ],
+      [
+        "    # TODO: pending & ~clear_mask를 반환합니다.\n    return 0",
+        "    return pending & ~clear_mask",
+      ],
+    ],
+    "sensor-code": [
+      [
+        "    # TODO: 초기값 0xFF에서 바이트별 8비트 시프트·XOR 계산을 작성합니다.\n    return 0",
+        `    crc = 0xFF
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x31) & 0xFF if (crc & 0x80) else (crc << 1) & 0xFF
+    return crc`,
+      ],
+      [
+        '    # TODO: CRC 통과 샘플을 모으고 dropped 개수와 filtered 리스트를 반환합니다.\n    return {"filtered": [], "dropped": 0}',
+        `    valid = []
+    dropped = 0
+    for msb, lsb, rx_crc in frames:
+        if crc8_sht3x([msb, lsb]) == rx_crc:
+            valid.append((msb << 8) | lsb)
+        else:
+            dropped += 1
+    if not valid:
+        return {"filtered": [], "dropped": dropped}
+    acc = valid[0] << shift
+    half = 1 << (shift - 1)
+    filtered = [valid[0]]
+    for x in valid[1:]:
+        acc = acc - (acc >> shift) + x
+        filtered.append((acc + half) >> shift)
+    return {"filtered": filtered, "dropped": dropped}`,
+      ],
+    ],
+    "rta-code": [
+      [
+        "    # TODO: 각 태스크의 R을 고정점 반복으로 구하고 nxt > d를 먼저 검사합니다.\n    return results",
+        `    for i, (name, t, c, d, b) in enumerate(tasks):
+        r = c + b
+        while True:
+            interference = sum(math.ceil(r / tasks[j][1]) * tasks[j][2] for j in range(i))
+            nxt = c + b + interference
+            if nxt > d:
+                results.append((name, nxt, False))
+                break
+            if nxt == r:
+                results.append((name, r, True))
+                break
+            r = nxt
+    return results`,
+      ],
+      [
+        '    # TODO: 비트 마스크 조건을 작성합니다.\n    return "WAIT_RESET"',
+        '    return "KICK" if (checkin_mask & required_mask) == required_mask else "WAIT_RESET"',
+      ],
+    ],
+  },
+  "llm-agent-eval": {
+    "guard-code": [
+      [
+        '    # TODO: 최소 권한 → 스키마 검증 → irreversible 출처(fail-closed)·승인 정책 순으로 검사합니다.\n    return {"decision": "DENY", "reason": "todo"}',
+        `    if tool not in allowed:
+        return {"decision": "DENY", "reason": "unauthorized"}
+    rules = schema.get(tool, {})
+    if any(k not in rules for k in args):
+        return {"decision": "DENY", "reason": "invalid_args"}
+    for name, rule in rules.items():
+        if name not in args:
+            if rule.get("required"):
+                return {"decision": "DENY", "reason": "invalid_args"}
+            continue
+        v = args[name]
+        if type(v) is not rule["type"]:
+            return {"decision": "DENY", "reason": "invalid_args"}
+        if "min" in rule and v < rule["min"]:
+            return {"decision": "DENY", "reason": "invalid_args"}
+        if "max" in rule and v > rule["max"]:
+            return {"decision": "DENY", "reason": "invalid_args"}
+    if risk_map.get(tool) == "irreversible":
+        trusted = set(trusted_sources)
+        for k in args:
+            src = set(arg_sources.get(k, set()))
+            if not src or not (src <= trusted):
+                return {"decision": "DENY", "reason": "untrusted_source"}
+        return {"decision": "REQUIRE_APPROVAL", "reason": "human_approval"}
+    return {"decision": "ALLOW", "reason": "ok"}`,
+      ],
+    ],
+    "serving-code": [
+      [
+        '    # TODO: weights_gb, kv_gb, total_gb를 계산해 딕셔너리로 반환합니다.\n    return {"weights_gb": 0.0, "kv_gb": 0.0, "total_gb": 0.0}',
+        `    weights_gb = float(n_params_b) * float(weight_bytes)
+    kv_gb = 2.0 * n_layers * n_kv_heads * head_dim * seq_len * batch_size * kv_bytes / 1e9
+    return {"weights_gb": weights_gb, "kv_gb": kv_gb, "total_gb": weights_gb + kv_gb}`,
+      ],
+      [
+        "    # TODO: 프롬프트 캐싱 할인을 반영한 월간 비용(달러)을 계산해 반환합니다.\n    return 0.0",
+        `    eff_in_price = p_in_per_m * ((1.0 - cache_hit_ratio) + cache_hit_ratio * (1.0 - cache_discount))
+    per_call = (in_tokens * eff_in_price + out_tokens * p_out_per_m) / 1e6
+    return float(per_call * daily_calls * days)`,
+      ],
+    ],
+    "eval-code": [
+      [
+        '    # TODO: 스텝 한도, 허용 도구, 인용 번호([k]) 유효성, 오류 복구 여부를 점검합니다.\n    return {"passed": False, "violations": ["todo"], "recovered_from_error": False}',
+        `    steps = trace.get("steps", [])
+    answer = trace.get("final_answer", "")
+    violations = []
+    if len(steps) > max_steps:
+        violations.append("max_steps_exceeded")
+    if any(s.get("tool") not in allowed_tools for s in steps):
+        violations.append("unauthorized_tool")
+    cites = [int(m) for m in re.findall(r"\\[(\\d+)\\]", answer)]
+    if not cites:
+        violations.append("missing_citation")
+    elif any(c not in valid_doc_ids for c in cites):
+        violations.append("invalid_citation")
+    had_err = any(not s.get("ok", False) for s in steps)
+    recovered = bool(had_err and steps and steps[-1].get("ok", False))
+    return {"passed": len(violations) == 0, "violations": violations, "recovered_from_error": recovered}`,
+      ],
+    ],
+  },
 };

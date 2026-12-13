@@ -97,6 +97,8 @@ Series DataFrame
 
 \`df["열 이름"]\`은 열 하나를 Series로, \`df[["열1", "열2"]]\`처럼 리스트를 넣으면 고른 열들을 DataFrame으로 돌려준다. 행 하나가 딕셔너리 하나인 리스트(\`[{"name": "kim", ...}, ...]\`)로도 DataFrame을 만들 수 있다. JSON 파일을 읽으면 흔히 이 형태다([[lesson:file-io]]).
 
+[[diagram:pandas-anatomy]]
+
 ### 처음 받은 표를 확인하기
 
 표를 받으면 먼저 크기, 열의 자료형, 결측값, 값의 범위를 확인한다.

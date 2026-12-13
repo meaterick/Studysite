@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 
@@ -23,6 +23,9 @@ export interface FieldModuleView {
   code: string;
   title: string;
   summary: string;
+  anchorNode?: ReactNode;
+  objectiveNodes?: ReactNode[];
+  checkpointNode?: ReactNode;
   totalMinutes: number;
   done: number;
   total: number;
@@ -73,10 +76,11 @@ export default function FieldModulesView({
     setOpenMap((prev) => (prev[slug] ? prev : { ...prev, [slug]: true }));
   }, [modules]);
 
+  const hasCore = modules.some((m) => m.lessons.some((l) => l.tier === "core"));
   const hasNonCore = modules.some((m) => m.lessons.some((l) => l.tier !== "core"));
   const filterOptions: { id: LessonFilter; label: string }[] = [
     { id: "all", label: "전체" },
-    ...(hasNonCore ? [{ id: "core" as const, label: "핵심" }] : []),
+    ...(hasCore && hasNonCore ? [{ id: "core" as const, label: "핵심" }] : []),
     ...(loggedIn ? [{ id: "todo" as const, label: "미완료" }] : []),
   ];
 
@@ -154,6 +158,8 @@ export default function FieldModulesView({
           const visibleLessons = mod.lessons.filter(filterLesson);
           const visibleMinutes = visibleLessons.reduce((sum, l) => sum + l.minutes, 0);
           const hasNext = mod.lessons.some((l) => l.id === nextLessonId);
+          const showProject = !!mod.project && (filter !== "todo" || !mod.project.passed);
+          const hasGuide = !!mod.anchorNode || (mod.objectiveNodes && mod.objectiveNodes.length > 0) || !!mod.checkpointNode;
 
           return (
             <li
@@ -183,9 +189,12 @@ export default function FieldModulesView({
                   </span>
 
                   <div className="min-w-0">
-                    <h3 className="text-[15.5px] font-semibold leading-snug tracking-[-0.02em] text-ink">
-                      {mod.title}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] font-medium text-ink-muted">{mod.code}</span>
+                      <h3 className="text-[15.5px] font-semibold leading-snug tracking-[-0.02em] text-ink">
+                        {mod.title}
+                      </h3>
+                    </div>
                     <p className={`mt-0.5 text-[13px] leading-relaxed text-ink-muted ${isOpen ? "" : "line-clamp-1"}`}>
                       {mod.summary}
                     </p>
@@ -222,9 +231,46 @@ export default function FieldModulesView({
 
               {isOpen && (
                 <div className="border-t border-[var(--border-hairline)]">
-                  {visibleLessons.length === 0 ? (
+                  {hasGuide && (
+                    <details className="group border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--surface-card-2)_28%,transparent)] px-5 py-2.5 sm:px-6">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-ink-muted transition hover:text-ink [&::-webkit-details-marker]:hidden">
+                        <span>이 모듈의 목표와 완료 기준 보기</span>
+                        <Icon name="chevronDown" size={13} className="shrink-0 transition group-open:rotate-180" />
+                      </summary>
+                      <div className="mt-3 space-y-3 pb-1 text-[13px] leading-relaxed text-ink-secondary">
+                        {mod.anchorNode && (
+                          <div>
+                            <p className="mb-1 text-[11px] font-semibold text-ink-muted">목표 문제</p>
+                            <div className="text-[13px] [&_.prose-week]:space-y-2 [&_p]:text-[13px] [&_p]:leading-relaxed">{mod.anchorNode}</div>
+                          </div>
+                        )}
+                        {mod.objectiveNodes && mod.objectiveNodes.length > 0 && (
+                          <div>
+                            <p className="mb-1 text-[11px] font-semibold text-ink-muted">학습 목표</p>
+                            <ul className="list-disc space-y-1 pl-4">
+                              {mod.objectiveNodes.map((obj, idx) => (
+                                <li key={idx}>{obj}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {mod.checkpointNode && (
+                          <div className="rounded-xl bg-[var(--surface-card)] px-3.5 py-2.5">
+                            <p className="mb-0.5 text-[11px] font-semibold text-ink-muted">완료 점검</p>
+                            <p>{mod.checkpointNode}</p>
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  )}
+
+                  {visibleLessons.length === 0 && !showProject ? (
                     <p className="px-5 py-6 text-center text-xs text-ink-muted sm:px-6">
-                      {filter === "todo" ? "이 모듈의 모든 레슨을 완료했습니다." : "조건에 해당하는 레슨이 없습니다."}
+                      {filter === "todo"
+                        ? "이 모듈의 모든 레슨과 프로젝트를 완료했습니다."
+                        : filter === "core"
+                          ? "이 모듈은 선택(보충·심화) 레슨으로 구성되어 있습니다."
+                          : "조건에 해당하는 레슨이 없습니다."}
                     </p>
                   ) : (
                     <ol className="divide-y divide-[var(--border-hairline)]">
@@ -303,7 +349,7 @@ export default function FieldModulesView({
                       })}
 
                       {/* 미니 프로젝트도 같은 줄 구조로 매끈하게 이어 준다 */}
-                      {mod.project && (
+                      {showProject && mod.project && (
                         <li>
                           <Link
                             href={mod.project.href}

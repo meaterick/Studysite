@@ -44,6 +44,8 @@ M ndim = 2  shape = (2, 3)  size = 6
 T ndim = 3  shape = (2, 3, 4)  size = 24
 \`\`\`
 
+[[diagram:tensor-axes-shapes]]
+
 ### 대괄호로 모양 읽기
 
 배열을 출력하면 대괄호가 겹쳐 있다. 모양은 바깥 대괄호부터 한 겹씩 안으로 들어가며 원소 수를 세어 읽는다.

@@ -90,8 +90,14 @@ def _():
         s.update("0.3")
     except TypeError:
         assert s.n == 1 and approx(s.mean, 1.0), f"n={s.n}, mean={s.mean}: 상태가 바뀌었습니다."
+    else:
+        raise AssertionError("문자열에 TypeError가 발생하지 않았습니다.")
+    try:
+        s.update(True)
+    except TypeError:
+        assert s.n == 1 and approx(s.mean, 1.0), "bool 입력 후 상태가 바뀌었습니다."
         return
-    raise AssertionError("TypeError가 발생하지 않았습니다.")
+    raise AssertionError("bool(True)에 TypeError가 발생하지 않았습니다.")
 
 @test("reset 뒤에는 처음부터 다시 센다")
 def _():
@@ -108,7 +114,7 @@ def _():
     a.update(5)
     assert a.n == 1 and b.n == 0
 `,
-    hints: ["`if not isinstance(x, (int, float)): raise TypeError(\"숫자만 기록할 수 있습니다\")`를 `update` 맨 앞에 두면, 예외가 나도 아래의 갱신 코드가 실행되지 않아 상태가 그대로입니다.", "순서가 중요합니다. `self.n += 1` → `delta = x - self.mean` → `self.mean += delta / self.n` → `self.m2 += delta * (x - self.mean)`. 마지막 줄의 `self.mean`은 이미 갱신된 새 평균입니다.", "`variance`는 `if self.n == 0: raise ValueError(...)` 뒤에 `return self.m2 / self.n`입니다. `reset`은 `self.__init__()`을 다시 불러도 됩니다."],
+    hints: ["`if not isinstance(x, (int, float)) or isinstance(x, bool): raise TypeError(\"숫자만 기록할 수 있습니다\")`를 `update` 맨 앞에 두면, `bool`과 비숫자 입력을 걸러 내며 상태가 그대로 유지됩니다.", "순서가 중요합니다. `self.n += 1` → `delta = x - self.mean` → `self.mean += delta / self.n` → `self.m2 += delta * (x - self.mean)`. 마지막 줄의 `self.mean`은 이미 갱신된 새 평균입니다.", "`variance`는 `if self.n == 0: raise ValueError(...)` 뒤에 `return self.m2 / self.n`입니다. `reset`은 `self.__init__()`을 다시 불러도 됩니다."],
     solution: py`
 class RunningStats:
     def __init__(self):
@@ -117,7 +123,7 @@ class RunningStats:
         self.m2 = 0.0
 
     def update(self, x):
-        if not isinstance(x, (int, float)):
+        if not isinstance(x, (int, float)) or isinstance(x, bool):
             raise TypeError(f"숫자만 기록할 수 있습니다: {x!r}")
         self.n += 1
         delta = x - self.mean

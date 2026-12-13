@@ -35,7 +35,7 @@ ISR이 길어지면 같은 우선순위 이하의 다른 인터럽트가 대기�
 static volatile uint32_t button_flag = 0U;
 
 void EXTI0_IRQHandler(void) {
-    EXTI_PR = (1U << 0);     // 1) 인터럽트 보류(pending) 비트 해제
+    EXTI_PR = (1U << 0);     // 1) W1C(Write-1-to-Clear): 0번 보류 비트만 해제('= ' 사용, '|=' 금지)
     button_flag = 1U;        // 2) 플래그만 기록하고 즉시 복귀
 }
 
@@ -47,8 +47,8 @@ void main_loop_step(void) {
 }
 \`\`\`
 
-:::warn 흔한 실수: 인터럽트 보류(Pending) 플래그를 ISR에서 지우지 않는다
-주변장치의 인터럽트 요청 비트를 ISR 안에서 해제하지 않으면, ISR이 복귀하자마자 NVIC가 같은 요청이 여전히 활성 상태라고 판단해 즉시 다시 ISR로 진입한다. 결과적으로 메인 루프는 한 줄도 실행되지 못하는 인터럽트 폭주(storm)에 빠진다.
+:::warn 흔한 실수: 보류(Pending) 플래그를 지우지 않거나 W1C에 \`|=\`를 쓴다
+주변장치의 인터럽트 요청 비트를 ISR 안에서 해제하지 않으면, ISR이 복귀하자마자 NVIC가 같은 요청이 여전히 활성 상태라고 판단해 즉시 다시 ISR로 진입해 메인 루프가 멈춘다(인터럽트 폭주). 또한 \`EXTI_PR\` 같은 **Write-1-to-Clear(W1C)** 레지스터에 실수로 \`EXTI_PR |= (1U << 0)\`을 쓰면 동시에 보류 중이던 다른 라인의 1 비트까지 함께 다시 1로 쓰여 지워지므로 반드시 단순 대입(\`=\`)을 사용한다([[lesson:embedded-c-pointers-structs]]).
 :::
 
 ### 비원자적 공유 카운터의 경쟁 상태 확인하기
@@ -157,9 +157,9 @@ print(" -> ".join(order))
   ],
   references: [
     {
-      title: "Arm Developer · Cortex-M33 NVIC Register Summary",
-      url: "https://developer.arm.com/documentation/100230/latest/behavioral-sol/nvic-register-summary",
-      note: "NVIC 레지스터 구조(ISER, ICER, ISPR, IPR)와 메모리 맵 공식 문서 (영문)",
+      title: "Arm Developer · Cortex-M4 Generic User Guide (NVIC)",
+      url: "https://developer.arm.com/documentation/dui0553/latest/",
+      note: "NVIC 레지스터 구조(ISER, ICER, ISPR, IPR)와 예외 모델 공식 문서 (영문)",
     },
     {
       title: "Lee & Seshia · Introduction to Embedded Systems (Ch. 10 Interrupts)",

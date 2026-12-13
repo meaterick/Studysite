@@ -8,7 +8,9 @@ export default defineLesson({
   goal: "최댓값을 빼는 안전한 softmax와 온라인 softmax 갱신식을 유도하고 구현하며, FlashAttention이 GPU 메모리 계층에서 HBM 읽기·쓰기를 줄여 빨라지는 이유와 한계를 설명한다.",
   why: "LLM의 문맥 길이와 학습·추론 속도는 attention의 메모리 사용량에 크게 좌우된다. PyTorch의 `scaled_dot_product_attention`과 대부분의 LLM 서빙 엔진이 FlashAttention 계열의 방법을 쓰므로, 그 원리를 알아야 긴 문맥의 비용을 추정하고 서빙 비용([[lesson:serving-cost]])을 이해할 수 있다.",
   body: md`
-self-attention은 $n$개 토큰 사이의 $n \times n$ 점수 행렬을 만든다. 문맥이 두 배가 되면 이 행렬은 네 배가 되고, 13만 토큰 문맥이면 헤드 하나의 점수 행렬만 fp16으로 32GiB다. 그런데 현재의 LLM은 수십만 토큰의 문맥을 처리한다. 이를 가능하게 하는 방법 중 하나가 FlashAttention(Dao et al., 2022)이고, 그 바탕은 softmax를 블록 단위로 나눠 계산하는 **온라인 softmax**다. 이 레슨은 온라인 softmax를 유도하고, GPU에서 연산량보다 메모리 읽기·쓰기를 줄이는 것이 더 중요한 이유를 설명한다.
+self-attention은 $n$개 토큰 사이의 $n \times n$ 점수 행렬을 만든다. 문맥이 두 배가 되면 이 행렬은 네 배가 되고, 13만 토큰 문맥이면 헤드 하나의 점수 행렬만 fp16으로 32GiB다.
+
+그런데 현재의 LLM은 수십만 토큰의 문맥을 처리한다. 이를 가능하게 하는 방법 중 하나가 FlashAttention(Dao et al., 2022)이고, 그 바탕은 softmax를 블록 단위로 나눠 계산하는 **온라인 softmax**다. 이 레슨은 온라인 softmax를 유도하고, GPU에서 연산량보다 메모리 읽기·쓰기를 줄이는 것이 더 중요한 이유를 설명한다.
 
 [[diagram:attention-memory-scaling]]
 
@@ -72,7 +74,11 @@ print("온라인 결과 == 정확한 값?", np.allclose(a / l, exact))
 
 ### 빨라지는 이유: GPU의 메모리 계층
 
-GPU에는 크고 느린 메모리(HBM, 수십 GB)와 작고 빠른 메모리(SRAM, 연산 장치 옆의 수십~수백 KB)가 있다. 표준 attention은 $QK^\top$을 계산해 HBM에 쓰고, 다시 읽어 softmax를 계산해 쓰고, 다시 읽어 $V$와 곱한다. $n \times n$ 행렬을 HBM에 여러 번 쓰고 읽는 것이다. 현재의 GPU는 연산 속도에 비해 메모리 대역폭이 훨씬 작아서, attention의 실행 시간은 연산량보다 메모리 읽기·쓰기에 의해 정해진다(**메모리 병목**, memory-bound). FlashAttention은 $Q$, $K$, $V$를 SRAM에 들어가는 타일로 나누고, 온라인 softmax로 점수를 SRAM 안에서만 계산하며 HBM에 쓰지 않는다. FLOPs는 같거나(역전파에서 점수를 다시 계산하므로) 오히려 늘지만, HBM 읽기·쓰기가 크게 줄어 몇 배 빨라지고 메모리는 $O(n^2)$에서 $O(n)$이 된다. [[lesson:autodiff-theory]]의 그래디언트 체크포인팅처럼, 값을 저장했다가 읽는 비용보다 다시 계산하는 비용이 작다는 점을 이용한다.
+GPU에는 크고 느린 메모리(HBM, 수십 GB)와 작고 빠른 메모리(SRAM, 연산 장치 옆의 수십~수백 KB)가 있다. 표준 attention은 $QK^\top$을 계산해 HBM에 쓰고, 다시 읽어 softmax를 계산해 쓰고, 다시 읽어 $V$와 곱한다. $n \times n$ 행렬을 HBM에 여러 번 쓰고 읽는 것이다.
+
+현재의 GPU는 연산 속도에 비해 메모리 대역폭이 훨씬 작아서, attention의 실행 시간은 연산량보다 메모리 읽기·쓰기에 의해 정해진다(**메모리 병목**, memory-bound). FlashAttention은 $Q$, $K$, $V$를 SRAM에 들어가는 타일로 나누고, 온라인 softmax로 점수를 SRAM 안에서만 계산하며 HBM에 쓰지 않는다.
+
+FLOPs는 같거나(역전파에서 점수를 다시 계산하므로) 오히려 늘지만, HBM 읽기·쓰기가 크게 줄어 몇 배 빨라지고 메모리는 $O(n^2)$에서 $O(n)$이 된다. [[lesson:autodiff-theory]]의 그래디언트 체크포인팅처럼, 값을 저장했다가 읽는 비용보다 다시 계산하는 비용이 작다는 점을 이용한다.
 
 \`\`\`image
 src: /images/week5/flashattention-overview.png
@@ -84,6 +90,12 @@ height: 620
 \`\`\`
 
 $O(n^2)$ 연산량 자체는 그대로다. 문맥을 수백만 토큰으로 늘리려면 연산량을 줄이는 다른 방법(희소 attention, [[lesson:linear-attention]]의 선형 attention)이 필요하다.
+
+:::warn 흔한 실수
+- **FlashAttention이 근사 알고리즘이거나 $O(n)$ 연산량이라고 생각한다.** FlashAttention은 온라인 softmax로 **정확한** attention 출력을 계산하며, 줄어드는 것은 $n \times n$ 행렬의 HBM 메모리($O(n)$)와 읽기·쓰기 횟수이지 총 FLOPs($O(n^2)$)가 아니다.
+- **온라인 softmax에서 새 최댓값 $m'$이 나왔을 때 분모 $\ell$만 보정하고 분자 $a$를 빠뜨린다.** $\ell$과 가중합 $a$ 모두 같은 비율 $e^{m - m'}$을 곱해야 최종 $a/\ell$이 정확히 일치한다.
+- **FLOPs가 적으면 GPU에서 항상 더 빠르다고 가정한다.** 메모리 병목 연산에서는 FLOPs가 다소 늘더라도 HBM 트래픽을 줄이는 편(커널 융합·재계산)이 실제 실행 시간을 크게 단축한다.
+:::
 `,
   checks: [
     {

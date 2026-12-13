@@ -3,44 +3,72 @@
 
 [전체 목차](README.md) · 트랙 5 딥러닝 기초 · [모듈 원본](../../src/content/modules/deep-training/index.ts)
 
-가중치 초기화와 정규화 층, 드롭아웃과 잔차 연결, 전이학습과 학습 진단, PyTorch 학습 루프
+PyTorch 학습 루프, 가중치 초기화와 정규화 층, 드롭아웃과 잔차 연결, 전이학습과 학습 진단
 
 ## 목표 문제
 
-폭 256인 ReLU 층 20개로 만든 신경망을 학습하면 손실이 처음부터 줄지 않는다. 가중치를 표준정규분포로 초기화하면 활성화가 층마다 약 11배씩 커지고, 너무 작게 초기화하면 0에 가까워진다. 분산 계산으로 He 초기화를 유도해 활성화의 크기를 유지하고, BatchNorm과 LayerNorm이 평균과 분산을 계산하는 축을 비교한다. 드롭아웃으로 과적합을 줄이고, 잔차 연결 $y = F(x) + x$로 층이 깊어도 기울기가 앞쪽 층까지 전달되게 한다. 사전학습한 모델에서 출발하는 전이학습과, 학습이 실패할 때 초기 손실 $\ln C$와 배치 하나 과적합으로 원인을 좁히는 진단 순서를 익힌다. 마지막으로 직접 구현한 자동미분과 경사하강법을 PyTorch의 텐서, autograd, 옵티마이저, DataLoader로 옮겨 GPU에서 학습한다.
+앞 모듈에서 직접 구현한 자동미분과 경사하강법을 먼저 PyTorch의 텐서, autograd, 옵티마이저, DataLoader로 옮겨 GPU 학습·검증 루프를 익힌다. 그다음 폭 256인 ReLU 층 20개로 만든 신경망을 학습할 때 손실이 처음부터 줄지 않는 이유를 파헤친다. 가중치를 표준정규분포로 초기화하면 활성화가 층마다 약 11배씩 커지고, 너무 작게 초기화하면 0에 가까워진다. 분산 계산으로 He 초기화를 유도해 활성화의 크기를 유지하고, BatchNorm·LayerNorm·RMSNorm이 정규화하는 축과 계산을 비교한다. 이어 드롭아웃으로 과적합을 줄이고, 잔차 연결 $y = F(x) + x$로 층이 깊어도 기울기가 앞쪽 층까지 전달되게 한다. 마지막으로 사전학습한 모델에서 출발하는 전이학습과, 학습이 실패할 때 초기 손실 $\ln C$와 배치 하나 과적합으로 원인을 좁히는 진단 순서를 익힌다.
 
 ## 학습 목표
 
+- PyTorch의 텐서·autograd·nn.Module·옵티마이저·DataLoader로 GPU 학습 루프와 검증 루프를 작성한다.
 - 역전파에서 국소 미분의 곱으로 기울기가 소실·폭주하는 원리를 설명하고, 분산 계산으로 Xavier·He 초기화를 유도한다.
-- BatchNorm과 LayerNorm이 평균과 분산을 계산하는 축을 계산으로 구분하고, 학습 모드와 평가 모드의 차이를 설명한다.
+- BatchNorm·LayerNorm·RMSNorm이 정규화하는 축과 계산 차이를 구분하고, 학습 모드와 평가 모드의 차이를 설명한다.
 - 역드롭아웃의 보정과 잔차 연결의 기울기 $F'(x) + 1$을 계산하고, 성능 저하 문제가 최적화의 문제인 이유를 설명한다.
 - 데이터의 양과 유사도에 따라 특성 추출과 미세조정을 고르고, 초기 손실과 배치 하나 과적합으로 학습 실패의 원인을 진단한다.
-- PyTorch의 텐서·autograd·nn.Module·옵티마이저·DataLoader로 GPU 학습 루프와 검증 루프를 작성한다.
 
 ## 레슨
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [가중치 초기화와 기울기 소실·폭주](#lesson-initialization) | 핵심 | 40분 | #68 가중치 초기화, 기울기 소실·폭주, 정규화 층 |
-| 2 | [정규화 층: BatchNorm과 LayerNorm](#lesson-normalization-layers) | 핵심 | 35분 | #68 가중치 초기화, 기울기 소실·폭주, 정규화 층 |
-| 3 | [드롭아웃과 잔차 연결](#lesson-dropout-residual) | 핵심 | 40분 | #69 드롭아웃, 잔차 연결, 전이학습 |
-| 4 | [전이학습과 학습 진단](#lesson-transfer-learning) | 핵심 | 30분 | #69 드롭아웃, 잔차 연결, 전이학습 |
-| 5 | [PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch) | 핵심 | 35분 | #70 PyTorch 텐서, 데이터 로더, 학습 루프, GPU |
-| 6 | [GPU, 혼합 정밀도와 PyTorch 실습](#lesson-pytorch-practice) | 보충 | 35분 | — |
+| 1 | [PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch) | 핵심 | 40분 | #68 PyTorch 텐서, 데이터 로더, 학습 루프, GPU |
+| 2 | [가중치 초기화와 기울기 소실·폭주](#lesson-initialization) | 핵심 | 40분 | #69 가중치 초기화, 기울기 소실·폭주, 정규화 층 |
+| 3 | [정규화 층: BatchNorm과 LayerNorm](#lesson-normalization-layers) | 핵심 | 35분 | #69 가중치 초기화, 기울기 소실·폭주, 정규화 층 |
+| 4 | [드롭아웃과 잔차 연결](#lesson-dropout-residual) | 핵심 | 40분 | #70 드롭아웃, 잔차 연결, 전이학습 |
+| 5 | [전이학습과 학습 진단](#lesson-transfer-learning) | 핵심 | 30분 | #70 드롭아웃, 잔차 연결, 전이학습 |
+| 6 | [GPU, 혼합 정밀도와 PyTorch 실습](#lesson-pytorch-practice) | 보충 | 60분 | — |
 | 7 | [가중치 감쇠와 학습률 스케줄](#lesson-training-schedules) | 보충 | 25분 | — |
 | 8 | [기울기 전달의 수학과 기울기 클리핑](#lesson-gradient-flow) | 심화 | 35분 | — |
 
 ## 핵심 레슨
 
+<a id="lesson-pytorch"></a>
+
+### 1. PyTorch 텐서, 데이터 로더, 학습 루프, GPU
+
+핵심 · 40분 · [본문 원본](../../src/content/modules/deep-training/pytorch.ts) · [실습 원본](../../src/content/modules/deep-training/labs/pytorch.ts)
+
+**학습 목표:** Tensor, autograd, nn.Module, 옵티마이저, DataLoader가 직접 구현한 자동미분과 경사하강법의 어느 부분을 대신하는지 대응시키고, GPU를 쓰는 학습 루프와 검증 루프를 작성하며, autograd가 계산하는 2층 신경망의 기울기를 NumPy로 직접 구한다.
+
+**쓰이는 곳:** 이후의 CNN, RNN, Transformer, LLM 실습은 모두 PyTorch로 작성한다. 학습 루프의 각 줄이 무엇을 계산하는지 알아야 손실이 줄지 않거나 검증 점수가 실행할 때마다 달라질 때 원인을 찾을 수 있다.
+
+**본문 절:** 직접 구현한 것과 PyTorch의 대응 · 텐서와 autograd · nn.Module과 옵티마이저 · Dataset과 DataLoader · 학습 루프와 GPU · 자주 생기는 오류 다섯 가지
+
+**구성:** 확인 문제 7 · 출력 예측 1 · 서술형 2 · 실습 1 · Colab 코드 5 · 그림 2 · 이미지 1
+
+**실습**
+
+- `ex1` autograd 없이 2층 신경망의 backward 작성하기
+
+**서술형**
+
+- `d1` PyTorch에서 `loss.backward()`를 호출하면 파라미터의 `.grad`에 어떤 값이 채워지는지 쓰고, `nn.Module`에서 `backward`를 작성하지 않아도 되는 이유와 `optimizer.zero_grad()`를 빠뜨리면 생기는 문제를 직접 구현한 자동미분 엔진과 비교해 쓰라.
+- `d2` 실습의 2층 신경망 `backward`에서 `dz1 = (dz2 @ W2.T) * (z1 > 0)`의 `* (z1 > 0)`을 지우면 기울기 검사와 학습이 어떻게 되는지 ReLU의 국소 미분으로 쓰라.
+
+**참고 자료**
+
+- [PyTorch Tutorials — Learn the Basics](https://pytorch.org/tutorials/beginner/basics/intro.html) — Tensor, Dataset, 모델, autograd, 최적화 순서의 공식 튜토리얼 (영문)
+- [Dive into Deep Learning (한국어) — 다층 퍼셉트론](https://ko.d2l.ai/chapter_deep-learning-basics/mlp.html) — MLP를 처음부터 구현한 뒤 프레임워크로 옮기는 과정 (한국어)
+
 <a id="lesson-initialization"></a>
 
-### 1. 가중치 초기화와 기울기 소실·폭주
+### 2. 가중치 초기화와 기울기 소실·폭주
 
 핵심 · 40분 · [본문 원본](../../src/content/modules/deep-training/initialization.ts) · [실습 원본](../../src/content/modules/deep-training/labs/initialization.ts)
 
 **학습 목표:** 역전파에서 국소 미분이 층마다 곱해져 기울기가 소실되거나 폭주하는 원리와 dead ReLU 문제를 설명하고, 가중치를 같은 값으로 초기화하면 안 되는 이유를 확인하며, $\mathrm{Var}(z) \approx \text{fan\_in}\cdot\mathrm{Var}(w)\cdot\mathrm{Var}(x)$에서 Xavier·He 초기화를 유도해 깊은 신경망의 활성화 크기를 비교한다.
 
-**쓰이는 곳:** 깊은 신경망이 학습되지 않는 가장 흔한 원인은 기울기가 앞쪽 층에 도달하기 전에 사라지거나 지나치게 커지는 것이다. 초기화는 PyTorch의 층이 기본으로 해 주지만([5-2 PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch)), 층을 직접 만들거나 깊이를 늘릴 때 활성화의 크기가 유지되는지 확인할 수 있어야 한다. 정규화 층([5-2 정규화 층: BatchNorm과 LayerNorm](#lesson-normalization-layers))과 잔차 연결([5-2 드롭아웃과 잔차 연결](#lesson-dropout-residual))도 같은 문제를 다룬다.
+**쓰이는 곳:** 깊은 신경망이 학습되지 않는 가장 흔한 원인은 기울기가 앞쪽 층에 도달하기 전에 사라지거나 지나치게 커지는 것이다. [5-2 PyTorch 텐서, 데이터 로더, 학습 루프, GPU](#lesson-pytorch)에서 쓴 PyTorch의 `nn.Linear`는 기본 초기화를 적용해 주지만, `nn.Module`로 층을 직접 설계하거나 깊이를 늘릴 때 활성화의 크기가 유지되는지 확인할 수 있어야 한다. 정규화 층([5-2 정규화 층: BatchNorm과 LayerNorm](#lesson-normalization-layers))과 잔차 연결([5-2 드롭아웃과 잔차 연결](#lesson-dropout-residual))도 같은 문제를 다룬다.
 
 **본문 절:** 기울기 소실과 폭주 · 같은 값으로 초기화하면 안 된다 · 분산이 fan_in에 반비례해야 하는 이유
 
@@ -62,7 +90,7 @@
 
 <a id="lesson-normalization-layers"></a>
 
-### 2. 정규화 층: BatchNorm과 LayerNorm
+### 3. 정규화 층: BatchNorm과 LayerNorm
 
 핵심 · 35분 · [본문 원본](../../src/content/modules/deep-training/normalization-layers.ts) · [실습 원본](../../src/content/modules/deep-training/labs/normalization-layers.ts)
 
@@ -70,7 +98,7 @@
 
 **쓰이는 곳:** BatchNorm과 LayerNorm은 대부분의 깊은 신경망에 들어가는 층이다. CNN은 주로 BatchNorm을, Transformer는 LayerNorm을 쓰며, 두 층은 평균과 분산을 계산하는 축만 다르다. 이 차이를 알아야 배치 크기를 바꿨을 때 성능이 달라지는 이유, 추론 전에 `model.eval()`을 호출해야 하는 이유, Transformer 블록의 구조를 설명할 수 있다.
 
-**본문 절:** 정규화 층이 하는 일 · BatchNorm: 배치 축을 따라 정규화한다 · LayerNorm: 특성 축을 따라 정규화한다 · 작은 예제로 비교하기 · Transformer가 LayerNorm을 쓰는 이유
+**본문 절:** 정규화 층이 하는 일 · BatchNorm: 배치 축을 따라 정규화한다 · LayerNorm: 특성 축을 따라 정규화한다 · 작은 예제로 비교하기 · Transformer가 LayerNorm을 쓰는 이유 · RMSNorm: 현대 LLM의 표준 정규화
 
 **구성:** 확인 문제 6 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1 · 이미지 2
 
@@ -90,7 +118,7 @@
 
 <a id="lesson-dropout-residual"></a>
 
-### 3. 드롭아웃과 잔차 연결
+### 4. 드롭아웃과 잔차 연결
 
 핵심 · 40분 · [본문 원본](../../src/content/modules/deep-training/dropout-residual.ts) · [실습 원본](../../src/content/modules/deep-training/labs/dropout-residual.ts)
 
@@ -119,7 +147,7 @@
 
 <a id="lesson-transfer-learning"></a>
 
-### 4. 전이학습과 학습 진단
+### 5. 전이학습과 학습 진단
 
 핵심 · 30분 · [본문 원본](../../src/content/modules/deep-training/transfer-learning.ts) · [실습 원본](../../src/content/modules/deep-training/labs/transfer-learning.ts)
 
@@ -146,49 +174,27 @@
 - [PyTorch — Transfer Learning for Computer Vision](https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) — 특성 추출과 미세조정 공식 튜토리얼 (영문)
 - [Yosinski et al. (2014) — How transferable are features in deep neural networks?](https://arxiv.org/abs/1411.1792) — 층의 위치에 따른 특성의 일반성과 전이 성능 (영문)
 
-<a id="lesson-pytorch"></a>
-
-### 5. PyTorch 텐서, 데이터 로더, 학습 루프, GPU
-
-핵심 · 35분 · [본문 원본](../../src/content/modules/deep-training/pytorch.ts) · [실습 원본](../../src/content/modules/deep-training/labs/pytorch.ts)
-
-**학습 목표:** Tensor, autograd, nn.Module, 옵티마이저, DataLoader가 직접 구현한 자동미분과 경사하강법의 어느 부분을 대신하는지 대응시키고, GPU를 쓰는 학습 루프와 검증 루프를 작성하며, autograd가 계산하는 2층 신경망의 기울기를 NumPy로 직접 구한다.
-
-**쓰이는 곳:** 이후의 CNN, RNN, Transformer, LLM 실습은 모두 PyTorch로 작성한다. 학습 루프의 각 줄이 무엇을 계산하는지 알아야 손실이 줄지 않거나 검증 점수가 실행할 때마다 달라질 때 원인을 찾을 수 있다.
-
-**본문 절:** 직접 구현한 것과 PyTorch의 대응 · 텐서와 autograd · nn.Module과 옵티마이저 · Dataset과 DataLoader · 학습 루프와 GPU · 자주 생기는 오류 다섯 가지
-
-**구성:** 확인 문제 7 · 출력 예측 1 · 서술형 2 · 실습 1 · Colab 코드 5 · 그림 2 · 이미지 1
-
-**실습**
-
-- `ex1` autograd 없이 2층 신경망의 backward 작성하기
-
-**서술형**
-
-- `d1` PyTorch에서 `loss.backward()`를 호출하면 파라미터의 `.grad`에 어떤 값이 채워지는지 쓰고, `nn.Module`에서 `backward`를 작성하지 않아도 되는 이유와 `optimizer.zero_grad()`를 빠뜨리면 생기는 문제를 직접 구현한 자동미분 엔진과 비교해 쓰라.
-- `d2` 실습의 2층 신경망 `backward`에서 `dz1 = (dz2 @ W2.T) * (z1 > 0)`의 `* (z1 > 0)`을 지우면 기울기 검사와 학습이 어떻게 되는지 ReLU의 국소 미분으로 쓰라.
-
-**참고 자료**
-
-- [PyTorch Tutorials — Learn the Basics](https://pytorch.org/tutorials/beginner/basics/intro.html) — Tensor, Dataset, 모델, autograd, 최적화 순서의 공식 튜토리얼 (영문)
-- [Dive into Deep Learning (한국어) — 다층 퍼셉트론](https://ko.d2l.ai/chapter_deep-learning-basics/mlp.html) — MLP를 처음부터 구현한 뒤 프레임워크로 옮기는 과정 (한국어)
-
 ## 보충 레슨
 
 <a id="lesson-pytorch-practice"></a>
 
 ### 6. GPU, 혼합 정밀도와 PyTorch 실습
 
-보충 · 35분 · [본문 원본](../../src/content/modules/deep-training/pytorch-practice.ts)
+보충 · 60분 · [본문 원본](../../src/content/modules/deep-training/pytorch-practice.ts) · [실습 원본](../../src/content/modules/deep-training/labs/pytorch-practice.ts)
 
-**학습 목표:** GPU가 행렬 연산을 빠르게 처리하는 이유와 혼합 정밀도 학습의 underflow·loss scaling을 설명하고, 같은 모델을 NumPy와 PyTorch로 학습해 결과와 코드 구조를 비교한다.
+**학습 목표:** GPU가 행렬 연산을 빠르게 처리하는 이유와 혼합 정밀도 학습의 underflow·loss scaling, 기울기 누적과 기울기 클리핑을 설명하고, 같은 모델을 NumPy와 PyTorch로 학습해 결과와 코드 구조를 비교한다.
 
-**쓰이는 곳:** 모델과 데이터가 커지면 학습 시간과 GPU 메모리가 먼저 한계에 도달한다. 혼합 정밀도는 대형 모델 학습의 기본 설정이고, Hugging Face의 사전학습 모델([6-2 다음 토큰 예측, 사전학습, 문맥 창](6-2-llm-training.md#lesson-pretraining))을 불러와 미세조정할 때도 이 레슨의 학습 루프를 그대로 쓴다.
+**쓰이는 곳:** 모델과 데이터가 커지면 학습 시간과 GPU 메모리가 먼저 한계에 도달한다. 혼합 정밀도, 기울기 누적, 기울기 클리핑은 대형 모델 학습의 기본 설정이고, Hugging Face의 사전학습 모델([6-2 다음 토큰 예측, 사전학습, 문맥 창](6-2-llm-training.md#lesson-pretraining))을 불러와 미세조정할 때도 이 레슨의 학습 루프를 그대로 쓴다.
 
 **본문 절:** CPU와 GPU · 혼합 정밀도 · PyTorch로 make_moons 분류하기 · 같은 선형회귀를 NumPy와 PyTorch로 학습하기 · Hugging Face
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 2 · 코드 셀 2 · Colab 코드 3 · 그림 4
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 2 · 실습 3 · 코드 셀 2 · Colab 코드 3 · 그림 4
+
+**실습**
+
+- `ex1` 마이크로배치 기울기 누적(Gradient Accumulation) 구현하기
+- `ex2` FP16 동적 Loss Scaling 시뮬레이션 구현하기
+- `ex3` 전역 L2 노름 기울기 클리핑(Gradient Norm Clipping) 구현하기
 
 **서술형**
 

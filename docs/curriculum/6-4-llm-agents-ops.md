@@ -20,15 +20,14 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
 | 1 | [도구 호출과 에이전트 루프](#lesson-agents) | 핵심 | 35분 | #77 벡터 검색, RAG, 도구 호출, 에이전트 |
-| 2 | [에이전트 설계와 안전](#lesson-agent-design) | 핵심 | 40분 | #77 벡터 검색, RAG, 도구 호출, 에이전트 |
-| 3 | [모델 서빙과 추론 비용](#lesson-serving-cost) | 핵심 | 40분 | #78 환각·안전성 평가, 모델 서빙, 추론 비용, 운영 모니터링 |
+| 2 | [에이전트 설계와 안전](#lesson-agent-design) | 핵심 | 45분 | #77 벡터 검색, RAG, 도구 호출, 에이전트 |
+| 3 | [모델 서빙과 추론 비용](#lesson-serving-cost) | 핵심 | 45분 | #78 환각·안전성 평가, 모델 서빙, 추론 비용, 운영 모니터링 |
 | 4 | [운영 모니터링](#lesson-monitoring) | 핵심 | 45분 | #78 환각·안전성 평가, 모델 서빙, 추론 비용, 운영 모니터링 |
-| 5 | [도구 호출 구현: 스키마, 인자 검증, 안전한 도구](#lesson-tool-use) | 보충 | 45분 | — |
+| 5 | [도구 호출 구현: 스키마, 인자 검증, 안전한 도구](#lesson-tool-use) | 보충 | 50분 | — |
 | 6 | [LLM 운영의 특성](#lesson-llmops) | 보충 | 45분 | — |
-| 7 | [트랜스포머의 크기 계산](#lesson-transformer-params) | 보충 | 30분 | — |
-| 8 | [프롬프트 인젝션의 설계 수준 방어](#lesson-injection-defense) | 심화 | 40분 | — |
-| 9 | [투기적 디코딩](#lesson-speculative-decoding) | 심화 | 35분 | — |
-| 10 | [드리프트 감지의 통계](#lesson-drift-statistics) | 심화 | 40분 | — |
+| 7 | [프롬프트 인젝션의 설계 수준 방어](#lesson-injection-defense) | 심화 | 40분 | — |
+| 8 | [투기적 디코딩](#lesson-speculative-decoding) | 심화 | 35분 | — |
+| 9 | [드리프트 감지의 통계](#lesson-drift-statistics) | 심화 | 40분 | — |
 
 ## 핵심 레슨
 
@@ -65,13 +64,13 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 ### 2. 에이전트 설계와 안전
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/llm-agents-ops/agent-design.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/agent-design.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/llm-agents-ops/agent-design.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/agent-design.ts)
 
 **학습 목표:** 단기 메모리(최근 이력 유지)와 장기 메모리(저장 정보 검색), 플래너·실행자로 나눈 다중 에이전트, MCP의 역할을 설명하고, 간접 프롬프트 인젝션에 데이터와 지시의 분리, 최소 권한, 사람 승인을 겹쳐 적용한다.
 
 **쓰이는 곳:** 에이전트가 메일 발송, 파일 수정, 결제 같은 실제 행동을 할 수 있으면 모델의 오류나 외부 문서에 숨은 지시가 곧바로 피해로 이어진다. 에이전트를 서비스에 넣으려면 어떤 정보를 저장하고 어떤 도구와 권한을 줄지, 어떤 행동에 사람의 승인을 받을지를 코드로 설계해야 한다.
 
-**본문 절:** 단기 메모리와 장기 메모리 · 다중 에이전트와 MCP · 최소 권한과 사람 승인 · 간접 프롬프트 인젝션의 다층 방어
+**본문 절:** 단기 메모리와 장기 메모리 · 컨텍스트 엔지니어링 · 다중 에이전트와 MCP · 최소 권한과 사람 승인 · 간접 프롬프트 인젝션의 다층 방어
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 2 · 실습 1 · 코드 셀 2 · 그림 4
 
@@ -94,7 +93,7 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 ### 3. 모델 서빙과 추론 비용
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/llm-agents-ops/serving-cost.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/serving-cost.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/llm-agents-ops/serving-cost.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/serving-cost.ts)
 
 **학습 목표:** LLM 서빙의 지연시간(TTFT, 토큰당 시간)과 처리량을 구분해 계산하고, 배치 크기가 둘에 미치는 영향과 추론 메모리를 계산하며, 양자화와 지식 증류가 비용을 줄이는 원리와 대가를 설명한다.
 
@@ -155,7 +154,7 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 ### 5. 도구 호출 구현: 스키마, 인자 검증, 안전한 도구
 
-보충 · 45분 · [본문 원본](../../src/content/modules/llm-agents-ops/tool-use.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/tool-use.ts)
+보충 · 50분 · [본문 원본](../../src/content/modules/llm-agents-ops/tool-use.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/tool-use.ts)
 
 **학습 목표:** 도구를 이름, 설명, JSON 스키마로 정의하고, 모델이 만든 인자를 실행 전에 검증해 오류를 관찰로 돌려주며, 제약 디코딩이 보장하는 것과 보이지 않게 하는 것을 확률 재정규화로 설명하고, eval 없이 위험 등급에 맞게 도구를 안전하게 구현한다.
 
@@ -210,38 +209,11 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 - [Ollama](https://ollama.com/) — 개인 컴퓨터에서 공개 LLM을 실행하는 도구 (영문)
 - [Chip Huyen — Building A Generative AI Platform](https://huyenchip.com/2024/07/25/genai-platform.html) — 가드레일, 캐시, 라우터, 관측 가능성 등 LLM 서비스의 구성 요소를 정리한 글 (영문)
 
-<a id="lesson-transformer-params"></a>
-
-### 7. 트랜스포머의 크기 계산
-
-보충 · 30분 · [본문 원본](../../src/content/modules/llm-agents-ops/transformer-params.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/transformer-params.ts)
-
-**학습 목표:** 디코더 블록의 파라미터가 약 $12d^2$인 이유를 구성 요소별로 계산하고, 토큰당 연산량 $2N$·학습 연산량 $6ND$, 추론 가중치·학습 상태·KV 캐시의 메모리를 계산한다.
-
-**쓰이는 곳:** 모델카드의 파라미터 수와 학습 토큰 수만으로 학습 비용, 추론에 필요한 GPU 메모리, 긴 문맥에서의 KV 캐시 크기를 어림할 수 있어야 모델과 하드웨어를 고를 수 있다. 스케일링 법칙의 $C \approx 6ND$와 서빙 비용의 메모리 계산도 이 레슨의 계산에서 나온다.
-
-**본문 절:** 블록 하나의 파라미터: 약 $12d^2$ · 연산량: 토큰당 약 $2N$, 학습은 약 $6N$ · 메모리: 가중치·학습 상태·KV 캐시
-
-**구성:** 확인 문제 6 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 2
-
-**실습**
-
-- `ex1` GPT형 모델의 파라미터·연산량·메모리 계산기
-
-**서술형**
-
-- `d1` 은닉 차원 $d$인 디코더 블록 하나의 파라미터가 약 $12d^2$인 이유를 구성 요소별로 설명하라. 파라미터 $N$인 모델이 토큰당 약 $2N$ FLOPs(학습은 약 $6N$)를 쓰는 이유와, 혼합 정밀도 Adam 학습에 파라미터당 약 16바이트가 드는 이유도 쓰라.
-
-**참고 자료**
-
-- [Kaplan et al. (2020) — Scaling Laws for Neural Language Models, 2.1절](https://arxiv.org/abs/2001.08361) — 파라미터 수와 FLOPs 계산의 표준 근사 (영문)
-- [EleutherAI — Transformer Math 101](https://blog.eleuther.ai/transformer-math/) — 학습 메모리와 연산량 계산 정리 (영문)
-
 ## 심화 레슨
 
 <a id="lesson-injection-defense"></a>
 
-### 8. 프롬프트 인젝션의 설계 수준 방어
+### 7. 프롬프트 인젝션의 설계 수준 방어
 
 심화 · 40분 · [본문 원본](../../src/content/modules/llm-agents-ops/injection-defense.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/injection-defense.ts)
 
@@ -251,7 +223,7 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 **본문 절:** 왜 프롬프트로는 완전히 막을 수 없는가 · 위협 모델: 치명적 3요소 · 모델이 숨은 지시를 따라도 피해가 없게 하는 설계 패턴 · 출처 표지의 전파
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 2 · 실습 1 · 코드 셀 1 · 그림 4
+**구성:** 확인 문제 6 · 출력 예측 1 · 서술형 2 · 실습 1 · 코드 셀 1 · 그림 4
 
 **실습**
 
@@ -271,7 +243,7 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 <a id="lesson-speculative-decoding"></a>
 
-### 9. 투기적 디코딩
+### 8. 투기적 디코딩
 
 심화 · 35분 · [본문 원본](../../src/content/modules/llm-agents-ops/speculative-decoding.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/speculative-decoding.ts)
 
@@ -300,7 +272,7 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 
 <a id="lesson-drift-statistics"></a>
 
-### 10. 드리프트 감지의 통계
+### 9. 드리프트 감지의 통계
 
 심화 · 40분 · [본문 원본](../../src/content/modules/llm-agents-ops/drift-statistics.ts) · [실습 원본](../../src/content/modules/llm-agents-ops/labs/drift-statistics.ts)
 
@@ -332,3 +304,48 @@ LLM이 답을 쓰는 데서 그치지 않고 도구를 호출해 작업을 수�
 1. ReAct 루프의 관찰, 추론, 행동을 쓰고, max_steps, 최소 권한, 사람 승인이 각각 막는 문제를 쓰라.
 2. 에이전트의 단기 메모리와 장기 메모리가 각각 무엇을 담고 어떻게 불러오는지 쓰고, 검색한 문서에 숨은 지시가 도구 호출로 이어지는 간접 프롬프트 인젝션을 데이터와 지시의 분리로 막는 방법을 쓰라.
 3. TTFT 0.5초, 초당 40토큰일 때 400토큰 응답을 받는 시간을 계산하고, 배치를 키울 때 처리량과 지연시간이 어떻게 변하는지 쓰라. 데이터 드리프트와 개념 드리프트의 차이도 쓰라.
+
+## 과제: 안전한 에이전트 게이트웨이와 서빙 비용·궤적 평가
+
+저장 키 `llm-agent-eval` · 자기 점검 · [과제 원본](../../src/content/modules/llm-agents-ops/assignment.ts)
+
+LLM 에이전트를 실제 서비스에 올릴 때 필요한 핵심 안전장치와 운영 계산기를 파이썬으로 직접 구현합니다. 외부 문서의 간접 프롬프트 인젝션을 모델 바깥의 코드(허용 목록·스키마 검사·출처 표지 정책)로 차단하고([6-4 에이전트 설계와 안전](#lesson-agent-design), [6-4 도구 호출 구현: 스키마, 인자 검증, 안전한 도구](#lesson-tool-use), [6-4 프롬프트 인젝션의 설계 수준 방어](#lesson-injection-defense)), 7B~70B 모델의 추론 VRAM과 프롬프트 캐싱 절감 비용을 계산하며([6-4 모델 서빙과 추론 비용](#lesson-serving-cost), [6-4 LLM 운영의 특성](#lesson-llmops)), 에이전트 실행 궤적의 스텝 한도·근거 인용 충실도를 자동 점검합니다.
+
+**핵심** 항목 네 개는 이 모듈의 핵심 레슨으로 완성할 수 있으며 자동 테스트와 운영 설계서로 자기 점검합니다. **보충** 항목(토큰 버킷 요청량 제한기)은 선택이며 과제 점수는 매기지 않습니다.
+
+### 요구사항
+
+- 허용 목록, 스키마 타입·범위 검사, 출처 표지(fail-closed) 정책을 결합한 도구 실행 게이트 `gate_tool_call`을 구현한다.
+- 가중치·GQA KV 캐시 추론 VRAM 계산기 `estimate_inference_vram_gb`와 프롬프트 캐싱 반영 월간 비용 계산기 `monthly_api_cost`를 구현한다.
+- 에이전트 실행 궤적의 스텝 수 초과, 허용되지 않은 도구 호출, 근거 없는 인용 번호(`[k]`)를 탐지하는 `audit_trajectory`를 구현한다.
+- 위험 도구 승인 기준, 서빙 양자화·배치 전략, 프롬프트 캐싱·모니터링 계획을 담은 운영 설계서를 작성한다.
+- (보충) 버스트 트래픽을 제어하는 토큰 버킷 요청량 제한기를 구현하고 용량과 충전 속도의 트레이드오프를 분석한다.
+
+### 항목
+
+| 항목 | 구분 | 셀 |
+| --- | --- | --- |
+| 최소 권한 · 스키마 · 출처 정책 게이트 | 핵심 | 코드 `guard-code` |
+| 추론 VRAM과 프롬프트 캐싱 월간 비용 계산 | 핵심 | 코드 `serving-code` |
+| 에이전트 궤적 · 인용 근거 자동 감사 | 핵심 | 코드 `eval-code` |
+| 에이전트 안전 · 서빙 운영 설계서 | 핵심 | 답안 `report-answer`(최소 300자) |
+| 보충: 토큰 버킷 요청량 제한기 시뮬레이션 | 보충 | 코드 `bucket-code`, 답안 `bucket-answer` |
+
+### 자기 점검 기준
+
+| 기준 | 확인 내용 |
+| --- | --- |
+| 도구 권한 · 스키마 · 출처 정책 게이트 | 최소 권한, 타입·범위 검증, irreversible 작업의 fail-closed 출처 검사와 승인 분기를 정확히 구현했습니다. |
+| 추론 VRAM · 프롬프트 캐싱 비용 계산 | 가중치·GQA KV 캐시 메모리와 프롬프트 캐싱 할인 단가를 정확히 계산했습니다. |
+| 에이전트 궤적 · 인용 근거 감사 | 스텝 한도, 미허용 도구, 존재하지 않는 인용 번호와 인용 누락, 오류 복구 여부를 정확히 판정했습니다. |
+| 운영 설계서 | 치명적 3요소 대응, 양자화·캐싱 전략, 회귀 평가와 관측 지표를 수치와 함께 정리했습니다. |
+
+### 자동 테스트
+
+- `tool-guard`: gate_tool_call: 최소 권한 · 스키마(bool 거부) · fail-closed 출처 검사 · 사람 승인 분기
+- `serving-budget`: estimate_inference_vram_gb와 monthly_api_cost가 GQA KV 캐시와 프롬프트 캐싱 할인을 정확히 계산한다
+- `trajectory-eval`: audit_trajectory: 스텝 한도 · 미허용 도구 · 유효/누락 인용 · 오류 복구 판정
+
+### 선택 심화 문제
+
+- `ch1` 출력 PII 가드레일과 토큰 버킷 결합 미들웨어

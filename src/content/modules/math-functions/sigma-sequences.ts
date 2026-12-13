@@ -23,6 +23,8 @@ export default defineLesson({
 \sum_{i=1}^{n} a_i = a_1 + a_2 + \cdots + a_n
 \`\`\`
 
+[[diagram:sigma-anatomy]]
+
 $i$를 **인덱스**라고 하고, 아래의 $i = 1$부터 위의 $n$까지 1씩 늘리며 $a_i$를 모두 더한다는 뜻이다. 손으로 계산하면 $\sum_{i=1}^{4} i^2 = 1 + 4 + 9 + 16 = 30$이다. 코드로는 반복문, \`sum()\`, NumPy의 \`np.sum()\` 세 가지로 쓸 수 있다. 끝 값을 포함하므로 \`range(1, n + 1)\`이다.
 
 \`\`\`python

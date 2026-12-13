@@ -2,15 +2,64 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "준비 실습: if/elif/else 분기와 None 검사",
+    prompt: md`
+주어진 \`score\`와 \`note\`의 값에 따라 두 변수를 채웁니다.
+
+1. \`grade\`: \`score\`가 90 이상이면 \`"A"\`, 80 이상이면 \`"B"\`, 그 밖은 \`"C"\`를 저장합니다. \`if\` / \`elif\` / \`else\`를 씁니다.
+2. \`is_missing\`: \`note\`가 \`None\`인지 \`is None\`으로 검사한 결과를 저장합니다.
+`,
+    starter: py`
+score = 84
+note = None
+
+grade = ""
+# TODO: score가 90 이상이면 "A", 80 이상이면 "B", 아니면 "C"를 grade에 대입합니다.
+
+is_missing = False  # TODO: note가 None인지 is None으로 검사합니다.
+
+print(grade, is_missing)
+`,
+    tests: py`
+@test("score=84의 등급은 B")
+def _():
+    assert grade == "B", f"grade={grade!r}"
+
+@test("note가 None이므로 is_missing은 True")
+def _():
+    assert is_missing is True, f"is_missing={is_missing!r}"
+`,
+    hints: [
+      "`if score >= 90:` 다음에 `elif score >= 80:`과 `else:`를 차례로 씁니다.",
+      "`is_missing = note is None`처럼 `is None` 연산자로 검사합니다.",
+    ],
+    solution: py`
+score = 84
+note = None
+
+grade = ""
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+else:
+    grade = "C"
+
+is_missing = note is None
+
+print(grade, is_missing)
+`,
+  },
+  {
     key: "ex1",
     title: "점수 등급과 확률 임계값",
     prompt: md`
 :::info 실습 시작 코드 안내
-함수(def·return)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 구조를 유지하고 TODO 안에 이 레슨의 문법을 적용합니다. split·strip·lower 같은 문자열 메서드는 [[lesson:operators]]의 문자열 부분을 참고합니다.
+함수(\`def\`·\`return\`)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 뼈대를 유지하고 TODO 자리에 이 레슨의 비교·조건문과 조건 표현식을 채웁니다.
 :::
 
-
-두 함수의 TODO를 채웁니다. 함수(\`def\`)를 만드는 방법은 [[lesson:functions-scope]]에서 자세히 다룹니다. 여기서는 함수 안의 조건문만 완성합니다.
+두 함수의 TODO를 채웁니다.
 
 1. \`grade(score)\`: 90 이상 \`"A"\`, 80 이상 \`"B"\`, 70 이상 \`"C"\`, 그 밖은 \`"F"\`를 돌려줍니다. 0보다 작거나 100보다 큰 점수는 \`"invalid"\`입니다.
 2. \`classify(prob, threshold)\`: 확률 \`prob\`이 \`threshold\` 이상이면 \`"양성"\`, 아니면 \`"음성"\`을 돌려줍니다. 조건 표현식으로 한 줄에 씁니다.

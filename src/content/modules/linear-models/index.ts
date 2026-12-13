@@ -4,7 +4,6 @@ import logisticRegression from "./logistic-regression";
 import classificationMetrics from "./classification-metrics";
 import rocPr from "./roc-pr";
 import costThreshold from "./cost-threshold";
-import lossLikelihood from "./loss-likelihood";
 
 export default defineModule({
   slug: "linear-models",
@@ -22,7 +21,7 @@ export default defineModule({
     "혼동행렬에서 정확도·정밀도·재현율·F1·특이도를 계산하고, 오류 비용에 따라 우선할 지표와 임계값을 움직일 방향을 정한다.",
     "ROC 곡선·AUC와 PR 곡선·평균 정밀도를 계산·해석하고, 양성이 드문 데이터에서 두 지표의 차이와 불균형 데이터를 다루는 방법을 설명한다.",
   ],
-  lessons: [linearRegression, logisticRegression, classificationMetrics, rocPr, costThreshold, lossLikelihood],
+  lessons: [linearRegression, logisticRegression, classificationMetrics, rocPr, costThreshold],
   recall: [
     { prompt: "선형회귀의 가중치를 해석하는 방법과 최소제곱 해의 식을 쓰고, 잔차 그래프의 곡선·깔때기 모양이 각각 무엇을 뜻하는지 쓰라. $R^2$를 기준 모델로 설명하라." },
     { prompt: "로지스틱 회귀가 확률을 내는 방식과 결정 경계를 쓰고, 이진 교차 엔트로피의 기울기 $(p - y)x$를 유도하라. 소프트맥스 회귀에서는 기울기가 어떻게 되는지도 쓰라." },

@@ -4,7 +4,7 @@ export default defineLesson({
   id: "mmio-registers-volatile",
   title: "메모리 맵 I/O와 volatile",
   tier: "core",
-  requires: ["binary-fixed-width-bits"],
+  requires: ["embedded-c-pointers-structs"],
   goal: "MMIO 레지스터에 접근할 때 volatile이 컴파일러 최적화를 제어하는 원리를 설명하고, Read-Modify-Write 경쟁 상태를 진단한다.",
   why: "펌웨어에서 LED를 켜거나 센서 상태를 읽는 일은 모두 특정 주소의 하드웨어 레지스터를 읽고 쓰는 연산으로 이루어진다.",
   body: md`
@@ -12,7 +12,7 @@ export default defineLesson({
 
 **MMIO(Memory-Mapped I/O)**는 GPIO, 타이머, UART 같은 주변장치의 제어·상태 레지스터에 일반 메모리 주소를 할당하는 방식이다. CPU가 \`0x40020014\` 주소에 값을 쓰면 SRAM 셀이 아니라 GPIO 포트의 출력 플립플롭이 바뀌어 실제 핀 전압이 변한다.
 
-C에서는 데이터시트에 적힌 고정 주소를 포인터로 변환해 접근한다.
+C에서는 [[lesson:embedded-c-pointers-structs]]에서 해체한 포인터 캐스팅 매크로로 데이터시트의 고정 주소에 접근한다.
 
 \`\`\`c
 #include <stdint.h>
@@ -77,7 +77,7 @@ ISR 종료 직후 ODR: 0x04 (00000100)
 
 이 RMW 경쟁 상태를 막는 방법은 두 가지다. 첫째, STM32의 \`BSRR\`(Bit Set/Reset Register)처럼 하드웨어가 제공하는 **단일 쓰기(atomic write) 레지스터**를 사용한다. \`BSRR = (1U << 5)\`는 읽기 단계 없이 한 번의 쓰기로 5번 비트만 1로 바꾸고 0으로 쓴 비트는 무시한다. 둘째, 전용 레지스터가 없다면 RMW 구간 동안 짧게 인터럽트를 마스킹하는 **임계 구역(critical section)**으로 보호한다.
 
-실습 탭의 브라우저 실험에서 비트 마스크 연산이 다른 비트를 보존하며 레지스터를 바꾸는 과정을 직접 검증한 뒤, 다음 모듈의 [[lesson:gpio-electrical-io]]에서 이 레지스터가 실제 전기 회로와 어떻게 연결되는지 학습한다.
+아래 인터랙티브 실험에서 비트 마스크 연산이 다른 비트를 보존하며 레지스터를 바꾸는 과정을 직접 검증한다. 이어지는 [[lesson:gpio-electrical-io]]에서는 이 레지스터가 실제 전기 회로와 어떻게 연결되는지 학습한다.
 `,
   experiment: {
     title: "8비트 MMIO 레지스터 비트 마스크 조작",

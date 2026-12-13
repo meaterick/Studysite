@@ -122,6 +122,8 @@ print(left[left["region"].isna()]["order_id"].tolist())   # [4]: 짝이 없는 �
 
 \`inner\`는 짝이 없는 주문 4를 조용히 버리므로, 결합 전후의 행 수를 비교해 빠진 행이 없는지 확인한다.
 
+[[diagram:pandas-groupby-merge]]
+
 결합에서 가장 흔한 문제는 **키 중복**이다. 오른쪽 표에 같은 키가 두 번 있으면 왼쪽 행이 그만큼 복제되어 행 수가 늘어난다. 고객 정보처럼 키마다 한 행이어야 하는 표를 붙일 때는 \`validate="many_to_one"\`으로 이 가정을 검사한다.
 
 \`\`\`python

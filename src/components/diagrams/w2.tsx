@@ -67,7 +67,7 @@ export function ConfusionMatrix() {
 }
 
 export function DataSplitDiagram() {
-  // 위: 트랙 3까지의 두 부분(학습용 70% · 평가용 30%). 아래: 평가용을 검증·테스트로 나눈 세 부분과 각 부분의 역할.
+  // 위: 기본 두 부분 분할(학습용 70% · 평가용 30%). 아래: 평가용을 검증·테스트로 나눈 세 부분과 각 부분의 역할.
   const x0 = 20;
   const total = 600;
   const barH = 38;
@@ -85,10 +85,10 @@ export function DataSplitDiagram() {
     <DiagramFrame
       title="평가용 데이터를 검증 데이터와 테스트 데이터로 나눈다"
       viewBox="0 0 640 272"
-      caption="트랙 3까지 쓴 평가용 데이터를 검증 데이터와 테스트 데이터로 나눈다. 검증 데이터로는 하이퍼파라미터와 모델을 비교해 고르고, 테스트 데이터는 모든 선택이 끝난 뒤 한 번만 쓴다."
+      caption="앞선 레슨에서 쓴 평가용 데이터를 검증 데이터와 테스트 데이터로 나눈다. 검증 데이터로는 하이퍼파라미터와 모델을 비교해 고르고, 테스트 데이터는 모든 선택이 끝난 뒤 한 번만 쓴다."
     >
       <text x={x0} y={topY - 10} fontSize={11.5} fill={inkSecondary}>
-        트랙 3까지: 두 부분
+        기본 분할: 두 부분
       </text>
       <rect x={x0} y={topY} width={trainW} height={barH} fill={colors.blue} opacity={0.85} />
       <text x={x0 + trainW / 2} y={topY + barH / 2 + 4} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">

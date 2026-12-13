@@ -19,6 +19,8 @@ export default defineLesson({
 
 이다. $\frac{\partial f}{\partial x}$를 구할 때는 $y$를 상수로 보므로 $3xy$의 미분은 $3y$이고 $2y^2$의 미분은 0이다. 점 $(1, 2)$에서는 $\frac{\partial f}{\partial x} = 8$, $\frac{\partial f}{\partial y} = 11$이다. $y = 2$로 고정하고 $x$만 $0.01$ 늘리면 $f$가 약 $0.08$ 늘어난다는 뜻이다.
 
+기하학적으로 $z = f(x, y)$의 그래프는 3차원 공간의 곡면이다. $y = 2$로 고정하면 곡면을 평면 $y = 2$로 잘랐을 때 드러나는 1변수 단면 곡선 $g(x) = f(x, 2)$를 얻는다. 편미분 $\frac{\partial f}{\partial x}(1, 2)$는 바로 이 단면 곡선 위에서 $x$축 방향으로 잰 접선의 기울기다. 마찬가지로 $\frac{\partial f}{\partial y}(1, 2)$는 $x = 1$로 자른 단면 곡선의 $y$축 방향 접선 기울기다.
+
 항마다 나누어 미분하면 실수가 줄어든다. 한 변수로 미분할 때 다른 변수는 숫자처럼 취급한다.
 
 | 항 | $\frac{\partial}{\partial x}$ ($y$는 상수) | $\frac{\partial}{\partial y}$ ($x$는 상수) |

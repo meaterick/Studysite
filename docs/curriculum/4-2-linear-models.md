@@ -21,12 +21,11 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [선형회귀, 잔차, 평균제곱오차](#lesson-linear-regression) | 핵심 | 50분 | #55 선형회귀, 잔차, MSE·MAE·RMSE·R² |
-| 2 | [로지스틱 회귀, 시그모이드, 분류 임계값](#lesson-logistic-regression) | 핵심 | 45분 | #56 로지스틱·소프트맥스 회귀, 시그모이드, 분류 임계값 |
+| 1 | [선형회귀, 잔차, 평균제곱오차](#lesson-linear-regression) | 핵심 | 60분 | #55 선형회귀, 잔차, MSE·MAE·RMSE·R² |
+| 2 | [로지스틱 회귀, 시그모이드, 분류 임계값](#lesson-logistic-regression) | 핵심 | 55분 | #56 로지스틱·소프트맥스 회귀, 시그모이드, 분류 임계값 |
 | 3 | [혼동행렬, 정확도, 정밀도, 재현율, F1](#lesson-classification-metrics) | 핵심 | 45분 | #57 혼동행렬, 정확도, 정밀도, 재현율, F1 |
 | 4 | [ROC-AUC, PR-AUC, 클래스 불균형](#lesson-roc-pr) | 핵심 | 50분 | #58 ROC-AUC, PR-AUC, 클래스 불균형 |
-| 5 | [비용 기반 임계값과 확률 보정](#lesson-cost-threshold) | 보충 | 25분 | — |
-| 6 | [손실함수의 확률적 기원](#lesson-loss-likelihood) | 심화 | 35분 | — |
+| 5 | [비용 기반 임계값과 확률 보정](#lesson-cost-threshold) | 보충 | 30분 | — |
 
 ## 핵심 레슨
 
@@ -34,7 +33,7 @@
 
 ### 1. 선형회귀, 잔차, 평균제곱오차
 
-핵심 · 50분 · [본문 원본](../../src/content/modules/linear-models/linear-regression.ts) · [실습 원본](../../src/content/modules/linear-models/labs/linear-regression.ts)
+핵심 · 60분 · [본문 원본](../../src/content/modules/linear-models/linear-regression.ts) · [실습 원본](../../src/content/modules/linear-models/labs/linear-regression.ts)
 
 **학습 목표:** 다중 선형회귀의 가중치를 해석하고 최소제곱 해를 계산하며, 잔차 그래프로 모델을 진단해 다항 특성을 추가하고, MAE·MSE·RMSE·$R^2$로 평가해 기준 모델과 비교한다.
 
@@ -42,10 +41,11 @@
 
 **본문 절:** 선형회귀 모델 · 최소제곱 해 · 잔차로 진단한다 · 회귀 지표
 
-**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 2 · 실습 2 · 코드 셀 3 · 그림 2
+**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 2 · 실습 3 · 코드 셀 3 · 그림 2
 
 **실습**
 
+- `ex0` 기초 워밍업: 직선 예측과 평균제곱오차
 - `ex1` 최소제곱 해와 잔차
 - `ex2` 회귀 지표와 평균 기준 모델
 
@@ -64,7 +64,7 @@
 
 ### 2. 로지스틱 회귀, 시그모이드, 분류 임계값
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/linear-models/logistic-regression.ts) · [실습 원본](../../src/content/modules/linear-models/labs/logistic-regression.ts)
+핵심 · 55분 · [본문 원본](../../src/content/modules/linear-models/logistic-regression.ts) · [실습 원본](../../src/content/modules/linear-models/labs/logistic-regression.ts)
 
 **학습 목표:** 시그모이드로 점수를 확률로 바꾸고 가중치를 로그 오즈로 해석하며, 분류 임계값과 결정 경계의 관계를 설명하고, 이진 교차 엔트로피의 기울기 $(p - y)x$를 유도해 경사하강법으로 학습한다. 다중 분류로 확장한 소프트맥스 회귀의 확률과 기울기도 계산한다.
 
@@ -72,10 +72,11 @@
 
 **본문 절:** 점수를 확률로 바꾸는 시그모이드 · 분류 임계값과 결정 경계 · 교차 엔트로피와 기울기 $(p - y)x$ · 다중 분류: 소프트맥스 회귀
 
-**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 3 · 그림 2
+**구성:** 확인 문제 5 · 출력 예측 2 · 서술형 1 · 실습 3 · 코드 셀 3 · 그림 2
 
 **실습**
 
+- `ex0` 기초 워밍업: 로짓에서 확률과 클래스 판정하기
 - `ex1` 로지스틱 회귀의 손실과 기울기 (p − y)x
 - `ex2` 소프트맥스 회귀로 세 클래스 분류하기
 
@@ -154,7 +155,7 @@
 
 ### 5. 비용 기반 임계값과 확률 보정
 
-보충 · 25분 · [본문 원본](../../src/content/modules/linear-models/cost-threshold.ts) · [실습 원본](../../src/content/modules/linear-models/labs/cost-threshold.ts)
+보충 · 30분 · [본문 원본](../../src/content/modules/linear-models/cost-threshold.ts) · [실습 원본](../../src/content/modules/linear-models/labs/cost-threshold.ts)
 
 **학습 목표:** 두 오류의 비용으로 임계값 $t^* = C_{FP}/(C_{FP}+C_{FN})$을 유도·계산하고, 클래스 가중치가 예측 확률에 주는 영향을 설명하며, 신뢰도 표와 브라이어 점수로 확률 보정을 점검한다.
 
@@ -176,35 +177,6 @@
 
 - [scikit-learn — Probability calibration](https://scikit-learn.org/stable/modules/calibration.html) — 신뢰도 곡선·Platt 스케일링·등위 회귀
 - [Saito & Rehmsmeier (2015) — The Precision-Recall Plot Is More Informative than the ROC Plot](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432) — 불균형 데이터에서 PR 곡선을 보는 이유 (영문)
-
-## 심화 레슨
-
-<a id="lesson-loss-likelihood"></a>
-
-### 6. 손실함수의 확률적 기원
-
-심화 · 35분 · [본문 원본](../../src/content/modules/linear-models/loss-likelihood.ts) · [실습 원본](../../src/content/modules/linear-models/labs/loss-likelihood.ts)
-
-**학습 목표:** 가우시안·베르누이 가능도에서 MSE와 교차 엔트로피를 유도하고, L2·L1 규제를 가우시안·라플라스 사전분포의 MAP로 설명하며, 로지스틱 손실의 볼록성과 선형분리 데이터에서의 발산을 분석할 수 있다.
-
-**쓰이는 곳:** 손실함수와 규제를 확률 모델의 가정으로 이해하면, 이상치가 많은 데이터나 새로운 형태의 출력처럼 정해진 규칙이 없는 상황에서도 손실을 직접 정할 수 있다. 언어 모델의 학습 목표인 다음 토큰의 음의 로그가능도와 그 평가에 쓰는 퍼플렉시티도 같은 원리에서 나온다([6-2 다음 토큰 예측, 사전학습, 문맥 창](6-2-llm-training.md#lesson-pretraining)).
-
-**본문 절:** MSE = 가우시안 잡음의 음의 로그가능도 · 교차 엔트로피 = 베르누이·범주 분포의 음의 로그가능도 · 규제 = 사전분포를 넣은 MAP · 로지스틱 손실의 볼록성과 선형분리 데이터
-
-**구성:** 확인 문제 6 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 4
-
-**실습**
-
-- `ex1` Ridge = MAP, 로지스틱 손실의 헤세 행렬
-
-**서술형**
-
-- `d1` 잡음이 정규분포라고 가정하면 최대가능도 추정이 MSE 최소화와 같아지는 이유를 유도하라. L2 규제가 어떤 사전분포의 MAP와 같은지, 그때 $\lambda$가 무엇으로 정해지는지도 설명하라.
-
-**참고 자료**
-
-- [Bishop — Pattern Recognition and Machine Learning, 3.1·4.3절](https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/) — 최대가능도·MAP로 본 선형회귀와 로지스틱 회귀 (영문, 무료 PDF)
-- [Soudry et al. (2018) — The Implicit Bias of Gradient Descent on Separable Data](https://arxiv.org/abs/1710.10345) — 규제 없는 로지스틱 회귀가 최대 마진 방향으로 수렴함을 증명 (영문, 연구 논문)
 
 ## 백지 복습
 

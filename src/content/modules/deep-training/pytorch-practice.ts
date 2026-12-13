@@ -1,11 +1,13 @@
 import { defineLesson, md, py } from "../../kit";
+import exercises from "./labs/pytorch-practice";
 
 export default defineLesson({
   id: "pytorch-practice",
   title: "GPU, 혼합 정밀도와 PyTorch 실습",
   tier: "supplement",
-  goal: "GPU가 행렬 연산을 빠르게 처리하는 이유와 혼합 정밀도 학습의 underflow·loss scaling을 설명하고, 같은 모델을 NumPy와 PyTorch로 학습해 결과와 코드 구조를 비교한다.",
-  why: "모델과 데이터가 커지면 학습 시간과 GPU 메모리가 먼저 한계에 도달한다. 혼합 정밀도는 대형 모델 학습의 기본 설정이고, Hugging Face의 사전학습 모델([[lesson:pretraining]])을 불러와 미세조정할 때도 이 레슨의 학습 루프를 그대로 쓴다.",
+  requires: ["pytorch"],
+  goal: "GPU가 행렬 연산을 빠르게 처리하는 이유와 혼합 정밀도 학습의 underflow·loss scaling, 기울기 누적과 기울기 클리핑을 설명하고, 같은 모델을 NumPy와 PyTorch로 학습해 결과와 코드 구조를 비교한다.",
+  why: "모델과 데이터가 커지면 학습 시간과 GPU 메모리가 먼저 한계에 도달한다. 혼합 정밀도, 기울기 누적, 기울기 클리핑은 대형 모델 학습의 기본 설정이고, Hugging Face의 사전학습 모델([[lesson:pretraining]])을 불러와 미세조정할 때도 이 레슨의 학습 루프를 그대로 쓴다.",
   body: md`
 ### CPU와 GPU
 
@@ -210,6 +212,7 @@ Hugging Face의 \`transformers\` 라이브러리는 BERT, GPT 계열처럼 큰 �
       explanation: "기울기도 손실과 같은 배율로 커져 약 $1.02 \\times 10^{-5}$가 되고, FP16은 이 값을 비정규수로 표현할 수 있다. 갱신 직전에 배율로 나눈다. 배율은 역전파 전에 손실에 곱하므로, 기울기는 처음부터 커진 값으로 계산되어 0이 되지 않는다.",
     },
   ],
+  exercises,
   predicts: [
     {
       key: "p1",

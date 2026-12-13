@@ -2,11 +2,57 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "준비 실습: for 반복문으로 합계와 개수 누적하기",
+    prompt: md`
+점수 목록 \`scores\`를 \`for\` 반복문으로 한 번 훑으면서 두 값을 계산합니다.
+
+1. \`total\`: 모든 점수의 합계입니다.
+2. \`high_count\`: 80점 이상인 점수의 개수입니다.
+`,
+    starter: py`
+scores = [72, 95, 88, 61, 79]
+total = 0
+high_count = 0
+
+for s in scores:
+    # TODO: total에 s를 더하고, s가 80 이상이면 high_count를 1 늘립니다.
+    pass
+
+print(total, high_count)
+`,
+    tests: py`
+@test("total은 395")
+def _():
+    assert total == 395, f"total={total!r}"
+
+@test("80점 이상 개수 high_count는 2")
+def _():
+    assert high_count == 2, f"high_count={high_count!r}"
+`,
+    hints: [
+      "반복문 블록 안에서 `total += s`로 점수를 누적합니다.",
+      "`if s >= 80:` 아래에 들여 써서 `high_count += 1`을 적습니다.",
+    ],
+    solution: py`
+scores = [72, 95, 88, 61, 79]
+total = 0
+high_count = 0
+
+for s in scores:
+    total += s
+    if s >= 80:
+        high_count += 1
+
+print(total, high_count)
+`,
+  },
+  {
     key: "ex1",
     title: "탐색과 조기 종료",
     prompt: md`
 :::info 실습 시작 코드 안내
-함수(def·return)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 구조를 유지하고 TODO 안에 이 레슨의 문법을 적용합니다. split·strip·lower 같은 문자열 메서드는 [[lesson:operators]]의 문자열 부분을 참고합니다.
+함수(\`def\`·\`return\`)는 [[lesson:functions-scope]]에서 배웁니다. 지금은 함수의 뼈대를 유지하고 TODO 자리에 이 레슨의 \`for\`·\`while\` 반복문과 종료 조건을 채웁니다.
 :::
 
 

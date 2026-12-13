@@ -21,9 +21,9 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [리스트, 튜플, 딕셔너리, 집합](#lesson-collections) | 핵심 | 65분 | #5 리스트, 튜플, 딕셔너리, 집합 |
+| 1 | [리스트, 튜플, 딕셔너리, 집합](#lesson-collections) | 핵심 | 70분 | #5 리스트, 튜플, 딕셔너리, 집합 |
 | 2 | [인덱싱과 슬라이싱](#lesson-indexing-slicing) | 핵심 | 50분 | #6 인덱싱과 슬라이싱 |
-| 3 | [함수, 매개변수, 반환값, 변수의 범위](#lesson-functions-scope) | 핵심 | 60분 | #7 함수, 매개변수, 반환값, 변수의 범위 |
+| 3 | [함수, 매개변수, 반환값, 변수의 범위](#lesson-functions-scope) | 핵심 | 65분 | #7 함수, 매개변수, 반환값, 변수의 범위 |
 | 4 | [가변·불변 객체와 참조·복사](#lesson-mutability-copy) | 핵심 | 55분 | #8 가변·불변 객체, 참조와 복사 |
 | 5 | [컴프리헨션과 반복자](#lesson-comprehensions-iterators) | 핵심 | 55분 | #9 리스트 컴프리헨션과 반복자 |
 
@@ -33,7 +33,7 @@
 
 ### 1. 리스트, 튜플, 딕셔너리, 집합
 
-핵심 · 65분 · [본문 원본](../../src/content/modules/python-collections-functions/collections.ts) · [실습 원본](../../src/content/modules/python-collections-functions/labs/collections.ts)
+핵심 · 70분 · [본문 원본](../../src/content/modules/python-collections-functions/collections.ts) · [실습 원본](../../src/content/modules/python-collections-functions/labs/collections.ts)
 
 **학습 목표:** 리스트·튜플·딕셔너리·집합의 순서·중복·변경 가능 여부를 비교하고, 문제에 맞는 자료구조를 골라 원소를 추가·조회·삭제·순회한다.
 
@@ -41,7 +41,7 @@
 
 **본문 절:** 값 여러 개를 하나의 이름으로 · 리스트 · 튜플 · 딕셔너리 · 집합 · 문제에 맞는 자료구조 고르기
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 18
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 19
 
 **실습**
 
@@ -85,15 +85,15 @@
 
 ### 3. 함수, 매개변수, 반환값, 변수의 범위
 
-핵심 · 60분 · [본문 원본](../../src/content/modules/python-collections-functions/functions-scope.ts) · [실습 원본](../../src/content/modules/python-collections-functions/labs/functions-scope.ts)
+핵심 · 65분 · [본문 원본](../../src/content/modules/python-collections-functions/functions-scope.ts) · [실습 원본](../../src/content/modules/python-collections-functions/labs/functions-scope.ts)
 
 **학습 목표:** 매개변수·기본값·키워드 인자·반환값을 갖춘 함수를 정의하고, 지역·전역 범위 규칙과 함수를 값으로 넘기는 방법을 적용한다.
 
 **쓰이는 곳:** 전처리, 손실 계산, 평가 지표는 모두 입력을 받아 값을 돌려주는 함수로 작성한다. 같은 계산을 함수로 묶어야 실험마다 같은 방식으로 다시 쓸 수 있다. 수학의 함수와 합성([2-1 함수, 정의역·치역, 함수의 합성](2-1-math-functions.md#lesson-functions-composition)), 연산을 이어 붙여 기울기를 구하는 역전파([5-1 순전파, 역전파, 계산 그래프](5-1-neural-networks.md#lesson-backprop))도 이 구조를 그대로 쓴다.
 
-**본문 절:** 함수: 이름을 붙인 코드 블록 · 함수가 실행되는 순서 · return과 print의 차이 · 매개변수: 위치, 키워드, 기본값 · 여러 값을 돌려주기 · 두 리스트를 짝지어 순회하기: zip · 변수의 범위 · 함수도 값이다 · 함수를 잘 나누는 기준
+**본문 절:** 함수: 이름을 붙인 코드 블록 · 함수가 실행되는 순서 · return과 print의 차이 · 매개변수: 위치, 키워드, 기본값 · 가변 인자: `*args`와 `**kwargs` · 여러 값을 돌려주기 · 두 리스트를 짝지어 순회하기: zip · 변수의 범위 · 함수도 값이다 · 함수를 잘 나누는 기준
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 16
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 18
 
 **실습**
 

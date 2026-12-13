@@ -35,7 +35,22 @@ for k in [1, 2, 3]:
 # 3 1.833
 \`\`\`
 
-처음 중심을 $(1, 1)$과 $(5, 4)$에 두면 한 번의 할당·갱신으로 중심이 $(1, 1)$과 $(4.33, 4.33)$이 되고 배정은 더 바뀌지 않는다. 군집 번호 자체는 의미가 없고 어떤 샘플끼리 묶였는지만 의미가 있다. $K$를 늘리면 inertia는 항상 줄어들므로, 줄어드는 폭이 크게 작아지는 지점(엘보)이나 군집이 업무에 쓸모 있는지로 $K$를 정한다. K-means는 거리를 쓰므로 KNN과 마찬가지로 먼저 표준화한다([[lesson:knn-trees]]).
+처음 중심을 $(1, 1)$과 $(5, 4)$에 두면 한 번의 할당·갱신으로 중심이 $(1, 1)$과 $(4.33, 4.33)$이 되고 배정은 더 바뀌지 않는다. 군집 번호 자체는 의미가 없고 어떤 샘플끼리 묶였는지만 의미가 있다. $K$를 늘리면 inertia는 항상 줄어들므로, 줄어드는 폭이 크게 작아지는 지점(엘보)이나 **실루엣 점수(\`silhouette_score\`)**를 함께 본다. 실루엣 점수는 각 샘플이 자기 군집 안에서는 가깝고 가장 가까운 다른 군집과는 멀수록 $1$에 가까워지며($-1 \sim 1$), 군집을 억지로 쪼개면 점수가 떨어진다. K-means는 거리를 쓰므로 KNN과 마찬가지로 먼저 표준화한다([[lesson:knn-trees]]).
+
+\`\`\`python
+from sklearn.metrics import silhouette_score
+
+for k in [2, 3]:
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(pts)
+    print(k, round(float(km.inertia_), 3), round(float(silhouette_score(pts, km.labels_)), 3))
+\`\`\`
+
+\`\`\`output
+2 3.333 0.74
+3 1.833 0.445
+\`\`\`
+
+$K = 3$이면 inertia는 더 작아지지만 실루엣 점수가 $0.74$에서 $0.445$로 크게 떨어져, 자연스러운 군집 수는 $K = 2$임을 뒷받침한다.
 
 한 번의 할당·갱신을 표로 따라가면 다음과 같다. 할당 단계는 샘플마다 두 중심까지의 거리 제곱을 비교한다.
 
@@ -109,6 +124,18 @@ print(np.round(pre.transform(pd.DataFrame({"나이": [40], "소득": [np.nan], "
 [[diagram:column-transformer]]
 
 학습 데이터에 없던 도시 "광주"가 들어오면 기본 설정은 오류를 내지만, \`handle_unknown="ignore"\`는 도시 열을 모두 0으로 두고 예측을 계속한다. 결측인 소득은 학습 데이터의 중앙값으로 채워진다. 이 전처리 뒤에 \`PCA(n_components=10)\`와 모델을 이어 붙이면, 표준화·차원 축소·학습이 하나의 추정기가 되어 교차검증과 하이퍼파라미터 탐색에 그대로 넣을 수 있다.
+
+### 회귀 vs 분류 실전 체크리스트
+
+머신러닝 문제를 처음 맡았을 때 문제 유형에 맞춰 확인하는 핵심 항목을 정리한다.
+
+| 확인 항목 | 회귀 (연속 수치 예측) | 분류 (범주·확률 예측) |
+| --- | --- | --- |
+| 첫 기준 모델 | \`DummyRegressor(strategy="mean")\` → Ridge 선형회귀 | \`DummyClassifier(strategy="most_frequent")\` → 로지스틱 회귀 |
+| 주요 손실·지표 | MSE·RMSE·MAE·$R^2$ (이상치 많으면 MAE/Huber) | 교차 엔트로피, 정밀도·재현율·F1, ROC-AUC·PR-AUC(불균형 시) |
+| 분할 방식 | 일반 K-Fold, 시간 데이터는 \`TimeSeriesSplit\`, 개체 중복은 \`GroupKFold\` | \`StratifiedKFold\`로 클래스 비율 유지(시간·그룹 구조 우선) |
+| 표 데이터 주력 모델 | \`Ridge\`/\`Lasso\` → \`RandomForestRegressor\` → \`HistGradientBoostingRegressor\` | \`LogisticRegression\` → \`RandomForestClassifier\` → \`HistGradientBoostingClassifier\` |
+| 전처리 필수 점검 | 선형·KNN·SVM·PCA·K-means는 표준화 필수, 트리 계열은 스케일 무관 | \`ColumnTransformer\` + \`Pipeline\`으로 누수 차단, 확률 의사결정 시 보정 확인 |
 
 :::warn 흔한 실수
 - **표준화하지 않고 K-means나 PCA를 쓴다.** 값의 범위가 큰 특성 하나가 군집과 주성분을 정한다.

@@ -4,7 +4,7 @@ import { parseMarkdown } from "./markdown";
 import { TRACKS, getTrack, isOptionalTrack } from "./curriculum/tracks";
 import { CONCEPTS, getConcept } from "./curriculum/concepts";
 import { MODULE_SOURCES } from "./modules";
-import { lessonHref } from "../lib/routes";
+import { fieldModuleCodeOf, lessonHref } from "../lib/routes";
 
 // 콘텐츠 원본(src/content/modules)을 화면과 서버 로직이 쓰는 구조로 바꾸고 조회 함수를 제공한다.
 // 콘텐츠는 빌드에 포함된 상수라 결과를 프로세스 수명 동안 한 번만 계산한다.
@@ -79,7 +79,7 @@ type RefTable = Map<string, { href: string; label: string }>;
 function refTable(sources: ModuleSource[]): RefTable {
   const table: RefTable = new Map();
   for (const m of sources) {
-    const code = `${getTrack(m.track).code}-${m.order}`;
+    const code = fieldModuleCodeOf(m.slug, `${getTrack(m.track).code}-${m.order}`);
     for (const l of m.lessons) table.set(l.id, { href: lessonHref(m.slug, l.id), label: `${code} ${l.title}` });
   }
   return table;

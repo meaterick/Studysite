@@ -2,6 +2,68 @@ import { defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
+    key: "ex0",
+    title: "기초 워밍업: 직선 예측과 평균제곱오차",
+    prompt: md`
+최소제곱 해를 구하기 전에, 주어진 직선 $\hat y = wx + b$로 예측하고 평균제곱오차(MSE)를 계산하는 두 함수를 먼저 구현합니다.
+
+1. \`predict_line(x, w, b)\`: 1차원 배열 \`x\`에 대해 \`w * x + b\`를 돌려줍니다.
+2. \`mse_score(y, y_hat)\`: 평균제곱오차 $\frac{1}{n}\sum (y_i - \hat y_i)^2$를 실수(\`float\`)로 돌려줍니다.
+`,
+    starter: py`
+import numpy as np
+
+def predict_line(x, w, b):
+    x = np.asarray(x, dtype=float)
+    return np.zeros_like(x)  # TODO: w * x + b
+
+def mse_score(y, y_hat):
+    y, y_hat = np.asarray(y, dtype=float), np.asarray(y_hat, dtype=float)
+    return 0.0  # TODO: 평균제곱오차
+
+x = np.array([1.0, 2.0, 3.0])
+y = np.array([3.0, 5.0, 8.0])
+y_hat = predict_line(x, 2.0, 1.0)
+print("예측:", y_hat, "MSE:", round(mse_score(y, y_hat), 4))
+`,
+    tests: py`
+import numpy as np
+
+@test("predict_line([1, 2, 3], 2, 1) == [3, 5, 7]")
+def _():
+    assert approx(predict_line([1, 2, 3], 2.0, 1.0), [3.0, 5.0, 7.0])
+
+@test("mse_score([3, 5, 8], [3, 5, 7]) == 1/3")
+def _():
+    assert approx(mse_score([3, 5, 8], [3, 5, 7]), 1 / 3)
+
+@test("완벽히 맞히면 MSE는 0")
+def _():
+    y_hat = predict_line([0, 4, 10], 1.5, -2.0)
+    assert approx(mse_score([-2.0, 4.0, 13.0], y_hat), 0.0)
+`,
+    hints: [
+      "`predict_line`은 NumPy 배열의 원소별 연산 `w * x + b` 한 줄입니다.",
+      "`mse_score`는 `float(np.mean((y - y_hat) ** 2))`입니다.",
+    ],
+    solution: py`
+import numpy as np
+
+def predict_line(x, w, b):
+    x = np.asarray(x, dtype=float)
+    return w * x + b
+
+def mse_score(y, y_hat):
+    y, y_hat = np.asarray(y, dtype=float), np.asarray(y_hat, dtype=float)
+    return float(np.mean((y - y_hat) ** 2))
+
+x = np.array([1.0, 2.0, 3.0])
+y = np.array([3.0, 5.0, 8.0])
+y_hat = predict_line(x, 2.0, 1.0)
+print("예측:", y_hat, "MSE:", round(mse_score(y, y_hat), 4))
+`,
+  },
+  {
     key: "ex1",
     title: "최소제곱 해와 잔차",
     prompt: md`

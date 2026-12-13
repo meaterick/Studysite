@@ -9,6 +9,7 @@ export default defineExercises([
 
 - \`push(byte_val)\`: 버퍼가 가득 찼으면(\`count == capacity\`) 덮어쓰지 않고 \`False\`를 돌려줍니다. 공간이 있으면 \`buf[head] = byte_val & 0xFF\`, \`head = (head + 1) % capacity\`, \`count += 1\` 후 \`True\`를 돌려줍니다.
 - \`pop()\`: 버퍼가 비었으면(\`count == 0\`) \`None\`을 돌려줍니다. 데이터가 있으면 \`buf[tail]\`을 꺼내고 \`tail = (tail + 1) % capacity\`, \`count -= 1\` 후 해당 바이트를 돌려줍니다.
+- 참고: 실제 C 펌웨어에서는 \`count\`의 읽기-수정-쓰기 경쟁을 막기 위해 \`count\` 갱신을 짧은 임계 구역으로 보호하거나, 1칸 여유를 두고 ISR은 \`head\`만·메인은 \`tail\`만 갱신하는 SPSC 구조를 씁니다.
 `,
     starter: py`
 class RingBuffer:

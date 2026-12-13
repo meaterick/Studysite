@@ -15,7 +15,7 @@ export default defineLesson({
 
 [[diagram:emb-i2c-frame]]
 
-모든 장치의 \`SDA\`와 \`SCL\` 핀은 [[lesson:gpio-electrical-io|Open-Drain]]으로 동작하며, 두 선은 외부 **풀업 저항** $R_p$로 $V_{DD}$에 연결된다. 어느 한 장치라도 선을 LOW로 당기면 버스 전체가 LOW가 되고, 모든 장치가 손을 놓아야 풀업 저항을 통해 HIGH로 올라간다(Wired-AND). 이 구조 덕분에 여러 컨트롤러가 동시에 전송할 때 단락 없이 **버스 중재(Arbitration)**를 할 수 있고, 느린 타깃이 \`SCL\`을 LOW로 붙잡아 속도를 늦추는 **클록 스트레칭(Clock Stretching)**도 가능하다.
+모든 장치의 \`SDA\`와 \`SCL\` 핀은 [[lesson:gpio-electrical-io|Open-Drain]]으로 동작하며, 두 선은 외부 **풀업 저항** $R_p$로 $V_{DD}$에 연결된다. 어느 한 장치라도 선을 LOW로 당기면 버스 전체가 LOW가 되고, 모든 장치가 손을 놓아야 풀업 저항을 통해 HIGH로 올라간다(Wired-AND). 이 구조 덕분에 여러 컨트롤러가 동시에 전송해도 단락 없이 **버스 중재(Arbitration)**가 가능하다. 또한 느린 타깃이 \`SCL\`을 LOW로 붙잡아 속도를 늦추는 **클록 스트레칭(Clock Stretching)**도 지원된다.
 
 ### START·STOP, 7비트 주소와 ACK/NACK
 

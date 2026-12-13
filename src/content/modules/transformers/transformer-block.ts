@@ -115,6 +115,14 @@ print("LayerNorm 뒤 토큰별 표준편차:", layer_norm(x).std(-1).round(3))
 
 입력, attention 뒤, 블록 출력의 모양이 모두 $(4, 8)$로 같으므로 같은 블록을 원하는 수만큼 쌓을 수 있다. LayerNorm을 거친 뒤에는 토큰마다 평균이 0, 표준편차가 1이다. 블록을 $N$개 쌓은 뒤 마지막에 LayerNorm, 선형층($d \to |V|$), softmax를 차례로 적용해 다음 토큰의 확률을 계산한다.
 
+### 현대 LLM 블록의 표준 변경: Pre-LN, RMSNorm, SwiGLU
+
+2017년 원 논문 블록은 잔차 덧셈 뒤에 정규화를 두는 Post-LN($\text{LN}(x + \text{Sublayer}(x))$)과 ReLU MLP를 썼지만, 오늘날 Llama·Gemma·Qwen 같은 LLM은 세 곳을 바꿔 학습 안정성과 성능을 높인다.
+
+- **Pre-LN**: 위 식처럼 정규화를 서브층 **앞에** 두어 잔차 경로에 아무 변환도 걸치지 않게 한다. 덕분에 깊은 층에서도 학습 초기 웜업 의존도가 낮고 기울기가 안정적으로 흐른다.
+- **RMSNorm**: LayerNorm에서 평균 $\mu$를 빼는 중심화와 편향 $\beta$를 생략하고 제곱평균제곱근(RMS)으로만 크기를 맞춘다([[lesson:normalization-layers]]). 성능은 유지하면서 GPU 메모리 읽기·쓰기를 줄인다.
+- **SwiGLU FFN**: 일반 2층 MLP($W_1, W_2$) 대신 게이트 행렬을 하나 더 두어 $\text{SwiGLU}(x) = \big(\text{SiLU}(x W_{\text{gate}}) \odot (x W_{\text{up}})\big) W_{\text{down}}$을 계산한다. 행렬이 2개에서 3개로 늘어나므로 중간 차원을 $4d$ 대신 $\frac{8}{3}d$ 근처로 잡아 블록 전체 파라미터 수($\approx 8d^2$)를 비슷하게 유지하면서 같은 연산량에서 더 낮은 손실을 얻는다.
+
 :::warn 흔한 실수
 - **순열 등변과 순열 불변을 같은 것으로 본다.** 마스크 없는 self-attention은 입력 순서를 바꾸면 출력도 같은 순서로 바뀌는 순열 등변이다. 출력 자체가 같아지는 순열 불변은 평균처럼 순서를 버리는 집계를 한 뒤의 성질이다.
 - **MLP도 토큰 사이에 정보를 전달한다고 생각한다.** 블록 안에서 토큰 사이에 정보가 오가는 곳은 attention뿐이다. MLP는 같은 가중치로 토큰마다 따로 표현을 바꾼다.

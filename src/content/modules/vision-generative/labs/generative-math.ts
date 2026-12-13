@@ -3,15 +3,14 @@ import { defineExercises, md, py } from "../../../kit";
 export default defineExercises([
   {
     key: "ex1",
-    title: "가우시안 KL·재매개변수화·확산의 닫힌 형태",
+    title: "가우시안 KL, 재매개변수화, ELBO 손실, 점수(score) 변환",
     prompt: md`
-본문의 식을 구현합니다.
+본문에서 유도한 VAE와 점수 기반 확산 모델의 핵심 식을 구현합니다.
 
-1. \`kl_gauss(mu, log_var)\`: 차원마다 독립인 $\mathcal{N}(\mu, \sigma^2)$와 $\mathcal{N}(0, I)$의 KL을 **모든 차원에 대해 합한** 값. $\log\sigma^2$(\`log_var\`)을 입력으로 받습니다(VAE 구현의 관례).
-2. \`reparam(mu, log_var, eps)\` $= \mu + \sigma\,\varepsilon$, $\sigma = e^{\log\sigma^2/2}$
-3. \`alpha_bar(betas)\`: $\bar\alpha_t = \prod_{s\le t}(1-\beta_s)$ 배열
-4. \`q_sample(x0, t, betas, eps)\` $= \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\varepsilon$ (\`t\`는 0부터)
-5. \`predict_x0(xt, t, betas, eps_hat)\`: 예측한 노이즈로 $x_0$를 되찾는 식
+1. \`kl_gauss(mu, log_var)\`: 차원마다 독립인 $\mathcal{N}(\mu, \sigma^2)$와 $\mathcal{N}(0, I)$의 KL을 **모든 차원에 대해 합한** 값($\log\sigma^2$ 입력).
+2. \`reparam(mu, log_var, eps)\`: 재매개변수화 $z = \mu + \sigma\,\varepsilon$, $\sigma = e^{\log\sigma^2 / 2}$.
+3. \`vae_neg_elbo(x, x_hat, mu, log_var, beta=1.0)\`: 복원 제곱오차 합 $\sum (x - \hat x)^2$에 $\beta \cdot \text{KL}$을 더한 VAE 음의 ELBO 손실.
+4. \`eps_to_score(eps_hat, alpha_bar_t)\`: DDPM이 예측한 노이즈 $\hat\varepsilon$을 로그밀도 기울기(score) $\nabla_x \log p(x_t) = -\dfrac{\hat\varepsilon}{\sqrt{1 - \bar\alpha_t}}$로 변환합니다.
 `,
     starter: py`
 import numpy as np
@@ -22,16 +21,15 @@ def kl_gauss(mu, log_var):
 def reparam(mu, log_var, eps):
     return mu  # TODO
 
-def alpha_bar(betas):
-    return np.ones_like(betas)  # TODO
+def vae_neg_elbo(x, x_hat, mu, log_var, beta=1.0):
+    return 0.0  # TODO: sum((x - x_hat) ** 2) + beta * kl_gauss(mu, log_var)
 
-def q_sample(x0, t, betas, eps):
-    return x0  # TODO
-
-def predict_x0(xt, t, betas, eps_hat):
-    return xt  # TODO
+def eps_to_score(eps_hat, alpha_bar_t):
+    return np.zeros_like(eps_hat, dtype=float)  # TODO: -eps_hat / sqrt(1 - alpha_bar_t)
 
 print(kl_gauss(np.array([1.5]), np.log(np.array([0.25]))))
+print(vae_neg_elbo(np.array([1.0, 2.0]), np.array([1.0, 1.5]), np.zeros(2), np.zeros(2)))
+print(eps_to_score(np.array([0.5, -1.0]), 0.75))
 `,
     tests: py`
 import numpy as np
@@ -53,30 +51,23 @@ def _():
     z = reparam(2.0, np.log(9.0), eps)
     assert abs(np.mean(z) - 2.0) < 0.03 and abs(np.std(z) - 3.0) < 0.03, f"평균 {np.mean(z):.3f}, 표준편차 {np.std(z):.3f}"
 
-@test("ᾱ_t는 (1-β)의 누적곱")
+@test("vae_neg_elbo = 복원 제곱오차 합 + beta * KL")
 def _():
-    b = np.array([0.1, 0.2, 0.5])
-    assert approx(alpha_bar(b), [0.9, 0.72, 0.36])
+    x, x_hat = np.array([1.0, 2.0]), np.array([1.0, 1.5])
+    mu, lv = np.array([1.0, 0.0]), np.zeros(2)
+    # recon = 0.25, kl = 0.5
+    assert approx(vae_neg_elbo(x, x_hat, mu, lv, beta=1.0), 0.75)
+    assert approx(vae_neg_elbo(x, x_hat, mu, lv, beta=2.0), 1.25)
 
-@test("q_sample의 분포가 한 스텝씩 노이즈를 더한 것과 같다")
+@test("eps_to_score: -eps / sqrt(1 - alpha_bar_t)")
 def _():
-    rng = np.random.default_rng(1)
-    betas = np.linspace(1e-4, 0.02, 200)
-    xs = np.full(40_000, 0.8)
-    for s in range(200):
-        xs = np.sqrt(1 - betas[s]) * xs + np.sqrt(betas[s]) * rng.normal(size=xs.shape)
-    direct = q_sample(np.full(40_000, 0.8), 199, betas, rng.normal(size=40_000))
-    assert abs(xs.mean() - direct.mean()) < 0.02 and abs(xs.var() - direct.var()) < 0.02
-
-@test("노이즈를 정확히 알면 x0를 정확히 되찾는다")
-def _():
-    rng = np.random.default_rng(2)
-    betas = np.linspace(1e-4, 0.02, 100)
-    x0, eps = rng.normal(size=6), rng.normal(size=6)
-    xt = q_sample(x0, 70, betas, eps)
-    assert approx(predict_x0(xt, 70, betas, eps), x0, 1e-9)
+    got = eps_to_score(np.array([0.5, -1.0]), 0.75)
+    assert approx(got, [-1.0, 2.0]), f"결과: {got}"
 `,
-    hints: ["`0.5 * np.sum(mu ** 2 + np.exp(log_var) - 1 - log_var)`가 차원별 KL의 합입니다.", "`reparam`은 `mu + np.exp(0.5 * log_var) * eps`, `alpha_bar`는 `np.cumprod(1 - betas)`입니다.", "`ab = alpha_bar(betas)[t]`로 두면 `q_sample`은 `np.sqrt(ab) * x0 + np.sqrt(1 - ab) * eps`, `predict_x0`는 그 식을 $x_0$에 대해 푼 `(xt - np.sqrt(1 - ab) * eps_hat) / np.sqrt(ab)`입니다."],
+    hints: [
+      "`0.5 * np.sum(mu ** 2 + np.exp(log_var) - 1 - log_var)`가 차원별 KL의 합이고, `reparam`은 `mu + np.exp(0.5 * log_var) * eps`입니다.",
+      "`vae_neg_elbo`는 `float(np.sum((x - x_hat) ** 2) + beta * kl_gauss(mu, log_var))`, `eps_to_score`는 `-np.asarray(eps_hat, dtype=float) / np.sqrt(1 - alpha_bar_t)`입니다.",
+    ],
     solution: py`
 import numpy as np
 
@@ -87,18 +78,16 @@ def kl_gauss(mu, log_var):
 def reparam(mu, log_var, eps):
     return mu + np.exp(0.5 * np.asarray(log_var, dtype=float)) * eps
 
-def alpha_bar(betas):
-    return np.cumprod(1 - np.asarray(betas, dtype=float))
+def vae_neg_elbo(x, x_hat, mu, log_var, beta=1.0):
+    x, x_hat = np.asarray(x, dtype=float), np.asarray(x_hat, dtype=float)
+    return float(np.sum((x - x_hat) ** 2) + beta * kl_gauss(mu, log_var))
 
-def q_sample(x0, t, betas, eps):
-    ab = alpha_bar(betas)[t]
-    return np.sqrt(ab) * x0 + np.sqrt(1 - ab) * eps
-
-def predict_x0(xt, t, betas, eps_hat):
-    ab = alpha_bar(betas)[t]
-    return (xt - np.sqrt(1 - ab) * eps_hat) / np.sqrt(ab)
+def eps_to_score(eps_hat, alpha_bar_t):
+    return -np.asarray(eps_hat, dtype=float) / np.sqrt(1.0 - alpha_bar_t)
 
 print(kl_gauss(np.array([1.5]), np.log(np.array([0.25]))))
+print(vae_neg_elbo(np.array([1.0, 2.0]), np.array([1.0, 1.5]), np.zeros(2), np.zeros(2)))
+print(eps_to_score(np.array([0.5, -1.0]), 0.75))
 `,
   },
 ]);

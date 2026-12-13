@@ -200,4 +200,78 @@ model = build_model(["나이", "소득"], ["도시"]).fit(df, y)
 print(model.predict_proba(pd.DataFrame({"나이": [40], "소득": [np.nan], "도시": ["광주"]})).round(3))
 `,
   },
+  {
+    key: "ex3",
+    title: "표준화 후 PCA로 주성분 수 고르기",
+    prompt: md`
+\`pca_reduce(X, target_ratio=0.95)\` 함수를 완성합니다.
+
+1. 입력 행렬 \`X\`를 \`StandardScaler()\`로 표준화합니다.
+2. 표준화된 행렬에 \`PCA()\`를 \`fit_transform\`하여 주성분 좌표와 누적 설명 비율(\`np.cumsum(pca.explained_variance_ratio_)\`)을 구합니다.
+3. 누적 설명 비율이 \`target_ratio\` 이상이 되는 최소 주성분 수 \`k\`를 찾고, \`(k, Z[:, :k])\`를 돌려줍니다.
+`,
+    starter: py`
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+def pca_reduce(X, target_ratio=0.95):
+    # TODO: StandardScaler -> PCA() -> 누적 설명 비율 >= target_ratio 인 최소 k와 축소 행렬 Z[:, :k] 반환
+    X = np.asarray(X, dtype=float)
+    return X.shape[1], X
+
+X, _ = load_breast_cancer(return_X_y=True)
+k, Z = pca_reduce(X, target_ratio=0.95)
+print("선택된 주성분 수:", k, "축소 후 모양:", Z.shape)
+`,
+    tests: py`
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+
+@test("유방암 데이터(30특성): 표준화 후 95% 설명에 주성분 10개")
+def _():
+    X, _ = load_breast_cancer(return_X_y=True)
+    k, Z = pca_reduce(X, target_ratio=0.95)
+    assert k == 10, f"기대 k=10, 실제 {k}"
+    assert Z.shape == (569, 10), f"모양: {Z.shape}"
+
+@test("단위가 큰 열이 있어도 표준화 덕분에 주성분 수가 왜곡되지 않는다")
+def _():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(200, 4))
+    X[:, 0] *= 1000.0
+    k, Z = pca_reduce(X, target_ratio=0.70)
+    assert k >= 3 and Z.shape == (200, k), f"표준화 누락 의심: k={k}, shape={Z.shape}"
+
+@test("target_ratio=0.50이면 더 적은 주성분을 고른다")
+def _():
+    X, _ = load_breast_cancer(return_X_y=True)
+    k50, _ = pca_reduce(X, target_ratio=0.50)
+    k95, _ = pca_reduce(X, target_ratio=0.95)
+    assert k50 == 2 and k50 < k95, f"k50={k50}, k95={k95}"
+`,
+    hints: [
+      "`X_std = StandardScaler().fit_transform(X)`로 먼저 표준화하고, `pca = PCA(); Z = pca.fit_transform(X_std)`를 실행합니다.",
+      "`cum = np.cumsum(pca.explained_variance_ratio_)`에서 `k = int(np.argmax(cum >= target_ratio)) + 1`로 최소 주성분 수를 구합니다.",
+    ],
+    solution: py`
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+def pca_reduce(X, target_ratio=0.95):
+    X_std = StandardScaler().fit_transform(X)
+    pca = PCA()
+    Z = pca.fit_transform(X_std)
+    cum = np.cumsum(pca.explained_variance_ratio_)
+    k = int(np.argmax(cum >= target_ratio)) + 1
+    return k, Z[:, :k]
+
+X, _ = load_breast_cancer(return_X_y=True)
+k, Z = pca_reduce(X, target_ratio=0.95)
+print("선택된 주성분 수:", k, "축소 후 모양:", Z.shape)
+`,
+  },
 ]);

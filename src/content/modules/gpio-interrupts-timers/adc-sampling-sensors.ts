@@ -1,4 +1,5 @@
 import { defineLesson, md } from "../../kit";
+import exercises from "./labs/adc-sampling-sensors";
 
 export default defineLesson({
   id: "adc-sampling-sensors",
@@ -10,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 표본화와 양자화
 
-**ADC(Analog-to-Digital Converter)**는 연속 시간·연속 전압 신호를 이산 시간·이산 숫자로 바꾸는 주변장치다. 변환은 두 단계로 이루어진다.
+**ADC(Analog-to-Digital Converter)**는 연속 시간·연속 전압 신호를 이산 시간·이산 숫자로 바꾸는 주변장치다. 배터리 전압처럼 $V_{\text{ref}}$보다 높은 신호는 [[lesson:dc-circuits|전압 분배기]]로 낮추어 입력 핀에 연결한다. 변환은 두 단계로 이루어진다.
 
 1. **표본화(Sampling)**: 일정 주기 $T_s = 1 / f_s$마다 입력 전압을 샘플-앤-홀드 커패시터에 붙잡는다.
 2. **양자화(Quantization)**: 붙잡은 전압을 $N$비트 정수 코드($0 \sim 2^N - 1$) 중 하나로 대응시킨다.
@@ -34,7 +35,7 @@ f_s > 2 f_{\max}
 $f_s \le 2 f_{\max}$이면 고주파 성분이 낮은 주파수로 접혀 보이는 **에일리어싱(Aliasing)**이 발생한다.
 
 :::warn 흔한 오해: 에일리어싱이 생긴 뒤 디지털 저역통과 필터로 고주파 잡음을 지우면 된다
-표본화가 끝난 순간 고주파 잡음은 이미 저주파 신호와 구별할 수 없는 가짜 저주파로 섞여 버린다. 따라서 에일리어싱을 막으려면 디지털 필터가 아니라 **ADC 입력 앞단의 아날로그 RC 저역통과 필터(안티에일리어싱 필터)**로 $f_s / 2$ 이상의 성분을 미리 줄여야 한다.
+표본화가 끝난 순간 고주파 잡음은 이미 저주파 신호와 구별할 수 없는 가짜 저주파로 섞여 버린다. 따라서 에일리어싱을 막으려면 디지털 필터가 아니라 **ADC 입력 앞단의 아날로그 [[lesson:rc-charging|RC 저역통과 필터]](안티에일리어싱 필터)**로 $f_s / 2$ 이상의 성분을 미리 줄여야 한다.
 :::
 
 ### 센서 노이즈를 줄이는 지수 이동 평균(EMA) 필터
@@ -45,7 +46,7 @@ $f_s \le 2 f_{\max}$이면 고주파 성분이 낮은 주파수로 접혀 보이
 y[n] = \alpha x[n] + (1 - \alpha) y[n - 1], \qquad 0 < \alpha \le 1
 \`\`\`
 
-$\alpha = 1/4$처럼 2의 거듭제곱 분수를 택하면 나눗셈 없이 비트 시프트(\`>> 2\`)만으로 구현할 수 있다. 아래 코드에서 12비트 ADC 양자화 오차와 정수 EMA 필터의 출력을 확인한다.
+정수로 $\alpha = 1/4$를 구현할 때 \`ema += (x - ema) >> 2\`처럼 단순 시프트를 쓰면 \`x - ema\`가 \`1, 2, 3\`일 때 시프트 결과가 \`0\`이 되어 출력이 영영 움직이지 않는 **3-LSB 데드존(deadzone)**과 음수 내림 편향이 생긴다. 대신 상태 변수 \`acc\`를 $4$배(\`<< 2\`) 키워 보관하는 **업스케일 누산기(upscaled accumulator)** 방식을 쓰면 데드존 없이 정확히 수렴한다.
 
 \`\`\`python
 v_ref, bits = 3.3, 12
@@ -57,13 +58,13 @@ code = min(levels - 1, int(v_in / lsb))
 reconstructed = code * lsb
 print(f"1 LSB = {lsb * 1000:.4f} mV, code = {code}, 복원 = {reconstructed:.4f} V")
 
-# 노이즈가 섞인 ADC 코드(참값 2048 주변)에 alpha = 1/4 EMA 적용
+# 노이즈가 섞인 ADC 코드(참값 2048 주변)에 alpha = 1/4 업스케일 정수 EMA 적용
 raw_codes = [2048, 2054, 2042, 2051, 2046, 2049]
-ema = raw_codes[0]
-filtered = [ema]
+acc = raw_codes[0] << 2
+filtered = [raw_codes[0]]
 for x in raw_codes[1:]:
-    ema = ema + ((x - ema) >> 2)
-    filtered.append(ema)
+    acc = acc - (acc >> 2) + x
+    filtered.append((acc + 2) >> 2)
 print("원시 코드:", raw_codes)
 print("EMA 결과: ", filtered)
 \`\`\`
@@ -71,11 +72,12 @@ print("EMA 결과: ", filtered)
 \`\`\`output
 1 LSB = 0.8057 mV, code = 2048, 복원 = 1.6500 V
 원시 코드: [2048, 2054, 2042, 2051, 2046, 2049]
-EMA 결과:  [2048, 2049, 2047, 2048, 2047, 2047]
+EMA 결과:  [2048, 2050, 2048, 2049, 2048, 2049]
 \`\`\`
 
-원시 코드가 \`2042~2054\`(폭 12)로 흔들리는 동안 EMA 출력은 \`2047~2049\`(폭 2)로 안정되었다. 실습 탭의 브라우저 실험에서 분해능과 기준 전압에 따른 양자화 계단 변화를 확인하고, 다음 모듈의 [[lesson:uart-async-serial]]에서 계측한 데이터를 외부로 전송하는 직렬 통신을 학습한다.
+원시 코드가 \`2042~2054\`(폭 12)로 흔들리는 동안 업스케일 EMA 출력은 \`2048~2050\`(폭 2)으로 안정되면서 참값 \`2048\` 주변으로 편향 없이 수렴했다. 아래 인터랙티브 실험에서 분해능과 기준 전압에 따른 양자화 계단 변화를 확인하고, 다음 모듈의 [[lesson:uart-async-serial]]에서 계측한 데이터를 외부로 전송하는 직렬 통신을 학습한다.
 `,
+  exercises,
   experiment: {
     title: "ADC 분해능(4~12비트)과 양자화 오차 측정",
     diagram: "emb-adc-quantization",

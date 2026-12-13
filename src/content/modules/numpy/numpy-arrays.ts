@@ -138,9 +138,34 @@ print(scores.max(axis=0, keepdims=True).shape)   # (1, 3): 합친 축을 길이 
 
 모양 $(3,)$, $(1, 3)$, $(3, 1)$은 원소가 모두 3개지만 서로 다른 배열이다. $(3,)$은 축이 하나인 벡터이고, $(1, 3)$은 행이 하나인 행렬, $(3, 1)$은 열이 하나인 행렬이다. 함수에 따라 요구하는 모양이 다르므로(예: scikit-learn은 특성 행렬로 2차원 배열을 요구한다) \`reshape(-1, 1)\`이나 \`reshape(1, -1)\`로 맞춘다.
 
+[[diagram:numpy-shapes-1d-2d]]
+
 \`\`\`python
 v = np.array([1, 2, 3])
 print(v.shape, v.reshape(1, -1).shape, v.reshape(-1, 1).shape)   # (3,) (1, 3) (3, 1)
+\`\`\`
+
+### 배열 합치기: concatenate, vstack, column_stack
+
+여러 배열을 축을 따라 이어 붙일 때는 \`np.concatenate\`를 쓰고, 행 방향으로 쌓을 때는 \`np.vstack\`, 1차원 특성 벡터 여러 개를 열로 나란히 붙여 2차원 특성 행렬을 만들 때는 \`np.column_stack\`을 쓴다.
+
+\`\`\`python
+a = np.array([[1, 2], [3, 4]])
+b = np.array([[5, 6]])
+print(np.concatenate([a, b], axis=0))
+print(np.vstack([a, b]).shape)
+x1, x2 = np.array([10, 20, 30]), np.array([1, 2, 3])
+print(np.column_stack([x1, x2]))
+\`\`\`
+
+\`\`\`output
+[[1 2]
+ [3 4]
+ [5 6]]
+(3, 2)
+[[10  1]
+ [20  2]
+ [30  3]]
 \`\`\`
 
 :::warn 흔한 실수

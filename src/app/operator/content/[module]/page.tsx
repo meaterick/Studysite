@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/dal";
 import { MODULES, getModule, getConcept } from "@/content/course";
+import { fieldModuleCode, fieldOfModule } from "@/content/catalog";
 import { parseMarkdown } from "@/content/markdown";
 import { lessonLabel, TIER_INFO } from "@/content/tiers";
 import { descriptiveCountsByLesson, lessonCompletionCounts } from "@/lib/learningStore";
@@ -23,6 +24,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
   const { module: slug } = await params;
   const mod = getModule(slug);
   if (!mod) notFound();
+  const field = fieldOfModule(mod.slug);
   const stats = checkStatMap();
   const completions = lessonCompletionCounts();
   const answers = descriptiveCountsByLesson();
@@ -34,7 +36,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
       <PageHeader
         back={{ href: "/operator/content", label: "콘텐츠" }}
-        eyebrow={`${mod.code} · 트랙 ${mod.trackInfo.code} ${mod.trackInfo.title}`}
+        eyebrow={`${fieldModuleCode(mod.slug)} · ${field.title}`}
         title={mod.title}
         description={mod.summary}
       />
@@ -276,7 +278,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
           <Link href={`/operator/content/${prev.slug}`} className="group min-w-0">
             <span className="kicker block">이전 모듈</span>
             <span className="mt-2 block truncate text-[15px] font-semibold text-ink-secondary transition group-hover:text-ink">
-              {prev.code} · {prev.title}
+              {fieldModuleCode(prev.slug)} · {prev.title}
             </span>
           </Link>
         ) : (
@@ -286,7 +288,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
           <Link href={`/operator/content/${next.slug}`} className="group min-w-0 text-right">
             <span className="kicker block">다음 모듈</span>
             <span className="mt-2 block truncate text-[15px] font-semibold text-ink-secondary transition group-hover:text-ink">
-              {next.code} · {next.title}
+              {fieldModuleCode(next.slug)} · {next.title}
             </span>
           </Link>
         )}

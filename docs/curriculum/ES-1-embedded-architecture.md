@@ -3,30 +3,32 @@
 
 [전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/embedded-architecture/index.ts)
 
-마이크로컨트롤러의 메모리 맵과 부팅 과정을 익히고, 고정 폭 정수·비트 연산·volatile로 하드웨어 레지스터를 제어한다.
+마이크로컨트롤러의 메모리 맵과 부팅 과정을 익히고, 2진·16진 비트 연산, 임베디드 C 포인터·구조체, volatile로 하드웨어 레지스터를 제어한다.
 
 ## 목표 문제
 
-전원이 켜진 직후 수십 KB의 SRAM만 가진 소형 제어 보드가 온도 센서를 읽고 상태 LED를 켜는 과정을 추적한다. 운영체제 없이 펌웨어가 Flash에서 실행되어 SRAM을 초기화하고, 특정 메모리 주소의 한 비트만 안전하게 바꾸는 원리를 확인한다.
+전원이 켜진 직후 수십 KB의 SRAM만 가진 소형 제어 보드가 온도 센서를 읽고 상태 LED를 켜는 과정을 추적한다. 운영체제 없이 펌웨어가 Flash에서 실행되어 SRAM을 초기화하고, C 포인터와 구조체 매크로로 특정 메모리 주소의 한 비트만 안전하게 바꾸는 원리를 확인한다.
 
 ## 학습 목표
 
 - 임베디드 시스템의 실시간성·메모리 제약을 설명하고 MCU 메모리 맵과 링커 섹션의 배치를 구분한다.
-- 고정 폭 정수, 2의 보수, 비트 마스크 연산을 적용해 레지스터 비트를 설정·해제·반전하고 엔디언을 변환한다.
+- 2진·16진 변환, 고정 폭 정수, 2의 보수, 비트 마스크 연산과 엔디언 변환을 적용한다.
+- 임베디드 C의 주소(&)·포인터(*)·구조체(->)와 MMIO 매크로, W1C 레지스터 쓰기 규칙을 해석한다.
 - MMIO 레지스터 접근에서 volatile 키워드가 막는 최적화와 막지 못하는 동시성 문제를 판별한다.
 
 ## 완료 점검
 
-32비트 레지스터의 특정 비트 필드만 바꾸는 C 비트 마스크 식을 작성하고, Flash·SRAM 섹션 배치와 volatile의 역할을 설명한다.
+구조체 포인터와 비트 마스크로 32비트 MMIO 레지스터의 특정 필드만 안전하게 바꾸고, Flash·SRAM 섹션 배치와 volatile·W1C 규칙을 설명한다.
 
 ## 레슨
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [임베디드 시스템과 MCU 구조](#lesson-embedded-systems-mcu) | 핵심 | 15분 | — |
+| 1 | [임베디드 시스템과 MCU 구조](#lesson-embedded-systems-mcu) | 핵심 | 20분 | — |
 | 2 | [고정 폭 정수와 비트 연산](#lesson-binary-fixed-width-bits) | 핵심 | 30분 | — |
-| 3 | [메모리 맵 I/O와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 20분 | — |
-| 4 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 15분 | — |
+| 3 | [임베디드 C 기초: 포인터, 구조체와 레지스터 매크로](#lesson-embedded-c-pointers-structs) | 핵심 | 35분 | — |
+| 4 | [메모리 맵 I/O와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 20분 | — |
+| 5 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 15분 | — |
 
 ## 핵심 레슨
 
@@ -34,13 +36,13 @@
 
 ### 1. 임베디드 시스템과 MCU 구조
 
-핵심 · 15분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-systems-mcu.ts)
+핵심 · 20분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-systems-mcu.ts)
 
 **학습 목표:** 임베디드 시스템의 핵심 제약을 설명하고, MCU 메모리 맵에서 Flash·SRAM·MMIO 영역과 링커 섹션의 역할을 구분한다.
 
 **쓰이는 곳:** 펌웨어의 변수 크기, 스택 한도, 주변장치 제어 주소는 모두 MCU의 메모리 구조와 부팅 절차에서 결정된다.
 
-**본문 절:** 임베디드 시스템은 물리 세계와 직접 맞닿아 있다 · MCU와 MPU의 차이 · 32비트 메모리 맵과 링커 섹션 · 작은 SRAM에서 메모리 예산 계산하기
+**본문 절:** 임베디드 시스템은 물리 세계와 직접 맞닿아 있다 · MCU와 MPU의 차이 · 메모리 주소와 32비트 주소 공간(4 GiB) · 컴파일러·링커와 링커 섹션 배치 · 작은 SRAM에서 메모리 예산 계산하기
 
 **구성:** 확인 문제 4 · 서술형 1 · 코드 셀 1 · 그림 1
 
@@ -63,7 +65,7 @@
 
 **쓰이는 곳:** 하드웨어 레지스터와 통신 패킷은 1비트 단위 의미와 정확한 바이트 크기를 가지므로 고정 폭 정수와 비트 연산이 필수다.
 
-**본문 절:** 왜 `int` 대신 고정 폭 정수를 쓰는가 · 레지스터를 제어하는 4가지 비트 연산 패턴 · 엔디언과 멀티바이트 센서 데이터 복원
+**본문 절:** 2진수·16진수 변환과 비트 연산 진리표 · 왜 `int` 대신 고정 폭 정수를 쓰는가 · 레지스터를 제어하는 4가지 비트 연산 패턴 · 엔디언과 멀티바이트 센서 데이터 복원
 
 **구성:** 확인 문제 4 · 출력 예측 1 · 실습 2 · 코드 셀 1
 
@@ -76,9 +78,37 @@
 
 - [Barr Group · Embedded C Coding Standard](https://barrgroup.com/embedded-c-coding-standard) — 고정 폭 정수(<stdint.h>)와 안전한 비트 연산 작성 규칙 (영문)
 
+<a id="lesson-embedded-c-pointers-structs"></a>
+
+### 3. 임베디드 C 기초: 포인터, 구조체와 레지스터 매크로
+
+핵심 · 35분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-c-pointers-structs.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/embedded-c-pointers-structs.ts)
+
+**학습 목표:** C의 고정 폭 타입, 주소·포인터 연산자(&, *), 구조체 오프셋(->)과 MMIO 캐스팅 매크로를 한 토큰씩 해석하고 W1C 레지스터 쓰기 규칙을 구분한다.
+
+**쓰이는 곳:** 파이썬만 다뤄 본 학습자가 임베디드 펌웨어 코드를 처음 열면 포인터 캐스팅과 화살표 연산자(->)가 가장 큰 장벽이 된다. 이 문법을 먼저 해체해 두면 이후 MMIO·GPIO·인터럽트·RTOS 코드를 막힘없이 읽을 수 있다.
+
+**본문 절:** 파이썬에서 임베디드 C로 넘어갈 때 달라지는 세 가지 · 주소(`&`)와 포인터(`*`)를 바이트 표로 이해하기 · 펌웨어 핵심 구문 한 토큰씩 해체하기 · 구조체(`struct`)와 화살표 연산자(`->`) · 읽기-수정-쓰기(`|=`) vs 쓰기-1-해제(W1C) 미리보기
+
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1
+
+**실습**
+
+- `ex1` 구조체 레지스터 오프셋과 리틀 엔디언 포인터 접근
+- `ex2` 일반 제어 레지스터 RMW와 W1C(Write-1-to-Clear) 플래그 해제 비교
+
+**서술형**
+
+- `d1` C 코드 `GPIOA->ODR |= (1U << 5);`가 메모리 주소 수준에서 수행하는 동작을 `GPIOA` 기준 주소·멤버 오프셋·비트 마스크 관점에서 설명하고, 왜 W1C 레지스터에는 `|=` 대신 `=`를 써야 하는지 쓰라.
+
+**참고 자료**
+
+- [Arm Developer · CMSIS-Core Peripheral Access](https://arm-software.github.io/CMSIS_6/latest/Core/group__peripheral__gr.html) — 구조체 포인터(GPIOA->ODR) 기반 주변장치 레지스터 매핑 표준 규약 (영문)
+- [cppreference · C Pointer & Structure Member Access](https://en.cppreference.com/w/c/language/operator_member_access) — C 역참조(*), 주소(&), 구조체 포인터(->) 연산자 명세 (영문)
+
 <a id="lesson-mmio-registers-volatile"></a>
 
-### 3. 메모리 맵 I/O와 volatile
+### 4. 메모리 맵 I/O와 volatile
 
 핵심 · 20분 · [본문 원본](../../src/content/modules/embedded-architecture/mmio-registers-volatile.ts)
 
@@ -109,7 +139,7 @@
 
 <a id="lesson-fixed-point-arithmetic"></a>
 
-### 4. 고정소수점 연산과 FPU 없는 계산
+### 5. 고정소수점 연산과 FPU 없는 계산
 
 보충 · 15분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
 
@@ -132,6 +162,6 @@
 ## 백지 복습
 
 1. MCU와 일반 PC용 MPU의 구조적 차이를 메모리·주변장치 통합과 실시간성 관점에서 쓰라.
-2. 전원이 켜졌을 때 링커 섹션 .text, .rodata, .data, .bss가 Flash와 SRAM에 각각 어떻게 배치되고 초기화되는지 설명하라.
-3. 부호 없는 8비트 레지스터 0x25의 3번 비트를 1로 설정하고 0번 비트를 0으로 해제하는 비트 식과 결과를 16진수로 계산하라.
-4. MMIO 레지스터 포인터에 volatile을 생략했을 때 컴파일러 최적화로 발생하는 문제를 쓰고, volatile이 원자성을 보장하지 않는 이유를 설명하라.
+2. 전원이 켜졌을 때 링커 섹션 `.text`, `.rodata`, `.data`, `.bss`가 Flash와 SRAM에 각각 어떻게 배치되고 초기화되는지 설명하라.
+3. 매크로 `(*(volatile uint32_t *)0x40020014U)`의 각 토큰과 `GPIOA->ODR`의 오프셋 계산 원리를 설명하라.
+4. MMIO 레지스터 포인터에 `volatile`을 생략했을 때 생기는 문제와, `volatile`이 RMW 원자성을 보장하지 못하는 이유를 쓰라.

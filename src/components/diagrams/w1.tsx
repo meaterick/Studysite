@@ -149,8 +149,8 @@ export function NumpyAxis() {
     >
       <ArrowDefs />
       <Label x={x0 + (cw * 3) / 2} y={30} text="scores  · shape (2, 3)" size={12} weight={700} color={ink} />
-      <Label x={x0 - 30} y={y0 + ch / 2 + 4} text="1반" size={11} />
-      <Label x={x0 - 30} y={y0 + ch * 1.5 + 4} text="2반" size={11} />
+      <Label x={x0 - 34} y={y0 + ch / 2 + 4} text="학생 0" size={11} />
+      <Label x={x0 - 34} y={y0 + ch * 1.5 + 4} text="학생 1" size={11} />
       {data.map((row, r) =>
         row.map((v, c) => (
           <g key={`${r}-${c}`}>

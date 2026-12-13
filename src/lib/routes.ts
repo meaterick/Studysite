@@ -1,43 +1,33 @@
 // 학습 화면 주소 규칙. 서버·클라이언트 공용(의존성 없음). 주소를 만드는 곳은 모두 이 함수를 쓴다.
 
-export const MODULE_FIELD_MAP: Record<string, string> = {
-  "python-flow": "python",
-  "python-collections-functions": "python",
-  "python-files-errors": "python",
-  "python-objects-tools": "python",
-  "math-functions": "math",
-  "linear-algebra": "math",
-  "calculus-optimization": "math",
-  "probability-basics": "math",
-  "descriptive-statistics": "math",
-  "inference-information": "math",
-  "git-jupyter": "devtools",
-  numpy: "data",
-  pandas: "data",
-  "data-preparation": "data",
-  "course-overview": "ml",
-  "ml-framing": "ml",
-  "linear-models": "ml",
-  generalization: "ml",
-  "ml-algorithms": "ml",
-  "neural-networks": "dl",
-  "deep-training": "dl",
-  "cnn-rnn": "dl",
-  "vision-generative": "dl",
-  transformers: "llm",
-  "llm-training": "llm",
-  "llm-systems": "llm",
-  "llm-agents-ops": "llm",
-  "responsible-ai": "llm",
-  "capstone-project": "llm",
-  "electrostatics-basics": "electromagnetism",
-  "dc-circuit-basics": "electromagnetism",
-  "magnetism-induction": "electromagnetism",
-  "embedded-architecture": "embedded",
-  "gpio-interrupts-timers": "embedded",
-  "serial-communication-buses": "embedded",
-  "rtos-realtime-reliability": "embedded",
-};
+export const FIELD_MODULES = [
+  { slug: "python", code: "PY", modules: ["python-flow", "python-collections-functions", "python-files-errors", "python-objects-tools"] },
+  { slug: "math", code: "MA", modules: ["math-functions", "linear-algebra", "calculus-optimization", "probability-basics", "descriptive-statistics", "inference-information"] },
+  { slug: "devtools", code: "DT", modules: ["git-jupyter"] },
+  { slug: "data", code: "DA", modules: ["numpy", "pandas", "data-preparation"] },
+  { slug: "ml", code: "ML", modules: ["course-overview", "ml-framing", "linear-models", "generalization", "ml-algorithms"] },
+  { slug: "dl", code: "DL", modules: ["neural-networks", "deep-training", "cnn-rnn", "vision-generative"] },
+  { slug: "llm", code: "LM", modules: ["transformers", "llm-training", "llm-systems", "llm-agents-ops", "responsible-ai", "capstone-project"] },
+  { slug: "electromagnetism", code: "EM", modules: ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"] },
+  { slug: "embedded", code: "ES", modules: ["embedded-architecture", "gpio-interrupts-timers", "serial-communication-buses", "rtos-realtime-reliability"] },
+] as const;
+
+export const FIELD_MODULE_SLUGS: Record<string, readonly string[]> = Object.fromEntries(
+  FIELD_MODULES.map((f) => [f.slug, f.modules])
+);
+
+export const MODULE_FIELD_MAP: Record<string, string> = Object.fromEntries(
+  FIELD_MODULES.flatMap((f) => f.modules.map((slug) => [slug, f.slug]))
+);
+
+export const MODULE_CODE_MAP: Record<string, string> = Object.fromEntries(
+  FIELD_MODULES.flatMap((f) => f.modules.map((slug, idx) => [slug, `${f.code}-${idx + 1}`]))
+);
+
+/** 모듈의 표준 분야 표시 코드(예: "PY-1", "ML-2", "ES-3") */
+export function fieldModuleCodeOf(moduleSlug: string, fallback?: string): string {
+  return MODULE_CODE_MAP[moduleSlug] ?? fallback ?? moduleSlug;
+}
 
 export const fieldsHref = () => "/fields";
 export const fieldHref = (field: string) => `/fields/${field}`;
