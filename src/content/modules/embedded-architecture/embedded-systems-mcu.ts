@@ -1,17 +1,22 @@
 import { defineLesson, md } from "../../kit";
+import exercises from "./labs/embedded-systems-mcu";
 
 export default defineLesson({
   id: "embedded-systems-mcu",
-  title: "임베디드 시스템과 MCU 구조",
+  title: "MCU 메모리 구조(Flash·SRAM)와 부팅 원리",
   tier: "core",
-  goal: "임베디드 시스템의 핵심 제약을 설명하고, MCU 메모리 맵에서 Flash·SRAM·MMIO 영역과 링커 섹션의 역할을 구분한다.",
-  why: "펌웨어의 변수 크기, 스택 한도, 주변장치 제어 주소는 모두 MCU의 메모리 구조와 부팅 절차에서 결정된다.",
+  requires: ["binary-fixed-width-bits"],
+  goal: "MCU의 Flash·SRAM·MMIO 주소 공간과 컴파일·링커 섹션 배치를 구분하고, 전원 인가 후 main() 진입까지의 부팅 절차를 설명한다.",
+  why: "펌웨어의 변수 크기, 상수 배열 위치, 스택 한도와 주변장치 제어 주소는 모두 MCU 메모리 구조와 부팅 절차에서 결정된다.",
   body: md`
-### 임베디드 시스템은 물리 세계와 직접 맞닿아 있다
+### MCU 내부의 두 메모리(Flash·SRAM)와 실시간 제약
 
-**임베디드 시스템(Embedded System)**은 특정 기능을 수행하기 위해 기계나 전자 장치 안에 내장된 컴퓨팅 시스템이다. 센서로 온도·속도·전압을 읽고 계산한 뒤 모터나 밸브 같은 액추에이터를 제어한다.
+앞선 [[lesson:embedded-intro-first-steps]]에서 임베디드 기기가 센서·MCU·구동기 3단계로 반복 동작함을 확인했다. 일반 PC 프로그램은 평균 처리량을 높이는 데 초점을 맞추지만, 임베디드 시스템은 **결정성(determinism)**, 제한된 **메모리·전력**, 그리고 정해진 **마감 시한(deadline)** 안에 응답하는 실시간성이 핵심 제약이다.
 
-일반 PC 프로그램은 평균 처리량을 높이는 데 초점을 맞춘다. 반면 임베디드 시스템은 **결정성(determinism)**, 제한된 **메모리·전력**, 그리고 정해진 **마감 시한(deadline)** 안에 응답하는 실시간성이 핵심 제약이다.
+MCU 칩 안에는 성격이 서로 다른 두 가지 메모리가 함께 들어 있다.
+
+- **Flash(비휘발성)**: 전원을 꺼도 내용이 유지되며, 펌웨어 기계어 코드와 바뀌지 않는 상수를 보관한다.
+- **SRAM(휘발성)**: 전원이 켜져 있는 동안 빠르게 읽고 쓰는 작업 공간으로, 실행 중 바뀌는 변수와 함수 스택이 놓인다.
 
 ### MCU와 MPU의 차이
 
@@ -84,8 +89,9 @@ SRAM 사용:  11264 B / 32768 B (34.4%)
 SRAM 여유:  21504 B
 \`\`\`
 
-\`.data\` 섹션의 1,024바이트는 초기값을 보관하는 Flash와 실행 중 값을 바꾸는 SRAM에 모두 포함된다. 반면 \`.bss\`는 초기값이 0이라는 사실만 기록하므로 Flash를 차지하지 않는다. 다음 레슨인 [[lesson:binary-fixed-width-bits]]에서는 이 메모리에 저장되는 이진·16진 표현, 고정 폭 정수와 비트 연산 규칙을 다룬다.
+\`.data\` 섹션의 1,024바이트는 초기값을 보관하는 Flash와 실행 중 값을 바꾸는 SRAM에 모두 포함된다. 반면 \`.bss\`는 초기값이 0이라는 사실만 기록하므로 Flash를 차지하지 않는다. 다음 레슨인 [[lesson:embedded-c-pointers-structs]]에서는 파이썬만 알던 입문자도 이 메모리 주소와 주변장치 레지스터를 다루는 임베디드 C의 포인터·구조체 문법을 한 토큰씩 익힌다.
 `,
+  exercises,
   checks: [
     {
       key: "c1",

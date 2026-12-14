@@ -39,8 +39,9 @@
 | [E-1](E-1-electrostatics-basics.md) | 3 | 1 | 0 | 18 | 4 | 1 | 2 | 4 | 1 | 2 | 4 | 0 | 55분 |
 | [E-2](E-2-dc-circuit-basics.md) | 4 | 1 | 0 | 23 | 5 | 1 | 3 | 5 | 4 | 1 | 5 | 4 | 85분 |
 | [E-3](E-3-magnetism-induction.md) | 3 | 1 | 0 | 19 | 4 | 1 | 3 | 4 | 3 | 3 | 4 | 0 | 75분 |
-| [ES-1](ES-1-embedded-architecture.md) | 4 | 1 | 0 | 19 | 2 | 3 | 5 | 5 | 2 | 0 | 4 | 0 | 105분 |
-| [ES-2](ES-2-gpio-interrupts-timers.md) | 4 | 1 | 0 | 19 | 1 | 2 | 3 | 5 | 4 | 0 | 5 | 0 | 95분 |
-| [ES-3](ES-3-serial-communication-buses.md) | 3 | 1 | 0 | 15 | 1 | 1 | 3 | 4 | 3 | 0 | 4 | 0 | 65분 |
-| [ES-4](ES-4-rtos-realtime-reliability.md) | 3 | 0 | 1 | 16 | 1 | 3 | 3 | 4 | 2 | 0 | 5 | 4 | 70분 |
-| 합계 | 130 | 28 | 27 | 979 | 216 | 256 | 243 | 562 | 356 | 34 | 164 | 81 | 5630분 |
+| [ES-1](ES-1-embedded-foundations.md) | 3 | 0 | 0 | 12 | 3 | 0 | 3 | 3 | 4 | 0 | 4 | 0 | 70분 |
+| [ES-2](ES-2-embedded-architecture.md) | 4 | 1 | 0 | 19 | 3 | 3 | 6 | 5 | 2 | 0 | 4 | 0 | 110분 |
+| [ES-3](ES-3-gpio-interrupts-timers.md) | 3 | 1 | 0 | 15 | 1 | 2 | 3 | 4 | 3 | 0 | 4 | 0 | 80분 |
+| [ES-4](ES-4-serial-communication-buses.md) | 3 | 1 | 0 | 15 | 1 | 1 | 4 | 4 | 3 | 0 | 4 | 0 | 70분 |
+| [ES-5](ES-5-rtos-realtime-reliability.md) | 3 | 0 | 1 | 16 | 1 | 3 | 4 | 4 | 2 | 0 | 5 | 4 | 75분 |
+| 합계 | 132 | 28 | 27 | 987 | 220 | 256 | 249 | 564 | 359 | 34 | 167 | 81 | 5700분 |

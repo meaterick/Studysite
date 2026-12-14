@@ -1,9 +1,9 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# ES-2 GPIO·인터럽트·타이머·ADC
+# ES-3 인터럽트, 타이머·PWM과 아날로그 센서
 
 [전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/gpio-interrupts-timers/index.ts)
 
-디지털 입출력 회로와 인터럽트 기반 이벤트 처리를 익히고, 타이머·PWM·ADC로 시간과 아날로그 물리량을 정밀하게 제어한다.
+폴링의 한계를 넘는 인터럽트 이벤트 처리를 익히고, 하드웨어 타이머·PWM·ADC로 시간과 연속 아날로그 물리량을 정밀하게 제어한다.
 
 ## 목표 문제
 
@@ -11,63 +11,42 @@
 
 ## 학습 목표
 
-- 풀업·풀다운 입력과 Push-Pull·Open-Drain 출력 회로의 전기적 동작을 구별하고 스위치 디바운싱을 구현한다.
-- 인터럽트 진입 절차와 NVIC 우선순위 규칙을 설명하고, ISR과 메인 루프 사이의 경쟁 상태를 진단한다.
+- 폴링과 인터럽트의 차이를 비교하고 NVIC 우선순위 규칙과 ISR 동시성 오류의 원인을 진단한다.
 - 시스템 클록에서 목표 PWM 주파수와 듀티비를 만드는 PSC·ARR·CCR 값을 계산하고 32비트 카운터 랩어라운드를 안전하게 처리한다.
-- 나이퀴스트 조건과 N비트 ADC의 LSB 크기를 계산해 양자화 오차와 에일리어싱을 판별한다.
+- 나이퀴스트 조건과 N비트 ADC의 LSB 크기를 계산해 양자화 오차와 에일리어싱을 판별하고 업스케일 EMA 필터를 구현한다.
 
 ## 완료 점검
 
-풀업 버튼의 논리 상태를 판별하고, 16 MHz 클록에서 1 kHz·듀티 25% PWM을 만드는 PSC·ARR·CCR 값과 12비트 3.3 V ADC의 1 LSB 크기를 계산한다.
+ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·듀티 25% PWM을 만드는 PSC·ARR·CCR 값과 12비트 3.3 V ADC의 1 LSB 크기를 계산한다.
 
 ## 레슨
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [GPIO와 디지털 입출력 회로](#lesson-gpio-electrical-io) | 핵심 | 20분 | — |
-| 2 | [인터럽트, NVIC와 동시성 기초](#lesson-interrupts-nvic-concurrency) | 핵심 | 20분 | — |
-| 3 | [하드웨어 타이머와 PWM 제어](#lesson-timers-pwm-control) | 핵심 | 25분 | — |
-| 4 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 30분 | — |
-| 5 | [DMA와 CPU 부하 절감](#lesson-dma-zero-copy) | 보충 | 10분 | — |
+| 1 | [인터럽트, NVIC와 동시성 기초](#lesson-interrupts-nvic-concurrency) | 핵심 | 25분 | — |
+| 2 | [하드웨어 타이머와 PWM 제어](#lesson-timers-pwm-control) | 핵심 | 25분 | — |
+| 3 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 30분 | — |
+| 4 | [DMA와 CPU 부하 절감](#lesson-dma-zero-copy) | 보충 | 10분 | — |
 
 ## 핵심 레슨
 
-<a id="lesson-gpio-electrical-io"></a>
-
-### 1. GPIO와 디지털 입출력 회로
-
-핵심 · 20분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/gpio-electrical-io.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/gpio-electrical-io.ts)
-
-**학습 목표:** 풀업 입력과 Push-Pull·Open-Drain 출력의 전기적 동작을 구별하고, LED 전류 제한 저항 계산과 스위치 디바운싱을 구현한다.
-
-**쓰이는 곳:** 레지스터 비트가 0과 1로 바뀌더라도 핀에 연결된 저항과 스위치 회로가 맞지 않으면 오동작하거나 부품이 손상된다.
-
-**본문 절:** 디지털 논리 문턱 전압과 플로팅 입력 · Push-Pull 출력과 Open-Drain 출력 · LED 전류 제한 저항과 스위치 디바운싱
-
-**구성:** 확인 문제 4 · 실습 1 · 코드 셀 1 · 그림 1
-
-**실습**
-
-- `ex1` LED 저항 계산과 Active-Low 스위치 디바운서
-
-**참고 자료**
-
-- [Jack Ganssle · A Guide to Debouncing](https://www.ganssle.com/debouncing.htm) — 실제 스위치 바운싱 오실로스코프 측정 데이터와 하드웨어·소프트웨어 디바운싱 기법 (영문)
-- [UT Austin EE 319K · Jonathan Valvano Embedded Systems](https://users.ece.utexas.edu/~valvano/) — MCU GPIO 포트 회로, 스위치와 LED 인터페이싱 기초 (영문)
-
 <a id="lesson-interrupts-nvic-concurrency"></a>
 
-### 2. 인터럽트, NVIC와 동시성 기초
+### 1. 인터럽트, NVIC와 동시성 기초
 
-핵심 · 20분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/interrupts-nvic-concurrency.ts)
+핵심 · 25분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/interrupts-nvic-concurrency.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/interrupts-nvic-concurrency.ts)
 
 **학습 목표:** 폴링과 인터럽트의 동작 차이를 비교하고, NVIC 우선순위 규칙과 ISR 동시성 오류의 원인을 진단한다.
 
 **쓰이는 곳:** 외부 버튼·센서·통신 수신을 놓치지 않으면서 CPU 전력과 응답 지연을 줄이려면 인터럽트 기반 이벤트 처리가 필수다.
 
-**본문 절:** 폴링과 인터럽트 · ISR 작성 원칙과 공유 데이터 보호 · 비원자적 공유 카운터의 경쟁 상태 확인하기
+**본문 절:** 폴링과 인터럽트: 계속 확인하기 vs 신호 올 때만 반응하기 · ISR 작성 원칙과 공유 데이터 보호 · 비원자적 공유 카운터의 경쟁 상태 확인하기
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+
+**실습**
+
+- `ex1` NVIC 우선순위 정렬과 안전한 ISR 이벤트 처리
 
 **서술형**
 
@@ -80,7 +59,7 @@
 
 <a id="lesson-timers-pwm-control"></a>
 
-### 3. 하드웨어 타이머와 PWM 제어
+### 2. 하드웨어 타이머와 PWM 제어
 
 핵심 · 25분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/timers-pwm-control.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/timers-pwm-control.ts)
 
@@ -109,7 +88,7 @@
 
 <a id="lesson-adc-sampling-sensors"></a>
 
-### 4. ADC와 아날로그 센서 계측
+### 3. ADC와 아날로그 센서 계측
 
 핵심 · 30분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/adc-sampling-sensors.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/adc-sampling-sensors.ts)
 
@@ -117,7 +96,7 @@
 
 **쓰이는 곳:** 온도·압력·전류·배터리 전압 같은 물리량은 연속 전압으로 들어오므로 ADC로 변환하는 과정의 오차와 주파수 한계를 알아야 한다.
 
-**본문 절:** 표본화와 양자화 · 나이퀴스트 조건과 에일리어싱 · 센서 노이즈를 줄이는 지수 이동 평균(EMA) 필터
+**본문 절:** 연속 전압을 숫자로 바꾸는 표본화와 양자화 · 나이퀴스트 조건과 에일리어싱 · 센서 노이즈를 줄이는 지수 이동 평균(EMA) 필터
 
 **구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
 
@@ -144,7 +123,7 @@
 
 <a id="lesson-dma-zero-copy"></a>
 
-### 5. DMA와 CPU 부하 절감
+### 4. DMA와 CPU 부하 절감
 
 보충 · 10분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/dma-zero-copy.ts)
 
@@ -162,8 +141,7 @@
 
 ## 백지 복습
 
-1. 입력 핀을 외부 회로와 연결하지 않은 채 두었을 때(플로팅) 발생하는 문제와, 내부 풀업 저항을 켰을 때 스위치 열림·닫힘의 논리 값을 쓰라.
-2. Push-Pull 출력과 Open-Drain 출력의 회로 차이를 설명하고, I2C 버스에서 Open-Drain이 필요한 이유를 쓰라.
-3. 인터럽트 서비스 루틴(ISR)을 짧게 유지하고 블로킹 호출을 피해야 하는 이유와, 메인 루프에 데이터를 전달하는 안전한 패턴을 설명하라.
-4. 시스템 클록 f_clk, 프리스케일러 PSC, 자동 재적재 값 ARR이 주어졌을 때 PWM 주파수 공식과 듀티비 공식을 쓰라.
-5. 기준 전압 3.3 V인 12비트 ADC의 표현 단계 수와 1 LSB 전압을 계산하고, 표본화 주파수가 신호 최대 주파수의 2배 이하일 때 생기는 현상을 쓰라.
+1. 인터럽트 서비스 루틴(ISR)을 짧게 유지하고 블로킹 호출을 피해야 하는 이유와, 메인 루프에 데이터를 전달하는 안전한 패턴을 설명하라.
+2. ARM Cortex-M NVIC에서 우선순위 숫자가 0인 인터럽트와 2인 인터럽트 중 어느 쪽이 더 높은지 쓰고, 보류(pending) 플래그를 지우지 않을 때의 현상을 설명하라.
+3. 시스템 클록 f_clk, 프리스케일러 PSC, 자동 재적재 값 ARR이 주어졌을 때 PWM 주파수 공식과 듀티비 공식을 쓰라.
+4. 기준 전압 3.3 V인 12비트 ADC의 표현 단계 수와 1 LSB 전압을 계산하고, 표본화 주파수가 신호 최대 주파수의 2배 이하일 때 생기는 현상을 쓰라.

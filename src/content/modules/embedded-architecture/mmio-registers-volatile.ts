@@ -1,8 +1,8 @@
-import { defineLesson, md } from "../../kit";
+import { defineLesson, md, py } from "../../kit";
 
 export default defineLesson({
   id: "mmio-registers-volatile",
-  title: "메모리 맵 I/O와 volatile",
+  title: "하드웨어 레지스터(MMIO)와 volatile",
   tier: "core",
   requires: ["embedded-c-pointers-structs"],
   goal: "MMIO 레지스터에 접근할 때 volatile이 컴파일러 최적화를 제어하는 원리를 설명하고, Read-Modify-Write 경쟁 상태를 진단한다.",
@@ -77,7 +77,7 @@ ISR 종료 직후 ODR: 0x04 (00000100)
 
 이 RMW 경쟁 상태를 막는 방법은 두 가지다. 첫째, STM32의 \`BSRR\`(Bit Set/Reset Register)처럼 하드웨어가 제공하는 **단일 쓰기(atomic write) 레지스터**를 사용한다. \`BSRR = (1U << 5)\`는 읽기 단계 없이 한 번의 쓰기로 5번 비트만 1로 바꾸고 0으로 쓴 비트는 무시한다. 둘째, 전용 레지스터가 없다면 RMW 구간 동안 짧게 인터럽트를 마스킹하는 **임계 구역(critical section)**으로 보호한다.
 
-아래 인터랙티브 실험에서 비트 마스크 연산이 다른 비트를 보존하며 레지스터를 바꾸는 과정을 직접 검증한다. 이어지는 [[lesson:gpio-electrical-io]]에서는 이 레지스터가 실제 전기 회로와 어떻게 연결되는지 학습한다.
+아래 인터랙티브 실험에서 비트 마스크 연산이 다른 비트를 보존하며 레지스터를 바꾸는 과정을 직접 검증한다. 이어지는 다음 모듈의 [[lesson:interrupts-nvic-concurrency]]에서는 주기 폴링 대신 이벤트에 즉시 반응하는 인터럽트 메커니즘을 학습한다.
 `,
   experiment: {
     title: "8비트 MMIO 레지스터 비트 마스크 조작",
@@ -93,6 +93,24 @@ ISR 종료 직후 ODR: 0x04 (00000100)
 - \`0xA0\`(\`0b10100000\`)에서 \`bit 5\`를 TOGGLE하면 \`0x80\`, \`bit 0\`을 TOGGLE하면 \`0xA1\`이 된다.
 `,
   },
+  predicts: [
+    {
+      key: "p1",
+      question: "BSRR 방식(단일 쓰기: 1을 쓴 비트만 하드웨어가 직접 SET)으로 메인과 ISR이 각각 비트 5와 비트 2를 켤 때의 최종 16진수 결과를 예측해 적으십시오.",
+      code: py`
+odr = 0x00
+def write_bsrr_set(mask):
+    global odr
+    odr |= mask  # 하드웨어가 단일 클록에 원자적으로 해당 비트만 SET
+
+write_bsrr_set(1 << 2)  # ISR: 2번 핀 ON
+write_bsrr_set(1 << 5)  # 메인: 5번 핀 ON
+print(f"0x{odr:02X}")
+`,
+      expected: "0x24",
+      explanation: "BSRR은 기존 `ODR`을 읽어서 덮어쓰는 과정이 없으므로 두 쓰기가 서로를 지우지 않는다. 2번 비트(`0x04`)와 5번 비트(`0x20`)가 모두 남아 `0x24`가 된다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

@@ -9,7 +9,7 @@ export const FIELD_MODULES = [
   { slug: "dl", code: "DL", modules: ["neural-networks", "deep-training", "cnn-rnn", "vision-generative"] },
   { slug: "llm", code: "LM", modules: ["transformers", "llm-training", "llm-systems", "llm-agents-ops", "responsible-ai", "capstone-project"] },
   { slug: "electromagnetism", code: "EM", modules: ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"] },
-  { slug: "embedded", code: "ES", modules: ["embedded-architecture", "gpio-interrupts-timers", "serial-communication-buses", "rtos-realtime-reliability"] },
+  { slug: "embedded", code: "ES", modules: ["embedded-foundations", "embedded-architecture", "gpio-interrupts-timers", "serial-communication-buses", "rtos-realtime-reliability"] },
 ] as const;
 
 export const FIELD_MODULE_SLUGS: Record<string, readonly string[]> = Object.fromEntries(

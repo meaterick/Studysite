@@ -1,4 +1,5 @@
 import { defineLesson, md, py } from "../../kit";
+import exercises from "./labs/spi-sync-bus";
 
 export default defineLesson({
   id: "spi-sync-bus",
@@ -10,7 +11,7 @@ export default defineLesson({
   body: md`
 ### SPI 4선 구조와 전이중 교환 원리
 
-**SPI(Serial Peripheral Interface)**는 컨트롤러(마스터)가 전용 클록 신호를 공급하는 **동기식 전이중(Full-Duplex)** 직렬 버스다. 기본 신호선은 네 가닥이다.
+앞선 [[lesson:uart-async-serial|UART]]는 클록 선이 없어 양쪽이 보드레이트를 미리 맞춰야 하고 속도도 제한된다. **SPI(Serial Peripheral Interface)**는 컨트롤러(마스터)가 전용 클록 선 \`SCLK\`로 박자를 직접 공급하는 **동기식 전이중(Full-Duplex)** 직렬 버스여서, 클록 오차 걱정 없이 수십 MHz까지 빠르게 데이터를 주고받는다. 기본 신호선은 네 가닥이다.
 
 | 신호선 | 방향 | 역할 |
 | --- | --- | --- |
@@ -70,6 +71,7 @@ clk 8: MOSI=1, MISO=0 | master=0x3C, slave=0xA5
 
 8클록이 끝나면 두 레지스터의 값이 정확히 맞바뀐다. SPI는 Push-Pull 출력으로 구동하고 ACK 오버헤드가 없어 UART나 I2C보다 훨씬 빠르다(보통 10~50 MHz). 다만 타깃이 늘어날수록 \`CS\` 핀이 하나씩 더 필요하고 하드웨어 수준의 수신 확인(ACK)이 없다. 다음 레슨인 [[lesson:i2c-open-drain-bus]]에서는 단 2선으로 여러 센서를 주소로 구분하는 I2C 버스를 배운다.
 `,
+  exercises,
   predicts: [
     {
       key: "p1",

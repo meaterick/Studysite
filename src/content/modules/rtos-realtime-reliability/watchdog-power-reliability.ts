@@ -1,4 +1,5 @@
 import { defineLesson, md, py } from "../../kit";
+import exercises from "./labs/watchdog-power-reliability";
 
 export default defineLesson({
   id: "watchdog-power-reliability",
@@ -78,6 +79,7 @@ print(f"상시 활성 수명: {battery_mah / i_active_ma / 24:.1f}일 -> 슬립 
 
 심화 레슨 [[lesson:response-time-analysis-edf]]에서는 경성 실시간 시스템을 수학적으로 완전히 검증하는 응답 시간 분석(RTA)과 EDF 스케줄링을 다룬다.
 `,
+  exercises,
   predicts: [
     {
       key: "p1",
