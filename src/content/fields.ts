@@ -30,9 +30,9 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyG
     studyGuide: "핵심 레슨은 위에서부터 순서대로 공부하십시오. 인터랙티브 실험에서 먼저 결과를 예상하고 변수를 바꿔 관찰값을 기록한 뒤, Python 계산 실습과 확인 문제로 이해를 점검하십시오.",
   },
   embedded: {
-    description: "마이크로컨트롤러의 메모리 구조·이진수·C 포인터 기초부터 시작해 GPIO·인터럽트·타이머·ADC, UART·SPI·I2C 통신 버스, RTOS 스케줄링과 시스템 신뢰성까지 학습합니다.",
-    topics: ["MCU 구조·비트·C 포인터·MMIO", "GPIO·인터럽트·타이머·ADC", "UART·SPI·I2C 통신 버스", "RTOS 스케줄링·동기화·신뢰성"],
-    studyGuide: "핵심 레슨은 위에서부터 순서대로 공부하십시오. C 펌웨어 패턴과 인터랙티브 실험을 확인하고 Python 시뮬레이션과 자동 채점 실습으로 레지스터 값과 타이밍을 검증하십시오.",
+    description: "전자회로나 C 언어를 처음 배우는 분도 센서·MCU·구동기 구조와 2진수·16진수, LED·버튼(GPIO)부터 시작할 수 있습니다. 이후 비트 마스크·메모리·임베디드 C 포인터·MMIO, 인터럽트·타이머·ADC, UART·SPI·I2C 통신 버스, RTOS 실시간 스케줄링과 디버깅·신뢰성까지 한 흐름으로 익힙니다.",
+    topics: ["입문·2진수·16진수·GPIO", "비트 제어·MCU 메모리·C 포인터·MMIO", "인터럽트·타이머·PWM·ADC", "UART·SPI·I2C·RTOS·신뢰성"],
+    studyGuide: "ES-1의 디지털 신호·LED·버튼 입문부터 위에서 차례대로 공부하십시오. 인터랙티브 실험에서 먼저 결과를 예상해 보고, 우측 확인 문제·출력 예측·Python 코딩 실습과 모듈 백지 복습으로 이해를 점검하십시오.",
   },
 };
 

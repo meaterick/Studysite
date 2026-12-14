@@ -1,18 +1,19 @@
 import { defineLesson, md, py } from "../../kit";
+import exercises from "./labs/interrupts-nvic-concurrency";
 
 export default defineLesson({
   id: "interrupts-nvic-concurrency",
   title: "인터럽트, NVIC와 동시성 기초",
   tier: "core",
-  requires: ["gpio-electrical-io"],
+  requires: ["mmio-registers-volatile"],
   goal: "폴링과 인터럽트의 동작 차이를 비교하고, NVIC 우선순위 규칙과 ISR 동시성 오류의 원인을 진단한다.",
   why: "외부 버튼·센서·통신 수신을 놓치지 않으면서 CPU 전력과 응답 지연을 줄이려면 인터럽트 기반 이벤트 처리가 필수다.",
   body: md`
-### 폴링과 인터럽트
+### 폴링과 인터럽트: 계속 확인하기 vs 신호 올 때만 반응하기
 
-CPU가 반복문 안에서 주변장치 플래그를 계속 확인하는 방식을 **폴링(Polling)**이라 한다. 구현이 단순하지만 대기 중 CPU를 100% 점유하고, 다른 긴 작업을 수행하는 동안 발생한 짧은 이벤트를 놓칠 수 있다.
+버튼이 눌렸는지 확인하는 가장 단순한 방법은 \`while (1)\` 반복문 안에서 입력 핀 레지스터를 끝없이 읽는 **폴링(Polling)**이다. 구현은 단순하지만 버튼이 눌리지 않은 99.9%의 시간 동안에도 CPU가 전력을 쓰며 계속 핀만 확인해야 하고, 화면을 그리거나 계산하는 긴 작업을 하는 사이에 일어난 짧은 버튼 입력을 놓칠 수 있다.
 
-**인터럽트(Interrupt)**는 주변장치가 CPU에 전기적 요청 신호(IRQ)를 보내 현재 작업을 잠시 멈추고 전용 처리 함수인 **ISR(Interrupt Service Routine)**을 즉시 실행하는 메커니즘이다.
+**인터럽트(Interrupt)**는 이 한계를 해결한다. 버튼이나 타이머 같은 주변장치가 이벤트 발생 순간 CPU에 전기 신호(IRQ)를 보내면, CPU는 하던 작업의 위치를 스택에 잠시 저장해 두고 전용 처리 함수인 **ISR(Interrupt Service Routine)**을 즉시 실행한 뒤 원래 위치로 돌아온다.
 
 [[diagram:emb-interrupt-flow]]
 
@@ -78,6 +79,7 @@ print(f"임계 구역: {count_safe} (정상)")
 
 다음 레슨인 [[lesson:timers-pwm-control]]에서는 하드웨어 타이머가 만드는 정밀한 주기 인터럽트와 PWM 출력 제어 원리를 다룬다.
 `,
+  exercises,
   predicts: [
     {
       key: "p1",

@@ -36,6 +36,93 @@ function Measurements({ values }: { values: [label: string, value: string][] }) 
   );
 }
 
+// ─── 0. 8비트 LED 이진수·16진수 전압 실험 ───────────────────────────────────
+
+const ledPresets = [
+  { label: "0x00 (모두 끔)", val: 0x00 },
+  { label: "0x05 (5)", val: 0x05 },
+  { label: "0x2D (45)", val: 0x2d },
+  { label: "0xA5 (165)", val: 0xa5 },
+  { label: "0xFF (255)", val: 0xff },
+] as const;
+
+export function BinaryLedsExperiment() {
+  const [value, setValue] = useState<number>(0x2d);
+  const bits = [7, 6, 5, 4, 3, 2, 1, 0];
+  const highNibble = (value >> 4) & 0x0f;
+  const lowNibble = value & 0x0f;
+  const highBin = highNibble.toString(2).padStart(4, "0");
+  const lowBin = lowNibble.toString(2).padStart(4, "0");
+  const highHex = highNibble.toString(16).toUpperCase();
+  const lowHex = lowNibble.toString(16).toUpperCase();
+
+  const toggleBit = (b: number) => {
+    setValue((prev) => (prev ^ (1 << b)) & 0xff);
+  };
+
+  return (
+    <ExperimentPanel
+      title="8개 LED 스위치로 보는 전압(3.3 V / 0 V) · 2진수 · 16진수 · 10진수"
+      controls={
+        <PresetButtons
+          label="예제 값 불러오기"
+          options={ledPresets.map((p) => p.val)}
+          value={value}
+          onChange={setValue}
+          formatLabel={(v) => ledPresets.find((p) => p.val === v)?.label ?? toHex8(v)}
+        />
+      }
+    >
+      <p className="text-xs text-ink-secondary">
+        아래 각 비트 카드를 클릭해 핀 전압을 0 V(LOW, 0)와 3.3 V(HIGH, 1) 사이에서 직접 전환해 보십시오.
+      </p>
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+        {bits.map((b) => {
+          const on = ((value >> b) & 1) === 1;
+          const weight = 1 << b;
+          const isHigh = b >= 4;
+          const accent = isHigh ? colors.blue : colors.orange;
+          return (
+            <button
+              key={b}
+              type="button"
+              onClick={() => toggleBit(b)}
+              aria-pressed={on}
+              className="flex flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-center transition hover:brightness-110"
+              style={{
+                borderColor: on ? accent : "var(--border-hairline)",
+                background: on ? "var(--surface-card-2)" : "var(--surface-card)",
+              }}
+            >
+              <span className="font-mono text-[10px] text-ink-muted">b{b}</span>
+              <span
+                className="h-3.5 w-3.5 rounded-full border"
+                style={{
+                  background: on ? accent : "transparent",
+                  borderColor: on ? accent : "var(--border-hairline)",
+                }}
+              />
+              <span className="font-mono text-base font-bold" style={{ color: on ? accent : "var(--ink-muted)" }}>
+                {on ? "1" : "0"}
+              </span>
+              <span className="font-mono text-[10px] text-ink-secondary">{on ? "3.3V" : "0V"}</span>
+              <span className="font-mono text-[10px] text-ink-muted">+{weight}</span>
+            </button>
+          );
+        })}
+      </div>
+      <Measurements
+        values={[
+          ["10진수 (uint8)", `${value}`],
+          ["2진수 (상위_하위)", `0b${highBin}_${lowBin}`],
+          ["16진수 (4비트씩)", `0x${highHex}${lowHex} (${highBin}→${highHex}, ${lowBin}→${lowHex})`],
+          ["켜진 LED 개수", `${bits.filter((b) => ((value >> b) & 1) === 1).length} / 8개`],
+        ]}
+      />
+    </ExperimentPanel>
+  );
+}
+
 // ─── 1. MMIO 레지스터 비트 마스크 실험 ────────────────────────────────────────
 
 const regOps = ["SET (|=)", "CLEAR (&= ~)", "TOGGLE (^=)"] as const;

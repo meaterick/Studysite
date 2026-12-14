@@ -11,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 주기 태스크 모델과 Rate Monotonic Scheduling(RMS)
 
-실시간 시스템의 각 주기 태스크 $\tau_i$는 주기 $T_i$, 최악 실행 시간(**WCET**, Worst-Case Execution Time) $C_i$, 마감 시한 $D_i$(보통 $D_i = T_i$)로 모델링한다. 전체 태스크 $n$개가 소비하는 **CPU 이용률** $U$는 다음과 같다.
+실시간 시스템의 각 주기 태스크 $\tau_i$는 반복 간격인 주기 $T_i$, 가장 오래 걸릴 때의 실행 시간인 **WCET(Worst-Case Execution Time)** $C_i$, 끝내야 하는 마감 시한 $D_i$(보통 $D_i = T_i$)로 나타낸다. 예를 들어 $10\,\mathrm{ms}$마다 $2\,\mathrm{ms}$ 실행되는 태스크는 CPU 시간의 $2/10 = 20\%$를 사용한다. 전체 태스크 $n$개가 소비하는 **CPU 이용률** $U$는 다음과 같다.
 
 \`\`\`math
 U = \sum_{i=1}^{n} \frac{C_i}{T_i}

@@ -8,8 +8,8 @@ import assignment from "./assignment";
 export default defineModule({
   slug: "rtos-realtime-reliability",
   track: "embedded",
-  order: 4,
-  title: "RTOS, 실시간 스케줄링과 시스템 신뢰성",
+  order: 5,
+  title: "멀티태스킹과 신뢰성: 상태 머신, RTOS와 저전력",
   summary: "슈퍼루프와 비블로킹 상태 머신에서 RTOS 선점 스케줄링·동기화로 확장하고, 실시간성 분석·워치독·저전력·디버깅으로 신뢰성을 확보한다.",
   anchor: md`
 센서 수집(주기 10 ms), 모터 제어 연산(주기 20 ms), 통신 로깅(주기 100 ms)을 단일 MCU에서 동시에 수행한다. 로깅이 길어져도 제어 마감 시한을 지키고, 공유 버스 접근 시 우선순위 역전이나 무한 대기로 시스템이 멈추지 않도록 스케줄링·워치독·저전력 구조를 검증한다.

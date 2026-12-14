@@ -7,8 +7,8 @@ import protocolSelectionChecksum from "./protocol-selection-checksum";
 export default defineModule({
   slug: "serial-communication-buses",
   track: "embedded",
-  order: 3,
-  title: "UART·SPI·I2C 직렬 통신 버스",
+  order: 4,
+  title: "센서·PC와 통신하기: UART·SPI·I2C 버스",
   summary: "비동기 UART, 고속 동기 SPI, 공유 버스 I2C의 전기적 구조와 프레임 타이밍을 비교하고 오류 검출과 버퍼링을 구현한다.",
   anchor: md`
 MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래시(SPI), 온습도·기압 센서 여러 개(I2C)를 동시에 연결한다. 각 버스의 배선 수, 클록 동기화 방식, 풀업 저항 제약과 수신 링 버퍼를 계산해 데이터 손실 없이 통신하도록 설계한다.

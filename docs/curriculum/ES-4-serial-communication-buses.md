@@ -1,5 +1,5 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# ES-3 UART·SPI·I2C 직렬 통신 버스
+# ES-4 센서·PC와 통신하기: UART·SPI·I2C 버스
 
 [전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/serial-communication-buses/index.ts)
 
@@ -25,7 +25,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
 | 1 | [UART 비동기 직렬 통신](#lesson-uart-async-serial) | 핵심 | 25분 | — |
-| 2 | [SPI 고속 동기 직렬 통신](#lesson-spi-sync-bus) | 핵심 | 15분 | — |
+| 2 | [SPI 고속 동기 직렬 통신](#lesson-spi-sync-bus) | 핵심 | 20분 | — |
 | 3 | [I2C 공유 버스와 오픈드레인](#lesson-i2c-open-drain-bus) | 핵심 | 25분 | — |
 | 4 | [통신 버스 선정과 CRC 오류 검출](#lesson-protocol-selection-checksum) | 보충 | 15분 | — |
 
@@ -41,7 +41,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **쓰이는 곳:** UART는 단 두 가닥의 데이터 선만으로 디버그 콘솔, GPS·블루투스 모듈, 산업용 RS-485 장비와 통신하는 기본 인터페이스다.
 
-**본문 절:** 클록 선이 없는 비동기 통신과 8N1 프레임 · 16배 오버샘플링과 보드레이트 오차 한계
+**본문 절:** 직렬 통신과 클록 선이 없는 UART 8N1 프레임 · 16배 오버샘플링과 보드레이트 오차 한계
 
 **구성:** 확인 문제 4 · 실습 1 · 코드 셀 1 · 그림 1
 
@@ -63,7 +63,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 ### 2. SPI 고속 동기 직렬 통신
 
-핵심 · 15분 · [본문 원본](../../src/content/modules/serial-communication-buses/spi-sync-bus.ts)
+핵심 · 20분 · [본문 원본](../../src/content/modules/serial-communication-buses/spi-sync-bus.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/spi-sync-bus.ts)
 
 **학습 목표:** SPI 4선 전이중 시프트 레지스터 교환을 추적하고, CPOL·CPHA 조합에 따른 4가지 클록 모드를 판별한다.
 
@@ -71,7 +71,11 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **본문 절:** SPI 4선 구조와 전이중 교환 원리 · CPOL과 CPHA: 4가지 SPI 클록 모드 · 8클록 시프트 레지스터 교환 추적하기
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 1 · 코드 셀 1 · 그림 1
+
+**실습**
+
+- `ex1` SPI 전이중 1바이트 교환과 클록 모드 판별
 
 **참고 자료**
 

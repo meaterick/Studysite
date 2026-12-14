@@ -5,7 +5,7 @@ export default defineLesson({
   id: "embedded-c-pointers-structs",
   title: "임베디드 C 기초: 포인터, 구조체와 레지스터 매크로",
   tier: "core",
-  requires: ["binary-fixed-width-bits"],
+  requires: ["embedded-systems-mcu"],
   goal: "C의 고정 폭 타입, 주소·포인터 연산자(&, *), 구조체 오프셋(->)과 MMIO 캐스팅 매크로를 한 토큰씩 해석하고 W1C 레지스터 쓰기 규칙을 구분한다.",
   why: "파이썬만 다뤄 본 학습자가 임베디드 펌웨어 코드를 처음 열면 포인터 캐스팅과 화살표 연산자(->)가 가장 큰 장벽이 된다. 이 문법을 먼저 해체해 두면 이후 MMIO·GPIO·인터럽트·RTOS 코드를 막힘없이 읽을 수 있다.",
   body: md`

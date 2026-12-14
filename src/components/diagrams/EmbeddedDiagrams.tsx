@@ -1,5 +1,140 @@
 import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 
+export function EmbeddedSystemLoopDiagram() {
+  return (
+    <DiagramFrame
+      title="임베디드 시스템의 기본 동작 흐름: 입력(센서) → 처리(MCU) → 출력(구동기)"
+      viewBox="0 0 680 250"
+      caption="임베디드 기기는 센서와 버튼으로 물리 세계의 신호를 읽고, MCU 내부 펌웨어가 조건을 판단한 뒤 LED·모터 같은 구동기로 결과를 출력한다. 전원과 클록이 전체 동작의 기반이 된다."
+    >
+      <defs>
+        <marker id="emb-loop-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill={colors.blue} />
+        </marker>
+        <marker id="emb-loop-arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill={colors.orange} />
+        </marker>
+      </defs>
+
+      <rect x="206" y="14" width="124" height="32" rx="7" fill={card2Bg} stroke={colors.orange} strokeWidth="1.5" />
+      <text x="268" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={colors.orange}>전원 (3.3 V / GND)</text>
+      <line x1="268" y1="46" x2="268" y2="68" stroke={colors.orange} strokeWidth="1.6" markerEnd="url(#emb-loop-arr-orange)" />
+
+      <rect x="350" y="14" width="124" height="32" rx="7" fill={card2Bg} stroke={colors.violet} strokeWidth="1.5" />
+      <text x="412" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={colors.violet}>클록 (시간 박자)</text>
+      <line x1="412" y1="46" x2="412" y2="68" stroke={colors.orange} strokeWidth="1.6" markerEnd="url(#emb-loop-arr-orange)" />
+
+      <rect x="18" y="72" width="160" height="122" rx="10" fill={cardBg} stroke={colors.blue} strokeWidth="1.8" />
+      <text x="98" y="96" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={colors.blue}>1. 입력 (센서·버튼)</text>
+      <rect x="32" y="108" width="132" height="24" rx="5" fill={card2Bg} stroke={gridline} strokeWidth="1.1" />
+      <text x="98" y="124" textAnchor="middle" fontSize="10.5" fill={ink}>버튼 · 스위치 (0 / 1)</text>
+      <rect x="32" y="138" width="132" height="24" rx="5" fill={card2Bg} stroke={gridline} strokeWidth="1.1" />
+      <text x="98" y="154" textAnchor="middle" fontSize="10.5" fill={ink}>온도 · 조도 · 거리 센서</text>
+      <text x="98" y="182" textAnchor="middle" fontSize="9.5" fill={inkMuted}>물리 변화 → 전기 신호</text>
+
+      <rect x="218" y="72" width="244" height="122" rx="10" fill={cardBg} stroke={colors.aqua} strokeWidth="2.2" />
+      <text x="340" y="96" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={colors.aqua}>2. 처리 (MCU 칩)</text>
+      <rect x="234" y="108" width="102" height="44" rx="6" fill={card2Bg} stroke={colors.aqua} strokeWidth="1.3" />
+      <text x="285" y="127" textAnchor="middle" fontSize="11" fontWeight="700" fill={ink}>CPU (연산)</text>
+      <text x="285" y="143" textAnchor="middle" fontSize="9.5" fill={inkSecondary}>조건 판단·계산</text>
+
+      <rect x="344" y="108" width="102" height="44" rx="6" fill={card2Bg} stroke={colors.blue} strokeWidth="1.3" />
+      <text x="395" y="127" textAnchor="middle" fontSize="11" fontWeight="700" fill={ink}>Flash · SRAM</text>
+      <text x="395" y="143" textAnchor="middle" fontSize="9.5" fill={inkSecondary}>펌웨어·임시 변수</text>
+
+      <rect x="234" y="158" width="212" height="24" rx="5" fill={card2Bg} stroke={colors.orange} strokeWidth="1.2" />
+      <text x="340" y="174" textAnchor="middle" fontSize="10" fontWeight="600" fill={ink}>입출력 핀 (GPIO · 타이머 · ADC · 통신)</text>
+
+      <rect x="502" y="72" width="160" height="122" rx="10" fill={cardBg} stroke={colors.orange} strokeWidth="1.8" />
+      <text x="582" y="96" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={colors.orange}>3. 출력 (구동기)</text>
+      <rect x="516" y="108" width="132" height="24" rx="5" fill={card2Bg} stroke={gridline} strokeWidth="1.1" />
+      <text x="582" y="124" textAnchor="middle" fontSize="10.5" fill={ink}>LED · 부저 · 화면</text>
+      <rect x="516" y="138" width="132" height="24" rx="5" fill={card2Bg} stroke={gridline} strokeWidth="1.1" />
+      <text x="582" y="154" textAnchor="middle" fontSize="10.5" fill={ink}>모터 · 히터 · 밸브</text>
+      <text x="582" y="182" textAnchor="middle" fontSize="9.5" fill={inkMuted}>전기 신호 → 빛·소리·움직임</text>
+
+      <line x1="178" y1="133" x2="212" y2="133" stroke={colors.blue} strokeWidth="2.2" markerEnd="url(#emb-loop-arr)" />
+      <line x1="462" y1="133" x2="496" y2="133" stroke={colors.blue} strokeWidth="2.2" markerEnd="url(#emb-loop-arr)" />
+
+      <path d="M 582 194 L 582 224 L 98 224 L 98 198" fill="none" stroke={inkSecondary} strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#emb-loop-arr)" />
+      <text x="340" y="240" textAnchor="middle" fontSize="10.5" fill={inkSecondary}>물리 환경 변화(예: 실내 온도 하락) → 센서가 다시 감지해 반복 제어</text>
+    </DiagramFrame>
+  );
+}
+
+export function BinaryBitsDiagram() {
+  const bits = [
+    { idx: 7, val: 0, weight: 128, group: "high" },
+    { idx: 6, val: 0, weight: 64, group: "high" },
+    { idx: 5, val: 1, weight: 32, group: "high" },
+    { idx: 4, val: 0, weight: 16, group: "high" },
+    { idx: 3, val: 1, weight: 8, group: "low" },
+    { idx: 2, val: 1, weight: 4, group: "low" },
+    { idx: 1, val: 0, weight: 2, group: "low" },
+    { idx: 0, val: 1, weight: 1, group: "low" },
+  ];
+
+  return (
+    <DiagramFrame
+      title="8비트(1바이트)의 자리값, 16진수 4비트 묶음과 8개 LED 대응 (예: 0b0010_1101 = 0x2D = 45)"
+      viewBox="0 0 680 245"
+      caption="8개 비트는 왼쪽부터 128, 64, 32, 16, 8, 4, 2, 1의 자리값을 가진다. 4비트씩 둘로 나누어 읽으면 0010(2)과 1101(13=D)이 되어 16진수 0x2D로 짧게 표기할 수 있다."
+    >
+      <rect x="26" y="16" width="302" height="24" rx="6" fill={card2Bg} stroke={colors.blue} strokeWidth="1.4" />
+      <text x="177" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill={colors.blue}>상위 4비트 (니블): 0010 → 16진수 2</text>
+
+      <rect x="352" y="16" width="302" height="24" rx="6" fill={card2Bg} stroke={colors.orange} strokeWidth="1.4" />
+      <text x="503" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill={colors.orange}>하위 4비트 (니블): 1101 → 16진수 D (13)</text>
+
+      {bits.map((b, i) => {
+        const x = (i < 4 ? 26 : 48) + i * 76;
+        const accent = b.group === "high" ? colors.blue : colors.orange;
+        const on = b.val === 1;
+        return (
+          <g key={b.idx}>
+            <text x={x + 34} y="58" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono-code)" fill={inkMuted}>
+              bit {b.idx}
+            </text>
+            <rect
+              x={x}
+              y="66"
+              width="68"
+              height="68"
+              rx="8"
+              fill={on ? card2Bg : cardBg}
+              stroke={on ? accent : gridline}
+              strokeWidth={on ? 2 : 1.3}
+            />
+            <text
+              x={x + 34}
+              y="102"
+              textAnchor="middle"
+              fontSize="22"
+              fontFamily="var(--font-mono-code)"
+              fontWeight="700"
+              fill={on ? accent : inkMuted}
+            >
+              {b.val}
+            </text>
+            <text x={x + 34} y="124" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono-code)" fill={inkSecondary}>
+              {on ? `+${b.weight}` : `(${b.weight})`}
+            </text>
+            <circle cx={x + 34} cy="158" r="10" fill={on ? accent : cardBg} stroke={on ? accent : gridline} strokeWidth="1.6" />
+            <text x={x + 34} y="182" textAnchor="middle" fontSize="9.5" fill={on ? ink : inkMuted}>
+              {on ? "3.3 V" : "0 V"}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="26" y="198" width="628" height="34" rx="8" fill={card2Bg} stroke={gridline} strokeWidth="1.3" />
+      <text x="340" y="219" textAnchor="middle" fontSize="11.5" fontFamily="var(--font-mono-code)" fontWeight="700" fill={ink}>
+        10진수: 32 + 8 + 4 + 1 = 45   |   2진수: 0b0010_1101   |   16진수: 0x2D
+      </text>
+    </DiagramFrame>
+  );
+}
+
 export function McuMemoryMapDiagram() {
   return (
     <DiagramFrame

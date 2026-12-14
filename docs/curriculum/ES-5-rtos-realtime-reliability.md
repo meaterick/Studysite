@@ -1,5 +1,5 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# ES-4 RTOS, 실시간 스케줄링과 시스템 신뢰성
+# ES-5 멀티태스킹과 신뢰성: 상태 머신, RTOS와 저전력
 
 [전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/rtos-realtime-reliability/index.ts)
 
@@ -26,7 +26,7 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 | ---: | --- | --- | ---: | --- |
 | 1 | [슈퍼루프, 상태 머신과 RTOS 태스크](#lesson-superloop-fsm-rtos) | 핵심 | 25분 | — |
 | 2 | [실시간 스케줄링, 동기화와 우선순위 역전](#lesson-realtime-scheduling-sync) | 핵심 | 25분 | — |
-| 3 | [워치독, 저전력 모드와 펌웨어 신뢰성](#lesson-watchdog-power-reliability) | 핵심 | 20분 | — |
+| 3 | [워치독, 저전력 모드와 펌웨어 신뢰성](#lesson-watchdog-power-reliability) | 핵심 | 25분 | — |
 | 4 | [응답 시간 분석과 EDF 스케줄링](#lesson-response-time-analysis-edf) | 심화 | 25분 | — |
 
 ## 핵심 레슨
@@ -91,7 +91,7 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 ### 3. 워치독, 저전력 모드와 펌웨어 신뢰성
 
-핵심 · 20분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/watchdog-power-reliability.ts)
+핵심 · 25분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/watchdog-power-reliability.ts) · [실습 원본](../../src/content/modules/rtos-realtime-reliability/labs/watchdog-power-reliability.ts)
 
 **학습 목표:** 워치독 타이머의 올바른 갱신 위치를 판별하고, 듀티 사이클 기반 평균 소비 전류와 배터리 수명을 계산한다.
 
@@ -99,7 +99,11 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 **본문 절:** 워치독 타이머(WDT)로 시스템 멈춤 자동 복구하기 · 저전력 모드와 배터리 수명 계산 · 정적 메모리 할당과 브라운아웃 리셋(BOR) · 펌웨어 디버깅 기초: SWD/JTAG, 로직 애널라이저, HardFault
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 코드 셀 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1
+
+**실습**
+
+- `ex1` 워치독 체크인 감시와 슬립 배터리 수명 계산
 
 **서술형**
 

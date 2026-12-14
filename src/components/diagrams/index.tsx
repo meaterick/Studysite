@@ -353,6 +353,8 @@ import {
   PandasGroupbyMergeDiagram,
 } from "./DataBeginnerDiagrams";
 import {
+  BinaryBitsDiagram,
+  EmbeddedSystemLoopDiagram,
   GpioCircuitDiagram,
   I2cFrameDiagram,
   InterruptFlowDiagram,
@@ -362,6 +364,7 @@ import {
 } from "./EmbeddedDiagrams";
 import {
   AdcQuantizationExperiment,
+  BinaryLedsExperiment,
   RegisterBitsExperiment,
   RtosScheduleExperiment,
   TimerPwmExperiment,
@@ -389,6 +392,9 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "pandas-anatomy": PandasAnatomyDiagram,
   "pandas-loc-iloc": PandasLocIlocDiagram,
   "pandas-groupby-merge": PandasGroupbyMergeDiagram,
+  "emb-system-loop": EmbeddedSystemLoopDiagram,
+  "emb-binary-bits": BinaryBitsDiagram,
+  "emb-binary-leds": BinaryLedsExperiment,
   "emb-memory-map": McuMemoryMapDiagram,
   "emb-gpio-circuit": GpioCircuitDiagram,
   "emb-interrupt-flow": InterruptFlowDiagram,

@@ -11,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 단 2선으로 여러 장치를 묶는 오픈드레인 버스
 
-**I2C(Inter-Integrated Circuit)**는 직렬 데이터 선 \`SDA\`와 직렬 클록 선 \`SCL\` 단 두 가닥에 여러 장치를 병렬로 연결하는 반이중(Half-Duplex) 동기 버스다.
+SPI는 빠르지만 센서가 5개만 되어도 \`SCLK\`·\`MOSI\`·\`MISO\` 3선에 장치별 \`CS\` 5선이 더해져 총 8개의 핀이 필요하다. **I2C(Inter-Integrated Circuit)**는 직렬 데이터 선 \`SDA\`와 직렬 클록 선 \`SCL\` 단 두 가닥에 여러 장치를 병렬로 연결하고, 각 장치의 **고유 7비트 주소**를 불러 대화하는 반이중(Half-Duplex) 동기 버스다.
 
 [[diagram:emb-i2c-frame]]
 

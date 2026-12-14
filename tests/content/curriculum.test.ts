@@ -90,6 +90,7 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   assert.equal(learningField("embedded").standalone, true);
   const modules = modulesOfTrack("embedded");
   assert.deepEqual(modules.map((m) => m.slug), [
+    "embedded-foundations",
     "embedded-architecture",
     "gpio-interrupts-timers",
     "serial-communication-buses",
@@ -97,11 +98,13 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   ]);
   const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
   assert.deepEqual(lessons.map((lesson) => lesson.id), [
-    "embedded-systems-mcu",
+    "embedded-intro-first-steps",
+    "digital-voltage-binary-basics",
+    "gpio-electrical-io",
     "binary-fixed-width-bits",
+    "embedded-systems-mcu",
     "embedded-c-pointers-structs",
     "mmio-registers-volatile",
-    "gpio-electrical-io",
     "interrupts-nvic-concurrency",
     "timers-pwm-control",
     "adc-sampling-sensors",
@@ -118,8 +121,8 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   }
 
   const start = moduleStatus(modules[0], emptyRecord(), "lock");
-  assert.equal(start.currentLesson?.id, "embedded-systems-mcu");
-  assert.equal(canOpenLesson(start, "embedded-systems-mcu", false), true);
+  assert.equal(start.currentLesson?.id, "embedded-intro-first-steps");
+  assert.equal(canOpenLesson(start, "embedded-intro-first-steps", false), true);
 
   const record = emptyRecord();
   for (const lesson of lessons) {
