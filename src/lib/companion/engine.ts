@@ -4,17 +4,22 @@ import { getField, type FieldSlug } from "@/content/catalog";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
 import { DEFAULT_CHARACTER_ID, getCompanionDefinition, type CompanionStageMeta } from "./catalog";
+import { getWallet } from "./economy";
 import {
   REWARD_XP,
   companionView,
+  growthChange,
   growthFor,
   isRewardKind,
   levelForXp,
   sanitizeNickname,
   stageForLevel,
   type CompanionView,
+  type GrowthChange,
   type RewardSourceKind,
 } from "./rules";
+import { COIN_REWARD } from "./shop";
+import { kstDayNumber, startOfTodayKst } from "./time";
 
 /** 마지막 학습 뒤 이만큼 지나면 홈에서 콩룡이 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
@@ -61,25 +66,20 @@ export interface RewardGrantResult {
   sourceKind: RewardSourceKind;
   characterId: string;
   xpDelta: number;
+  /** 함께 받은 콩알 */
+  coins: number;
   previousXp: number;
   totalXp: number;
 }
 
 /** 문항 통과 보상과 그에 이어 받은 모듈·분야 완주 보상을 합친 결과. 브라우저의 콩룡 위젯이 그대로 쓴다. */
-export interface CompanionReward {
+export interface CompanionReward extends GrowthChange {
   awarded: boolean;
-  gainedXp: number;
-  previousXp: number;
-  totalXp: number;
-  previousLevel: number;
-  level: number;
-  leveledUp: boolean;
-  previousStage: number;
-  stage: number;
-  evolved: boolean;
-  stageName: string;
-  spriteUrl: string;
-  snacks: { kind: RewardSourceKind; xp: number }[];
+  snacks: { kind: RewardSourceKind; xp: number; coins: number }[];
+  /** 이번에 받은 콩알 */
+  coins: number;
+  /** 받은 뒤 지갑에 있는 콩알 */
+  wallet: number;
 }
 
 interface CharacterRow {
@@ -103,14 +103,6 @@ function safeRecord<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
-const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** 오늘 0시(한국 시간)를 UTC ISO 문자열로. 한국은 일광 절약 시간이 없어 +9시간으로 계산한다. */
-function startOfTodayKst(now: number): string {
-  return new Date(Math.floor((now + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS).toISOString();
-}
-
 export function getCompanionSnapshot(userId: string, now = Date.now()): CompanionSnapshot {
   const row = get<CharacterRow>("SELECT * FROM character_state WHERE user_id = ?", userId);
   const def = getCompanionDefinition(row?.character_id);
@@ -127,12 +119,19 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC LIMIT 6",
     userId
   );
+  // 문제를 풀거나, 분야를 담거나, 마을에서 간식을 사고 먹인 가장 최근 시각(그 뒤로 사흘이 지나면 낮잠)
   const lastActive = get<{ t: string | null }>(
     `SELECT MAX(t) AS t FROM (
        SELECT MAX(created_at) AS t FROM reward_events WHERE user_id = ?
        UNION ALL
        SELECT MAX(updated_at) AS t FROM user_fields WHERE user_id = ?
+       UNION ALL
+       SELECT MAX(created_at) AS t FROM companion_feedings WHERE user_id = ?
+       UNION ALL
+       SELECT MAX(created_at) AS t FROM coin_spends WHERE user_id = ?
      )`,
+    userId,
+    userId,
     userId,
     userId
   )?.t ?? "";
@@ -165,7 +164,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     todaySnackCount: today,
     lastActiveAt: lastActive,
     sleepy: Number.isFinite(lastMs) && now - lastMs > SLEEP_AFTER_MS,
-    greetingSeed: Math.floor((now + KST_OFFSET_MS) / DAY_MS),
+    greetingSeed: kstDayNumber(now),
     updatedAt: row?.updated_at ?? "",
   };
 }
@@ -184,6 +183,7 @@ export function grantCompanionReward(
   }
 ): RewardGrantResult {
   const xpDelta = input.xpOverride ?? REWARD_XP[input.sourceKind];
+  const coins = COIN_REWARD[input.sourceKind];
   const now = new Date().toISOString();
 
   return tx(() => {
@@ -193,12 +193,13 @@ export function grantCompanionReward(
     const currentXp = existing?.xp ?? 0;
 
     const inserted = run(
-      "INSERT OR IGNORE INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
       userId,
       input.sourceKind,
       input.sourceId,
       input.fieldSlug,
       xpDelta,
+      coins,
       now
     );
 
@@ -208,6 +209,7 @@ export function grantCompanionReward(
         sourceKind: input.sourceKind,
         characterId: def.id,
         xpDelta: 0,
+        coins: 0,
         previousXp: currentXp,
         totalXp: currentXp,
       };
@@ -247,6 +249,7 @@ export function grantCompanionReward(
       sourceKind: input.sourceKind,
       characterId: def.id,
       xpDelta,
+      coins,
       previousXp: currentXp,
       totalXp: nextXp,
     };
@@ -306,22 +309,12 @@ export function awardCompanionReward(
   const def = getCompanionDefinition(first.characterId);
   const previousXp = first.previousXp;
   const totalXp = granted.length > 0 ? granted[granted.length - 1].totalXp : first.totalXp;
-  const before = growthFor(def, previousXp);
-  const after = growthFor(def, totalXp);
   return {
+    ...growthChange(def, previousXp, totalXp),
     awarded: granted.length > 0,
-    gainedXp: totalXp - previousXp,
-    previousXp,
-    totalXp,
-    previousLevel: before.level,
-    level: after.level,
-    leveledUp: after.level > before.level,
-    previousStage: before.stage.stage,
-    stage: after.stage.stage,
-    evolved: after.stage.stage > before.stage.stage,
-    stageName: after.stage.name,
-    spriteUrl: after.stage.spriteUrl,
-    snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta })),
+    snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta, coins: r.coins })),
+    coins: granted.reduce((n, r) => n + r.coins, 0),
+    wallet: getWallet(userId).balance,
   };
 }
 

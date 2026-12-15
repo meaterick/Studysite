@@ -345,6 +345,41 @@ MIGRATIONS.push({ version: 11, name: "companion-nickname", sql: `
   ALTER TABLE character_state ADD COLUMN nickname TEXT NOT NULL DEFAULT '';
 ` });
 
+// v12: 콩알(가상 화폐)과 콩룡 마을 상점. 모두 새 열·새 표만 더해서, 무중단 배포 중 잠깐 함께 도는 이전 버전도
+// 그대로 동작한다. 콩알 잔액은 따로 적어 두지 않고 "번 것(reward_events) − 쓴 것(coin_spends)"으로 계산한다.
+// reward_events.coins가 비어 있는 줄(이 기능 전에 푼 문제, 이전 버전이 지급한 보상)은 보상 종류별 기본값으로 센다.
+MIGRATIONS.push({ version: 12, name: "companion-coins-and-shop", sql: `
+  ALTER TABLE reward_events ADD COLUMN coins INTEGER;
+
+  CREATE TABLE IF NOT EXISTS coin_spends (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    price INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_coin_spends_user ON coin_spends (user_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS companion_inventory (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 0,
+    placed INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, item_id)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE IF NOT EXISTS companion_feedings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL,
+    xp_delta INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_companion_feedings_user ON companion_feedings (user_id, created_at DESC);
+` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

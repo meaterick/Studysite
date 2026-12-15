@@ -8,10 +8,10 @@ import { fieldHref, learnHref } from "@/lib/routes";
 import { getCompanionDefinition } from "@/lib/companion/catalog";
 import { companionGreeting, josa } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
-import PixelStage from "@/components/companion/PixelStage";
+import { getWorldSnapshot } from "@/lib/companion/economy";
 import PixelSprite from "@/components/companion/PixelSprite";
-import FieldPinButton from "@/components/companion/FieldPinButton";
-import Icon from "@/components/Icon";
+import PixelWorld from "@/components/village/PixelWorld";
+import QuestBoard, { type QuestField } from "@/components/village/QuestBoard";
 
 export const metadata = {
   title: "meaterickedu | 다분야 자율 학습",
@@ -44,24 +44,23 @@ function resolveResumeLesson(field: Field, lastLessonId: string, record: ReturnT
 function LearningHub({ userId, userName }: { userId: string; userName: string }) {
   const record = getLearningRecord(userId);
   const snapshot = getCompanionSnapshot(userId);
+  const world = getWorldSnapshot(userId);
   const def = getCompanionDefinition(snapshot.characterId);
   const userFields = getUserFields(userId);
   const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
 
-  // 분야별 친화도 정렬
-  const affinities = Object.entries(snapshot.fieldAffinity)
-    .map(([slug, xp]) => {
-      const f = getField(slug);
-      return f ? { slug: f.slug, title: f.title, color: f.color, xp } : null;
-    })
-    .filter((x): x is NonNullable<typeof x> => !!x && x.xp > 0)
-    .sort((a, b) => b.xp - a.xp);
+  // 가장 많이 공부한 분야(인사말에 쓴다)
+  const topAffinity = Object.entries(snapshot.fieldAffinity)
+    .filter(([, xp]) => xp > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([slug]) => getField(slug))
+    .find((f): f is Field => !!f);
 
   const greeting = companionGreeting({
     stage: snapshot.stage,
     xp: snapshot.xp,
     userName,
-    topFieldTitle: affinities[0]?.title,
+    topFieldTitle: topAffinity?.title,
     sleepy: snapshot.sleepy,
     seed: snapshot.greetingSeed,
   });
@@ -71,12 +70,6 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     minLevel: s.minLevel,
     tagline: s.tagline,
     spriteUrl: s.spriteUrl,
-  }));
-
-  const recentRewards = snapshot.recentRewards.map((r) => ({
-    sourceKind: r.sourceKind,
-    fieldTitle: getField(r.fieldSlug)?.title ?? r.fieldSlug,
-    xpDelta: r.xpDelta,
   }));
 
   // 내 학습 분야: 핀 고정되었거나 자동 채점 진행 이력이 있는 분야(최근 활동 순)
@@ -89,172 +82,50 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     const ub = userFieldMap.get(b.slug)?.updatedAt ?? "";
     return ub.localeCompare(ua);
   });
-
   const myFieldSlugs = new Set(myFields.map((f) => f.slug));
   const otherFields = FIELDS.filter((f) => !myFieldSlugs.has(f.slug));
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="kicker">내 학습 허브</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl">
-            안녕하세요, {userName}님
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/search" className="btn btn-secondary btn-sm">
-            주제 검색
-          </Link>
-          <Link href="/fields" className="btn btn-secondary btn-sm">
-            전체 9개 분야
-          </Link>
-        </div>
-      </div>
+  const toQuest = (field: Field, withNext: boolean): QuestField => {
+    const prog = fieldAutoProgress(field, record);
+    const pct = Math.round(prog.ratio * 100);
+    const next = withNext ? resolveResumeLesson(field, userFieldMap.get(field.slug)?.lastLesson ?? "", record) : undefined;
+    return {
+      slug: field.slug,
+      code: field.code,
+      title: field.title,
+      color: field.color,
+      summary: field.summary,
+      href: fieldHref(field.slug),
+      done: prog.done,
+      total: prog.total,
+      pct,
+      modules: field.modules.length,
+      lessons: field.lessons.length,
+      next: next ? { href: learnHref(field.slug, next.module, next.id), title: next.title, started: prog.done > 0 } : undefined,
+    };
+  };
+  const myQuests = myFields.map((f) => toQuest(f, true));
+  const otherQuests = otherFields.map((f) => toQuest(f, false));
+  const firstNext = myQuests.find((q) => q.next)?.next;
+  const study = firstNext
+    ? { href: firstNext.href, label: firstNext.started ? "이어서 학습" : "공부 시작" }
+    : { href: "#quest-board", label: "공부하기" };
 
-      {/* 콩룡의 방 */}
-      <PixelStage
+  return (
+    <div className="village-root">
+      <PixelWorld
         userName={userName}
         view={snapshot.view}
         greeting={greeting}
         sleepy={snapshot.sleepy}
-        todaySnackCount={snapshot.todaySnackCount}
+        phase={world.phase}
+        wallet={world.wallet}
+        inventory={world.inventory}
         album={album}
-        affinities={affinities}
-        recentRewards={recentRewards}
+        todaySnackCount={snapshot.todaySnackCount}
+        study={study}
       />
-
-      {/* 내가 선택한 / 진행 중인 학습 분야 */}
-      <section aria-labelledby="my-fields-heading" className="mt-12">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 id="my-fields-heading" className="section-title">
-              내 학습 분야
-            </h2>
-            <p className="mt-1 text-xs text-ink-muted">관심 분야를 담아 두고 바로 이어서 학습할 수 있습니다.</p>
-          </div>
-          <span className="font-mono text-xs tabular-nums text-ink-muted">{myFields.length}개 선택됨</span>
-        </div>
-
-        {myFields.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-10 text-center">
-            <p className="text-sm font-medium text-ink">아직 담아 둔 학습 분야가 없습니다.</p>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              아래 9개 분야 중 관심 있는 분야를 담거나 바로 첫 레슨을 열어 보세요. 모든 분야는 잠금 없이 동등하게 열려 있습니다.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {myFields.map((field) => {
-              const prog = fieldAutoProgress(field, record);
-              const pct = Math.round(prog.ratio * 100);
-              const entry = userFieldMap.get(field.slug);
-              const resumeLesson = resolveResumeLesson(field, entry?.lastLesson ?? "", record);
-              return (
-                <article
-                  key={field.slug}
-                  className="glass-card glass-card-interactive relative flex flex-col justify-between overflow-hidden p-5"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-24"
-                    style={{
-                      background: `radial-gradient(60% 100% at 95% 0%, color-mix(in srgb, ${field.color} 12%, transparent), transparent 72%)`,
-                    }}
-                  />
-                  <div className="relative">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link href={fieldHref(field.slug)} className="group min-w-0">
-                        <p className="flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
-                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: field.color }} />
-                          <span>{field.code}</span>
-                        </p>
-                        <h3 className="mt-1 text-base font-bold tracking-[-0.02em] text-ink transition-colors group-hover:text-[var(--accent)]">
-                          {field.title}
-                        </h3>
-                      </Link>
-                      <FieldPinButton fieldSlug={field.slug} initialPinned={true} compact />
-                    </div>
-
-                    <div className="mt-4">
-                      <div className="mb-1.5 flex items-center justify-between text-xs tabular-nums">
-                        <span className="text-ink-secondary">자동 채점 진행</span>
-                        <span className="font-mono text-ink-muted">
-                          {prog.done}/{prog.total} ({pct}%)
-                        </span>
-                      </div>
-                      <div className="meter">
-                        <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
-                      </div>
-                    </div>
-
-                    {resumeLesson && (
-                      <p className="mt-3 truncate text-xs text-ink-muted">
-                        다음: <span className="text-ink-secondary">{resumeLesson.title}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="relative mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3.5">
-                    <Link href={fieldHref(field.slug)} className="text-xs font-medium text-ink-muted transition hover:text-ink">
-                      모듈 목록
-                    </Link>
-                    {resumeLesson && (
-                      <Link href={learnHref(field.slug, resumeLesson.module, resumeLesson.id)} className="btn btn-primary btn-sm">
-                        {prog.done > 0 ? "이어서 학습" : "시작하기"}
-                        <Icon name="arrowRight" size={13} />
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* 다른 분야 둘러보기 */}
-      {otherFields.length > 0 && (
-        <section aria-labelledby="explore-fields-heading" className="mt-14">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="explore-fields-heading" className="section-title">
-              다른 분야 둘러보기
-            </h2>
-            <Link href="/fields" className="text-xs font-medium text-ink-muted transition hover:text-ink">
-              상세 카탈로그 →
-            </Link>
-          </div>
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {otherFields.map((field) => (
-              <div
-                key={field.slug}
-                className="glass-card glass-card-interactive flex flex-col justify-between p-4"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <Link href={fieldHref(field.slug)} className="group min-w-0">
-                      <span className="flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:underline group-hover:underline-offset-4">
-                        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: field.color }} />
-                        {field.title}
-                      </span>
-                    </Link>
-                    <FieldPinButton fieldSlug={field.slug} initialPinned={false} compact />
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">{field.summary}</p>
-                </div>
-                <div className="mt-3 flex items-center justify-between text-[11px] tabular-nums text-ink-muted">
-                  <span>
-                    모듈 {field.modules.length} · 레슨 {field.lessons.length}
-                  </span>
-                  <Link href={fieldHref(field.slug)} className="font-medium text-ink-secondary hover:text-ink">
-                    살펴보기 →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <QuestBoard theme={world.inventory.theme} myFields={myQuests} otherFields={otherQuests} />
     </div>
   );
 }

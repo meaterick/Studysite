@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PixelSprite from "./PixelSprite";
-import { SnackIcon } from "./SnackIcon";
+import { CoinIcon, SnackIcon } from "./SnackIcon";
+import EvolutionScene, { buildEvolution, type Evolution } from "./EvolutionScene";
 import { getCompanionDefinition, type CompanionMood } from "@/lib/companion/catalog";
 import {
   REWARD_SNACK,
   companionView,
-  evolutionMessage,
   isRewardKind,
+  josa,
   pokeLine,
   type CompanionView,
   type RewardSourceKind,
 } from "@/lib/companion/rules";
+import { COIN_NAME, formatCoins } from "@/lib/companion/shop";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
@@ -26,25 +27,12 @@ interface SnackToast {
   id: number;
   kinds: RewardSourceKind[];
   text: string;
+  coins: number;
   levelUp: string | null;
-}
-
-interface Evolution {
-  from: string;
-  to: string;
-  stageName: string;
-  tagline: string;
-  message: string;
-  accent: string;
-  phase: "flash" | "reveal";
 }
 
 const HIDE_KEY = "meatericked:mini-companion-hidden";
 const REST_MOOD: CompanionMood = "studying";
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-}
 
 /**
  * 레슨·프로젝트 상단의 작은 콩룡.
@@ -61,8 +49,9 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
   const [pets, setPets] = useState(0);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const timers = useRef({ mood: 0, toast: 0, evo: 0 });
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const [wallet, setWallet] = useState<number | null>(null);
+  const timers = useRef({ mood: 0, toast: 0 });
+  const closeEvolution = useCallback(() => setEvolution(null), []);
 
   useEffect(() => {
     try {
@@ -98,30 +87,19 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
       const kinds = r.snacks.map((s) => s.kind).filter(isRewardKind);
       const names = kinds.map((k) => REWARD_SNACK[k].name).join(" · ");
       const text = `${names || "간식"} 냠냠! +${r.gainedXp} XP`;
+      // 이전 버전 서버가 돌려준 결과에는 콩알이 없을 수 있다(무중단 배포 중).
+      const coins = typeof r.coins === "number" ? r.coins : 0;
       const levelUp = r.leveledUp ? `Lv.${r.level} 달성!` : null;
-      setToast({ id: Date.now(), kinds, text, levelUp });
-      setAnnounce(levelUp ? `${text} ${levelUp}` : text);
+      setToast({ id: Date.now(), kinds, text, coins, levelUp });
+      if (typeof r.wallet === "number") setWallet(r.wallet);
+      const coinText = coins > 0 ? ` ${COIN_NAME} ${coins}개 획득.` : "";
+      setAnnounce(`${text}.${coinText}${levelUp ? ` ${levelUp}` : ""}`);
       window.clearTimeout(t.toast);
       t.toast = window.setTimeout(() => setToast(null), r.leveledUp ? 3600 : 2600);
       react("celebrate", r.leveledUp ? 3200 : 2200);
 
       if (r.evolved) {
-        const from = def.stages.find((s) => s.stage === r.previousStage)?.spriteUrl ?? r.spriteUrl;
-        const to = def.stages.find((s) => s.stage === r.stage);
-        const reduced = prefersReducedMotion();
-        setEvolution({
-          from,
-          to: r.spriteUrl,
-          stageName: r.stageName,
-          tagline: to?.tagline ?? "",
-          message: evolutionMessage(nickname, r.stageName),
-          accent: to?.accentColor ?? "var(--accent)",
-          phase: reduced ? "reveal" : "flash",
-        });
-        window.clearTimeout(t.evo);
-        if (!reduced) {
-          t.evo = window.setTimeout(() => setEvolution((e) => (e ? { ...e, phase: "reveal" } : e)), 1500);
-        }
+        setEvolution(buildEvolution(characterId, nickname, r.previousStage, r.stage));
       }
     };
 
@@ -130,7 +108,6 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
       window.removeEventListener("meatericked:companion-event", onCompanionEvent);
       window.clearTimeout(t.mood);
       window.clearTimeout(t.toast);
-      window.clearTimeout(t.evo);
     };
   }, [initial.characterId, initial.nickname]);
 
@@ -143,18 +120,6 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  // 진화 장면: 열리면 확인 버튼으로 초점을 옮기고 Esc로 닫는다.
-  const evolving = evolution !== null;
-  useEffect(() => {
-    if (!evolving) return;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setEvolution(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [evolving]);
 
   const toggleHide = (next: boolean) => {
     setHidden(next);
@@ -228,6 +193,11 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-xs font-bold text-ink">{toast.text}</span>
+            {toast.coins > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-secondary">
+                <CoinIcon scale={1} /> {COIN_NAME} +{formatCoins(toast.coins)}
+              </span>
+            )}
             {toast.levelUp && <span className="font-mono text-[11px] font-bold text-[var(--accent)]">★ {toast.levelUp}</span>}
           </span>
         </div>
@@ -268,12 +238,17 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
                 다음 모습 <strong className="text-ink">{view.nextStageName}</strong> · Lv.{view.nextStageLevel}
               </p>
             )}
+            {wallet !== null && (
+              <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-ink-secondary">
+                <CoinIcon scale={1} /> 지갑에 {COIN_NAME} <strong className="tabular-nums text-ink">{formatCoins(wallet)}</strong>개
+              </p>
+            )}
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
-              {petLine ?? "문제를 처음 맞힐 때마다 간식을 받아먹고 쑥쑥 자라요. 그림을 눌러 쓰다듬어 보세요!"}
+              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 허브 마을에서 간식을 사 줄 수 있어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
-                내 학습 허브 →
+                콩룡 마을로 →
               </Link>
               <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink">
                 접어두기
@@ -284,57 +259,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
       )}
 
       {/* 진화 장면 */}
-      {evolution &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="companion-evolution-title"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-            onClick={() => setEvolution(null)}
-          >
-            <div
-              className="companion-pop relative w-full max-w-xs overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-6 pb-6 pt-7 text-center shadow-[var(--shadow-raised)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="relative mx-auto flex h-40 w-40 items-center justify-center">
-                <span
-                  aria-hidden="true"
-                  className="companion-glow absolute inset-0 rounded-full"
-                  style={{ background: `radial-gradient(closest-side, color-mix(in srgb, ${evolution.accent} 55%, transparent), transparent)` }}
-                />
-                {evolution.phase === "flash" ? (
-                  <PixelSprite key="from" spriteUrl={evolution.from} mood="idle" scale={4} alt="" className="companion-evo-flash relative" />
-                ) : (
-                  <PixelSprite key="to" spriteUrl={evolution.to} mood="celebrate" scale={4} alt={evolution.stageName} className="relative" />
-                )}
-              </div>
-              <p className="mt-3 font-mono text-[11px] font-bold tracking-[0.2em]" style={{ color: `color-mix(in srgb, ${evolution.accent} 75%, var(--text-primary))` }}>
-                {evolution.phase === "flash" ? "두근두근…" : "EVOLUTION!"}
-              </p>
-              <h2 id="companion-evolution-title" className="mt-1.5 text-lg font-bold leading-snug tracking-[-0.02em] text-ink">
-                {evolution.phase === "flash" ? "어? 몸이 반짝반짝 빛나요!" : evolution.message}
-              </h2>
-              {evolution.phase === "reveal" && <p className="mt-2 text-xs leading-relaxed text-ink-secondary">{evolution.tagline}</p>}
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={() => {
-                  if (evolution.phase === "flash") {
-                    window.clearTimeout(timers.current.evo);
-                    setEvolution({ ...evolution, phase: "reveal" });
-                  } else {
-                    setEvolution(null);
-                  }
-                }}
-                className="btn btn-primary btn-sm mt-5"
-              >
-                {evolution.phase === "flash" ? "건너뛰기" : "축하해 주기 ♥"}
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
+      {evolution && <EvolutionScene evolution={evolution} onClose={closeEvolution} />}
     </div>
   );
 }
