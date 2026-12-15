@@ -7,13 +7,10 @@ export default function FieldPinButton({
   fieldSlug,
   initialPinned,
   compact = false,
-  pixel = false,
 }: {
   fieldSlug: string;
   initialPinned: boolean;
   compact?: boolean;
-  /** 콩룡 마을 퀘스트 게시판의 도트 버튼 모양 */
-  pixel?: boolean;
 }) {
   const [pinned, setPinned] = useState(initialPinned);
   const [pending, startTransition] = useTransition();
@@ -26,20 +23,6 @@ export default function FieldPinButton({
       if (!res.ok) setPinned(!next);
     });
   };
-
-  if (pixel) {
-    return (
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={pending}
-        aria-pressed={pinned}
-        className={`px-btn px-btn-sm ${pinned ? "px-btn-mint" : ""}`}
-      >
-        {pinned ? "허브 고정됨 ✓" : "+ 허브 담기"}
-      </button>
-    );
-  }
 
   if (compact) {
     return (

@@ -1,6 +1,6 @@
 import type { RewardSourceKind } from "./rules";
 
-// 콩알(가상 화폐)과 콩룡 마을 상점 목록. 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
+// 콩알(가상 화폐)과 콩알 상점 목록(간식·마당 꾸미기·마당 테마). 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
 //
 // - 콩알은 자동 채점 문항을 "처음" 맞힐 때 경험치와 함께 받는다(다시 풀어도 두 번 받지 않는다).
 // - 받은 콩알은 사라지지 않는다. 줄어드는 때는 사용자가 상점에서 직접 무언가를 살 때뿐이다(무처벌 원칙).
@@ -81,7 +81,7 @@ export const DECORATIONS: DecorationItem[] = [
 export const THEMES: ThemeItem[] = [
   { kind: "theme", id: "meadow", name: "들판", price: 0, blurb: "풀꽃이 핀 초록 들판" },
   { kind: "theme", id: "sakura", name: "벚꽃 동산", price: 500, blurb: "꽃잎이 흩날리는 분홍 동산" },
-  { kind: "theme", id: "snow", name: "눈 마을", price: 800, blurb: "소복소복 눈이 내리는 마을" },
+  { kind: "theme", id: "snow", name: "눈꽃 동산", price: 800, blurb: "소복소복 눈이 내리는 하얀 동산" },
 ];
 
 export const DEFAULT_THEME: ThemeId = "meadow";
@@ -120,7 +120,7 @@ export interface WalletState {
   todayEarned: number;
 }
 
-/** 마을 상태: 가진 간식 수, 산 소품(놓았는지), 가진 테마와 지금 테마 */
+/** 마당 상태: 가진 간식 수, 산 소품(놓았는지), 가진 테마와 지금 테마 */
 export interface InventoryState {
   treats: Record<TreatId, number>;
   decorations: Record<DecorationId, { owned: boolean; placed: boolean }>;

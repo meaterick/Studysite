@@ -119,7 +119,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC LIMIT 6",
     userId
   );
-  // 문제를 풀거나, 분야를 담거나, 마을에서 간식을 사고 먹인 가장 최근 시각(그 뒤로 사흘이 지나면 낮잠)
+  // 문제를 풀거나, 분야를 담거나, 상점에서 간식을 사고 먹인 가장 최근 시각(그 뒤로 사흘이 지나면 낮잠)
   const lastActive = get<{ t: string | null }>(
     `SELECT MAX(t) AS t FROM (
        SELECT MAX(created_at) AS t FROM reward_events WHERE user_id = ?

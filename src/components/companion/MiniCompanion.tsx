@@ -244,11 +244,11 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
               </p>
             )}
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
-              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 허브 마을에서 간식을 사 줄 수 있어요!`}
+              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 내 학습 허브에서 간식을 사 주거나 마당을 꾸밀 수 있어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
-                콩룡 마을로 →
+                내 학습 허브 →
               </Link>
               <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink">
                 접어두기

@@ -22,7 +22,7 @@ import {
 import { startOfTodayKst } from "./time";
 import { dayPhaseAt, type DayPhase } from "./world";
 
-// 콩알 지갑과 콩룡 마을 상점(서버 전용).
+// 콩알 지갑과 콩알 상점(서버 전용).
 //
 // 잔액은 따로 저장하지 않고 "문제를 풀어 번 콩알 − 상점에서 쓴 콩알"로 매번 계산한다. 그래서 보상 원장
 // (reward_events)만 있으면 이 기능 전에 푼 문제의 콩알도 바로 들어오고, 잔액이 어긋날 일이 없다.
@@ -108,7 +108,7 @@ function writeTheme(userId: string, themeId: ThemeId, stamp: string) {
 
 /**
  * 상점에서 하나를 산다. 간식은 한 번에 여러 개(최대 MAX_TREAT_BUY)까지, 소품·테마는 한 번만 살 수 있다.
- * 새로 산 소품은 바로 마을에 놓이고, 새로 산 테마는 바로 적용된다.
+ * 새로 산 소품은 바로 마당에 놓이고, 새로 산 테마는 바로 적용된다.
  */
 export function buyItem(userId: string, itemId: unknown, quantity: unknown = 1, now = Date.now()): BuyResult {
   const item = getShopItem(itemId);
@@ -241,7 +241,7 @@ export function feedTreat(userId: string, treatId: unknown, now = Date.now()): F
 
 // ─── 꾸미기 ──────────────────────────────────────────────────────
 
-/** 산 소품을 마을에 놓거나 치운다. 갖고 있지 않은 소품이면 false */
+/** 산 소품을 마당에 놓거나 치운다. 갖고 있지 않은 소품이면 false */
 export function setDecorationPlaced(userId: string, itemId: unknown, placed: boolean, now = Date.now()): boolean {
   const item = getShopItem(itemId);
   if (item?.kind !== "decoration") return false;
@@ -255,7 +255,7 @@ export function setDecorationPlaced(userId: string, itemId: unknown, placed: boo
   return res.changes > 0;
 }
 
-/** 가진 테마로 마을 풍경을 바꾼다. 들판은 처음부터 갖고 있다. 갖고 있지 않은 테마면 false */
+/** 가진 테마로 마당 풍경을 바꾼다. 들판은 처음부터 갖고 있다. 갖고 있지 않은 테마면 false */
 export function setTheme(userId: string, themeId: unknown, now = Date.now()): boolean {
   const theme = getTheme(themeId);
   if (!theme) return false;

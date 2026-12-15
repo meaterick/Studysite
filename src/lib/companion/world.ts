@@ -1,11 +1,11 @@
 import type { DecorationId, ThemeId } from "./shop";
 import { KST_OFFSET_MS } from "./time";
 
-// 콩룡 마을(내 학습 허브의 도트 월드) 배치표. 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
+// 콩룡의 마당: 내 학습 허브의 콩룡 방(카드 왼쪽 칸)을 채우는 작은 도트 풍경. 서버와 브라우저가 함께 쓰는 값만 둔다.
 //
-// 그림 크기와 위치는 모두 "월드 픽셀(wp)" 단위다. 화면에서는 CSS 변수 --px(3~5px)를 곱해 정수 배로 키우므로
-// 도트가 번지지 않는다. 그림 파일은 scripts/sprites/generate-world.py가 만들며, 크기가 이 표와 같은지
-// tests/companion에서 PNG 머리글을 읽어 확인한다.
+// 그림 크기와 위치는 "그림 픽셀(wp)" 단위다. 마당은 1wp를 화면 2px(YARD_SCALE)로, 콩룡은 3px로 그려
+// 주인공이 또렷하게 보이게 한다. 정수 배로만 키우므로 도트가 번지지 않는다. 그림 파일은
+// scripts/sprites/generate-world.py가 만들며, 크기가 이 표와 같은지 tests/companion에서 PNG 머리글로 확인한다.
 
 export interface WorldSprite {
   url: string;
@@ -22,8 +22,6 @@ export interface ThemeSprites {
   edge: WorldSprite;
   tree: WorldSprite;
   bush: WorldSprite;
-  /** 마을 땅이 아래 흙 단면(퀘스트 게시판)으로 넘어가는 띠 */
-  soilTop: WorldSprite;
 }
 
 function themeSprites(theme: ThemeId): ThemeSprites {
@@ -35,7 +33,6 @@ function themeSprites(theme: ThemeId): ThemeSprites {
     edge: sprite(`${base}/edge.png`, 32, 6),
     tree: sprite(`${base}/tree.png`, 44, 60),
     bush: sprite(`${base}/bush.png`, 24, 14),
-    soilTop: sprite(`${base}/soil-top.png`, 32, 12),
   };
 }
 
@@ -48,13 +45,11 @@ export const THEME_SPRITES: Record<ThemeId, ThemeSprites> = {
 export const WORLD_SPRITES = {
   house: sprite("/sprites/world/house.png", 60, 58),
   houseLight: sprite("/sprites/world/house-light.png", 60, 58),
-  board: sprite("/sprites/world/board.png", 40, 40),
   sun: sprite("/sprites/world/sun.png", 24, 24),
   moon: sprite("/sprites/world/moon.png", 20, 20),
   cloudBig: sprite("/sprites/world/cloud-1.png", 44, 18),
   cloudSmall: sprite("/sprites/world/cloud-2.png", 30, 13),
   lampGlow: sprite("/sprites/world/deco/lamp-glow.png", 32, 32),
-  soil: sprite("/sprites/world/soil.png", 32, 32),
 } as const;
 
 export const DECORATION_SPRITES: Record<DecorationId, WorldSprite> = {
@@ -69,57 +64,49 @@ export const DECORATION_SPRITES: Record<DecorationId, WorldSprite> = {
   balloon: sprite("/sprites/world/deco/balloon.png", 28, 40),
 };
 
-/** 버튼 아이콘 띠(12×12). 순서는 generate-world.py의 UI_ICONS와 같다. */
-export const UI_ICON_SPRITE = { url: "/sprites/ui-icons.png", size: 12, count: 6 } as const;
-export const UI_ICONS = { heart: 0, book: 1, pencil: 2, bag: 3, brush: 4, sparkle: 5 } as const;
-export type UiIconName = keyof typeof UI_ICONS;
-
-/** 마을 무대의 너비(wp). 화면이 더 넓으면 언덕과 땅이 양옆으로 이어지고, 좁으면 옆으로 밀어서 둘러본다. */
-export const STAGE_WIDTH = 256;
+/** 마당 그림 1wp가 화면에서 차지하는 px */
+export const YARD_SCALE = 2;
+/** 콩룡을 그리는 배율(마당보다 조금 크게 그려 표정이 잘 보이게 한다) */
+export const YARD_CHARACTER_SCALE = 3;
 /** 땅 띠의 높이(wp) */
-export const GROUND_HEIGHT = 64;
+export const YARD_GROUND = 40;
 
-/** 앞뒤 줄: 발끝이 땅 아래에서 몇 wp 위에 닿는지와 겹치는 순서 */
-export const ROWS = {
-  back: { feet: 60, z: 10 },
-  middle: { feet: 49, z: 20 },
-  walk: { feet: 36, z: 30 },
-  front: { feet: 21, z: 40 },
-} as const;
-export type RowName = keyof typeof ROWS;
-
-export interface Placement {
-  /** 무대 왼쪽에서 그림 가운데까지(wp) */
+/**
+ * 마당 속 자리. x는 마당 가운데에서 그림 가운데까지(wp, 오른쪽이 +), feet는 마당 아래쪽에서 발끝까지(wp),
+ * z는 겹치는 순서다. 방 너비(데스크톱 280px = 140wp)에 맞춰 가운데에 모아 두고, 방이 넓으면 양옆 나무가 더 보인다.
+ */
+export interface YardSpot {
   x: number;
-  row: RowName;
+  feet: number;
+  z: number;
 }
 
-/** 늘 있는 소품 자리 */
-export const FIXED_PLACEMENTS = {
-  treeLeft: { x: 22, row: "back" },
-  house: { x: 78, row: "back" },
-  bush: { x: 134, row: "back" },
-  board: { x: 178, row: "back" },
-  treeRight: { x: 236, row: "back" },
-} as const satisfies Record<string, Placement>;
+export const YARD_FIXED = {
+  treeFarLeft: { x: -118, feet: 38, z: 9 },
+  treeLeft: { x: -66, feet: 36, z: 10 },
+  house: { x: -30, feet: 36, z: 11 },
+  bush: { x: 26, feet: 36, z: 12 },
+  treeRight: { x: 64, feet: 36, z: 10 },
+  treeFarRight: { x: 120, feet: 38, z: 9 },
+} as const satisfies Record<string, YardSpot>;
 
 /** 꾸미기 소품 자리(열기구는 하늘에 뜬다) */
-export const DECORATION_PLACEMENTS: Record<DecorationId, Placement | { x: number; row: "sky" }> = {
-  flowers: { x: 30, row: "front" },
-  mushrooms: { x: 98, row: "front" },
-  fence: { x: 36, row: "middle" },
-  bench: { x: 160, row: "middle" },
-  lamp: { x: 115, row: "middle" },
-  pond: { x: 178, row: "front" },
-  swing: { x: 214, row: "middle" },
-  telescope: { x: 238, row: "front" },
-  balloon: { x: 50, row: "sky" },
+export const YARD_DECORATIONS: Record<DecorationId, YardSpot> = {
+  balloon: { x: 46, feet: 80, z: 5 },
+  swing: { x: 49, feet: 29, z: 21 },
+  fence: { x: 48, feet: 35, z: 13 },
+  lamp: { x: 22, feet: 25, z: 23 },
+  bench: { x: -50, feet: 24, z: 22 },
+  pond: { x: -12, feet: -4, z: 39 },
+  flowers: { x: -48, feet: 2, z: 40 },
+  mushrooms: { x: 34, feet: 1, z: 41 },
+  telescope: { x: 56, feet: 4, z: 42 },
 };
 
-/** 콩룡이 산책하는 범위(무대 wp, 그림 가운데 기준) */
-export const WALK_RANGE = { min: 44, max: 212 } as const;
+/** 콩룡이 서는 자리 */
+export const YARD_CHARACTER: YardSpot = { x: 0, feet: 10, z: 30 };
 
-// ─── 하루의 때(한국 시간) ─────────────────────────────────────────
+// ─── 하루의 빛 ───────────────────────────────────────────────────
 
 export type DayPhase = "dawn" | "day" | "sunset" | "night";
 

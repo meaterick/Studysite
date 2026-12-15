@@ -417,16 +417,15 @@ test("shop catalog, world sprites and day phases stay consistent", async () => {
   }
   assert.deepEqual(pngSize(pub(shop.TREAT_SPRITE.url)), { width: shop.TREAT_SPRITE.size * shop.TREAT_SPRITE.count, height: shop.TREAT_SPRITE.size });
   assert.deepEqual(pngSize(pub(shop.COIN_SPRITE.url)), { width: shop.COIN_SPRITE.size, height: shop.COIN_SPRITE.size });
-  assert.deepEqual(pngSize(pub(world.UI_ICON_SPRITE.url)), {
-    width: world.UI_ICON_SPRITE.size * world.UI_ICON_SPRITE.count,
-    height: world.UI_ICON_SPRITE.size,
-  });
-  assert.equal(Object.keys(world.UI_ICONS).length, world.UI_ICON_SPRITE.count);
-  assert.deepEqual(Object.keys(world.DECORATION_PLACEMENTS).sort(), shop.DECORATIONS.map((d) => d.id).sort());
-  for (const place of [...Object.values(world.FIXED_PLACEMENTS), ...Object.values(world.DECORATION_PLACEMENTS)]) {
-    assert.ok(place.x > 0 && place.x < world.STAGE_WIDTH, "props stand on the stage");
+  assert.deepEqual(Object.keys(world.YARD_DECORATIONS).sort(), shop.DECORATIONS.map((d) => d.id).sort());
+  // 데스크톱 콩룡 방(280px = 140wp) 안에 소품이 걸쳐 보이도록 가운데 가까이에 둔다.
+  const half = 280 / world.YARD_SCALE / 2;
+  for (const [id, spot] of Object.entries(world.YARD_DECORATIONS)) {
+    assert.ok(Math.abs(spot.x) < half, `${id} sits inside the desktop room`);
+    assert.ok(spot.feet + world.DECORATION_SPRITES[id as keyof typeof world.DECORATION_SPRITES].h <= 128, `${id} fits under the 256px ceiling`);
   }
-  assert.ok(world.WALK_RANGE.min < world.WALK_RANGE.max && world.WALK_RANGE.max < world.STAGE_WIDTH);
+  assert.ok(Math.abs(world.YARD_FIXED.house.x) < half);
+  assert.equal(Number.isInteger(world.YARD_SCALE) && Number.isInteger(world.YARD_CHARACTER_SCALE), true, "whole-pixel scales keep dots crisp");
 
   // 한국 시간 기준 하루의 빛: 새벽 5~7시, 낮 7~17시, 노을 17~19시, 밤 19~5시
   const kst = (h: number, m = 0) => Date.UTC(2026, 11, 15, h - 9, m);
@@ -513,7 +512,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   }
   assert.equal(getWallet(user.id).balance, earned - 30);
 
-  // 소품은 한 번만 사고, 사자마자 마을에 놓인다.
+  // 소품은 한 번만 사고, 사자마자 마당에 놓인다.
   const bench = buyItem(user.id, "bench");
   assert.equal(bench.ok, true);
   if (bench.ok) assert.deepEqual(bench.inventory.decorations.bench, { owned: true, placed: true });
@@ -617,7 +616,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   const unlocks = JSON.parse(get<{ unlocks_json: string }>("SELECT unlocks_json FROM character_state WHERE user_id = ?", egg.id)!.unlocks_json);
   assert.ok(unlocks.includes("stage:2"));
 
-  // 오래 쉬다 돌아와 마을에서 간식을 사 먹이면 그 뒤로는 낮잠을 자지 않는다.
+  // 오래 쉬다 돌아와 상점에서 간식을 사 먹이면 그 뒤로는 낮잠을 자지 않는다.
   const { SLEEP_AFTER_MS } = await import("../../src/lib/companion/engine");
   const napper = await findOrCreateGoogleUser({ email: "napper@example.com", subject: "sub-napper-1", name: "낮잠" });
   run(

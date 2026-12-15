@@ -1,6 +1,5 @@
 import { REWARD_SNACK, SNACK_SPRITE, type RewardSourceKind } from "@/lib/companion/rules";
 import { COIN_SPRITE, TREAT_SPRITE, getTreat, type TreatId } from "@/lib/companion/shop";
-import { UI_ICON_SPRITE, UI_ICONS, type UiIconName } from "@/lib/companion/world";
 
 /** 한 줄로 늘어놓은 도트 아이콘 띠에서 index번째 칸을 정수 배로 키워 그린다. 장식이므로 숨긴다. */
 function SheetIcon({
@@ -45,13 +44,6 @@ export function TreatIcon({ id, scale = 2, className = "" }: { id: TreatId; scal
   const treat = getTreat(id);
   return (
     <SheetIcon url={TREAT_SPRITE.url} size={TREAT_SPRITE.size} count={TREAT_SPRITE.count} index={treat?.icon ?? 0} scale={scale} className={className} />
-  );
-}
-
-/** 마을 버튼 아이콘(하트·책·연필·가방·붓·반짝이) */
-export function UiIcon({ name, scale = 2, className = "" }: { name: UiIconName; scale?: 1 | 2 | 3; className?: string }) {
-  return (
-    <SheetIcon url={UI_ICON_SPRITE.url} size={UI_ICON_SPRITE.size} count={UI_ICON_SPRITE.count} index={UI_ICONS[name]} scale={scale} className={className} />
   );
 }
 

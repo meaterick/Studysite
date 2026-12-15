@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
 """
-콩룡 마을(내 학습 허브의 도트 월드) 스프라이트 생성기.
+콩룡의 마당(내 학습 허브 캐릭터 카드 안의 작은 도트 풍경) 스프라이트 생성기.
 
-허브 화면 전체를 채우는 도트 마을의 배경 타일, 집·나무·게시판, 상점에서 사는 꾸미기 소품,
-콩알로 사 먹이는 간식, 콩알 동전과 버튼 아이콘을 만든다. 캐릭터 시트를 만드는 generate-sprites.py의
+캐릭터 칸 뒤에 깔리는 언덕·땅 타일과 집·나무, 콩알 상점에서 사서 마당에 놓는 꾸미기 소품,
+콩알로 사 먹이는 간식, 콩알 동전을 만든다. 캐릭터 시트를 만드는 generate-sprites.py의
 팔레트·도형·PNG 저장 함수를 그대로 가져다 쓴다(같은 외곽선·광원으로 한 세계처럼 보이게).
 
-- 테마별 지형: public/sprites/world/{meadow,sakura,snow}/{far,near,ground,edge,tree,bush,soil-top}.png
+- 테마별 지형: public/sprites/world/{meadow,sakura,snow}/{far,near,ground,edge,tree,bush}.png
   far·near는 가로로 이어 붙여도 끊기지 않는 띠, ground는 가로세로로 반복하는 타일
-- 고정 소품: public/sprites/world/{house,house-light,board,sun,moon,cloud-1,cloud-2,soil}.png
+- 고정 소품: public/sprites/world/{house,house-light,sun,moon,cloud-1,cloud-2}.png
 - 꾸미기 소품: public/sprites/world/deco/{flowers,mushrooms,fence,bench,lamp,lamp-glow,pond,swing,telescope,balloon}.png
 - 간식: public/sprites/treats.png (16×16 × 6개 = 96×16, src/lib/companion/shop.ts의 TREATS 순서)
 - 콩알 동전: public/sprites/coin.png (12×12)
-- 버튼 아이콘: public/sprites/ui-icons.png (12×12 × 6개 = 72×12, src/lib/companion/world.ts의 UI_ICONS 순서)
 
 크기는 src/lib/companion/world.ts의 WORLD_SPRITES와 같아야 한다(테스트가 PNG 머리글을 읽어 확인한다).
 Python 표준 라이브러리만 쓰고, 난수 대신 정수 해시를 써서 언제 실행해도 같은 결과를 만든다.
@@ -104,7 +103,7 @@ THEMES: dict[str, dict[str, list[Color]]] = {
         "leaf": [hexc("#ffeaf2"), hexc("#ffc4da"), hexc("#f79abf"), hexc("#d977a1")],
         "dots": [hexc("#ffffff"), hexc("#ffc8dc"), hexc("#ff9fc2")],
     },
-    # 눈 마을
+    # 눈꽃 동산
     "snow": {
         "far": [hexc("#f4f8ff"), hexc("#e2ebfa"), hexc("#ccdaf2"), hexc("#b6c8ea")],
         "near": [hexc("#ffffff"), hexc("#eaf2fd"), hexc("#d3e2f6"), hexc("#b9cdea")],
@@ -327,59 +326,6 @@ def draw_bush(theme: str) -> Canvas:
     return c
 
 
-DIRT = [hexc("#b98a62"), hexc("#9c6f4d"), hexc("#82593e"), hexc("#694633")]
-
-
-def draw_soil() -> Canvas:
-    """퀘스트 게시판 뒤의 흙 단면(32×32): 자갈과 잔뿌리가 박힌 흙. 가로세로로 이어 붙인다."""
-    n = 32
-    c = Canvas(n, n)
-    for y in range(n):
-        for x in range(n):
-            r = h32(x, y, 60)
-            c.set(x, y, DIRT[2] if r < 0.12 else DIRT[1])
-    # 지층 물결(가로로 이어지게 sin 주기를 32에 맞춘다)
-    for x in range(n):
-        y0 = int(round(9 + 2 * math.sin((x + 0.5) / n * 2 * math.pi)))
-        y1 = int(round(24 + 1.5 * math.sin((x + 0.5) / n * 4 * math.pi + 1.0)))
-        c.set(x, y0, DIRT[2])
-        c.set(x, y1, DIRT[3])
-    # 자갈
-    for (x, y, rx, ry) in ((6, 4, 2.2, 1.6), (21, 15, 2.6, 1.8), (12, 29, 1.8, 1.3), (28, 27, 1.6, 1.2)):
-        m = ellipse(x, y, rx, ry)
-        for (px_, py_) in m:
-            c.set(px_ % n, py_ % n, STONE[2])
-        for (px_, py_) in edge(m):
-            if py_ >= y:
-                c.set(px_ % n, py_ % n, STONE[3])
-        c.set(int(x - 1) % n, int(y - 1) % n, STONE[0])
-    # 잔뿌리
-    for (x, y) in ((15, 2), (16, 3), (16, 4), (17, 5), (3, 17), (4, 18), (4, 19), (25, 7), (26, 8)):
-        c.set(x, y, hexc("#d9b98a"))
-    return c
-
-
-def draw_soil_top(theme: str) -> Canvas:
-    """마을 땅이 흙 단면으로 넘어가는 띠(32×12): 위는 땅 색, 아래로 물결치며 흙이 드러난다."""
-    w, h = 32, 12
-    c = Canvas(w, h)
-    pal = THEMES[theme]["ground"]
-    for x in range(w):
-        cut = int(round(6 + 1.6 * math.sin((x + 0.5) / w * 2 * math.pi) + 0.9 * math.sin((x + 0.5) / w * 6 * math.pi)))
-        for y in range(h):
-            if y < cut:
-                c.set(x, y, pal[1])
-            elif y == cut:
-                c.set(x, y, pal[3])
-            elif y == cut + 1:
-                c.set(x, y, DIRT[3])
-            else:
-                c.set(x, y, DIRT[1] if h32(x, y, 61) > 0.12 else DIRT[2])
-        if cut > 1 and h32(x, 62) < 0.3:
-            c.set(x, cut - 1, pal[2])
-    return c
-
-
 # ─── 하늘 ────────────────────────────────────────────────────────
 
 
@@ -439,7 +385,7 @@ def draw_cloud(big: bool) -> Canvas:
     return c
 
 
-# ─── 집과 게시판 ──────────────────────────────────────────────────
+# ─── 콩룡의 집 ────────────────────────────────────────────────────
 
 
 def draw_house() -> Canvas:
@@ -548,43 +494,6 @@ def draw_house_light() -> Canvas:
     # 문틈
     for y in range(42, 53):
         c.set(30, y, alpha(LIT[1], 200))
-    return c
-
-
-def draw_board() -> Canvas:
-    """퀘스트 게시판: 작은 지붕을 얹은 나무 알림판에 쪽지가 붙어 있다."""
-    w, h = 40, 40
-    c = Canvas(w, h)
-    for px_ in (7, 30):
-        post = rect(px_, 14, 4, 25)
-        flat(c, post, WOOD[2])
-        for y in range(15, 38):
-            c.set(px_ + 1, y, WOOD[1])
-    board = rect(3, 12, 34, 20)
-    flat(c, board, WOOD[1])
-    for (x, y) in board - edge(board):
-        if y % 5 == 1:
-            c.set(x, y, WOOD[2])
-        elif x <= 5:
-            c.set(x, y, WOOD[0])
-    # 지붕
-    roof: Mask = set()
-    for y in range(4, 12):
-        half = 8 + (y - 4) * 1.6
-        for x in range(int(20 - half), int(20 + half)):
-            roof.add((x, y))
-    paint(c, roof, MINT, (14, 6), (16, 6))
-    # 쪽지 세 장
-    notes = [(6, 15, 9, 10, PAPER[1]), (17, 14, 8, 9, SUNNY[0]), (27, 16, 8, 10, PINK[0])]
-    for (x0, y0, nw, nh, col) in notes:
-        m = rect(x0, y0, nw, nh)
-        flat(c, m, col, outline=hexc("#b7a58f"))
-        for yy in range(y0 + 3, y0 + nh - 1, 2):
-            for xx in range(x0 + 2, x0 + nw - 2):
-                c.set(xx, yy, hexc("#c9bba8") if (xx + yy) % 5 else hexc("#e2d6c4"))
-        c.set(x0 + nw // 2, y0, S.BERRY[2])
-    # 별 스티커
-    stamp(c, 19, 20, [".y.", "yyy", ".y."], {"y": SUNNY[2]})
     return c
 
 
@@ -945,7 +854,7 @@ def treat_starcandy(c: Canvas):
 TREATS = [treat_apple, treat_milk, treat_donut, treat_pudding, treat_icecream, treat_starcandy]
 
 
-# ─── 콩알 동전과 버튼 아이콘 ──────────────────────────────────────
+# ─── 콩알 동전 ──────────────────────────────────────────────
 
 
 def draw_coin() -> Canvas:
@@ -961,95 +870,6 @@ def draw_coin() -> Canvas:
     c.set(3, 3, WHITE)
     c.set(4, 2, GOLD[0])
     return c
-
-
-def icon_hand(c: Canvas, ox: int):
-    heart = ["HH.HH", "HwHHH", "HHHHH", ".HHH.", "..H.."]
-    stamp(c, ox + 1, 1, ["oo.oo.", "oHHoHHo"[:0]], {"o": OL})
-    m: Mask = set()
-    for j, row in enumerate(heart):
-        for i, ch in enumerate(row):
-            if ch != ".":
-                for (dx, dy) in ((0, 0), (1, 0), (0, 1), (1, 1)):
-                    m.add((ox + 1 + i * 2 + dx - 0, 1 + j * 2 + dy))
-    m = {(x, y) for (x, y) in m if x < ox + 12 and y < 12}
-    flat(c, m, hexc("#ff6f9a"))
-    c.set(ox + 3, 3, WHITE)
-    c.set(ox + 4, 3, hexc("#ffc2d4"))
-
-
-def icon_book(c: Canvas, ox: int):
-    cover = rect(ox + 1, 1, 10, 10)
-    flat(c, cover, S.BOOK[1])
-    for y in range(2, 10):
-        c.set(ox + 2, y, S.BOOK[0])
-        c.set(ox + 3, y, S.BOOK[3])
-    stamp(c, ox + 5, 4, ["y.y", "yyy", ".y."], {"y": SUNNY[1]})
-    for x in range(ox + 4, ox + 10):
-        c.set(x, 10, PAPER[1])
-
-
-def icon_pencil(c: Canvas, ox: int):
-    rows = [
-        "........ooo.",
-        ".......orrro",
-        "......oyyroo",
-        ".....oyyyo..",
-        "....oyyyo...",
-        "...oyyyo....",
-        "..oyyyo.....",
-        ".owyyo......",
-        ".owwo.......",
-        "oddo........",
-        "ooo.........",
-    ]
-    stamp(c, ox, 0, rows, {"o": OL, "r": ROOF[1], "y": SUNNY[2], "w": hexc("#f6d9b0"), "d": hexc("#5b4a6e")})
-
-
-def icon_bag(c: Canvas, ox: int):
-    body = rect(ox + 1, 4, 10, 8)
-    flat(c, body, MINT[1])
-    for (x, y) in body - edge(body):
-        if x <= ox + 3:
-            c.set(x, y, MINT[0])
-    for (x, y) in ((ox + 4, 3), (ox + 4, 2), (ox + 5, 1), (ox + 6, 1), (ox + 7, 2), (ox + 7, 3)):
-        c.set(x, y, OL)
-    stamp(c, ox + 4, 6, [".oo.", "o..o", ".oo."], {"o": GOLD[2]})
-
-
-def icon_brush(c: Canvas, ox: int):
-    rows = [
-        "........oo..",
-        ".......owwo.",
-        "......owwwo.",
-        ".....owwo...",
-        "....obbo....",
-        "...obbo.....",
-        "..oppo......",
-        ".oppo.......",
-        "oppo........",
-        "opo.........",
-        "oo..........",
-    ]
-    stamp(c, ox, 0, rows, {"o": OL, "w": WOOD[1], "b": METAL[1], "p": PINK[2]})
-
-
-def icon_sparkle(c: Canvas, ox: int):
-    rows = [
-        ".....o......",
-        "....oyo.....",
-        "....oyo.....",
-        "..ooyWyoo...",
-        ".oyyWWWyyo..",
-        "..ooyWyoo...",
-        "....oyo...o.",
-        "....oyo..oyo",
-        ".....o....o.",
-    ]
-    stamp(c, ox, 1, rows, {"o": OL, "y": SUNNY[2], "W": SUNNY[0]})
-
-
-UI_ICONS = [icon_hand, icon_book, icon_pencil, icon_bag, icon_brush, icon_sparkle]
 
 
 # ─── 저장 ────────────────────────────────────────────────────────
@@ -1073,13 +893,6 @@ def strip(fns, size: int) -> Canvas:
     return sheet
 
 
-def icon_strip() -> Canvas:
-    sheet = Canvas(12 * len(UI_ICONS), 12)
-    for i, fn in enumerate(UI_ICONS):
-        fn(sheet, i * 12)
-    return sheet
-
-
 def main():
     outputs: list[str] = []
     for theme in THEMES:
@@ -1089,11 +902,8 @@ def main():
         outputs.append(save(f"world/{theme}/edge.png", draw_edge(theme)))
         outputs.append(save(f"world/{theme}/tree.png", draw_tree(theme)))
         outputs.append(save(f"world/{theme}/bush.png", draw_bush(theme)))
-        outputs.append(save(f"world/{theme}/soil-top.png", draw_soil_top(theme)))
-    outputs.append(save("world/soil.png", draw_soil()))
     outputs.append(save("world/house.png", draw_house()))
     outputs.append(save("world/house-light.png", draw_house_light()))
-    outputs.append(save("world/board.png", draw_board()))
     outputs.append(save("world/sun.png", draw_sun()))
     outputs.append(save("world/moon.png", draw_moon()))
     outputs.append(save("world/cloud-1.png", draw_cloud(True)))
@@ -1113,7 +923,6 @@ def main():
         outputs.append(save(f"world/deco/{name}.png", fn()))
     outputs.append(save("treats.png", strip(TREATS, 16)))
     outputs.append(save("coin.png", draw_coin()))
-    outputs.append(save("ui-icons.png", icon_strip()))
     total = 0
     for out in outputs:
         size = os.path.getsize(out)
