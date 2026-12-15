@@ -406,26 +406,13 @@ test("shop catalog, world sprites and day phases stay consistent", async () => {
   assert.ok(shop.eatLine(donut, 7).length > 0, "rolls out of range stay in the list");
 
   // 그림 파일 크기가 화면 배치에 쓰는 크기와 같아야 도트가 뭉개지지 않는다.
-  const sprites = [
-    ...Object.values(world.THEME_SPRITES).flatMap((t) => Object.values(t)),
-    ...Object.values(world.WORLD_SPRITES),
-    ...Object.values(world.DECORATION_SPRITES),
-  ];
+  const sprites = [...Object.values(world.SKY_SPRITES), ...Object.values(world.SEASON_HILLS).flatMap((h) => [h.far, h.near])];
   for (const sp of sprites) {
     const size = pngSize(pub(sp.url));
     assert.deepEqual(size, { width: sp.w, height: sp.h }, sp.url);
   }
   assert.deepEqual(pngSize(pub(shop.TREAT_SPRITE.url)), { width: shop.TREAT_SPRITE.size * shop.TREAT_SPRITE.count, height: shop.TREAT_SPRITE.size });
   assert.deepEqual(pngSize(pub(shop.COIN_SPRITE.url)), { width: shop.COIN_SPRITE.size, height: shop.COIN_SPRITE.size });
-  assert.deepEqual(Object.keys(world.YARD_DECORATIONS).sort(), shop.DECORATIONS.map((d) => d.id).sort());
-  // 데스크톱 콩룡 방(280px = 140wp) 안에 소품이 걸쳐 보이도록 가운데 가까이에 둔다.
-  const half = 280 / world.YARD_SCALE / 2;
-  for (const [id, spot] of Object.entries(world.YARD_DECORATIONS)) {
-    assert.ok(Math.abs(spot.x) < half, `${id} sits inside the desktop room`);
-    assert.ok(spot.feet + world.DECORATION_SPRITES[id as keyof typeof world.DECORATION_SPRITES].h <= 128, `${id} fits under the 256px ceiling`);
-  }
-  assert.ok(Math.abs(world.YARD_FIXED.house.x) < half);
-  assert.equal(Number.isInteger(world.YARD_SCALE) && Number.isInteger(world.YARD_CHARACTER_SCALE), true, "whole-pixel scales keep dots crisp");
 
   // 한국 시간 기준 하루의 빛: 새벽 5~7시, 낮 7~17시, 노을 17~19시, 밤 19~5시
   const kst = (h: number, m = 0) => Date.UTC(2026, 11, 15, h - 9, m);
@@ -445,6 +432,118 @@ test("shop catalog, world sprites and day phases stay consistent", async () => {
   assert.equal(world.dayPhaseAt(Number.NaN), "day", "a broken clock falls back to the epoch (09:00 KST)");
 });
 
+test("the study town grows with the companion, raises field buildings and follows Korean seasons and weather", async () => {
+  const town = await import("../../src/lib/companion/town");
+  const world = await import("../../src/lib/companion/world");
+  const { getCompanionDefinition } = await import("../../src/lib/companion/catalog");
+  const { MAX_LEVEL } = await import("../../src/lib/companion/rules");
+  const { FIELDS } = await import("../../src/content/catalog");
+  const pub = (url: string) => path.join(process.cwd(), "public", url);
+
+  // 그림 시트 크기 = 한 칸 크기 × 칸 수(주민 시트는 콩 다섯 줄)
+  for (const [id, sp] of Object.entries(town.TOWN_SPRITES)) {
+    const rows = id === "villagers" ? town.BEAN_KINDS : 1;
+    assert.deepEqual(pngSize(pub(sp.url)), { width: sp.w * sp.frames, height: sp.h * rows }, sp.url);
+  }
+  assert.equal(town.TOWN_SPRITES.villagers.frames, town.VILLAGER_FRAMES.length);
+  assert.equal(Number.isInteger(town.TOWN_SCALE), true, "whole-pixel scale keeps dots crisp");
+
+  // 마을 단계는 콩룡의 여섯 모습과 같은 레벨에서 바뀌고, 분야마다 건물이 하나씩 있다.
+  const def = getCompanionDefinition();
+  assert.deepEqual(town.TOWN_TIERS.map((t) => t.minLevel), def.stages.map((st) => st.minLevel));
+  assert.deepEqual([...town.FIELD_ORDER].sort(), FIELDS.map((f) => f.slug).sort());
+  assert.equal(town.tierForLevel(1).name, "모닥불 야영지");
+  assert.equal(town.tierForLevel(36).tier, 6);
+  assert.deepEqual(town.nextUnlock(1), { level: 2, names: ["장작더미"] });
+  assert.equal(town.nextUnlock(MAX_LEVEL), null);
+  assert.deepEqual(town.unlockProgress(1, 0), { pct: 0, left: 10 });
+  assert.equal(town.unlockProgress(MAX_LEVEL, 999999), null);
+
+  const kst = (y: number, mo: number, d: number, h = 12) => Date.UTC(y, mo - 1, d, h - 9);
+  const allDecor = { flowers: true, mushrooms: true, fence: true, bench: true, lamp: true, pond: true, swing: true, telescope: true, balloon: true };
+  const plan = (level: number, affinity: Record<string, number> = {}, extra: Partial<Parameters<typeof town.planTown>[0]> = {}) =>
+    town.planTown({ level, affinity, placed: {}, theme: "meadow", now: kst(2026, 12, 15), festival: false, seed: 77, ...extra });
+
+  // 레벨이 오르면 건물·주민은 줄지 않고 늘어난다(무처벌). 건물끼리 겹치지 않고 모두 마을 안에 있다.
+  const everyField = Object.fromEntries(town.FIELD_ORDER.map((f, i) => [f, i % 2 === 0 ? 500 : 0]));
+  let last = { buildings: 0, population: 0, width: 0 };
+  for (let level = 1; level <= MAX_LEVEL; level++) {
+    const p = plan(level, everyField, { placed: allDecor });
+    assert.ok(p.buildings >= last.buildings, `Lv.${level} keeps every building`);
+    assert.ok(p.population >= last.population, `Lv.${level} keeps every villager`);
+    assert.ok(p.width >= last.width && p.width >= town.TOWN_MIN_WIDTH && p.width % 2 === 0, `Lv.${level} width`);
+    last = p;
+    const row = p.props.filter((x) => x.layer === "land" && (x.z === 60 || x.z === 62));
+    const spans = row.map((x) => [x.x, x.x + town.TOWN_SPRITES[x.sprite].w, x.id] as const).sort((a, b) => a[0] - b[0]);
+    spans.forEach((sp, i) => i > 0 && assert.ok(sp[0] >= spans[i - 1][1], `Lv.${level}: ${sp[2]} overlaps ${spans[i - 1][2]}`));
+    for (const x of p.props) {
+      const w = town.TOWN_SPRITES[x.sprite].w;
+      assert.ok(x.x >= -p.width / 2 - w && x.x + w <= p.width / 2 + w, `Lv.${level}: ${x.id} inside the town`);
+    }
+    assert.equal(p.villagers.length, p.population);
+    assert.ok(p.population <= town.MAX_VILLAGERS);
+    for (const v of p.villagers) {
+      assert.ok(p.pois[v.job], `Lv.${level}: ${v.name} has a job`);
+      assert.ok(v.lane >= town.LANE_MIN && v.lane <= town.LANE_MAX);
+    }
+    assert.equal(new Set(p.villagers.map((v) => v.name)).size, p.villagers.length, "villager names are unique");
+  }
+  assert.equal(plan(1).population, 2);
+  assert.equal(plan(1).props.filter((x) => x.building).length, 1, "a lone tent by the campfire");
+  assert.ok(plan(36).props.some((x) => x.id === "castle"));
+  assert.ok(!plan(35).props.some((x) => x.id === "castle"));
+  assert.deepEqual(plan(20, { python: 1 }), plan(20, { python: 1 }), "the same input draws the same town");
+
+  // 분야 건물은 그 분야를 60 XP 넘게 공부해야 세워진다.
+  const almost = plan(5, { python: town.FIELD_BUILDING_XP - 1 });
+  assert.equal(almost.fields.find((f) => f.field === "python")?.built, false);
+  const built = plan(5, { python: town.FIELD_BUILDING_XP, math: 9999 });
+  assert.equal(built.fields.find((f) => f.field === "python")?.built, true);
+  assert.equal(typeof built.fields.find((f) => f.field === "math")?.door, "number");
+  assert.ok(built.pois.some((x) => x.kind === "study" && x.field === "python"));
+  assert.ok(built.props.some((x) => x.sprite === "clocktower"));
+
+  // 상점 소품은 놓은 것만 마을에 그린다.
+  assert.equal(plan(10).props.some((x) => x.sprite.startsWith("deco-")), false);
+  const decorated = plan(10, {}, { placed: allDecor });
+  for (const sprite of ["deco-flowers", "deco-mushroom", "deco-fence", "deco-bench", "deco-lamp", "deco-pond", "deco-swing", "deco-telescope"]) {
+    assert.ok(decorated.props.some((x) => x.sprite === sprite), sprite);
+  }
+  assert.equal(decorated.balloon, true);
+
+  // 한국 시간의 진짜 계절과 하루 단위 날씨. 벚꽃 동산은 늘 봄, 눈꽃 동산은 늘 겨울이다.
+  assert.equal(world.seasonAt(kst(2026, 3, 1, 0)), "spring");
+  assert.equal(world.seasonAt(kst(2026, 2, 28, 23)), "winter");
+  assert.equal(world.seasonAt(kst(2026, 8, 31, 23)), "summer");
+  assert.equal(world.seasonAt(kst(2026, 10, 10)), "autumn");
+  assert.equal(world.seasonForTheme("sakura", kst(2026, 12, 15)), "spring");
+  assert.equal(world.seasonForTheme("snow", kst(2026, 7, 1)), "winter");
+  assert.equal(world.seasonForTheme("meadow", kst(2026, 7, 1)), "summer");
+  for (let d = 1; d <= 60; d++) {
+    const winter = world.weatherAt(kst(2026, 12, 1) + d * 864e5, "winter");
+    const summer = world.weatherAt(kst(2026, 6, 1) + d * 864e5, "summer");
+    assert.notEqual(winter, "rain", "winter snows instead of raining");
+    assert.notEqual(summer, "snow");
+    assert.equal(world.weatherAt(kst(2026, 12, 1, 1) + d * 864e5, "winter"), world.weatherAt(kst(2026, 12, 1, 23) + d * 864e5, "winter"), "weather holds all day");
+  }
+  assert.equal(world.isMarketDay(kst(2026, 12, 19)), true, "Saturday market");
+  assert.equal(world.isMarketDay(kst(2026, 12, 20)), true, "Sunday market");
+  assert.equal(world.isMarketDay(kst(2026, 12, 15)), false);
+  assert.ok(plan(9, {}, { now: kst(2026, 12, 19) }).props.some((x) => x.id === "market-1"));
+  assert.equal(plan(9, {}, { theme: "snow", now: kst(2026, 7, 1) }).props.find((x) => x.id === "hut-1")?.frame, 1, "snowy roofs in winter");
+
+  // 주민의 말과 마을 소식은 조사까지 자연스럽다.
+  const p3 = plan(3, { python: 20 });
+  const ctx = { plan: p3, nickname: "콩이", townName: "콩이네 마을", fieldTitles: { python: "파이썬" } };
+  for (let i = 0; i < 40; i++) assert.ok(town.villagerLine(ctx, p3.villagers[0], i / 40).length > 0);
+  assert.ok(town.villagerLine(ctx, p3.villagers[0], 7).length > 0, "rolls out of range stay in the list");
+  const news = town.townNews({ ...ctx, xp: 85, deliveredToday: 2 });
+  assert.ok(news.includes("Lv.4가 되면 우물이 생겨요. 5 XP 남았어요."), news.join(" / "));
+  assert.ok(news.includes("Lv.7이 되면 마을이 오순도순 마을로 커져요."));
+  assert.ok(news.includes("파이썬 공부를 40 XP 더 하면 파이썬 학당이 세워져요."));
+  assert.equal(town.townSeed("same"), town.townSeed("same"));
+});
+
 test("coins: wallet from solved problems, shop purchases, feeding, decorations, themes and deletion", async () => {
   const { findOrCreateGoogleUser, deleteUser } = await import("../../src/lib/userStore");
   const { get, run } = await import("../../src/lib/db");
@@ -457,6 +556,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   const user = await findOrCreateGoogleUser({ email: "coins@example.com", subject: "sub-coins-1", name: "콩알부자" });
   const fresh = getWallet(user.id);
   assert.deepEqual(fresh, { balance: 0, earned: 0, spent: 0, todayEarned: 0 });
+  assert.equal(getWorldSnapshot(user.id).festival, false, "no milestone, no festival");
   const blank = getInventory(user.id);
   assert.equal(blank.theme, "meadow");
   assert.deepEqual(blank.themes, ["meadow"]);
@@ -512,7 +612,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   }
   assert.equal(getWallet(user.id).balance, earned - 30);
 
-  // 소품은 한 번만 사고, 사자마자 마당에 놓인다.
+  // 소품은 한 번만 사고, 사자마자 마을에 놓인다.
   const bench = buyItem(user.id, "bench");
   assert.equal(bench.ok, true);
   if (bench.ok) assert.deepEqual(bench.inventory.decorations.bench, { owned: true, placed: true });
@@ -530,6 +630,8 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
     user.id,
     new Date().toISOString()
   );
+  assert.equal(getWorldSnapshot(user.id).festival, true, "finishing a module opens a town festival");
+  assert.equal(getWorldSnapshot(user.id, Date.now() + 4 * 864e5).festival, false, "the festival lasts three days");
   const sakura = buyItem(user.id, "sakura");
   assert.equal(sakura.ok, true);
   if (sakura.ok) {

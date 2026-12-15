@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import Link from "next/link";
 import { FIELDS, getField, type Field } from "@/content/catalog";
 import { getLesson } from "@/content/course";
@@ -9,6 +10,8 @@ import { getCompanionDefinition } from "@/lib/companion/catalog";
 import { companionGreeting, josa } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
 import { getWorldSnapshot } from "@/lib/companion/economy";
+import { startOfTodayKst } from "@/lib/companion/time";
+import { townSeed } from "@/lib/companion/town";
 import PixelStage from "@/components/companion/PixelStage";
 import PixelSprite from "@/components/companion/PixelSprite";
 import FieldPinButton from "@/components/companion/FieldPinButton";
@@ -44,8 +47,9 @@ function resolveResumeLesson(field: Field, lastLessonId: string, record: ReturnT
 
 function LearningHub({ userId, userName }: { userId: string; userName: string }) {
   const record = getLearningRecord(userId);
-  const snapshot = getCompanionSnapshot(userId);
   const world = getWorldSnapshot(userId);
+  const now = world.now;
+  const snapshot = getCompanionSnapshot(userId, now);
   const def = getCompanionDefinition(snapshot.characterId);
   const userFields = getUserFields(userId);
   const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
@@ -80,6 +84,18 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     fieldTitle: getField(r.fieldSlug)?.title ?? r.fieldSlug,
     xpDelta: r.xpDelta,
   }));
+
+  // 콩룡 마을: 최근 보상은 하늘에서 내려오는 간식 꾸러미가 된다. 본 꾸러미는 브라우저가 기억한다(사용자마다 다른 이름).
+  const todayStart = startOfTodayKst(now);
+  const parcels = snapshot.recentRewards.map((r) => ({
+    id: `${r.sourceKind}:${r.sourceId}`,
+    kind: r.sourceKind,
+    field: r.fieldSlug,
+    xp: r.xpDelta,
+    at: r.createdAt,
+    today: r.createdAt >= todayStart,
+  }));
+  const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
 
   // 내 학습 분야: 핀 고정되었거나 자동 채점 진행 이력이 있는 분야(최근 활동 순)
   const myFields = FIELDS.filter((f) => {
@@ -124,9 +140,13 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         album={album}
         affinities={affinities}
         recentRewards={recentRewards}
-        phase={world.phase}
         wallet={world.wallet}
         inventory={world.inventory}
+        now={now}
+        townSeed={townSeed(townKey)}
+        festival={world.festival}
+        parcels={parcels}
+        storageKey={`kong-town:${townKey}`}
       />
 
       {/* 내가 선택한 / 진행 중인 학습 분야 */}

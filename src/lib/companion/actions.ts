@@ -40,7 +40,7 @@ export async function renameCompanionAction(rawNickname: string) {
   return { ok: true as const, nickname };
 }
 
-// ─── 콩알 상점: 간식·마당 꾸미기 ─────────────────────────────────
+// ─── 콩알 상점: 간식·마을 꾸미기 ─────────────────────────────────
 
 const BUY_ERRORS: Record<BuyFailure, (missing: number) => string> = {
   unknown_item: () => "상점에 없는 물건이에요.",
@@ -80,7 +80,7 @@ export async function feedTreatAction(treatId: string) {
   return { ok: true as const, treatId: res.treatId, remaining: res.remaining, growth: res.growth };
 }
 
-/** 산 소품을 마당에 놓거나 치운다. */
+/** 산 소품을 마을에 놓거나 치운다. */
 export async function placeDecorationAction(itemId: string, placed: boolean) {
   const user = await requireUser("/");
   if (badId(itemId) || typeof placed !== "boolean") return { ok: false as const, error: "소품을 다시 확인해 주세요." };
@@ -91,7 +91,7 @@ export async function placeDecorationAction(itemId: string, placed: boolean) {
   return { ok: true as const, itemId, placed };
 }
 
-/** 가진 테마로 마당 풍경을 바꾼다. */
+/** 가진 풍경(테마)으로 마을의 계절을 바꾼다. */
 export async function setThemeAction(themeId: string) {
   const user = await requireUser("/");
   if (badId(themeId)) return { ok: false as const, error: "없는 테마예요." };
