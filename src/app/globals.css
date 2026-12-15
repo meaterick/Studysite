@@ -1101,3 +1101,689 @@ html[data-motion="full"] body:has(.journey) header {
   backdrop-filter: none;
 }
 
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   콩룡 마을: 로그인 홈(내 학습 허브)을 화면 가득 채우는 도트 월드와 그 아래 퀘스트 게시판.
+   그림은 scripts/sprites/generate-world.py가 만들고, 배치는 src/lib/companion/world.ts를 따른다.
+   모든 그림 길이는 월드 픽셀 --px(3~5px)의 정수 배라서 도트가 번지지 않는다.
+   마을은 사이트의 밝은/어두운 테마와 상관없이 자기 색(하늘은 한국 시간의 낮·노을·밤)을 쓴다.
+   ───────────────────────────────────────────────────────────────────────────── */
+.village-root {
+  --px: 3px;
+  --ink: #2b2141;
+  --ink-soft: #5b4a6e;
+  --paper: #fffaf0;
+  --paper-2: #f1e4cd;
+  --ui: 3px;
+  color: var(--ink);
+  font-family: var(--font-pixel), var(--font-ui), sans-serif;
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .village-root {
+    --px: 4px;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .village-root {
+    --px: 5px;
+  }
+}
+.village {
+  position: relative;
+  height: max(36rem, calc(100svh - 4rem));
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.village-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #6fbdf3 0 15%, #82c7f5 15% 30%, #96d1f7 30% 44%, #abdbf8 44% 57%, #c1e5fa 57% 70%, #d8effb 70%);
+}
+.village[data-phase="dawn"] .village-sky {
+  background: linear-gradient(180deg, #7f93dc 0 15%, #9ea6e2 15% 30%, #c1b5e3 30% 44%, #e2c3dc 44% 57%, #f7d2cf 57% 70%, #fde3c6 70%);
+}
+.village[data-phase="sunset"] .village-sky {
+  background: linear-gradient(180deg, #5452aa 0 15%, #7f62b8 15% 30%, #b475b6 30% 44%, #e48aa5 44% 57%, #f6a38f 57% 70%, #fcc489 70%);
+}
+.village[data-phase="night"] .village-sky {
+  background: linear-gradient(180deg, #0f1538 0 15%, #141c45 15% 30%, #1a2352 30% 44%, #202a5f 44% 57%, #27336b 57% 70%, #2f3c78 70%);
+}
+.village-sprite,
+.village-obj,
+.village-strip {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.village-sprite {
+  position: absolute;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.village-star {
+  position: absolute;
+  width: var(--px);
+  height: var(--px);
+  background: #fffbe8;
+  pointer-events: none;
+}
+.village-star[data-big="true"] {
+  box-shadow:
+    var(--px) 0 0 #c9d4ff,
+    calc(var(--px) * -1) 0 0 #c9d4ff,
+    0 var(--px) 0 #c9d4ff,
+    0 calc(var(--px) * -1) 0 #c9d4ff;
+}
+.village-cloud {
+  left: 0;
+  transform: translateX(var(--x0, 0));
+}
+.village-scroller {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.village-scroller::-webkit-scrollbar {
+  display: none;
+}
+.village-land {
+  position: relative;
+  height: 100%;
+  min-width: 100%;
+  width: calc(var(--px) * var(--stage-w, 256));
+}
+.village-tinted {
+  position: absolute;
+  inset: 0;
+}
+.village[data-phase="dawn"] .village-tinted,
+.village[data-phase="dawn"] .village-dim {
+  filter: url(#village-tint-dawn);
+}
+.village[data-phase="sunset"] .village-tinted,
+.village[data-phase="sunset"] .village-dim {
+  filter: url(#village-tint-sunset);
+}
+.village[data-phase="night"] .village-tinted,
+.village[data-phase="night"] .village-dim {
+  filter: url(#village-tint-night);
+}
+.village-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  pointer-events: none;
+}
+/* 무대는 두 겹(풍경·콩룡)으로 겹쳐 있으므로, 무대 자체는 클릭을 통과시키고 버튼·링크만 받는다. */
+.village-stage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--px) * var(--stage-w, 256));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.village-stage :is(a, button) {
+  pointer-events: auto;
+}
+.village-obj {
+  position: absolute;
+  background-size: 100% 100%;
+}
+button.village-obj,
+a.village-obj {
+  cursor: pointer;
+}
+button.village-obj:focus-visible,
+a.village-obj:focus-visible,
+.village-actor-hit:focus-visible {
+  outline: 3px dashed #ffd24a;
+  outline-offset: 2px;
+}
+.village-actor {
+  position: absolute;
+  z-index: 6;
+  translate: -50% 0;
+  width: calc(var(--px) * 32);
+  height: calc(var(--px) * 32);
+}
+.village-actor-hit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 0;
+}
+.village-actor[data-facing="left"] .village-actor-sprite {
+  transform: scaleX(-1);
+}
+.village-light {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+/* 말풍선: 콩룡 머리 위를 따라다닌다. 화면 가장자리에서는 안쪽으로 펼친다. */
+.village-bubble {
+  position: absolute;
+  bottom: calc(100% + var(--px) * 3);
+  z-index: 7;
+  width: max-content;
+  max-width: min(15rem, 64vw);
+  padding: 6px 10px 7px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 var(--ink),
+    0 var(--ui) 0 0 var(--ink),
+    calc(var(--ui) * -1) 0 0 0 var(--ink),
+    var(--ui) 0 0 0 var(--ink),
+    inset 0 -3px 0 0 #e7ecf7;
+  pointer-events: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.village-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 9px;
+  height: 9px;
+  margin-top: var(--ui);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 67% 34%, 67% 67%, 34% 67%, 34% 100%, 0 100%);
+}
+.village-bubble[data-align="center"] {
+  left: 50%;
+  translate: -50% 0;
+}
+.village-bubble[data-align="center"]::after {
+  left: calc(50% - 4px);
+}
+.village-bubble[data-align="start"] {
+  left: calc(var(--px) * 6);
+}
+.village-bubble[data-align="start"]::after {
+  left: 6px;
+}
+.village-bubble[data-align="end"] {
+  right: calc(var(--px) * 6);
+}
+.village-bubble[data-align="end"]::after {
+  right: 6px;
+  transform: scaleX(-1);
+}
+.village-name {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.village-float {
+  position: absolute;
+  left: 92%;
+  bottom: 62%;
+  translate: -50% 0;
+  z-index: 8;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #ffffff;
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink);
+  pointer-events: none;
+  opacity: 0;
+}
+.village-treat {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--px) * 20);
+  translate: -50% 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* HUD(이름표·지갑·행동 버튼): 마을 위에 겹쳐 고정한다. 마을과 같은 도트 패널 모양을 쓴다. */
+.village-hud {
+  position: absolute;
+  z-index: 10;
+}
+.px-panel {
+  background: var(--paper);
+  color: var(--ink);
+  margin: var(--ui);
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 var(--ink),
+    0 var(--ui) 0 0 var(--ink),
+    calc(var(--ui) * -1) 0 0 0 var(--ink),
+    var(--ui) 0 0 0 var(--ink),
+    inset 0 -3px 0 0 var(--paper-2);
+}
+.px-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: var(--ui);
+  padding: 6px 10px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 var(--ink),
+    0 var(--ui) 0 0 var(--ink),
+    calc(var(--ui) * -1) 0 0 0 var(--ink),
+    var(--ui) 0 0 0 var(--ink),
+    inset 0 -3px 0 0 rgba(43, 33, 65, 0.16);
+}
+.px-btn:hover {
+  filter: brightness(1.04);
+}
+.px-btn:active:not(:disabled),
+.px-btn[aria-pressed="true"] {
+  translate: 0 2px;
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 var(--ink),
+    0 var(--ui) 0 0 var(--ink),
+    calc(var(--ui) * -1) 0 0 0 var(--ink),
+    var(--ui) 0 0 0 var(--ink),
+    inset 0 3px 0 0 rgba(43, 33, 65, 0.16);
+}
+.px-btn:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 5px;
+}
+.px-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.px-btn-mint {
+  background: #a7efcf;
+}
+.px-btn-pink {
+  background: #ffc4da;
+}
+.px-btn-gold {
+  background: #ffe68a;
+}
+.px-btn-sky {
+  background: #bfe6ff;
+}
+.px-btn-sm {
+  padding: 3px 7px 5px;
+}
+.px-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  background: var(--ink);
+  color: #ffffff;
+}
+.px-bar {
+  position: relative;
+  height: 12px;
+  margin: 2px;
+  background: #eadfcb;
+  box-shadow:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink);
+  overflow: hidden;
+}
+.px-bar > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--fill, #68d2b0) 0 6px, color-mix(in srgb, var(--fill, #68d2b0) 72%, #ffffff) 6px 8px);
+  box-shadow: inset 0 -3px 0 0 rgba(43, 33, 65, 0.18);
+  transition: width 0.7s steps(10, end);
+}
+.px-input {
+  min-width: 0;
+  padding: 4px 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  box-shadow:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink);
+  margin: 2px;
+}
+.px-input:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 3px;
+}
+.px-title {
+  font-size: 24px;
+  line-height: 1.3;
+  color: #ffffff;
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    0 4px 0 var(--ink);
+}
+.px-kicker {
+  display: inline-block;
+  padding: 0 6px;
+  background: var(--ink);
+  color: #ffe68a;
+}
+.village-hint {
+  color: #ffffff;
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink);
+}
+
+/* 상점·앨범 대화상자(브라우저 기본 <dialog>를 도트 패널로 꾸민다) */
+.px-dialog {
+  width: min(42rem, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.px-dialog::backdrop {
+  background: rgba(22, 17, 42, 0.62);
+}
+.px-dialog-body {
+  max-height: min(82svh, 46rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 14px 16px;
+}
+.px-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: #ffffff;
+}
+.px-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #ffffff;
+  box-shadow:
+    0 -2px 0 0 #d9ccb4,
+    0 2px 0 0 #d9ccb4,
+    -2px 0 0 0 #d9ccb4,
+    2px 0 0 0 #d9ccb4;
+  margin: 2px;
+}
+.px-thumb {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 64px;
+  height: 56px;
+  background: #eef7ff;
+}
+
+/* 퀘스트 게시판: 마을 땅 아래 흙 단면에 꽂힌 쪽지들 */
+.village-soil {
+  position: relative;
+  background-color: #9c6f4d;
+  background-image: url(/sprites/world/soil.png);
+  background-size: calc(var(--px) * 32) calc(var(--px) * 32);
+  image-rendering: pixelated;
+}
+.village-soil-top {
+  height: calc(var(--px) * 12);
+  background-repeat: repeat-x;
+  background-position: center top;
+  image-rendering: pixelated;
+}
+.quest-sign {
+  background: #dba26a;
+  color: #3a2418;
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 #5e3a2c,
+    0 var(--ui) 0 0 #5e3a2c,
+    calc(var(--ui) * -1) 0 0 0 #5e3a2c,
+    var(--ui) 0 0 0 #5e3a2c,
+    inset 0 -4px 0 0 #b97b4b,
+    inset 0 4px 0 0 #f6cf98;
+  margin: var(--ui);
+}
+.quest-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  margin: var(--ui);
+  box-shadow:
+    0 calc(var(--ui) * -1) 0 0 var(--ink),
+    0 var(--ui) 0 0 var(--ink),
+    calc(var(--ui) * -1) 0 0 0 var(--ink),
+    var(--ui) 0 0 0 var(--ink),
+    inset 0 -4px 0 0 var(--paper-2),
+    0 calc(var(--ui) * 3) 0 0 rgba(43, 33, 65, 0.28);
+}
+.quest-note::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: var(--pin, #ff6f9a);
+  box-shadow:
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.55),
+    inset -3px -3px 0 0 rgba(43, 33, 65, 0.3),
+    0 0 0 2px var(--ink);
+}
+@media (min-width: 640px) {
+  .quest-note:nth-child(3n + 2) {
+    translate: 0 10px;
+  }
+  .quest-note:nth-child(3n) {
+    translate: 0 -4px;
+  }
+}
+.quest-note a:focus-visible,
+.quest-note button:focus-visible,
+.quest-sign a:focus-visible {
+  outline: 3px solid #ffd24a;
+  outline-offset: 3px;
+}
+
+/* 움직임: 움직임 줄이기 설정에서는 모두 멈춘 그림으로 보인다(구름은 제자리, 눈·꽃잎은 숨김). */
+.village-particle {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .village-cloud {
+    animation: village-drift var(--dur, 90s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .village-star {
+    animation: village-twinkle var(--dur, 2.4s) steps(2, jump-none) infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .village-balloon {
+    animation: village-bob 4.8s ease-in-out infinite;
+  }
+  .village-actor {
+    transition: left var(--walk-ms, 0ms) linear;
+  }
+  .village-actor[data-walking="true"] .village-actor-body {
+    animation: village-hop 0.34s steps(2, jump-none) infinite;
+  }
+  .village-particle {
+    display: block;
+    position: absolute;
+    top: 0;
+    z-index: 9;
+    width: calc(var(--px) * 2);
+    height: calc(var(--px) * 2);
+    pointer-events: none;
+    animation: village-fall var(--dur, 9s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .village-float[data-show="true"] {
+    animation: village-float 1.5s ease-out forwards;
+  }
+  .village-treat[data-show="true"] {
+    animation: village-treat 0.9s cubic-bezier(0.3, 0, 0.6, 1) forwards;
+  }
+  .village-glow {
+    animation: village-glow 3.2s ease-in-out infinite;
+  }
+  .village-obj-new {
+    animation: village-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .village-float[data-show="true"] {
+    opacity: 1;
+  }
+}
+@keyframes village-drift {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(calc(100vw + 40%));
+  }
+}
+@keyframes village-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes village-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--px) * -3);
+  }
+}
+@keyframes village-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--px) * -2);
+  }
+}
+@keyframes village-fall {
+  0% {
+    transform: translate(0, -5vh) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  25% {
+    transform: translate(calc(var(--px) * 8), 22vh) rotate(90deg);
+  }
+  50% {
+    transform: translate(calc(var(--px) * -2), 48vh) rotate(180deg);
+  }
+  75% {
+    transform: translate(calc(var(--px) * 9), 74vh) rotate(270deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+@keyframes village-float {
+  0% {
+    opacity: 0;
+    translate: -50% 6px;
+  }
+  15% {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% calc(var(--px) * -10);
+  }
+}
+@keyframes village-treat {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--px) * -18)) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--px) * 2)) scale(0.2);
+  }
+}
+@keyframes village-glow {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes village-pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--px) * -6)) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

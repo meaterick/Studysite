@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 // 글꼴은 npm 패키지(pretendard, @fontsource)에서 자체 호스팅한다. next/font/google은 빌드할 때마다 Google Fonts에서
 // CSS·글꼴 파일을 내려받는데, 그 응답 형식에 따라 빌드가 실패한 적이 있어(Turbopack "queries have exactly one entry")
 // 빌드가 외부 서비스에 의존하지 않게 했다. 글꼴 파일과 유니코드 구간 분할은 Google Fonts와 같다.
@@ -14,6 +15,18 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { UserScopeProvider } from "@/components/UserScope";
 import { getCurrentUser } from "@/lib/dal";
+
+// 도트 글꼴: 갈무리11 Bold(SIL OFL 1.1, 라이선스는 ./fonts/Galmuri-OFL.md). 콩룡 마을(허브)처럼 이 글꼴을 쓰는
+// 화면에서만 내려받도록 미리 불러오지 않는다. 12px의 정수 배일 때 도트가 가장 또렷하다.
+const pixelFont = localFont({
+  src: "./fonts/Galmuri11-Bold.woff2",
+  weight: "700",
+  display: "swap",
+  preload: false,
+  variable: "--font-pixel",
+  fallback: ["Pretendard Variable", "Apple SD Gothic Neo", "sans-serif"],
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ko"
-      className="h-full antialiased"
+      className={`h-full antialiased ${pixelFont.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -83,6 +83,9 @@ try {
   assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
   assert.equal((await request("/sprites/characters/kongryong/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
   assert.equal((await request("/sprites/snacks.png")).status, 200, "public snack icons serve cleanly");
+  for (const sprite of ["/sprites/world/meadow/far.png", "/sprites/world/house.png", "/sprites/coin.png", "/sprites/treats.png", "/sprites/ui-icons.png"]) {
+    assert.equal((await request(sprite)).status, 200, `village sprite serves cleanly: ${sprite}`);
+  }
 
   const hubRes = await request("/", { cookie: cookies.member });
   assert.equal(hubRes.status, 200);
@@ -90,6 +93,9 @@ try {
   assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
   assert.ok(hubHtml.includes("꼼지락 알"), "logged-in hub renders Stage 1 pixel companion");
   assert.ok(hubHtml.includes("성장 앨범"), "logged-in hub renders the companion growth album");
+  assert.ok(hubHtml.includes("콩룡 마을"), "logged-in hub renders the full-screen pixel village");
+  assert.ok(hubHtml.includes("콩알"), "logged-in hub shows the coin wallet");
+  assert.ok(hubHtml.includes("퀘스트 게시판"), "logged-in hub lists study fields on the quest board");
 
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);

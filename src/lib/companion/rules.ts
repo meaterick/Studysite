@@ -194,6 +194,39 @@ export function companionView(def: CompanionDefinition, xp: number, nickname: st
   };
 }
 
+/** 경험치가 늘었을 때의 변화(레벨 업·진화 여부). 문제 보상과 간식 먹이기가 함께 쓴다. */
+export interface GrowthChange {
+  gainedXp: number;
+  previousXp: number;
+  totalXp: number;
+  previousLevel: number;
+  level: number;
+  leveledUp: boolean;
+  previousStage: number;
+  stage: number;
+  evolved: boolean;
+  stageName: string;
+  spriteUrl: string;
+}
+
+export function growthChange(def: CompanionDefinition, previousXp: number, totalXp: number): GrowthChange {
+  const before = growthFor(def, previousXp);
+  const after = growthFor(def, totalXp);
+  return {
+    gainedXp: Math.max(0, after.xp - before.xp),
+    previousXp: before.xp,
+    totalXp: after.xp,
+    previousLevel: before.level,
+    level: after.level,
+    leveledUp: after.level > before.level,
+    previousStage: before.stage.stage,
+    stage: after.stage.stage,
+    evolved: after.stage.stage > before.stage.stage,
+    stageName: after.stage.name,
+    spriteUrl: after.stage.spriteUrl,
+  };
+}
+
 // ─── 이름(애칭) ──────────────────────────────────────────────────
 
 export const NICKNAME_MAX = 10;

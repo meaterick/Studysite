@@ -178,11 +178,13 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(r1.xpDelta, REWARD_XP.lab_pass);
   assert.equal(r1.previousXp, 0);
   assert.equal(r1.totalXp, 35);
+  assert.equal(r1.coins, 20, "a lab pass also pays 20 coins");
   assert.equal(r1.characterId, "kongryong");
 
   const dup = grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "binary-fixed-width-bits/ex1", fieldSlug: "embedded" });
   assert.equal(dup.awarded, false);
   assert.equal(dup.xpDelta, 0);
+  assert.equal(dup.coins, 0, "a repeat solve pays nothing");
   assert.equal(dup.totalXp, 35);
 
   // 35 XP(Lv.2) + 쿠키 10 = 45 XP(Lv.3): 알이 깨어나 아기 콩룡이 된다.
@@ -204,7 +206,9 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(hatch.evolved, true);
   assert.equal(hatch.stageName, "아기 콩룡");
   assert.match(hatch.spriteUrl, /kongryong\/stage-2\.png$/);
-  assert.deepEqual(hatch.snacks, [{ kind: "check_pass", xp: 10 }]);
+  assert.deepEqual(hatch.snacks, [{ kind: "check_pass", xp: 10, coins: 5 }]);
+  assert.equal(hatch.coins, 5);
+  assert.equal(hatch.wallet, 25, "wallet holds the lab pass and the check pass");
 
   const again = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
@@ -217,6 +221,8 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(again.leveledUp, false);
   assert.equal(again.evolved, false);
   assert.deepEqual(again.snacks, []);
+  assert.equal(again.coins, 0);
+  assert.equal(again.wallet, 25);
 
   const snap = getCompanionSnapshot(user.id);
   assert.equal(snap.xp, 45);
@@ -336,10 +342,13 @@ test("finishing every auto-graded item of a module serves the honey-pot mileston
     moduleSlug: mod.slug,
   });
   assert.equal(reward.awarded, true);
+  const { COIN_REWARD } = await import("../../src/lib/companion/shop");
   assert.deepEqual(reward.snacks, [
-    { kind: "check_pass", xp: REWARD_XP.check_pass },
-    { kind: "module_milestone", xp: REWARD_XP.module_milestone },
+    { kind: "check_pass", xp: REWARD_XP.check_pass, coins: COIN_REWARD.check_pass },
+    { kind: "module_milestone", xp: REWARD_XP.module_milestone, coins: COIN_REWARD.module_milestone },
   ]);
+  assert.equal(reward.coins, COIN_REWARD.check_pass + COIN_REWARD.module_milestone);
+  assert.equal(reward.wallet, 55);
   assert.equal(reward.gainedXp, REWARD_XP.check_pass + REWARD_XP.module_milestone);
   assert.equal(reward.totalXp, 90);
   assert.equal(reward.level, 4);
@@ -353,4 +362,279 @@ test("finishing every auto-graded item of a module serves the honey-pot mileston
   });
   assert.equal(second.awarded, false);
   assert.equal(getCompanionSnapshot(user.id).xp, 90);
+});
+
+test("shop catalog, world sprites and day phases stay consistent", async () => {
+  const { REWARD_KINDS } = await import("../../src/lib/companion/rules");
+  const shop = await import("../../src/lib/companion/shop");
+  const world = await import("../../src/lib/companion/world");
+  const pub = (url: string) => path.join(process.cwd(), "public", url);
+
+  // 보상마다 콩알이 붙고, 큰 보상일수록 더 많이 준다.
+  assert.deepEqual(Object.keys(shop.COIN_REWARD).sort(), [...REWARD_KINDS].sort());
+  for (const k of REWARD_KINDS) assert.ok(Number.isInteger(shop.COIN_REWARD[k]) && shop.COIN_REWARD[k] > 0, k);
+  assert.ok(shop.COIN_REWARD.check_pass < shop.COIN_REWARD.lab_pass);
+  assert.ok(shop.COIN_REWARD.module_milestone < shop.COIN_REWARD.field_milestone);
+
+  const all = [...shop.TREATS, ...shop.DECORATIONS, ...shop.THEMES];
+  assert.equal(new Set(all.map((i) => i.id)).size, all.length, "shop ids are unique");
+  for (const item of all) {
+    assert.ok(Number.isInteger(item.price) && item.price >= 0, `${item.id} price`);
+    assert.equal(shop.getShopItem(item.id), item);
+  }
+  for (let i = 1; i < shop.TREATS.length; i++) {
+    assert.ok(shop.TREATS[i].price > shop.TREATS[i - 1].price, "treats are listed from cheapest");
+    assert.ok(shop.TREATS[i].xp > shop.TREATS[i - 1].xp, "dearer treats feed more XP");
+  }
+  assert.deepEqual(
+    shop.TREATS.map((t) => t.icon).sort((a, b) => a - b),
+    Array.from({ length: shop.TREAT_SPRITE.count }, (_, i) => i),
+    "each treat has its own icon cell"
+  );
+  assert.equal(shop.getShopItem("__proto__"), undefined);
+  assert.equal(shop.getShopItem(42), undefined);
+  assert.equal(shop.getTreat("bench"), undefined, "a decoration is not a treat");
+  assert.equal(shop.isThemeId("meadow"), true);
+  assert.equal(shop.isThemeId("lava"), false);
+  assert.equal(shop.getTheme(shop.DEFAULT_THEME)?.price, 0, "the meadow is free");
+  assert.equal(shop.formatCoins(1234567), "1,234,567");
+  assert.equal(shop.formatCoins(-5), "0");
+  assert.equal(shop.formatCoins(Number.NaN), "0");
+  const donut = shop.getTreat("donut")!;
+  assert.match(shop.eatLine(donut, 0), /도넛/);
+  assert.ok(shop.eatLine(donut, 0.9999).length > 0);
+  assert.ok(shop.eatLine(donut, 7).length > 0, "rolls out of range stay in the list");
+
+  // 그림 파일 크기가 화면 배치에 쓰는 크기와 같아야 도트가 뭉개지지 않는다.
+  const sprites = [
+    ...Object.values(world.THEME_SPRITES).flatMap((t) => Object.values(t)),
+    ...Object.values(world.WORLD_SPRITES),
+    ...Object.values(world.DECORATION_SPRITES),
+  ];
+  for (const sp of sprites) {
+    const size = pngSize(pub(sp.url));
+    assert.deepEqual(size, { width: sp.w, height: sp.h }, sp.url);
+  }
+  assert.deepEqual(pngSize(pub(shop.TREAT_SPRITE.url)), { width: shop.TREAT_SPRITE.size * shop.TREAT_SPRITE.count, height: shop.TREAT_SPRITE.size });
+  assert.deepEqual(pngSize(pub(shop.COIN_SPRITE.url)), { width: shop.COIN_SPRITE.size, height: shop.COIN_SPRITE.size });
+  assert.deepEqual(pngSize(pub(world.UI_ICON_SPRITE.url)), {
+    width: world.UI_ICON_SPRITE.size * world.UI_ICON_SPRITE.count,
+    height: world.UI_ICON_SPRITE.size,
+  });
+  assert.equal(Object.keys(world.UI_ICONS).length, world.UI_ICON_SPRITE.count);
+  assert.deepEqual(Object.keys(world.DECORATION_PLACEMENTS).sort(), shop.DECORATIONS.map((d) => d.id).sort());
+  for (const place of [...Object.values(world.FIXED_PLACEMENTS), ...Object.values(world.DECORATION_PLACEMENTS)]) {
+    assert.ok(place.x > 0 && place.x < world.STAGE_WIDTH, "props stand on the stage");
+  }
+  assert.ok(world.WALK_RANGE.min < world.WALK_RANGE.max && world.WALK_RANGE.max < world.STAGE_WIDTH);
+
+  // 한국 시간 기준 하루의 빛: 새벽 5~7시, 낮 7~17시, 노을 17~19시, 밤 19~5시
+  const kst = (h: number, m = 0) => Date.UTC(2026, 11, 15, h - 9, m);
+  const phases: [number, number, string][] = [
+    [0, 0, "night"],
+    [4, 59, "night"],
+    [5, 0, "dawn"],
+    [6, 59, "dawn"],
+    [7, 0, "day"],
+    [16, 59, "day"],
+    [17, 0, "sunset"],
+    [18, 59, "sunset"],
+    [19, 0, "night"],
+    [23, 59, "night"],
+  ];
+  for (const [h, m, phase] of phases) assert.equal(world.dayPhaseAt(kst(h, m)), phase, `${h}:${m} KST`);
+  assert.equal(world.dayPhaseAt(Number.NaN), "day", "a broken clock falls back to the epoch (09:00 KST)");
+});
+
+test("coins: wallet from solved problems, shop purchases, feeding, decorations, themes and deletion", async () => {
+  const { findOrCreateGoogleUser, deleteUser } = await import("../../src/lib/userStore");
+  const { get, run } = await import("../../src/lib/db");
+  const { grantCompanionReward, getCompanionSnapshot } = await import("../../src/lib/companion/engine");
+  const { getWallet, getInventory, getWorldSnapshot, buyItem, feedTreat, setDecorationPlaced, setTheme } = await import(
+    "../../src/lib/companion/economy"
+  );
+  const { COIN_REWARD, MAX_TREAT_STACK, MAX_TREAT_BUY } = await import("../../src/lib/companion/shop");
+
+  const user = await findOrCreateGoogleUser({ email: "coins@example.com", subject: "sub-coins-1", name: "콩알부자" });
+  const fresh = getWallet(user.id);
+  assert.deepEqual(fresh, { balance: 0, earned: 0, spent: 0, todayEarned: 0 });
+  const blank = getInventory(user.id);
+  assert.equal(blank.theme, "meadow");
+  assert.deepEqual(blank.themes, ["meadow"]);
+  assert.equal(blank.treats.apple, 0);
+  assert.deepEqual(blank.decorations.bench, { owned: false, placed: false });
+
+  // 빈 지갑으로는 살 수 없고, 얼마가 모자란지 알려 준다.
+  const broke = buyItem(user.id, "apple");
+  assert.equal(broke.ok, false);
+  if (!broke.ok) {
+    assert.equal(broke.reason, "not_enough_coins");
+    assert.equal(broke.missing, 10);
+  }
+
+  // 문제를 처음 맞히면 콩알이 들어온다. 이 기능 전에 남은 기록(coins가 NULL)도 종류별 기본값으로 센다.
+  grantCompanionReward(user.id, { sourceKind: "project_pass", sourceId: "proj:1", fieldSlug: "python" });
+  grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "lab:1", fieldSlug: "python" });
+  const old = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  run(
+    "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, created_at) VALUES (?, 'field_milestone', 'field:legacy', 'python', 300, ?)",
+    user.id,
+    old
+  );
+  const wallet = getWallet(user.id);
+  const earned = COIN_REWARD.project_pass + COIN_REWARD.lab_pass + COIN_REWARD.field_milestone;
+  assert.equal(wallet.earned, earned);
+  assert.equal(wallet.balance, earned);
+  assert.equal(wallet.todayEarned, COIN_REWARD.project_pass + COIN_REWARD.lab_pass, "today counts only today's solves");
+  assert.equal(wallet.spent, 0);
+
+  // 잘못된 요청은 콩알을 건드리지 않는다.
+  const reject = (itemId: unknown, qty: unknown, reason: string) => {
+    const r = buyItem(user.id, itemId, qty);
+    assert.equal(r.ok, false, `${String(itemId)} × ${String(qty)}`);
+    if (!r.ok) assert.equal(r.reason, reason, `${String(itemId)} × ${String(qty)}`);
+  };
+  reject("golden-egg", 1, "unknown_item");
+  reject("apple", 0, "bad_quantity");
+  reject("apple", 1.5, "bad_quantity");
+  reject("apple", "2", "bad_quantity");
+  reject("apple", MAX_TREAT_BUY + 1, "bad_quantity");
+  reject("bench", 2, "bad_quantity");
+  reject("meadow", 1, "already_owned");
+  assert.equal(getWallet(user.id).spent, 0);
+
+  // 간식 3개 사기 → 지갑에서 빠지고 가방에 들어간다.
+  const apples = buyItem(user.id, "apple", 3);
+  assert.equal(apples.ok, true);
+  if (apples.ok) {
+    assert.equal(apples.cost, 30);
+    assert.equal(apples.wallet.balance, earned - 30);
+    assert.equal(apples.inventory.treats.apple, 3);
+  }
+  assert.equal(getWallet(user.id).balance, earned - 30);
+
+  // 소품은 한 번만 사고, 사자마자 마을에 놓인다.
+  const bench = buyItem(user.id, "bench");
+  assert.equal(bench.ok, true);
+  if (bench.ok) assert.deepEqual(bench.inventory.decorations.bench, { owned: true, placed: true });
+  reject("bench", 1, "already_owned");
+  assert.equal(setDecorationPlaced(user.id, "bench", false), true);
+  assert.deepEqual(getInventory(user.id).decorations.bench, { owned: true, placed: false });
+  assert.equal(setDecorationPlaced(user.id, "bench", true), true);
+  assert.equal(setDecorationPlaced(user.id, "swing", true), false, "cannot place a decoration you do not own");
+  assert.equal(setDecorationPlaced(user.id, "apple", true), false, "treats are not decorations");
+
+  // 테마: 사면 바로 바뀌고, 갖고 있는 테마끼리만 바꿀 수 있다.
+  assert.equal(setTheme(user.id, "sakura"), false, "cannot use a theme you do not own");
+  run(
+    "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'module_milestone', 'gift:theme', 'python', 0, 1000, ?)",
+    user.id,
+    new Date().toISOString()
+  );
+  const sakura = buyItem(user.id, "sakura");
+  assert.equal(sakura.ok, true);
+  if (sakura.ok) {
+    assert.equal(sakura.inventory.theme, "sakura");
+    assert.deepEqual(sakura.inventory.themes, ["meadow", "sakura"]);
+  }
+  reject("sakura", 1, "already_owned");
+  assert.equal(setTheme(user.id, "meadow"), true);
+  assert.equal(getInventory(user.id).theme, "meadow");
+  assert.equal(setTheme(user.id, "lava"), false);
+  assert.equal(setTheme(user.id, "sakura"), true);
+  assert.equal(getWorldSnapshot(user.id).inventory.theme, "sakura");
+
+  const spent = 30 + 120 + 500;
+  assert.equal(getWallet(user.id).spent, spent);
+  assert.equal(getWallet(user.id).balance, earned + 1000 - spent);
+  const short = buyItem(user.id, "snow");
+  assert.equal(short.ok, false);
+  if (!short.ok) {
+    assert.equal(short.reason, "not_enough_coins");
+    assert.equal(short.missing, 800 - (earned + 1000 - spent));
+  }
+
+  // 간식 먹이기: 경험치가 오르고, 가진 개수만큼만 먹일 수 있다.
+  const before = getCompanionSnapshot(user.id).xp;
+  const fed = feedTreat(user.id, "apple");
+  assert.equal(fed.ok, true);
+  if (fed.ok) {
+    assert.equal(fed.remaining, 2);
+    assert.equal(fed.growth.gainedXp, 6);
+    assert.equal(fed.growth.previousXp, before);
+    assert.equal(fed.growth.totalXp, before + 6);
+  }
+  assert.equal(getCompanionSnapshot(user.id).xp, before + 6);
+  feedTreat(user.id, "apple");
+  feedTreat(user.id, "apple");
+  const none = feedTreat(user.id, "apple");
+  assert.equal(none.ok, false);
+  if (!none.ok) assert.equal(none.reason, "no_treat");
+  const bad = feedTreat(user.id, "bench");
+  assert.equal(bad.ok, false);
+  if (!bad.ok) assert.equal(bad.reason, "unknown_item");
+  assert.equal(getCompanionSnapshot(user.id).xp, before + 18);
+  assert.equal(getInventory(user.id).treats.apple, 0);
+  assert.equal(getWallet(user.id).spent, spent, "feeding costs nothing more");
+
+  // 가방에는 간식을 최대 99개까지만 담는다.
+  const stacker = await findOrCreateGoogleUser({ email: "stacker@example.com", subject: "sub-stacker-1", name: "간식창고" });
+  run(
+    "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'field_milestone', 'field:big', 'python', 300, 5000, ?)",
+    stacker.id,
+    new Date().toISOString()
+  );
+  for (let i = 0; i < 9; i++) assert.equal(buyItem(stacker.id, "apple", 10).ok, true);
+  assert.equal(buyItem(stacker.id, "apple", 9).ok, true);
+  assert.equal(getInventory(stacker.id).treats.apple, MAX_TREAT_STACK);
+  const full = buyItem(stacker.id, "apple", 1);
+  assert.equal(full.ok, false);
+  if (!full.ok) assert.equal(full.reason, "stack_full");
+  assert.equal(getWallet(stacker.id).spent, MAX_TREAT_STACK * 10);
+
+  // 알에서 바로 별사탕을 먹으면 레벨이 오르고 새 모습으로 자란다.
+  const egg = await findOrCreateGoogleUser({ email: "egg-feeder@example.com", subject: "sub-egg-1", name: "알부화" });
+  run(
+    "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'lab_pass', 'gift:1', 'python', 0, 250, ?)",
+    egg.id,
+    new Date().toISOString()
+  );
+  assert.equal(buyItem(egg.id, "starcandy").ok, true);
+  const hatch = feedTreat(egg.id, "starcandy");
+  assert.equal(hatch.ok, true);
+  if (hatch.ok) {
+    assert.equal(hatch.growth.previousXp, 0);
+    assert.equal(hatch.growth.totalXp, 170);
+    assert.equal(hatch.growth.leveledUp, true);
+    assert.equal(hatch.growth.level, 5);
+    assert.equal(hatch.growth.evolved, true);
+    assert.equal(hatch.growth.stage, 2);
+    assert.equal(hatch.growth.stageName, "아기 콩룡");
+  }
+  const eggSnap = getCompanionSnapshot(egg.id);
+  assert.equal(eggSnap.xp, 170);
+  assert.equal(eggSnap.stage, 2);
+  const unlocks = JSON.parse(get<{ unlocks_json: string }>("SELECT unlocks_json FROM character_state WHERE user_id = ?", egg.id)!.unlocks_json);
+  assert.ok(unlocks.includes("stage:2"));
+
+  // 오래 쉬다 돌아와 마을에서 간식을 사 먹이면 그 뒤로는 낮잠을 자지 않는다.
+  const { SLEEP_AFTER_MS } = await import("../../src/lib/companion/engine");
+  const napper = await findOrCreateGoogleUser({ email: "napper@example.com", subject: "sub-napper-1", name: "낮잠" });
+  run(
+    "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'lab_pass', 'old:1', 'python', 35, 20, ?)",
+    napper.id,
+    new Date(Date.now() - SLEEP_AFTER_MS - 86_400_000).toISOString()
+  );
+  assert.equal(getCompanionSnapshot(napper.id).sleepy, true, "a long break means a nap");
+  assert.equal(buyItem(napper.id, "apple").ok, true);
+  assert.equal(feedTreat(napper.id, "apple").ok, true);
+  assert.equal(getCompanionSnapshot(napper.id).sleepy, false, "shopping and feeding count as visiting");
+  assert.equal(getCompanionSnapshot(napper.id).xp, 6, "the treat's XP lands even after a long nap");
+
+  // 탈퇴하면 콩알 사용 기록·가방·먹이 기록도 함께 지워진다.
+  await deleteUser(user.id);
+  for (const table of ["coin_spends", "companion_inventory", "companion_feedings", "reward_events"]) {
+    assert.equal(get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`, user.id)?.n, 0, table);
+  }
+  assert.deepEqual(getWallet(user.id), { balance: 0, earned: 0, spent: 0, todayEarned: 0 });
 });
