@@ -67,13 +67,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
             </span>
           )}
         </nav>
-        <MiniCompanion
-          initialXp={companion.xp}
-          initialStage={companion.stage}
-          initialStageName={companion.stageMeta.name}
-          initialSpriteUrl={companion.stageMeta.spriteUrl}
-          initialPct={companion.pct}
-        />
+        <MiniCompanion initial={companion.view} />
       </div>
 
       <header className="mb-10">

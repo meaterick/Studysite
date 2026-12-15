@@ -3,8 +3,21 @@ import { all, get, run, tx } from "@/lib/db";
 import { getField, type FieldSlug } from "@/content/catalog";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
-import { DEFAULT_CHARACTER_ID, getCompanionDefinition, getStageMeta, type CompanionStageMeta } from "./catalog";
-import { REWARD_XP, stageForXp, xpProgressInStage, type RewardSourceKind } from "./rules";
+import { DEFAULT_CHARACTER_ID, getCompanionDefinition, type CompanionStageMeta } from "./catalog";
+import {
+  REWARD_XP,
+  companionView,
+  growthFor,
+  isRewardKind,
+  levelForXp,
+  sanitizeNickname,
+  stageForLevel,
+  type CompanionView,
+  type RewardSourceKind,
+} from "./rules";
+
+/** 마지막 학습 뒤 이만큼 지나면 홈에서 콩룡이 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 export interface UserFieldEntry {
   fieldSlug: FieldSlug;
@@ -22,30 +35,51 @@ export interface RewardEventItem {
 }
 
 export interface CompanionSnapshot {
+  view: CompanionView;
   characterId: string;
+  /** 사용자가 직접 지어 준 이름(없으면 빈 문자열) */
+  customNickname: string;
   xp: number;
+  level: number;
   stage: number;
   stageMeta: CompanionStageMeta;
   nextStage?: CompanionStageMeta;
-  xpToNext: number;
-  pct: number;
   fieldAffinity: Record<string, number>;
-  unlocks: string[];
   recentRewards: RewardEventItem[];
+  /** 오늘(한국 시간) 받아먹은 간식 수 */
+  todaySnackCount: number;
+  lastActiveAt: string;
+  sleepy: boolean;
+  /** 날마다 다른 인사말을 고르는 값(한국 시간 기준 날짜 번호) */
+  greetingSeed: number;
   updatedAt: string;
 }
 
+/** 보상 한 건을 지급한 결과(멱등: 같은 출처는 한 번만 지급된다) */
 export interface RewardGrantResult {
   awarded: boolean;
+  sourceKind: RewardSourceKind;
+  characterId: string;
   xpDelta: number;
+  previousXp: number;
   totalXp: number;
-  stage: number;
-  previousStage: number;
+}
+
+/** 문항 통과 보상과 그에 이어 받은 모듈·분야 완주 보상을 합친 결과. 브라우저의 콩룡 위젯이 그대로 쓴다. */
+export interface CompanionReward {
+  awarded: boolean;
+  gainedXp: number;
+  previousXp: number;
+  totalXp: number;
+  previousLevel: number;
+  level: number;
   leveledUp: boolean;
+  previousStage: number;
+  stage: number;
+  evolved: boolean;
   stageName: string;
   spriteUrl: string;
-  sourceKind: RewardSourceKind;
-  milestones?: RewardGrantResult[];
+  snacks: { kind: RewardSourceKind; xp: number }[];
 }
 
 interface CharacterRow {
@@ -57,6 +91,7 @@ interface CharacterRow {
   equipped_json: string;
   unlocks_json: string;
   updated_at: string;
+  nickname?: string;
 }
 
 function safeRecord<T>(raw: string | undefined, fallback: T): T {
@@ -68,14 +103,20 @@ function safeRecord<T>(raw: string | undefined, fallback: T): T {
   }
 }
 
-export function getCompanionSnapshot(userId: string): CompanionSnapshot {
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 오늘 0시(한국 시간)를 UTC ISO 문자열로. 한국은 일광 절약 시간이 없어 +9시간으로 계산한다. */
+function startOfTodayKst(now: number): string {
+  return new Date(Math.floor((now + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS).toISOString();
+}
+
+export function getCompanionSnapshot(userId: string, now = Date.now()): CompanionSnapshot {
   const row = get<CharacterRow>("SELECT * FROM character_state WHERE user_id = ?", userId);
-  const characterId = row?.character_id ?? DEFAULT_CHARACTER_ID;
-  const def = getCompanionDefinition(characterId);
+  const def = getCompanionDefinition(row?.character_id);
   const xp = row?.xp ?? 0;
-  const progress = xpProgressInStage(def, xp);
-  const fieldAffinity = safeRecord<Record<string, number>>(row?.field_affinity_json, {});
-  const unlocks = safeRecord<string[]>(row?.unlocks_json, []);
+  const customNickname = sanitizeNickname(row?.nickname ?? "");
+  const growth = growthFor(def, xp);
   const recentRows = all<{
     source_kind: string;
     source_id: string;
@@ -86,31 +127,52 @@ export function getCompanionSnapshot(userId: string): CompanionSnapshot {
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC LIMIT 6",
     userId
   );
+  const lastActive = get<{ t: string | null }>(
+    `SELECT MAX(t) AS t FROM (
+       SELECT MAX(created_at) AS t FROM reward_events WHERE user_id = ?
+       UNION ALL
+       SELECT MAX(updated_at) AS t FROM user_fields WHERE user_id = ?
+     )`,
+    userId,
+    userId
+  )?.t ?? "";
+  const today = get<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM reward_events WHERE user_id = ? AND created_at >= ?",
+    userId,
+    startOfTodayKst(now)
+  )?.n ?? 0;
+  const lastMs = lastActive ? Date.parse(lastActive) : NaN;
 
   return {
-    characterId,
-    xp,
-    stage: progress.current.stage,
-    stageMeta: progress.current,
-    nextStage: progress.next,
-    xpToNext: progress.xpToNext,
-    pct: progress.pct,
-    fieldAffinity,
-    unlocks,
-    recentRewards: recentRows.map((r) => ({
-      sourceKind: r.source_kind as RewardSourceKind,
-      sourceId: r.source_id,
-      fieldSlug: r.field_slug,
-      xpDelta: r.xp_delta,
-      createdAt: r.created_at,
-    })),
+    view: companionView(def, xp, customNickname),
+    characterId: def.id,
+    customNickname,
+    xp: growth.xp,
+    level: growth.level,
+    stage: growth.stage.stage,
+    stageMeta: growth.stage,
+    nextStage: growth.nextStage,
+    fieldAffinity: safeRecord<Record<string, number>>(row?.field_affinity_json, {}),
+    recentRewards: recentRows
+      .filter((r) => isRewardKind(r.source_kind))
+      .map((r) => ({
+        sourceKind: r.source_kind as RewardSourceKind,
+        sourceId: r.source_id,
+        fieldSlug: r.field_slug,
+        xpDelta: r.xp_delta,
+        createdAt: r.created_at,
+      })),
+    todaySnackCount: today,
+    lastActiveAt: lastActive,
+    sleepy: Number.isFinite(lastMs) && now - lastMs > SLEEP_AFTER_MS,
+    greetingSeed: Math.floor((now + KST_OFFSET_MS) / DAY_MS),
     updatedAt: row?.updated_at ?? "",
   };
 }
 
 /**
  * 멱등(idempotent) 보상 지급.
- * PRIMARY KEY (user_id, source_kind, source_id) 덕분에 재풀기·중복 요청 시 절대로 XP가 중복 지급되지 않는다.
+ * PRIMARY KEY (user_id, source_kind, source_id) 덕분에 다시 풀거나 요청이 겹쳐도 XP가 두 번 쌓이지 않는다.
  */
 export function grantCompanionReward(
   userId: string,
@@ -126,10 +188,9 @@ export function grantCompanionReward(
 
   return tx(() => {
     const existing = get<CharacterRow>("SELECT * FROM character_state WHERE user_id = ?", userId);
-    const characterId = existing?.character_id ?? DEFAULT_CHARACTER_ID;
-    const def = getCompanionDefinition(characterId);
+    // 예전 캐릭터(core-bot)로 남아 있던 기록도 지금 캐릭터로 이어 쓴다.
+    const def = getCompanionDefinition(existing?.character_id ?? DEFAULT_CHARACTER_ID);
     const currentXp = existing?.xp ?? 0;
-    const currentStageMeta = stageForXp(def, currentXp);
 
     const inserted = run(
       "INSERT OR IGNORE INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, created_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -144,41 +205,38 @@ export function grantCompanionReward(
     if (inserted.changes === 0) {
       return {
         awarded: false,
-        xpDelta: 0,
-        totalXp: currentXp,
-        stage: currentStageMeta.stage,
-        previousStage: currentStageMeta.stage,
-        leveledUp: false,
-        stageName: currentStageMeta.name,
-        spriteUrl: currentStageMeta.spriteUrl,
         sourceKind: input.sourceKind,
+        characterId: def.id,
+        xpDelta: 0,
+        previousXp: currentXp,
+        totalXp: currentXp,
       };
     }
 
     const nextXp = currentXp + xpDelta;
-    const nextStageMeta = stageForXp(def, nextXp);
+    const prevStage = stageForLevel(def, levelForXp(currentXp)).stage;
+    const nextStage = stageForLevel(def, levelForXp(nextXp)).stage;
     const affinity = safeRecord<Record<string, number>>(existing?.field_affinity_json, {});
     affinity[input.fieldSlug] = (affinity[input.fieldSlug] ?? 0) + xpDelta;
 
     const unlocks = new Set<string>(safeRecord<string[]>(existing?.unlocks_json, []));
     unlocks.add(`field:${input.fieldSlug}`);
-    if (nextStageMeta.stage > currentStageMeta.stage) {
-      unlocks.add(`stage:${nextStageMeta.stage}`);
-    }
+    for (let s = prevStage + 1; s <= nextStage; s++) unlocks.add(`stage:${s}`);
 
     run(
       `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
        VALUES (?, ?, ?, ?, ?, '{}', ?, ?)
        ON CONFLICT(user_id) DO UPDATE SET
+         character_id = excluded.character_id,
          xp = excluded.xp,
          stage = excluded.stage,
          field_affinity_json = excluded.field_affinity_json,
          unlocks_json = excluded.unlocks_json,
          updated_at = excluded.updated_at`,
       userId,
-      characterId,
+      def.id,
       nextXp,
-      nextStageMeta.stage,
+      nextStage,
       JSON.stringify(affinity),
       JSON.stringify([...unlocks]),
       now
@@ -186,20 +244,17 @@ export function grantCompanionReward(
 
     return {
       awarded: true,
-      xpDelta,
-      totalXp: nextXp,
-      stage: nextStageMeta.stage,
-      previousStage: currentStageMeta.stage,
-      leveledUp: nextStageMeta.stage > currentStageMeta.stage,
-      stageName: nextStageMeta.name,
-      spriteUrl: getStageMeta(characterId, nextStageMeta.stage).spriteUrl,
       sourceKind: input.sourceKind,
+      characterId: def.id,
+      xpDelta,
+      previousXp: currentXp,
+      totalXp: nextXp,
     };
   });
 }
 
 /**
- * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 마일스톤 보너스를 1회 지급한다.
+ * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 완주 보상(꿀단지·축하 케이크)을 한 번 지급한다.
  */
 export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, moduleSlug: string): RewardGrantResult[] {
   const field = getField(fieldSlug);
@@ -231,6 +286,60 @@ export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, mo
   }
 
   return awarded;
+}
+
+/**
+ * 문항을 처음 통과했을 때 부르는 진입점: 간식 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
+ * 레벨 업·진화 여부를 한 번에 돌려준다.
+ */
+export function awardCompanionReward(
+  userId: string,
+  input: { sourceKind: RewardSourceKind; sourceId: string; fieldSlug: FieldSlug; moduleSlug: string }
+): CompanionReward {
+  const first = grantCompanionReward(userId, {
+    sourceKind: input.sourceKind,
+    sourceId: input.sourceId,
+    fieldSlug: input.fieldSlug,
+  });
+  const milestones = checkAndGrantMilestones(userId, input.fieldSlug, input.moduleSlug);
+  const granted = [first, ...milestones].filter((r) => r.awarded);
+  const def = getCompanionDefinition(first.characterId);
+  const previousXp = first.previousXp;
+  const totalXp = granted.length > 0 ? granted[granted.length - 1].totalXp : first.totalXp;
+  const before = growthFor(def, previousXp);
+  const after = growthFor(def, totalXp);
+  return {
+    awarded: granted.length > 0,
+    gainedXp: totalXp - previousXp,
+    previousXp,
+    totalXp,
+    previousLevel: before.level,
+    level: after.level,
+    leveledUp: after.level > before.level,
+    previousStage: before.stage.stage,
+    stage: after.stage.stage,
+    evolved: after.stage.stage > before.stage.stage,
+    stageName: after.stage.name,
+    spriteUrl: after.stage.spriteUrl,
+    snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta })),
+  };
+}
+
+/** 콩룡에게 이름을 지어 준다. 빈 이름이면 기본 이름으로 돌아간다. 실제로 쓰이는 이름을 돌려준다. */
+export function renameCompanion(userId: string, rawNickname: unknown): string {
+  const nickname = sanitizeNickname(rawNickname);
+  const now = new Date().toISOString();
+  run(
+    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, nickname)
+     VALUES (?, ?, 0, 1, '{}', '{}', '[]', ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname`,
+    userId,
+    DEFAULT_CHARACTER_ID,
+    now,
+    nickname
+  );
+  const row = get<{ character_id: string }>("SELECT character_id FROM character_state WHERE user_id = ?", userId);
+  return nickname || getCompanionDefinition(row?.character_id).defaultNickname;
 }
 
 /** 사용자가 레슨을 열거나 풀 때 해당 분야의 최근 활동(last_lesson)을 갱신하고 자동으로 내 분야에 담는다. */

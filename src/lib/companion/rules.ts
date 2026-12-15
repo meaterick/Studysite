@@ -1,5 +1,11 @@
 import type { CompanionDefinition, CompanionStageMeta } from "./catalog";
 
+// 콩룡 성장 규칙. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다(DB·세션 접근 금지).
+//
+// - 경험치(XP)는 자동 채점 문항을 "처음" 맞힐 때만 쌓이고 절대 줄지 않는다(무처벌 원칙).
+// - 레벨은 XP = 10 × (레벨 − 1)² 곡선을 따른다. 첫 정답에 바로 Lv.2, 첫 레슨 안에 알이 깨어나고,
+//   커리큘럼 전체(약 2.8만 XP)를 마치면 Lv.50을 넘는다. 진화 단계는 레벨 문턱으로 정한다.
+
 export type RewardSourceKind =
   | "check_pass"
   | "predict_pass"
@@ -13,8 +19,8 @@ export const REWARD_XP: Record<RewardSourceKind, number> = {
   predict_pass: 15,
   lab_pass: 35,
   project_pass: 60,
-  module_milestone: 40,
-  field_milestone: 150,
+  module_milestone: 80,
+  field_milestone: 300,
 };
 
 export const REWARD_LABEL: Record<RewardSourceKind, string> = {
@@ -22,67 +28,327 @@ export const REWARD_LABEL: Record<RewardSourceKind, string> = {
   predict_pass: "출력 예측 정답",
   lab_pass: "코딩 실습 통과",
   project_pass: "미니 프로젝트 통과",
-  module_milestone: "모듈 자동 채점 완료",
-  field_milestone: "분야 전체 완주",
+  module_milestone: "모듈 완주",
+  field_milestone: "분야 완주",
 };
 
-export function stageForXp(def: CompanionDefinition, xp: number): CompanionStageMeta {
+export interface SnackInfo {
+  name: string;
+  /** public/sprites/snacks.png 안의 순서(16×16 아이콘) */
+  icon: number;
+}
+
+/** 보상마다 콩룡이 받아먹는 간식. 아이콘 순서는 generate-sprites.py의 SNACKS와 같다. */
+export const REWARD_SNACK: Record<RewardSourceKind, SnackInfo> = {
+  check_pass: { name: "쿠키", icon: 0 },
+  predict_pass: { name: "딸기", icon: 1 },
+  lab_pass: { name: "컵케이크", icon: 2 },
+  project_pass: { name: "조각 케이크", icon: 3 },
+  module_milestone: { name: "꿀단지", icon: 4 },
+  field_milestone: { name: "3단 축하 케이크", icon: 5 },
+};
+
+export const SNACK_SPRITE = { url: "/sprites/snacks.png", size: 16, count: 6 } as const;
+
+/** 보상 종류 표시 순서(값이 작은 간식부터) */
+export const REWARD_KINDS: RewardSourceKind[] = [
+  "check_pass",
+  "predict_pass",
+  "lab_pass",
+  "project_pass",
+  "module_milestone",
+  "field_milestone",
+];
+
+export function isRewardKind(value: string): value is RewardSourceKind {
+  return (REWARD_KINDS as string[]).includes(value);
+}
+
+// ─── 레벨 곡선 ───────────────────────────────────────────────────
+
+export const LEVEL_XP_UNIT = 10;
+export const MAX_LEVEL = 99;
+
+/** 해당 레벨이 시작되는 누적 XP */
+export function xpForLevel(level: number): number {
+  const l = Math.min(Math.max(1, Math.floor(level)), MAX_LEVEL);
+  return LEVEL_XP_UNIT * (l - 1) * (l - 1);
+}
+
+export function levelForXp(xp: number): number {
+  const safe = Math.max(0, Math.floor(Number.isFinite(xp) ? xp : 0));
+  let level = Math.min(MAX_LEVEL, Math.floor(Math.sqrt(safe / LEVEL_XP_UNIT)) + 1);
+  // 부동소수점 오차 보정
+  while (level < MAX_LEVEL && xpForLevel(level + 1) <= safe) level++;
+  while (level > 1 && xpForLevel(level) > safe) level--;
+  return level;
+}
+
+export function stageForLevel(def: CompanionDefinition, level: number): CompanionStageMeta {
   let current = def.stages[0];
   for (const s of def.stages) {
-    if (xp >= s.minXp) current = s;
+    if (level >= s.minLevel) current = s;
   }
   return current;
 }
 
-export function xpProgressInStage(def: CompanionDefinition, xp: number): {
-  current: CompanionStageMeta;
-  next?: CompanionStageMeta;
-  xpInStage: number;
-  xpSpan: number;
-  xpToNext: number;
-  pct: number;
-} {
-  const current = stageForXp(def, xp);
-  const idx = def.stages.findIndex((s) => s.stage === current.stage);
-  const next = idx >= 0 && idx < def.stages.length - 1 ? def.stages[idx + 1] : undefined;
-  if (!next) {
-    return { current, next: undefined, xpInStage: xp - current.minXp, xpSpan: 0, xpToNext: 0, pct: 100 };
-  }
-  const xpSpan = Math.max(1, next.minXp - current.minXp);
-  const xpInStage = Math.max(0, xp - current.minXp);
-  const xpToNext = Math.max(0, next.minXp - xp);
-  const pct = Math.min(100, Math.round((xpInStage / xpSpan) * 100));
-  return { current, next, xpInStage, xpSpan, xpToNext, pct };
+export function stageForXp(def: CompanionDefinition, xp: number): CompanionStageMeta {
+  return stageForLevel(def, levelForXp(xp));
 }
 
+export interface GrowthState {
+  xp: number;
+  level: number;
+  isMaxLevel: boolean;
+  levelStartXp: number;
+  /** 다음 레벨이 시작되는 누적 XP(최고 레벨이면 null) */
+  nextLevelXp: number | null;
+  xpToNextLevel: number;
+  /** 현재 레벨 안에서 채운 비율(0~100) */
+  levelPct: number;
+  stage: CompanionStageMeta;
+  nextStage?: CompanionStageMeta;
+  /** 다음 진화가 시작되는 누적 XP(마지막 단계면 null) */
+  nextStageXp: number | null;
+  xpToNextStage: number;
+  /** 현재 단계에서 다음 진화까지 채운 비율(0~100) */
+  stagePct: number;
+}
+
+export function growthFor(def: CompanionDefinition, rawXp: number): GrowthState {
+  const xp = Math.max(0, Math.floor(Number.isFinite(rawXp) ? rawXp : 0));
+  const level = levelForXp(xp);
+  const isMaxLevel = level >= MAX_LEVEL;
+  const levelStartXp = xpForLevel(level);
+  const nextLevelXp = isMaxLevel ? null : xpForLevel(level + 1);
+  const levelSpan = nextLevelXp === null ? 1 : Math.max(1, nextLevelXp - levelStartXp);
+  const levelPct = nextLevelXp === null ? 100 : Math.min(100, Math.floor(((xp - levelStartXp) / levelSpan) * 100));
+
+  const stage = stageForLevel(def, level);
+  const idx = def.stages.findIndex((s) => s.stage === stage.stage);
+  const nextStage = idx >= 0 && idx < def.stages.length - 1 ? def.stages[idx + 1] : undefined;
+  const stageStartXp = xpForLevel(stage.minLevel);
+  const nextStageXp = nextStage ? xpForLevel(nextStage.minLevel) : null;
+  const stageSpan = nextStageXp === null ? 1 : Math.max(1, nextStageXp - stageStartXp);
+  const stagePct = nextStageXp === null ? 100 : Math.min(100, Math.floor(((xp - stageStartXp) / stageSpan) * 100));
+
+  return {
+    xp,
+    level,
+    isMaxLevel,
+    levelStartXp,
+    nextLevelXp,
+    xpToNextLevel: nextLevelXp === null ? 0 : Math.max(0, nextLevelXp - xp),
+    levelPct,
+    stage,
+    nextStage,
+    nextStageXp,
+    xpToNextStage: nextStageXp === null ? 0 : Math.max(0, nextStageXp - xp),
+    stagePct,
+  };
+}
+
+/** 클라이언트 컴포넌트에 넘기는 직렬화 가능한 캐릭터 요약 */
+export interface CompanionView {
+  characterId: string;
+  species: string;
+  nickname: string;
+  xp: number;
+  level: number;
+  levelPct: number;
+  xpToNextLevel: number;
+  isMaxLevel: boolean;
+  stage: number;
+  stageName: string;
+  tagline: string;
+  spriteUrl: string;
+  accentColor: string;
+  nextStageName?: string;
+  nextStageLevel?: number;
+  xpToNextStage: number;
+  stagePct: number;
+  totalStages: number;
+}
+
+export function companionView(def: CompanionDefinition, xp: number, nickname: string): CompanionView {
+  const g = growthFor(def, xp);
+  return {
+    characterId: def.id,
+    species: def.species,
+    nickname: nickname || def.defaultNickname,
+    xp: g.xp,
+    level: g.level,
+    levelPct: g.levelPct,
+    xpToNextLevel: g.xpToNextLevel,
+    isMaxLevel: g.isMaxLevel,
+    stage: g.stage.stage,
+    stageName: g.stage.name,
+    tagline: g.stage.tagline,
+    spriteUrl: g.stage.spriteUrl,
+    accentColor: g.stage.accentColor,
+    nextStageName: g.nextStage?.name,
+    nextStageLevel: g.nextStage?.minLevel,
+    xpToNextStage: g.xpToNextStage,
+    stagePct: g.stagePct,
+    totalStages: def.stages.length,
+  };
+}
+
+// ─── 이름(애칭) ──────────────────────────────────────────────────
+
+export const NICKNAME_MAX = 10;
+
 /**
- * 무처벌 원칙의 따뜻한 인사말. 쉬었다 돌아와도 절대 질책하거나 감소 경고를 띄우지 않는다.
+ * 사용자가 지어 준 애칭을 정리한다. 글자·숫자·공백과 몇 가지 귀여운 기호만 남기고 10자로 자른다.
+ * 제어 문자·보이지 않는 문자·결합 부호(글자 위로 쌓이는 장식 문자)는 지운다. 빈 문자열이면 기본 이름을 쓴다.
  */
-export function companionGreeting(stage: number, xp: number, topFieldTitle?: string): string {
-  if (xp === 0) {
-    return "반가워요! 관심 있는 분야를 하나 골라 첫 확인 문제나 코딩 실습을 풀어 볼까요?";
+export function sanitizeNickname(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const cleaned = raw
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N} ._~\-♥♡★☆]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return Array.from(cleaned).slice(0, NICKNAME_MAX).join("").trim();
+}
+
+// ─── 한국어 조사 ─────────────────────────────────────────────────
+
+/** 숫자를 한국어로 읽었을 때의 받침(영·일·삼·육·칠·팔) */
+const DIGIT_JONG: Record<string, number> = { "0": 21, "1": 8, "2": 0, "3": 16, "4": 0, "5": 0, "6": 1, "7": 8, "8": 8, "9": 0 };
+/** 영문 끝 글자를 읽었을 때 받침처럼 들리는 경우(l → ㄹ, m → ㅁ, n → ㄴ) */
+const LATIN_JONG: Record<string, number> = { l: 8, m: 16, n: 4 };
+
+/** 마지막 글자의 종성 번호(0이면 받침 없음, 8이면 ㄹ). 끝에 붙은 ♥·★ 같은 기호는 읽지 않으므로 건너뛴다. 글자가 없으면 null */
+function finalJong(word: string): number | null {
+  const chars = Array.from(word.trim()).filter((ch) => /[\p{L}\p{N}]/u.test(ch));
+  const last = chars[chars.length - 1];
+  if (!last) return null;
+  const code = last.codePointAt(0) ?? 0;
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28;
+  if (last in DIGIT_JONG) return DIGIT_JONG[last];
+  return LATIN_JONG[last.toLowerCase()] ?? 0;
+}
+
+export type JosaPair = "이/가" | "을/를" | "은/는" | "와/과" | "아/야" | "(으)로" | "이에요/예요";
+
+/** 받침에 따라 알맞은 조사를 붙인다. 예: josa("콩이", "이/가") → "콩이가", josa("콩룡", "(으)로") → "콩룡으로" */
+export function josa(word: string, pair: JosaPair): string {
+  const jong = finalJong(word);
+  const has = jong !== null && jong !== 0;
+  switch (pair) {
+    case "이/가":
+      return word + (has ? "이" : "가");
+    case "을/를":
+      return word + (has ? "을" : "를");
+    case "은/는":
+      return word + (has ? "은" : "는");
+    case "와/과":
+      return word + (has ? "과" : "와");
+    case "아/야":
+      return word + (has ? "아" : "야");
+    case "이에요/예요":
+      return word + (has ? "이에요" : "예요");
+    case "(으)로":
+      return word + (has && jong !== 8 ? "으로" : "로");
   }
-  if (stage === 1) {
-    return topFieldTitle
-      ? `${topFieldTitle} 에너지가 모이고 있어요! 조금만 더 채우면 곧 부화할 것 같아요.`
-      : "코어가 따뜻하게 빛나고 있어요. 편한 속도로 하나씩 풀어 나가 봐요!";
+}
+
+// ─── 말풍선 대사(무처벌 원칙: 쉬었다 와도 절대 탓하지 않는다) ─────────────────────
+
+const STAGE_LINES: Record<number, string[]> = {
+  1: [
+    "톡톡! 알 속에서 다 듣고 있어요. 문제를 풀어 주면 힘이 나요.",
+    "꼼지락꼼지락… 조금만 더 하면 껍질을 깨고 나갈 수 있을 것 같아요!",
+    "오늘은 어떤 걸 배워요? 알 속에서 귀 쫑긋 세우고 있을게요.",
+  ],
+  2: [
+    "알껍질 모자 어때요? 제 보물 1호예요!",
+    "어디서 쿠키 냄새가 나요… 확인 문제 하나 풀어 볼까요?",
+    "같이 공부하면 무럭무럭 자랄 거예요!",
+  ],
+  3: [
+    "뿔이 간질간질해요. 쑥쑥 자라는 중인가 봐요!",
+    "스카프 펄럭! 오늘은 어떤 분야를 탐험해 볼까요?",
+    "작은 날개로 파닥파닥, 한 레슨씩 날아가 봐요!",
+  ],
+  4: [
+    "안경 닦아 두었어요. 오늘도 한 레슨 같이 읽어요!",
+    "예전에 푼 문제를 다시 풀면 더 오래 기억난대요.",
+    "모범생 콩룡 출석했습니다!",
+  ],
+  5: [
+    "박사가 되어도 배울 건 끝이 없네요. 그래서 더 재밌어요!",
+    "학사모가 살짝 무겁지만… 그래도 멋지죠?",
+    "새로운 분야에 도전해 보는 건 어때요? 제가 응원할게요.",
+  ],
+  6: [
+    "배운 것들이 별처럼 반짝여요. 함께 와 줘서 고마워요!",
+    "별빛 날개로 어디든 갈 수 있어요. 다음 목적지는요?",
+    "전설이 되어도 간식은 여전히 좋아요. 헤헤.",
+  ],
+};
+
+export interface GreetingContext {
+  stage: number;
+  xp: number;
+  userName?: string;
+  topFieldTitle?: string;
+  sleepy?: boolean;
+  /** 날마다 다른 대사를 고르기 위한 값(예: 날짜 숫자). 서버·브라우저에서 같은 값을 써야 한다. */
+  seed?: number;
+}
+
+export function companionGreeting(ctx: GreetingContext): string {
+  if (ctx.sleepy) return "쿨쿨… 새근새근… (눌러서 깨워 주세요)";
+  if (ctx.xp === 0) {
+    return "안녕하세요! 아직 알 속이지만 다 들려요. 문제를 하나 풀어 주면 빼꼼 얼굴을 보여 드릴게요!";
   }
-  if (stage === 2) {
-    return topFieldTitle
-      ? `${topFieldTitle} 쪽 회로가 반짝반짝해요! 오늘도 재미있는 개념 하나 만나 볼까요?`
-      : "언제 돌아와도 괜찮아요. 오늘은 어떤 분야를 탐험해 볼까요?";
+  const lines = STAGE_LINES[ctx.stage] ?? STAGE_LINES[1];
+  const seed = Math.abs(Math.floor(ctx.seed ?? 0));
+  const pick = seed % (lines.length + (ctx.topFieldTitle ? 1 : 0));
+  if (ctx.topFieldTitle && pick === lines.length) {
+    return `요즘은 ${ctx.topFieldTitle}에서 받은 간식이 제일 맛있어요!`;
   }
-  if (stage === 3) {
-    return topFieldTitle
-      ? `${topFieldTitle} 탐험 실력이 부쩍 늘었어요! 새로운 분야를 넘나들어도 좋아요.`
-      : "탄탄하게 성장 중이에요. 원하는 모듈부터 자유롭게 이어 가 보세요!";
-  }
-  if (stage === 4) {
-    return topFieldTitle
-      ? `${topFieldTitle} 부스터 가동 완료! 이제 최고 단계 진화까지 한 걸음 남았어요.`
-      : "엔지니어 봇이 준비됐어요. 코딩 실습과 프로젝트로 실력을 다져 봐요!";
-  }
-  return topFieldTitle
-    ? `${topFieldTitle} 마스터 에너지로 빛나고 있어요! 다른 분야도 함께 정복해 볼까요?`
-    : "최고 단계 아키텍트 봇에 도달했어요! 앞으로도 자유롭게 탐구를 이어 가요.";
+  return lines[pick];
+}
+
+const POKE_LINES = [
+  "헤헤, 간지러워요!",
+  "쓰담쓰담 좋아요 ♥",
+  "기분이 몽글몽글해져요~",
+  "한 번만 더 해 주세요!",
+  "같이 공부해서 행복해요!",
+  "꺄르르~",
+];
+
+const STAGE_POKE: Record<number, string[]> = {
+  1: ["알이 따끈따끈해졌어요!", "톡! 톡! 여기 있어요!"],
+  2: ["모자는 만지면 안 돼요~ 헤헤", "냠냠 간식 주시는 거예요?"],
+  3: ["뿔은 말랑말랑해요. 만져 보실래요?", "날개가 저절로 파닥거려요!"],
+  4: ["앗, 안경이 비뚤어졌어요!", "책 읽던 중이었는데… 좋아요!"],
+  5: ["박사님도 쓰다듬는 건 좋아해요.", "학사모 술이 흔들흔들~"],
+  6: ["별가루가 반짝반짝 흩날려요!", "별 왕관이 더 밝게 빛나요!"],
+};
+
+export const POKE_COMBO = 5;
+
+/** 쓰다듬을 때 대사. n은 연달아 쓰다듬은 횟수, roll은 0 이상 1 미만의 난수. */
+export function pokeLine(stage: number, n: number, roll: number): string {
+  if (n > 0 && n % POKE_COMBO === 0) return "신난다! 같이 춤춰요 ♪";
+  const pool = [...POKE_LINES, ...(STAGE_POKE[stage] ?? [])];
+  const r = Math.min(0.999999, Math.max(0, roll));
+  return pool[Math.floor(r * pool.length)];
+}
+
+export function wakeLine(userName?: string): string {
+  return userName ? `하암~ 잘 잤다! ${userName}님, 다시 만나서 반가워요.` : "하암~ 잘 잤다! 다시 만나서 반가워요.";
+}
+
+export function evolutionMessage(nickname: string, stageName: string): string {
+  return `${josa(nickname, "이/가")} ${josa(stageName, "(으)로")} 자랐어요!`;
+}
+
+export function snackToast(kind: RewardSourceKind): string {
+  return `${REWARD_SNACK[kind].name} 냠냠!`;
 }
