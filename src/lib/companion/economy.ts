@@ -19,8 +19,7 @@ import {
   type TreatId,
   type WalletState,
 } from "./shop";
-import { startOfTodayKst } from "./time";
-import { dayPhaseAt, type DayPhase } from "./world";
+import { DAY_MS, startOfTodayKst } from "./time";
 
 // 콩알 지갑과 콩알 상점(서버 전용).
 //
@@ -75,14 +74,26 @@ export function getInventory(userId: string): InventoryState {
   return inv;
 }
 
+/** 최근 사흘 안에 모듈이나 분야를 끝까지 마쳤다(콩룡 마을에 축제가 열린다) */
+export function hasRecentMilestone(userId: string, now = Date.now()): boolean {
+  const since = new Date(now - 3 * DAY_MS).toISOString();
+  return !!get<{ n: number }>(
+    "SELECT 1 AS n FROM reward_events WHERE user_id = ? AND source_kind IN ('module_milestone', 'field_milestone') AND created_at >= ? LIMIT 1",
+    userId,
+    since
+  );
+}
+
 export interface WorldSnapshot {
   wallet: WalletState;
   inventory: InventoryState;
-  phase: DayPhase;
+  festival: boolean;
+  /** 이 값을 읽은 시각(콩룡 마을의 계절·날씨·낮과 밤을 서버와 브라우저가 같은 시각으로 그린다) */
+  now: number;
 }
 
 export function getWorldSnapshot(userId: string, now = Date.now()): WorldSnapshot {
-  return { wallet: getWallet(userId, now), inventory: getInventory(userId), phase: dayPhaseAt(now) };
+  return { wallet: getWallet(userId, now), inventory: getInventory(userId), festival: hasRecentMilestone(userId, now), now };
 }
 
 // ─── 사기 ────────────────────────────────────────────────────────
@@ -108,7 +119,7 @@ function writeTheme(userId: string, themeId: ThemeId, stamp: string) {
 
 /**
  * 상점에서 하나를 산다. 간식은 한 번에 여러 개(최대 MAX_TREAT_BUY)까지, 소품·테마는 한 번만 살 수 있다.
- * 새로 산 소품은 바로 마당에 놓이고, 새로 산 테마는 바로 적용된다.
+ * 새로 산 소품은 바로 마을에 놓이고, 새로 산 풍경(테마)은 바로 적용된다.
  */
 export function buyItem(userId: string, itemId: unknown, quantity: unknown = 1, now = Date.now()): BuyResult {
   const item = getShopItem(itemId);
@@ -241,7 +252,7 @@ export function feedTreat(userId: string, treatId: unknown, now = Date.now()): F
 
 // ─── 꾸미기 ──────────────────────────────────────────────────────
 
-/** 산 소품을 마당에 놓거나 치운다. 갖고 있지 않은 소품이면 false */
+/** 산 소품을 마을에 놓거나 치운다. 갖고 있지 않은 소품이면 false */
 export function setDecorationPlaced(userId: string, itemId: unknown, placed: boolean, now = Date.now()): boolean {
   const item = getShopItem(itemId);
   if (item?.kind !== "decoration") return false;
@@ -255,7 +266,7 @@ export function setDecorationPlaced(userId: string, itemId: unknown, placed: boo
   return res.changes > 0;
 }
 
-/** 가진 테마로 마당 풍경을 바꾼다. 들판은 처음부터 갖고 있다. 갖고 있지 않은 테마면 false */
+/** 가진 풍경(테마)으로 마을의 계절을 바꾼다. 사계절 들판은 처음부터 갖고 있다. 갖고 있지 않은 테마면 false */
 export function setTheme(userId: string, themeId: unknown, now = Date.now()): boolean {
   const theme = getTheme(themeId);
   if (!theme) return false;

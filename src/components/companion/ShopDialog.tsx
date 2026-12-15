@@ -17,36 +17,80 @@ import {
   type ThemeId,
   type WalletState,
 } from "@/lib/companion/shop";
-import { DECORATION_SPRITES, THEME_SPRITES, type WorldSprite } from "@/lib/companion/world";
+import { SEASON_HILLS, type Season } from "@/lib/companion/world";
+import { ROAD_SPRITES, TOWN_SPRITES, type TownSprite, type TownSpriteId } from "@/lib/companion/town";
 
 export type ShopTab = "treat" | "decoration" | "theme";
 
 const TABS: { id: ShopTab; label: string }[] = [
   { id: "treat", label: "간식" },
-  { id: "decoration", label: "마당 꾸미기" },
-  { id: "theme", label: "마당 테마" },
+  { id: "decoration", label: "마을 꾸미기" },
+  { id: "theme", label: "마을 풍경" },
 ];
+
+/** 꾸미기 소품마다 마을에 놓이는 그림 */
+const DECORATION_SPRITES: Record<DecorationId, TownSpriteId> = {
+  flowers: "deco-flowers",
+  mushrooms: "deco-mushroom",
+  fence: "deco-fence",
+  bench: "deco-bench",
+  lamp: "deco-lamp",
+  pond: "deco-pond",
+  swing: "deco-swing",
+  telescope: "deco-telescope",
+  balloon: "deco-balloon",
+};
+
+/** 풍경 미리보기의 계절: 사계절 들판은 여름 모습으로 보여 준다 */
+const THEME_SEASON: Record<ThemeId, Season> = { meadow: "summer", sakura: "spring", snow: "winter" };
 
 const THUMB = { w: 88, h: 64 };
 
-/** 그림을 상자(88×64)에 들어가는 가장 큰 정수 배율(1~3)로 키운다. */
-function SpriteThumb({ sprite }: { sprite: WorldSprite }) {
+/** 그림(첫 칸)을 상자(88×64)에 들어가는 가장 큰 정수 배율(1~3)로 키운다. */
+function SpriteThumb({ sprite }: { sprite: TownSprite }) {
   const k = Math.max(1, Math.min(3, Math.floor(THUMB.w / sprite.w), Math.floor(THUMB.h / sprite.h)));
   return (
     <span aria-hidden="true" className="shop-thumb" style={{ width: THUMB.w, height: THUMB.h }}>
-      <span className="pixelated block" style={{ width: sprite.w * k, height: sprite.h * k, backgroundImage: `url(${sprite.url})`, backgroundSize: "100% 100%" }} />
+      <span
+        className="pixelated block"
+        style={{
+          width: sprite.w * k,
+          height: sprite.h * k,
+          backgroundImage: `url(${sprite.url})`,
+          backgroundSize: `${sprite.w * sprite.frames * k}px ${sprite.h * k}px`,
+          backgroundPosition: "0 0",
+        }}
+      />
     </span>
   );
 }
 
-/** 테마 미리보기: 하늘·언덕·땅·나무를 1배로 */
+/** 풍경 미리보기: 하늘·언덕·길·나무를 1배로 */
 function ThemeThumb({ theme }: { theme: ThemeId }) {
-  const sp = THEME_SPRITES[theme];
+  const season = THEME_SEASON[theme];
+  const hills = SEASON_HILLS[season];
+  const road = ROAD_SPRITES[season];
+  const tree = TOWN_SPRITES["tree-round"];
+  const frame = ["spring", "summer", "autumn", "winter"].indexOf(season);
   return (
     <span aria-hidden="true" className="shop-thumb shop-thumb-sky relative overflow-hidden" style={{ width: THUMB.w, height: THUMB.h }}>
-      <span className="pixelated absolute inset-x-0" style={{ bottom: 14, height: sp.near.h, backgroundImage: `url(${sp.near.url})`, backgroundRepeat: "repeat-x", backgroundPosition: "center bottom" }} />
-      <span className="pixelated absolute inset-x-0 bottom-0" style={{ height: 18, backgroundImage: `url(${sp.ground.url})`, backgroundRepeat: "repeat" }} />
-      <span className="pixelated absolute" style={{ left: 22, bottom: 8, width: sp.tree.w, height: sp.tree.h, backgroundImage: `url(${sp.tree.url})` }} />
+      <span
+        className="pixelated absolute inset-x-0"
+        style={{ bottom: 10, height: hills.near.h, backgroundImage: `url(${hills.near.url})`, backgroundRepeat: "repeat-x", backgroundPosition: "center bottom" }}
+      />
+      <span className="pixelated absolute inset-x-0 bottom-0" style={{ height: road.h, backgroundImage: `url(${road.url})`, backgroundRepeat: "repeat-x" }} />
+      <span
+        className="pixelated absolute"
+        style={{
+          left: 18,
+          bottom: 10,
+          width: tree.w,
+          height: tree.h,
+          backgroundImage: `url(${tree.url})`,
+          backgroundSize: `${tree.w * tree.frames}px ${tree.h}px`,
+          backgroundPosition: `${-frame * tree.w}px 0`,
+        }}
+      />
     </span>
   );
 }
@@ -70,7 +114,7 @@ function BuyButton({ name, price, balance, busy, onBuy, label }: { name: string;
 }
 
 /**
- * 콩알 상점. 간식은 사서 먹이고, 꾸미기 소품은 한 번 사면 콩룡 마당에 놓거나 치울 수 있고, 테마는 마당 풍경을 바꾼다.
+ * 콩알 상점. 간식은 사서 먹이고, 꾸미기 소품은 한 번 사면 콩룡 마을에 놓거나 치울 수 있고, 풍경은 마을의 계절을 바꾼다.
  * 실제 구매는 부모(PixelStage)가 서버 액션으로 처리하고, 여기서는 고르고 누르는 화면만 맡는다.
  */
 export default function ShopDialog({
@@ -124,7 +168,7 @@ export default function ShopDialog({
           <h2 id="companion-shop-title" className="text-lg font-semibold text-ink">
             {COIN_NAME} 상점
           </h2>
-          <p className="mt-1 text-sm text-ink-secondary">문제를 풀어 모은 {josa(COIN_NAME, "(으)로")} 간식을 사 주고 콩룡의 마당을 꾸며요.</p>
+          <p className="mt-1 text-sm text-ink-secondary">문제를 풀어 모은 {josa(COIN_NAME, "(으)로")} 간식을 사 주고 콩룡 마을을 꾸며요.</p>
         </div>
         <button type="button" onClick={onClose} className="icon-btn shrink-0" aria-label="상점 닫기">
           <Icon name="close" size={16} />
@@ -190,13 +234,13 @@ export default function ShopDialog({
                 const state = inventory.decorations[d.id];
                 return (
                   <li key={d.id} className="shop-item">
-                    <SpriteThumb sprite={DECORATION_SPRITES[d.id]} />
+                    <SpriteThumb sprite={TOWN_SPRITES[DECORATION_SPRITES[d.id]]} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-ink">{d.name}</span>
                       <span className="block text-xs text-ink-muted">{d.blurb}</span>
                       {state.owned && (
                         <span className={`mt-0.5 block text-[11px] ${state.placed ? "text-[var(--status-good)]" : "text-ink-secondary"}`}>
-                          {state.placed ? "마당에 있어요" : "보관 중이에요"}
+                          {state.placed ? "마을에 있어요" : "보관 중이에요"}
                         </span>
                       )}
                     </span>
@@ -206,7 +250,7 @@ export default function ShopDialog({
                         disabled={busy}
                         onClick={() => onPlace(d.id, !state.placed)}
                         className="btn btn-secondary btn-sm shrink-0"
-                        aria-label={`${d.name} ${state.placed ? "치우기" : "마당에 놓기"}`}
+                        aria-label={`${d.name} ${state.placed ? "치우기" : "마을에 놓기"}`}
                       >
                         {state.placed ? "치우기" : "놓기"}
                       </button>
@@ -237,12 +281,12 @@ export default function ShopDialog({
                         disabled={busy || active}
                         onClick={() => onTheme(t.id)}
                         className="btn btn-secondary btn-sm shrink-0"
-                        aria-label={active ? `${t.name} 테마 사용 중` : `${t.name} 테마로 바꾸기`}
+                        aria-label={active ? `${t.name} 풍경 사용 중` : `${josa(t.name, "(으)로")} 바꾸기`}
                       >
                         {active ? "사용 중" : "바꾸기"}
                       </button>
                     ) : (
-                      <BuyButton name={t.name} label={`${t.name} 테마`} price={t.price} balance={balance} busy={busy} onBuy={() => onBuy(t.id)} />
+                      <BuyButton name={t.name} label={`${t.name} 풍경`} price={t.price} balance={balance} busy={busy} onBuy={() => onBuy(t.id)} />
                     )}
                   </li>
                 );

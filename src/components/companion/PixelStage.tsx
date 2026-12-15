@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import PixelSprite from "./PixelSprite";
-import PixelYard from "./PixelYard";
+import TownStrip, { type TownParcel } from "./TownStrip";
 import ShopDialog, { type ShopTab } from "./ShopDialog";
 import EvolutionScene, { buildEvolution, type Evolution } from "./EvolutionScene";
 import { CoinIcon, PixelHeart, SnackIcon, TreatIcon } from "./SnackIcon";
@@ -46,7 +46,8 @@ import {
   type TreatId,
   type WalletState,
 } from "@/lib/companion/shop";
-import { YARD_CHARACTER, YARD_CHARACTER_SCALE, YARD_SCALE, type DayPhase } from "@/lib/companion/world";
+import { SEASON_LABEL, WEATHER_LABEL } from "@/lib/companion/world";
+import { FIELD_BUILDING_XP, planTown, townNews, unlockProgress, type TownTalkContext } from "@/lib/companion/town";
 
 export interface AlbumStage {
   stage: number;
@@ -65,10 +66,18 @@ export interface PixelStageProps {
   album: AlbumStage[];
   affinities: { slug: string; title: string; color: string; xp: number }[];
   recentRewards: { sourceKind: RewardSourceKind; fieldTitle: string; xpDelta: number }[];
-  /** 마당 하늘(한국 시간의 새벽·낮·노을·밤) */
-  phase: DayPhase;
   wallet: WalletState;
   inventory: InventoryState;
+  /** 서버가 그린 시각(마을의 계절·날씨·낮과 밤을 서버와 브라우저가 똑같이 그리도록) */
+  now: number;
+  /** 사용자마다 조금씩 다른 마을(주민 이름·색) */
+  townSeed: number;
+  /** 최근 사흘 안에 모듈·분야를 끝까지 마쳤다(마을 축제) */
+  festival: boolean;
+  /** 하늘에서 내려올 간식 꾸러미(최근 보상) */
+  parcels: TownParcel[];
+  /** 본 꾸러미·지은 건물을 기억하는 localStorage 이름(사용자마다 다름) */
+  storageKey: string;
 }
 
 // 사용자 동작(누르기)과 타이머 안에서만 부른다. 렌더링 중에는 쓰지 않는다.
@@ -105,13 +114,24 @@ function GrowthBar({ label, detail, pct, color, ariaLabel }: { label: string; de
   );
 }
 
+/** 마을 정보 칸의 작은 숫자 */
+function TownStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] px-1.5 py-1.5">
+      <dt className="text-[10px] text-ink-muted">{label}</dt>
+      <dd className="mt-0.5 font-semibold tabular-nums text-ink">{value}</dd>
+    </div>
+  );
+}
+
 /**
- * 로그인 홈("내 학습 허브")의 콩룡 방. 방 안은 작은 도트 마당이다.
- * 눌러서 쓰다듬으면 하트가 피어오르고, 다섯 번 연달아 쓰다듬으면 춤을 춘다. 오래 쉬었다 오면 낮잠을 자고 있다가 반갑게 깬다.
- * 문제를 풀어 모은 콩알로 간식을 사서 먹이면 경험치가 오르고, 꾸미기 소품과 테마로 마당을 꾸민다.
+ * 로그인 홈("내 학습 허브")의 콩룡 카드. 위쪽은 가로로 긴 도트 마을(TownStrip)이고, 콩룡은 마을 광장 모닥불 곁에 산다.
+ * 콩룡을 눌러 쓰다듬으면 하트가 피어오르고, 다섯 번 연달아 쓰다듬으면 춤을 춘다. 오래 쉬었다 오면 낮잠을 자고 있다가 반갑게 깬다.
+ * 콩룡이 자라면 마을도 자라고, 분야를 공부하면 분야 건물이 세워진다. 문제를 풀면 하늘에서 간식 꾸러미가 내려온다.
+ * 문제를 풀어 모은 콩알로 간식을 사서 먹이거나, 꾸미기 소품과 풍경으로 마을을 꾸민다.
  */
 export default function PixelStage(props: PixelStageProps) {
-  const { userName, greeting, sleepy, todaySnackCount, album, affinities, recentRewards, phase } = props;
+  const { userName, greeting, sleepy, todaySnackCount, album, affinities, recentRewards, festival, parcels, storageKey, townSeed } = props;
   const def = getCompanionDefinition(props.view.characterId);
   const [view, setView] = useState(props.view);
   const [wallet, setWallet] = useState(props.wallet);
@@ -134,6 +154,8 @@ export default function PixelStage(props: PixelStageProps) {
   const [fresh, setFresh] = useState<DecorationId | null>(null);
   const [evolution, setEvolution] = useState<Evolution | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [now, setNow] = useState(props.now);
+  const [news, setNews] = useState<{ index: number; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const timers = useRef({ mood: 0, later: new Set<number>() });
   const seq = useRef(0);
@@ -281,8 +303,8 @@ export default function PixelStage(props: PixelStageProps) {
         item.kind === "treat"
           ? `${josa(item.name, "을/를")} 샀어요! ‘간식 주기’로 먹여 보세요.`
           : item.kind === "decoration"
-            ? `${josa(item.name, "을/를")} 마당에 놓았어요!`
-            : `마당이 ${item.name} 테마로 바뀌었어요!`;
+            ? `${josa(item.name, "을/를")} 마을에 놓았어요!`
+            : `마을 풍경이 ${josa(item.name, "(으)로")} 바뀌었어요!`;
       setShopMessage({ text, tone: "ok" });
       if (item.kind === "decoration") setFresh(item.id);
       if (item.kind !== "treat") react("celebrate", 1800);
@@ -305,7 +327,7 @@ export default function PixelStage(props: PixelStageProps) {
       setInventory((inv) => ({ ...inv, decorations: { ...inv.decorations, [itemId]: { owned: true, placed } } }));
       if (placed) setFresh(itemId);
       const name = DECORATIONS.find((d) => d.id === itemId)?.name ?? "소품";
-      setShopMessage({ text: placed ? `${josa(name, "을/를")} 마당에 놓았어요.` : `${josa(name, "을/를")} 치웠어요. 언제든 다시 놓을 수 있어요.`, tone: "ok" });
+      setShopMessage({ text: placed ? `${josa(name, "을/를")} 마을에 놓았어요.` : `${josa(name, "을/를")} 치웠어요. 언제든 다시 놓을 수 있어요.`, tone: "ok" });
     });
   };
 
@@ -323,7 +345,7 @@ export default function PixelStage(props: PixelStageProps) {
         return;
       }
       setInventory((inv) => ({ ...inv, theme: themeId }));
-      setShopMessage({ text: "마당 풍경을 바꿨어요!", tone: "ok" });
+      setShopMessage({ text: "마을 풍경을 바꿨어요!", tone: "ok" });
     });
   };
 
@@ -359,14 +381,104 @@ export default function PixelStage(props: PixelStageProps) {
 
   const closeEvolution = useCallback(() => setEvolution(null), []);
 
+  // 마을의 하늘은 한국 시간을 따른다. 페이지를 오래 열어 두면 1분마다 시각을 다시 읽는다.
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const accent = view.accentColor;
   const asleep = mood === "sleep";
   const ownedTreats = TREATS.filter((t) => inventory.treats[t.id] > 0);
   const treatCount = ownedTreats.reduce((n, t) => n + inventory.treats[t.id], 0);
-  const placed = Object.fromEntries(DECORATIONS.map((d) => [d.id, inventory.decorations[d.id].placed])) as Record<DecorationId, boolean>;
+  const decorations = inventory.decorations;
+  const placed = useMemo(
+    () => Object.fromEntries(DECORATIONS.map((d) => [d.id, decorations[d.id].placed])) as Record<DecorationId, boolean>,
+    [decorations]
+  );
+  const affinityMap = useMemo(() => Object.fromEntries(affinities.map((a) => [a.slug, a.xp])), [affinities]);
+  const fieldTitles = useMemo(() => Object.fromEntries(affinities.map((a) => [a.slug, a.title])), [affinities]);
+  const plan = useMemo(
+    () => planTown({ level: view.level, affinity: affinityMap, placed, theme: inventory.theme, now, festival, seed: townSeed }),
+    [view.level, affinityMap, placed, inventory.theme, now, festival, townSeed]
+  );
+  const townName = `${nickname}네 마을`;
+  const talk: TownTalkContext = useMemo(() => ({ plan, nickname, townName, fieldTitles }), [plan, nickname, townName, fieldTitles]);
+  const unlock = unlockProgress(view.level, view.xp);
+  const builtFields = plan.fields.filter((f) => f.built);
+
+  const tellNews = () => {
+    const list = townNews({ ...talk, xp: view.xp, deliveredToday: todaySnackCount });
+    const index = news && news.index >= 0 ? (news.index + 1) % list.length : 0;
+    setNews({ index, text: list[index] });
+  };
+  const onTownNews = useCallback((text: string) => {
+    setNews((n) => ({ index: n?.index ?? -1, text }));
+    setAnnounce(text);
+  }, []);
+
+  const kongNode = (
+    <button
+      type="button"
+      onClick={handlePoke}
+      aria-label={asleep ? `${nickname} 깨우기` : `${nickname} 쓰다듬기`}
+      className="group relative block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+    >
+      <span className="relative block transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5">
+        {/* 하트 */}
+        <span aria-hidden="true" className="absolute left-1/2 top-2 z-20">
+          {hearts.map((h) => (
+            <span key={h.id} className="companion-heart absolute -translate-x-1/2" style={{ "--heart-dx": `${h.dx}px` } as CSSProperties}>
+              <PixelHeart size={h.size} />
+            </span>
+          ))}
+        </span>
+        {floats.map((f) => (
+          <span key={f.id} aria-hidden="true" className="town-kong-float">
+            {f.text}
+          </span>
+        ))}
+        {treatShow && (
+          <span key={treatShow.id} aria-hidden="true" className="town-kong-treat">
+            <TreatIcon id={treatShow.treat} scale={2} />
+          </span>
+        )}
+        <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={2} alt={`${nickname}(${view.stageName})`} />
+      </span>
+    </button>
+  );
+
+  const badges = (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-3 z-[3] rounded-full bg-[var(--surface-page)]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-ink ring-1 ring-[var(--border-hairline)] backdrop-blur-sm"
+      >
+        STAGE {view.stage}/{view.totalStages}
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-3 z-[3] rounded-full bg-[var(--surface-page)]/85 px-2.5 py-0.5 text-[11px] font-bold text-ink ring-1 ring-[var(--border-hairline)] backdrop-blur-sm"
+      >
+        {plan.tier.name}
+      </span>
+    </>
+  );
 
   return (
-    <section aria-label={`${josa(nickname, "와/과")} 함께하는 성장 공간`} className="glass-card relative overflow-hidden p-5 sm:p-7">
+    <section aria-label={`${josa(nickname, "와/과")} 함께하는 성장 공간`} className="glass-card relative overflow-hidden">
+      <TownStrip
+        plan={plan}
+        talk={talk}
+        parcels={parcels}
+        storageKey={storageKey}
+        kong={kongNode}
+        fresh={fresh}
+        onNews={onTownNews}
+        label={`${townName} 풍경. 옆으로 밀어서 둘러볼 수 있어요.`}
+        badges={badges}
+      />
+      <div className="relative p-5 sm:p-7">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -375,50 +487,8 @@ export default function PixelStage(props: PixelStageProps) {
         }}
       />
       <div className="relative grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
-        {/* 콩룡의 방: 작은 도트 마당 */}
+        {/* 이름표 · 간식 · 마을 정보 */}
         <div className="flex flex-col items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handlePoke}
-            aria-label={asleep ? `${nickname} 깨우기` : `${nickname} 쓰다듬기`}
-            className="group relative isolate block h-64 w-full overflow-hidden rounded-[28px] ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_34px_-22px_rgba(0,0,0,0.6)] transition hover:ring-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-          >
-            <PixelYard phase={phase} theme={inventory.theme} placed={placed} fresh={fresh} />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-3.5 z-30 rounded-full bg-[var(--surface-page)]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-ink ring-1 ring-[var(--border-hairline)] backdrop-blur-sm"
-            >
-              STAGE {view.stage}/{view.totalStages}
-            </span>
-
-            <span
-              className="pointer-events-none absolute z-10 -translate-x-1/2"
-              style={{ left: `calc(50% + ${YARD_CHARACTER.x * YARD_SCALE}px)`, bottom: YARD_CHARACTER.feet * YARD_SCALE }}
-            >
-              <span className="relative block transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5">
-                {/* 하트 */}
-                <span aria-hidden="true" className="absolute left-1/2 top-3 z-20">
-                  {hearts.map((h) => (
-                    <span key={h.id} className="companion-heart absolute -translate-x-1/2" style={{ "--heart-dx": `${h.dx}px` } as CSSProperties}>
-                      <PixelHeart size={h.size} />
-                    </span>
-                  ))}
-                </span>
-                {floats.map((f) => (
-                  <span key={f.id} aria-hidden="true" className="yard-float">
-                    {f.text}
-                  </span>
-                ))}
-                {treatShow && (
-                  <span key={treatShow.id} aria-hidden="true" className="yard-treat">
-                    <TreatIcon id={treatShow.treat} scale={2} />
-                  </span>
-                )}
-                <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={YARD_CHARACTER_SCALE} alt={`${nickname}(${view.stageName})`} />
-              </span>
-            </span>
-          </button>
-
           {/* 이름표 */}
           {editing ? (
             <form onSubmit={submitRename} className="flex w-full flex-col items-center gap-1.5">
@@ -461,7 +531,9 @@ export default function PixelStage(props: PixelStageProps) {
                   이름 짓기
                 </button>
               </div>
-              <span className="text-[11px] text-ink-muted">{asleep ? "콕 눌러서 깨워 주세요" : "콕 눌러서 쓰다듬어 주세요"}</span>
+              <span className="text-center text-[11px] text-ink-muted">
+                {asleep ? `마을 광장에서 낮잠 중이에요. 콕 눌러 깨워 주세요` : `마을 광장의 ${josa(nickname, "을/를")} 콕 눌러 쓰다듬어 주세요`}
+              </span>
             </div>
           )}
 
@@ -523,6 +595,58 @@ export default function PixelStage(props: PixelStageProps) {
               )}
             </div>
           )}
+          {/* 마을 정보 · 마을 소식 */}
+          <div className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3.5 text-xs shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)]">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="truncate text-sm font-bold text-ink">{townName}</p>
+              <span className="shrink-0 font-mono text-[10px] font-bold text-ink-muted">{plan.tier.tier}/6단계</span>
+            </div>
+            <p className="mt-0.5 font-semibold" style={{ color: `color-mix(in srgb, ${accent} 70%, var(--text-primary))` }}>
+              {plan.tier.name}
+            </p>
+            <p className="mt-1 leading-relaxed text-ink-muted">{plan.tier.blurb}</p>
+            <dl className="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
+              <TownStat label="주민" value={`${plan.population}명`} />
+              <TownStat label="건물" value={`${plan.buildings}채`} />
+              <TownStat label={SEASON_LABEL[plan.season]} value={WEATHER_LABEL[plan.weather]} />
+            </dl>
+            <div className="mt-3">
+              {plan.next && unlock ? (
+                <GrowthBar
+                  label={`다음: ${plan.next.names.join(", ")}`}
+                  detail={`Lv.${plan.next.level}`}
+                  pct={unlock.pct}
+                  color={accent}
+                  ariaLabel={`Lv.${plan.next.level}에 생기는 ${plan.next.names.join(", ")}까지 진행률`}
+                />
+              ) : (
+                <p className="font-medium text-ink-secondary">마을이 모두 지어졌어요. 멋진 별빛 성채 도시예요!</p>
+              )}
+            </div>
+            <div className="mt-3">
+              <p className="font-medium text-ink-secondary">분야 건물</p>
+              {builtFields.length > 0 ? (
+                <ul className="mt-1.5 flex flex-wrap gap-1">
+                  {builtFields.map((f) => (
+                    <li key={f.field} className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2 py-0.5 text-[11px] text-ink-secondary">
+                      {f.name}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 leading-relaxed text-ink-muted">한 분야를 {FIELD_BUILDING_XP} XP 넘게 공부하면 그 분야 건물이 마을에 세워져요.</p>
+              )}
+            </div>
+            <button type="button" onClick={tellNews} className="btn btn-secondary btn-sm mt-3 w-full">
+              마을 소식 듣기
+            </button>
+            {news && (
+              <p key={news.text} className="companion-pop mt-2 rounded-xl bg-[var(--surface-card-2)] px-2.5 py-2 leading-relaxed text-ink-secondary">
+                {news.text}
+              </p>
+            )}
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">문제를 맞히면 하늘에서 간식 꾸러미가 내려와요. 주민을 잡아 들었다 놓으면 이야기를 들려줘요.</p>
+          </div>
         </div>
 
         {/* 말풍선 & 성장 정보 */}
@@ -530,11 +654,7 @@ export default function PixelStage(props: PixelStageProps) {
           <div className="relative rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3.5 shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)]">
             <span
               aria-hidden="true"
-              className="absolute -left-[7px] top-6 hidden h-3 w-3 rotate-45 border-b border-l border-[var(--border-hairline)] bg-[var(--surface-card)] lg:block"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -top-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-[var(--border-hairline)] bg-[var(--surface-card)] lg:hidden"
+              className="absolute -top-[7px] left-8 h-3 w-3 rotate-45 border-l border-t border-[var(--border-hairline)] bg-[var(--surface-card)]"
             />
             <p className="font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: `color-mix(in srgb, ${accent} 70%, var(--text-primary))` }}>
               {nickname}
@@ -688,12 +808,13 @@ export default function PixelStage(props: PixelStageProps) {
                 ))}
               </ul>
               <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">
-                간식은 문제를 처음 맞힐 때 한 번씩 받아요. 함께 받는 {josa(COIN_NAME, "(으)로")} 상점에서 간식을 사 주거나 마당을 꾸밀 수 있어요. 며칠
+                간식은 문제를 처음 맞힐 때 한 번씩 받아요. 함께 받는 {josa(COIN_NAME, "(으)로")} 상점에서 간식을 사 주거나 마을을 꾸밀 수 있어요. 며칠
                 쉬었다 와도 경험치와 {josa(COIN_NAME, "은/는")} 줄지 않고, {josa(nickname, "은/는")} 낮잠을 자며 기다려요.
               </p>
             </details>
           </div>
         </div>
+      </div>
       </div>
 
       <p className="sr-only" aria-live="polite">

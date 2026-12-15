@@ -83,8 +83,8 @@ try {
   assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
   assert.equal((await request("/sprites/characters/kongryong/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
   assert.equal((await request("/sprites/snacks.png")).status, 200, "public snack icons serve cleanly");
-  for (const sprite of ["/sprites/world/meadow/far.png", "/sprites/world/house.png", "/sprites/world/deco/swing.png", "/sprites/coin.png", "/sprites/treats.png"]) {
-    assert.equal((await request(sprite)).status, 200, `companion yard sprite serves cleanly: ${sprite}`);
+  for (const sprite of ["/sprites/world/meadow/far.png", "/sprites/town/villagers.png", "/sprites/town/campfire.png", "/sprites/town/road-summer.png", "/sprites/coin.png", "/sprites/treats.png"]) {
+    assert.equal((await request(sprite)).status, 200, `companion town sprite serves cleanly: ${sprite}`);
   }
 
   const hubRes = await request("/", { cookie: cookies.member });
@@ -97,6 +97,8 @@ try {
   assert.ok(hubHtml.includes("간식 주기"), "logged-in hub lets the user feed the companion");
   assert.ok(hubHtml.includes("상점 열기"), "logged-in hub opens the coin shop from the wallet chip");
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
+  assert.ok(hubHtml.includes("모닥불 야영지"), "logged-in hub shows the companion's pixel town at its first tier");
+  assert.ok(hubHtml.includes("마을 소식 듣기"), "logged-in hub lets the user hear the town news");
 
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);

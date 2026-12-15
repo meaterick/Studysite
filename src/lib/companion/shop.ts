@@ -1,6 +1,6 @@
 import type { RewardSourceKind } from "./rules";
 
-// 콩알(가상 화폐)과 콩알 상점 목록(간식·마당 꾸미기·마당 테마). 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
+// 콩알(가상 화폐)과 콩알 상점 목록(간식·마을 꾸미기·마을 풍경). 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
 //
 // - 콩알은 자동 채점 문항을 "처음" 맞힐 때 경험치와 함께 받는다(다시 풀어도 두 번 받지 않는다).
 // - 받은 콩알은 사라지지 않는다. 줄어드는 때는 사용자가 상점에서 직접 무언가를 살 때뿐이다(무처벌 원칙).
@@ -67,21 +67,21 @@ export const TREATS: TreatItem[] = [
 ];
 
 export const DECORATIONS: DecorationItem[] = [
-  { kind: "decoration", id: "flowers", name: "꽃밭", price: 30, blurb: "알록달록 튤립이 피어요" },
-  { kind: "decoration", id: "mushrooms", name: "버섯 친구", price: 50, blurb: "동글동글 버섯 두 송이" },
-  { kind: "decoration", id: "fence", name: "나무 울타리", price: 80, blurb: "집 앞을 아늑하게" },
-  { kind: "decoration", id: "bench", name: "벤치", price: 120, blurb: "쉬어 가는 하트 벤치" },
-  { kind: "decoration", id: "lamp", name: "가로등", price: 180, blurb: "밤이 되면 불이 켜져요" },
-  { kind: "decoration", id: "pond", name: "작은 연못", price: 260, blurb: "연꽃이 떠 있는 연못" },
-  { kind: "decoration", id: "swing", name: "그네", price: 400, blurb: "콩룡이 좋아하는 그네" },
-  { kind: "decoration", id: "telescope", name: "망원경", price: 600, blurb: "밤하늘 별을 보러 가요" },
-  { kind: "decoration", id: "balloon", name: "열기구", price: 1000, blurb: "하늘에 둥실 떠 있어요" },
+  { kind: "decoration", id: "flowers", name: "꽃밭", price: 30, blurb: "집 앞 길가에 알록달록 꽃이 피어요" },
+  { kind: "decoration", id: "mushrooms", name: "버섯 친구", price: 50, blurb: "숲 어귀에 동글동글 버섯이 돋아요" },
+  { kind: "decoration", id: "fence", name: "나무 울타리", price: 80, blurb: "집 앞 길가를 아늑하게" },
+  { kind: "decoration", id: "bench", name: "벤치", price: 120, blurb: "광장에서 주민이 앉아 쉬어 가요" },
+  { kind: "decoration", id: "lamp", name: "가로등", price: 180, blurb: "광장 양쪽, 밤이 되면 불이 켜져요" },
+  { kind: "decoration", id: "pond", name: "작은 연못", price: 260, blurb: "마을 끝 연못에서 주민이 낚시해요" },
+  { kind: "decoration", id: "swing", name: "그네", price: 400, blurb: "광장 옆에서 주민이 그네를 타요" },
+  { kind: "decoration", id: "telescope", name: "망원경", price: 600, blurb: "밤이면 주민이 별을 보러 와요" },
+  { kind: "decoration", id: "balloon", name: "열기구", price: 1000, blurb: "마을 하늘을 둥실둥실 날아다녀요" },
 ];
 
 export const THEMES: ThemeItem[] = [
-  { kind: "theme", id: "meadow", name: "들판", price: 0, blurb: "풀꽃이 핀 초록 들판" },
-  { kind: "theme", id: "sakura", name: "벚꽃 동산", price: 500, blurb: "꽃잎이 흩날리는 분홍 동산" },
-  { kind: "theme", id: "snow", name: "눈꽃 동산", price: 800, blurb: "소복소복 눈이 내리는 하얀 동산" },
+  { kind: "theme", id: "meadow", name: "사계절 들판", price: 0, blurb: "진짜 계절을 따라 봄·여름·가을·겨울이 바뀌어요" },
+  { kind: "theme", id: "sakura", name: "벚꽃 동산", price: 500, blurb: "언제나 벚꽃이 흩날리는 봄 마을" },
+  { kind: "theme", id: "snow", name: "눈꽃 동산", price: 800, blurb: "언제나 소복소복 눈 쌓인 겨울 마을" },
 ];
 
 export const DEFAULT_THEME: ThemeId = "meadow";
@@ -120,7 +120,7 @@ export interface WalletState {
   todayEarned: number;
 }
 
-/** 마당 상태: 가진 간식 수, 산 소품(놓았는지), 가진 테마와 지금 테마 */
+/** 가진 것: 간식 수, 산 소품(마을에 놓았는지), 가진 풍경과 지금 풍경 */
 export interface InventoryState {
   treats: Record<TreatId, number>;
   decorations: Record<DecorationId, { owned: boolean; placed: boolean }>;

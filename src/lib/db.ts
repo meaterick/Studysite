@@ -345,7 +345,7 @@ MIGRATIONS.push({ version: 11, name: "companion-nickname", sql: `
   ALTER TABLE character_state ADD COLUMN nickname TEXT NOT NULL DEFAULT '';
 ` });
 
-// v12: 콩알(가상 화폐)과 콩알 상점(간식·마당 꾸미기). 모두 새 열·새 표만 더해서, 무중단 배포 중 잠깐 함께 도는 이전 버전도
+// v12: 콩알(가상 화폐)과 콩알 상점(간식·마당 꾸미기, 지금은 마을 꾸미기). 모두 새 열·새 표만 더해서, 무중단 배포 중 잠깐 함께 도는 이전 버전도
 // 그대로 동작한다. 콩알 잔액은 따로 적어 두지 않고 "번 것(reward_events) − 쓴 것(coin_spends)"으로 계산한다.
 // reward_events.coins가 비어 있는 줄(이 기능 전에 푼 문제, 이전 버전이 지급한 보상)은 보상 종류별 기본값으로 센다.
 MIGRATIONS.push({ version: 12, name: "companion-coins-and-shop", sql: `
