@@ -40,7 +40,7 @@ export async function renameCompanionAction(rawNickname: string) {
   return { ok: true as const, nickname };
 }
 
-// ─── 콩룡 마을: 콩알 상점·간식·꾸미기 ─────────────────────────────
+// ─── 콩알 상점: 간식·마당 꾸미기 ─────────────────────────────────
 
 const BUY_ERRORS: Record<BuyFailure, (missing: number) => string> = {
   unknown_item: () => "상점에 없는 물건이에요.",
@@ -58,7 +58,7 @@ function badId(value: unknown): boolean {
 export async function buyItemAction(itemId: string, quantity: number = 1) {
   const user = await requireUser("/");
   if (badId(itemId)) return { ok: false as const, error: BUY_ERRORS.unknown_item(0) };
-  if (!consumeRate(`village:${user.id}`, RATE_RULES.villageWrite)) {
+  if (!consumeRate(`companion-shop:${user.id}`, RATE_RULES.companionShop)) {
     return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   }
   const res = buyItem(user.id, itemId, quantity);
@@ -70,7 +70,7 @@ export async function buyItemAction(itemId: string, quantity: number = 1) {
 export async function feedTreatAction(treatId: string) {
   const user = await requireUser("/");
   if (badId(treatId)) return { ok: false as const, error: "없는 간식이에요." };
-  if (!consumeRate(`village:${user.id}`, RATE_RULES.villageWrite)) {
+  if (!consumeRate(`companion-shop:${user.id}`, RATE_RULES.companionShop)) {
     return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   }
   const res = feedTreat(user.id, treatId);
@@ -80,22 +80,22 @@ export async function feedTreatAction(treatId: string) {
   return { ok: true as const, treatId: res.treatId, remaining: res.remaining, growth: res.growth };
 }
 
-/** 산 소품을 마을에 놓거나 치운다. */
+/** 산 소품을 마당에 놓거나 치운다. */
 export async function placeDecorationAction(itemId: string, placed: boolean) {
   const user = await requireUser("/");
   if (badId(itemId) || typeof placed !== "boolean") return { ok: false as const, error: "소품을 다시 확인해 주세요." };
-  if (!consumeRate(`village:${user.id}`, RATE_RULES.villageWrite)) {
+  if (!consumeRate(`companion-shop:${user.id}`, RATE_RULES.companionShop)) {
     return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   }
   if (!setDecorationPlaced(user.id, itemId, placed)) return { ok: false as const, error: "아직 갖고 있지 않은 소품이에요." };
   return { ok: true as const, itemId, placed };
 }
 
-/** 가진 테마로 마을 풍경을 바꾼다. */
+/** 가진 테마로 마당 풍경을 바꾼다. */
 export async function setThemeAction(themeId: string) {
   const user = await requireUser("/");
   if (badId(themeId)) return { ok: false as const, error: "없는 테마예요." };
-  if (!consumeRate(`village:${user.id}`, RATE_RULES.villageWrite)) {
+  if (!consumeRate(`companion-shop:${user.id}`, RATE_RULES.companionShop)) {
     return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   }
   if (!setTheme(user.id, themeId)) return { ok: false as const, error: "아직 갖고 있지 않은 테마예요." };

@@ -64,14 +64,11 @@ export default function PixelSprite({
   className = "",
   silhouette = false,
   paused = false,
-  unit,
 }: {
   spriteUrl: string;
   mood?: CompanionMood;
   /** 1~6 정수 배율(32px × scale) */
   scale?: number;
-  /** 도트 한 칸의 CSS 길이(예: "var(--px)"). 주면 scale 대신 이 값으로 키운다(콩룡 마을처럼 화면 크기에 따라 배율이 바뀔 때). */
-  unit?: string;
   alt: string;
   className?: string;
   /** 아직 만나지 못한 단계: 실루엣으로만 보여 준다. */
@@ -98,11 +95,10 @@ export default function PixelSprite({
   }, [mood, paused, silhouette]);
 
   const s = Math.min(6, Math.max(1, Math.round(scale)));
+  const size = SPRITE_SHEET.frameSize * s;
   const frame = sequence[step][0];
   const row = SPRITE_SHEET.rows[mood];
   const decorative = alt.trim() === "";
-  const len = (n: number) => (unit ? `calc(${unit} * ${n})` : `${n * s}px`);
-  const size = SPRITE_SHEET.frameSize;
 
   return (
     <span
@@ -111,12 +107,12 @@ export default function PixelSprite({
       aria-hidden={decorative ? true : undefined}
       className={`pixelated inline-block shrink-0 select-none ${silhouette ? "sprite-silhouette" : ""} ${className}`}
       style={{
-        width: len(size),
-        height: len(size),
+        width: `${size}px`,
+        height: `${size}px`,
         backgroundImage: `url(${spriteUrl})`,
         backgroundRepeat: "no-repeat",
-        backgroundSize: `${len(SPRITE_SHEET.framesPerRow * size)} ${len(MOOD_COUNT * size)}`,
-        backgroundPosition: `${len(-frame * size)} ${len(-row * size)}`,
+        backgroundSize: `${SPRITE_SHEET.framesPerRow * size}px ${MOOD_COUNT * size}px`,
+        backgroundPosition: `${-frame * size}px ${-row * size}px`,
       }}
     />
   );
