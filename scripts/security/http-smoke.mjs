@@ -81,13 +81,15 @@ try {
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
   assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
-  assert.equal((await request("/sprites/characters/core-bot/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
+  assert.equal((await request("/sprites/characters/kongryong/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
+  assert.equal((await request("/sprites/snacks.png")).status, 200, "public snack icons serve cleanly");
 
   const hubRes = await request("/", { cookie: cookies.member });
   assert.equal(hubRes.status, 200);
   const hubHtml = await hubRes.text();
   assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
-  assert.ok(hubHtml.includes("픽셀 코어"), "logged-in hub renders Stage 1 pixel companion");
+  assert.ok(hubHtml.includes("꼼지락 알"), "logged-in hub renders Stage 1 pixel companion");
+  assert.ok(hubHtml.includes("성장 앨범"), "logged-in hub renders the companion growth album");
 
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);

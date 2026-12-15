@@ -12,7 +12,7 @@ import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateR
 import { updateLessonItem, updateProjectItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
 import { normalizeOutput } from "./labHarness";
 import { learnHref, recallHref } from "./routes";
-import { checkAndGrantMilestones, grantCompanionReward, touchFieldActivity, type RewardGrantResult } from "./companion/engine";
+import { awardCompanionReward, touchFieldActivity, type CompanionReward } from "./companion/engine";
 
 // 모든 액션은 브라우저에서 임의로 호출될 수 있으므로 로그인·입력값을 검증한다.
 // 개편 후 학습자는 잠금 없이 원하는 분야·레슨을 자유롭게 열 수 있으며, 자동 채점 최초 통과 시 보상이 연동된다.
@@ -47,7 +47,7 @@ export interface CheckResult {
   firstPass?: boolean;
   /** 이미 맞힌 문항을 "다시 풀기"로 연습했을 때의 단발 채점 결과 */
   retryCorrect?: boolean;
-  reward?: RewardGrantResult;
+  reward?: CompanionReward;
 }
 
 /**
@@ -98,27 +98,14 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
     return { state: st.checks[key], credited, firstPass };
   });
 
-  let reward: RewardGrantResult | undefined;
-  if (result.firstPass) {
-    reward = grantCompanionReward(user.id, {
-      sourceKind: "check_pass",
-      sourceId: `${lesson.id}:${key}`,
-      fieldSlug: field.slug,
-    });
-    const milestones = checkAndGrantMilestones(user.id, field.slug, module.slug);
-    if (milestones.length > 0) {
-      const last = milestones[milestones.length - 1];
-      reward = {
-        ...reward,
-        totalXp: last.totalXp,
-        stage: last.stage,
-        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
-        stageName: last.stageName,
-        spriteUrl: last.spriteUrl,
-        milestones,
-      };
-    }
-  }
+  const reward = result.firstPass
+    ? awardCompanionReward(user.id, {
+        sourceKind: "check_pass",
+        sourceId: `${lesson.id}:${key}`,
+        fieldSlug: field.slug,
+        moduleSlug: module.slug,
+      })
+    : undefined;
 
   const state = result.state;
   const reveal = state.correct || state.wrong.length >= 2;
@@ -184,13 +171,13 @@ export interface PredictResult {
   explanation?: ReactNode;
   firstPass?: boolean;
   retryCorrect?: boolean;
-  reward?: RewardGrantResult;
+  reward?: CompanionReward;
 }
 
 function predictResult(
   item: { expected: string; explanation: string },
   s: { correct?: boolean; attempts: number; lastAnswer?: string; revealed?: boolean },
-  extra?: { firstPass?: boolean; retryCorrect?: boolean; reward?: RewardGrantResult }
+  extra?: { firstPass?: boolean; retryCorrect?: boolean; reward?: CompanionReward }
 ): PredictResult {
   const revealed = !!s.correct || !!s.revealed;
   return {
@@ -231,27 +218,14 @@ export async function answerPredict(lessonId: string, key: string, answer: strin
     return { state: next, firstPass: correct };
   });
 
-  let reward: RewardGrantResult | undefined;
-  if (firstPass) {
-    reward = grantCompanionReward(user.id, {
-      sourceKind: "predict_pass",
-      sourceId: `${lesson.id}:${key}`,
-      fieldSlug: field.slug,
-    });
-    const milestones = checkAndGrantMilestones(user.id, field.slug, module.slug);
-    if (milestones.length > 0) {
-      const last = milestones[milestones.length - 1];
-      reward = {
-        ...reward,
-        totalXp: last.totalXp,
-        stage: last.stage,
-        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
-        stageName: last.stageName,
-        spriteUrl: last.spriteUrl,
-        milestones,
-      };
-    }
-  }
+  const reward = firstPass
+    ? awardCompanionReward(user.id, {
+        sourceKind: "predict_pass",
+        sourceId: `${lesson.id}:${key}`,
+        fieldSlug: field.slug,
+        moduleSlug: module.slug,
+      })
+    : undefined;
 
   return { ok: true as const, ...predictResult(item, s, { firstPass, reward }) };
 }
@@ -298,27 +272,14 @@ export async function recordProjectAutoTests(assignmentKey: string, passed: numb
     };
   });
 
-  let reward: RewardGrantResult | undefined;
-  if (firstPass) {
-    reward = grantCompanionReward(user.id, {
-      sourceKind: "project_pass",
-      sourceId: mod.slug,
-      fieldSlug: field.slug,
-    });
-    const milestones = checkAndGrantMilestones(user.id, field.slug, mod.slug);
-    if (milestones.length > 0) {
-      const last = milestones[milestones.length - 1];
-      reward = {
-        ...reward,
-        totalXp: last.totalXp,
-        stage: last.stage,
-        leveledUp: reward.leveledUp || last.stage > reward.previousStage,
-        stageName: last.stageName,
-        spriteUrl: last.spriteUrl,
-        milestones,
-      };
-    }
-  }
+  const reward = firstPass
+    ? awardCompanionReward(user.id, {
+        sourceKind: "project_pass",
+        sourceId: mod.slug,
+        fieldSlug: field.slug,
+        moduleSlug: mod.slug,
+      })
+    : undefined;
   return { ok: true as const, firstPass, reward };
 }
 

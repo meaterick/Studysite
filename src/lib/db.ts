@@ -340,6 +340,11 @@ MIGRATIONS.push({ version: 10, name: "companion-and-user-fields", sql: `
   CREATE INDEX IF NOT EXISTS idx_reward_events_user_time ON reward_events (user_id, created_at DESC);
 ` });
 
+// v11: 도트 캐릭터 애칭(nickname). 열 추가만 하므로 배포 직후 잠깐 함께 도는 이전 버전 앱과도 호환된다.
+MIGRATIONS.push({ version: 11, name: "companion-nickname", sql: `
+  ALTER TABLE character_state ADD COLUMN nickname TEXT NOT NULL DEFAULT '';
+` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

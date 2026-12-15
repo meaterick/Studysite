@@ -677,6 +677,95 @@ body,
   image-rendering: pixelated;
 }
 
+/* 콩룡(도트 파트너): 아직 만나지 못한 성장 단계는 실루엣으로만 보여 준다. */
+.sprite-silhouette {
+  filter: brightness(0);
+  opacity: 0.2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sprite-silhouette {
+    filter: brightness(0) invert(1);
+    opacity: 0.14;
+  }
+}
+:root[data-theme="dark"] .sprite-silhouette {
+  filter: brightness(0) invert(1);
+  opacity: 0.14;
+}
+
+/* 콩룡 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
+@media (prefers-reduced-motion: no-preference) {
+  .companion-heart {
+    animation: companion-heart 1s ease-out forwards;
+  }
+  .companion-pop {
+    animation: companion-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+  .companion-evo-flash {
+    animation: companion-evo-flash 0.26s steps(1, end) infinite;
+  }
+  .companion-glow {
+    animation: companion-glow 1.8s ease-in-out infinite;
+  }
+  .companion-twinkle {
+    animation: companion-twinkle 1.4s ease-in-out infinite;
+  }
+}
+@keyframes companion-heart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(0, -8px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--heart-dx, 0px), -56px) scale(0.9);
+  }
+}
+@keyframes companion-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes companion-evo-flash {
+  0% {
+    filter: brightness(0) invert(1);
+  }
+  50% {
+    filter: none;
+  }
+}
+@keyframes companion-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+}
+@keyframes companion-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
 /* 화면 모드 버튼: 화이트 모드에서는 달, 블랙 모드에서는 해를 보여 준다. */
 .theme-sun {
   display: none;

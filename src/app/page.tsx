@@ -6,7 +6,7 @@ import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
 import { getCompanionDefinition } from "@/lib/companion/catalog";
-import { companionGreeting } from "@/lib/companion/rules";
+import { companionGreeting, josa } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
 import PixelStage from "@/components/companion/PixelStage";
 import PixelSprite from "@/components/companion/PixelSprite";
@@ -57,7 +57,21 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     .filter((x): x is NonNullable<typeof x> => !!x && x.xp > 0)
     .sort((a, b) => b.xp - a.xp);
 
-  const greeting = companionGreeting(snapshot.stage, snapshot.xp, affinities[0]?.title);
+  const greeting = companionGreeting({
+    stage: snapshot.stage,
+    xp: snapshot.xp,
+    userName,
+    topFieldTitle: affinities[0]?.title,
+    sleepy: snapshot.sleepy,
+    seed: snapshot.greetingSeed,
+  });
+  const album = def.stages.map((s) => ({
+    stage: s.stage,
+    name: s.name,
+    minLevel: s.minLevel,
+    tagline: s.tagline,
+    spriteUrl: s.spriteUrl,
+  }));
 
   const recentRewards = snapshot.recentRewards.map((r) => ({
     sourceKind: r.sourceKind,
@@ -98,22 +112,16 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         </div>
       </div>
 
-      {/* 도트 캐릭터 메인 스테이지 */}
+      {/* 콩룡의 방 */}
       <PixelStage
         userName={userName}
-        stage={snapshot.stage}
-        stageName={snapshot.stageMeta.name}
-        tagline={snapshot.stageMeta.tagline}
-        spriteUrl={snapshot.stageMeta.spriteUrl}
-        accentColor={snapshot.stageMeta.accentColor}
-        xp={snapshot.xp}
-        nextStageName={snapshot.nextStage?.name}
-        xpToNext={snapshot.xpToNext}
-        pct={snapshot.pct}
+        view={snapshot.view}
         greeting={greeting}
+        sleepy={snapshot.sleepy}
+        todaySnackCount={snapshot.todaySnackCount}
+        album={album}
         affinities={affinities}
         recentRewards={recentRewards}
-        totalStages={def.stages.length}
       />
 
       {/* 내가 선택한 / 진행 중인 학습 분야 */}
@@ -255,7 +263,7 @@ function PublicLanding() {
   const def = getCompanionDefinition();
   const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
   const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
-  const showcaseStages = [def.stages[0], def.stages[2], def.stages[4]];
+  const showcaseMoods = ["idle", "love", "celebrate", "studying", "idle", "celebrate"] as const;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -271,7 +279,7 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">함께 성장</span>하세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 나만의 레트로 도트 파트너가 진화합니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 아기 용 {josa(def.species, "이/가")} 공부 간식을 받아먹고 알에서 깨어나 쑥쑥 자랍니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -286,36 +294,31 @@ function PublicLanding() {
           </p>
         </div>
 
-        {/* 레트로 도트 파트너 진화 미리보기 카드 */}
+        {/* 콩룡 성장 미리보기 카드 */}
         <div className="glass-card relative overflow-hidden p-6">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-mono font-bold text-ink">PIXEL PARTNER EVOLUTION</span>
             <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
-              5 STAGES · 무처벌 성장
+              {def.stages.length} STAGES · 무처벌 성장
             </span>
           </div>
-          <div
-            className="mt-4 grid grid-cols-3 gap-3 rounded-2xl p-4 text-center ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          <ol
+            className="mt-4 grid grid-cols-3 gap-x-2 gap-y-3 rounded-2xl p-4 text-center ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
             style={{
               background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 72%, color-mix(in srgb, var(--border-strong) 36%, var(--surface-card)) 72%)",
+                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 100%)",
             }}
           >
-            {showcaseStages.map((st, idx) => (
-              <div key={st.stage} className="flex flex-col items-center">
-                <PixelSprite
-                  spriteUrl={st.spriteUrl}
-                  mood={idx === 2 ? "celebrate" : idx === 1 ? "studying" : "idle"}
-                  scale={2}
-                  alt={st.name}
-                />
-                <span className="mt-2 font-mono text-[10px] font-bold text-ink">Lv.{st.stage}</span>
-                <span className="text-[11px] text-ink-secondary">{st.name}</span>
-              </div>
+            {def.stages.map((st, idx) => (
+              <li key={st.stage} className="flex flex-col items-center">
+                <PixelSprite spriteUrl={st.spriteUrl} mood={showcaseMoods[idx % showcaseMoods.length]} scale={2} alt={st.name} />
+                <span className="mt-1 font-mono text-[10px] font-bold text-ink-muted">Lv.{st.minLevel}</span>
+                <span className="text-[11px] font-semibold text-ink">{st.name}</span>
+              </li>
             ))}
-          </div>
+          </ol>
           <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
-            확인 문제·출력 예측·코딩 실습을 최초로 통과할 때마다 경험치와 분야 에너지가 쌓입니다. 며칠 쉬었다 돌아와도 경험치가 줄어들거나 불이익이 생기지 않습니다.
+            확인 문제는 쿠키, 출력 예측은 딸기, 코딩 실습은 컵케이크! 문제를 처음 맞힐 때마다 {josa(def.species, "이/가")} 간식을 받아먹고 레벨이 올라요. 이름도 지어 주고 쓰다듬어 줄 수 있어요. 며칠 쉬었다 와도 경험치는 줄지 않고, 낮잠을 자며 기다립니다.
           </p>
         </div>
       </section>
@@ -333,7 +336,7 @@ function PublicLanding() {
           },
           {
             title: "재도전과 즉각 피드백",
-            body: "이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점 통과와 함께 도트 캐릭터가 실시간으로 반응합니다.",
+            body: "이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 콩룡이 간식을 받아먹으며 바로 기뻐합니다.",
           },
         ].map((item) => (
           <div key={item.title} className="glass-card p-5">
