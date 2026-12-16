@@ -4,7 +4,7 @@ import type { RewardSourceKind } from "./rules";
 //
 // - 콩알은 자동 채점 문항을 "처음" 맞힐 때 경험치와 함께 받는다(다시 풀어도 두 번 받지 않는다).
 // - 받은 콩알은 사라지지 않는다. 줄어드는 때는 사용자가 상점에서 직접 무언가를 살 때뿐이다(무처벌 원칙).
-// - 간식은 사서 콩룡에게 먹이면 경험치가 오르고, 꾸미기 소품과 테마는 한 번 사면 계속 쓴다.
+// - 간식은 사서 콩이에게 먹이면 경험치가 오르고, 꾸미기 소품과 테마는 한 번 사면 계속 쓴다.
 
 export const COIN_NAME = "콩알";
 
@@ -145,7 +145,7 @@ export function formatCoins(n: number): string {
   return Math.max(0, Math.floor(Number.isFinite(n) ? n : 0)).toLocaleString("ko-KR");
 }
 
-/** 간식을 먹을 때 콩룡이 하는 말. roll은 0 이상 1 미만. */
+/** 간식을 먹을 때 콩이가 하는 말. roll은 0 이상 1 미만. */
 export function eatLine(treat: TreatItem, roll: number): string {
   const lines = [
     `${treat.name} 냠냠! 고마워요`,

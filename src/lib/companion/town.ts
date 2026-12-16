@@ -3,10 +3,10 @@ import { josa, MAX_LEVEL } from "./rules";
 import type { DecorationId, ThemeId } from "./shop";
 import { SEASONS, isNightAt, seasonForTheme, type Season } from "./world";
 
-// 콩룡 마을: 내 학습 허브의 정보 상자 위에 서 있는 작은 도트 마을. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
+// 콩 마을: 내 학습 허브의 정보 상자 위에 서 있는 작은 도트 마을. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
 //
 // - 배경은 없다. 건물·나무·주민이 모두 정보 상자의 윗변(바닥선)을 딛고 선다.
-// - 콩룡이 자라면(레벨) 마을도 자란다. 모닥불 야영지에서 시작해 콩룡의 여섯 모습과 같은 레벨마다 한 단계씩 커지고,
+// - 콩이가 자라면(레벨) 마을도 자란다. 모닥불 야영지에서 시작해 콩이의 여섯 모습과 같은 레벨마다 한 단계씩 커지고,
 //   그 사이 레벨마다 집·우물·빵집 같은 건물이 하나씩 늘어난다.
 // - 한 분야를 60 XP 넘게 공부하면 그 분야 건물(파이썬 학당, 수학 시계탑 …)이 세워지고, 공부하는 주민이 생긴다.
 // - 계절은 한국 시간의 진짜 계절을 따른다(벚꽃 동산은 늘 봄, 눈꽃 동산은 늘 겨울). 밤에는 주민이 집에 들어간다.
@@ -164,7 +164,7 @@ export const WINDMILL_BLADES_OFFSET = { x: -4, y: -5 } as const;
 export interface TownTier {
   tier: number;
   name: string;
-  /** 콩룡의 모습이 바뀌는 레벨과 같다(tests/companion에서 확인) */
+  /** 콩이의 모습이 바뀌는 레벨과 같다(tests/companion에서 확인) */
   minLevel: number;
   blurb: string;
 }

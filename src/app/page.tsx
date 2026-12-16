@@ -71,7 +71,7 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     seed: snapshot.greetingSeed,
   });
 
-  // 콩룡 마을: 최근 보상은 하늘에서 내려오는 간식 꾸러미가 된다. 본 꾸러미는 브라우저가 기억한다(사용자마다 다른 이름).
+  // 콩 마을: 최근 보상은 하늘에서 내려오는 간식 꾸러미가 된다. 본 꾸러미는 브라우저가 기억한다(사용자마다 다른 이름).
   const todayStart = startOfTodayKst(now);
   const parcels = snapshot.recentRewards.map((r) => ({
     id: `${r.sourceKind}:${r.sourceId}`,
@@ -116,7 +116,7 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         </div>
       </div>
 
-      {/* 콩룡과 콩룡 마을 */}
+      {/* 콩이와 콩 마을 */}
       <PixelStage
         userName={userName}
         view={snapshot.view}
@@ -290,7 +290,7 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">함께 성장</span>하세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 아기 용 {josa(def.species, "이/가")} 공부 간식을 받아먹고 알에서 깨어나 쑥쑥 자랍니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 작은 {josa(def.species, "이/가")} 공부 간식을 받아먹고 머리에 새싹을 틔우며 쑥쑥 자랍니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -305,7 +305,7 @@ function PublicLanding() {
           </p>
         </div>
 
-        {/* 콩룡 성장 미리보기 카드 */}
+        {/* 콩이 성장 미리보기 카드 */}
         <div className="glass-card relative overflow-hidden p-6">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-mono font-bold text-ink">PIXEL PARTNER EVOLUTION</span>
@@ -347,7 +347,7 @@ function PublicLanding() {
           },
           {
             title: "재도전과 즉각 피드백",
-            body: "이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 콩룡이 간식을 받아먹으며 바로 기뻐합니다.",
+            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 ${josa(def.species, "이/가")} 간식을 받아먹으며 바로 기뻐합니다.`,
           },
         ].map((item) => (
           <div key={item.title} className="glass-card p-5">

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
+import zlib from "node:zlib";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "meatericked-companion-"));
 process.env.DATA_DIR = tempDir;
@@ -18,6 +19,38 @@ function pngSize(file: string): { width: number; height: number } {
   const buf = fs.readFileSync(file);
   assert.equal(buf.subarray(1, 4).toString("latin1"), "PNG", `${file} is a PNG`);
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+/** 8비트 RGBA PNG(비월 없음)를 풀어 화소의 알파 값을 읽는 함수를 돌려준다. */
+function pngAlpha(file: string): (x: number, y: number) => number {
+  const buf = fs.readFileSync(file);
+  const { width, height } = pngSize(file);
+  assert.equal(buf[24], 8, `${file} is 8-bit`);
+  assert.equal(buf[25], 6, `${file} is RGBA`);
+  const parts: Buffer[] = [];
+  for (let at = 8; at < buf.length; ) {
+    const len = buf.readUInt32BE(at);
+    if (buf.subarray(at + 4, at + 8).toString("latin1") === "IDAT") parts.push(buf.subarray(at + 8, at + 8 + len));
+    at += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(parts));
+  const stride = width * 4;
+  const px = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let i = 0; i < stride; i++) {
+      const v = raw[y * (stride + 1) + 1 + i];
+      const a = i >= 4 ? px[y * stride + i - 4] : 0;
+      const b = y > 0 ? px[(y - 1) * stride + i] : 0;
+      const c = i >= 4 && y > 0 ? px[(y - 1) * stride + i - 4] : 0;
+      const p = a + b - c;
+      const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      const pred = [0, a, b, (a + b) >> 1, paeth][filter];
+      assert.notEqual(pred, undefined, `${file} uses a known row filter`);
+      px[y * stride + i] = (v + pred) & 255;
+    }
+  }
+  return (x, y) => px[y * stride + x * 4 + 3];
 }
 
 test("level curve is monotonic, round-trips, and clamps bad input", async () => {
@@ -37,8 +70,8 @@ test("level curve is monotonic, round-trips, and clamps bad input", async () => 
   assert.equal(levelForXp(1e12), MAX_LEVEL);
 });
 
-test("kongryong grows through six stages at level thresholds and ships matching sprite sheets", async () => {
-  const { getCompanionDefinition, SPRITE_SHEET, DEFAULT_CHARACTER_ID } = await import("../../src/lib/companion/catalog");
+test("the sprout bean grows through six stages at level thresholds and ships matching sprite sheets", async () => {
+  const { getCompanionDefinition, SPRITE_SHEET, DEFAULT_CHARACTER_ID, bodyLift } = await import("../../src/lib/companion/catalog");
   const { stageForXp, growthFor, SNACK_SPRITE } = await import("../../src/lib/companion/rules");
   const def = getCompanionDefinition();
   assert.equal(def.id, DEFAULT_CHARACTER_ID);
@@ -49,7 +82,7 @@ test("kongryong grows through six stages at level thresholds and ships matching 
     assert.equal(def.stages[i].stage, i + 1);
   }
 
-  // 알(1) → 아기(Lv.3, 40 XP) → 꼬마(Lv.7) → 학생(Lv.13) → 박사(Lv.21) → 별빛(Lv.36)
+  // 씨앗(1) → 아기(Lv.3, 40 XP) → 꼬마(Lv.7) → 학생(Lv.13) → 박사(Lv.21) → 별빛(Lv.36)
   const expectations: [number, number][] = [
     [0, 1],
     [39, 1],
@@ -66,8 +99,10 @@ test("kongryong grows through six stages at level thresholds and ships matching 
   for (const [xp, stage] of expectations) assert.equal(stageForXp(def, xp).stage, stage, `${xp} XP`);
 
   // 예전 캐릭터 ID로 저장된 기록도 지금 캐릭터로 이어진다.
-  assert.equal(getCompanionDefinition("core-bot").id, "kongryong");
-  assert.equal(getCompanionDefinition("no-such-character").id, "kongryong");
+  assert.equal(def.id, "kongi");
+  assert.equal(getCompanionDefinition("core-bot").id, "kongi");
+  assert.equal(getCompanionDefinition("kongryong").id, "kongi");
+  assert.equal(getCompanionDefinition("no-such-character").id, "kongi");
 
   const mid = growthFor(def, 25);
   assert.equal(mid.level, 2);
@@ -93,7 +128,27 @@ test("kongryong grows through six stages at level thresholds and ships matching 
       width: SPRITE_SHEET.frameSize * SPRITE_SHEET.framesPerRow,
       height: SPRITE_SHEET.frameSize * moods,
     });
+
+    // 화면이 말풍선 높이와 누르는 자리에 쓰는 몸 크기가 그림과 같다(기본 표정 네 프레임의 불투명한 화소, 반투명 그림자는 뺀다).
+    const alpha = pngAlpha(file);
+    const F = SPRITE_SHEET.frameSize;
+    let top = F;
+    let half = 0;
+    for (let f = 0; f < SPRITE_SHEET.framesPerRow; f++) {
+      for (let y = 0; y < F; y++) {
+        for (let x = 0; x < F; x++) {
+          if (alpha(f * F + x, SPRITE_SHEET.rows.idle * F + y) !== 255) continue;
+          top = Math.min(top, y);
+          half = Math.max(half, F / 2 - x, x + 1 - F / 2);
+        }
+      }
+    }
+    assert.deepEqual(s.body, { width: half * 2, height: F - top }, `${s.name} body size matches its sprite`);
+    if (s.stage > 1) assert.ok(s.body.height > def.stages[s.stage - 2].body.height, "each stage grows taller");
   }
+  assert.equal(bodyLift({ height: 11 }), 9, "a small seed is lifted to the middle of its frame");
+  assert.equal(bodyLift({ height: 30 }), 0);
+  assert.equal(bodyLift(undefined), 0, "values from an older server lift nothing");
   assert.deepEqual(pngSize(path.join(process.cwd(), "public", SNACK_SPRITE.url)), {
     width: SNACK_SPRITE.size * SNACK_SPRITE.count,
     height: SNACK_SPRITE.size,
@@ -105,11 +160,12 @@ test("Korean particles, nicknames and lines read naturally", async () => {
     await import("../../src/lib/companion/rules");
 
   assert.equal(josa("콩이", "이/가"), "콩이가");
-  assert.equal(josa("콩룡", "이/가"), "콩룡이");
+  assert.equal(josa("새싹콩", "이/가"), "새싹콩이");
   assert.equal(josa("콩이", "와/과"), "콩이와");
-  assert.equal(josa("학생 콩룡", "와/과"), "학생 콩룡과");
-  assert.equal(josa("별빛 콩룡", "(으)로"), "별빛 콩룡으로");
-  assert.equal(josa("꼼지락 알", "(으)로"), "꼼지락 알로");
+  assert.equal(josa("학생 새싹콩", "와/과"), "학생 새싹콩과");
+  assert.equal(josa("별빛 새싹콩", "(으)로"), "별빛 새싹콩으로");
+  assert.equal(josa("꼼지락 씨앗", "(으)로"), "꼼지락 씨앗으로");
+  assert.equal(josa("콩알", "(으)로"), "콩알로");
   assert.equal(josa("콩이", "이에요/예요"), "콩이예요");
   assert.equal(josa("뭉실", "이에요/예요"), "뭉실이에요");
   assert.equal(josa("Bean", "은/는"), "Bean은");
@@ -117,8 +173,8 @@ test("Korean particles, nicknames and lines read naturally", async () => {
   assert.equal(josa("Kong2", "을/를"), "Kong2를");
   assert.equal(josa("초코칩♥", "은/는"), "초코칩♥은", "trailing symbols are not read aloud");
   assert.equal(josa("콩이★", "이/가"), "콩이★가");
-  assert.equal(evolutionMessage("콩이", "아기 콩룡"), "콩이가 아기 콩룡으로 자랐어요!");
-  assert.equal(evolutionMessage("별님", "꼬마 콩룡"), "별님이 꼬마 콩룡으로 자랐어요!");
+  assert.equal(evolutionMessage("콩이", "아기 새싹콩"), "콩이가 아기 새싹콩으로 자랐어요!");
+  assert.equal(evolutionMessage("별님", "꼬마 새싹콩"), "별님이 꼬마 새싹콩으로 자랐어요!");
 
   assert.equal(sanitizeNickname("  콩   이  "), "콩 이");
   assert.equal(sanitizeNickname("<b>콩이</b>"), "b콩이b");
@@ -129,7 +185,7 @@ test("Korean particles, nicknames and lines read naturally", async () => {
   assert.equal(sanitizeNickname(undefined), "");
 
   assert.match(companionGreeting({ stage: 3, xp: 500, sleepy: true }), /쿨쿨/);
-  assert.match(companionGreeting({ stage: 1, xp: 0 }), /알 속/);
+  assert.match(companionGreeting({ stage: 1, xp: 0 }), /작은 씨앗/);
   const a = companionGreeting({ stage: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" });
   assert.equal(a, companionGreeting({ stage: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" }), "same day, same line");
   const lines = new Set(Array.from({ length: 8 }, (_, seed) => companionGreeting({ stage: 4, xp: 2000, seed, topFieldTitle: "Python" })));
@@ -168,7 +224,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(initial.level, 1);
   assert.equal(initial.stage, 1);
   assert.equal(initial.view.nickname, "콩이");
-  assert.equal(initial.view.stageName, "꼼지락 알");
+  assert.equal(initial.view.stageName, "꼼지락 씨앗");
   assert.equal(initial.customNickname, "");
   assert.equal(initial.sleepy, false, "a brand-new learner is not asleep");
 
@@ -178,7 +234,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(r1.previousXp, 0);
   assert.equal(r1.totalXp, 35);
   assert.equal(r1.coins, 20, "a lab pass also pays 20 coins");
-  assert.equal(r1.characterId, "kongryong");
+  assert.equal(r1.characterId, "kongi");
 
   const dup = grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "binary-fixed-width-bits/ex1", fieldSlug: "embedded" });
   assert.equal(dup.awarded, false);
@@ -186,7 +242,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(dup.coins, 0, "a repeat solve pays nothing");
   assert.equal(dup.totalXp, 35);
 
-  // 35 XP(Lv.2) + 쿠키 10 = 45 XP(Lv.3): 알이 깨어나 아기 콩룡이 된다.
+  // 35 XP(Lv.2) + 쿠키 10 = 45 XP(Lv.3): 씨앗에서 새싹이 돋아 아기 새싹콩이 된다.
   const hatch = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
     sourceId: "electric-charge:c1",
@@ -203,8 +259,8 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(hatch.previousStage, 1);
   assert.equal(hatch.stage, 2);
   assert.equal(hatch.evolved, true);
-  assert.equal(hatch.stageName, "아기 콩룡");
-  assert.match(hatch.spriteUrl, /kongryong\/stage-2\.png$/);
+  assert.equal(hatch.stageName, "아기 새싹콩");
+  assert.match(hatch.spriteUrl, /kongi\/stage-2\.png$/);
   assert.deepEqual(hatch.snacks, [{ kind: "check_pass", xp: 10, coins: 5 }]);
   assert.equal(hatch.coins, 5);
   assert.equal(hatch.wallet, 25, "wallet holds the lab pass and the check pass");
@@ -227,7 +283,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(snap.xp, 45);
   assert.equal(snap.level, 3);
   assert.equal(snap.stage, 2);
-  assert.equal(snap.view.stageName, "아기 콩룡");
+  assert.equal(snap.view.stageName, "아기 새싹콩");
   assert.equal(snap.fieldAffinity.embedded, 35);
   assert.equal(snap.fieldAffinity.electromagnetism, 10);
   assert.equal(snap.recentRewards.length, 2);
@@ -258,7 +314,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   fields = getUserFields(user.id);
   assert.ok(fields.some((f) => f.fieldSlug === "python" && !f.pinned));
 
-  // 예전 캐릭터(core-bot)로 저장된 행은 경험치를 그대로 두고 콩룡으로 이어진다.
+  // 예전 캐릭터(core-bot)로 저장된 행은 경험치를 그대로 두고 지금 캐릭터(새싹콩)로 이어진다.
   const legacy = await findOrCreateGoogleUser({ email: "legacy-learner@example.com", subject: "sub-legacy-1", name: "옛학습자" });
   run(
     `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
@@ -267,14 +323,14 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
     new Date().toISOString()
   );
   const legacySnap = getCompanionSnapshot(legacy.id);
-  assert.equal(legacySnap.characterId, "kongryong");
+  assert.equal(legacySnap.characterId, "kongi");
   assert.equal(legacySnap.xp, 400);
   assert.equal(legacySnap.level, 7);
   assert.equal(legacySnap.stage, 3);
-  assert.equal(legacySnap.view.stageName, "꼬마 콩룡");
+  assert.equal(legacySnap.view.stageName, "꼬마 새싹콩");
   grantCompanionReward(legacy.id, { sourceKind: "check_pass", sourceId: "legacy:c1", fieldSlug: "python" });
   const { get } = await import("../../src/lib/db");
-  assert.equal(get<{ character_id: string }>("SELECT character_id FROM character_state WHERE user_id = ?", legacy.id)?.character_id, "kongryong");
+  assert.equal(get<{ character_id: string }>("SELECT character_id FROM character_state WHERE user_id = ?", legacy.id)?.character_id, "kongi");
   assert.equal(getCompanionSnapshot(legacy.id).fieldAffinity.python, 410);
 
   // 이름부터 지어 준 새 사용자도 성장 기록이 0에서 시작한다.
@@ -437,7 +493,7 @@ test("the study town grows with the companion, raises field buildings and follow
   assert.equal(town.TOWN_SPRITES.villagers.frames, town.VILLAGER_FRAMES.length);
   assert.equal(Number.isInteger(town.TOWN_SCALE), true, "whole-pixel scale keeps dots crisp");
 
-  // 마을 단계는 콩룡의 여섯 모습과 같은 레벨에서 바뀌고, 분야마다 건물이 하나씩 있다.
+  // 마을 단계는 콩이의 여섯 모습과 같은 레벨에서 바뀌고, 분야마다 건물이 하나씩 있다.
   const def = getCompanionDefinition();
   assert.deepEqual(town.TOWN_TIERS.map((t) => t.minLevel), def.stages.map((st) => st.minLevel));
   assert.deepEqual([...town.FIELD_ORDER].sort(), FIELDS.map((f) => f.slug).sort());
@@ -453,11 +509,11 @@ test("the study town grows with the companion, raises field buildings and follow
   // 정보 상자의 진행 막대 하나가 다음 레벨에 생기는 일(새 모습이 먼저, 그다음 마을)을 알려 준다.
   const label = (level: number, nextStageName?: string, nextStageLevel?: number) =>
     town.nextLevelLabel({ level, isMaxLevel: level >= MAX_LEVEL, nextStageName, nextStageLevel });
-  assert.equal(label(1, "아기 콩룡", 3), "Lv.2 · 장작더미가 생겨요");
-  assert.equal(label(2, "아기 콩룡", 3), "Lv.3 · 아기 콩룡으로 자라요");
-  assert.equal(label(3, "꼬마 콩룡", 7), "Lv.4 · 우물이 생겨요");
-  assert.equal(label(6, "꼬마 콩룡", 7), "Lv.7 · 꼬마 콩룡으로 자라요", "growing up wins over new buildings");
-  assert.equal(label(9, "학생 콩룡", 13), "Lv.10까지");
+  assert.equal(label(1, "아기 새싹콩", 3), "Lv.2 · 장작더미가 생겨요");
+  assert.equal(label(2, "아기 새싹콩", 3), "Lv.3 · 아기 새싹콩으로 자라요");
+  assert.equal(label(3, "꼬마 새싹콩", 7), "Lv.4 · 우물이 생겨요");
+  assert.equal(label(6, "꼬마 새싹콩", 7), "Lv.7 · 꼬마 새싹콩으로 자라요", "growing up wins over new buildings");
+  assert.equal(label(9, "학생 새싹콩", 13), "Lv.10까지");
   assert.equal(label(MAX_LEVEL - 1), `Lv.${MAX_LEVEL}까지`);
   assert.equal(label(MAX_LEVEL), "최고 레벨이에요!");
 
@@ -699,7 +755,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   if (!full.ok) assert.equal(full.reason, "stack_full");
   assert.equal(getWallet(stacker.id).spent, MAX_TREAT_STACK * 10);
 
-  // 알에서 바로 별사탕을 먹으면 레벨이 오르고 새 모습으로 자란다.
+  // 씨앗에서 바로 별사탕을 먹으면 레벨이 오르고 새 모습으로 자란다.
   const egg = await findOrCreateGoogleUser({ email: "egg-feeder@example.com", subject: "sub-egg-1", name: "알부화" });
   run(
     "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'lab_pass', 'gift:1', 'python', 0, 250, ?)",
@@ -716,7 +772,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
     assert.equal(hatch.growth.level, 5);
     assert.equal(hatch.growth.evolved, true);
     assert.equal(hatch.growth.stage, 2);
-    assert.equal(hatch.growth.stageName, "아기 콩룡");
+    assert.equal(hatch.growth.stageName, "아기 새싹콩");
   }
   const eggSnap = getCompanionSnapshot(egg.id);
   assert.equal(eggSnap.xp, 170);

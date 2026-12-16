@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-콩룡이 사는 작은 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
+새싹콩(콩이)이 사는 작은 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
 
 문제를 풀수록 모닥불 야영지가 성채 도시로 자라는 옆모습 마을이다. 콩 주민, 단계별 건물,
 분야별 건물(공부한 분야마다 하나), 마을 꾸미기 소품, 계절 나무, 떨어지는 간식 꾸러미를 만든다.
 캐릭터 시트를 만드는 generate-sprites.py와 간식·콩알 그림을 만드는 generate-world.py의
-팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 콩룡과 한 세계처럼 보이게 한다.
+팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 콩이와 한 세계처럼 보이게 한다.
+콩이는 노란콩 주민과 같은 색(S.BEAN, S.SPROUT)이라 주민들과 한 동네 콩처럼 보인다.
 
 - 건물: public/sprites/town/<id>.png  가로로 [기본, 눈 덮임, 불빛] 세 칸
   (불빛 칸은 창문 불빛만 있어 밤에 위에 겹쳐 그린다)
@@ -33,8 +34,8 @@ def _load(name: str, file: str):
     return mod
 
 
-S = _load("kongryong_sprites", "generate-sprites.py")
-W = _load("kongryong_world", "generate-world.py")
+S = _load("kongi_sprites", "generate-sprites.py")
+W = _load("kongi_world", "generate-world.py")
 
 Canvas = S.Canvas
 Color = S.Color
@@ -93,12 +94,12 @@ LIT_GLOW = [hexc("#fff8d2"), hexc("#ffe58a"), hexc("#ffcc5a")]
 # 콩 주민 다섯 가지: 완두콩, 노란콩, 팥, 검은콩, 강낭콩(점박이)
 BEANS: list[list[Color]] = [
     [hexc("#ecfcc2"), hexc("#c3ef8c"), hexc("#8fd468"), hexc("#64ad52")],
-    [hexc("#fff7d6"), hexc("#ffe79e"), hexc("#f6cb68"), hexc("#d59f43")],
+    S.BEAN,  # 노란콩: 콩이와 같은 색
     [hexc("#ffd0c9"), hexc("#f39b90"), hexc("#d4686c"), hexc("#a24a58")],
     [hexc("#b3b7d9"), hexc("#7d83b2"), hexc("#5a5f8d"), hexc("#3f4369")],
     [hexc("#ffe6f0"), hexc("#ffbfd6"), hexc("#f591b6"), hexc("#cf6a92")],
 ]
-SPROUT = [hexc("#d6ffb0"), hexc("#9fe57a"), hexc("#5fb85a")]
+SPROUT = S.SPROUT
 
 # ─── 계절 ────────────────────────────────────────────────────────
 

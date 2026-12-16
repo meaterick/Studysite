@@ -1,7 +1,7 @@
 import type { ThemeId } from "./shop";
 import { KST_OFFSET_MS } from "./time";
 
-// 콩룡 마을의 계절과 밤. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
+// 콩 마을의 계절과 밤. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
 // 마을에는 하늘·언덕 같은 배경이 없다. 계절은 나무 색과 지붕의 눈으로, 밤은 창문 불빛과 집에 들어간 주민으로 드러난다.
 
 export type Season = "spring" | "summer" | "autumn" | "winter";

@@ -77,7 +77,7 @@ export function getInventory(userId: string): InventoryState {
 export interface WorldSnapshot {
   wallet: WalletState;
   inventory: InventoryState;
-  /** 이 값을 읽은 시각(콩룡 마을의 계절과 밤을 서버와 브라우저가 같은 시각으로 그린다) */
+  /** 이 값을 읽은 시각(콩 마을의 계절과 밤을 서버와 브라우저가 같은 시각으로 그린다) */
   now: number;
 }
 
@@ -172,7 +172,7 @@ export type FeedResult =
   | { ok: true; treatId: TreatId; remaining: number; growth: GrowthChange }
   | { ok: false; reason: "unknown_item" | "no_treat" };
 
-/** 가진 간식 하나를 콩룡에게 먹인다. 경험치가 오르고, 문턱을 넘으면 레벨 업·진화한다. */
+/** 가진 간식 하나를 콩이에게 먹인다. 경험치가 오르고, 문턱을 넘으면 레벨 업·진화한다. */
 export function feedTreat(userId: string, treatId: unknown, now = Date.now()): FeedResult {
   const treat = getTreat(treatId);
   if (!treat) return { ok: false, reason: "unknown_item" };

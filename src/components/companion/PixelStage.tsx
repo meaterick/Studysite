@@ -68,8 +68,8 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * 로그인 홈("내 학습 허브")의 콩룡 자리. 정보는 상자 하나에 모으고, 도트 마을은 배경 없이 그 상자 윗변에 선다.
- * 콩룡(KongPet)은 상자 윗변에 살면서 허브의 분야 카드 위 빈자리로도 놀러 다닌다(화면의 글자·단추는 가리지 않는다).
+ * 로그인 홈("내 학습 허브")의 콩이 자리. 정보는 상자 하나에 모으고, 도트 마을은 배경 없이 그 상자 윗변에 선다.
+ * 콩이(KongPet)는 상자 윗변에 살면서 허브의 분야 카드 위 빈자리로도 놀러 다닌다(화면의 글자·단추는 가리지 않는다).
  * 눌러 쓰다듬으면 하트가 피어오르고,
  * 다섯 번 연달아 쓰다듬으면 춤을 춘다. 오래 쉬었다 오면 낮잠을 자고 있다가 반갑게 깬다.
  * 문제를 풀어 모은 콩알로 간식을 사서 먹이거나, 꾸미기 소품과 풍경으로 마을을 꾸민다.
@@ -80,7 +80,7 @@ export default function PixelStage(props: PixelStageProps) {
   const [view, setView] = useState(props.view);
   const [wallet, setWallet] = useState(props.wallet);
   const [inventory, setInventory] = useState(props.inventory);
-  /** 사용자 동작에 따른 표정(없으면 콩룡이 하는 일에 따른 표정) */
+  /** 사용자 동작에 따른 표정(없으면 콩이가 하는 일에 따른 표정) */
   const [mood, setMood] = useState<CompanionMood | null>(sleepy ? "sleep" : null);
   const [line, setLine] = useState(greeting);
   const [lineKey, setLineKey] = useState(0);
@@ -144,7 +144,7 @@ export default function PixelStage(props: PixelStageProps) {
     set.add(id);
   };
 
-  /** 콩룡 말풍선. 사용자가 한 일에 대한 답은 화면 읽기 프로그램에도 알린다 */
+  /** 콩이 말풍선. 사용자가 한 일에 대한 답은 화면 읽기 프로그램에도 알린다 */
   const say = (text: string, tell = true) => {
     setLine(text);
     setLineKey((k) => k + 1);
@@ -334,7 +334,7 @@ export default function PixelStage(props: PixelStageProps) {
   };
 
   const closeEvolution = useCallback(() => setEvolution(null), []);
-  // 마을 소식은 콩룡이 집(정보 상자 윗변)으로 돌아와서 전한다(말풍선은 집에서만 보인다).
+  // 마을 소식은 콩이가 집(정보 상자 윗변)으로 돌아와서 전한다(말풍선은 집에서만 보인다).
   const onTownNews = useCallback((text: string) => {
     setSummon((n) => n + 1);
     setLine(text);
@@ -365,7 +365,7 @@ export default function PixelStage(props: PixelStageProps) {
 
   return (
     <section aria-label={`${josa(nickname, "와/과")} 함께하는 성장 공간`} className="relative">
-      {/* 도트 마을: 배경 없이 상자 윗변에 선다(위쪽 여백은 콩룡의 말풍선 자리) */}
+      {/* 도트 마을: 배경 없이 상자 윗변에 선다(위쪽 여백은 콩이의 말풍선 자리) */}
       <div className="flex min-h-[136px] flex-col justify-end">
         <TownStrip
           plan={plan}
@@ -389,6 +389,7 @@ export default function PixelStage(props: PixelStageProps) {
           summon={summon}
           onPoke={handlePoke}
           onChatter={onChatter}
+          body={view.body}
         >
           {hearts.map((h) => (
             <span key={h.id} className="companion-heart absolute -translate-x-1/2" style={{ "--heart-dx": `${h.dx}px` } as CSSProperties}>
@@ -402,7 +403,7 @@ export default function PixelStage(props: PixelStageProps) {
           ))}
           {treatShow && (
             <span key={treatShow.id} className="kong-pet-treat">
-              <TreatIcon id={treatShow.treat} scale={2} />
+              <TreatIcon id={treatShow.treat} scale={(view.body?.height ?? 28) < 18 ? 1 : 2} />
             </span>
           )}
         </KongPet>
