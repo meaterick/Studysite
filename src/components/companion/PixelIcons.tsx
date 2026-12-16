@@ -1,4 +1,4 @@
-import { REWARD_SNACK, SNACK_SPRITE, type RewardSourceKind } from "@/lib/companion/rules";
+import { MATERIAL_SPRITE, REWARD_MATERIAL, type RewardSourceKind } from "@/lib/companion/rules";
 import { COIN_SPRITE, TREAT_SPRITE, getTreat, type TreatId } from "@/lib/companion/shop";
 
 /** 한 줄로 늘어놓은 도트 아이콘 띠에서 index번째 칸을 정수 배로 키워 그린다. 장식이므로 숨긴다. */
@@ -47,28 +47,23 @@ export function TreatIcon({ id, scale = 2, className = "" }: { id: TreatId; scal
   );
 }
 
-/** 보상 종류별 간식 도트 아이콘(16×16, public/sprites/snacks.png). 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
-export function SnackIcon({ kind, scale = 1, className = "" }: { kind: RewardSourceKind; scale?: 1 | 2 | 3; className?: string }) {
-  const size = SNACK_SPRITE.size * scale;
+/** 보상 종류별 건설 자재(벽돌·나무 판자·돌 블록·유리창·자재 수레·황금 망치). 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
+export function MaterialIcon({ kind, scale = 1, className = "" }: { kind: RewardSourceKind; scale?: 1 | 2 | 3; className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`pixelated inline-block shrink-0 ${className}`}
-      style={{
-        width: `${size}px`,
-        height: `${size}px`,
-        backgroundImage: `url(${SNACK_SPRITE.url})`,
-        backgroundRepeat: "no-repeat",
-        backgroundSize: `${SNACK_SPRITE.count * size}px ${size}px`,
-        backgroundPosition: `${-REWARD_SNACK[kind].icon * size}px 0px`,
-      }}
+    <SheetIcon
+      url={MATERIAL_SPRITE.url}
+      size={MATERIAL_SPRITE.size}
+      count={MATERIAL_SPRITE.count}
+      index={REWARD_MATERIAL[kind].icon}
+      scale={scale}
+      className={className}
     />
   );
 }
 
 const HEART_ROWS = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."];
 
-/** 쓰다듬을 때 피어오르는 도트 하트 */
+/** 심부름꾼에게 인사할 때 피어오르는 도트 하트 */
 export function PixelHeart({ size = 14, color = "#ff6f91", className = "" }: { size?: number; color?: string; className?: string }) {
   return (
     <svg

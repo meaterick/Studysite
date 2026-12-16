@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-새싹콩(콩이)이 사는 작은 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
+콩 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
 
-문제를 풀수록 모닥불 야영지가 성채 도시로 자라는 옆모습 마을이다. 콩 주민, 단계별 건물,
-분야별 건물(공부한 분야마다 하나), 마을 꾸미기 소품, 계절 나무, 떨어지는 간식 꾸러미를 만든다.
-캐릭터 시트를 만드는 generate-sprites.py와 간식·콩알 그림을 만드는 generate-world.py의
-팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 콩이와 한 세계처럼 보이게 한다.
-콩이는 노란콩 주민과 같은 색(S.BEAN, S.SPROUT)이라 주민들과 한 동네 콩처럼 보인다.
+문제를 풀면 건설 자재가 마을에 내려오고, 작은 콩 주민들이 그 자재로 건물을 하나씩 지어
+모닥불 야영지를 성채 도시로 키워 간다. 콩 주민, 단계별 건물, 분야별 건물(공부한 분야마다 하나),
+공사장(비계·자재 더미), 하늘에서 내려오는 자재 상자, 마을 꾸미기 소품, 계절 나무를 만든다.
+공용 도트 도구가 있는 generate-sprites.py와 간식·콩알 그림을 만드는 generate-world.py의
+팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 한 세계처럼 보이게 한다.
 
 - 건물: public/sprites/town/<id>.png  가로로 [기본, 눈 덮임, 불빛] 세 칸
   (불빛 칸은 창문 불빛만 있어 밤에 위에 겹쳐 그린다)
-- 주민: public/sprites/town/villagers.png  9×12 칸 × 10동작, 콩 다섯 가지 줄
+- 주민: public/sprites/town/villagers.png  9×12 칸 × 12동작, 콩 다섯 가지 줄 + 심부름꾼(빨간 모자) 줄
 - 나무·덤불: 가로로 [봄, 여름, 가을, 겨울] 네 칸
+- 공사장: scaffold.png(이어 붙이는 비계 무늬), site-pile.png(자재 더미), crates.png(자재 상자 여섯 가지)
 
 크기는 src/lib/companion/town.ts의 TOWN_SPRITES와 같아야 한다(테스트가 PNG 머리글을 읽어 확인한다).
 Python 표준 라이브러리만 쓰고, 난수 대신 정수 해시를 써서 언제 실행해도 같은 결과를 만든다.
@@ -34,7 +35,7 @@ def _load(name: str, file: str):
     return mod
 
 
-S = _load("kongi_sprites", "generate-sprites.py")
+S = _load("kong_sprites", "generate-sprites.py")
 W = _load("kongi_world", "generate-world.py")
 
 Canvas = S.Canvas
@@ -94,7 +95,7 @@ LIT_GLOW = [hexc("#fff8d2"), hexc("#ffe58a"), hexc("#ffcc5a")]
 # 콩 주민 다섯 가지: 완두콩, 노란콩, 팥, 검은콩, 강낭콩(점박이)
 BEANS: list[list[Color]] = [
     [hexc("#ecfcc2"), hexc("#c3ef8c"), hexc("#8fd468"), hexc("#64ad52")],
-    S.BEAN,  # 노란콩: 콩이와 같은 색
+    S.BEAN,  # 노란콩
     [hexc("#ffd0c9"), hexc("#f39b90"), hexc("#d4686c"), hexc("#a24a58")],
     [hexc("#b3b7d9"), hexc("#7d83b2"), hexc("#5a5f8d"), hexc("#3f4369")],
     [hexc("#ffe6f0"), hexc("#ffbfd6"), hexc("#f591b6"), hexc("#cf6a92")],
@@ -318,12 +319,17 @@ def ramp_shift(ramp: list[Color], k: int) -> list[Color]:
 # ─── 콩 주민 ──────────────────────────────────────────────────────
 
 VW, VH = 9, 12
-VILLAGER_FRAMES = ("idle", "blink", "walk-a", "walk-b", "carry-a", "carry-b", "work-a", "work-b", "held", "sit")
+VILLAGER_FRAMES = (
+    "idle", "blink", "walk-a", "walk-b", "carry-a", "carry-b", "work-a", "work-b", "held", "sit", "cheer", "sleep",
+)
+# 심부름꾼 콩: 노란콩에 빨간 모자를 썼다(허브를 돌아다니며 자재 소식을 전한다)
+COURIER = S.BEAN
+CAP = [hexc("#ffb3b3"), hexc("#f2646f"), hexc("#c9435a")]
 
 
-def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bool):
-    """콩 주민 한 칸(9×12). 동그란 콩 몸통, 머리 위 새싹, 점 눈과 볼터치."""
-    lift = {"walk-b": 1, "carry-b": 1, "held": 1, "sit": -1}.get(frame, 0)
+def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bool, cap: bool = False):
+    """콩 주민 한 칸(9×12). 동그란 콩 몸통, 머리 위 새싹, 점 눈과 볼터치. cap이면 빨간 모자를 쓴 심부름꾼."""
+    lift = {"walk-b": 1, "carry-b": 1, "held": 1, "sit": -1, "sleep": -1, "cheer": 2}.get(frame, 0)
     cy = 7.6 - lift
     body = ellipse(ox + 4.5, cy, 3.55, 3.5)
     paint(c, body, ramp, (ox + 4.5, cy), (3.55, 3.5))
@@ -335,11 +341,27 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
         c.set(stem_x - 1, top - 2, SPROUT[1])
         c.set(stem_x - 2, top - 2, SPROUT[0])
         c.set(stem_x + 1, top - 2, SPROUT[1])
+    elif frame == "sleep":
+        # 잘 때는 잎이 축 처진다
+        c.set(stem_x - 1, top - 1, SPROUT[1])
+        c.set(stem_x + 1, top - 1, SPROUT[1])
+        c.set(stem_x + 2, top - 1, SPROUT[0])
     else:
         c.set(stem_x + 1, top - 2, SPROUT[1])
         c.set(stem_x + 2, top - 2, SPROUT[0])
         c.set(stem_x - 1, top - 2, SPROUT[1])
         c.set(stem_x, top - 2, SPROUT[2])
+    # 심부름꾼 모자: 머리 위 두 줄을 빨갛게 칠하고 오른쪽으로 챙을 낸다(새싹은 모자 위로 삐죽)
+    if cap:
+        rim = edge(body)
+        for (x, y) in body:
+            if y <= top + 1 and (x, y) not in rim:
+                c.set(x, y, CAP[0] if x <= ox + 3 else CAP[1])
+            elif y == top + 2 and (x, y) not in rim:
+                c.set(x, y, CAP[2])
+        brim_y = top + 2
+        c.set(ox + 8, brim_y, CAP[2])
+        c.set(ox + 8, brim_y - 1, OL)
     # 점박이 강낭콩
     if speckle:
         for (x, y) in ((ox + 2, int(cy) + 2), (ox + 6, int(cy) - 1), (ox + 5, int(cy) + 2)):
@@ -347,7 +369,7 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
                 c.set(x, y, ramp[3])
     # 눈·볼
     ey = int(round(cy - 0.2))
-    if frame == "blink":
+    if frame in ("blink", "sleep"):
         c.set(ox + 3, ey, ramp[3])
         c.set(ox + 5, ey, ramp[3])
     else:
@@ -355,6 +377,8 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
         c.set(ox + 5, ey, EYE)
         if frame == "held":
             c.set(ox + 4, ey + 2, EYE)
+        elif frame == "cheer":
+            c.set(ox + 4, ey + 1, EYE)
     c.set(ox + 2, ey + 1, BLUSH)
     c.set(ox + 6, ey + 1, BLUSH)
     # 발
@@ -362,7 +386,7 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
     fy = bottom + 1
     feet = {
         "idle": (3, 5), "blink": (3, 5), "walk-a": (2, 6), "walk-b": (4,), "carry-a": (2, 6), "carry-b": (4,),
-        "work-a": (3, 5), "work-b": (3, 5), "held": (3, 5), "sit": (2, 6),
+        "work-a": (3, 5), "work-b": (3, 5), "held": (3, 5), "sit": (2, 6), "cheer": (3, 5), "sleep": (2, 6),
     }[frame]
     for fx in feet:
         c.set(ox + fx, fy if fy < VH else VH - 1, OL)
@@ -374,6 +398,14 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
         c.set(ox + 7, top + 1, OL)
         c.set(ox + 0, top, OL)
         c.set(ox + 8, top, OL)
+    elif frame == "cheer":
+        # 만세!
+        c.set(ox + 1, top + 1, OL)
+        c.set(ox + 7, top + 1, OL)
+        c.set(ox + 0, top, OL)
+        c.set(ox + 8, top, OL)
+        c.set(ox + 0, top - 1, OL)
+        c.set(ox + 8, top - 1, OL)
     elif frame in ("work-a", "work-b"):
         c.set(ox + 1, int(cy) + 1, OL)
     # 일할 때 드는 작은 망치
@@ -390,11 +422,12 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
 
 
 def villager_sheet() -> Canvas:
-    sheet = Canvas(VW * len(VILLAGER_FRAMES), VH * len(BEANS))
-    for row, ramp in enumerate(BEANS):
+    rows = [(ramp, row == 4, False) for row, ramp in enumerate(BEANS)] + [(COURIER, False, True)]
+    sheet = Canvas(VW * len(VILLAGER_FRAMES), VH * len(rows))
+    for row, (ramp, speckle, cap) in enumerate(rows):
         for i, frame in enumerate(VILLAGER_FRAMES):
             cell = Canvas(VW, VH)
-            draw_villager(cell, 0, ramp, frame, speckle=(row == 4))
+            draw_villager(cell, 0, ramp, frame, speckle=speckle, cap=cap)
             for y in range(VH):
                 for x in range(VW):
                     if cell.px[y][x] is not None:
@@ -1478,34 +1511,65 @@ def draw_bush(season: str) -> Canvas:
     return c
 
 
-PARCEL_COLORS = [
-    (hexc("#e9c08f"), hexc("#b98455")),  # 쿠키(확인 문제)
-    (hexc("#ff9aa6"), hexc("#d65f77")),  # 딸기(출력 예측)
-    (hexc("#ffc6e0"), hexc("#e486b0")),  # 컵케이크(코딩 실습)
-    (hexc("#fff3d6"), hexc("#e3c48f")),  # 조각 케이크(미니 프로젝트)
-    (hexc("#ffe07a"), hexc("#d9a53a")),  # 꿀단지(모듈 완료)
-    (hexc("#d9c8ff"), hexc("#9d82e0")),  # 축하 케이크(분야 완료)
+# 하늘에서 내려오는 자재 상자(7×7): 보상 종류 순서(벽돌·나무 판자·돌 블록·유리창·자재 수레·황금 망치)
+CRATES = [
+    [".......", ".ooooo.", ".ohRRo.", "ooooooo", "ohRoRRo", "orrorro", "ooooooo"],
+    ["ooooooo", "ohhhyho", "ooooyoo", "oTTTyTo", "ooooyoo", "otttyto", "ooooooo"],
+    [".......", ".ooooo.", "oSSSSso", "oSkkSso", "oSSdSso", "osssddo", ".ooooo."],
+    ["ooooooo", "owbFbbo", "obbFbBo", "oFFFFFo", "obbFbbo", "obBFbBo", "ooooooo"],
+    ["ooooooo", "oxTTTxo", "oTxTxTo", "oTTxTTo", "oTxTxTo", "oxTTTxo", "ooooooo"],
+    ["ooooooo", "oHHHHGo", "oHGWGGo", "oGWWWgo", "oGGWGgo", "oggggdo", "ooooooo"],
 ]
+CRATE_COLORS = {
+    "o": OL, "R": S.CLAY[1], "r": S.CLAY[2], "h": S.CLAY[0],
+    "y": S.ROPE[0], "T": S.TIMBER[1], "t": S.TIMBER[2], "x": S.TIMBER[3],
+    "S": S.ROCK[1], "s": S.ROCK[2], "d": S.ROCK[3], "k": S.ROCK[0],
+    "b": S.PANE[1], "B": S.PANE[2], "w": WHITE, "F": S.SASH[1],
+    "H": S.GOLD[0], "G": S.GOLD[1], "g": S.GOLD[2], "W": WHITE,
+}
 
 
-def draw_parcel(i: int) -> Canvas:
-    """간식 꾸러미(7×7): 리본을 맨 상자."""
+def draw_crate(i: int) -> Canvas:
     c = Canvas(7, 7)
-    light, dark = PARCEL_COLORS[i]
-    box = rect(0, 1, 7, 6)
-    flat(c, box, light)
-    for x in range(1, 6):
-        c.set(x, 5, dark)
-    for y in range(1, 7):
-        c.set(3, y, ROOF[2] if i != 1 else PAPER[0])
-    c.set(2, 0, ROOF[2] if i != 1 else PAPER[0])
-    c.set(4, 0, ROOF[2] if i != 1 else PAPER[0])
-    c.set(1, 2, PAPER[0])
+    cmap = dict(CRATE_COLORS)
+    if i == 1:
+        cmap["h"] = S.TIMBER[0]
+    if i == 5:
+        cmap["d"] = S.GOLD[3]
+    stamp(c, 0, 0, CRATES[i], cmap)
+    return c
+
+
+def draw_scaffold() -> Canvas:
+    """공사장 비계 무늬(8×8): 위 두 줄은 발판, 왼쪽 한 줄은 기둥. 가로·세로로 이어 붙여 쓴다."""
+    c = Canvas(8, 8)
+    for x in range(8):
+        c.set(x, 0, WOOD[1])
+        c.set(x, 1, WOOD[3])
+    for y in range(2, 8):
+        c.set(0, y, WOOD[2])
+    c.set(0, 1, WOOD_EDGE)
+    return c
+
+
+def draw_site_pile() -> Canvas:
+    """공사장 옆 자재 더미(14×7): 판자 묶음, 벽돌, 돌 하나."""
+    c = Canvas(14, 7)
+    planks = rect(0, 3, 10, 4)
+    flat(c, planks, S.TIMBER[1])
+    for x in range(1, 9):
+        c.set(x, 4, S.TIMBER[0])
+        c.set(x, 5, S.TIMBER[2])
+    c.set(1, 4, S.TIMBER[3])
+    c.set(1, 5, S.TIMBER[3])
+    S.block(c, 8, 3, 6, 4, S.CLAY)
+    S.block(c, 9, 0, 5, 4, S.CLAY)
+    S.ball(c, 4.0, 2.4, 2.2, 1.6, S.ROCK)
     return c
 
 
 def draw_parachute() -> Canvas:
-    """꾸러미 낙하산(11×8)."""
+    """자재 상자 낙하산(11×8)."""
     c = Canvas(11, 8)
     canopy = {(x, y) for (x, y) in ellipse(5.5, 4.2, 5.4, 4) if y <= 3}
     flat(c, canopy, PAPER[1])
@@ -1560,7 +1624,7 @@ PREVIEW_BUILDERS = [
     lambda: frames_to_sheet([draw_swing(0), draw_swing(1)]), draw_telescope, draw_balloon,
     lambda: frames_to_sheet([draw_round_tree(s) for s in SEASONS]), lambda: frames_to_sheet([draw_pine(s) for s in SEASONS]),
     lambda: frames_to_sheet([draw_bush(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_parcel(i) for i in range(6)]), draw_parachute,
+    lambda: frames_to_sheet([draw_crate(i) for i in range(len(CRATES))]), draw_scaffold, draw_site_pile, draw_parachute,
     lambda: frames_to_sheet([draw_sparkle(0), draw_sparkle(1)]),
 ]
 
@@ -1626,7 +1690,9 @@ def main():
     outputs.append(save("tree-round.png", frames_to_sheet([draw_round_tree(s) for s in SEASONS])))
     outputs.append(save("tree-pine.png", frames_to_sheet([draw_pine(s) for s in SEASONS])))
     outputs.append(save("bush.png", frames_to_sheet([draw_bush(s) for s in SEASONS])))
-    outputs.append(save("parcels.png", frames_to_sheet([draw_parcel(i) for i in range(len(PARCEL_COLORS))])))
+    outputs.append(save("crates.png", frames_to_sheet([draw_crate(i) for i in range(len(CRATES))])))
+    outputs.append(save("scaffold.png", draw_scaffold()))
+    outputs.append(save("site-pile.png", draw_site_pile()))
     outputs.append(save("parachute.png", draw_parachute()))
     outputs.append(save("sparkle.png", frames_to_sheet([draw_sparkle(0), draw_sparkle(1)])))
     total = 0

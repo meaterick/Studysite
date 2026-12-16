@@ -2,7 +2,7 @@
 """
 상점의 간식·콩알 동전 스프라이트 생성기. 마을 그림(generate-town.py)이 함께 쓰는 공용 팔레트도 여기에 있다.
 
-마을 건물·주민·꾸미기 소품은 generate-town.py가 만든다. 캐릭터 시트를 만드는 generate-sprites.py의
+마을 건물·주민·꾸미기 소품은 generate-town.py가 만든다. 공용 도트 도구가 있는 generate-sprites.py의
 팔레트·도형·PNG 저장 함수를 그대로 가져다 쓴다(같은 외곽선·광원으로 한 세계처럼 보이게).
 
 - 간식: public/sprites/treats.png (16×16 × 6개 = 96×16, src/lib/companion/shop.ts의 TREATS 순서)

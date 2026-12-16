@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Icon from "@/components/Icon";
-import { CoinIcon, TreatIcon } from "./SnackIcon";
+import { CoinIcon, TreatIcon } from "./PixelIcons";
 import { REWARD_KINDS, REWARD_LABEL, josa } from "@/lib/companion/rules";
 import {
   COIN_NAME,
@@ -112,7 +112,8 @@ function BuyButton({ name, price, balance, busy, onBuy, label }: { name: string;
 }
 
 /**
- * 콩알 상점. 간식은 사서 먹이고, 꾸미기 소품은 한 번 사면 콩 마을에 놓거나 치울 수 있고, 풍경은 마을의 계절을 바꾼다.
+ * 콩알 상점. 간식은 사서 주민들에게 돌리면 공사가 빨라지고(경험치), 꾸미기 소품은 한 번 사면 콩 마을에 놓거나 치울 수 있고,
+ * 풍경은 마을의 계절을 바꾼다.
  * 실제 구매는 부모(PixelStage)가 서버 액션으로 처리하고, 여기서는 고르고 누르는 화면만 맡는다.
  */
 export default function ShopDialog({
@@ -166,7 +167,7 @@ export default function ShopDialog({
           <h2 id="companion-shop-title" className="text-lg font-semibold text-ink">
             {COIN_NAME} 상점
           </h2>
-          <p className="mt-1 text-sm text-ink-secondary">문제를 풀어 모은 {josa(COIN_NAME, "(으)로")} 간식을 사 주고 콩 마을을 꾸며요.</p>
+          <p className="mt-1 text-sm text-ink-secondary">문제를 풀어 모은 {josa(COIN_NAME, "(으)로")} 주민 간식을 사고 콩 마을을 꾸며요.</p>
         </div>
         <button type="button" onClick={onClose} className="icon-btn shrink-0" aria-label="상점 닫기">
           <Icon name="close" size={16} />

@@ -1,7 +1,6 @@
 import "server-only";
 import { all, get, run, tx } from "@/lib/db";
-import { DEFAULT_CHARACTER_ID, getCompanionDefinition } from "./catalog";
-import { REWARD_KINDS, growthChange, levelForXp, stageForLevel, type GrowthChange } from "./rules";
+import { REWARD_KINDS } from "./rules";
 import {
   COIN_REWARD,
   DEFAULT_THEME,
@@ -20,13 +19,20 @@ import {
   type WalletState,
 } from "./shop";
 import { startOfTodayKst } from "./time";
+import { townChange, townProgress, type TownChange } from "./town";
 
 // 콩알 지갑과 콩알 상점(서버 전용).
 //
 // 잔액은 따로 저장하지 않고 "문제를 풀어 번 콩알 − 상점에서 쓴 콩알"로 매번 계산한다. 그래서 보상 원장
 // (reward_events)만 있으면 이 기능 전에 푼 문제의 콩알도 바로 들어오고, 잔액이 어긋날 일이 없다.
-// 사고 먹이는 일은 tx() 안(BEGIN IMMEDIATE)에서 잔액·재고를 다시 읽고 바꾸므로 요청이 겹쳐도 콩알이
-// 음수가 되거나 간식이 두 번 먹히지 않는다.
+// 사고 간식을 돌리는 일은 tx() 안(BEGIN IMMEDIATE)에서 잔액·재고를 다시 읽고 바꾸므로 요청이 겹쳐도 콩알이
+// 음수가 되거나 간식이 두 번 쓰이지 않는다.
+
+/**
+ * character_state.character_id에 새로 쓰는 값. 예전 캐릭터 값(core-bot·kongryong·kongi)이 남아 있어도 그대로 둔다.
+ * (무중단 배포 중 함께 도는 이전 버전 앱은 모르는 값을 기본 캐릭터로 읽는다.)
+ */
+export const VILLAGE_STATE_ID = "kong-village";
 
 /** reward_events 한 줄의 콩알. 비어 있으면(이 기능 전 기록·이전 버전이 쓴 기록) 보상 종류별 기본값 */
 const COIN_EXPR = `COALESCE(coins, CASE source_kind ${REWARD_KINDS.map((k) => `WHEN '${k}' THEN ${COIN_REWARD[k]}`).join(" ")} ELSE 0 END)`;
@@ -100,7 +106,7 @@ function writeTheme(userId: string, themeId: ThemeId, stamp: string) {
      VALUES (?, ?, 0, 1, '{}', ?, '[]', ?)
      ON CONFLICT(user_id) DO UPDATE SET equipped_json = excluded.equipped_json`,
     userId,
-    DEFAULT_CHARACTER_ID,
+    VILLAGE_STATE_ID,
     JSON.stringify(equipped),
     stamp
   );
@@ -166,13 +172,13 @@ export function buyItem(userId: string, itemId: unknown, quantity: unknown = 1, 
   });
 }
 
-// ─── 간식 먹이기 ──────────────────────────────────────────────────
+// ─── 간식 돌리기 ──────────────────────────────────────────────────
 
 export type FeedResult =
-  | { ok: true; treatId: TreatId; remaining: number; growth: GrowthChange }
+  | { ok: true; treatId: TreatId; remaining: number; change: TownChange }
   | { ok: false; reason: "unknown_item" | "no_treat" };
 
-/** 가진 간식 하나를 콩이에게 먹인다. 경험치가 오르고, 문턱을 넘으면 레벨 업·진화한다. */
+/** 가진 간식 하나를 콩 주민들에게 돌린다. 힘이 난 주민들이 공사를 그만큼(경험치) 더 진행하고, 문턱을 넘으면 건물이 완공된다. */
 export function feedTreat(userId: string, treatId: unknown, now = Date.now()): FeedResult {
   const treat = getTreat(treatId);
   if (!treat) return { ok: false, reason: "unknown_item" };
@@ -193,38 +199,20 @@ export function feedTreat(userId: string, treatId: unknown, now = Date.now()): F
       treat.id
     );
 
-    const existing = get<{ character_id: string; xp: number; unlocks_json: string }>(
-      "SELECT character_id, xp, unlocks_json FROM character_state WHERE user_id = ?",
-      userId
-    );
-    // 예전 캐릭터(core-bot)로 남은 기록도 지금 캐릭터로 이어 쓴다(engine.ts의 보상 지급과 같다).
-    const def = getCompanionDefinition(existing?.character_id ?? DEFAULT_CHARACTER_ID);
-    const previousXp = existing?.xp ?? 0;
+    const previousXp = get<{ xp: number }>("SELECT xp FROM character_state WHERE user_id = ?", userId)?.xp ?? 0;
     const totalXp = previousXp + treat.xp;
-    const prevStage = stageForLevel(def, levelForXp(previousXp)).stage;
-    const nextStage = stageForLevel(def, levelForXp(totalXp)).stage;
-    let unlocks: string[] = [];
-    try {
-      const parsed = JSON.parse(existing?.unlocks_json ?? "[]") as unknown;
-      if (Array.isArray(parsed)) unlocks = parsed.filter((u): u is string => typeof u === "string");
-    } catch {}
-    const unlockSet = new Set(unlocks);
-    for (let s = prevStage + 1; s <= nextStage; s++) unlockSet.add(`stage:${s}`);
-
+    // stage 열에는 마을 단계(1~6)를 적는다(engine.ts의 보상 지급과 같다).
     run(
       `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
-       VALUES (?, ?, ?, ?, '{}', '{}', ?, ?)
+       VALUES (?, ?, ?, ?, '{}', '{}', '[]', ?)
        ON CONFLICT(user_id) DO UPDATE SET
-         character_id = excluded.character_id,
          xp = excluded.xp,
          stage = excluded.stage,
-         unlocks_json = excluded.unlocks_json,
          updated_at = excluded.updated_at`,
       userId,
-      def.id,
+      VILLAGE_STATE_ID,
       totalXp,
-      nextStage,
-      JSON.stringify([...unlockSet]),
+      townProgress(totalXp).tier.tier,
       stamp
     );
     run(
@@ -235,7 +223,7 @@ export function feedTreat(userId: string, treatId: unknown, now = Date.now()): F
       stamp
     );
 
-    return { ok: true as const, treatId: treat.id, remaining: have - 1, growth: growthChange(def, previousXp, totalXp) };
+    return { ok: true as const, treatId: treat.id, remaining: have - 1, change: townChange(previousXp, totalXp) };
   });
 }
 

@@ -53,162 +53,208 @@ function pngAlpha(file: string): (x: number, y: number) => number {
   return (x, y) => px[y * stride + x * 4 + 3];
 }
 
-test("level curve is monotonic, round-trips, and clamps bad input", async () => {
-  const { xpForLevel, levelForXp, MAX_LEVEL } = await import("../../src/lib/companion/rules");
-  assert.equal(xpForLevel(1), 0);
-  assert.equal(xpForLevel(2), 10);
-  assert.equal(xpForLevel(3), 40);
-  assert.equal(xpForLevel(13), 1440);
-  for (let level = 1; level <= MAX_LEVEL; level++) {
-    assert.equal(levelForXp(xpForLevel(level)), level, `start of Lv.${level}`);
-    if (level > 1) assert.equal(levelForXp(xpForLevel(level) - 1), level - 1, `just before Lv.${level}`);
+/** 그림 시트에서 한 칸(왼쪽 위 x, y, 너비, 높이)에 불투명한 화소가 몇 개인지 센다. */
+function opaqueIn(alpha: (x: number, y: number) => number, x0: number, y0: number, w: number, h: number): number {
+  let n = 0;
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (alpha(x, y) > 0) n++;
+  return n;
+}
+
+test("the build schedule replaces levels: projects complete in order, never later than their old level", async () => {
+  const town = await import("../../src/lib/companion/town");
+  const { REWARD_XP } = await import("../../src/lib/companion/rules");
+  const { FIELDS } = await import("../../src/content/catalog");
+  const order = town.BUILD_ORDER;
+
+  assert.equal(new Set(order.map((p) => p.key)).size, order.length, "project keys are unique");
+  for (let i = 1; i < order.length; i++) assert.ok(order[i].at > order[i - 1].at, `${order[i].key} completes after ${order[i - 1].key}`);
+  assert.equal(order[0].at, REWARD_XP.check_pass, "the first right answer finishes the woodpile");
+  assert.deepEqual(
+    order.filter((p) => p.tier).map((p) => p.tier),
+    [2, 3, 4, 5, 6],
+    "each bigger village tier arrives with exactly one project, in order"
+  );
+  assert.deepEqual(town.TOWN_TIERS.map((t) => t.tier), [1, 2, 3, 4, 5, 6]);
+
+  // 예전에는 레벨(필요 XP = 10 × (레벨 - 1)²)에 따라 건물이 생겼다. 새 순서에서도 그보다 늦게 완공되지 않아야
+  // 이미 마을이 있던 사람의 건물이 사라지지 않는다.
+  const OLD_LEVEL: Record<string, number> = {
+    woodpile: 2, "hut-1": 3, well: 4, beanfield: 5, "hut-2": 6, board: 7, "cottage-1": 7, bakery: 8, "stall-1": 9,
+    "cottage-2": 11, "house-1": 13, "stall-2": 15, "house-2": 17, "cottage-3": 19, inn: 21, bridge: 25, "house-3": 29,
+    "hut-3": 32, castle: 36, walls: 36, "house-4": 45, "cottage-4": 60, "house-5": 80,
+  };
+  for (const [key, level] of Object.entries(OLD_LEVEL)) {
+    const project = order.find((p) => p.key === key);
+    assert.ok(project, key);
+    assert.ok(project.at <= 10 * (level - 1) ** 2, `${key} is not later than its old Lv.${level}`);
   }
-  assert.equal(levelForXp(0), 1);
-  assert.equal(levelForXp(-50), 1);
-  assert.equal(levelForXp(Number.NaN), 1);
-  assert.equal(levelForXp(Number.POSITIVE_INFINITY), 1);
-  assert.equal(levelForXp(1e12), MAX_LEVEL);
+  const OLD_TIER_LEVEL = [1, 3, 7, 13, 21, 36];
+  for (const t of town.TOWN_TIERS) {
+    assert.ok(town.townProgress(10 * (OLD_TIER_LEVEL[t.tier - 1] - 1) ** 2).tier.tier >= t.tier, `${t.name} is not later than before`);
+  }
+
+  // 커리큘럼을 다 마치면 마지막 집까지 다 지을 수 있다.
+  const curriculum = FIELDS.reduce(
+    (n, f) =>
+      n +
+      f.checksTotal * REWARD_XP.check_pass +
+      f.predictsTotal * REWARD_XP.predict_pass +
+      f.exercisesTotal * REWARD_XP.lab_pass +
+      f.modules.filter((m) => m.assignment && m.assignment.autoTests.length > 0).length * REWARD_XP.project_pass +
+      f.modules.length * REWARD_XP.module_milestone +
+      REWARD_XP.field_milestone,
+    0
+  );
+  assert.ok(order[order.length - 1].at <= curriculum, `the last house (${order[order.length - 1].at} XP) fits in the curriculum (${curriculum} XP)`);
+
+  const start = town.townProgress(0);
+  assert.equal(start.built, 0);
+  assert.equal(start.current?.key, "woodpile");
+  assert.equal(start.pct, 0);
+  assert.equal(start.xpLeft, 10);
+  assert.equal(start.tier.name, "모닥불 야영지");
+  assert.equal(start.nextTier?.name, "새싹 마을");
+  assert.equal(town.townProgress(9).pct, 90);
+  const hut = town.townProgress(25);
+  assert.equal(hut.built, 1);
+  assert.equal(hut.current?.key, "hut-1");
+  assert.equal(hut.startXp, 10);
+  assert.equal(hut.pct, 50);
+  assert.equal(hut.xpLeft, 15);
+  assert.equal(town.townProgress(40).tier.name, "새싹 마을");
+  assert.equal(town.townProgress(39).pct, 96, "never shows 100% before the building is done");
+  const done = town.townProgress(1e9);
+  assert.equal(done.current, null);
+  assert.equal(done.built, order.length);
+  assert.equal(done.pct, 100);
+  assert.equal(done.xpLeft, 0);
+  assert.equal(done.tier.tier, 6);
+  assert.equal(done.nextTier, null);
+  for (const bad of [-50, Number.NaN, Number.POSITIVE_INFINITY]) assert.equal(town.townProgress(bad).xp, 0, String(bad));
+
+  assert.equal(town.buildLabel(start), "장작더미 짓는 중");
+  assert.equal(town.buildLabel(done), "마을을 다 지었어요!");
+
+  const firstHut = town.townChange(35, 45);
+  assert.deepEqual(firstHut.completed, ["초가 오두막"]);
+  assert.equal(firstHut.tierUp?.name, "새싹 마을");
+  assert.equal(firstHut.gainedXp, 10);
+  const burst = town.townChange(0, 400);
+  assert.deepEqual(burst.completed, ["장작더미", "초가 오두막", "우물", "콩밭", "초가 오두막", "마을 게시판", "분홍 지붕 집"]);
+  assert.equal(burst.tierUp?.name, "오순도순 마을", "only the newest tier is announced");
+  const none = town.townChange(500, 400);
+  assert.equal(none.gainedXp, 0, "the village never shrinks");
+  assert.deepEqual(none.completed, []);
+  assert.equal(none.tierUp, null);
+
+  assert.equal(town.fieldBuilt(town.FIELD_BUILDING_XP - 1), false);
+  assert.equal(town.fieldBuilt(town.FIELD_BUILDING_XP), true);
+  assert.equal(town.fieldBuilt(undefined), false);
 });
 
-test("the sprout bean grows through six stages at level thresholds and ships matching sprite sheets", async () => {
-  const { getCompanionDefinition, SPRITE_SHEET, DEFAULT_CHARACTER_ID, bodyLift } = await import("../../src/lib/companion/catalog");
-  const { stageForXp, growthFor, SNACK_SPRITE } = await import("../../src/lib/companion/rules");
-  const def = getCompanionDefinition();
-  assert.equal(def.id, DEFAULT_CHARACTER_ID);
-  assert.equal(def.stages.length, 6);
-  assert.equal(def.stages[0].minLevel, 1);
-  for (let i = 1; i < def.stages.length; i++) {
-    assert.ok(def.stages[i].minLevel > def.stages[i - 1].minLevel, "stage thresholds strictly increase");
-    assert.equal(def.stages[i].stage, i + 1);
-  }
+test("Korean particles, village names and lines read naturally", async () => {
+  const rules = await import("../../src/lib/companion/rules");
+  const { josa } = rules;
+  const pub = (url: string) => path.join(process.cwd(), "public", url);
 
-  // 씨앗(1) → 아기(Lv.3, 40 XP) → 꼬마(Lv.7) → 학생(Lv.13) → 박사(Lv.21) → 별빛(Lv.36)
-  const expectations: [number, number][] = [
-    [0, 1],
-    [39, 1],
-    [40, 2],
-    [359, 2],
-    [360, 3],
-    [1439, 3],
-    [1440, 4],
-    [4000, 5],
-    [12249, 5],
-    [12250, 6],
-    [10_000_000, 6],
-  ];
-  for (const [xp, stage] of expectations) assert.equal(stageForXp(def, xp).stage, stage, `${xp} XP`);
-
-  // 예전 캐릭터 ID로 저장된 기록도 지금 캐릭터로 이어진다.
-  assert.equal(def.id, "kongi");
-  assert.equal(getCompanionDefinition("core-bot").id, "kongi");
-  assert.equal(getCompanionDefinition("kongryong").id, "kongi");
-  assert.equal(getCompanionDefinition("no-such-character").id, "kongi");
-
-  const mid = growthFor(def, 25);
-  assert.equal(mid.level, 2);
-  assert.equal(mid.levelStartXp, 10);
-  assert.equal(mid.nextLevelXp, 40);
-  assert.equal(mid.levelPct, 50);
-  assert.equal(mid.xpToNextLevel, 15);
-  assert.equal(mid.nextStage?.stage, 2);
-  assert.equal(mid.xpToNextStage, 15);
-
-  const top = growthFor(def, 1e9);
-  assert.equal(top.isMaxLevel, true);
-  assert.equal(top.levelPct, 100);
-  assert.equal(top.nextStage, undefined);
-  assert.equal(top.stagePct, 100);
-  assert.equal(top.xpToNextStage, 0);
-
-  const moods = Object.keys(SPRITE_SHEET.rows).length;
-  for (const s of def.stages) {
-    const file = path.join(process.cwd(), "public", s.spriteUrl);
-    assert.ok(fs.existsSync(file), `${s.spriteUrl} exists`);
-    assert.deepEqual(pngSize(file), {
-      width: SPRITE_SHEET.frameSize * SPRITE_SHEET.framesPerRow,
-      height: SPRITE_SHEET.frameSize * moods,
-    });
-
-    // 화면이 말풍선 높이와 누르는 자리에 쓰는 몸 크기가 그림과 같다(기본 표정 네 프레임의 불투명한 화소, 반투명 그림자는 뺀다).
-    const alpha = pngAlpha(file);
-    const F = SPRITE_SHEET.frameSize;
-    let top = F;
-    let half = 0;
-    for (let f = 0; f < SPRITE_SHEET.framesPerRow; f++) {
-      for (let y = 0; y < F; y++) {
-        for (let x = 0; x < F; x++) {
-          if (alpha(f * F + x, SPRITE_SHEET.rows.idle * F + y) !== 255) continue;
-          top = Math.min(top, y);
-          half = Math.max(half, F / 2 - x, x + 1 - F / 2);
-        }
-      }
-    }
-    assert.deepEqual(s.body, { width: half * 2, height: F - top }, `${s.name} body size matches its sprite`);
-    if (s.stage > 1) assert.ok(s.body.height > def.stages[s.stage - 2].body.height, "each stage grows taller");
-  }
-  assert.equal(bodyLift({ height: 11 }), 9, "a small seed is lifted to the middle of its frame");
-  assert.equal(bodyLift({ height: 30 }), 0);
-  assert.equal(bodyLift(undefined), 0, "values from an older server lift nothing");
-  assert.deepEqual(pngSize(path.join(process.cwd(), "public", SNACK_SPRITE.url)), {
-    width: SNACK_SPRITE.size * SNACK_SPRITE.count,
-    height: SNACK_SPRITE.size,
-  });
-});
-
-test("Korean particles, nicknames and lines read naturally", async () => {
-  const { josa, evolutionMessage, sanitizeNickname, companionGreeting, pokeLine, POKE_COMBO, NICKNAME_MAX, REWARD_KINDS, REWARD_SNACK } =
-    await import("../../src/lib/companion/rules");
-
-  assert.equal(josa("콩이", "이/가"), "콩이가");
-  assert.equal(josa("새싹콩", "이/가"), "새싹콩이");
-  assert.equal(josa("콩이", "와/과"), "콩이와");
-  assert.equal(josa("학생 새싹콩", "와/과"), "학생 새싹콩과");
-  assert.equal(josa("별빛 새싹콩", "(으)로"), "별빛 새싹콩으로");
-  assert.equal(josa("꼼지락 씨앗", "(으)로"), "꼼지락 씨앗으로");
+  assert.equal(josa("콩 마을", "은/는"), "콩 마을은");
+  assert.equal(josa("새싹 마을", "(으)로"), "새싹 마을로");
+  assert.equal(josa("배움 읍내", "(으)로"), "배움 읍내로");
+  assert.equal(josa("별빛 성채 도시", "(으)로"), "별빛 성채 도시로");
+  assert.equal(josa("콩빵집", "이/가"), "콩빵집이");
+  assert.equal(josa("초가 오두막", "을/를"), "초가 오두막을");
+  assert.equal(josa("이층집", "와/과"), "이층집과");
+  assert.equal(josa("우물", "와/과"), "우물과");
   assert.equal(josa("콩알", "(으)로"), "콩알로");
-  assert.equal(josa("콩이", "이에요/예요"), "콩이예요");
-  assert.equal(josa("뭉실", "이에요/예요"), "뭉실이에요");
+  assert.equal(josa("완두", "이에요/예요"), "완두예요");
+  assert.equal(josa("팥돌", "이에요/예요"), "팥돌이에요");
   assert.equal(josa("Bean", "은/는"), "Bean은");
   assert.equal(josa("Kong3", "을/를"), "Kong3을");
   assert.equal(josa("Kong2", "을/를"), "Kong2를");
   assert.equal(josa("초코칩♥", "은/는"), "초코칩♥은", "trailing symbols are not read aloud");
   assert.equal(josa("콩이★", "이/가"), "콩이★가");
-  assert.equal(evolutionMessage("콩이", "아기 새싹콩"), "콩이가 아기 새싹콩으로 자랐어요!");
-  assert.equal(evolutionMessage("별님", "꼬마 새싹콩"), "별님이 꼬마 새싹콩으로 자랐어요!");
 
-  assert.equal(sanitizeNickname("  콩   이  "), "콩 이");
-  assert.equal(sanitizeNickname("<b>콩이</b>"), "b콩이b");
-  assert.equal(sanitizeNickname("콩​이‮"), "콩이");
-  assert.equal(sanitizeNickname("뭉치♥"), "뭉치♥");
-  assert.equal(Array.from(sanitizeNickname("가".repeat(40))).length, NICKNAME_MAX);
-  assert.equal(sanitizeNickname(42), "");
-  assert.equal(sanitizeNickname(undefined), "");
+  const { sanitizeVillageName, villageDisplayName, villageView, VILLAGE_NAME_MAX, DEFAULT_VILLAGE_NAME } = rules;
+  assert.equal(sanitizeVillageName("  콩   이  "), "콩 이");
+  assert.equal(sanitizeVillageName("<b>콩이</b>"), "b콩이b");
+  assert.equal(sanitizeVillageName("콩\u200b이\u202e"), "콩이");
+  assert.equal(sanitizeVillageName("뭉치♥"), "뭉치♥");
+  assert.equal(Array.from(sanitizeVillageName("가".repeat(40))).length, VILLAGE_NAME_MAX);
+  assert.equal(sanitizeVillageName(42), "");
+  assert.equal(sanitizeVillageName(undefined), "");
+  assert.equal(DEFAULT_VILLAGE_NAME, "콩 마을");
+  assert.equal(villageDisplayName(""), "콩 마을");
+  assert.equal(villageDisplayName("<>"), "콩 마을");
+  assert.equal(villageDisplayName("뽀삐"), "뽀삐 마을");
+  assert.equal(villageDisplayName("구름 마을"), "구름 마을");
+  assert.equal(villageDisplayName("별빛마을"), "별빛마을");
+  assert.deepEqual(villageView("뽀삐", 123.7), { name: "뽀삐 마을", customName: "뽀삐", xp: 123 });
+  assert.equal(villageView("", Number.NaN).xp, 0);
+  assert.equal(villageView("", -5).xp, 0);
 
-  assert.match(companionGreeting({ stage: 3, xp: 500, sleepy: true }), /쿨쿨/);
-  assert.match(companionGreeting({ stage: 1, xp: 0 }), /작은 씨앗/);
-  const a = companionGreeting({ stage: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" });
-  assert.equal(a, companionGreeting({ stage: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" }), "same day, same line");
-  const lines = new Set(Array.from({ length: 8 }, (_, seed) => companionGreeting({ stage: 4, xp: 2000, seed, topFieldTitle: "Python" })));
+  const { villageGreeting, pokeLine, wakeLine, POKE_COMBO } = rules;
+  assert.match(villageGreeting({ tier: 3, xp: 500, sleepy: true }), /쿨쿨/);
+  assert.match(villageGreeting({ tier: 1, xp: 0 }), /자재/);
+  const a = villageGreeting({ tier: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" });
+  assert.equal(a, villageGreeting({ tier: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" }), "same day, same line");
+  const lines = new Set(Array.from({ length: 8 }, (_, seed) => villageGreeting({ tier: 4, xp: 2000, seed, topFieldTitle: "Python" })));
   assert.ok(lines.size >= 3, "lines rotate day by day");
   assert.ok([...lines].some((l) => l.includes("Python")), "mentions the favourite field");
+  for (let tier = 1; tier <= 6; tier++) assert.ok(villageGreeting({ tier, xp: 100, seed: tier }).length > 0, `tier ${tier}`);
+  assert.match(pokeLine(POKE_COMBO, 0.3), /춤/);
+  assert.ok(pokeLine(1, 0.999).length > 0);
+  assert.ok(pokeLine(1, 7).length > 0, "rolls out of range stay in the list");
+  assert.match(wakeLine("픽셀"), /픽셀님/);
 
-  assert.match(pokeLine(2, POKE_COMBO, 0.3), /춤/);
-  assert.equal(typeof pokeLine(6, 1, 0.999), "string");
-  assert.ok(pokeLine(6, 1, 0.999).length > 0);
-
+  const { REWARD_KINDS, REWARD_MATERIAL, MATERIAL_SPRITE, deliveryToast, isRewardKind } = rules;
   assert.equal(REWARD_KINDS.length, 6);
-  assert.equal(new Set(REWARD_KINDS.map((k) => REWARD_SNACK[k].icon)).size, 6, "each reward has its own snack icon");
+  assert.deepEqual(
+    REWARD_KINDS.map((k) => REWARD_MATERIAL[k].icon).sort((x, y) => x - y),
+    Array.from({ length: MATERIAL_SPRITE.count }, (_, i) => i),
+    "each reward brings its own building material"
+  );
+  assert.equal(isRewardKind("lab_pass"), true);
+  assert.equal(isRewardKind("__proto__"), false);
+  assert.equal(deliveryToast(["check_pass"], 10), "벽돌 도착! +10 XP");
+  assert.equal(deliveryToast(["check_pass", "module_milestone"], 90), "벽돌 · 자재 수레 도착! +90 XP");
+  assert.equal(deliveryToast(["check_pass", "check_pass"], 20), "벽돌 도착! +20 XP");
+  assert.equal(deliveryToast([], -3), "자재 도착! +0 XP");
+
+  // 자재 아이콘 띠: 칸마다 그림이 있다.
+  const file = pub(MATERIAL_SPRITE.url);
+  assert.deepEqual(pngSize(file), { width: MATERIAL_SPRITE.size * MATERIAL_SPRITE.count, height: MATERIAL_SPRITE.size });
+  const alpha = pngAlpha(file);
+  for (let i = 0; i < MATERIAL_SPRITE.count; i++) {
+    assert.ok(opaqueIn(alpha, i * MATERIAL_SPRITE.size, 0, MATERIAL_SPRITE.size, MATERIAL_SPRITE.size) > 40, `material icon ${i} is drawn`);
+  }
 });
 
-test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps, legacy rows and deletion", async () => {
+test("the town-seen cookie only trusts its own village key", async () => {
+  const { TOWN_SEEN_COOKIE, parseTownSeen, townSeenCookie } = await import("../../src/lib/companion/townCookie");
+  const key = "0123456789abcdef";
+  const cookie = townSeenCookie(key, 1765843200123.9);
+  assert.equal(cookie, `${TOWN_SEEN_COOKIE}=${key}.1765843200123; path=/; max-age=31536000; samesite=lax`);
+  const value = cookie.split(";")[0].split("=")[1];
+  assert.equal(parseTownSeen(value, key), 1765843200123);
+  assert.equal(parseTownSeen(value, "fedcba9876543210"), null, "another learner's cookie on the same browser is ignored");
+  assert.equal(parseTownSeen(undefined, key), null);
+  assert.equal(parseTownSeen("", key), null);
+  assert.equal(parseTownSeen(`${key}.12.5`, key), null);
+  assert.equal(parseTownSeen(`${key}.-5`, key), null);
+  assert.equal(parseTownSeen(`${key}.9999999999999999999`, key), null);
+  assert.equal(parseTownSeen(`${key}.1;evil=1`, key), null);
+  assert.equal(townSeenCookie(key, -10).split(";")[0], `${TOWN_SEEN_COOKIE}=${key}.0`);
+});
+
+test("rewards are idempotent, finish buildings, grow the village, keep names, naps, legacy rows and deletion", async () => {
   const { findOrCreateGoogleUser, deleteUser } = await import("../../src/lib/userStore");
-  const { run } = await import("../../src/lib/db");
+  const { all, get, run } = await import("../../src/lib/db");
   const { REWARD_XP } = await import("../../src/lib/companion/rules");
   const {
     getCompanionSnapshot,
     grantCompanionReward,
     awardCompanionReward,
-    renameCompanion,
+    renameVillage,
     touchFieldActivity,
     setFieldPinned,
     getUserFields,
@@ -221,11 +267,9 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
 
   const initial = getCompanionSnapshot(user.id);
   assert.equal(initial.xp, 0);
-  assert.equal(initial.level, 1);
-  assert.equal(initial.stage, 1);
-  assert.equal(initial.view.nickname, "콩이");
-  assert.equal(initial.view.stageName, "꼼지락 씨앗");
-  assert.equal(initial.customNickname, "");
+  assert.equal(initial.tier, 1);
+  assert.deepEqual(initial.village, { name: "콩 마을", customName: "", xp: 0 });
+  assert.equal(initial.recentRewards.length, 0);
   assert.equal(initial.sleepy, false, "a brand-new learner is not asleep");
 
   const r1 = grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "binary-fixed-width-bits/ex1", fieldSlug: "embedded" });
@@ -234,7 +278,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(r1.previousXp, 0);
   assert.equal(r1.totalXp, 35);
   assert.equal(r1.coins, 20, "a lab pass also pays 20 coins");
-  assert.equal(r1.characterId, "kongi");
+  assert.deepEqual(r1.fieldXp, { before: 0, after: 35 });
 
   const dup = grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "binary-fixed-width-bits/ex1", fieldSlug: "embedded" });
   assert.equal(dup.awarded, false);
@@ -242,28 +286,23 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   assert.equal(dup.coins, 0, "a repeat solve pays nothing");
   assert.equal(dup.totalXp, 35);
 
-  // 35 XP(Lv.2) + 쿠키 10 = 45 XP(Lv.3): 씨앗에서 새싹이 돋아 아기 새싹콩이 된다.
-  const hatch = awardCompanionReward(user.id, {
+  // 35 XP + 벽돌 10 = 45 XP: 첫 오두막(40 XP)이 완공되고 야영지가 새싹 마을로 커진다.
+  const hut = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
     sourceId: "electric-charge:c1",
     fieldSlug: "electromagnetism",
     moduleSlug: "no-such-module",
   });
-  assert.equal(hatch.awarded, true);
-  assert.equal(hatch.gainedXp, 10);
-  assert.equal(hatch.previousXp, 35);
-  assert.equal(hatch.totalXp, 45);
-  assert.equal(hatch.previousLevel, 2);
-  assert.equal(hatch.level, 3);
-  assert.equal(hatch.leveledUp, true);
-  assert.equal(hatch.previousStage, 1);
-  assert.equal(hatch.stage, 2);
-  assert.equal(hatch.evolved, true);
-  assert.equal(hatch.stageName, "아기 새싹콩");
-  assert.match(hatch.spriteUrl, /kongi\/stage-2\.png$/);
-  assert.deepEqual(hatch.snacks, [{ kind: "check_pass", xp: 10, coins: 5 }]);
-  assert.equal(hatch.coins, 5);
-  assert.equal(hatch.wallet, 25, "wallet holds the lab pass and the check pass");
+  assert.equal(hut.awarded, true);
+  assert.equal(hut.gainedXp, 10);
+  assert.equal(hut.previousXp, 35);
+  assert.equal(hut.totalXp, 45);
+  assert.deepEqual(hut.completed, ["초가 오두막"]);
+  assert.equal(hut.tierUp, "새싹 마을");
+  assert.deepEqual(hut.fieldBuildings, [], "10 XP only starts the windmill");
+  assert.deepEqual(hut.snacks, [{ kind: "check_pass", xp: 10, coins: 5 }]);
+  assert.equal(hut.coins, 5);
+  assert.equal(hut.wallet, 25, "wallet holds the lab pass and the check pass");
 
   const again = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
@@ -273,36 +312,61 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   });
   assert.equal(again.awarded, false);
   assert.equal(again.gainedXp, 0);
-  assert.equal(again.leveledUp, false);
-  assert.equal(again.evolved, false);
+  assert.deepEqual(again.completed, []);
+  assert.equal(again.tierUp, null);
   assert.deepEqual(again.snacks, []);
   assert.equal(again.coins, 0);
   assert.equal(again.wallet, 25);
 
-  const snap = getCompanionSnapshot(user.id);
-  assert.equal(snap.xp, 45);
-  assert.equal(snap.level, 3);
-  assert.equal(snap.stage, 2);
-  assert.equal(snap.view.stageName, "아기 새싹콩");
-  assert.equal(snap.fieldAffinity.embedded, 35);
-  assert.equal(snap.fieldAffinity.electromagnetism, 10);
-  assert.equal(snap.recentRewards.length, 2);
-  assert.equal(snap.recentRewards[0].sourceKind, "check_pass");
-  assert.ok(snap.lastActiveAt, "last activity is recorded");
+  // 분야 건물: 그 분야 XP가 60을 넘는 순간 완공을 알려 준다(35 + 35 = 70).
+  const workshop = awardCompanionReward(user.id, {
+    sourceKind: "lab_pass",
+    sourceId: "binary-fixed-width-bits/ex2",
+    fieldSlug: "embedded",
+    moduleSlug: "no-such-module",
+  });
+  assert.deepEqual(workshop.fieldBuildings, ["톱니 공방"]);
+  assert.equal(workshop.totalXp, 80);
+  assert.deepEqual(workshop.completed, [], "the well is still going up (90 XP)");
+  assert.equal(workshop.tierUp, null);
 
-  // 오래 쉬면 낮잠을 잔다(경험치는 그대로).
+  const snap = getCompanionSnapshot(user.id);
+  assert.equal(snap.xp, 80);
+  assert.equal(snap.tier, 2);
+  assert.equal(snap.village.xp, 80);
+  assert.equal(snap.fieldAffinity.embedded, 70);
+  assert.equal(snap.fieldAffinity.electromagnetism, 10);
+  assert.equal(snap.recentRewards.length, 3);
+  assert.deepEqual(snap.recentRewards.map((r) => r.sourceKind).sort(), ["check_pass", "lab_pass", "lab_pass"]);
+  const times = snap.recentRewards.map((r) => Date.parse(r.createdAt));
+  assert.ok(times.every(Number.isFinite), "materials carry a delivery time");
+  assert.deepEqual([...times].sort((a, b) => b - a), times, "newest material first");
+  // 같은 밀리초에 쌓였으면 큰 보상이 더 나중 것: 완주 수레가 그 문제의 자재보다 늦게 내려온다.
+  const stamps = all<{ source_id: string; created_at: string }>("SELECT source_id, created_at FROM reward_events WHERE user_id = ?", user.id);
+  run("UPDATE reward_events SET created_at = ? WHERE user_id = ?", "2026-05-01T00:00:00.000Z", user.id);
+  assert.deepEqual(
+    getCompanionSnapshot(user.id).recentRewards.map((r) => `${r.sourceKind}:${r.sourceId}`),
+    ["lab_pass:binary-fixed-width-bits/ex2", "lab_pass:binary-fixed-width-bits/ex1", "check_pass:electric-charge:c1"],
+    "ties are broken by size, then by id"
+  );
+  for (const st of stamps) run("UPDATE reward_events SET created_at = ? WHERE user_id = ? AND source_id = ?", st.created_at, user.id, st.source_id);
+  assert.ok(snap.lastActiveAt, "last activity is recorded");
+  assert.equal(get<{ stage: number }>("SELECT stage FROM character_state WHERE user_id = ?", user.id)?.stage, 2, "the stage column keeps the village tier");
+
+  // 오래 쉬면 심부름꾼이 낮잠을 잔다(지은 건물은 그대로).
   const later = getCompanionSnapshot(user.id, Date.now() + SLEEP_AFTER_MS + 60_000);
   assert.equal(later.sleepy, true);
-  assert.equal(later.xp, 45);
+  assert.equal(later.xp, 80);
   assert.equal(getCompanionSnapshot(user.id).sleepy, false);
 
-  // 이름 짓기: 정리된 이름을 저장하고, 비우면 기본 이름으로 돌아간다.
-  assert.equal(renameCompanion(user.id, "  뭉치♥  "), "뭉치♥");
-  assert.equal(getCompanionSnapshot(user.id).view.nickname, "뭉치♥");
-  assert.equal(getCompanionSnapshot(user.id).customNickname, "뭉치♥");
-  assert.equal(getCompanionSnapshot(user.id).xp, 45, "renaming keeps growth");
-  assert.equal(renameCompanion(user.id, "   "), "콩이");
-  assert.equal(getCompanionSnapshot(user.id).customNickname, "");
+  // 마을 이름 짓기: 정리된 이름에 "마을"을 붙이고, 비우면 기본 이름으로 돌아간다.
+  assert.equal(renameVillage(user.id, "  뭉치♥  "), "뭉치♥ 마을");
+  assert.equal(getCompanionSnapshot(user.id).village.name, "뭉치♥ 마을");
+  assert.equal(getCompanionSnapshot(user.id).village.customName, "뭉치♥");
+  assert.equal(getCompanionSnapshot(user.id).xp, 80, "renaming keeps the buildings");
+  assert.equal(renameVillage(user.id, "별빛마을"), "별빛마을");
+  assert.equal(renameVillage(user.id, "   "), "콩 마을");
+  assert.equal(getCompanionSnapshot(user.id).village.customName, "");
 
   // User fields pinning & activity tracking
   touchFieldActivity(user.id, "embedded", "binary-fixed-width-bits");
@@ -314,7 +378,7 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
   fields = getUserFields(user.id);
   assert.ok(fields.some((f) => f.fieldSlug === "python" && !f.pinned));
 
-  // 예전 캐릭터(core-bot)로 저장된 행은 경험치를 그대로 두고 지금 캐릭터(새싹콩)로 이어진다.
+  // 예전 캐릭터(core-bot)·새싹콩 시절의 행은 경험치를 그대로 두고 마을로 이어진다. 예전에 지어 준 이름은 마을 이름이 된다.
   const legacy = await findOrCreateGoogleUser({ email: "legacy-learner@example.com", subject: "sub-legacy-1", name: "옛학습자" });
   run(
     `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
@@ -323,33 +387,42 @@ test("rewards are idempotent, level up and evolve, track snacks, nicknames, naps
     new Date().toISOString()
   );
   const legacySnap = getCompanionSnapshot(legacy.id);
-  assert.equal(legacySnap.characterId, "kongi");
   assert.equal(legacySnap.xp, 400);
-  assert.equal(legacySnap.level, 7);
-  assert.equal(legacySnap.stage, 3);
-  assert.equal(legacySnap.view.stageName, "꼬마 새싹콩");
+  assert.equal(legacySnap.tier, 3, "400 XP already finished the pink-roof cottage");
+  assert.equal(legacySnap.village.name, "콩 마을");
   grantCompanionReward(legacy.id, { sourceKind: "check_pass", sourceId: "legacy:c1", fieldSlug: "python" });
-  const { get } = await import("../../src/lib/db");
-  assert.equal(get<{ character_id: string }>("SELECT character_id FROM character_state WHERE user_id = ?", legacy.id)?.character_id, "kongi");
   assert.equal(getCompanionSnapshot(legacy.id).fieldAffinity.python, 410);
+  assert.equal(get<{ stage: number }>("SELECT stage FROM character_state WHERE user_id = ?", legacy.id)?.stage, 3);
 
-  // 이름부터 지어 준 새 사용자도 성장 기록이 0에서 시작한다.
+  const kongi = await findOrCreateGoogleUser({ email: "kongi-learner@example.com", subject: "sub-kongi-1", name: "새싹콩친구" });
+  run(
+    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, nickname)
+     VALUES (?, 'kongi', 1500, 4, '{}', '{}', '[]', ?, '초코')`,
+    kongi.id,
+    new Date().toISOString()
+  );
+  const kongiSnap = getCompanionSnapshot(kongi.id);
+  assert.equal(kongiSnap.village.name, "초코 마을");
+  assert.equal(kongiSnap.tier, 4);
+
+  // 이름부터 지어 준 새 사용자도 마을이 빈 터에서 시작한다.
   const namer = await findOrCreateGoogleUser({ email: "namer@example.com", subject: "sub-namer-1", name: "이름짓기" });
-  assert.equal(renameCompanion(namer.id, "별님"), "별님");
+  assert.equal(renameVillage(namer.id, "별님"), "별님 마을");
   const namerSnap = getCompanionSnapshot(namer.id);
   assert.equal(namerSnap.xp, 0);
-  assert.equal(namerSnap.view.nickname, "별님");
+  assert.equal(namerSnap.tier, 1);
+  assert.equal(namerSnap.village.name, "별님 마을");
 
   // Deleting a user cascades all companion & user_fields rows cleanly
   await deleteUser(user.id);
   const afterDel = getCompanionSnapshot(user.id);
   assert.equal(afterDel.xp, 0);
   assert.equal(afterDel.recentRewards.length, 0);
-  assert.equal(afterDel.customNickname, "");
+  assert.equal(afterDel.village.customName, "");
   assert.equal(getUserFields(user.id).length, 0);
 });
 
-test("finishing every auto-graded item of a module serves the honey-pot milestone exactly once", async () => {
+test("finishing every auto-graded item of a module delivers the material cart exactly once", async () => {
   const { findOrCreateGoogleUser } = await import("../../src/lib/userStore");
   const { FIELDS } = await import("../../src/content/catalog");
   const { itemId } = await import("../../src/content/course");
@@ -368,7 +441,7 @@ test("finishing every auto-graded item of a module serves the honey-pot mileston
   assert.ok(candidates.length > 0);
   const { field, mod } = candidates.sort((a, b) => a.total - b.total)[0];
 
-  const user = await findOrCreateGoogleUser({ email: "honey@example.com", subject: "sub-honey-1", name: "꿀단지" });
+  const user = await findOrCreateGoogleUser({ email: "cart@example.com", subject: "sub-cart-1", name: "자재수레" });
   const now = new Date().toISOString();
   for (const lesson of mod.lessons) {
     updateLessonItem(user.id, lesson.id, (st) => {
@@ -404,8 +477,8 @@ test("finishing every auto-graded item of a module serves the honey-pot mileston
   assert.equal(reward.wallet, 55);
   assert.equal(reward.gainedXp, REWARD_XP.check_pass + REWARD_XP.module_milestone);
   assert.equal(reward.totalXp, 90);
-  assert.equal(reward.level, 4);
-  assert.equal(reward.evolved, true, "the honey pot hatches the egg");
+  assert.deepEqual(reward.completed, ["장작더미", "초가 오두막", "우물"], "one cart finishes three projects at once");
+  assert.equal(reward.tierUp, "새싹 마을");
 
   const second = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
@@ -477,99 +550,143 @@ test("shop catalog, sprites and the Korean night stay consistent", async () => {
   assert.equal(world.isNightAt(Number.NaN), false, "a broken clock falls back to the epoch (09:00 KST)");
 });
 
-test("the study town grows with the companion, raises field buildings and follows Korean seasons", async () => {
+test("villagers build the town as materials arrive: sites, scaffolds, field buildings and Korean seasons", async () => {
   const town = await import("../../src/lib/companion/town");
   const world = await import("../../src/lib/companion/world");
-  const { getCompanionDefinition } = await import("../../src/lib/companion/catalog");
-  const { MAX_LEVEL } = await import("../../src/lib/companion/rules");
   const { FIELDS } = await import("../../src/content/catalog");
   const pub = (url: string) => path.join(process.cwd(), "public", url);
 
-  // 그림 시트 크기 = 한 칸 크기 × 칸 수(주민 시트는 콩 다섯 줄)
+  // 그림 시트 크기 = 한 칸 크기 × 칸 수(주민 시트는 콩 다섯 줄 + 빨간 모자 심부름꾼 한 줄)
+  assert.equal(town.VILLAGER_ROWS, town.BEAN_KINDS + 1);
+  assert.equal(town.COURIER_ROW, town.BEAN_KINDS);
   for (const [id, sp] of Object.entries(town.TOWN_SPRITES)) {
-    const rows = id === "villagers" ? town.BEAN_KINDS : 1;
+    const rows = id === "villagers" ? town.VILLAGER_ROWS : 1;
     assert.deepEqual(pngSize(pub(sp.url)), { width: sp.w * sp.frames, height: sp.h * rows }, sp.url);
   }
   assert.equal(town.TOWN_SPRITES.villagers.frames, town.VILLAGER_FRAMES.length);
   assert.equal(Number.isInteger(town.TOWN_SCALE), true, "whole-pixel scale keeps dots crisp");
+  // 모든 주민·동작 칸과 자재 상자 칸에 그림이 있다.
+  const vs = town.TOWN_SPRITES.villagers;
+  const villagerAlpha = pngAlpha(pub(vs.url));
+  for (let row = 0; row < town.VILLAGER_ROWS; row++) {
+    for (let f = 0; f < vs.frames; f++) {
+      assert.ok(opaqueIn(villagerAlpha, f * vs.w, row * vs.h, vs.w, vs.h) > 30, `villager row ${row} ${town.VILLAGER_FRAMES[f]}`);
+    }
+  }
+  const cs = town.TOWN_SPRITES.crates;
+  const crateAlpha = pngAlpha(pub(cs.url));
+  for (let f = 0; f < cs.frames; f++) assert.ok(opaqueIn(crateAlpha, f * cs.w, 0, cs.w, cs.h) > 20, `crate ${f}`);
 
-  // 마을 단계는 콩이의 여섯 모습과 같은 레벨에서 바뀌고, 분야마다 건물이 하나씩 있다.
-  const def = getCompanionDefinition();
-  assert.deepEqual(town.TOWN_TIERS.map((t) => t.minLevel), def.stages.map((st) => st.minLevel));
-  assert.deepEqual([...town.FIELD_ORDER].sort(), FIELDS.map((f) => f.slug).sort());
-  assert.equal(town.tierForLevel(1).name, "모닥불 야영지");
-  assert.equal(town.tierForLevel(36).tier, 6);
-  assert.deepEqual(town.nextUnlock(1), { level: 2, names: ["장작더미"] });
-  assert.equal(town.nextUnlock(MAX_LEVEL), null);
-  assert.deepEqual(town.unlocksAt(2), ["장작더미"]);
-  assert.deepEqual(town.unlocksAt(4), ["우물"]);
-  assert.deepEqual(town.unlocksAt(7), ["분홍 지붕 집", "마을 게시판"]);
-  assert.deepEqual(town.unlocksAt(10), []);
-
-  // 정보 상자의 진행 막대 하나가 다음 레벨에 생기는 일(새 모습이 먼저, 그다음 마을)을 알려 준다.
-  const label = (level: number, nextStageName?: string, nextStageLevel?: number) =>
-    town.nextLevelLabel({ level, isMaxLevel: level >= MAX_LEVEL, nextStageName, nextStageLevel });
-  assert.equal(label(1, "아기 새싹콩", 3), "Lv.2 · 장작더미가 생겨요");
-  assert.equal(label(2, "아기 새싹콩", 3), "Lv.3 · 아기 새싹콩으로 자라요");
-  assert.equal(label(3, "꼬마 새싹콩", 7), "Lv.4 · 우물이 생겨요");
-  assert.equal(label(6, "꼬마 새싹콩", 7), "Lv.7 · 꼬마 새싹콩으로 자라요", "growing up wins over new buildings");
-  assert.equal(label(9, "학생 새싹콩", 13), "Lv.10까지");
-  assert.equal(label(MAX_LEVEL - 1), `Lv.${MAX_LEVEL}까지`);
-  assert.equal(label(MAX_LEVEL), "최고 레벨이에요!");
+  assert.deepEqual([...town.FIELD_ORDER].sort(), FIELDS.map((f) => f.slug).sort(), "every field has its own building");
 
   const kst = (y: number, mo: number, d: number, h = 12) => Date.UTC(y, mo - 1, d, h - 9);
   const allDecor = { flowers: true, mushrooms: true, fence: true, bench: true, lamp: true, pond: true, swing: true, telescope: true, balloon: true };
-  const plan = (level: number, affinity: Record<string, number> = {}, extra: Partial<Parameters<typeof town.planTown>[0]> = {}) =>
-    town.planTown({ level, affinity, placed: {}, theme: "meadow", now: kst(2026, 12, 15), seed: 77, ...extra });
+  const plan = (xp: number, affinity: Record<string, number> = {}, extra: Partial<Parameters<typeof town.planTown>[0]> = {}) =>
+    town.planTown({ xp, affinity, placed: {}, theme: "meadow", now: kst(2026, 12, 15), seed: 77, ...extra });
+  const spriteOf = (p: { sprite: keyof typeof town.TOWN_SPRITES }) => town.TOWN_SPRITES[p.sprite];
 
-  // 레벨이 오르면 건물·주민은 줄지 않고 늘어난다(무처벌). 건물끼리 겹치지 않고, 모든 그림이 바닥선(상자 윗변) 위 마을 안에 있다.
-  // 주민은 건물 앞, 울타리·꽃밭·덤불 뒤에 선다.
-  const everyField = Object.fromEntries(town.FIELD_ORDER.map((f, i) => [f, i % 2 === 0 ? 500 : 0]));
+  // XP가 늘면 건물·주민은 줄지 않고 늘어난다(무처벌). 건물끼리 겹치지 않고, 모든 그림이 바닥선(상자 윗변) 위 마을 안에 있다.
+  // 주민은 건물 앞, 울타리·꽃밭·덤불 뒤에 선다. 공사장은 늘 지금 짓는 건물 하나(성벽은 양쪽 성문)다.
+  const everyField = Object.fromEntries(town.FIELD_ORDER.map((f, i) => [f, i % 3 === 0 ? 500 : i % 3 === 1 ? 30 : 0]));
+  const steps = [...new Set([0, ...town.BUILD_ORDER.flatMap((p) => [p.at - 1, p.at, p.at + Math.ceil((p.at * 0.07) | 0)]), 40000])].sort(
+    (a, b) => a - b
+  );
   let last = { buildings: 0, population: 0, width: 0, height: 0 };
-  for (let level = 1; level <= MAX_LEVEL; level++) {
-    const p = plan(level, everyField, { placed: allDecor });
-    assert.ok(p.buildings >= last.buildings, `Lv.${level} keeps every building`);
-    assert.ok(p.population >= last.population, `Lv.${level} keeps every villager`);
-    assert.ok(p.width >= last.width && p.width % 2 === 0, `Lv.${level} width`);
-    assert.ok(p.height >= last.height, `Lv.${level} height`);
+  for (const xp of steps) {
+    const p = plan(xp, everyField, { placed: allDecor });
+    const tag = `${xp} XP`;
+    assert.ok(p.buildings >= last.buildings, `${tag} keeps every building`);
+    assert.ok(p.population >= last.population, `${tag} keeps every villager`);
+    assert.ok(p.width >= last.width && p.width % 2 === 0, `${tag} width`);
+    assert.ok(p.height >= last.height, `${tag} height`);
     last = p;
     const row = p.props.filter((x) => x.z === 60 || x.z === 62);
-    const spans = row.map((x) => [x.x, x.x + town.TOWN_SPRITES[x.sprite].w, x.id] as const).sort((a, b) => a[0] - b[0]);
-    spans.forEach((sp, i) => i > 0 && assert.ok(sp[0] >= spans[i - 1][1], `Lv.${level}: ${sp[2]} overlaps ${spans[i - 1][2]}`));
+    const spans = row.map((x) => [x.x, x.x + spriteOf(x).w, x.id] as const).sort((a, b) => a[0] - b[0]);
+    spans.forEach((sp, i) => i > 0 && assert.ok(sp[0] >= spans[i - 1][1], `${tag}: ${sp[2]} overlaps ${spans[i - 1][2]}`));
     for (const x of p.props) {
-      const sp = town.TOWN_SPRITES[x.sprite];
-      assert.ok(x.x >= -p.width / 2 && x.x + sp.w <= p.width / 2, `Lv.${level}: ${x.id} inside the town`);
-      assert.ok(x.y >= 0 && x.y + sp.h <= p.height, `Lv.${level}: ${x.id} stands on the baseline under the top`);
-      if (x.building) assert.ok(x.z < town.VILLAGER_Z, `Lv.${level}: villagers walk in front of ${x.id}`);
-      if (/^(bush|flowers|fence|mushroom)/.test(x.id)) assert.ok(x.z > town.VILLAGER_Z, `Lv.${level}: ${x.id} stands in front of villagers`);
+      const sp = spriteOf(x);
+      assert.ok(x.x >= -p.width / 2 && x.x + sp.w <= p.width / 2, `${tag}: ${x.id} inside the town`);
+      assert.ok(x.y >= 0 && x.y + sp.h <= p.height, `${tag}: ${x.id} stands on the baseline under the top`);
+      if (x.building) assert.ok(x.z < town.VILLAGER_Z, `${tag}: villagers walk in front of ${x.id}`);
+      if (/^(bush|flowers|fence|mushroom)/.test(x.id)) assert.ok(x.z > town.VILLAGER_Z, `${tag}: ${x.id} stands in front of villagers`);
+      if (x.site) {
+        assert.equal(x.building, false, `${tag}: ${x.id} is not counted before it is finished`);
+        assert.equal(x.lit, false, `${tag}: no lights in an unfinished ${x.id}`);
+        assert.ok(x.site.rows >= 0 && x.site.rows <= sp.h, `${tag}: ${x.id} rows`);
+        assert.ok(x.site.deck <= x.site.rows && x.site.deck <= sp.h - 2, `${tag}: ${x.id} scaffold under the roof`);
+        if (sp.h < 16) assert.equal(x.site.deck, 0, `${tag}: low ${x.id} needs no scaffold`);
+        if (x.site.pct > 0) assert.ok(x.site.rows >= 1, `${tag}: started ${x.id} shows its first row`);
+      }
+    }
+    const main = p.sites.filter((x) => x.main);
+    if (p.progress.current) {
+      assert.ok(main.length >= 1 && main.length <= 2, `${tag}: one main construction site`);
+      for (const site of main) assert.equal(site.name, p.progress.current.name, `${tag}: the site builds ${p.progress.current.name}`);
+    } else assert.equal(main.length, 0, `${tag}: nothing left to build`);
+    for (const site of p.sites) {
+      assert.ok(site.spots.length >= 2, `${tag}: ${site.name} has places to hammer`);
+      for (const key of site.spots) assert.ok(p.pois.some((poi) => poi.key === key), `${tag}: ${key} exists`);
+      const prop = p.props.find((x) => x.id === site.id);
+      assert.ok(prop?.site, `${tag}: ${site.id} is drawn as a site`);
+      const top = p.pois.find((poi) => poi.key === `site:${site.id}:top`);
+      if (prop.site.deck > 0) assert.equal(top?.y, prop.site.deck, `${tag}: builders stand on the top plank of ${site.id}`);
+      else assert.equal(top, undefined);
     }
     assert.equal(p.villagers.length, p.population);
     assert.ok(p.population <= town.MAX_VILLAGERS);
     for (const v of p.villagers) {
-      assert.ok(p.pois[v.job], `Lv.${level}: ${v.name} has a job`);
-      assert.ok(Math.abs(v.x) < p.width / 2 && Math.abs(v.homeX) < p.width / 2, `Lv.${level}: ${v.name} lives in the town`);
+      assert.ok(p.pois.some((poi) => poi.key === v.job), `${tag}: ${v.name} has a job (${v.job})`);
+      assert.ok(Math.abs(v.x) < p.width / 2 && Math.abs(v.homeX) < p.width / 2, `${tag}: ${v.name} lives in the town`);
     }
-    for (const poi of p.pois) assert.ok(Math.abs(poi.x) < p.width / 2 && (poi.y ?? 0) >= 0, `Lv.${level}: ${poi.label} spot`);
-    assert.equal(new Set(p.villagers.map((v) => v.name)).size, p.villagers.length, "villager names are unique");
+    for (const poi of p.pois) assert.ok(Math.abs(poi.x) < p.width / 2 && (poi.y ?? 0) >= 0, `${tag}: ${poi.label} spot`);
+    assert.equal(new Set(p.villagers.map((v) => v.name)).size, p.villagers.length, `${tag}: villager names are unique`);
+    assert.equal(new Set(p.pois.map((poi) => poi.key)).size, p.pois.length, `${tag}: spot keys are unique`);
   }
-  assert.equal(plan(1).population, 2);
-  assert.equal(plan(1).props.filter((x) => x.building).length, 1, "a lone tent by the campfire");
-  assert.ok(plan(36).props.some((x) => x.id === "castle"));
-  assert.ok(!plan(35).props.some((x) => x.id === "castle"));
+
+  // 빈 터: 모닥불 곁 천막 하나, 주민 둘이 장작더미 공사장에서 일한다.
+  const camp = plan(0);
+  assert.equal(camp.population, 2);
+  assert.equal(camp.props.filter((x) => x.building).length, 1, "a lone tent by the campfire");
+  assert.deepEqual(camp.sites.map((x) => x.id), ["woodpile"]);
+  assert.equal(camp.props.find((x) => x.id === "woodpile")?.site?.rows, 0, "nothing built before the first material");
+  assert.ok(camp.villagers.every((v) => v.job.startsWith("site:woodpile:")), "both villagers work on the woodpile");
+
+  // 짓는 중인 오두막: 아래에서부터 절반이 올라갔고, 비계 위와 양옆에서 망치질한다.
+  const half = plan(25);
+  const hutSite = half.props.find((x) => x.id === "hut-1");
+  assert.deepEqual(hutSite?.site, { pct: 0.5, rows: 9, deck: 9 });
+  assert.ok(half.props.find((x) => x.id === "woodpile")?.building === false, "the woodpile is finished (not a house)");
+  assert.equal(half.props.find((x) => x.id === "woodpile")?.site, undefined);
+  assert.ok(half.villagers.every((v) => v.job.startsWith("site:hut-1:")), "builders moved on to the hut");
+  const builtHut = plan(40).props.find((x) => x.id === "hut-1");
+  assert.equal(builtHut?.site, undefined);
+  assert.equal(builtHut?.building, true);
+  assert.ok(plan(40).population > camp.population, "a finished hut brings a new resident");
+  assert.ok(plan(7000).props.some((x) => x.id === "castle" && x.building));
+  assert.ok(plan(6999).props.some((x) => x.id === "castle" && x.site), "the castle is still under construction");
+  assert.ok(!plan(5799).props.some((x) => x.id === "castle"), "the castle site opens after the walls");
   assert.deepEqual(plan(20, { python: 1 }), plan(20, { python: 1 }), "the same input draws the same town");
 
-  // 분야 건물은 그 분야를 60 XP 넘게 공부해야 세워진다.
-  const almost = plan(5, { python: town.FIELD_BUILDING_XP - 1 });
+  // 분야 건물: 그 분야를 처음 공부하면 공사가 시작되고 60 XP에 완공된다.
+  assert.equal(plan(500).props.some((x) => x.id === "field-python"), false, "no site before studying the field");
+  const started = plan(500, { python: 15 });
+  assert.deepEqual(started.props.find((x) => x.id === "field-python")?.site?.pct, 0.25);
+  assert.equal(started.fields.find((f) => f.field === "python")?.building, true);
+  assert.equal(started.fields.find((f) => f.field === "python")?.built, false);
+  assert.ok(started.sites.some((x) => x.field === "python" && !x.main));
+  const almost = plan(500, { python: town.FIELD_BUILDING_XP - 1 });
   assert.equal(almost.fields.find((f) => f.field === "python")?.built, false);
-  const built = plan(5, { python: town.FIELD_BUILDING_XP, math: 9999 });
+  const built = plan(500, { python: town.FIELD_BUILDING_XP, math: 9999 });
   assert.equal(built.fields.find((f) => f.field === "python")?.built, true);
+  assert.equal(built.fields.find((f) => f.field === "python")?.building, false);
   assert.equal(typeof built.fields.find((f) => f.field === "math")?.door, "number");
   assert.ok(built.pois.some((x) => x.kind === "study" && x.field === "python"));
-  assert.ok(built.props.some((x) => x.sprite === "clocktower"));
+  assert.ok(built.props.some((x) => x.sprite === "clocktower" && x.building));
+  assert.ok(!built.sites.some((x) => x.field), "finished field buildings are no longer sites");
 
   // 상점 소품은 놓은 것만 마을에 그린다.
-  assert.equal(plan(10).props.some((x) => x.sprite.startsWith("deco-")), false);
-  const decorated = plan(10, {}, { placed: allDecor });
+  assert.equal(plan(1000).props.some((x) => x.sprite.startsWith("deco-")), false);
+  const decorated = plan(1000, {}, { placed: allDecor });
   for (const sprite of ["deco-flowers", "deco-mushroom", "deco-fence", "deco-bench", "deco-lamp", "deco-pond", "deco-swing", "deco-telescope"]) {
     assert.ok(decorated.props.some((x) => x.sprite === sprite), sprite);
   }
@@ -583,29 +700,35 @@ test("the study town grows with the companion, raises field buildings and follow
   assert.equal(world.seasonForTheme("sakura", kst(2026, 12, 15)), "spring");
   assert.equal(world.seasonForTheme("snow", kst(2026, 7, 1)), "winter");
   assert.equal(world.seasonForTheme("meadow", kst(2026, 7, 1)), "summer");
-  assert.equal(plan(9).night, false);
-  const night = plan(9, {}, { now: kst(2026, 12, 15, 22) });
+  assert.equal(plan(400).night, false);
+  const night = plan(400, {}, { now: kst(2026, 12, 15, 22) });
   assert.equal(night.night, true);
   assert.ok(night.props.some((x) => x.lit), "lit windows at night");
   assert.ok(night.villagers.some((v) => v.nightOwl), "a night owl stays by the fire");
-  assert.equal(plan(9, {}, { theme: "snow", now: kst(2026, 7, 1) }).props.find((x) => x.id === "hut-1")?.frame, 1, "snowy roofs in winter");
+  assert.equal(plan(100, {}, { theme: "snow", now: kst(2026, 7, 1) }).props.find((x) => x.id === "hut-1")?.frame, 1, "snowy roofs in winter");
+  assert.equal(plan(25, {}, { theme: "snow" }).props.find((x) => x.id === "hut-1")?.frame, 0, "a site has no snowy roof yet");
 
-  // 주민의 말은 조사까지 자연스럽다.
-  const p3 = plan(3, { python: 20 });
-  const ctx = { plan: p3, nickname: "콩이", fieldTitles: { python: "파이썬" } };
-  for (let i = 0; i < 40; i++) assert.ok(town.villagerLine(ctx, p3.villagers[0], i / 40).length > 0);
-  assert.ok(town.villagerLine(ctx, p3.villagers[0], 7).length > 0, "rolls out of range stay in the list");
-  assert.ok(
-    Array.from({ length: 40 }, (_, i) => town.villagerLine(ctx, p3.villagers[0], i / 40)).includes("Lv.4가 되면 우물이 생긴대요!"),
-    "villagers tell what comes next"
-  );
-  const big = plan(36, everyField, { placed: allDecor });
+  // 주민의 말은 조사까지 자연스럽고, 지금 짓는 건물을 알려 준다.
+  const ctx = { plan: half, villageName: "콩 마을", fieldTitles: { python: "파이썬" } };
+  const said = new Set(Array.from({ length: 60 }, (_, i) => town.villagerLine(ctx, half.villagers[0], i / 60)));
+  for (const line of said) assert.ok(line.length > 0 && !line.includes("undefined"), line);
+  assert.ok(said.has("초가 오두막 완공까지 15 XP 남았대요!"), "villagers tell how far the building is");
+  assert.ok(said.has("초가 오두막을 짓던 중이었어요!"), "builders talk about their site");
+  assert.ok(said.has("콩 마을은 공부할수록 커져요"));
+  assert.ok(town.villagerLine(ctx, half.villagers[0], 7).length > 0, "rolls out of range stay in the list");
+  const big = plan(40000, everyField, { placed: allDecor });
+  assert.ok(big.villagers.length > 10);
   for (const v of big.villagers) {
     for (let i = 0; i < 20; i++) {
-      const said = town.villagerLine({ plan: big, nickname: "콩이", fieldTitles: {} }, v, i / 20);
-      assert.ok(said.length > 0 && !said.includes("undefined"), `${v.name}: ${said}`);
+      const line = town.villagerLine({ plan: big, villageName: "별빛마을", fieldTitles: {} }, v, i / 20);
+      assert.ok(line.length > 0 && !line.includes("undefined"), `${v.name}: ${line}`);
     }
   }
+  assert.ok(
+    Array.from({ length: 40 }, (_, i) => town.villagerLine({ plan: big, villageName: "콩 마을", fieldTitles: {} }, big.villagers[0], i / 40)).includes(
+      "우리 마을을 다 지었어요. 정말 멋져요!"
+    )
+  );
   assert.equal(town.townSeed("same"), town.townSeed("same"));
 });
 
@@ -717,15 +840,16 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
     assert.equal(short.missing, 800 - (earned + 1000 - spent));
   }
 
-  // 간식 먹이기: 경험치가 오르고, 가진 개수만큼만 먹일 수 있다.
+  // 간식 돌리기: 힘이 난 주민들이 공사를 그만큼 더 하고(경험치), 가진 개수만큼만 돌릴 수 있다.
   const before = getCompanionSnapshot(user.id).xp;
   const fed = feedTreat(user.id, "apple");
   assert.equal(fed.ok, true);
   if (fed.ok) {
+    assert.equal(fed.treatId, "apple");
     assert.equal(fed.remaining, 2);
-    assert.equal(fed.growth.gainedXp, 6);
-    assert.equal(fed.growth.previousXp, before);
-    assert.equal(fed.growth.totalXp, before + 6);
+    assert.equal(fed.change.gainedXp, 6);
+    assert.equal(fed.change.previousXp, before);
+    assert.equal(fed.change.totalXp, before + 6);
   }
   assert.equal(getCompanionSnapshot(user.id).xp, before + 6);
   feedTreat(user.id, "apple");
@@ -755,7 +879,7 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   if (!full.ok) assert.equal(full.reason, "stack_full");
   assert.equal(getWallet(stacker.id).spent, MAX_TREAT_STACK * 10);
 
-  // 씨앗에서 바로 별사탕을 먹으면 레벨이 오르고 새 모습으로 자란다.
+  // 빈 터에서 바로 별사탕을 돌리면 장작더미부터 콩밭까지 완공되고 새싹 마을이 된다.
   const egg = await findOrCreateGoogleUser({ email: "egg-feeder@example.com", subject: "sub-egg-1", name: "알부화" });
   run(
     "INSERT INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, 'lab_pass', 'gift:1', 'python', 0, 250, ?)",
@@ -766,19 +890,16 @@ test("coins: wallet from solved problems, shop purchases, feeding, decorations, 
   const hatch = feedTreat(egg.id, "starcandy");
   assert.equal(hatch.ok, true);
   if (hatch.ok) {
-    assert.equal(hatch.growth.previousXp, 0);
-    assert.equal(hatch.growth.totalXp, 170);
-    assert.equal(hatch.growth.leveledUp, true);
-    assert.equal(hatch.growth.level, 5);
-    assert.equal(hatch.growth.evolved, true);
-    assert.equal(hatch.growth.stage, 2);
-    assert.equal(hatch.growth.stageName, "아기 새싹콩");
+    assert.equal(hatch.change.previousXp, 0);
+    assert.equal(hatch.change.totalXp, 170);
+    assert.deepEqual(hatch.change.completed, ["장작더미", "초가 오두막", "우물", "콩밭"]);
+    assert.equal(hatch.change.tierUp?.name, "새싹 마을");
+    assert.equal(hatch.change.progress.current?.key, "hut-2");
   }
   const eggSnap = getCompanionSnapshot(egg.id);
   assert.equal(eggSnap.xp, 170);
-  assert.equal(eggSnap.stage, 2);
-  const unlocks = JSON.parse(get<{ unlocks_json: string }>("SELECT unlocks_json FROM character_state WHERE user_id = ?", egg.id)!.unlocks_json);
-  assert.ok(unlocks.includes("stage:2"));
+  assert.equal(eggSnap.tier, 2);
+  assert.equal(get<{ stage: number }>("SELECT stage FROM character_state WHERE user_id = ?", egg.id)?.stage, 2);
 
   // 오래 쉬다 돌아와 상점에서 간식을 사 먹이면 그 뒤로는 낮잠을 자지 않는다.
   const { SLEEP_AFTER_MS } = await import("../../src/lib/companion/engine");

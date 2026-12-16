@@ -677,38 +677,23 @@ body,
   image-rendering: pixelated;
 }
 
-/* 콩이(도트 파트너): 아직 만나지 못한 성장 단계는 실루엣으로만 보여 준다. */
-.sprite-silhouette {
-  filter: brightness(0);
-  opacity: 0.2;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .sprite-silhouette {
-    filter: brightness(0) invert(1);
-    opacity: 0.14;
-  }
-}
-:root[data-theme="dark"] .sprite-silhouette {
-  filter: brightness(0) invert(1);
-  opacity: 0.14;
+/* 콩 주민 한 명(VillagerSprite): 9×12 도트를 정수 배율로 선명하게 */
+.villager-sprite {
+  display: inline-block;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
 
-/* 콩이 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
+/* 심부름꾼·마을 위젯 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
 @media (prefers-reduced-motion: no-preference) {
   .companion-heart {
     animation: companion-heart 1s ease-out forwards;
   }
   .companion-pop {
     animation: companion-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  }
-  .companion-evo-flash {
-    animation: companion-evo-flash 0.26s steps(1, end) infinite;
-  }
-  .companion-glow {
-    animation: companion-glow 1.8s ease-in-out infinite;
-  }
-  .companion-twinkle {
-    animation: companion-twinkle 1.4s ease-in-out infinite;
   }
 }
 @keyframes companion-heart {
@@ -733,36 +718,6 @@ body,
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes companion-evo-flash {
-  0% {
-    filter: brightness(0) invert(1);
-  }
-  50% {
-    filter: none;
-  }
-}
-@keyframes companion-glow {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.05);
-  }
-}
-@keyframes companion-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
   }
 }
 
@@ -1103,9 +1058,9 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을.
+   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 콩 주민들이 공부로 모은 자재로 건물을 짓는다.
    모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
-   겹치는 순서(띠 안): 건물·나무·소품·주민 깊이순 · 꾸러미 300 · 글자 350 · 말풍선 380 · 드는 주민 400
+   겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순 · 자재 300 · 글자 350 · 말풍선 380 · 드는 주민 400
    ────────────────────────────────────────────────────────────── */
 .town {
   position: relative;
@@ -1164,6 +1119,26 @@ html[data-motion="full"] body:has(.journey) header {
   background: color-mix(in srgb, var(--text-primary) 22%, transparent);
   opacity: 0;
 }
+/* 공사 중인 건물: 흐린 설계도 위로 아래에서부터 올라간다 */
+.town-ghost {
+  opacity: 0.26;
+  filter: grayscale(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .town-ghost {
+    opacity: 0.2;
+  }
+}
+:root[data-theme="dark"] .town-ghost {
+  opacity: 0.2;
+}
+.town-rising {
+  transition: clip-path 0.9s steps(6, end);
+}
+.town-scaffold {
+  background-repeat: repeat;
+  background-position: left top;
+}
 .town-bean {
   position: absolute;
   bottom: 0;
@@ -1172,7 +1147,6 @@ html[data-motion="full"] body:has(.journey) header {
   height: 24px;
   background-image: url(/sprites/town/villagers.png);
   background-repeat: no-repeat;
-  background-size: 180px 120px;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
   image-rendering: pixelated;
@@ -1186,7 +1160,7 @@ html[data-motion="full"] body:has(.journey) header {
 .town-bean[data-held="true"] {
   cursor: grabbing;
 }
-.town-parcel {
+.town-crate {
   position: absolute;
   bottom: 0;
   left: 50%;
@@ -1195,8 +1169,8 @@ html[data-motion="full"] body:has(.journey) header {
   height: 14px;
   pointer-events: none;
 }
-.town-parcel[data-mode="ground"] .town-parachute,
-.town-parcel[data-mode="carried"] .town-parachute {
+.town-crate[data-mode="ground"] .town-parachute,
+.town-crate[data-mode="carried"] .town-parachute {
   display: none;
 }
 .town-effect {
@@ -1257,11 +1231,13 @@ html[data-motion="full"] body:has(.journey) header {
 }
 
 /* ──────────────────────────────────────────────────────────────
-   콩이(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니는 도트 친구.
+   심부름꾼 콩(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니며 마을 소식을 전하는 콩 주민.
    스크립트가 transform으로 옮긴다. 처음(서버 그림)에는 정보 상자 윗변, 마을 모닥불 오른쪽에 선다.
-   --kong-w·--kong-h는 단계마다 다른 몸 크기(CSS px)다. 말풍선·머리 위 효과·누르는 자리가 몸에 붙어 다닌다.
+   --kong-w·--kong-h는 몸 크기(CSS px)다. 말풍선·머리 위 효과·누르는 자리가 몸에 붙어 다닌다.
    ────────────────────────────────────────────────────────────── */
 .kong-pet {
+  --kong-w: 18px;
+  --kong-h: 24px;
   position: absolute;
   top: -1px;
   left: calc(50% + 56px);
@@ -1274,7 +1250,7 @@ html[data-motion="full"] body:has(.journey) header {
   top: 0;
   left: 0;
 }
-/* 단추는 몸 둘레만큼만 누를 수 있다. 그림(64px)의 투명한 둘레는 눌리지 않아 뒤의 마을 주민을 집을 수 있다 */
+/* 단추는 몸 둘레만큼만 누를 수 있다(뒤의 마을 주민을 집을 수 있게) */
 .kong-pet-body {
   position: absolute;
   bottom: 0;
@@ -1300,15 +1276,15 @@ html[data-motion="full"] body:has(.journey) header {
 .kong-pet-rise {
   position: absolute;
   bottom: 0;
-  left: calc(50% - 32px);
+  left: calc(50% - var(--kong-w) / 2);
   pointer-events: none;
 }
 .kong-pet-rise,
 .kong-pet-step,
 .kong-pet-face {
   display: block;
-  width: 64px;
-  height: 64px;
+  width: var(--kong-w);
+  height: var(--kong-h);
 }
 .kong-pet-face {
   transform: scaleX(var(--kong-dir, 1));
@@ -1378,7 +1354,7 @@ html[data-motion="full"] body:has(.journey) header {
 .kong-pet[data-away="true"] .kong-pet-over {
   visibility: hidden;
 }
-/* +XP·Lv.N! 글자는 머리 옆에서 떠올라 말풍선과 겹치지 않는다 */
+/* +XP·뚝딱! 글자는 머리 옆에서 떠올라 말풍선과 겹치지 않는다 */
 .kong-pet-float {
   position: absolute;
   bottom: calc(2px - var(--kong-h, 56px) / 2);
@@ -1393,7 +1369,7 @@ html[data-motion="full"] body:has(.journey) header {
     0 -1px 0 #2b2141,
     0 2px 0 #2b2141;
 }
-/* 간식은 말풍선과 콩이 몸 뒤로 떨어진다(말풍선 글자를 가리지 않고, 몸에 닿으면 쏙 먹은 것처럼 보인다) */
+/* 간식은 말풍선과 심부름꾼 몸 뒤로 떨어진다(말풍선 글자를 가리지 않고, 몸에 닿으면 쏙 먹은 것처럼 보인다) */
 .kong-pet-treat {
   position: absolute;
   z-index: -1;
@@ -1438,9 +1414,6 @@ html[data-motion="full"] body:has(.journey) header {
   .kong-pet-bubble > span {
     display: block;
     animation: companion-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  }
-  .kong-pet[data-walk="true"] .kong-pet-step {
-    animation: kong-step 0.36s steps(1, end) infinite;
   }
   .kong-pet-float {
     animation: kong-float 1.6s ease-out forwards;
@@ -1525,14 +1498,6 @@ html[data-motion="full"] body:has(.journey) header {
   100% {
     opacity: 0;
     translate: 0 -22px;
-  }
-}
-@keyframes kong-step {
-  0% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -2px;
   }
 }
 @keyframes kong-treat {

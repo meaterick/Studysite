@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { getField, type FieldSlug } from "@/content/catalog";
 import { requireUser } from "@/lib/dal";
 import { consumeRate, RATE_LIMIT_MESSAGE, RATE_RULES } from "@/lib/rateLimit";
-import { getCompanionSnapshot, renameCompanion, setFieldPinned } from "./engine";
+import { getCompanionSnapshot, renameVillage, setFieldPinned } from "./engine";
 import { buyItem, feedTreat, setDecorationPlaced, setTheme, type BuyFailure } from "./economy";
 import { josa } from "./rules";
 import { COIN_NAME, MAX_TREAT_STACK } from "./shop";
@@ -26,21 +26,21 @@ export async function fetchCompanionSnapshotAction() {
   return getCompanionSnapshot(user.id);
 }
 
-/** 콩이 이름 짓기. 브라우저에서 임의 값이 올 수 있으므로 길이·문자를 서버에서 다시 정리한다. */
-export async function renameCompanionAction(rawNickname: string) {
+/** 마을 이름 짓기. 브라우저에서 임의 값이 올 수 있으므로 길이·문자를 서버에서 다시 정리한다. */
+export async function renameVillageAction(rawName: string) {
   const user = await requireUser("/");
-  if (typeof rawNickname !== "string" || rawNickname.length > 200) {
+  if (typeof rawName !== "string" || rawName.length > 200) {
     return { ok: false as const, error: "이름을 다시 확인해 주세요." };
   }
   if (!consumeRate(`learn:${user.id}`, RATE_RULES.learningWrite)) {
     return { ok: false as const, error: RATE_LIMIT_MESSAGE };
   }
-  const nickname = renameCompanion(user.id, rawNickname);
+  const name = renameVillage(user.id, rawName);
   refresh();
-  return { ok: true as const, nickname };
+  return { ok: true as const, name };
 }
 
-// ─── 콩알 상점: 간식·마을 꾸미기 ─────────────────────────────────
+// ─── 콩알 상점: 주민 간식·마을 꾸미기 ─────────────────────────────
 
 const BUY_ERRORS: Record<BuyFailure, (missing: number) => string> = {
   unknown_item: () => "상점에 없는 물건이에요.",
@@ -66,7 +66,7 @@ export async function buyItemAction(itemId: string, quantity: number = 1) {
   return { ok: true as const, itemId: res.itemId, quantity: res.quantity, cost: res.cost, wallet: res.wallet, inventory: res.inventory };
 }
 
-/** 가진 간식 하나를 콩이에게 먹인다. 오른 경험치와 레벨 업·진화 여부를 돌려준다. */
+/** 가진 간식 하나를 콩 주민들에게 돌린다. 오른 경험치와 이번에 완공된 건물을 돌려준다. */
 export async function feedTreatAction(treatId: string) {
   const user = await requireUser("/");
   if (badId(treatId)) return { ok: false as const, error: "없는 간식이에요." };
@@ -75,9 +75,19 @@ export async function feedTreatAction(treatId: string) {
   }
   const res = feedTreat(user.id, treatId);
   if (!res.ok) {
-    return { ok: false as const, error: res.reason === "no_treat" ? "그 간식은 다 먹었어요. 상점에서 더 사 올까요?" : "없는 간식이에요." };
+    return { ok: false as const, error: res.reason === "no_treat" ? "그 간식은 다 나눠 먹었어요. 상점에서 더 사 올까요?" : "없는 간식이에요." };
   }
-  return { ok: true as const, treatId: res.treatId, remaining: res.remaining, growth: res.growth };
+  const c = res.change;
+  return {
+    ok: true as const,
+    treatId: res.treatId,
+    remaining: res.remaining,
+    previousXp: c.previousXp,
+    totalXp: c.totalXp,
+    gainedXp: c.gainedXp,
+    completed: c.completed,
+    tierUp: c.tierUp?.name ?? null,
+  };
 }
 
 /** 산 소품을 마을에 놓거나 치운다. */
