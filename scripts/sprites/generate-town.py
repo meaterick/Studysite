@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """
-콩룡이 사는 작은 마을(내 학습 허브 캐릭터 카드 위쪽의 가로로 긴 도트 마을) 스프라이트 생성기.
+콩룡이 사는 작은 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
 
 문제를 풀수록 모닥불 야영지가 성채 도시로 자라는 옆모습 마을이다. 콩 주민, 단계별 건물,
-분야별 건물(공부한 분야마다 하나), 마을 꾸미기 소품, 계절 나무와 길, 하늘, 떨어지는 간식 꾸러미를 만든다.
-캐릭터 시트를 만드는 generate-sprites.py와 하늘·언덕·간식 그림을 만드는 generate-world.py의
+분야별 건물(공부한 분야마다 하나), 마을 꾸미기 소품, 계절 나무, 떨어지는 간식 꾸러미를 만든다.
+캐릭터 시트를 만드는 generate-sprites.py와 간식·콩알 그림을 만드는 generate-world.py의
 팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 콩룡과 한 세계처럼 보이게 한다.
 
 - 건물: public/sprites/town/<id>.png  가로로 [기본, 눈 덮임, 불빛] 세 칸
-  (불빛 칸은 창문 불빛만 있어 밤에 색조를 입히지 않은 층에 겹쳐 그린다)
+  (불빛 칸은 창문 불빛만 있어 밤에 위에 겹쳐 그린다)
 - 주민: public/sprites/town/villagers.png  9×12 칸 × 10동작, 콩 다섯 가지 줄
-- 나무·덤불·길: 가로로 [봄, 여름, 가을, 겨울] 네 칸
-- 하늘: public/sprites/town/sky-<때>.png  2×96 세로 띠(층 사이를 바둑판 무늬로 섞는다)
+- 나무·덤불: 가로로 [봄, 여름, 가을, 겨울] 네 칸
 
 크기는 src/lib/companion/town.ts의 TOWN_SPRITES와 같아야 한다(테스트가 PNG 머리글을 읽어 확인한다).
 Python 표준 라이브러리만 쓰고, 난수 대신 정수 해시를 써서 언제 실행해도 같은 결과를 만든다.
@@ -117,25 +116,12 @@ PINE = {
     "autumn": [hexc("#c9e3a0"), hexc("#94c27f"), hexc("#669c68"), hexc("#477c58")],
     "winter": [hexc("#b3e3c6"), hexc("#78c2a0"), hexc("#4f9c83"), hexc("#387a6c")],
 }
-GRASS = {
-    "spring": [hexc("#d9f5a2"), hexc("#bde68b"), hexc("#a0d277"), hexc("#82bb66")],
-    "summer": [hexc("#c2f09a"), hexc("#a3e283"), hexc("#88d071"), hexc("#6eb963")],
-    "autumn": [hexc("#f0e2a0"), hexc("#dcc982"), hexc("#c2ab68"), hexc("#a38c53")],
-    "winter": [hexc("#ffffff"), hexc("#f1f6fe"), hexc("#dfe9f8"), hexc("#c7d7ef")],
-}
 ROAD = {
     "spring": [hexc("#fbebd0"), hexc("#f0d8b4"), hexc("#ddc09a"), hexc("#c3a27d")],
     "summer": [hexc("#fbe9cc"), hexc("#eed4ad"), hexc("#dbbb93"), hexc("#c09d77")],
     "autumn": [hexc("#f6e0c2"), hexc("#e7c9a2"), hexc("#d1ad86"), hexc("#b38e6b")],
     "winter": [hexc("#f4f7fd"), hexc("#e3eaf6"), hexc("#ccd7ea"), hexc("#b0bfd9")],
 }
-GRASS_DOTS = {
-    "spring": [hexc("#ffffff"), hexc("#ffc8dc"), hexc("#fff19a")],
-    "summer": [hexc("#ffffff"), hexc("#fff19a"), hexc("#ffc2d6")],
-    "autumn": [hexc("#ff9f5a"), hexc("#ffd36b"), hexc("#e66b4f")],
-    "winter": [hexc("#ffffff"), hexc("#d4e6ff"), hexc("#ffffff")],
-}
-
 
 # ─── 공용 도구 ────────────────────────────────────────────────────
 
@@ -1491,75 +1477,6 @@ def draw_bush(season: str) -> Canvas:
     return c
 
 
-def draw_road(season: str) -> Canvas:
-    """길 띠(32×12): 뒤쪽 풀 2줄, 흙길 7줄, 앞쪽 풀 3줄. 가로로 이어 붙인다."""
-    c = Canvas(32, 12)
-    g = GRASS[season]
-    r = ROAD[season]
-    for x in range(32):
-        c.set(x, 0, g[0])
-        c.set(x, 1, g[1] if h32(x, 31) > 0.2 else g[2])
-        c.set(x, 2, r[3])
-        for y in range(3, 9):
-            col = r[1]
-            if y == 3:
-                col = r[0]
-            v = h32(x, y, 32)
-            if v < 0.06:
-                col = r[2]
-            elif v < 0.09:
-                col = r[0]
-            c.set(x, y, col)
-        c.set(x, 8, r[2])
-        c.set(x, 9, g[1])
-        c.set(x, 10, g[2] if h32(x, 33) > 0.3 else g[1])
-        c.set(x, 11, g[3])
-    # 자갈
-    for (x, y) in ((4, 5), (13, 6), (22, 4), (28, 7)):
-        c.set(x, y, r[2])
-        c.set(x + 1, y, r[3])
-        c.set(x, y - 1, r[0])
-    # 풀잎·꽃 점
-    dots = GRASS_DOTS[season]
-    for x in range(32):
-        v = h32(x, 34)
-        if v < 0.12:
-            c.set(x, 9, g[0])
-            c.set(x, 8, g[1])
-        elif v < 0.2:
-            c.set(x, 10, dots[int(h32(x, 35) * len(dots))])
-    return c
-
-
-# ─── 하늘·꾸러미·축제 ─────────────────────────────────────────────
-
-SKY_BANDS = {
-    "dawn": ["#a9b7ef", "#c2c1f2", "#dcc9ef", "#f5cfe3", "#ffd9d2", "#ffe7c9"],
-    "day": ["#7cc4f4", "#8dccf6", "#a0d6f8", "#b4dffa", "#c8e8fb", "#ddf1fc"],
-    "sunset": ["#7a83c9", "#a08ccc", "#c995c7", "#ed9fb4", "#ffb39b", "#ffcf96"],
-    "night": ["#141a42", "#1a214e", "#212a5b", "#293368", "#323d75", "#3c4882"],
-}
-
-
-def draw_sky(phase: str) -> Canvas:
-    """하늘 세로 띠(2×96): 여섯 층, 층 사이 두 줄은 바둑판 무늬로 섞는다."""
-    c = Canvas(2, 96)
-    bands = [hexc(h) for h in SKY_BANDS[phase]]
-    n = len(bands)
-    edges = [int(round(96 * k / n)) for k in range(n + 1)]
-    for i in range(n):
-        for y in range(edges[i], edges[i + 1]):
-            for x in range(2):
-                c.set(x, y, bands[i])
-        if i + 1 < n:
-            for d in (0, 1):
-                y = edges[i + 1] - 2 + d
-                for x in range(2):
-                    if (x + y) % 2 == (0 if d == 0 else 1) or d == 1:
-                        c.set(x, y, bands[i + 1] if (x + y) % 2 == 0 else bands[i])
-    return c
-
-
 PARCEL_COLORS = [
     (hexc("#e9c08f"), hexc("#b98455")),  # 쿠키(확인 문제)
     (hexc("#ff9aa6"), hexc("#d65f77")),  # 딸기(출력 예측)
@@ -1595,36 +1512,6 @@ def draw_parachute() -> Canvas:
         c.set(x, y, PINK[1] if (x // 2) % 2 == 0 else PAPER[0])
     for (x, y) in ((1, 4), (2, 5), (3, 6), (9, 4), (8, 5), (7, 6), (5, 4), (5, 5), (5, 6)):
         c.set(x, y, PAPER[3])
-    return c
-
-
-def draw_bunting() -> Canvas:
-    """축제 깃발 줄(64×10): 살짝 처진 줄에 알록달록 삼각 깃발."""
-    c = Canvas(64, 10)
-    cols = [PINK[1], SUNNY[1], MINTROOF[1], SKYROOF[1], LILACROOF[1]]
-    for x in range(64):
-        y = int(round(1 + 3.2 * math.sin(math.pi * x / 63)))
-        c.set(x, y, OL)
-        if x % 6 == 2:
-            col = cols[(x // 6) % len(cols)]
-            for j in range(5):
-                for dx in range(-2 + j // 2, 3 - (j + 1) // 2):
-                    c.set(x + dx, y + 1 + j, col)
-            c.set(x, y + 5, OL)
-    return c
-
-
-def draw_glow(size: int) -> Canvas:
-    """불빛 번짐(가운데가 밝고 바깥으로 옅어지는 동그라미)."""
-    c = Canvas(size, size)
-    r = size / 2
-    for y in range(size):
-        for x in range(size):
-            d = math.hypot(x + 0.5 - r, y + 0.5 - r) / r
-            if d < 1:
-                a = int(150 * (1 - d) ** 1.6)
-                if a > 6:
-                    c.set(x, y, (255, 214, 120, a))
     return c
 
 
@@ -1671,8 +1558,8 @@ PREVIEW_BUILDERS = [
     draw_flowers, draw_mushroom, draw_fence, draw_bench, draw_lamp, draw_pond,
     lambda: frames_to_sheet([draw_swing(0), draw_swing(1)]), draw_telescope, draw_balloon,
     lambda: frames_to_sheet([draw_round_tree(s) for s in SEASONS]), lambda: frames_to_sheet([draw_pine(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_bush(s) for s in SEASONS]), lambda: frames_to_sheet([draw_road(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_parcel(i) for i in range(6)]), draw_parachute, draw_bunting,
+    lambda: frames_to_sheet([draw_bush(s) for s in SEASONS]),
+    lambda: frames_to_sheet([draw_parcel(i) for i in range(6)]), draw_parachute,
     lambda: frames_to_sheet([draw_sparkle(0), draw_sparkle(1)]),
 ]
 
@@ -1738,15 +1625,8 @@ def main():
     outputs.append(save("tree-round.png", frames_to_sheet([draw_round_tree(s) for s in SEASONS])))
     outputs.append(save("tree-pine.png", frames_to_sheet([draw_pine(s) for s in SEASONS])))
     outputs.append(save("bush.png", frames_to_sheet([draw_bush(s) for s in SEASONS])))
-    # 길 띠는 가로로 이어 붙여 쓰므로 계절마다 따로 저장한다(시트로 묶으면 반복할 수 없다)
-    for season in SEASONS:
-        outputs.append(save(f"road-{season}.png", draw_road(season)))
-    for phase in SKY_BANDS:
-        outputs.append(save(f"sky-{phase}.png", draw_sky(phase)))
     outputs.append(save("parcels.png", frames_to_sheet([draw_parcel(i) for i in range(len(PARCEL_COLORS))])))
     outputs.append(save("parachute.png", draw_parachute()))
-    outputs.append(save("bunting.png", draw_bunting()))
-    outputs.append(save("glow.png", draw_glow(24)))
     outputs.append(save("sparkle.png", frames_to_sheet([draw_sparkle(0), draw_sparkle(1)])))
     total = 0
     for out in outputs:

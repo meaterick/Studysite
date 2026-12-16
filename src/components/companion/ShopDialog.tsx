@@ -17,8 +17,8 @@ import {
   type ThemeId,
   type WalletState,
 } from "@/lib/companion/shop";
-import { SEASON_HILLS, type Season } from "@/lib/companion/world";
-import { ROAD_SPRITES, TOWN_SPRITES, type TownSprite, type TownSpriteId } from "@/lib/companion/town";
+import { SEASONS, type Season } from "@/lib/companion/world";
+import { TOWN_SPRITES, type TownSprite, type TownSpriteId } from "@/lib/companion/town";
 
 export type ShopTab = "treat" | "decoration" | "theme";
 
@@ -65,32 +65,30 @@ function SpriteThumb({ sprite }: { sprite: TownSprite }) {
   );
 }
 
-/** 풍경 미리보기: 하늘·언덕·길·나무를 1배로 */
+/** 풍경 미리보기: 그 계절의 나무와 오두막(겨울이면 지붕에 눈)을 2배로 */
 function ThemeThumb({ theme }: { theme: ThemeId }) {
   const season = THEME_SEASON[theme];
-  const hills = SEASON_HILLS[season];
-  const road = ROAD_SPRITES[season];
-  const tree = TOWN_SPRITES["tree-round"];
-  const frame = ["spring", "summer", "autumn", "winter"].indexOf(season);
+  const items = [
+    { sp: TOWN_SPRITES["tree-round"], x: 4, frame: SEASONS.indexOf(season) },
+    { sp: TOWN_SPRITES["cottage-a"], x: 40, frame: season === "winter" ? 1 : 0 },
+  ];
   return (
-    <span aria-hidden="true" className="shop-thumb shop-thumb-sky relative overflow-hidden" style={{ width: THUMB.w, height: THUMB.h }}>
-      <span
-        className="pixelated absolute inset-x-0"
-        style={{ bottom: 10, height: hills.near.h, backgroundImage: `url(${hills.near.url})`, backgroundRepeat: "repeat-x", backgroundPosition: "center bottom" }}
-      />
-      <span className="pixelated absolute inset-x-0 bottom-0" style={{ height: road.h, backgroundImage: `url(${road.url})`, backgroundRepeat: "repeat-x" }} />
-      <span
-        className="pixelated absolute"
-        style={{
-          left: 18,
-          bottom: 10,
-          width: tree.w,
-          height: tree.h,
-          backgroundImage: `url(${tree.url})`,
-          backgroundSize: `${tree.w * tree.frames}px ${tree.h}px`,
-          backgroundPosition: `${-frame * tree.w}px 0`,
-        }}
-      />
+    <span aria-hidden="true" className="shop-thumb relative overflow-hidden" style={{ width: THUMB.w, height: THUMB.h }}>
+      {items.map(({ sp, x, frame }) => (
+        <span
+          key={sp.url}
+          className="pixelated absolute"
+          style={{
+            left: x,
+            bottom: 6,
+            width: sp.w * 2,
+            height: sp.h * 2,
+            backgroundImage: `url(${sp.url})`,
+            backgroundSize: `${sp.w * sp.frames * 2}px ${sp.h * 2}px`,
+            backgroundPosition: `${-frame * sp.w * 2}px 0`,
+          }}
+        />
+      ))}
     </span>
   );
 }

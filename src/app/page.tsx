@@ -50,7 +50,6 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
   const world = getWorldSnapshot(userId);
   const now = world.now;
   const snapshot = getCompanionSnapshot(userId, now);
-  const def = getCompanionDefinition(snapshot.characterId);
   const userFields = getUserFields(userId);
   const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
 
@@ -71,19 +70,6 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     sleepy: snapshot.sleepy,
     seed: snapshot.greetingSeed,
   });
-  const album = def.stages.map((s) => ({
-    stage: s.stage,
-    name: s.name,
-    minLevel: s.minLevel,
-    tagline: s.tagline,
-    spriteUrl: s.spriteUrl,
-  }));
-
-  const recentRewards = snapshot.recentRewards.map((r) => ({
-    sourceKind: r.sourceKind,
-    fieldTitle: getField(r.fieldSlug)?.title ?? r.fieldSlug,
-    xpDelta: r.xpDelta,
-  }));
 
   // 콩룡 마을: 최근 보상은 하늘에서 내려오는 간식 꾸러미가 된다. 본 꾸러미는 브라우저가 기억한다(사용자마다 다른 이름).
   const todayStart = startOfTodayKst(now);
@@ -130,21 +116,17 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         </div>
       </div>
 
-      {/* 콩룡의 방 */}
+      {/* 콩룡과 콩룡 마을 */}
       <PixelStage
         userName={userName}
         view={snapshot.view}
         greeting={greeting}
         sleepy={snapshot.sleepy}
-        todaySnackCount={snapshot.todaySnackCount}
-        album={album}
         affinities={affinities}
-        recentRewards={recentRewards}
         wallet={world.wallet}
         inventory={world.inventory}
         now={now}
         townSeed={townSeed(townKey)}
-        festival={world.festival}
         parcels={parcels}
         storageKey={`kong-town:${townKey}`}
       />
@@ -162,7 +144,7 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         </div>
 
         {myFields.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-10 text-center">
+          <div data-kong-perch="field" className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-10 text-center">
             <p className="text-sm font-medium text-ink">아직 담아 둔 학습 분야가 없습니다.</p>
             <p className="mt-1.5 text-xs text-ink-muted">
               아래 9개 분야 중 관심 있는 분야를 담거나 바로 첫 레슨을 열어 보세요. 모든 분야는 잠금 없이 동등하게 열려 있습니다.
@@ -178,6 +160,8 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
               return (
                 <article
                   key={field.slug}
+                  data-kong-perch="field"
+                  data-kong-label={field.title}
                   className="glass-card glass-card-interactive relative flex flex-col justify-between overflow-hidden p-5"
                 >
                   <div
@@ -253,6 +237,8 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
             {otherFields.map((field) => (
               <div
                 key={field.slug}
+                data-kong-perch="field"
+                data-kong-label={field.title}
                 className="glass-card glass-card-interactive flex flex-col justify-between p-4"
               >
                 <div>

@@ -67,20 +67,20 @@ export const TREATS: TreatItem[] = [
 ];
 
 export const DECORATIONS: DecorationItem[] = [
-  { kind: "decoration", id: "flowers", name: "꽃밭", price: 30, blurb: "집 앞 길가에 알록달록 꽃이 피어요" },
+  { kind: "decoration", id: "flowers", name: "꽃밭", price: 30, blurb: "집 앞에 알록달록 꽃이 피어요" },
   { kind: "decoration", id: "mushrooms", name: "버섯 친구", price: 50, blurb: "숲 어귀에 동글동글 버섯이 돋아요" },
-  { kind: "decoration", id: "fence", name: "나무 울타리", price: 80, blurb: "집 앞 길가를 아늑하게" },
+  { kind: "decoration", id: "fence", name: "나무 울타리", price: 80, blurb: "집 앞을 아늑하게" },
   { kind: "decoration", id: "bench", name: "벤치", price: 120, blurb: "광장에서 주민이 앉아 쉬어 가요" },
   { kind: "decoration", id: "lamp", name: "가로등", price: 180, blurb: "광장 양쪽, 밤이 되면 불이 켜져요" },
   { kind: "decoration", id: "pond", name: "작은 연못", price: 260, blurb: "마을 끝 연못에서 주민이 낚시해요" },
   { kind: "decoration", id: "swing", name: "그네", price: 400, blurb: "광장 옆에서 주민이 그네를 타요" },
   { kind: "decoration", id: "telescope", name: "망원경", price: 600, blurb: "밤이면 주민이 별을 보러 와요" },
-  { kind: "decoration", id: "balloon", name: "열기구", price: 1000, blurb: "마을 하늘을 둥실둥실 날아다녀요" },
+  { kind: "decoration", id: "balloon", name: "열기구", price: 1000, blurb: "마을 위에 둥실둥실 떠 있어요" },
 ];
 
 export const THEMES: ThemeItem[] = [
   { kind: "theme", id: "meadow", name: "사계절 들판", price: 0, blurb: "진짜 계절을 따라 봄·여름·가을·겨울이 바뀌어요" },
-  { kind: "theme", id: "sakura", name: "벚꽃 동산", price: 500, blurb: "언제나 벚꽃이 흩날리는 봄 마을" },
+  { kind: "theme", id: "sakura", name: "벚꽃 동산", price: 500, blurb: "언제나 벚꽃이 핀 봄 마을" },
   { kind: "theme", id: "snow", name: "눈꽃 동산", price: 800, blurb: "언제나 소복소복 눈 쌓인 겨울 마을" },
 ];
 

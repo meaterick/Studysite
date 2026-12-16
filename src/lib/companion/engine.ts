@@ -19,7 +19,7 @@ import {
   type RewardSourceKind,
 } from "./rules";
 import { COIN_REWARD } from "./shop";
-import { kstDayNumber, startOfTodayKst } from "./time";
+import { kstDayNumber } from "./time";
 
 /** 마지막 학습 뒤 이만큼 지나면 홈에서 콩룡이 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
@@ -51,8 +51,6 @@ export interface CompanionSnapshot {
   nextStage?: CompanionStageMeta;
   fieldAffinity: Record<string, number>;
   recentRewards: RewardEventItem[];
-  /** 오늘(한국 시간) 받아먹은 간식 수 */
-  todaySnackCount: number;
   lastActiveAt: string;
   sleepy: boolean;
   /** 날마다 다른 인사말을 고르는 값(한국 시간 기준 날짜 번호) */
@@ -135,11 +133,6 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     userId,
     userId
   )?.t ?? "";
-  const today = get<{ n: number }>(
-    "SELECT COUNT(*) AS n FROM reward_events WHERE user_id = ? AND created_at >= ?",
-    userId,
-    startOfTodayKst(now)
-  )?.n ?? 0;
   const lastMs = lastActive ? Date.parse(lastActive) : NaN;
 
   return {
@@ -161,7 +154,6 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
         xpDelta: r.xp_delta,
         createdAt: r.created_at,
       })),
-    todaySnackCount: today,
     lastActiveAt: lastActive,
     sleepy: Number.isFinite(lastMs) && now - lastMs > SLEEP_AFTER_MS,
     greetingSeed: kstDayNumber(now),

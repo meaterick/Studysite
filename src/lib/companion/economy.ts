@@ -19,7 +19,7 @@ import {
   type TreatId,
   type WalletState,
 } from "./shop";
-import { DAY_MS, startOfTodayKst } from "./time";
+import { startOfTodayKst } from "./time";
 
 // 콩알 지갑과 콩알 상점(서버 전용).
 //
@@ -74,26 +74,15 @@ export function getInventory(userId: string): InventoryState {
   return inv;
 }
 
-/** 최근 사흘 안에 모듈이나 분야를 끝까지 마쳤다(콩룡 마을에 축제가 열린다) */
-export function hasRecentMilestone(userId: string, now = Date.now()): boolean {
-  const since = new Date(now - 3 * DAY_MS).toISOString();
-  return !!get<{ n: number }>(
-    "SELECT 1 AS n FROM reward_events WHERE user_id = ? AND source_kind IN ('module_milestone', 'field_milestone') AND created_at >= ? LIMIT 1",
-    userId,
-    since
-  );
-}
-
 export interface WorldSnapshot {
   wallet: WalletState;
   inventory: InventoryState;
-  festival: boolean;
-  /** 이 값을 읽은 시각(콩룡 마을의 계절·날씨·낮과 밤을 서버와 브라우저가 같은 시각으로 그린다) */
+  /** 이 값을 읽은 시각(콩룡 마을의 계절과 밤을 서버와 브라우저가 같은 시각으로 그린다) */
   now: number;
 }
 
 export function getWorldSnapshot(userId: string, now = Date.now()): WorldSnapshot {
-  return { wallet: getWallet(userId, now), inventory: getInventory(userId), festival: hasRecentMilestone(userId, now), now };
+  return { wallet: getWallet(userId, now), inventory: getInventory(userId), now };
 }
 
 // ─── 사기 ────────────────────────────────────────────────────────

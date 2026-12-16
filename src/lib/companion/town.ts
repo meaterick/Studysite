@@ -1,43 +1,28 @@
 import type { FieldSlug } from "@/content/catalog";
-import { josa, MAX_LEVEL, xpForLevel } from "./rules";
+import { josa, MAX_LEVEL } from "./rules";
 import type { DecorationId, ThemeId } from "./shop";
-import {
-  SEASONS,
-  SEASON_LABEL,
-  WEATHER_LABEL,
-  dayPhaseAt,
-  isMarketDay,
-  seasonForTheme,
-  weatherAt,
-  type DayPhase,
-  type Season,
-  type Weather,
-} from "./world";
+import { SEASONS, isNightAt, seasonForTheme, type Season } from "./world";
 
-// 콩룡 마을: 내 학습 허브 카드 위쪽에 가로로 길게 펼쳐지는 도트 마을. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
+// 콩룡 마을: 내 학습 허브의 정보 상자 위에 서 있는 작은 도트 마을. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
 //
+// - 배경은 없다. 건물·나무·주민이 모두 정보 상자의 윗변(바닥선)을 딛고 선다.
 // - 콩룡이 자라면(레벨) 마을도 자란다. 모닥불 야영지에서 시작해 콩룡의 여섯 모습과 같은 레벨마다 한 단계씩 커지고,
 //   그 사이 레벨마다 집·우물·빵집 같은 건물이 하나씩 늘어난다.
 // - 한 분야를 60 XP 넘게 공부하면 그 분야 건물(파이썬 학당, 수학 시계탑 …)이 세워지고, 공부하는 주민이 생긴다.
-// - 마을은 한국 시간의 진짜 계절·날씨·낮과 밤을 따른다(벚꽃 동산은 늘 봄, 눈꽃 동산은 늘 겨울).
+// - 계절은 한국 시간의 진짜 계절을 따른다(벚꽃 동산은 늘 봄, 눈꽃 동산은 늘 겨울). 밤에는 주민이 집에 들어간다.
 // - 나쁜 일은 일어나지 않는다. 쉬어도 마을은 줄어들지 않는다(무처벌 원칙).
 //
 // 좌표는 "그림 픽셀"이고 1그림 픽셀은 화면 2px(TOWN_SCALE)이다. x는 마을 가운데(모닥불)가 0, 왼쪽이 음수다.
-// feet는 그림 아래쪽이 마을 바닥에서 얼마나 위에 있는지다(작을수록 화면 앞쪽). 길 띠는 바닥 12줄이다:
-// 맨 위 2줄은 뒤쪽 풀(건물이 서는 자리), 가운데 7줄은 흙길(주민이 걷는 자리), 아래 3줄은 앞쪽 풀.
+// y는 그림 아래쪽이 바닥선에서 얼마나 위에 있는지다(서 있으면 0).
 
 export const TOWN_SCALE = 2;
-export const TOWN_HEIGHT = 96;
-export const TOWN_MIN_WIDTH = 600;
-export const ROAD_HEIGHT = 12;
-/** 건물이 서는 높이(뒤쪽 풀) */
-export const BUILDING_FEET = 10;
-/** 주민이 걷는 높이(흙길) */
-export const LANE_MIN = 3;
-export const LANE_MAX = 8;
 export const MAX_VILLAGERS = 24;
 /** 한 분야를 이만큼 공부하면 그 분야 건물이 세워진다. */
 export const FIELD_BUILDING_XP = 60;
+/** 마을 양 끝 숲의 너비 */
+const FOREST_BAND = 36;
+/** 마을 위 여유(떨어지는 꾸러미·열기구 자리) */
+const HEADROOM = 18;
 
 // ─── 그림 ────────────────────────────────────────────────────────
 
@@ -54,8 +39,8 @@ const ts = (name: string, w: number, h: number, frames = 3): TownSprite => ({ ur
 
 /**
  * scripts/sprites/generate-town.py가 만드는 그림. 크기는 tests/companion에서 PNG 머리글로 확인한다.
- * 건물·소품은 세 칸: 0 기본, 1 눈 덮임(겨울), 2 창문 불빛(노을·밤에 겹쳐 그림).
- * 나무·덤불은 네 칸: 봄·여름·가을·겨울. 길 띠와 하늘은 가로로 이어 붙여 쓰므로 계절·때마다 따로 둔다.
+ * 건물·소품은 세 칸: 0 기본, 1 눈 덮임(겨울), 2 창문 불빛(밤에 겹쳐 그림).
+ * 나무·덤불은 네 칸: 봄·여름·가을·겨울.
  */
 export const TOWN_SPRITES = {
   villagers: ts("villagers", 9, 12, 10),
@@ -103,36 +88,12 @@ export const TOWN_SPRITES = {
   "tree-round": ts("tree-round", 16, 22, 4),
   "tree-pine": ts("tree-pine", 13, 24, 4),
   bush: ts("bush", 11, 7, 4),
-  "road-spring": ts("road-spring", 32, 12, 1),
-  "road-summer": ts("road-summer", 32, 12, 1),
-  "road-autumn": ts("road-autumn", 32, 12, 1),
-  "road-winter": ts("road-winter", 32, 12, 1),
-  "sky-dawn": ts("sky-dawn", 2, 96, 1),
-  "sky-day": ts("sky-day", 2, 96, 1),
-  "sky-sunset": ts("sky-sunset", 2, 96, 1),
-  "sky-night": ts("sky-night", 2, 96, 1),
   parcels: ts("parcels", 7, 7, 6),
   parachute: ts("parachute", 11, 8, 1),
-  bunting: ts("bunting", 64, 10, 1),
-  glow: ts("glow", 24, 24, 1),
   sparkle: ts("sparkle", 5, 5, 2),
 } as const satisfies Record<string, TownSprite>;
 
 export type TownSpriteId = keyof typeof TOWN_SPRITES;
-
-export const ROAD_SPRITES: Record<Season, TownSprite> = {
-  spring: TOWN_SPRITES["road-spring"],
-  summer: TOWN_SPRITES["road-summer"],
-  autumn: TOWN_SPRITES["road-autumn"],
-  winter: TOWN_SPRITES["road-winter"],
-};
-
-export const SKY_STRIPS: Record<DayPhase, TownSprite> = {
-  dawn: TOWN_SPRITES["sky-dawn"],
-  day: TOWN_SPRITES["sky-day"],
-  sunset: TOWN_SPRITES["sky-sunset"],
-  night: TOWN_SPRITES["sky-night"],
-};
 
 /** 주민 그림 시트: 가로는 동작 칸, 세로는 콩 다섯 종류(완두·노란콩·팥·서리태·호랑이콩) */
 export const VILLAGER_FRAMES = ["idle", "blink", "walk-a", "walk-b", "carry-a", "carry-b", "work-a", "work-b", "held", "sit"] as const;
@@ -249,7 +210,6 @@ interface RowItemDef {
   /** 사는 주민 수 */
   residents: number;
   poi?: PoiKind;
-  feet?: number;
 }
 
 /** 레벨이 오를 때마다 광장 양옆으로 하나씩 늘어나는 건물(이 순서대로 왼쪽·오른쪽에 번갈아 선다) */
@@ -257,7 +217,7 @@ export const TOWN_BUILDINGS: RowItemDef[] = [
   { key: "woodpile", sprite: "woodpile", minLevel: 2, name: "장작더미", residents: 0, poi: "chop" },
   { key: "hut-1", sprite: "hut-a", minLevel: 3, name: "초가 오두막", residents: 1 },
   { key: "well", sprite: "well", minLevel: 4, name: "우물", residents: 0, poi: "well" },
-  { key: "beanfield", sprite: "beanfield", minLevel: 5, name: "콩밭", residents: 0, poi: "farm", feet: 9 },
+  { key: "beanfield", sprite: "beanfield", minLevel: 5, name: "콩밭", residents: 0, poi: "farm" },
   { key: "hut-2", sprite: "hut-b", minLevel: 6, name: "초가 오두막", residents: 1 },
   { key: "cottage-1", sprite: "cottage-a", minLevel: 7, name: "분홍 지붕 집", residents: 2 },
   { key: "bakery", sprite: "bakery", minLevel: 8, name: "콩빵집", residents: 0, poi: "bakery" },
@@ -268,7 +228,7 @@ export const TOWN_BUILDINGS: RowItemDef[] = [
   { key: "house-2", sprite: "house-b", minLevel: 17, name: "다락방 이층집", residents: 2 },
   { key: "cottage-3", sprite: "cottage-a", minLevel: 19, name: "분홍 지붕 집", residents: 2 },
   { key: "inn", sprite: "inn", minLevel: 21, name: "달빛 여관", residents: 2, poi: "inn" },
-  { key: "bridge", sprite: "bridge", minLevel: 25, name: "시냇물 돌다리", residents: 0, feet: 0 },
+  { key: "bridge", sprite: "bridge", minLevel: 25, name: "시냇물 돌다리", residents: 0 },
   { key: "house-3", sprite: "house-b", minLevel: 29, name: "다락방 이층집", residents: 2 },
   { key: "hut-3", sprite: "hut-a", minLevel: 32, name: "초가 오두막", residents: 1 },
   { key: "house-4", sprite: "house-a", minLevel: 45, name: "이층집", residents: 2 },
@@ -297,10 +257,6 @@ export const FIELD_BUILDINGS: Record<FieldSlug, { name: string; sprite: TownSpri
 
 export const FIELD_ORDER = Object.keys(FIELD_BUILDINGS) as FieldSlug[];
 
-export function isFieldSlug(slug: string): slug is FieldSlug {
-  return Object.prototype.hasOwnProperty.call(FIELD_BUILDINGS, slug);
-}
-
 /** 다음에 생기는 것(레벨과 이름들). 다 지었으면 null */
 export function nextUnlock(level: number): { level: number; names: string[] } | null {
   const all = [...TOWN_BUILDINGS.map((b) => ({ level: b.minLevel, name: b.name })), ...SQUARE_UNLOCKS];
@@ -310,15 +266,20 @@ export function nextUnlock(level: number): { level: number; names: string[] } | 
   return { level: at, names: [...new Set(upcoming.filter((u) => u.level === at).map((u) => u.name))] };
 }
 
-/** 지난번에 무언가 생긴 레벨부터 다음에 생기는 레벨까지 얼마나 왔는지(경험치 기준). 다 지었으면 null */
-export function unlockProgress(level: number, xp: number): { pct: number; left: number } | null {
-  const next = nextUnlock(level);
-  if (!next) return null;
-  const levels = [1, ...TOWN_BUILDINGS.map((b) => b.minLevel), ...SQUARE_UNLOCKS.map((u) => u.level)].filter((l) => l <= level);
-  const from = xpForLevel(Math.max(...levels));
-  const to = xpForLevel(next.level);
-  const pct = to > from ? Math.round(((xp - from) / (to - from)) * 100) : 0;
-  return { pct: Math.max(0, Math.min(100, pct)), left: Math.max(0, to - xp) };
+/** 딱 그 레벨에 마을에 생기는 것들의 이름 */
+export function unlocksAt(level: number): string[] {
+  const all = [...TOWN_BUILDINGS.map((b) => ({ level: b.minLevel, name: b.name })), ...SQUARE_UNLOCKS];
+  return [...new Set(all.filter((u) => u.level === level).map((u) => u.name))];
+}
+
+/** 정보 상자의 진행 막대 이름: 다음 레벨에 새 모습으로 자라거나, 마을에 무언가 생긴다 */
+export function nextLevelLabel(view: { level: number; isMaxLevel: boolean; nextStageName?: string; nextStageLevel?: number }): string {
+  if (view.isMaxLevel) return "최고 레벨이에요!";
+  const next = view.level + 1;
+  if (view.nextStageName && view.nextStageLevel === next) return `Lv.${next} · ${josa(view.nextStageName, "(으)로")} 자라요`;
+  const names = unlocksAt(next);
+  if (names.length > 0) return `Lv.${next} · ${josa(names.join(", "), "이/가")} 생겨요`;
+  return `Lv.${next}까지`;
 }
 
 // ─── 마을 설계 ────────────────────────────────────────────────────
@@ -330,32 +291,34 @@ export interface TownProp {
   sprite: TownSpriteId;
   /** 왼쪽 끝 x(그림 픽셀, 마을 가운데가 0) */
   x: number;
-  feet: number;
-  /** 같은 층 안에서 겹치는 순서(클수록 앞) */
+  /** 바닥선에서 그림 아래쪽까지(서 있으면 0) */
+  y: number;
+  /** 겹치는 순서(클수록 앞). 주민은 VILLAGER_Z에 선다 */
   z: number;
   /** 그릴 칸 */
   frame: number;
-  /** "land"는 한 덩어리로 그리는 배경, "actor"는 주민과 함께 깊이 순서대로 그리는 것(움직이는 그림 포함) */
-  layer: "land" | "actor";
-  /** 노을·밤에 겹쳐 그릴 불빛 칸이 있다 */
+  /** 밤에 겹쳐 그릴 불빛 칸이 있다 */
   lit: boolean;
   /** 움직이는 칸 수(1이면 멈춘 그림) */
   anim: number;
-  /** 굴뚝 연기가 오르는 곳(마을 x, feet) */
-  smoke?: { x: number; feet: number };
-  /** 건물 이름(새 건물 축하·마을 소식에 쓴다) */
+  /** 굴뚝 연기가 오르는 곳(마을 x, y) */
+  smoke?: { x: number; y: number };
+  /** 건물 이름(새 건물 축하에 쓴다) */
   name?: string;
   /** 건물 수에 넣는다 */
   building?: boolean;
 }
+
+/** 주민이 서는 깊이: 건물(60)보다 앞, 울타리·꽃밭·덤불(90~)보다 뒤 */
+export const VILLAGER_Z = 80;
 
 /** 주민이 들르는 곳 */
 export interface TownPoi {
   kind: PoiKind;
   /** 서는 자리(마을 x) */
   x: number;
-  /** 서는 높이. 비우면 자기 걸음 줄 */
-  feet?: number;
+  /** 앉는 높이(통나무·벤치). 비우면 바닥 */
+  y?: number;
   /** 문으로 들어가 잠시 안 보인다 */
   enter: boolean;
   act: "idle" | "work" | "sit";
@@ -372,7 +335,6 @@ export interface TownVillager {
   bean: number;
   /** 처음 자리 */
   x: number;
-  lane: number;
   /** 밤에 돌아가는 집 문(마을 x) */
   homeX: number;
   /** 가장 좋아하는 일(pois 번호) */
@@ -398,13 +360,11 @@ export interface TownPlan {
   next: { level: number; names: string[] } | null;
   /** 마을 전체 너비(그림 픽셀, 짝수) */
   width: number;
+  /** 가장 높은 그림 위로 여유를 둔 마을 높이(그림 픽셀) */
+  height: number;
   season: Season;
-  weather: Weather;
-  phase: DayPhase;
-  marketDay: boolean;
-  festival: boolean;
+  night: boolean;
   props: TownProp[];
-  kong: { x: number; feet: number };
   campfireX: number;
   villagers: TownVillager[];
   pois: TownPoi[];
@@ -422,8 +382,6 @@ export interface TownInput {
   placed: Partial<Record<DecorationId, boolean>>;
   theme: ThemeId;
   now: number;
-  /** 최근 사흘 안에 모듈·분야를 끝까지 마쳤다(축제) */
-  festival: boolean;
   /** 사용자마다 조금씩 다른 마을(주민 이름·색)을 만드는 수 */
   seed: number;
 }
@@ -463,9 +421,7 @@ export function planTown(input: TownInput): TownPlan {
   const tier = tierForLevel(level);
   const nextTier = TOWN_TIERS.find((t) => t.tier === tier.tier + 1) ?? null;
   const season = seasonForTheme(input.theme, input.now);
-  const weather = weatherAt(input.now, season);
-  const phase = dayPhaseAt(input.now);
-  const marketDay = isMarketDay(input.now);
+  const night = isNightAt(input.now);
   const seasonFrame = SEASONS.indexOf(season);
   const snowy = season === "winter";
   const placed = (id: DecorationId) => input.placed[id] === true;
@@ -474,29 +430,23 @@ export function planTown(input: TownInput): TownPlan {
   const pois: TownPoi[] = [];
   const homes: { x: number; residents: number }[] = [];
 
-  const put = (
-    id: string,
-    sprite: TownSpriteId,
-    x: number,
-    feet: number,
-    opts: Partial<Pick<TownProp, "z" | "layer" | "frame" | "name" | "building" | "anim">> = {}
-  ): TownProp => {
+  const put = (id: string, sprite: TownSpriteId, x: number, opts: Partial<Pick<TownProp, "y" | "z" | "frame" | "name" | "building" | "anim">> = {}): TownProp => {
     const sp = TOWN_SPRITES[sprite];
     const chimney = CHIMNEYS[sprite];
+    const y = opts.y ?? 0;
     const prop: TownProp = {
       id,
       sprite,
       x: Math.round(x),
-      feet,
-      z: opts.z ?? 100 - feet * 4,
+      y,
+      z: opts.z ?? 60,
       frame: opts.frame ?? (sp.frames === 3 && snowy ? 1 : 0),
-      layer: opts.layer ?? "land",
       lit: LIT.has(sprite),
       anim: opts.anim ?? 1,
       name: opts.name,
       building: opts.building,
     };
-    if (chimney) prop.smoke = { x: prop.x + chimney[0], feet: feet + sp.h - chimney[1] };
+    if (chimney) prop.smoke = { x: prop.x + chimney[0], y: y + sp.h - chimney[1] };
     props.push(prop);
     return prop;
   };
@@ -504,34 +454,34 @@ export function planTown(input: TownInput): TownPlan {
   const centerOf = (p: TownProp) => p.x + TOWN_SPRITES[p.sprite].w / 2;
 
   // 광장: 모닥불, 통나무 의자, 천막(오순도순 마을부터는 게시판), 표지판
-  const campfire = put("campfire", "campfire", -7, 5, { layer: "actor", anim: 3, frame: 0 });
-  put("log", "log", -26, 7, { layer: "actor" });
+  const campfire = put("campfire", "campfire", -7, { z: 72, anim: 3, frame: 0 });
+  put("log", "log", -26, { z: 70 });
   pois.push({ kind: "fire", x: -11, enter: false, act: "idle", label: "모닥불" });
   pois.push({ kind: "fire", x: 11, enter: false, act: "idle", label: "모닥불" });
-  pois.push({ kind: "log", x: -23, feet: 8, enter: false, act: "sit", label: "통나무 의자" });
-  pois.push({ kind: "log", x: -17, feet: 8, enter: false, act: "sit", label: "통나무 의자" });
+  pois.push({ kind: "log", x: -23, y: 3, enter: false, act: "sit", label: "통나무 의자" });
+  pois.push({ kind: "log", x: -17, y: 3, enter: false, act: "sit", label: "통나무 의자" });
   if (level < 7) {
-    const tent = put("tent", "tent", -43, BUILDING_FEET, { name: "천막", building: true });
+    const tent = put("tent", "tent", -45, { z: 58, name: "천막", building: true });
     homes.push({ x: doorOf(tent), residents: 2 });
   } else {
-    const board = put("noticeboard", "noticeboard", -39, BUILDING_FEET, { name: "마을 게시판", building: true });
+    const board = put("noticeboard", "noticeboard", -41, { z: 58, name: "마을 게시판", building: true });
     pois.push({ kind: "board", x: centerOf(board), enter: false, act: "idle", label: "마을 게시판" });
   }
-  put("signpost", "signpost", -18, BUILDING_FEET + 1);
+  put("signpost", "signpost", 17, { z: 64 });
 
   // 광장 꾸미기 소품
   if (placed("lamp")) {
-    put("lamp-l", "deco-lamp", -70, BUILDING_FEET, { name: "가로등" });
-    put("lamp-r", "deco-lamp", 66, BUILDING_FEET, { name: "가로등" });
+    put("lamp-l", "deco-lamp", -70, { z: 64, name: "가로등" });
+    put("lamp-r", "deco-lamp", 66, { z: 64, name: "가로등" });
   }
-  if (placed("swing")) put("swing", "deco-swing", -64, BUILDING_FEET, { layer: "actor", anim: 2, frame: 0, name: "그네" });
+  if (placed("swing")) put("swing", "deco-swing", -64, { z: 64, anim: 2, frame: 0, name: "그네" });
   if (placed("bench")) {
-    put("bench", "deco-bench", 50, 1, { layer: "actor", name: "벤치" });
-    pois.push({ kind: "bench", x: 56, feet: 3, enter: false, act: "sit", label: "벤치" });
+    put("bench", "deco-bench", 44, { z: 88, name: "벤치" });
+    pois.push({ kind: "bench", x: 50, y: 3, enter: false, act: "sit", label: "벤치" });
   }
 
   // 광장 양옆으로 늘어서는 건물: 레벨 순서 건물 앞쪽 다섯 개, 그다음 분야 건물, 그다음 나머지
-  type RowEntry = { id: string; sprite: TownSpriteId; name: string; residents: number; poi?: PoiKind; feet?: number; field?: FieldSlug };
+  type RowEntry = { id: string; sprite: TownSpriteId; name: string; residents: number; poi?: PoiKind; field?: FieldSlug };
   const unlocked = TOWN_BUILDINGS.filter((b) => b.minLevel <= level);
   const fieldsBuilt = FIELD_ORDER.filter((f) => (input.affinity[f] ?? 0) >= FIELD_BUILDING_XP);
   const row: RowEntry[] = [
@@ -540,22 +490,29 @@ export function planTown(input: TownInput): TownPlan {
     ...unlocked.slice(5).map((b) => ({ id: b.key, ...b })),
   ];
   if (placed("telescope")) row.push({ id: "telescope", sprite: "deco-telescope", name: "망원경", residents: 0, poi: "stargaze" });
-  if (placed("pond")) row.push({ id: "pond", sprite: "deco-pond", name: "작은 연못", residents: 0, poi: "fish", feet: 9 });
+  if (placed("pond")) row.push({ id: "pond", sprite: "deco-pond", name: "작은 연못", residents: 0, poi: "fish" });
 
+  // 건물마다 서는 쪽(광장 왼쪽·오른쪽)과 옆 건물과의 간격이 정해져 있다. 그래서 새 건물이 생겨도 마을은 넓어지기만 한다.
+  // 레벨 건물은 생기는 순서대로 왼쪽·오른쪽 번갈아, 분야 건물은 분야 순서대로 오른쪽·왼쪽 번갈아, 망원경은 왼쪽 끝, 연못은 오른쪽 끝.
+  const sideOf = (item: RowEntry): -1 | 1 => {
+    if (item.id === "telescope") return -1;
+    if (item.id === "pond") return 1;
+    if (item.field) return FIELD_ORDER.indexOf(item.field) % 2 === 0 ? 1 : -1;
+    return TOWN_BUILDINGS.findIndex((b) => b.key === item.id) % 2 === 0 ? -1 : 1;
+  };
   let left = -SQUARE_HALF;
   let right = SQUARE_HALF;
   const rowProps: TownProp[] = [];
   const fieldDoors = new Map<FieldSlug, number>();
-  row.forEach((item, i) => {
+  row.forEach((item) => {
     const sp = TOWN_SPRITES[item.sprite];
-    const gap = 3 + Math.floor(townHash(i, seed, 11) * 4);
-    // 정해진 자리가 있는 소품: 망원경은 왼쪽 끝, 연못은 오른쪽 끝
-    const toLeft = item.id === "telescope" ? true : item.id === "pond" ? false : -left <= right;
+    const gap = 3 + Math.floor(townHash(townSeed(item.id), seed, 11) * 4);
+    const toLeft = sideOf(item) < 0;
     const x = toLeft ? left - gap - sp.w : right + gap;
     if (toLeft) left = x;
     else right = x + sp.w;
     const isBuilding = !["woodpile", "beanfield", "bridge", "telescope", "pond"].includes(item.id);
-    const p = put(item.id, item.sprite, x, item.feet ?? BUILDING_FEET, { name: item.name, building: isBuilding, z: 60 });
+    const p = put(item.id, item.sprite, x, { name: item.name, building: isBuilding });
     rowProps.push(p);
     if (item.residents > 0) homes.push({ x: doorOf(p), residents: item.residents });
     const c = centerOf(p);
@@ -591,11 +548,11 @@ export function planTown(input: TownInput): TownPlan {
       if (item.sprite === "forge") pois.push({ kind: "study", x: p.x + 24, enter: false, act: "work", field: item.field, label: item.name });
       pois.push({ kind: "study", x: doorOf(p), enter: true, act: "idle", field: item.field, label: item.name });
       if (item.sprite === "windmill") {
-        put(`${item.id}-blades`, "windmill-blades", p.x + WINDMILL_BLADES_OFFSET.x, p.feet + TOWN_SPRITES.windmill.h - WINDMILL_BLADES_OFFSET.y - 30, {
-          layer: "actor",
+        put(`${item.id}-blades`, "windmill-blades", p.x + WINDMILL_BLADES_OFFSET.x, {
+          y: TOWN_SPRITES.windmill.h - WINDMILL_BLADES_OFFSET.y - TOWN_SPRITES["windmill-blades"].h,
+          z: 61,
           anim: 2,
           frame: 0,
-          z: 0,
         });
       }
     }
@@ -603,49 +560,46 @@ export function planTown(input: TownInput): TownPlan {
 
   // 성채(Lv.36): 마을 뒤 성벽, 양 끝 성문, 광장 뒤 별빛 성
   if (level >= 36) {
-    put("castle", "castle", -30, 14, { z: 2, name: "별빛 성", building: true });
+    put("castle", "castle", -30, { z: 2, name: "별빛 성", building: true });
     const gw = TOWN_SPRITES.gate.w;
-    put("gate-l", "gate", left - 4 - gw, BUILDING_FEET, { z: 62, name: "성문", building: true });
-    put("gate-r", "gate", right + 4, BUILDING_FEET, { z: 62, name: "성문", building: true });
+    put("gate-l", "gate", left - 4 - gw, { z: 62, name: "성문", building: true });
+    put("gate-r", "gate", right + 4, { z: 62, name: "성문", building: true });
     left -= 4 + gw;
     right += 4 + gw;
     for (let x = left + 8; x < right - 8; x += TOWN_SPRITES.wall.w) {
       if (x > -40 && x < 16) continue; // 성 앞은 비운다
-      put(`wall-${x}`, "wall", x, 13, { z: 3 });
+      put(`wall-${x}`, "wall", x, { z: 3 });
     }
   }
 
-  // 마을 너비: 양 끝 숲을 넉넉히 남긴다
-  const half = Math.max(TOWN_MIN_WIDTH / 2, Math.ceil(Math.max(-left, right) + 44));
+  // 마을 너비: 양 끝에 작은 숲을 남긴다
+  const half = Math.ceil(Math.max(-left, right) + FOREST_BAND);
   const width = half * 2;
 
   // 건물 사이 뒤쪽 나무
-  const tree = (id: string, x: number, feet: number, i: number, z: number) => {
+  const tree = (id: string, x: number, i: number, z: number) => {
     const pine = townHash(i, seed, 21) < 0.5;
     const sprite: TownSpriteId = pine ? "tree-pine" : "tree-round";
-    put(id, sprite, x - TOWN_SPRITES[sprite].w / 2, feet, { frame: seasonFrame, z });
+    put(id, sprite, x - TOWN_SPRITES[sprite].w / 2, { frame: seasonFrame, z });
   };
   rowProps.forEach((p, i) => {
     if (townHash(i, seed, 31) < 0.55) return;
     const edge = p.x < 0 ? p.x - 1 : p.x + TOWN_SPRITES[p.sprite].w + 1;
-    tree(`back-tree-${i}`, edge, 13 + Math.floor(townHash(i, seed, 32) * 3), i + 100, 10);
+    tree(`back-tree-${i}`, edge, i + 100, 10);
   });
   if (level < 36) {
-    tree("square-tree-l", -54, 14, 7, 9);
-    tree("square-tree-r", 34, 15, 8, 9);
+    tree("square-tree-l", -56, 7, 9);
+    tree("square-tree-r", 36, 8, 9);
   }
 
   // 양 끝 숲(마을이 커질수록 물러난다)
   const forest = (dir: -1 | 1) => {
-    const start = dir < 0 ? left - 3 : right + 3;
-    let x = start;
+    let x = dir < 0 ? left - 3 : right + 3;
     let i = 0;
-    while (dir < 0 ? x > -half + 4 : x < half - 4) {
-      const feet = 10 + ((i * 3 + (dir < 0 ? 0 : 1)) % 4);
-      tree(`forest-${dir < 0 ? "l" : "r"}-${i}`, x, feet, i * 2 + (dir < 0 ? 0 : 1) + 300, 50 - (feet - 10) * 2);
-      if (townHash(i, seed, 41 + dir) < 0.35) {
-        put(`bush-${dir < 0 ? "l" : "r"}-${i}`, "bush", x - 5 + dir * 3, 9, { frame: seasonFrame, z: 95 });
-      }
+    // 나무(폭 16까지)와 덤불이 마을 끝을 넘지 않게
+    while (dir < 0 ? x > -half + 9 : x < half - 9) {
+      tree(`forest-${dir < 0 ? "l" : "r"}-${i}`, x, i * 2 + (dir < 0 ? 0 : 1) + 300, 50 - (i % 3));
+      if (townHash(i, seed, 41 + dir) < 0.35) put(`bush-${dir < 0 ? "l" : "r"}-${i}`, "bush", x - 5 + dir * 3, { frame: seasonFrame, z: 95 });
       x += dir * (7 + Math.floor(townHash(i, seed, 42) * 6));
       i++;
     }
@@ -653,27 +607,19 @@ export function planTown(input: TownInput): TownPlan {
   forest(-1);
   forest(1);
 
-  // 꽃밭·울타리: 집 앞 길 건너 앞쪽 풀에 / 버섯: 숲 어귀에
+  // 꽃밭·울타리: 집 앞에 / 버섯: 숲 어귀에
   const homeProps = rowProps.filter((p) => /^(hut|cottage|house)-/.test(p.id)).sort((a, b) => Math.abs(centerOf(a)) - Math.abs(centerOf(b)));
   if (placed("flowers")) {
     const spots = homeProps.length > 0 ? homeProps.slice(0, 3).map((p) => centerOf(p) - 7) : [-60];
-    spots.forEach((x, i) => put(`flowers-${i}`, "deco-flowers", x, 1, { layer: "actor", name: "꽃밭" }));
+    spots.forEach((x, i) => put(`flowers-${i}`, "deco-flowers", x, { z: 92, name: "꽃밭" }));
   }
   if (placed("fence")) {
     const spots = homeProps.length > 0 ? homeProps.slice(0, 2).map((p) => centerOf(p) + (centerOf(p) < 0 ? -25 : 9)) : [-80];
-    spots.forEach((x, i) => put(`fence-${i}`, "deco-fence", x, 1, { layer: "actor", name: "나무 울타리" }));
+    spots.forEach((x, i) => put(`fence-${i}`, "deco-fence", x, { z: 92, name: "나무 울타리" }));
   }
   if (placed("mushrooms")) {
-    put("mushroom-l", "deco-mushroom", left - 20, 9, { z: 96, name: "버섯 친구" });
-    put("mushroom-r", "deco-mushroom", right + 6, 9, { z: 96, name: "버섯 친구" });
-  }
-
-  // 장날(토·일): 광장 왼쪽 앞에 반짝 가판대 둘
-  if (marketDay) {
-    put("market-1", "stall-a", -70, 1, { layer: "actor", name: "장날 가판대" });
-    put("market-2", "stall-b", -96, 1, { layer: "actor", name: "장날 가판대" });
-    pois.push({ kind: "shop", x: -61, feet: 4, enter: false, act: "idle", when: "day", label: "장날 가판대" });
-    pois.push({ kind: "shop", x: -87, feet: 4, enter: false, act: "idle", when: "day", label: "장날 가판대" });
+    put("mushroom-l", "deco-mushroom", left - 20, { z: 96, name: "버섯 친구" });
+    put("mushroom-r", "deco-mushroom", right + 6, { z: 96, name: "버섯 친구" });
   }
 
   // 주민: 집마다 정해진 수만큼, 분야 건물마다 공부하는 주민 한 명씩
@@ -705,14 +651,12 @@ export function planTown(input: TownInput): TownPlan {
     }
     const homeX = scholar ? (fieldDoors.get(scholar) ?? 0) : (homeSlots[i] ?? homeSlots[0] ?? 0);
     const at = pois[job];
-    const lane = LANE_MIN + ((i * 7 + seed) % (LANE_MAX - LANE_MIN + 1));
     const jitter = Math.round((townHash(i, seed, 51) - 0.5) * 16);
     villagers.push({
       id: i,
       name,
       bean,
       x: Math.round(at ? at.x + (at.act === "sit" ? 0 : jitter) : jitter),
-      lane,
       homeX,
       job: Math.max(0, job),
       nightOwl: i < 2,
@@ -729,6 +673,7 @@ export function planTown(input: TownInput): TownPlan {
   }));
 
   props.sort((a, b) => a.z - b.z);
+  const tallest = props.reduce((m, p) => Math.max(m, p.y + TOWN_SPRITES[p.sprite].h), 0);
 
   return {
     level,
@@ -736,13 +681,10 @@ export function planTown(input: TownInput): TownPlan {
     nextTier,
     next: nextUnlock(level),
     width,
+    height: tallest + HEADROOM,
     season,
-    weather,
-    phase,
-    marketDay,
-    festival: input.festival,
+    night,
     props,
-    kong: { x: 28, feet: 2 },
     campfireX: campfire.x + TOWN_SPRITES.campfire.w / 2,
     villagers,
     pois,
@@ -753,36 +695,20 @@ export function planTown(input: TownInput): TownPlan {
   };
 }
 
-// ─── 주민의 말과 마을 소식 ─────────────────────────────────────────
+// ─── 주민의 말 ────────────────────────────────────────────────────
 
 export interface TownTalkContext {
   plan: TownPlan;
   nickname: string;
-  townName: string;
   /** 분야 이름(분야 건물 이름 대신 "파이썬" 같은 짧은 이름을 쓰고 싶을 때) */
   fieldTitles: Partial<Record<string, string>>;
 }
-
-const WEATHER_LINES: Record<Weather, string[]> = {
-  clear: ["햇살이 좋아서 산책하기 딱이에요", "오늘은 하늘이 참 맑아요"],
-  cloudy: ["구름이 몽실몽실 솜사탕 같아요", "구름 낀 날엔 공부가 잘돼요"],
-  rain: ["비가 톡톡, 공부하기 좋은 날이에요", "우산 쓰고 콩밭에 다녀왔어요"],
-  snow: ["눈사람 만들 사람 여기 붙어라!", "눈이 소복소복 쌓였어요"],
-  fog: ["안개가 자욱해서 길을 잃을 뻔했어요", "안개 속에서 숨바꼭질해요"],
-};
 
 const SEASON_LINES: Record<Season, string> = {
   spring: "꽃잎이 날려서 코가 간질간질해요",
   summer: "더워요… 시원한 수박 먹고 싶다",
   autumn: "낙엽 밟는 소리가 바삭바삭 좋아요",
   winter: "모닥불 곁이 제일 따뜻해요",
-};
-
-const PHASE_LINES: Record<DayPhase, string> = {
-  dawn: "일찍 일어난 콩이 공부를 잘한대요",
-  day: "오늘도 열심히 일하는 중이에요",
-  sunset: "노을이 예뻐요. 곧 저녁 먹을 시간!",
-  night: "하암… 졸려요. 이제 집에 갈래요",
 };
 
 const JOB_LINES: Partial<Record<PoiKind, string>> = {
@@ -805,47 +731,17 @@ export function villagerLine(ctx: TownTalkContext, villager: TownVillager, roll:
     "어질어질… 살살 내려 주세요",
     `${josa(nickname, "이/가")} 공부할수록 마을이 커져요`,
     "문제를 맞히면 하늘에서 간식 꾸러미가 내려와요",
-    `저는 ${villager.name}예요. 반가워요!`,
-    ...WEATHER_LINES[plan.weather],
+    `저는 ${josa(villager.name, "이에요/예요")}. 반가워요!`,
     SEASON_LINES[plan.season],
-    PHASE_LINES[plan.phase],
+    plan.night ? "하암… 졸려요. 이제 집에 갈래요" : "오늘도 열심히 일하는 중이에요",
   ];
   if (job?.kind === "study" && job.field) {
     const title = ctx.fieldTitles[job.field];
-    lines.push(`${job.label}에서 ${title ? `${title} ` : ""}공부하던 중이었어요`, `${job.label}은 제가 제일 좋아하는 곳이에요`);
+    lines.push(`${job.label}에서 ${title ? `${title} ` : ""}공부하던 중이었어요`, `${josa(job.label, "은/는")} 제가 제일 좋아하는 곳이에요`);
   } else if (job && JOB_LINES[job.kind]) {
     lines.push(JOB_LINES[job.kind]!);
   }
   if (plan.next) lines.push(`${josa(`Lv.${plan.next.level}`, "이/가")} 되면 ${josa(plan.next.names[0], "이/가")} 생긴대요!`);
   else lines.push("우리 마을이 다 지어졌어요. 정말 멋져요!");
-  if (plan.marketDay) lines.push("오늘은 장날! 구경하러 가요");
-  if (plan.festival) lines.push("축제다! 밤엔 불꽃놀이를 한대요");
   return lines[Math.min(lines.length - 1, Math.floor(Math.max(0, roll) * lines.length))];
-}
-
-/** 마을 소식(소식 듣기 버튼). 늘 같은 순서로, 지금 마을에 맞는 것만 */
-export function townNews(ctx: TownTalkContext & { xp: number; deliveredToday: number }): string[] {
-  const { plan, townName } = ctx;
-  const news: string[] = [
-    `${townName} 소식이에요! 지금은 ${plan.tier.name}, 주민 ${plan.population}명과 건물 ${plan.buildings}채가 있어요.`,
-  ];
-  if (ctx.deliveredToday > 0) news.push(`오늘 하늘에서 간식 꾸러미 ${ctx.deliveredToday}개가 배달됐어요. 주민들이 신났어요!`);
-  if (plan.next) {
-    const left = Math.max(0, xpForLevel(plan.next.level) - ctx.xp);
-    news.push(`${josa(`Lv.${plan.next.level}`, "이/가")} 되면 ${josa(plan.next.names.join(", "), "이/가")} 생겨요. ${left.toLocaleString("ko-KR")} XP 남았어요.`);
-  }
-  if (plan.nextTier) news.push(`${josa(`Lv.${plan.nextTier.minLevel}`, "이/가")} 되면 마을이 ${josa(plan.nextTier.name, "(으)로")} 커져요.`);
-  const coming = plan.fields
-    .filter((f) => !f.built && f.xp > 0)
-    .sort((a, b) => b.xp - a.xp)[0];
-  if (coming) {
-    const title = ctx.fieldTitles[coming.field] ?? coming.name;
-    news.push(`${title} 공부를 ${FIELD_BUILDING_XP - coming.xp} XP 더 하면 ${josa(coming.name, "이/가")} 세워져요.`);
-  } else if (!plan.fields.some((f) => f.built)) {
-    news.push(`한 분야를 ${FIELD_BUILDING_XP} XP 넘게 공부하면 그 분야 건물이 마을에 세워져요.`);
-  }
-  news.push(`오늘 날씨는 ${WEATHER_LABEL[plan.weather]}, 계절은 ${SEASON_LABEL[plan.season]}이에요.`);
-  if (plan.marketDay) news.push("주말 장날이에요! 광장에 가판대가 섰어요.");
-  if (plan.festival) news.push("모듈을 끝까지 마친 기념 축제가 열렸어요! 밤하늘에 불꽃이 터져요.");
-  return news;
 }
