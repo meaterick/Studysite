@@ -1,57 +1,53 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import PixelSprite from "./PixelSprite";
-import { CoinIcon, SnackIcon } from "./SnackIcon";
-import EvolutionScene, { buildEvolution, type Evolution } from "./EvolutionScene";
-import { bodyLift, getCompanionDefinition, type CompanionMood } from "@/lib/companion/catalog";
-import {
-  REWARD_SNACK,
-  companionView,
-  isRewardKind,
-  josa,
-  pokeLine,
-  type CompanionView,
-  type RewardSourceKind,
-} from "@/lib/companion/rules";
+import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
+import { CoinIcon, MaterialIcon } from "./PixelIcons";
+import { deliveryToast, isRewardKind, josa, pokeLine, type RewardSourceKind, type VillageView } from "@/lib/companion/rules";
+import { buildLabel, townChange, townProgress } from "@/lib/companion/town";
 import { COIN_NAME, formatCoins } from "@/lib/companion/shop";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
   kind?: string;
-  reward?: CompanionReward;
+  reward?: Partial<CompanionReward>;
 }
 
-interface SnackToast {
+interface DeliveryToast {
   id: number;
   kinds: RewardSourceKind[];
   text: string;
   coins: number;
-  levelUp: string | null;
+  /** "뚝딱! 콩빵집 완공" 같은 마을 소식 줄 */
+  news: string[];
 }
 
 const HIDE_KEY = "meatericked:mini-companion-hidden";
-const REST_MOOD: CompanionMood = "studying";
+const BUILD_COLOR = "#ec8a5d";
+
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.length > 0) : [];
+}
 
 /**
- * 레슨·프로젝트 상단의 작은 콩이.
- * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 간식을 받아먹고(+XP),
- * 레벨이 오르면 알려 주고, 새 모습으로 자라면 진화 장면을 보여 준다.
+ * 레슨·프로젝트 상단의 작은 마을 위젯.
+ * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 건축 자재가 도착했다고 알려 주고(+XP),
+ * 건물이 완공되거나 마을이 커지면 함께 알려 준다. 자재는 다음에 허브에 오면 하늘에서 내려와 주민들이 나른다.
  */
-export default function MiniCompanion({ initial }: { initial: CompanionView }) {
-  const [view, setView] = useState(initial);
-  const [mood, setMood] = useState<CompanionMood>(REST_MOOD);
-  const [toast, setToast] = useState<SnackToast | null>(null);
+export default function MiniCompanion({ initial }: { initial: VillageView }) {
+  const [xp, setXp] = useState(initial.xp);
+  const [mood, setMood] = useState<VillagerMood>("idle");
+  const [toast, setToast] = useState<DeliveryToast | null>(null);
   const [announce, setAnnounce] = useState("");
-  const [evolution, setEvolution] = useState<Evolution | null>(null);
-  const [petLine, setPetLine] = useState<string | null>(null);
-  const [pets, setPets] = useState(0);
+  const [line, setLine] = useState<string | null>(null);
+  const [pokes, setPokes] = useState(0);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [wallet, setWallet] = useState<number | null>(null);
   const timers = useRef({ mood: 0, toast: 0 });
-  const closeEvolution = useCallback(() => setEvolution(null), []);
+  const progress = townProgress(xp);
+  const label = buildLabel(progress);
 
   useEffect(() => {
     try {
@@ -65,42 +61,44 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
   }, []);
 
   useEffect(() => {
-    const characterId = initial.characterId;
-    const nickname = initial.nickname;
     const t = timers.current;
-
-    const react = (next: CompanionMood, ms: number) => {
+    const react = (next: VillagerMood, ms: number) => {
       setMood(next);
       window.clearTimeout(t.mood);
-      t.mood = window.setTimeout(() => setMood(REST_MOOD), ms);
+      t.mood = window.setTimeout(() => setMood("idle"), ms);
     };
 
     const onCompanionEvent = (ev: Event) => {
       const r = (ev as CustomEvent<CompanionEventDetail>).detail?.reward;
-      if (!r || !r.awarded) {
-        react("celebrate", 1200);
+      if (!r || !r.awarded || typeof r.totalXp !== "number") {
+        react("cheer", 1200);
         return;
       }
-      const def = getCompanionDefinition(characterId);
-      setView(companionView(def, r.totalXp, nickname));
+      const total = r.totalXp;
+      const gained = typeof r.gainedXp === "number" ? r.gainedXp : 0;
+      const previous = typeof r.previousXp === "number" ? r.previousXp : Math.max(0, total - gained);
+      setXp((x) => Math.max(x, total));
 
-      const kinds = r.snacks.map((s) => s.kind).filter(isRewardKind);
-      const names = kinds.map((k) => REWARD_SNACK[k].name).join(" · ");
-      const text = `${names || "간식"} 냠냠! +${r.gainedXp} XP`;
-      // 이전 버전 서버가 돌려준 결과에는 콩알이 없을 수 있다(무중단 배포 중).
+      const kinds = (r.snacks ?? []).map((s) => s?.kind).filter((k): k is RewardSourceKind => typeof k === "string" && isRewardKind(k));
+      const text = deliveryToast(kinds, gained);
+      // 무중단 배포 중 이전 버전 서버가 돌려준 결과에는 마을 소식이 없을 수 있으므로 XP로 다시 계산한다.
+      const change = townChange(previous, total);
+      const completed = strings(r.completed).length > 0 ? strings(r.completed) : change.completed;
+      const tierUp = typeof r.tierUp === "string" ? r.tierUp : change.tierUp?.name ?? null;
+      const news = [
+        ...completed.map((name) => `뚝딱! ${name} 완공`),
+        ...strings(r.fieldBuildings).map((name) => `뚝딱! ${name} 완공`),
+        ...(tierUp ? [`마을이 ${josa(tierUp, "(으)로")} 커졌어요!`] : []),
+      ];
       const coins = typeof r.coins === "number" ? r.coins : 0;
-      const levelUp = r.leveledUp ? `Lv.${r.level} 달성!` : null;
-      setToast({ id: Date.now(), kinds, text, coins, levelUp });
+      setToast({ id: Date.now(), kinds, text, coins, news });
       if (typeof r.wallet === "number") setWallet(r.wallet);
-      const coinText = coins > 0 ? ` ${COIN_NAME} ${coins}개 획득.` : "";
-      setAnnounce(`${text}.${coinText}${levelUp ? ` ${levelUp}` : ""}`);
+      // 화면 읽기 프로그램용 문장: 이미 !·.·?로 끝나는 줄에는 마침표를 덧붙이지 않는다.
+      const sentences = [text, ...(coins > 0 ? [`${COIN_NAME} ${coins}개 획득`] : []), ...news];
+      setAnnounce(sentences.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(" "));
       window.clearTimeout(t.toast);
-      t.toast = window.setTimeout(() => setToast(null), r.leveledUp ? 3600 : 2600);
-      react("celebrate", r.leveledUp ? 3200 : 2200);
-
-      if (r.evolved) {
-        setEvolution(buildEvolution(characterId, nickname, r.previousStage, r.stage));
-      }
+      t.toast = window.setTimeout(() => setToast(null), news.length ? 4200 : 2600);
+      react("cheer", news.length ? 3200 : 2000);
     };
 
     window.addEventListener("meatericked:companion-event", onCompanionEvent);
@@ -109,9 +107,9 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
       window.clearTimeout(t.mood);
       window.clearTimeout(t.toast);
     };
-  }, [initial.characterId, initial.nickname]);
+  }, []);
 
-  // 상태 카드도 Esc로 닫는다.
+  // 펼친 카드도 Esc로 닫는다.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -132,13 +130,13 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
     }
   };
 
-  const pet = () => {
-    const n = pets + 1;
-    setPets(n);
-    setPetLine(pokeLine(view.stage, n, Math.random()));
-    setMood("love");
+  const poke = () => {
+    const n = pokes + 1;
+    setPokes(n);
+    setLine(pokeLine(n, Math.random()));
+    setMood("cheer");
     window.clearTimeout(timers.current.mood);
-    timers.current.mood = window.setTimeout(() => setMood(REST_MOOD), 1400);
+    timers.current.mood = window.setTimeout(() => setMood("idle"), 1400);
   };
 
   if (hidden) {
@@ -146,10 +144,10 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
       <button
         type="button"
         onClick={() => toggleHide(false)}
-        title={`${view.nickname} 다시 보이기`}
+        title={`${initial.name} 공사 현황 다시 보이기`}
         className="rounded-lg border border-[var(--border-hairline)] px-2 py-1 font-mono text-[11px] text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
       >
-        Lv.{view.level}
+        {progress.current ? `공사 ${progress.pct}%` : "완공"}
       </button>
     );
   }
@@ -160,16 +158,16 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={`도트 파트너 ${view.nickname}(${view.stageName}) Lv.${view.level}, ${view.xp} XP`}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-0.5 pl-0.5 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
+        aria-label={`${initial.name} 공사 현황: ${label}${progress.current ? ` ${progress.pct}%` : ""}, 누적 ${progress.xp.toLocaleString()} XP`}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
       >
-        <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={1} lift={bodyLift(view.body)} alt="" />
+        <VillagerSprite mood={mood} scale={2} />
         <span className="hidden flex-col items-start gap-1 leading-none sm:flex">
-          <span className="font-mono text-[11px] font-semibold tabular-nums text-ink">Lv.{view.level}</span>
-          <span className="block h-1 w-12 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]">
+          <span className="max-w-[7.5rem] truncate text-[11px] font-semibold text-ink">{progress.current ? progress.current.name : "완공!"}</span>
+          <span className="block h-1 w-14 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]">
             <span
               className="block h-full rounded-full transition-[width] duration-700"
-              style={{ width: `${Math.max(6, view.levelPct)}%`, background: view.accentColor }}
+              style={{ width: `${Math.max(6, progress.pct)}%`, background: BUILD_COLOR }}
             />
           </span>
         </span>
@@ -179,7 +177,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
         {announce}
       </span>
 
-      {/* 간식 토스트 */}
+      {/* 자재 도착 알림 */}
       {toast && (
         <div
           key={toast.id}
@@ -188,7 +186,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
         >
           <span className="flex -space-x-1.5">
             {toast.kinds.map((k, i) => (
-              <SnackIcon key={`${k}-${i}`} kind={k} scale={2} />
+              <MaterialIcon key={`${k}-${i}`} kind={k} scale={2} />
             ))}
           </span>
           <span className="flex flex-col gap-0.5">
@@ -198,12 +196,16 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
                 <CoinIcon scale={1} /> {COIN_NAME} +{formatCoins(toast.coins)}
               </span>
             )}
-            {toast.levelUp && <span className="font-mono text-[11px] font-bold text-[var(--accent)]">★ {toast.levelUp}</span>}
+            {toast.news.map((n) => (
+              <span key={n} className="text-[11px] font-bold text-[var(--accent)]">
+                ★ {n}
+              </span>
+            ))}
           </span>
         </div>
       )}
 
-      {/* 눌렀을 때 펼쳐지는 상태 카드 */}
+      {/* 눌렀을 때 펼쳐지는 공사 현황 카드 */}
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
@@ -211,44 +213,40 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={pet}
-                aria-label={`${view.nickname} 쓰다듬기`}
-                className="shrink-0 rounded-xl border border-[var(--border-hairline)] p-1 transition hover:border-[var(--border-strong)]"
-                style={{ background: `color-mix(in srgb, ${view.accentColor} 14%, var(--surface-card-2))` }}
+                onClick={poke}
+                aria-label="심부름꾼에게 인사하기"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
               >
-                <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={2} lift={bodyLift(view.body)} alt="" />
+                <VillagerSprite mood={mood} scale={3} />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink">
-                  {view.nickname} <span className="text-xs font-medium text-ink-muted">{view.stageName}</span>
-                </p>
-                <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-secondary">
-                  Lv.{view.level} · {view.xp.toLocaleString()} XP
-                </p>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]">
-                  <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(5, view.levelPct)}%`, background: view.accentColor }} />
-                </div>
-                <p className="mt-1 text-[11px] text-ink-muted">
-                  {view.isMaxLevel ? "최고 레벨이에요!" : `다음 레벨까지 ${view.xpToNextLevel.toLocaleString()} XP`}
+                <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
+                <p className="mt-0.5 text-xs text-ink-secondary">
+                  {progress.tier.name} · <span className="font-mono tabular-nums">{progress.xp.toLocaleString()} XP</span>
                 </p>
               </div>
             </div>
-            {view.nextStageName && (
-              <p className="mt-3 rounded-lg bg-[var(--surface-card-2)] px-2.5 py-1.5 text-[11px] text-ink-secondary">
-                다음 모습 <strong className="text-ink">{view.nextStageName}</strong> · Lv.{view.nextStageLevel}
+            <div className="mt-3">
+              <p className="flex items-baseline justify-between gap-2 text-[11px]">
+                <span className="font-semibold text-ink">{label}</span>
+                {progress.current && <span className="font-mono tabular-nums text-ink-muted">{progress.xpLeft.toLocaleString()} XP 남음</span>}
               </p>
-            )}
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]">
+                <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(5, progress.pct)}%`, background: BUILD_COLOR }} />
+              </div>
+            </div>
             {wallet !== null && (
-              <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-ink-secondary">
+              <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-ink-secondary">
                 <CoinIcon scale={1} /> 지갑에 {COIN_NAME} <strong className="tabular-nums text-ink">{formatCoins(wallet)}</strong>개
               </p>
             )}
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
-              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 내 학습 허브에서 간식을 사 주거나 콩 마을을 꾸밀 수 있어요!`}
+              {line ??
+                `문제를 처음 맞힐 때마다 건축 자재와 ${josa(COIN_NAME, "을/를")} 받아요. 허브에 가면 자재가 하늘에서 내려오고, 주민들이 날라서 마을을 지어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
-                내 학습 허브 →
+                마을 보러 가기 →
               </Link>
               <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink">
                 접어두기
@@ -257,9 +255,6 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
           </div>
         </>
       )}
-
-      {/* 진화 장면 */}
-      {evolution && <EvolutionScene evolution={evolution} onClose={closeEvolution} />}
     </div>
   );
 }

@@ -75,31 +75,42 @@ try {
     await new Promise((r) => setTimeout(r, 100));
   }
   assert.equal(ready, true);
-  // Equal 9-field catalog, landing, logged-in Hub with pixel companion, search, 2-column split lesson, and legacy 308 redirects.
+  // Equal 9-field catalog, landing, logged-in Hub with the pixel village, search, 2-column split lesson, and legacy 308 redirects.
   const landingRes = await request("/");
   assert.equal(landingRes.status, 200);
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
-  assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
-  assert.equal((await request("/sprites/characters/kongi/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
-  assert.equal((await request("/sprites/snacks.png")).status, 200, "public snack icons serve cleanly");
-  for (const sprite of ["/sprites/town/villagers.png", "/sprites/town/campfire.png", "/sprites/town/tent.png", "/sprites/town/tree-round.png", "/sprites/coin.png", "/sprites/treats.png"]) {
-    assert.equal((await request(sprite)).status, 200, `companion town sprite serves cleanly: ${sprite}`);
+  assert.ok(landingHtml.includes("PIXEL VILLAGE BUILDER"), "public landing previews the village builder");
+  assert.ok(landingHtml.includes("콩 주민들이 마을을 짓는 모습"), "public landing shows a live village strip");
+  for (const sprite of [
+    "/sprites/materials.png",
+    "/sprites/town/villagers.png",
+    "/sprites/town/crates.png",
+    "/sprites/town/scaffold.png",
+    "/sprites/town/site-pile.png",
+    "/sprites/town/campfire.png",
+    "/sprites/town/tent.png",
+    "/sprites/town/tree-round.png",
+    "/sprites/coin.png",
+    "/sprites/treats.png",
+  ]) {
+    assert.equal((await request(sprite)).status, 200, `village sprite serves cleanly: ${sprite}`);
   }
 
   const hubRes = await request("/", { cookie: cookies.member });
   assert.equal(hubRes.status, 200);
   const hubHtml = await hubRes.text();
   assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
-  assert.ok(hubHtml.includes("꼼지락 씨앗"), "logged-in hub renders Stage 1 pixel companion");
-  assert.ok(hubHtml.includes("다음 레벨까지 진행률"), "logged-in hub shows one progress bar to the next level");
+  assert.ok(hubHtml.includes("콩 마을"), "logged-in hub shows the learner's village");
+  assert.ok(hubHtml.includes("장작더미 짓는 중"), "a new village starts by building the woodpile");
+  assert.ok(hubHtml.includes("지금 짓는 건물의 공사 진행률"), "logged-in hub shows one construction progress bar");
   assert.ok(hubHtml.includes("콩알"), "logged-in hub shows the coin wallet");
-  assert.ok(hubHtml.includes("간식 주기"), "logged-in hub lets the user feed the companion");
+  assert.ok(hubHtml.includes("간식 돌리기"), "logged-in hub lets the user share treats with the villagers");
   assert.ok(hubHtml.includes("상점 열기"), "logged-in hub opens the coin shop from the wallet chip");
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
-  assert.ok(hubHtml.includes("모닥불 야영지"), "logged-in hub shows the companion's pixel town at its first tier");
-  assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("쓰다듬기"), "logged-in hub lets the companion roam from its info box");
-  assert.ok(hubHtml.includes('data-kong-perch="field"'), "field cards are perches the companion can visit");
+  assert.ok(hubHtml.includes("모닥불 야영지"), "logged-in hub shows the village at its first tier");
+  assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("심부름꾼"), "the courier villager roams from the info box");
+  assert.ok(hubHtml.includes('data-kong-perch="field"'), "field cards are perches the courier can visit");
 
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);
@@ -134,7 +145,7 @@ try {
   assert.ok(splitHtml.includes('id="check-heading"'), "split lesson renders the check questions");
   assert.ok(splitHtml.includes('id="practice-heading"'), "split lesson renders the coding exercises");
   assert.ok(splitHtml.includes('id="predict-heading"'), "split lesson renders the output predictions");
-  assert.ok(splitHtml.includes("도트 파트너"), "split lesson mounts live MiniCompanion widget");
+  assert.ok(splitHtml.includes("공사 현황"), "split lesson mounts the live village widget");
   assert.ok(splitHtml.includes("실습 접기"), "split lesson includes collapsible workbench toggle");
 
   // Module project workspace renders cleanly at the new route without legacy upload controls.

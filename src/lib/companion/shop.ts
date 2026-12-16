@@ -1,10 +1,10 @@
 import type { RewardSourceKind } from "./rules";
 
-// 콩알(가상 화폐)과 콩알 상점 목록(간식·마을 꾸미기·마을 풍경). 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
+// 콩알(가상 화폐)과 콩알 상점 목록(주민 간식·마을 꾸미기·마을 풍경). 서버와 브라우저가 함께 쓰는 값과 순수 함수만 둔다.
 //
 // - 콩알은 자동 채점 문항을 "처음" 맞힐 때 경험치와 함께 받는다(다시 풀어도 두 번 받지 않는다).
 // - 받은 콩알은 사라지지 않는다. 줄어드는 때는 사용자가 상점에서 직접 무언가를 살 때뿐이다(무처벌 원칙).
-// - 간식은 사서 콩이에게 먹이면 경험치가 오르고, 꾸미기 소품과 테마는 한 번 사면 계속 쓴다.
+// - 간식은 사서 콩 주민들에게 돌리면 힘이 나서 공사가 그만큼(경험치) 더 진행된다. 꾸미기 소품과 테마는 한 번 사면 계속 쓴다.
 
 export const COIN_NAME = "콩알";
 
@@ -31,7 +31,7 @@ export interface TreatItem {
   id: TreatId;
   name: string;
   price: number;
-  /** 먹였을 때 오르는 경험치 */
+  /** 주민들에게 돌렸을 때 더 진행되는 공사(경험치) */
   xp: number;
   /** public/sprites/treats.png 안의 순서(generate-world.py의 TREATS와 같다) */
   icon: number;
@@ -145,13 +145,13 @@ export function formatCoins(n: number): string {
   return Math.max(0, Math.floor(Number.isFinite(n) ? n : 0)).toLocaleString("ko-KR");
 }
 
-/** 간식을 먹을 때 콩이가 하는 말. roll은 0 이상 1 미만. */
+/** 주민들이 간식을 나눠 먹고 하는 말. roll은 0 이상 1 미만. */
 export function eatLine(treat: TreatItem, roll: number): string {
   const lines = [
-    `${treat.name} 냠냠! 고마워요`,
-    `와, ${treat.name}! 제일 좋아해요`,
-    `${treat.name} 먹고 힘이 쑥쑥!`,
-    "배가 든든해졌어요. 같이 공부해요!",
+    `${treat.name} 냠냠! 다들 고마워해요`,
+    `${treat.name} 먹고 힘이 쑥쑥! 영차영차!`,
+    `와, ${treat.name}! 망치질이 빨라졌어요`,
+    "배가 든든해졌어요. 공사 계속할게요!",
   ];
   return lines[Math.min(lines.length - 1, Math.floor(Math.max(0, roll) * lines.length))];
 }

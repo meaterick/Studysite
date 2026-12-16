@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { FIELDS, getField, type Field } from "@/content/catalog";
 import { getLesson } from "@/content/course";
@@ -6,14 +7,16 @@ import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
-import { getCompanionDefinition } from "@/lib/companion/catalog";
-import { companionGreeting, josa } from "@/lib/companion/rules";
+import { REWARD_KINDS, REWARD_LABEL, REWARD_MATERIAL, villageGreeting } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
 import { getWorldSnapshot } from "@/lib/companion/economy";
 import { startOfTodayKst } from "@/lib/companion/time";
-import { townSeed } from "@/lib/companion/town";
+import { BUILD_ORDER, FIELD_BUILDING_XP, FIELD_ORDER, TOWN_TIERS, townProgress, townSeed } from "@/lib/companion/town";
+import { TOWN_SEEN_COOKIE, parseTownSeen, townSeenCookie } from "@/lib/companion/townCookie";
 import PixelStage from "@/components/companion/PixelStage";
-import PixelSprite from "@/components/companion/PixelSprite";
+import TownShowcase from "@/components/companion/TownShowcase";
+import { MaterialIcon } from "@/components/companion/PixelIcons";
+import type { TownCrate } from "@/components/companion/TownStrip";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
@@ -45,7 +48,7 @@ function resolveResumeLesson(field: Field, lastLessonId: string, record: ReturnT
   );
 }
 
-function LearningHub({ userId, userName }: { userId: string; userName: string }) {
+async function LearningHub({ userId, userName }: { userId: string; userName: string }) {
   const record = getLearningRecord(userId);
   const world = getWorldSnapshot(userId);
   const now = world.now;
@@ -62,26 +65,31 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
     .filter((x): x is NonNullable<typeof x> => !!x && x.xp > 0)
     .sort((a, b) => b.xp - a.xp);
 
-  const greeting = companionGreeting({
-    stage: snapshot.stage,
-    xp: snapshot.xp,
+  // 콩 마을: 지난번 허브에 온 뒤 받은 보상(최근 6건까지)은 하늘에서 내려오는 건축 자재가 된다.
+  // 어디까지 봤는지는 쿠키가 기억한다(처음이거나 다른 사람의 쿠키면 오늘 받은 보상만 내려온다).
+  const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
+  const seenMs = parseTownSeen((await cookies()).get(TOWN_SEEN_COOKIE)?.value, townKey);
+  const todayMs = Date.parse(startOfTodayKst(now));
+  const rewards = snapshot.recentRewards
+    .map((r) => ({ r, ms: Date.parse(r.createdAt) }))
+    .filter((x) => Number.isFinite(x.ms) && x.r.xpDelta > 0);
+  const crates: TownCrate[] = rewards
+    .filter(({ ms }) => (seenMs === null ? ms >= todayMs : ms > seenMs))
+    .reverse()
+    .map(({ r }) => ({ id: `${r.sourceKind}:${r.sourceId}`, kind: r.sourceKind, field: r.fieldSlug, xp: r.xpDelta }));
+  const newestMs = rewards.reduce((m, x) => Math.max(m, x.ms), 0);
+  const seenCookie = newestMs > 0 && newestMs !== seenMs ? townSeenCookie(townKey, newestMs) : null;
+
+  // 인사말은 자재가 닿기 전 마을(처음 그리는 모습)에 맞춘다.
+  const shownXp = Math.max(0, snapshot.xp - crates.reduce((n, c) => n + c.xp, 0));
+  const greeting = villageGreeting({
+    tier: townProgress(shownXp).tier.tier,
+    xp: shownXp,
     userName,
     topFieldTitle: affinities[0]?.title,
     sleepy: snapshot.sleepy,
     seed: snapshot.greetingSeed,
   });
-
-  // 콩 마을: 최근 보상은 하늘에서 내려오는 간식 꾸러미가 된다. 본 꾸러미는 브라우저가 기억한다(사용자마다 다른 이름).
-  const todayStart = startOfTodayKst(now);
-  const parcels = snapshot.recentRewards.map((r) => ({
-    id: `${r.sourceKind}:${r.sourceId}`,
-    kind: r.sourceKind,
-    field: r.fieldSlug,
-    xp: r.xpDelta,
-    at: r.createdAt,
-    today: r.createdAt >= todayStart,
-  }));
-  const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
 
   // 내 학습 분야: 핀 고정되었거나 자동 채점 진행 이력이 있는 분야(최근 활동 순)
   const myFields = FIELDS.filter((f) => {
@@ -116,10 +124,10 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         </div>
       </div>
 
-      {/* 콩이와 콩 마을 */}
+      {/* 콩 마을: 문제를 풀면 자재가 내려오고 주민들이 마을을 짓는다 */}
       <PixelStage
         userName={userName}
-        view={snapshot.view}
+        village={snapshot.village}
         greeting={greeting}
         sleepy={snapshot.sleepy}
         affinities={affinities}
@@ -127,7 +135,8 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
         inventory={world.inventory}
         now={now}
         townSeed={townSeed(townKey)}
-        parcels={parcels}
+        crates={crates}
+        seenCookie={seenCookie}
         storageKey={`kong-town:${townKey}`}
       />
 
@@ -271,10 +280,9 @@ function LearningHub({ userId, userName }: { userId: string; userName: string })
 }
 
 function PublicLanding() {
-  const def = getCompanionDefinition();
   const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
   const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
-  const showcaseMoods = ["idle", "love", "celebrate", "studying", "idle", "celebrate"] as const;
+  const fieldTitles = Object.fromEntries(FIELDS.map((f) => [f.slug, f.title]));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -287,10 +295,10 @@ function PublicLanding() {
             <br />
             브라우저에서 바로 실습하며
             <br />
-            <span className="text-[var(--accent)]">함께 성장</span>하세요
+            <span className="text-[var(--accent)]">마을을 지으며</span> 배우세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 작은 {josa(def.species, "이/가")} 공부 간식을 받아먹고 머리에 새싹을 틔우며 쑥쑥 자랍니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 하늘에서 건축 자재가 내려오고, 작은 콩 주민들이 그걸 날라 나만의 마을을 한 채씩 지어 갑니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -305,31 +313,30 @@ function PublicLanding() {
           </p>
         </div>
 
-        {/* 콩이 성장 미리보기 카드 */}
+        {/* 콩 마을 짓기 미리보기 카드 */}
         <div className="glass-card relative overflow-hidden p-6">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-mono font-bold text-ink">PIXEL PARTNER EVOLUTION</span>
+            <span className="font-mono font-bold text-ink">PIXEL VILLAGE BUILDER</span>
             <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
-              {def.stages.length} STAGES · 무처벌 성장
+              건물 {BUILD_ORDER.length + FIELD_ORDER.length}채 · {TOWN_TIERS.length}단계
             </span>
           </div>
-          <ol
-            className="mt-4 grid grid-cols-3 gap-x-2 gap-y-3 rounded-2xl p-4 text-center ring-1 ring-[var(--border-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-            style={{
-              background:
-                "linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface-card-2)) 0%, var(--surface-card-2) 100%)",
-            }}
-          >
-            {def.stages.map((st, idx) => (
-              <li key={st.stage} className="flex flex-col items-center">
-                <PixelSprite spriteUrl={st.spriteUrl} mood={showcaseMoods[idx % showcaseMoods.length]} scale={2} alt={st.name} />
-                <span className="mt-1 font-mono text-[10px] font-bold text-ink-muted">Lv.{st.minLevel}</span>
-                <span className="text-[11px] font-semibold text-ink">{st.name}</span>
+          <div className="-mx-2 mt-3">
+            <TownShowcase fieldTitles={fieldTitles} />
+          </div>
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+            {REWARD_KINDS.map((kind) => (
+              <li key={kind} className="flex items-center gap-1.5 text-[11px] leading-tight">
+                <MaterialIcon kind={kind} scale={1} />
+                <span className="min-w-0">
+                  <span className="font-semibold text-ink">{REWARD_MATERIAL[kind].name}</span>
+                  <span className="block text-[10px] text-ink-muted">{REWARD_LABEL[kind]}</span>
+                </span>
               </li>
             ))}
-          </ol>
+          </ul>
           <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
-            확인 문제는 쿠키, 출력 예측은 딸기, 코딩 실습은 컵케이크! 문제를 처음 맞힐 때마다 {josa(def.species, "이/가")} 간식을 받아먹고 레벨이 올라요. 이름도 지어 주고 쓰다듬어 줄 수 있어요. 며칠 쉬었다 와도 경험치는 줄지 않고, 낮잠을 자며 기다립니다.
+            문제를 처음 맞힐 때마다 자재가 내려오고, 주민들이 공사장으로 날라 오두막·빵집·여관을 차례로 지어요. 한 분야에서 {FIELD_BUILDING_XP} XP를 모으면 파이썬 학당 같은 그 분야 건물도 생겨요. 며칠 쉬어도 지은 건물은 그대로예요.
           </p>
         </div>
       </section>
@@ -347,7 +354,7 @@ function PublicLanding() {
           },
           {
             title: "재도전과 즉각 피드백",
-            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 ${josa(def.species, "이/가")} 간식을 받아먹으며 바로 기뻐합니다.`,
+            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 곧바로 마을에 건축 자재가 도착합니다.`,
           },
         ].map((item) => (
           <div key={item.title} className="glass-card p-5">
