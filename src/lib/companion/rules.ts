@@ -1,9 +1,9 @@
 import type { CompanionDefinition, CompanionStageMeta } from "./catalog";
 
-// 콩룡 성장 규칙. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다(DB·세션 접근 금지).
+// 새싹콩(콩이) 성장 규칙. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다(DB·세션 접근 금지).
 //
 // - 경험치(XP)는 자동 채점 문항을 "처음" 맞힐 때만 쌓이고 절대 줄지 않는다(무처벌 원칙).
-// - 레벨은 XP = 10 × (레벨 − 1)² 곡선을 따른다. 첫 정답에 바로 Lv.2, 첫 레슨 안에 알이 깨어나고,
+// - 레벨은 XP = 10 × (레벨 − 1)² 곡선을 따른다. 첫 정답에 바로 Lv.2, 첫 레슨 안에 씨앗에서 새싹이 돋고,
 //   커리큘럼 전체(약 2.8만 XP)를 마치면 Lv.50을 넘는다. 진화 단계는 레벨 문턱으로 정한다.
 
 export type RewardSourceKind =
@@ -38,7 +38,7 @@ export interface SnackInfo {
   icon: number;
 }
 
-/** 보상마다 콩룡이 받아먹는 간식. 아이콘 순서는 generate-sprites.py의 SNACKS와 같다. */
+/** 보상마다 콩이가 받아먹는 간식. 아이콘 순서는 generate-sprites.py의 SNACKS와 같다. */
 export const REWARD_SNACK: Record<RewardSourceKind, SnackInfo> = {
   check_pass: { name: "쿠키", icon: 0 },
   predict_pass: { name: "딸기", icon: 1 },
@@ -163,6 +163,8 @@ export interface CompanionView {
   tagline: string;
   spriteUrl: string;
   accentColor: string;
+  /** 프레임 안 몸 크기(그림 px). catalog.ts의 body와 같다 */
+  body: { width: number; height: number };
   nextStageName?: string;
   nextStageLevel?: number;
   xpToNextStage: number;
@@ -186,6 +188,7 @@ export function companionView(def: CompanionDefinition, xp: number, nickname: st
     tagline: g.stage.tagline,
     spriteUrl: g.stage.spriteUrl,
     accentColor: g.stage.accentColor,
+    body: g.stage.body,
     nextStageName: g.nextStage?.name,
     nextStageLevel: g.nextStage?.minLevel,
     xpToNextStage: g.xpToNextStage,
@@ -265,7 +268,7 @@ function finalJong(word: string): number | null {
 
 export type JosaPair = "이/가" | "을/를" | "은/는" | "와/과" | "아/야" | "(으)로" | "이에요/예요";
 
-/** 받침에 따라 알맞은 조사를 붙인다. 예: josa("콩이", "이/가") → "콩이가", josa("콩룡", "(으)로") → "콩룡으로" */
+/** 받침에 따라 알맞은 조사를 붙인다. 예: josa("콩이", "이/가") → "콩이가", josa("새싹콩", "(으)로") → "새싹콩으로" */
 export function josa(word: string, pair: JosaPair): string {
   const jong = finalJong(word);
   const has = jong !== null && jong !== 0;
@@ -291,34 +294,34 @@ export function josa(word: string, pair: JosaPair): string {
 
 const STAGE_LINES: Record<number, string[]> = {
   1: [
-    "톡톡! 알 속에서 다 듣고 있어요. 문제를 풀어 주면 힘이 나요.",
-    "꼼지락꼼지락… 조금만 더 하면 껍질을 깨고 나갈 수 있을 것 같아요!",
-    "오늘은 어떤 걸 배워요? 알 속에서 귀 쫑긋 세우고 있을게요.",
+    "톡톡! 씨앗 속에서 다 듣고 있어요. 문제를 풀어 주면 힘이 나요.",
+    "꼼지락꼼지락… 조금만 더 하면 머리에서 새싹이 쏙 돋을 것 같아요!",
+    "오늘은 어떤 걸 배워요? 꼼지락거리며 기다리고 있을게요.",
   ],
   2: [
-    "알껍질 모자 어때요? 제 보물 1호예요!",
+    "머리에 떡잎이 났어요! 제 보물 1호예요.",
     "어디서 쿠키 냄새가 나요… 확인 문제 하나 풀어 볼까요?",
     "같이 공부하면 무럭무럭 자랄 거예요!",
   ],
   3: [
-    "뿔이 간질간질해요. 쑥쑥 자라는 중인가 봐요!",
-    "스카프 펄럭! 오늘은 어떤 분야를 탐험해 볼까요?",
-    "작은 날개로 파닥파닥, 한 레슨씩 날아가 봐요!",
+    "새싹이 간질간질해요. 쑥쑥 자라는 중인가 봐요!",
+    "목도리 펄럭! 오늘은 어떤 분야를 탐험해 볼까요?",
+    "한 레슨씩 물 주듯이, 새싹을 키워 봐요!",
   ],
   4: [
     "안경 닦아 두었어요. 오늘도 한 레슨 같이 읽어요!",
     "예전에 푼 문제를 다시 풀면 더 오래 기억난대요.",
-    "모범생 콩룡 출석했습니다!",
+    "모범생 새싹콩 출석했습니다!",
   ],
   5: [
     "박사가 되어도 배울 건 끝이 없네요. 그래서 더 재밌어요!",
-    "학사모가 살짝 무겁지만… 그래도 멋지죠?",
+    "학사모가 살짝 무겁지만… 새싹이 받쳐 줘요!",
     "새로운 분야에 도전해 보는 건 어때요? 제가 응원할게요.",
   ],
   6: [
     "배운 것들이 별처럼 반짝여요. 함께 와 줘서 고마워요!",
-    "별빛 날개로 어디든 갈 수 있어요. 다음 목적지는요?",
-    "전설이 되어도 간식은 여전히 좋아요. 헤헤.",
+    "새싹 끝에 별꽃이 피었어요. 다음엔 어디로 가 볼까요?",
+    "별빛 콩이 되어도 간식은 여전히 좋아요. 헤헤.",
   ],
 };
 
@@ -335,7 +338,7 @@ export interface GreetingContext {
 export function companionGreeting(ctx: GreetingContext): string {
   if (ctx.sleepy) return "쿨쿨… 새근새근… (눌러서 깨워 주세요)";
   if (ctx.xp === 0) {
-    return "안녕하세요! 아직 알 속이지만 다 들려요. 문제를 하나 풀어 주면 빼꼼 얼굴을 보여 드릴게요!";
+    return "안녕하세요! 아직 작은 씨앗이지만 다 들려요. 문제를 풀어 주면 머리에서 새싹이 쏙 돋을 거예요!";
   }
   const lines = STAGE_LINES[ctx.stage] ?? STAGE_LINES[1];
   const seed = Math.abs(Math.floor(ctx.seed ?? 0));
@@ -356,12 +359,12 @@ const POKE_LINES = [
 ];
 
 const STAGE_POKE: Record<number, string[]> = {
-  1: ["알이 따끈따끈해졌어요!", "톡! 톡! 여기 있어요!"],
-  2: ["모자는 만지면 안 돼요~ 헤헤", "냠냠 간식 주시는 거예요?"],
-  3: ["뿔은 말랑말랑해요. 만져 보실래요?", "날개가 저절로 파닥거려요!"],
-  4: ["앗, 안경이 비뚤어졌어요!", "책 읽던 중이었는데… 좋아요!"],
+  1: ["씨앗이 따끈따끈해졌어요!", "톡! 톡! 여기 있어요!"],
+  2: ["떡잎은 살살 만져 주세요~ 헤헤", "냠냠 간식 주시는 거예요?"],
+  3: ["새싹이 간질간질해요!", "목도리가 펄럭펄럭~"],
+  4: ["앗, 책 떨어뜨릴 뻔했어요!", "책 읽던 중이었는데… 좋아요!"],
   5: ["박사님도 쓰다듬는 건 좋아해요.", "학사모 술이 흔들흔들~"],
-  6: ["별가루가 반짝반짝 흩날려요!", "별 왕관이 더 밝게 빛나요!"],
+  6: ["별가루가 반짝반짝 흩날려요!", "별꽃이 더 밝게 빛나요!"],
 };
 
 export const POKE_COMBO = 5;

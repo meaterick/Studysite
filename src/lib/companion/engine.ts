@@ -21,7 +21,7 @@ import {
 import { COIN_REWARD } from "./shop";
 import { kstDayNumber } from "./time";
 
-/** 마지막 학습 뒤 이만큼 지나면 홈에서 콩룡이 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+/** 마지막 학습 뒤 이만큼 지나면 홈에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 export interface UserFieldEntry {
@@ -70,7 +70,7 @@ export interface RewardGrantResult {
   totalXp: number;
 }
 
-/** 문항 통과 보상과 그에 이어 받은 모듈·분야 완주 보상을 합친 결과. 브라우저의 콩룡 위젯이 그대로 쓴다. */
+/** 문항 통과 보상과 그에 이어 받은 모듈·분야 완주 보상을 합친 결과. 브라우저의 콩이 위젯이 그대로 쓴다. */
 export interface CompanionReward extends GrowthChange {
   awarded: boolean;
   snacks: { kind: RewardSourceKind; xp: number; coins: number }[];
@@ -310,7 +310,7 @@ export function awardCompanionReward(
   };
 }
 
-/** 콩룡에게 이름을 지어 준다. 빈 이름이면 기본 이름으로 돌아간다. 실제로 쓰이는 이름을 돌려준다. */
+/** 콩이에게 이름을 지어 준다. 빈 이름이면 기본 이름으로 돌아간다. 실제로 쓰이는 이름을 돌려준다. */
 export function renameCompanion(userId: string, rawNickname: unknown): string {
   const nickname = sanitizeNickname(rawNickname);
   const now = new Date().toISOString();

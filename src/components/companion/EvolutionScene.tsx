@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PixelSprite from "./PixelSprite";
-import { getCompanionDefinition } from "@/lib/companion/catalog";
+import { bodyLift, getCompanionDefinition } from "@/lib/companion/catalog";
 import { evolutionMessage } from "@/lib/companion/rules";
 
 export interface Evolution {
   from: string;
   to: string;
+  /** 몸을 빛 가운데에 두려고 위로 올리는 그림 px */
+  fromLift: number;
+  toLift: number;
   stageName: string;
   tagline: string;
   message: string;
@@ -27,6 +30,8 @@ export function buildEvolution(characterId: string, nickname: string, previousSt
   return {
     from: from.spriteUrl,
     to: to.spriteUrl,
+    fromLift: bodyLift(from.body),
+    toLift: bodyLift(to.body),
     stageName: to.name,
     tagline: to.tagline,
     message: evolutionMessage(nickname, to.name),
@@ -76,9 +81,9 @@ export default function EvolutionScene({ evolution, onClose }: { evolution: Evol
             style={{ background: `radial-gradient(closest-side, color-mix(in srgb, ${evolution.accent} 55%, transparent), transparent)` }}
           />
           {phase === "flash" ? (
-            <PixelSprite key="from" spriteUrl={evolution.from} mood="idle" scale={4} alt="" className="companion-evo-flash relative" />
+            <PixelSprite key="from" spriteUrl={evolution.from} mood="idle" scale={4} lift={evolution.fromLift} alt="" className="companion-evo-flash relative" />
           ) : (
-            <PixelSprite key="to" spriteUrl={evolution.to} mood="celebrate" scale={4} alt={evolution.stageName} className="relative" />
+            <PixelSprite key="to" spriteUrl={evolution.to} mood="celebrate" scale={4} lift={evolution.toLift} alt={evolution.stageName} className="relative" />
           )}
         </div>
         <p

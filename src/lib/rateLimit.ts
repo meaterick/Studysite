@@ -23,7 +23,7 @@ export const RATE_RULES = {
   draftSave: { burst: 10, perSecond: 1 },
   checkAnswer: { burst: 20, perSecond: 1 / 2 },
   learningWrite: { burst: 20, perSecond: 1 / 2 },
-  /** 콩알 상점에서 간식을 사 먹이거나 콩룡 마을을 꾸밀 때(학습 제출과 따로 센다) */
+  /** 콩알 상점에서 간식을 사 먹이거나 콩 마을을 꾸밀 때(학습 제출과 따로 센다) */
   companionShop: { burst: 30, perSecond: 1 },
   /** 제출 기록에서 이전 제출본의 작업 공간을 펼쳐 볼 때 */
   notebookRead: { burst: 20, perSecond: 1 },

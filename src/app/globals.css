@@ -677,7 +677,7 @@ body,
   image-rendering: pixelated;
 }
 
-/* 콩룡(도트 파트너): 아직 만나지 못한 성장 단계는 실루엣으로만 보여 준다. */
+/* 콩이(도트 파트너): 아직 만나지 못한 성장 단계는 실루엣으로만 보여 준다. */
 .sprite-silhouette {
   filter: brightness(0);
   opacity: 0.2;
@@ -693,7 +693,7 @@ body,
   opacity: 0.14;
 }
 
-/* 콩룡 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
+/* 콩이 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
 @media (prefers-reduced-motion: no-preference) {
   .companion-heart {
     animation: companion-heart 1s ease-out forwards;
@@ -1103,7 +1103,7 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩룡 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을.
+   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을.
    모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
    겹치는 순서(띠 안): 건물·나무·소품·주민 깊이순 · 꾸러미 300 · 글자 350 · 말풍선 380 · 드는 주민 400
    ────────────────────────────────────────────────────────────── */
@@ -1257,8 +1257,9 @@ html[data-motion="full"] body:has(.journey) header {
 }
 
 /* ──────────────────────────────────────────────────────────────
-   콩룡(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니는 도트 친구.
+   콩이(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니는 도트 친구.
    스크립트가 transform으로 옮긴다. 처음(서버 그림)에는 정보 상자 윗변, 마을 모닥불 오른쪽에 선다.
+   --kong-w·--kong-h는 단계마다 다른 몸 크기(CSS px)다. 말풍선·머리 위 효과·누르는 자리가 몸에 붙어 다닌다.
    ────────────────────────────────────────────────────────────── */
 .kong-pet {
   position: absolute;
@@ -1273,19 +1274,20 @@ html[data-motion="full"] body:has(.journey) header {
   top: 0;
   left: 0;
 }
+/* 단추는 몸 둘레만큼만 누를 수 있다. 그림(64px)의 투명한 둘레는 눌리지 않아 뒤의 마을 주민을 집을 수 있다 */
 .kong-pet-body {
   position: absolute;
   bottom: 0;
-  left: -32px;
+  left: calc(var(--kong-w, 32px) / -2 - 6px);
   display: block;
-  width: 64px;
-  height: 84px;
+  width: calc(var(--kong-w, 32px) + 12px);
+  height: calc(var(--kong-h, 56px) + 6px);
   padding: 0;
-  /* 상자 뒤로 쏙 숨거나 빼꼼 나올 때 윗변 아래는 가린다 */
-  overflow: hidden;
   border: 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: 10px 10px 4px 4px;
   background: none;
+  /* 상자 뒤로 쏙 숨거나 빼꼼 나올 때 윗변 아래만 가린다(옆과 위로 삐져나온 그림은 그대로 보인다) */
+  clip-path: inset(-120px -120px 0 -120px);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
@@ -1293,12 +1295,13 @@ html[data-motion="full"] body:has(.journey) header {
 }
 .kong-pet-body:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .kong-pet-rise {
   position: absolute;
   bottom: 0;
-  left: 0;
+  left: calc(50% - 32px);
+  pointer-events: none;
 }
 .kong-pet-rise,
 .kong-pet-step,
@@ -1325,14 +1328,14 @@ html[data-motion="full"] body:has(.journey) header {
   height: 0;
 }
 .kong-pet-over {
-  bottom: 60px;
+  bottom: calc(var(--kong-h, 56px) - 2px);
 }
 .kong-pet-puffs {
   bottom: 0;
 }
 .kong-pet-bubble {
   position: absolute;
-  bottom: 74px;
+  bottom: calc(var(--kong-h, 56px) + 12px);
   left: 0;
   width: max-content;
   max-width: min(240px, 72vw);
@@ -1378,8 +1381,8 @@ html[data-motion="full"] body:has(.journey) header {
 /* +XP·Lv.N! 글자는 머리 옆에서 떠올라 말풍선과 겹치지 않는다 */
 .kong-pet-float {
   position: absolute;
-  bottom: -26px;
-  left: 30px;
+  bottom: calc(2px - var(--kong-h, 56px) / 2);
+  left: calc(var(--kong-w, 32px) / 2 + 8px);
   white-space: nowrap;
   font: 700 12px/1 var(--font-mono-code), ui-monospace, monospace;
   color: #ffffff;
@@ -1390,8 +1393,10 @@ html[data-motion="full"] body:has(.journey) header {
     0 -1px 0 #2b2141,
     0 2px 0 #2b2141;
 }
+/* 간식은 말풍선과 콩이 몸 뒤로 떨어진다(말풍선 글자를 가리지 않고, 몸에 닿으면 쏙 먹은 것처럼 보인다) */
 .kong-pet-treat {
   position: absolute;
+  z-index: -1;
   bottom: 0;
   left: 0;
   translate: -50% 0;
@@ -1540,11 +1545,11 @@ html[data-motion="full"] body:has(.journey) header {
   }
   70% {
     opacity: 1;
-    translate: -50% 22px;
+    translate: -50% calc(var(--kong-h, 56px) * 0.75 - 2px);
   }
   100% {
     opacity: 0;
-    translate: -50% 26px;
+    translate: -50% calc(var(--kong-h, 56px) * 0.75 + 2px);
     scale: 0.6;
   }
 }

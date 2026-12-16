@@ -5,7 +5,7 @@ import Link from "next/link";
 import PixelSprite from "./PixelSprite";
 import { CoinIcon, SnackIcon } from "./SnackIcon";
 import EvolutionScene, { buildEvolution, type Evolution } from "./EvolutionScene";
-import { getCompanionDefinition, type CompanionMood } from "@/lib/companion/catalog";
+import { bodyLift, getCompanionDefinition, type CompanionMood } from "@/lib/companion/catalog";
 import {
   REWARD_SNACK,
   companionView,
@@ -35,7 +35,7 @@ const HIDE_KEY = "meatericked:mini-companion-hidden";
 const REST_MOOD: CompanionMood = "studying";
 
 /**
- * 레슨·프로젝트 상단의 작은 콩룡.
+ * 레슨·프로젝트 상단의 작은 콩이.
  * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 간식을 받아먹고(+XP),
  * 레벨이 오르면 알려 주고, 새 모습으로 자라면 진화 장면을 보여 준다.
  */
@@ -163,7 +163,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
         aria-label={`도트 파트너 ${view.nickname}(${view.stageName}) Lv.${view.level}, ${view.xp} XP`}
         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-0.5 pl-0.5 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
       >
-        <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={1} alt="" />
+        <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={1} lift={bodyLift(view.body)} alt="" />
         <span className="hidden flex-col items-start gap-1 leading-none sm:flex">
           <span className="font-mono text-[11px] font-semibold tabular-nums text-ink">Lv.{view.level}</span>
           <span className="block h-1 w-12 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]">
@@ -216,7 +216,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
                 className="shrink-0 rounded-xl border border-[var(--border-hairline)] p-1 transition hover:border-[var(--border-strong)]"
                 style={{ background: `color-mix(in srgb, ${view.accentColor} 14%, var(--surface-card-2))` }}
               >
-                <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={2} alt="" />
+                <PixelSprite spriteUrl={view.spriteUrl} mood={mood} scale={2} lift={bodyLift(view.body)} alt="" />
               </button>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">
@@ -244,7 +244,7 @@ export default function MiniCompanion({ initial }: { initial: CompanionView }) {
               </p>
             )}
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
-              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 내 학습 허브에서 간식을 사 주거나 콩룡 마을을 꾸밀 수 있어요!`}
+              {petLine ?? `문제를 처음 맞힐 때마다 간식과 ${josa(COIN_NAME, "을/를")} 받아요. 모은 ${josa(COIN_NAME, "(으)로")} 내 학습 허브에서 간식을 사 주거나 콩 마을을 꾸밀 수 있어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">

@@ -18,7 +18,7 @@ import importlib.util
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_spec = importlib.util.spec_from_file_location("kongryong_sprites", os.path.join(HERE, "generate-sprites.py"))
+_spec = importlib.util.spec_from_file_location("kongi_sprites", os.path.join(HERE, "generate-sprites.py"))
 assert _spec and _spec.loader
 S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)

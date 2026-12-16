@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import PixelSprite from "./PixelSprite";
 import type { CompanionMood } from "@/lib/companion/catalog";
 import { josa } from "@/lib/companion/rules";
 
-// 콩룡: 내 학습 허브 곳곳을 돌아다니는 도트 친구.
+// 콩이(새싹콩): 내 학습 허브 곳곳을 돌아다니는 도트 친구.
 // 집(정보 상자 윗변, 마을 모닥불 곁)에서 걷고, 공부하고, 낮잠 자고, 춤춘다.
 // 가끔 상자 뒤로 쏙 숨었다가 화면에 보이는 분야 카드 위로 빼꼼 나타나고, 옆 카드로 폴짝 건너가기도 한다.
 // 서는 곳은 [data-kong-perch] 요소(집 상자·분야 카드)의 윗변이다. 좌표는 집 상자 기준이라 스크롤과 상관없다.
@@ -15,9 +15,14 @@ import { josa } from "@/lib/companion/rules";
 
 /** 그림 크기(CSS px: 32px 그림의 2배) */
 const SIZE = 64;
-/** 그림 속 몸통의 반폭과 키(그림 둘레는 투명하다) */
+/**
+ * 가리면 안 되는 것과 겹치는지 볼 때 쓰는 넉넉한 상자의 반폭과 키(그림 바닥 기준).
+ * 어느 단계든 돌아다닐 때의 모습(걷기·공부, 머리 위 음표와 걸음 들썩임까지)이 이 안에 들어간다.
+ */
 const BODY_HALF = 24;
 const BODY_TALL = SIZE - 6;
+/** 몸 크기를 모를 때(무중단 배포 중 이전 서버의 값) 쓰는 크기(그림 px) */
+const BODY_FALLBACK = { width: 16, height: 28 };
 /** 카드 양 끝에서 이만큼 안쪽에만 선다(몸 반쪽 + 둥근 모서리) */
 const EDGE = 40;
 /** 처음 서는 곳: 집 상자 가운데(마을 모닥불)에서 오른쪽으로 */
@@ -109,11 +114,13 @@ export interface KongPetProps {
   onPoke: (napping: boolean) => void;
   /** 분야 카드에 다녀와서 한마디 */
   onChatter: (text: string) => void;
+  /** 프레임 안 몸 크기(그림 px). 말풍선 높이와 누를 수 있는 자리를 몸에 맞춘다 */
+  body?: { width: number; height: number };
   /** 머리 위에 띄울 것(하트·글자·간식). 집에 있을 때만 보인다 */
   children?: ReactNode;
 }
 
-export default function KongPet({ spriteUrl, label, alt, mood, line, lineKey, summon, onPoke, onChatter, children }: KongPetProps) {
+export default function KongPet({ spriteUrl, label, alt, mood, line, lineKey, summon, onPoke, onChatter, body, children }: KongPetProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const riseRef = useRef<HTMLSpanElement>(null);
   const puffRef = useRef<HTMLSpanElement>(null);
@@ -310,7 +317,7 @@ export default function KongPet({ spriteUrl, label, alt, mood, line, lineKey, su
 
     const visible = (r: DOMRect) => r.top >= TOP_SAFE && r.top <= window.innerHeight - 24 && r.left >= 0 && r.right <= window.innerWidth;
 
-    /** 가리면 안 되는 것들의 자리(콩룡 자신은 뺀다) */
+    /** 가리면 안 되는 것들의 자리(콩이 자신은 뺀다) */
     const solids = () => {
       const out: DOMRect[] = [];
       for (const el of document.querySelectorAll<HTMLElement>(SOLID)) {
@@ -548,8 +555,12 @@ export default function KongPet({ spriteUrl, label, alt, mood, line, lineKey, su
     onPoke(napping);
   };
 
+  const size = body ?? BODY_FALLBACK;
+  // 몸 크기(CSS px). 말풍선·머리 위 효과·누르는 자리가 이 값을 따른다(globals.css의 .kong-pet)
+  const bodyVars = { "--kong-w": `${size.width * 2}px`, "--kong-h": `${size.height * 2}px` } as CSSProperties;
+
   return (
-    <div ref={anchorRef} className="kong-pet">
+    <div ref={anchorRef} className="kong-pet" style={bodyVars}>
       <span aria-hidden="true" className="kong-pet-bubble" data-show={hiddenKey !== lineKey}>
         <span key={lineKey}>{line}</span>
       </span>

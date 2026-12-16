@@ -6,7 +6,7 @@ import { SPRITE_SHEET, type CompanionMood } from "@/lib/companion/catalog";
 /**
  * 표정별 프레임 순서와 각 프레임을 보여 줄 시간(ms).
  * 시트의 프레임 뜻은 scripts/sprites/generate-sprites.py를 따른다.
- * - idle: 0 기본 → 1 살짝 들썩(알은 뚜껑을 빼꼼) → 2 숨 고르기(알은 눈을 뜸) → 3 눈 깜빡
+ * - idle: 0 기본 → 1 쉬기 → 2 살짝 들썩(새싹이 살랑, 씨앗은 꼼지락) → 3 눈 깜빡
  * - studying: 고개를 끄덕이며 책 읽기 / celebrate: 콩콩 점프 / sleep: 새근새근 / love: 하트 뿅뿅
  * 첫 프레임은 움직임 줄이기 설정에서 멈춰 보여 줄 대표 프레임이기도 하다.
  */
@@ -64,6 +64,7 @@ export default function PixelSprite({
   className = "",
   silhouette = false,
   paused = false,
+  lift = 0,
 }: {
   spriteUrl: string;
   mood?: CompanionMood;
@@ -74,6 +75,8 @@ export default function PixelSprite({
   /** 아직 만나지 못한 단계: 실루엣으로만 보여 준다. */
   silhouette?: boolean;
   paused?: boolean;
+  /** 위로 올려 그릴 그림 px(몸을 가운데에 두려면 catalog.ts의 bodyLift) */
+  lift?: number;
 }) {
   // 표정이 바뀌면 렌더링 중에 곧바로 첫 프레임부터 다시 센다(이펙트에서 상태를 되돌리지 않는다).
   const [tick, setTick] = useState<{ mood: CompanionMood; step: number }>({ mood, step: 0 });
@@ -113,6 +116,7 @@ export default function PixelSprite({
         backgroundRepeat: "no-repeat",
         backgroundSize: `${SPRITE_SHEET.framesPerRow * size}px ${MOOD_COUNT * size}px`,
         backgroundPosition: `${-frame * size}px ${-row * size}px`,
+        translate: lift > 0 ? `0 ${-lift * s}px` : undefined,
       }}
     />
   );

@@ -81,7 +81,7 @@ try {
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
   assert.ok(landingHtml.includes("PIXEL PARTNER EVOLUTION"), "public landing previews pixel companion");
-  assert.equal((await request("/sprites/characters/kongryong/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
+  assert.equal((await request("/sprites/characters/kongi/stage-1.png")).status, 200, "public sprite sheet serves cleanly");
   assert.equal((await request("/sprites/snacks.png")).status, 200, "public snack icons serve cleanly");
   for (const sprite of ["/sprites/town/villagers.png", "/sprites/town/campfire.png", "/sprites/town/tent.png", "/sprites/town/tree-round.png", "/sprites/coin.png", "/sprites/treats.png"]) {
     assert.equal((await request(sprite)).status, 200, `companion town sprite serves cleanly: ${sprite}`);
@@ -91,7 +91,7 @@ try {
   assert.equal(hubRes.status, 200);
   const hubHtml = await hubRes.text();
   assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
-  assert.ok(hubHtml.includes("꼼지락 알"), "logged-in hub renders Stage 1 pixel companion");
+  assert.ok(hubHtml.includes("꼼지락 씨앗"), "logged-in hub renders Stage 1 pixel companion");
   assert.ok(hubHtml.includes("다음 레벨까지 진행률"), "logged-in hub shows one progress bar to the next level");
   assert.ok(hubHtml.includes("콩알"), "logged-in hub shows the coin wallet");
   assert.ok(hubHtml.includes("간식 주기"), "logged-in hub lets the user feed the companion");

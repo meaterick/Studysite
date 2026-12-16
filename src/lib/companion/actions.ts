@@ -26,7 +26,7 @@ export async function fetchCompanionSnapshotAction() {
   return getCompanionSnapshot(user.id);
 }
 
-/** 콩룡 이름 짓기. 브라우저에서 임의 값이 올 수 있으므로 길이·문자를 서버에서 다시 정리한다. */
+/** 콩이 이름 짓기. 브라우저에서 임의 값이 올 수 있으므로 길이·문자를 서버에서 다시 정리한다. */
 export async function renameCompanionAction(rawNickname: string) {
   const user = await requireUser("/");
   if (typeof rawNickname !== "string" || rawNickname.length > 200) {
@@ -66,7 +66,7 @@ export async function buyItemAction(itemId: string, quantity: number = 1) {
   return { ok: true as const, itemId: res.itemId, quantity: res.quantity, cost: res.cost, wallet: res.wallet, inventory: res.inventory };
 }
 
-/** 가진 간식 하나를 콩룡에게 먹인다. 오른 경험치와 레벨 업·진화 여부를 돌려준다. */
+/** 가진 간식 하나를 콩이에게 먹인다. 오른 경험치와 레벨 업·진화 여부를 돌려준다. */
 export async function feedTreatAction(treatId: string) {
   const user = await requireUser("/");
   if (badId(treatId)) return { ok: false as const, error: "없는 간식이에요." };
