@@ -1103,85 +1103,27 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩룡 마을(TownStrip): 내 학습 허브 카드 위쪽의 가로로 긴 도트 마을. 도트 그림은 이 띠 안에만 쓴다.
-   겹치는 순서: 하늘(0, 화면에 고정) · 마을(1: 배경 0 · 불빛 1 · 연기 2 · 주민·소품·콩룡 깊이순 · 꾸러미 300 · 글자 350 · 말풍선 380 · 드는 주민 400)
-   · 날씨(2, 화면에 고정) · 배지(3)
+   콩룡 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을.
+   모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
+   겹치는 순서(띠 안): 건물·나무·소품·주민 깊이순 · 꾸러미 300 · 글자 350 · 말풍선 380 · 드는 주민 400
    ────────────────────────────────────────────────────────────── */
 .town {
   position: relative;
-  height: 192px;
-  overflow: hidden;
   isolation: isolate;
-  background: #9fd6f7;
   -webkit-user-select: none;
   user-select: none;
-}
-.town-sky {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-repeat: repeat-x;
-  background-size: 4px 192px;
-  image-rendering: pixelated;
-}
-.town-sky::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: transparent;
-}
-.town[data-weather="cloudy"] .town-sky::after {
-  background: rgba(132, 142, 166, 0.2);
-}
-.town[data-weather="rain"] .town-sky::after {
-  background: rgba(96, 108, 136, 0.38);
-}
-.town[data-weather="snow"] .town-sky::after {
-  background: rgba(150, 160, 186, 0.3);
-}
-.town[data-weather="fog"] .town-sky::after {
-  background: rgba(226, 230, 240, 0.32);
 }
 .town-scroll {
   position: absolute;
   inset: 0;
-  z-index: 1;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  /* 스크롤 막대는 숨긴다(자리를 차지하면 길 아래가 비어 보인다). 끌기·밀기·화살표로 둘러본다 */
+  /* 스크롤 막대는 숨긴다. 끌기·밀기로 둘러본다 */
   scrollbar-width: none;
 }
 .town-scroll::-webkit-scrollbar {
   display: none;
-}
-.town-pan {
-  position: absolute;
-  top: 50%;
-  z-index: 3;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 999px;
-  translate: 0 -50%;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-.town-pan[data-side="left"] {
-  left: 10px;
-}
-.town-pan[data-side="right"] {
-  right: 10px;
-}
-.town-pan[data-off="true"] {
-  opacity: 0;
-  pointer-events: none;
-}
-.town-pan:focus-visible {
-  opacity: 1;
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 .town-scroll[data-panning="true"] {
   cursor: grabbing;
@@ -1189,35 +1131,12 @@ html[data-motion="full"] body:has(.journey) header {
 .town-scroll:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
+  border-radius: 12px;
 }
 .town-world {
   position: relative;
   height: 100%;
-  min-width: 100%;
-}
-.town-land,
-.town-lights {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.town-land {
-  z-index: 0;
-}
-.town-lights {
-  z-index: 1;
-}
-.town[data-phase="dawn"] .town-land,
-.town[data-phase="dawn"] .town-tint {
-  filter: url(#town-tint-dawn);
-}
-.town[data-phase="sunset"] .town-land,
-.town[data-phase="sunset"] .town-tint {
-  filter: url(#town-tint-sunset);
-}
-.town[data-phase="night"] .town-land,
-.town[data-phase="night"] .town-tint {
-  filter: url(#town-tint-night);
+  margin-inline: auto;
 }
 .town-s {
   position: absolute;
@@ -1229,46 +1148,8 @@ html[data-motion="full"] body:has(.journey) header {
   pointer-events: none;
   transform-origin: 50% 100%;
 }
-.town-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background-repeat: repeat-x;
-  background-position: center bottom;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
-}
-.town-pole {
-  position: absolute;
-  width: 2px;
-  background: #7a5236;
-}
-.town-glow {
-  opacity: 0.8;
-  mix-blend-mode: screen;
-}
-.town-star {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #ffffff;
-}
-.town-star[data-big="true"] {
-  width: 4px;
-  height: 4px;
-  box-shadow: 0 0 4px rgba(255, 255, 255, 0.7);
-}
-.town-cloud {
-  left: var(--x0);
-}
-.town-balloon {
-  left: 28%;
-  top: 8%;
-}
 .town-smoke {
   position: absolute;
-  z-index: 2;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -1280,14 +1161,8 @@ html[data-motion="full"] body:has(.journey) header {
   width: 6px;
   height: 6px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.78);
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
   opacity: 0;
-}
-.town[data-phase="sunset"] .town-smoke i {
-  background: rgba(255, 226, 214, 0.7);
-}
-.town[data-phase="night"] .town-smoke i {
-  background: rgba(168, 178, 214, 0.45);
 }
 .town-bean {
   position: absolute;
@@ -1311,12 +1186,6 @@ html[data-motion="full"] body:has(.journey) header {
 .town-bean[data-held="true"] {
   cursor: grabbing;
 }
-.town[data-phase="sunset"] .town-bean {
-  filter: brightness(0.94) sepia(0.12);
-}
-.town[data-phase="night"] .town-bean {
-  filter: brightness(0.74) saturate(0.9);
-}
 .town-parcel {
   position: absolute;
   bottom: 0;
@@ -1326,12 +1195,9 @@ html[data-motion="full"] body:has(.journey) header {
   height: 14px;
   pointer-events: none;
 }
-.town-parcel[data-mode="ground"] .town-chute,
-.town-parcel[data-mode="carried"] .town-chute {
+.town-parcel[data-mode="ground"] .town-parachute,
+.town-parcel[data-mode="carried"] .town-parachute {
   display: none;
-}
-.town-kong {
-  position: absolute;
 }
 .town-effect {
   position: absolute;
@@ -1352,10 +1218,6 @@ html[data-motion="full"] body:has(.journey) header {
   font-size: 14px;
   color: #ffe27a;
 }
-.town-sparkle {
-  bottom: 14px;
-  left: 50%;
-}
 .town-bubble {
   position: absolute;
   bottom: 0;
@@ -1370,6 +1232,7 @@ html[data-motion="full"] body:has(.journey) header {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
+  word-break: keep-all;
   box-shadow:
     0 0 0 2px #2b2141,
     0 4px 0 2px rgba(43, 33, 65, 0.22);
@@ -1392,83 +1255,131 @@ html[data-motion="full"] body:has(.journey) header {
   background: #fffdf7;
   box-shadow: 2px 2px 0 0 #2b2141;
 }
-.town-weather {
+
+/* ──────────────────────────────────────────────────────────────
+   콩룡(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니는 도트 친구.
+   스크립트가 transform으로 옮긴다. 처음(서버 그림)에는 정보 상자 윗변, 마을 모닥불 오른쪽에 선다.
+   ────────────────────────────────────────────────────────────── */
+.kong-pet {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
+  top: -1px;
+  left: calc(50% + 56px);
+  z-index: 30;
+  width: 0;
+  height: 0;
   pointer-events: none;
 }
-.town-drop {
+.kong-pet[data-placed="true"] {
+  top: 0;
+  left: 0;
+}
+.kong-pet-body {
   position: absolute;
-  top: -10px;
-  display: none;
-}
-.town-drop[data-kind="rain"] {
-  width: 1px;
-  height: 9px;
-  background: rgba(214, 230, 255, 0.75);
-}
-.town-drop[data-kind="snow"] {
-  width: 3px;
-  height: 3px;
-  background: #ffffff;
-}
-.town-drop[data-kind="petal"] {
-  width: 4px;
-  height: 3px;
-  border-radius: 3px 0;
-  background: #ffc4da;
-}
-.town-drop[data-kind="leaf"] {
-  width: 3px;
-  height: 3px;
-  background: #f0a04b;
-}
-.town-drop[data-kind="firefly"] {
-  top: auto;
-  bottom: 30px;
-  width: 3px;
-  height: 3px;
-  background: #fff7a1;
-  box-shadow: 0 0 6px 2px rgba(255, 240, 130, 0.55);
-}
-.town-fog {
-  position: absolute;
-  bottom: 6px;
-  left: -40%;
-  width: 180%;
+  bottom: 0;
+  left: -32px;
+  display: block;
+  width: 64px;
   height: 84px;
-  background: repeating-linear-gradient(90deg, rgba(240, 243, 250, 0.55) 0 120px, rgba(240, 243, 250, 0.3) 120px 260px);
-  filter: blur(6px);
+  padding: 0;
+  /* 상자 뒤로 쏙 숨거나 빼꼼 나올 때 윗변 아래는 가린다 */
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.town-fog[data-slow="true"] {
-  bottom: 40px;
-  height: 46px;
-  opacity: 0.6;
+.kong-pet-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.town-firework {
+.kong-pet-rise {
   position: absolute;
-  width: 4px;
-  height: 4px;
-  background: currentColor;
-  opacity: 0;
+  bottom: 0;
+  left: 0;
+}
+.kong-pet-rise,
+.kong-pet-step,
+.kong-pet-face {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.kong-pet-face {
+  transform: scaleX(var(--kong-dir, 1));
+  transition: translate 0.15s ease;
+}
+.kong-pet-body:hover .kong-pet-face {
+  translate: 0 -2px;
+}
+.kong-pet-body:active .kong-pet-face {
+  translate: 0 2px;
+}
+.kong-pet-over,
+.kong-pet-puffs {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.kong-pet-over {
+  bottom: 60px;
+}
+.kong-pet-puffs {
+  bottom: 0;
+}
+.kong-pet-bubble {
+  position: absolute;
+  bottom: 74px;
+  left: 0;
+  width: max-content;
+  max-width: min(240px, 72vw);
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #2b2141;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   box-shadow:
-    0 -14px 0 currentColor,
-    10px -10px 0 currentColor,
-    14px 0 0 currentColor,
-    10px 10px 0 currentColor,
-    0 14px 0 currentColor,
-    -10px 10px 0 currentColor,
-    -14px 0 0 currentColor,
-    -10px -10px 0 currentColor;
+    0 0 0 2px #2b2141,
+    0 4px 0 2px rgba(43, 33, 65, 0.2);
+  transform: translateX(calc(-50% + var(--kong-shift, 0px)));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
 }
-.town-kong-float {
+.kong-pet-bubble[data-show="true"] {
+  opacity: 1;
+}
+.kong-pet-bubble::after {
+  content: "";
   position: absolute;
-  top: -8px;
-  left: 50%;
-  z-index: 25;
+  bottom: -6px;
+  left: calc(50% - var(--kong-shift, 0px));
+  width: 8px;
+  height: 8px;
   translate: -50% 0;
+  rotate: 45deg;
+  background: #fffdf7;
+  box-shadow: 2px 2px 0 0 #2b2141;
+}
+/* 숨었거나 분야 카드에 놀러 가 있으면 말풍선·하트를 띄우지 않는다(화면의 글자·단추를 가리지 않게) */
+.kong-pet[data-ducked="true"] .kong-pet-bubble,
+.kong-pet[data-ducked="true"] .kong-pet-over,
+.kong-pet[data-away="true"] .kong-pet-bubble,
+.kong-pet[data-away="true"] .kong-pet-over {
+  visibility: hidden;
+}
+/* +XP·Lv.N! 글자는 머리 옆에서 떠올라 말풍선과 겹치지 않는다 */
+.kong-pet-float {
+  position: absolute;
+  bottom: -26px;
+  left: 30px;
   white-space: nowrap;
   font: 700 12px/1 var(--font-mono-code), ui-monospace, monospace;
   color: #ffffff;
@@ -1479,25 +1390,32 @@ html[data-motion="full"] body:has(.journey) header {
     0 -1px 0 #2b2141,
     0 2px 0 #2b2141;
 }
-.town-kong-treat {
+.kong-pet-treat {
   position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 24;
+  bottom: 0;
+  left: 0;
   translate: -50% 0;
   opacity: 0;
 }
+.kong-pet-puffs i {
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-primary) 28%, transparent);
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .town-star {
-    animation: companion-twinkle 2.4s ease-in-out infinite;
+  .town-s[data-fresh="true"] {
+    animation: town-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
   }
-  .town-cloud {
-    animation: town-drift var(--dur) linear var(--delay) infinite;
+  .town-lit {
+    animation: town-glow 2.6s ease-in-out infinite;
   }
   .town-balloon {
-    animation:
-      town-balloon 120s linear -40s infinite,
-      town-bob 3.2s ease-in-out infinite;
+    animation: town-bob 3.2s ease-in-out infinite;
   }
   .town-smoke i {
     animation: town-smoke 3.6s ease-out infinite;
@@ -1508,60 +1426,31 @@ html[data-motion="full"] body:has(.journey) header {
   .town-smoke i:nth-child(3) {
     animation-delay: -2.4s;
   }
-  .town-glow {
-    animation: town-glow 2.6s ease-in-out infinite;
-  }
-  .town-drop {
-    display: block;
-    animation: town-fall 8s linear infinite;
-  }
-  .town-drop[data-kind="rain"] {
-    animation-name: town-rain;
-  }
-  .town-drop[data-kind="firefly"] {
-    animation-name: town-firefly;
-  }
-  .town-fog {
-    animation: town-fog 46s linear infinite alternate;
-  }
-  .town-fog[data-slow="true"] {
-    animation-duration: 70s;
-    animation-direction: alternate-reverse;
-  }
-  .town-firework {
-    animation: town-firework 3.4s ease-out infinite;
-  }
-  .town-pop {
-    animation: town-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  }
   .town-effect {
     animation: town-float 1.6s ease-out forwards;
   }
-  .town-bubble > span {
+  .town-bubble > span,
+  .kong-pet-bubble > span {
     display: block;
     animation: companion-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
   }
-  .town-kong-float {
-    animation: town-float 1.6s ease-out forwards;
+  .kong-pet[data-walk="true"] .kong-pet-step {
+    animation: kong-step 0.36s steps(1, end) infinite;
   }
-  .town-kong-treat {
-    animation: town-kong-treat 0.9s ease-in forwards;
+  .kong-pet-float {
+    animation: kong-float 1.6s ease-out forwards;
   }
-}
-@keyframes town-drift {
-  from {
-    left: -16%;
+  .kong-pet-treat {
+    animation: kong-treat 0.9s ease-in forwards;
   }
-  to {
-    left: 104%;
+  .kong-pet-puffs i {
+    animation: kong-puff 0.5s ease-out forwards;
   }
-}
-@keyframes town-balloon {
-  from {
-    left: -8%;
+  .kong-pet-puffs i:nth-child(1) {
+    --puff-dx: -16px;
   }
-  to {
-    left: 104%;
+  .kong-pet-puffs i:nth-child(3) {
+    --puff-dx: 16px;
   }
 }
 @keyframes town-bob {
@@ -1589,70 +1478,10 @@ html[data-motion="full"] body:has(.journey) header {
 @keyframes town-glow {
   0%,
   100% {
-    opacity: 0.68;
+    opacity: 0.7;
   }
   50% {
-    opacity: 0.95;
-  }
-}
-@keyframes town-fall {
-  from {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate(-30px, 210px) rotate(220deg);
-  }
-}
-@keyframes town-rain {
-  from {
-    transform: translate(0, 0) rotate(12deg);
-  }
-  to {
-    transform: translate(-40px, 210px) rotate(12deg);
-  }
-}
-@keyframes town-firefly {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  30% {
     opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-    transform: translate(18px, -26px);
-  }
-  75% {
-    opacity: 1;
-    transform: translate(-8px, -44px);
-  }
-}
-@keyframes town-fog {
-  from {
-    transform: translateX(-12%);
-  }
-  to {
-    transform: translateX(12%);
-  }
-}
-@keyframes town-firework {
-  0% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  8% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(1.35);
   }
 }
 @keyframes town-pop {
@@ -1679,7 +1508,29 @@ html[data-motion="full"] body:has(.journey) header {
     translate: -50% -26px;
   }
 }
-@keyframes town-kong-treat {
+@keyframes kong-float {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+@keyframes kong-step {
+  0% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2px;
+  }
+}
+@keyframes kong-treat {
   0% {
     opacity: 0;
     translate: -50% -34px;
@@ -1695,6 +1546,16 @@ html[data-motion="full"] body:has(.journey) header {
     opacity: 0;
     translate: -50% 26px;
     scale: 0.6;
+  }
+}
+@keyframes kong-puff {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--puff-dx, 0px), -12px) scale(1.4);
   }
 }
 
@@ -1714,7 +1575,4 @@ html[data-motion="full"] body:has(.journey) header {
   place-items: center;
   border-radius: 0.625rem;
   background: var(--surface-card-2);
-}
-.shop-thumb-sky {
-  background: linear-gradient(180deg, #82c7f5 0 40%, #abdbf8 40% 70%, #d8effb 70%);
 }

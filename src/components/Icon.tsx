@@ -33,6 +33,7 @@ const PATHS = {
   menu: <path d="M3.5 6.5h13m-13 7h13" />,
   close: <path d="M5 5l10 10M15 5L5 15" />,
   message: <path d="M4 5.5h12v8H8.5L5 16.5v-3H4v-8z" />,
+  pencil: <path d="M12.6 4.4l3 3L7.8 15.2 4.4 16l.8-3.4 7.4-8.2zM11 6l3 3" />,
   panelRightClose: (
     <>
       <rect x="3" y="3.5" width="14" height="13" rx="2" />
