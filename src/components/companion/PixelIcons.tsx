@@ -1,4 +1,4 @@
-import { RESOURCE_SPRITE, REWARD_RESOURCE, type RewardSourceKind } from "@/lib/companion/rules";
+import { RESOURCE_INFO, RESOURCE_SPRITE, type Resource } from "@/lib/companion/rules";
 
 /** 한 줄로 늘어놓은 도트 아이콘 띠에서 index번째 칸을 정수 배로 키워 그린다. 장식이므로 숨긴다. */
 function SheetIcon({
@@ -33,14 +33,14 @@ function SheetIcon({
   );
 }
 
-/** 보상 종류별로 숲에서 모아 오는 자원(나뭇가지·돌멩이·통나무·큰 돌·열매 바구니·반짝 수정). 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
-export function ResourceIcon({ kind, scale = 1, className = "" }: { kind: RewardSourceKind; scale?: 1 | 2 | 3; className?: string }) {
+/** 숲에서 모아 오는 자원(나무·돌·식량). 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
+export function ResourceIcon({ res, scale = 1, className = "" }: { res: Resource; scale?: 1 | 2 | 3; className?: string }) {
   return (
     <SheetIcon
       url={RESOURCE_SPRITE.url}
       size={RESOURCE_SPRITE.size}
       count={RESOURCE_SPRITE.count}
-      index={REWARD_RESOURCE[kind].icon}
+      index={RESOURCE_INFO[res].icon}
       scale={scale}
       className={className}
     />

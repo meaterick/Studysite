@@ -65,15 +65,16 @@ function opaqueIn(alpha: (x: number, y: number) => number, x0: number, y0: numbe
 /** 한국 시간(KST) 그 날 그 시각의 밀리초 */
 const kst = (y: number, mo: number, d: number, h = 12, m = 0) => Date.UTC(y, mo - 1, d, h - 9, m);
 
-test("the build schedule: the first right answer lights the campfire, projects never get closer together, the curriculum finishes the village", async () => {
+test("the build schedule: the first right answer lights the campfire, projects never get closer together, the curriculum reaches space", async () => {
   const town = await import("../../src/lib/companion/town");
-  const { REWARD_XP } = await import("../../src/lib/companion/rules");
+  const { REWARD_XP, XP_PER_UNIT, RESOURCES, resourceTotal } = await import("../../src/lib/companion/rules");
   const { FIELDS } = await import("../../src/content/catalog");
   const order = town.BUILD_ORDER;
 
   assert.equal(new Set(order.map((p) => p.key)).size, order.length, "project keys are unique");
   assert.equal(order[0].key, "campfire", "the wild has nothing built: the campfire comes first");
   assert.equal(order[0].at, REWARD_XP.check_pass, "the first right answer lights the campfire");
+  assert.equal(order[order.length - 1].key, "rocket", "the last project is the starlight rocket");
   for (let i = 1; i < order.length; i++) {
     assert.ok(order[i].at > order[i - 1].at, `${order[i].key} completes after ${order[i - 1].key}`);
     const gap = order[i].at - order[i - 1].at;
@@ -82,13 +83,43 @@ test("the build schedule: the first right answer lights the campfire, projects n
   }
   assert.deepEqual(
     order.filter((p) => p.tier).map((p) => p.tier),
-    [2, 3, 4, 5, 6, 7],
-    "each bigger village tier arrives with exactly one project, in order"
+    [2, 3, 4, 5, 6, 7, 8, 9],
+    "each new era arrives with exactly one project, in order"
   );
-  assert.deepEqual(town.TOWN_TIERS.map((t) => t.tier), [1, 2, 3, 4, 5, 6, 7]);
-  assert.equal(town.TOWN_TIERS[0].name, "야생 숲");
+  assert.deepEqual(town.TOWN_TIERS.map((t) => t.tier), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(
+    town.TOWN_TIERS.map((t) => t.name),
+    ["야생 숲", "원시 시대", "농경 시대", "마을 시대", "읍내 시대", "왕국 시대", "학문 시대", "기계 시대", "우주 시대"]
+  );
 
-  // 커리큘럼을 다 마치면 마지막 집까지 다 지을 수 있다.
+  // 자원 장부: 건물마다 드는 자원(나무·돌·식량)의 합은 그 건물을 짓는 XP를 XP_PER_UNIT으로 나눈 일손 수와 같다.
+  let prevAt = 0;
+  for (const p of order) {
+    assert.equal((p.at - prevAt) % XP_PER_UNIT, 0, `${p.key} is built in whole units of work`);
+    assert.equal(resourceTotal(p.cost), (p.at - prevAt) / XP_PER_UNIT, `${p.key} costs one resource per ${XP_PER_UNIT} XP`);
+    for (const r of RESOURCES) assert.ok(Number.isInteger(p.cost[r]) && p.cost[r] >= 0, `${p.key} ${r}`);
+    prevAt = p.at;
+  }
+  const costOf = (key: string) => order.find((p) => p.key === key)!.cost;
+  assert.deepEqual(costOf("campfire"), { wood: 2, stone: 0, food: 0 }, "the first right answer brings two logs: a campfire");
+  assert.deepEqual(costOf("tent"), { wood: 3, stone: 0, food: 1 });
+  assert.deepEqual(costOf("beanfield"), { wood: 3, stone: 0, food: 4 }, "a field needs seeds (food) more than wood");
+  assert.deepEqual(costOf("hut-1"), { wood: 4, stone: 2, food: 2 });
+  assert.ok(costOf("well").stone > costOf("well").wood, "a well is mostly stone");
+  assert.ok(costOf("castle").stone > costOf("castle").wood + costOf("castle").food, "a castle is mostly stone");
+  // 일손은 가장 많이 모자란 자원부터 채운다: 천막(나무 3·식량 1)은 나무 → 식량 → 나무 → 나무
+  const tent = costOf("tent");
+  const steps = [1, 2, 3, 4].map((k) => town.allocate(tent, k));
+  assert.deepEqual(steps, [
+    { wood: 1, stone: 0, food: 0 },
+    { wood: 1, stone: 0, food: 1 },
+    { wood: 2, stone: 0, food: 1 },
+    { wood: 3, stone: 0, food: 1 },
+  ]);
+  assert.deepEqual(town.allocate(tent, 99), tent, "never more than the building needs");
+  assert.deepEqual(town.allocate(tent, -2), { wood: 0, stone: 0, food: 0 });
+
+  // 커리큘럼을 다 마치면 별빛 로켓까지 다 만들 수 있다.
   const curriculum = FIELDS.reduce(
     (n, f) =>
       n +
@@ -100,63 +131,122 @@ test("the build schedule: the first right answer lights the campfire, projects n
       REWARD_XP.field_milestone,
     0
   );
-  assert.ok(order[order.length - 1].at <= curriculum, `the last house (${order[order.length - 1].at} XP) fits in the curriculum (${curriculum} XP)`);
+  assert.ok(order[order.length - 1].at <= curriculum, `the rocket (${order[order.length - 1].at} XP) fits in the curriculum (${curriculum} XP)`);
 
   const start = town.townProgress(0);
   assert.equal(start.built, 0);
   assert.equal(start.current?.key, "campfire");
   assert.equal(start.pct, 0);
   assert.equal(start.xpLeft, 10);
+  assert.deepEqual(start.have, { wood: 0, stone: 0, food: 0 });
   assert.equal(start.tier.name, "야생 숲");
-  assert.equal(start.nextTier?.name, "모닥불 야영지");
+  assert.equal(start.nextTier?.name, "원시 시대");
   assert.equal(town.townProgress(9).pct, 90);
+  assert.deepEqual(town.townProgress(9).have, { wood: 1, stone: 0, food: 0 }, "one log is already on the pile");
   const camp = town.townProgress(10);
   assert.equal(camp.built, 1);
-  assert.equal(camp.tier.name, "모닥불 야영지");
+  assert.equal(camp.tier.name, "원시 시대");
   assert.equal(camp.current?.key, "tent");
   assert.equal(camp.startXp, 10);
   assert.equal(camp.xpLeft, 20);
   assert.equal(town.townProgress(20).pct, 50);
+  assert.deepEqual(town.resourceNeeds(town.townProgress(20)), [
+    { res: "wood", name: "나무", have: 1, need: 3 },
+    { res: "food", name: "식량", have: 1, need: 1 },
+  ]);
+  assert.equal(town.missingText(town.townProgress(20)), "나무 2");
+  assert.equal(town.missingText(town.townProgress(1e9)), "");
   for (const p of order) {
     const almost = town.townProgress(p.at - 1);
     assert.equal(almost.current, p, `${p.key} is still going up one XP before`);
     assert.ok(almost.pct < 100, `${p.key} never shows 100% before it is done`);
+    assert.ok(town.missingText(almost).length > 0, `${p.key} still needs something one XP before`);
   }
-  assert.equal(town.townProgress(110).tier.name, "새싹 마을");
+  assert.equal(town.townProgress(110).tier.name, "농경 시대");
+  assert.equal(town.townProgress(27000 - 1).tier.name, "우주 시대");
   const done = town.townProgress(1e9);
   assert.equal(done.current, null);
   assert.equal(done.built, order.length);
   assert.equal(done.pct, 100);
   assert.equal(done.xpLeft, 0);
-  assert.equal(done.tier.tier, 7);
+  assert.equal(done.tier.tier, 9);
   assert.equal(done.nextTier, null);
   for (const bad of [-50, Number.NaN, Number.POSITIVE_INFINITY]) assert.equal(town.townProgress(bad).xp, 0, String(bad));
 
-  // 모닥불은 "짓지" 않고 "피운다"
+  // 모닥불은 "짓지" 않고 "피운다". 천막은 "친다".
   assert.equal(town.buildLabel(start), "문제를 맞히면 모닥불을 피워요");
-  assert.equal(town.buildLabel(start, true), "모닥불 피우는 중", "while 콩이 is out gathering, the campfire is already on its way");
+  assert.equal(town.buildLabel(start, true), "모닥불 피우는 중", "while 콩이 is out chopping, the campfire is already on its way");
   assert.equal(town.buildLabel(town.townProgress(5)), "모닥불 피우는 중");
-  assert.equal(town.buildLabel(town.townProgress(20)), "천막 짓는 중");
-  assert.equal(town.buildLabel(done), "마을을 다 지었어요!");
+  assert.equal(town.buildLabel(town.townProgress(20)), "천막 치는 중");
+  assert.equal(town.buildLabel(town.townProgress(130)), "초가 오두막 짓는 중");
+  assert.equal(town.buildLabel(done), "문명을 다 이뤘어요!");
   assert.equal(town.completeNews("모닥불"), "화르르! 모닥불이 타올랐어요");
   assert.equal(town.completeNews("천막"), "뚝딱! 천막 완공");
+  assert.equal(town.completeNews("콩밭"), "뚝딱! 콩밭 완성");
+
+  // 모은 자원: 자원 장부를 따라 세고, 이어 붙여도 같다(나누어 세도 합이 같다).
+  assert.deepEqual(town.gatherBetween(0, 10), { wood: 2, stone: 0, food: 0 });
+  assert.deepEqual(town.gatherBetween(10, 30), { wood: 3, stone: 0, food: 1 });
+  assert.deepEqual(town.gatherBetween(0, 4), { wood: 0, stone: 0, food: 0 }, "less than one unit of work brings nothing yet");
+  assert.deepEqual(town.gatherBetween(4, 5), { wood: 1, stone: 0, food: 0 });
+  assert.deepEqual(town.gatherBetween(50, 40), { wood: 0, stone: 0, food: 0 }, "the village never shrinks");
+  assert.equal(resourceTotal(town.gatherBetween(0, 27000)), 27000 / XP_PER_UNIT);
+  assert.deepEqual(town.gatherBetween(27000, 27015), { wood: 1, stone: 1, food: 1 }, "after the rocket the work goes round the three resources");
+  const cuts = [0, 3, 10, 37, 110, 135, 999, 5050, 7012, 26990, 27000, 28385];
+  for (let i = 0; i + 2 < cuts.length; i++) {
+    const [a, b, c] = [cuts[i], cuts[i + 1], cuts[i + 2]];
+    const whole = town.gatherBetween(a, c);
+    const parts = [town.gatherBetween(a, b), town.gatherBetween(b, c)];
+    for (const r of RESOURCES) assert.equal(whole[r], parts[0][r] + parts[1][r], `${a}→${b}→${c} ${r}`);
+  }
+  assert.equal(town.hasFarm(109), false);
+  assert.equal(town.hasFarm(110), true, "food comes from the beanfield once it is dug");
+
+  // 숲에 다녀오는 일: 보상 하나로 나무와 식량을 모았으면 일 둘이 되고, 일마다 나눠 가진 XP를 합치면 보상의 XP다.
+  const rewards = [
+    { id: "a", kind: "check_pass" as const, field: "python", xp: 10 },
+    { id: "b", kind: "lab_pass" as const, field: "math", xp: 35 },
+  ];
+  const trips = town.tripsFor(rewards, 45);
+  assert.deepEqual(
+    trips.map((t) => [t.id, t.res, t.units, t.xp, t.kind, t.field]),
+    [
+      ["a:wood", "wood", 2, 10, "check_pass", "python"],
+      ["b:wood", "wood", 6, 30, "lab_pass", "math"],
+      ["b:food", "food", 1, 5, "lab_pass", "math"],
+    ]
+  );
+  assert.equal(trips.reduce((n, t) => n + t.xp, 0), 45);
+  // 이미 지은 마을 위에 쌓인 보상: 지금 XP에서 거꾸로 센다(콩밭이 있으면 식량은 콩밭에서 거둔다)
+  const later = town.tripsFor([{ id: "c", kind: "predict_pass", field: "data", xp: 15 }], 140);
+  assert.deepEqual(
+    later.map((t) => [t.res, t.units]),
+    Object.entries(town.gatherBetween(125, 140)).filter(([, n]) => n > 0)
+  );
+  assert.equal(later.reduce((n, t) => n + t.xp, 0), 15);
+  const crumbs = town.tripsFor([{ id: "d", kind: "check_pass", field: "data", xp: 2 }], 12);
+  assert.deepEqual(crumbs.map((t) => [t.id, t.units, t.xp]), [["d", 0, 2]], "a reward that finishes no unit still goes out once");
+  assert.deepEqual(town.tripsFor([], 500), []);
 
   const fire = town.townChange(0, 10);
   assert.deepEqual(fire.completed, ["모닥불"]);
-  assert.equal(fire.tierUp?.name, "모닥불 야영지");
+  assert.equal(fire.tierUp?.name, "원시 시대");
   assert.equal(fire.gainedXp, 10);
+  assert.deepEqual(fire.got, { wood: 2, stone: 0, food: 0 });
   assert.equal(fire.friends, 0, "nobody moves in until there is a tent");
-  const tent = town.townChange(25, 35);
-  assert.deepEqual(tent.completed, ["천막"]);
-  assert.equal(tent.friends, 1, "the tent brings the first friend");
-  assert.equal(tent.tierUp, null);
+  const tentUp = town.townChange(25, 35);
+  assert.deepEqual(tentUp.completed, ["천막"]);
+  assert.equal(tentUp.friends, 1, "the tent brings the first friend");
+  assert.equal(tentUp.tierUp, null);
   const burst = town.townChange(0, 400);
-  assert.deepEqual(burst.completed, ["모닥불", "천막", "통나무 의자", "장작더미", "초가 오두막", "우물", "콩밭", "초가 오두막", "마을 게시판", "분홍 지붕 집"]);
-  assert.equal(burst.tierUp?.name, "오순도순 마을", "only the newest tier is announced");
+  assert.deepEqual(burst.completed, ["모닥불", "천막", "통나무 의자", "장작더미", "콩밭", "초가 오두막", "우물", "초가 오두막", "마을 게시판", "분홍 지붕 집"]);
+  assert.equal(burst.tierUp?.name, "마을 시대", "only the newest era is announced");
   assert.equal(burst.friends, 5);
+  assert.equal(resourceTotal(burst.got), 80);
   const none = town.townChange(500, 400);
   assert.equal(none.gainedXp, 0, "the village never shrinks");
   assert.deepEqual(none.completed, []);
+  assert.deepEqual(none.got, { wood: 0, stone: 0, food: 0 });
   assert.equal(none.tierUp, null);
   assert.equal(none.friends, 0);
 
@@ -170,14 +260,22 @@ test("Korean particles, 콩이's name, greetings and gathering news read natural
   const { josa } = rules;
 
   assert.equal(josa("콩이네 마을", "은/는"), "콩이네 마을은");
-  assert.equal(josa("새싹 마을", "(으)로"), "새싹 마을로");
-  assert.equal(josa("배움 읍내", "(으)로"), "배움 읍내로");
-  assert.equal(josa("별빛 성채 도시", "(으)로"), "별빛 성채 도시로");
+  assert.equal(josa("콩이네 마을", "(으)로"), "콩이네 마을로", "ㄹ takes 로");
+  assert.equal(josa("책숲 도서관", "(으)로"), "책숲 도서관으로");
+  assert.equal(josa("칙칙폭폭 기차역", "(으)로"), "칙칙폭폭 기차역으로");
+  assert.equal(josa("별빛 연구소", "(으)로"), "별빛 연구소로");
   assert.equal(josa("콩빵집", "이/가"), "콩빵집이");
   assert.equal(josa("초가 오두막", "을/를"), "초가 오두막을");
   assert.equal(josa("이층집", "와/과"), "이층집과");
   assert.equal(josa("콩이", "와/과"), "콩이와");
-  assert.equal(josa("나뭇가지", "을/를"), "나뭇가지를");
+  assert.equal(josa("나무", "을/를"), "나무를");
+  assert.equal(josa("돌", "을/를"), "돌을");
+  assert.equal(josa("콩밭", "이/가"), "콩밭이");
+  assert.equal(josa("원시 시대", "이/가"), "원시 시대가");
+  assert.equal(josa("우주 시대", "(으)로"), "우주 시대로");
+  assert.equal(josa("나무 2 · 식량 1", "이/가"), "나무 2 · 식량 1이", "numbers are read aloud: 일이");
+  assert.equal(josa("돌 1,200", "이/가"), "돌 1,200이", "…이백이");
+  assert.equal(josa("나무 2", "이/가"), "나무 2가");
   assert.equal(josa("완두", "이에요/예요"), "완두예요");
   assert.equal(josa("팥돌", "이에요/예요"), "팥돌이에요");
   assert.equal(josa("Bean", "은/는"), "Bean은");
@@ -210,14 +308,16 @@ test("Korean particles, 콩이's name, greetings and gathering news read natural
   assert.match(heroGreeting({ tier: 3, xp: 500, sleepy: true }), /쿨쿨/);
   const hello = heroGreeting({ tier: 1, xp: 0 });
   assert.match(hello, /저는 콩이예요/);
-  assert.match(hello, /나뭇가지를 주워 모닥불을 피울게요/);
+  assert.match(hello, /숲에서 나무를 베어 모닥불을 피울게요/);
   assert.match(heroGreeting({ tier: 1, xp: 0, heroName: "팥돌" }), /저는 팥돌이에요/);
   const a = heroGreeting({ tier: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" });
   assert.equal(a, heroGreeting({ tier: 4, xp: 2000, seed: 20437, topFieldTitle: "Python" }), "same day, same line");
   const lines = new Set(Array.from({ length: 8 }, (_, seed) => heroGreeting({ tier: 4, xp: 2000, seed, topFieldTitle: "Python" })));
   assert.ok(lines.size >= 3, "lines rotate day by day");
   assert.ok([...lines].some((l) => l.includes("Python")), "mentions the favourite field");
-  for (let tier = 1; tier <= 7; tier++) assert.ok(heroGreeting({ tier, xp: 100, seed: tier }).length > 0, `tier ${tier}`);
+  for (let tier = 1; tier <= 9; tier++) {
+    for (let seed = 0; seed < 4; seed++) assert.ok(heroGreeting({ tier, xp: 100, seed }).length > 0, `tier ${tier}`);
+  }
   assert.ok(heroGreeting({ tier: 99, xp: 100, seed: 3 }).length > 0, "an unknown tier still says hello");
   assert.match(pokeLine(POKE_COMBO, 0.3), /춤/);
   assert.ok(pokeLine(1, 0.999).length > 0);
@@ -225,26 +325,35 @@ test("Korean particles, 콩이's name, greetings and gathering news read natural
   assert.match(wakeLine("픽셀"), /픽셀님/);
   assert.ok(!wakeLine().includes("undefined"));
 
-  // 보상마다 숲에서 모아 오는 자원이 하나씩 있다.
-  const { REWARD_KINDS, REWARD_RESOURCE, RESOURCE_SPRITE, gatherToast, isRewardKind } = rules;
+  // 자원은 세 가지: 나무(나무를 벤다)·돌(바위를 캔다)·식량(열매를 따고, 콩밭이 생기면 콩을 거둔다)
+  const { REWARD_KINDS, RESOURCES, RESOURCE_INFO, RESOURCE_SPRITE, gatherToast, isRewardKind, resourceSummary, resourceWords, noResources } = rules;
   assert.equal(REWARD_KINDS.length, 6);
+  assert.deepEqual(RESOURCES, ["wood", "stone", "food"]);
   assert.deepEqual(
-    REWARD_KINDS.map((k) => REWARD_RESOURCE[k].icon),
+    RESOURCES.map((r) => RESOURCE_INFO[r].icon),
     Array.from({ length: RESOURCE_SPRITE.count }, (_, i) => i),
-    "resource icons follow the reward order"
+    "resource icons follow the resource order"
   );
-  for (const k of REWARD_KINDS) {
-    const r = REWARD_RESOURCE[k];
-    assert.match(r.errand, /러$/, `${r.name}: "…하러" reads as going out for it`);
-    assert.match(r.got, /요$/, `${r.name}: the gathering news is polite`);
+  for (const r of RESOURCES) {
+    for (const farm of [false, true]) {
+      const w = resourceWords(r, farm);
+      assert.match(w.errand, /러$/, `${r}: "…하러" reads as going out for it`);
+      assert.match(w.got, /요$/, `${r}: the gathering news is polite`);
+      assert.match(w.and, /고$/, `${r}: joins the next resource with "…고"`);
+    }
   }
+  assert.equal(resourceWords("food").errand, "열매를 따러");
+  assert.equal(resourceWords("food", true).errand, "콩을 거두러");
+  assert.equal(resourceWords("wood", true).errand, "나무를 베러");
   assert.equal(isRewardKind("lab_pass"), true);
   assert.equal(isRewardKind("__proto__"), false);
-  assert.equal(gatherToast(["check_pass"], 10, "콩이"), "콩이가 나뭇가지를 주웠어요! +10 XP");
-  assert.equal(gatherToast(["lab_pass"], 35, "팥돌"), "팥돌이 통나무를 해 왔어요! +35 XP");
-  assert.equal(gatherToast(["check_pass", "module_milestone"], 90, "콩이"), "콩이가 나뭇가지 · 열매 바구니를 모았어요! +90 XP");
-  assert.equal(gatherToast(["check_pass", "check_pass"], 20), "나뭇가지를 주웠어요! +20 XP");
-  assert.equal(gatherToast([], -3), "자원을 모았어요! +0 XP");
+  assert.equal(gatherToast({ wood: 2, stone: 0, food: 0 }, 10, "콩이"), "콩이가 나무를 베었어요! +10 XP");
+  assert.equal(gatherToast({ wood: 3, stone: 0, food: 1 }, 20, "팥돌"), "팥돌이 나무를 베고 열매를 땄어요! +20 XP");
+  assert.equal(gatherToast({ wood: 1, stone: 2, food: 1 }, 20, "콩이", true), "콩이가 나무를 베고 돌을 캐고 콩을 거뒀어요! +20 XP");
+  assert.equal(gatherToast({ wood: 0, stone: 1, food: 0 }, 5), "돌을 캤어요! +5 XP");
+  assert.equal(gatherToast(noResources(), -3), "숲에서 일하고 왔어요! +0 XP");
+  assert.equal(resourceSummary({ wood: 2, stone: 0, food: 1 }), "나무 +2 · 식량 +1");
+  assert.equal(resourceSummary(noResources()), "");
 
   // 자원 아이콘 띠: 칸마다 그림이 있다.
   const file = pub(RESOURCE_SPRITE.url);
@@ -300,7 +409,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   assert.equal(initial.sleepy, false, "a brand-new learner is not asleep");
   assert.equal(initial.now, 1_765_843_200_000, "the snapshot carries the time the village is drawn at");
 
-  // 첫 정답(나뭇가지 10 XP)에 모닥불이 타오르고 야생 숲이 모닥불 야영지가 된다.
+  // 첫 정답(10 XP = 나무 2)에 모닥불이 타오르고 야생 숲이 원시 시대가 된다.
   const fire = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
     sourceId: "electric-charge:c1",
@@ -318,7 +427,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   assert.equal(fire.gainedXp, 10);
   assert.deepEqual(fire.snacks, [{ kind: "check_pass", xp: 10 }]);
   assert.deepEqual(fire.completed, ["모닥불"]);
-  assert.equal(fire.tierUp, "모닥불 야영지");
+  assert.equal(fire.tierUp, "원시 시대");
   assert.deepEqual(fire.fieldBuildings, [], "10 XP only starts the windmill");
 
   const again = awardCompanionReward(user.id, {
@@ -356,7 +465,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   assert.deepEqual(workshop.fieldBuildings, ["톱니 공방"]);
   assert.equal(workshop.totalXp, 80);
   assert.deepEqual(workshop.completed, ["통나무 의자", "장작더미"]);
-  assert.equal(workshop.tierUp, null, "the hut (110 XP) is still going up");
+  assert.equal(workshop.tierUp, null, "the beanfield (110 XP) is still being dug");
 
   const snap = getCompanionSnapshot(user.id);
   assert.equal(snap.xp, 80);
@@ -370,7 +479,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   const times = snap.recentRewards.map((r) => Date.parse(r.createdAt));
   assert.ok(times.every(Number.isFinite), "resources carry the time they were earned");
   assert.deepEqual([...times].sort((x, y) => y - x), times, "newest resource first");
-  // 같은 밀리초에 쌓였으면 큰 보상이 더 나중 것: 열매 바구니는 그 문제의 자원보다 늦게 모은다.
+  // 같은 밀리초에 쌓였으면 큰 보상이 더 나중 것: 모듈 완주 보상은 그 문제의 보상보다 늦게 숲에 다녀온다.
   const stamps = all<{ source_id: string; created_at: string }>("SELECT source_id, created_at FROM reward_events WHERE user_id = ?", user.id);
   run("UPDATE reward_events SET created_at = ? WHERE user_id = ?", "2026-05-01T00:00:00.000Z", user.id);
   assert.deepEqual(
@@ -386,7 +495,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
     "new rewards leave the old coin column empty"
   );
 
-  // 오래 쉬면 콩이가 큰 나무 그늘에서 낮잠을 잔다(지은 건물은 그대로).
+  // 오래 쉬면 콩이가 큰 나무 그늘에서 낮잠을 잔다(지은 건물과 모은 자원은 그대로).
   const later = getCompanionSnapshot(user.id, Date.now() + SLEEP_AFTER_MS + 60_000);
   assert.equal(later.sleepy, true);
   assert.equal(later.xp, 80);
@@ -449,7 +558,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   const mayorSnap = getCompanionSnapshot(mayor.id);
   assert.equal(mayorSnap.village.heroName, "별빛", "an old village name keeps its name without the 마을");
   assert.equal(mayorSnap.village.name, "별빛네 마을");
-  assert.equal(mayorSnap.tier, 6);
+  assert.equal(mayorSnap.tier, 5, "2,300 XP is the town era (the inn)");
 
   // 이름부터 지어 준 새 사용자도 야생 숲에서 시작한다.
   const namer = await findOrCreateGoogleUser({ email: "namer@example.com", subject: "sub-namer-1", name: "이름짓기" });
@@ -471,7 +580,7 @@ test("rewards are idempotent, light the campfire, grow the village, keep 콩이'
   }
 });
 
-test("finishing every auto-graded item of a module brings a berry basket exactly once", async () => {
+test("finishing every auto-graded item of a module brings the module bonus exactly once", async () => {
   const { findOrCreateGoogleUser } = await import("../../src/lib/userStore");
   const { FIELDS } = await import("../../src/content/catalog");
   const { itemId } = await import("../../src/content/course");
@@ -523,8 +632,8 @@ test("finishing every auto-graded item of a module brings a berry basket exactly
   ]);
   assert.equal(reward.gainedXp, REWARD_XP.check_pass + REWARD_XP.module_milestone);
   assert.equal(reward.totalXp, 90);
-  assert.deepEqual(reward.completed, ["모닥불", "천막", "통나무 의자", "장작더미"], "one basket finishes four projects at once");
-  assert.equal(reward.tierUp, "모닥불 야영지");
+  assert.deepEqual(reward.completed, ["모닥불", "천막", "통나무 의자", "장작더미"], "one module bonus finishes four projects at once");
+  assert.equal(reward.tierUp, "원시 시대");
 
   const second = awardCompanionReward(user.id, {
     sourceKind: "check_pass",
@@ -557,22 +666,24 @@ test("the Korean night and the real seasons", async () => {
   assert.equal(world.seasonAt(kst(2026, 12, 15)), "winter");
 });
 
-test("콩이 starts alone in the wild; resources from the forest raise the village: sources, sites, scaffolds, friends and field buildings", async () => {
+test("콩이 starts alone in the wild; chopping, mining and foraging raise a village and then a civilization", async () => {
   const town = await import("../../src/lib/companion/town");
-  const { REWARD_KINDS } = await import("../../src/lib/companion/rules");
+  const { RESOURCES } = await import("../../src/lib/companion/rules");
   const { FIELDS } = await import("../../src/content/catalog");
 
-  // 그림 시트 크기 = 한 칸 크기 × 칸 수(주민 시트는 콩 다섯 줄 + 빨간 목도리 콩이 한 줄)
+  // 그림 시트 크기 = 한 칸 크기 × 칸 수 × 줄 수(주민 시트는 콩 다섯 줄 + 빨간 목도리 콩이 한 줄, 동물은 색깔마다 한 줄)
   assert.equal(town.VILLAGER_ROWS, town.BEAN_KINDS + 1);
   assert.equal(town.HERO_ROW, town.BEAN_KINDS);
   for (const [id, sp] of Object.entries(town.TOWN_SPRITES)) {
-    const rows = id === "villagers" ? town.VILLAGER_ROWS : 1;
+    const rows = id === "villagers" ? town.VILLAGER_ROWS : (sp.rows ?? 1);
     assert.deepEqual(pngSize(pub(sp.url)), { width: sp.w * sp.frames, height: sp.h * rows }, sp.url);
     const alpha = pngAlpha(pub(sp.url));
-    assert.ok(opaqueIn(alpha, 0, 0, sp.w, sp.h) > 0, `${id} is drawn`);
-    // 계절 칸(나무·덤불·풀·들꽃·큰 나무)은 네 계절 모두 그림이 있다
-    if (sp.frames >= 4 && id !== "villagers" && id !== "goods") {
-      for (let f = 0; f < 4; f++) assert.ok(opaqueIn(alpha, f * sp.w, 0, sp.w, sp.h) > 0, `${id} season ${f}`);
+    // 칸마다 그림이 있다. 세 칸 그림(기본·눈·불빛)의 셋째 칸은 불이 켜지는 건물만 그린다(밤 검사에서 확인한다).
+    for (let row = 0; row < rows; row++) {
+      for (let f = 0; f < sp.frames; f++) {
+        if (sp.frames === 3 && f === 2 && id !== "goods" && id !== "site-piles" && id !== "campfire") continue;
+        assert.ok(opaqueIn(alpha, f * sp.w, row * sp.h, sp.w, sp.h) > 0, `${id} row ${row} frame ${f} is drawn`);
+      }
     }
   }
   assert.equal(town.TOWN_SPRITES.villagers.frames, town.VILLAGER_FRAMES.length);
@@ -586,26 +697,29 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
     }
   }
   const gs = town.TOWN_SPRITES.goods;
-  assert.equal(gs.frames, REWARD_KINDS.length, "one carried resource per reward kind");
+  assert.equal(gs.frames, RESOURCES.length, "one carried good per resource (log, stone, basket)");
+  assert.equal(town.TOWN_SPRITES["site-piles"].frames, RESOURCES.length, "one pile per resource at a site");
   const goodsAlpha = pngAlpha(pub(gs.url));
   for (let f = 0; f < gs.frames; f++) assert.ok(opaqueIn(goodsAlpha, f * gs.w, 0, gs.w, gs.h) > 12, `carried resource ${f}`);
 
   assert.deepEqual([...town.FIELD_ORDER].sort(), FIELDS.map((f) => f.slug).sort(), "every field has its own building");
-  assert.deepEqual(Object.keys(town.RESOURCE_SOURCES).sort(), [...REWARD_KINDS].sort());
-  for (const k of REWARD_KINDS) assert.ok(town.RESOURCE_SOURCES[k].length > 0, `${k} has a place to gather`);
+  assert.deepEqual(Object.keys(town.SOURCE_KINDS).sort(), [...RESOURCES].sort());
+  for (const r of RESOURCES) assert.ok(town.SOURCE_KINDS[r].length > 0, `${r} has a place to gather`);
 
   const plan = (xp: number, affinity: Record<string, number> = {}, extra: Partial<Parameters<typeof town.planTown>[0]> = {}) =>
     town.planTown({ xp, affinity, now: kst(2026, 12, 15), seed: 77, ...extra });
   const spriteOf = (p: { sprite: keyof typeof town.TOWN_SPRITES }) => town.TOWN_SPRITES[p.sprite];
+  const station = town.BUILD_ORDER.find((p) => p.key === "station")!;
+  const rocketAt = town.BUILD_ORDER.find((p) => p.key === "rocket")!.at;
 
   // XP가 늘면 건물·주민은 줄지 않고 늘어난다(무처벌). 건물끼리 겹치지 않고, 모든 그림이 바닥선(상자 윗변) 위 마을 안에 있다.
-  // 주민은 건물·나무 앞, 울타리·꽃밭·바위·덤불 뒤에 선다. 공사장은 늘 지금 짓는 것 하나(성벽은 양쪽 성문)다.
-  // 숲에는 늘 나무와 돌(바위·큰 바위)이 있어 자원을 모을 수 있다.
+  // 주민은 건물·나무 앞, 울타리·꽃밭·바위·덤불·그루터기 뒤에 선다. 공사장은 늘 지금 짓는 것 하나(성벽은 양쪽 성문)다.
+  // 숲에는 늘 나무와 돌(바위·큰 바위)과 식량(덤불·콩밭)이 있어 자원을 모을 수 있다.
   const everyField = Object.fromEntries(town.FIELD_ORDER.map((f, i) => [f, i % 3 === 0 ? 500 : i % 3 === 1 ? 30 : 0]));
-  const steps = [...new Set([0, ...town.BUILD_ORDER.flatMap((p) => [p.at - 1, p.at, p.at + Math.ceil((p.at * 0.07) | 0)]), 40000])].sort(
+  const steps = [...new Set([0, 1, ...town.BUILD_ORDER.flatMap((p) => [p.at - 1, p.at, p.at + Math.ceil((p.at * 0.07) | 0)]), 40000])].sort(
     (a, b) => a - b
   );
-  const FRONT = /^(flowers-|fence-|tuft-|bench$|wild-[lr]-(bush|rock|grass|boulder|flowers|mushroom|crystal)-)/;
+  const FRONT = /^(flowers-|fence-|tuft-|bench$|stump-|sapling-|wild-[lr]-(bush|rock|grass|boulder|flowers|mushroom|crystal)-)/;
   const BEHIND = /^(back-tree-|wild-[lr]-tree-|bigtree$)/;
   for (const affinity of [{}, everyField]) {
     let last = { buildings: 0, population: 0, width: 0, height: 0 };
@@ -617,7 +731,7 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
       assert.ok(p.width >= last.width && p.width % 2 === 0, `${tag} width`);
       assert.ok(p.height >= last.height, `${tag} height`);
       last = p;
-      assert.equal(p.wild, xp < town.BUILD_ORDER[0].at, `${tag}: wild until the campfire is lit`);
+      assert.equal(p.wild, xp === 0 && affinity !== everyField, `${tag}: only nature until the first resource arrives`);
       const row = p.props.filter((x) => x.z === 60 || x.z === 62);
       const spans = row.map((x) => [x.x, x.x + spriteOf(x).w, x.id] as const).sort((a, b) => a[0] - b[0]);
       spans.forEach((sp, i) => i > 0 && assert.ok(sp[0] >= spans[i - 1][1], `${tag}: ${sp[2]} overlaps ${spans[i - 1][2]}`));
@@ -654,12 +768,34 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
         if (prop.site.deck > 0) assert.equal(top?.y, prop.site.deck, `${tag}: builders stand on the top plank of ${site.id}`);
         else assert.equal(top, undefined);
       }
-      assert.ok(p.sources.some((s) => s.kind === "tree"), `${tag}: there are trees to gather from`);
-      assert.ok(p.sources.some((s) => s.kind === "rock" || s.kind === "boulder"), `${tag}: there are stones to gather`);
+      // 공사장 옆 자원 더미: 지금 공사에 모인 자원만 쌓인다
+      const piles = p.props.filter((x) => x.sprite === "site-piles" && x.id.startsWith(`${p.progress.current?.key}-pile-`));
+      if (p.progress.current && p.progress.current.place === "row") {
+        assert.deepEqual(
+          piles.map((x) => RESOURCES[x.frame]).sort(),
+          RESOURCES.filter((r) => p.progress.have[r] > 0).sort(),
+          `${tag}: the piles show what has been gathered for ${p.progress.current.key}`
+        );
+      }
+      for (const r of RESOURCES) assert.ok(p.sources.some((s) => s.res === r), `${tag}: there is ${r} to gather`);
+      assert.ok(p.sources.some((s) => s.kind === "tree"), `${tag}: there are trees to chop`);
+      assert.ok(p.sources.some((s) => s.kind === "rock" || s.kind === "boulder"), `${tag}: there are stones to mine`);
+      assert.equal(p.sources.some((s) => s.kind === "farm"), town.hasFarm(xp), `${tag}: the beanfield is a source once dug`);
       for (const s of p.sources) {
         assert.ok(p.props.some((x) => x.id === s.id), `${tag}: source ${s.id} is drawn`);
+        if (s.overlay) assert.ok(p.props.some((x) => x.id === s.overlay && x.sprite === "berries"), `${tag}: ${s.id} has berries`);
         assert.ok(Math.abs(s.x) < p.width / 2, `${tag}: source ${s.id} is reachable`);
+        assert.ok(town.SOURCE_KINDS[s.res].includes(s.kind), `${tag}: ${s.id} gives ${s.res}`);
       }
+      for (const perch of p.perches) assert.ok(p.props.some((x) => x.id === perch.id && x.z < town.VILLAGER_Z), `${tag}: perch ${perch.id} is a tree`);
+      for (const c of p.critters) {
+        assert.ok(c.x >= c.lo && c.x <= c.hi && Math.abs(c.lo) < p.width / 2 && Math.abs(c.hi) < p.width / 2, `${tag}: ${c.id} lives in the town`);
+        assert.ok(c.y >= 0 && c.y < p.height, `${tag}: ${c.id} height`);
+        if (c.kind === "bird") assert.ok(p.perches.some((t) => t.id === c.perch), `${tag}: ${c.id} sits on a tree`);
+      }
+      assert.equal(new Set(p.critters.map((c) => c.id)).size, p.critters.length, `${tag}: critter ids are unique`);
+      assert.equal(p.rails, xp >= station.at, `${tag}: rails come with the station`);
+      assert.equal(p.rocket, xp >= rocketAt ? "rocket-ship" : null, `${tag}: the rocket stands ready once it is finished`);
       assert.equal(p.villagers.length, p.population);
       assert.ok(p.population >= 1 && p.population <= town.MAX_VILLAGERS);
       p.villagers.forEach((v, i) => {
@@ -678,7 +814,7 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
     }
   }
 
-  // 야생 숲: 건물은 하나도 없고, 큰 나무 구멍에 사는 콩이 혼자 모닥불 자리(설계도)에서 일한다.
+  // 야생 숲: 사람이 만든 것은 하나도 없고, 큰 나무 구멍에 사는 콩이 혼자 그늘에서 쉰다. 모닥불 자리는 아직 터(설계도)뿐이다.
   const wild = plan(0);
   assert.equal(wild.wild, true);
   assert.equal(wild.tier.name, "야생 숲");
@@ -686,49 +822,88 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
   assert.equal(wild.buildings, 0, "nothing is built in the wild");
   assert.ok(wild.props.some((x) => x.id === "bigtree"), "콩이's big tree stands from the start");
   assert.equal(wild.props.find((x) => x.id === "bigtree")?.name, "콩이의 큰 나무");
-  for (const id of ["tent", "log", "signpost", "woodpile"]) assert.ok(!wild.props.some((x) => x.id === id), `no ${id} in the wild`);
+  for (const id of ["tent", "log", "signpost", "woodpile", "stump-l", "stump-r", "sapling-l", "campfire-pile-wood"]) {
+    assert.ok(!wild.props.some((x) => x.id === id), `no ${id} in the wild`);
+  }
   assert.deepEqual(wild.sites.map((x) => x.id), ["campfire"]);
   assert.equal(wild.props.find((x) => x.id === "campfire")?.site?.rows, 0, "only a blueprint before the first resource");
-  assert.ok(wild.villagers[0].job.startsWith("site:campfire:"), "콩이 waits by the campfire spot");
-  assert.equal(new Set(wild.sources.map((s) => s.kind)).size, 5, "trees, rocks, boulders, bushes and a crystal around the clearing");
+  assert.equal(wild.villagers[0].job, "bigtree-shade", "콩이 rests in the shade of the big tree");
+  assert.deepEqual([...new Set(wild.sources.map((s) => s.kind))].sort(), ["boulder", "bush", "rock", "tree"], "trees, rocks, boulders and berry bushes");
+  // 숲의 동물: 야생일수록 많다. 첫 토끼는 빈터 한가운데에서 논다. 겨울에는 나비·반딧불이 없다.
+  const kinds = (p: ReturnType<typeof plan>) => p.critters.map((c) => c.kind);
+  assert.equal(kinds(wild).filter((k) => k === "rabbit").length, 3);
+  assert.ok(kinds(wild).filter((k) => k === "bird").length >= 2);
+  assert.ok(!kinds(wild).includes("butterfly") && !kinds(wild).includes("firefly"), "no butterflies or fireflies in winter");
+  assert.equal(wild.critters.find((c) => c.id === "rabbit-0")?.x, 18, "a rabbit plays in the clearing");
+  const summer = plan(0, {}, { now: kst(2026, 7, 1) });
+  assert.equal(kinds(summer).filter((k) => k === "butterfly").length, 3);
+  assert.ok(!kinds(summer).includes("firefly"), "fireflies only at night");
+  assert.equal(kinds(plan(0, {}, { now: kst(2026, 7, 1, 22) })).filter((k) => k === "firefly").length, 6);
+  assert.ok(kinds(plan(30000)).filter((k) => k === "rabbit").length < 3, "fewer rabbits as the town grows");
+  assert.equal(wild.rails, false);
+  assert.equal(wild.rocket, null);
+  assert.equal(wild.balloon, false);
 
-  // 모닥불이 타오르면 야영지, 천막을 치면 첫 친구가 이사 온다.
+  // 첫 나무를 베어 오면 모닥불 자리에 장작이 쌓이고 콩이가 그 곁에서 일한다(야생이 끝난다).
+  const kindling = plan(5);
+  assert.equal(kindling.wild, false);
+  assert.equal(kindling.tier.name, "야생 숲");
+  assert.ok(kindling.props.some((x) => x.id === "campfire-pile-wood"), "a pile of wood by the campfire spot");
+  assert.ok(kindling.villagers[0].job.startsWith("site:campfire:"), "콩이 builds the campfire");
+  // 모닥불이 타오르면 원시 시대, 천막을 치면 첫 친구가 이사 온다. 개간한 땅에 그루터기가 남는다.
   const lit = plan(10);
   assert.equal(lit.wild, false);
-  assert.equal(lit.tier.name, "모닥불 야영지");
+  assert.equal(lit.tier.name, "원시 시대");
   assert.equal(lit.props.find((x) => x.id === "campfire")?.site, undefined);
   assert.deepEqual(lit.sites.map((x) => x.id), ["tent"]);
+  assert.ok(lit.props.some((x) => x.id === "stump-l") && lit.props.some((x) => x.id === "stump-r"), "stumps where trees were felled");
+  assert.ok(!lit.props.some((x) => x.id.startsWith("sapling-")), "saplings come with farming");
+  assert.ok(plan(110).props.some((x) => x.id === "sapling-l"), "farmers plant saplings by the stumps");
   assert.equal(plan(29).population, 1);
   assert.equal(plan(30).population, 2, "a finished tent brings the first friend");
   assert.equal(plan(30).villagers[1].hero, false);
 
-  // 짓는 중인 오두막: 아래에서부터 60%가 올라갔고, 비계 위와 옆에서 망치질한다.
-  const rising = plan(96);
+  // 짓는 중인 오두막: 아래에서부터 60%가 올라갔고, 비계 위와 옆에서 망치질한다. 옆에는 모은 나무·돌·식량이 쌓여 있다.
+  const rising = plan(134);
+  assert.equal(rising.progress.current?.key, "hut-1");
   assert.deepEqual(rising.props.find((x) => x.id === "hut-1")?.site, { pct: 0.6, rows: 10, deck: 10 });
+  assert.deepEqual(rising.progress.have, { wood: 2, stone: 1, food: 1 });
   assert.equal(rising.props.find((x) => x.id === "woodpile")?.building, false, "the woodpile is finished (not a house)");
   assert.equal(rising.props.find((x) => x.id === "woodpile")?.site, undefined);
   assert.ok(rising.villagers.every((v) => v.job.startsWith("site:hut-1:")), "everyone works on the hut");
-  const builtHut = plan(110).props.find((x) => x.id === "hut-1");
+  assert.ok(rising.sources.some((s) => s.kind === "farm"), "food now comes from the beanfield");
+  const builtHut = plan(150).props.find((x) => x.id === "hut-1");
   assert.equal(builtHut?.site, undefined);
   assert.equal(builtHut?.building, true);
-  assert.ok(plan(110).population > rising.population, "a finished hut brings a new resident");
+  assert.ok(!plan(150).props.some((x) => x.id.startsWith("hut-1-pile-")), "the piles are cleared away when it is finished");
+  assert.ok(plan(150).population > rising.population, "a finished hut brings a new resident");
   assert.ok(plan(7000).props.some((x) => x.id === "castle" && x.building));
   assert.ok(plan(6999).props.some((x) => x.id === "castle" && x.site), "the castle is still under construction");
   assert.ok(!plan(5799).props.some((x) => x.id === "castle"), "the castle site opens after the walls");
   assert.deepEqual(plan(20, { python: 1 }), plan(20, { python: 1 }), "the same input draws the same town");
 
-  // 마을이 커지면 저절로 생기는 것: 표지판·꽃밭(새싹 마을), 가로등·벤치·울타리(오순도순), 그네·연못(배움 읍내), 망원경(반짝 도시), 열기구(성채 도시)
+  // 문명 단계마다 생기는 것: 표지판(농경), 꽃밭(첫 오두막), 가로등·벤치(마을), 그네·연못(읍내), 망원경(왕국),
+  // 도서관(학문), 기차역·철길·열기구(기계), 연구소(우주), 발사대 위 로켓(마지막)
+  const has = (id: string) => (p: ReturnType<typeof plan>) => p.props.some((x) => x.id === id && !x.site);
   const grows: [number, (p: ReturnType<typeof plan>) => boolean, string][] = [
-    [110, (p) => p.props.some((x) => x.id === "signpost") && p.props.some((x) => x.id.startsWith("flowers-")), "signpost and flowers"],
-    [360, (p) => p.props.some((x) => x.id === "bench") && p.props.some((x) => x.id === "lamp-l"), "bench and lamps"],
-    [1000, (p) => p.props.some((x) => x.id === "swing") && p.props.some((x) => x.id === "pond"), "swing and pond"],
-    [2300, (p) => p.props.some((x) => x.id === "telescope"), "telescope"],
-    [7000, (p) => p.balloon, "balloon"],
+    [110, has("signpost"), "signpost"],
+    [150, (p) => p.props.some((x) => x.id.startsWith("flowers-")), "flowers"],
+    [360, (p) => has("bench")(p) && has("lamp-l")(p), "bench and lamps"],
+    [1000, (p) => has("swing")(p) && has("pond")(p), "swing and pond"],
+    [7000, has("telescope"), "telescope"],
+    [8400, has("library"), "library"],
+    [station.at, (p) => has("station")(p) && p.rails && p.balloon, "station, rails and balloon"],
+    [24200, has("lab"), "lab"],
+    [rocketAt, (p) => has("rocket")(p) && has("rocket-ship")(p) && p.rocket === "rocket-ship", "rocket"],
   ];
-  for (const [at, has, what] of grows) {
-    assert.equal(has(plan(at - 1)), false, `no ${what} before ${at} XP`);
-    assert.equal(has(plan(at)), true, `${what} at ${at} XP`);
+  for (const [at, check, what] of grows) {
+    assert.equal(check(plan(at - 1)), false, `no ${what} before ${at} XP`);
+    assert.equal(check(plan(at)), true, `${what} at ${at} XP`);
   }
+  const ship = plan(rocketAt).props.find((x) => x.id === "rocket-ship")!;
+  const pad = plan(rocketAt).props.find((x) => x.id === "rocket")!;
+  assert.ok(ship.y > 0 && ship.x >= pad.x && ship.x + spriteOf(ship).w <= pad.x + spriteOf(pad).w, "the rocket stands on its launch pad");
+  assert.ok(plan(rocketAt - 1).props.find((x) => x.id === "rocket-ship")?.site, "the rocket rises with its pad");
 
   // 분야 건물: 그 분야를 처음 공부하면 공사가 시작되고 60 XP에 완공된다. 완공되면 그 분야를 공부하는 친구가 온다.
   assert.equal(plan(500).props.some((x) => x.id === "field-python"), false, "no site before studying the field");
@@ -751,16 +926,16 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
   // 계절과 밤: 큰 나무·나무는 계절 칸, 겨울에는 지붕에 눈, 밤에는 불빛과 모닥불 곁에 남는 친구.
   assert.equal(wild.season, "winter");
   assert.equal(wild.props.find((x) => x.id === "bigtree")?.frame, 3);
-  assert.equal(plan(0, {}, { now: kst(2026, 7, 1) }).props.find((x) => x.id === "bigtree")?.frame, 1);
-  assert.equal(plan(110).props.find((x) => x.id === "hut-1")?.frame, 1, "snowy roofs in winter");
-  assert.equal(plan(110, {}, { now: kst(2026, 7, 1) }).props.find((x) => x.id === "hut-1")?.frame, 0);
+  assert.equal(summer.props.find((x) => x.id === "bigtree")?.frame, 1);
+  assert.equal(plan(150).props.find((x) => x.id === "hut-1")?.frame, 1, "snowy roofs in winter");
+  assert.equal(plan(150, {}, { now: kst(2026, 7, 1) }).props.find((x) => x.id === "hut-1")?.frame, 0);
   assert.equal(rising.props.find((x) => x.id === "hut-1")?.frame, 0, "a site has no snowy roof yet");
   assert.equal(plan(400).night, false);
   const night = plan(400, {}, { now: kst(2026, 12, 15, 22) });
   assert.equal(night.night, true);
   assert.equal(night.props.find((x) => x.id === "bigtree")?.lit, 4, "a light glows in 콩이's tree hole");
   assert.ok(night.villagers.some((v) => v.nightOwl), "a night owl stays by the fire");
-  for (const x of night.props.filter((y) => y.lit !== null)) {
+  for (const x of [...night.props, ...plan(40000, everyField, { now: kst(2026, 12, 15, 22) }).props].filter((y) => y.lit !== null)) {
     const sp = spriteOf(x);
     assert.ok(opaqueIn(pngAlpha(pub(sp.url)), x.lit! * sp.w, 0, sp.w, sp.h) > 0, `${x.id} has a light to draw`);
   }
@@ -772,23 +947,27 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
   assert.equal(named.villagers.filter((v) => v.name === "완두").length, 1, "no friend borrows 콩이's name");
   assert.equal(plan(0, {}, { heroName: "   " }).villagers[0].name, "콩이");
 
-  // 주민의 말은 조사까지 자연스럽고, 지금 짓는 건물을 알려 준다. 모닥불은 "피운다".
+  // 주민의 말은 조사까지 자연스럽고, 지금 짓는 건물에 모자란 자원을 알려 준다. 모닥불은 "피운다".
   const ctx = { plan: rising, villageName: "콩이네 마을", heroName: "콩이", fieldTitles: { python: "파이썬" } };
   const heard = (c: typeof ctx, v: (typeof rising.villagers)[number]) => new Set(Array.from({ length: 80 }, (_, i) => town.villagerLine(c, v, i / 80)));
   const heroSaid = heard(ctx, rising.villagers[0]);
   const friendSaid = heard(ctx, rising.villagers[1]);
   for (const line of [...heroSaid, ...friendSaid]) assert.ok(line.length > 0 && !line.includes("undefined"), line);
-  assert.ok(heroSaid.has("초가 오두막 완공까지 14 XP 남았대요!"), "villagers tell how far the building is");
+  assert.ok(heroSaid.has("초가 오두막까지 나무 2 · 돌 1 · 식량 1이 더 필요해요!"), "villagers tell what the building still needs");
   assert.ok(heroSaid.has("초가 오두막을 짓던 중이었어요!"), "builders talk about their site");
   assert.ok(heroSaid.has("콩이네 마을은 공부할수록 커져요"));
   assert.ok(heroSaid.has("친구가 1명이나 생겼어요. 처음엔 저 혼자였는데!"));
   assert.equal(rising.villagers[1].name, "홍두");
   assert.ok(friendSaid.has("저는 홍두예요. 콩이가 반겨 줘서 이사 왔어요!"), "friends say who welcomed them");
   const alone = heard({ ...ctx, plan: wild }, wild.villagers[0]);
-  assert.ok(alone.has("숲에서 혼자 지내지만 하나도 안 심심해요"));
-  assert.ok(alone.has("모닥불을 피우던 중이었어요!"));
-  assert.ok(alone.has("모닥불이 타오르기까지 10 XP 남았대요!"));
-  assert.ok(![...alone].some((l) => l.includes("모닥불을 짓") || l.includes("모닥불 완공")), "nobody builds a campfire");
+  assert.ok(alone.has("숲에서 혼자 지내지만 토끼랑 새가 있어서 안 심심해요"));
+  assert.ok(alone.has("모닥불까지 나무 2가 더 필요해요!"));
+  assert.ok(alone.has("모닥불이 타오르면 정말 따뜻할 거예요!"));
+  assert.ok(heard({ ...ctx, plan: kindling }, kindling.villagers[0]).has("모닥불을 피우던 중이었어요!"));
+  for (const line of [...alone, ...heard({ ...ctx, plan: kindling }, kindling.villagers[0])]) {
+    assert.ok(!line.includes("모닥불을 짓") && !line.includes("모닥불 완공"), `nobody builds a campfire: ${line}`);
+    assert.ok(!/\d만 더/.test(line), `no "1만 더" that reads as ten thousand: ${line}`);
+  }
   assert.ok(town.villagerLine(ctx, rising.villagers[0], 7).length > 0, "rolls out of range stay in the list");
   const big = plan(40000, everyField);
   assert.ok(big.villagers.length > 10);
@@ -798,6 +977,6 @@ test("콩이 starts alone in the wild; resources from the forest raise the villa
       assert.ok(line.length > 0 && !line.includes("undefined"), `${v.name}: ${line}`);
     }
   }
-  assert.ok(heard({ ...ctx, plan: big }, big.villagers[0]).has("우리 마을을 다 지었어요. 정말 멋져요!"));
+  assert.ok(heard({ ...ctx, plan: big }, big.villagers[0]).has("우리 마을이 별까지 닿았어요. 정말 멋져요!"));
   assert.equal(town.townSeed("same"), town.townSeed("same"));
 });

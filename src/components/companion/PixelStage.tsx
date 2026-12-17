@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import KongPet from "./KongPet";
-import TownStrip, { type TownJob, type TownStripApi } from "./TownStrip";
+import { ResourceIcon } from "./PixelIcons";
+import TownStrip, { type TownStripApi } from "./TownStrip";
 import Icon from "@/components/Icon";
 import { renameHeroAction } from "@/lib/companion/actions";
 import {
@@ -16,7 +17,7 @@ import {
   wakeLine,
   type VillageView,
 } from "@/lib/companion/rules";
-import { buildLabel, planTown, type TownTalkContext } from "@/lib/companion/town";
+import { buildLabel, planTown, resourceNeeds, type TownTalkContext, type TownTrip } from "@/lib/companion/town";
 
 export interface PixelStageProps {
   userName: string;
@@ -28,8 +29,8 @@ export interface PixelStageProps {
   now: number;
   /** 사용자마다 조금씩 다른 마을(친구 이름·색·숲 모양) */
   townSeed: number;
-  /** 아직 공사장에 닿지 않은 자원(지난번 허브에 온 뒤 받은 보상). 마을은 그만큼 덜 지어진 모습에서 시작한다 */
-  jobs: TownJob[];
+  /** 아직 공사장에 닿지 않은 숲 일(지난번 허브에 온 뒤 받은 보상을 자원별로 나눈 것). 마을은 그만큼 덜 지어진 모습에서 시작한다 */
+  jobs: TownTrip[];
   /** 여기까지 본 보상을 기억하는 쿠키(브라우저가 쓰면 다음부터는 그 뒤에 받은 보상만 모으러 간다) */
   seenCookie: string | null;
   /** 다 지은 건물을 기억하는 localStorage 이름(사용자마다 다름) */
@@ -41,7 +42,7 @@ const BUILD_COLOR = "#ec8a5d";
 
 type Lag = { xp: number; affinity: Record<string, number> };
 
-function lagOf(jobs: TownJob[]): Lag {
+function lagOf(jobs: TownTrip[]): Lag {
   const lag: Lag = { xp: 0, affinity: {} };
   for (const j of jobs) {
     lag.xp += j.xp;
@@ -55,8 +56,9 @@ const roll = () => Math.random();
 
 /**
  * 로그인 홈("내 학습 허브")의 콩 마을. 정보는 상자 하나에 모으고, 도트 마을은 배경 없이 그 상자 윗변에 선다.
- * 처음엔 야생 숲에 콩이 혼자 산다. 문제를 풀면 콩이(와 친구들)가 숲에서 자원을 모아 와 건물을 하나씩 짓고,
- * 집이 생기면 친구가 이사 온다. 콩이는 쓰다듬을 수 있고, 한가하면 가끔 허브의 분야 카드 위로 놀러 간다(KongPet).
+ * 처음엔 숲과 동물뿐인 야생에 콩이 혼자 산다. 문제를 풀면 콩이(와 친구들)가 나무를 베고 돌을 캐고 열매를 따 와
+ * 모닥불부터 별빛 로켓까지 문명을 한 단계씩 짓고, 집이 생기면 친구가 이사 온다. 상자에는 지금 짓는 건물에
+ * 모은 자원(나무·돌·식량)이 보인다. 콩이는 쓰다듬을 수 있고, 한가하면 가끔 허브의 분야 카드 위로 놀러 간다(KongPet).
  */
 export default function PixelStage(props: PixelStageProps) {
   const { userName, greeting, affinities, storageKey, townSeed, seenCookie } = props;
@@ -124,8 +126,8 @@ export default function PixelStage(props: PixelStageProps) {
   // 마을 소식(자원 모으기·완공·이사·마을 단계)은 콩이가 말한다
   const onTownNews = useCallback((text: string) => speak(text), [speak]);
 
-  // 자원 하나가 공사장에 닿으면 그만큼 마을을 마저 짓는다
-  const onDeliver = useCallback((j: TownJob) => {
+  // 숲에서 모은 자원이 공사장에 닿으면 그만큼 마을을 마저 짓는다
+  const onDeliver = useCallback((j: TownTrip) => {
     setLag((l) => ({
       xp: Math.max(0, l.xp - j.xp),
       affinity: { ...l.affinity, [j.field]: Math.max(0, (l.affinity[j.field] ?? 0) - j.xp) },
@@ -173,9 +175,11 @@ export default function PixelStage(props: PixelStageProps) {
   const talk: TownTalkContext = useMemo(() => ({ plan, villageName, heroName, fieldTitles }), [plan, villageName, heroName, fieldTitles]);
   const progress = plan.progress;
   const people = plan.population === 1 ? `${heroName} 혼자 지내요` : `주민 ${plan.population}명`;
+  const needs = resourceNeeds(progress);
+  const needsText = needs.map((n) => `${n.name} ${n.have}/${n.need}`).join(", ");
 
   return (
-    <section aria-label={`${villageName}: 공부할수록 ${josa(heroName, "와/과")} 친구들이 짓는 마을`} className="relative">
+    <section aria-label={`${villageName}: 공부할수록 ${josa(heroName, "와/과")} 친구들이 숲을 일궈 짓는 마을`} className="relative">
       {/* 도트 마을: 배경 없이 상자 윗변에 선다 */}
       <TownStrip
         plan={plan}
@@ -191,7 +195,7 @@ export default function PixelStage(props: PixelStageProps) {
         heroSleepy={props.sleepy}
         heroLabel={sleepy ? `${heroName} 깨우기` : `${heroName} 쓰다듬기`}
         apiRef={townApi}
-        label={`${villageName}(${plan.tier.name}): ${plan.population === 1 ? `${heroName} 혼자` : `주민 ${plan.population}명`}, 건물 ${plan.buildings}채. ${buildLabel(progress, lag.xp > 0)}`}
+        label={`${villageName}(${plan.tier.name}): ${plan.population === 1 ? `${heroName} 혼자` : `주민 ${plan.population}명`}, 건물 ${plan.buildings}채. ${buildLabel(progress, lag.xp > 0)}${needsText ? ` (모은 자원 ${needsText})` : ""}`}
       />
 
       <div data-kong-perch="home" className="glass-card relative px-4 py-3.5 sm:px-5">
@@ -246,10 +250,24 @@ export default function PixelStage(props: PixelStageProps) {
 
             {/* 지금 짓는 건물 */}
             <div className="w-full min-w-0 sm:w-auto sm:flex-1">
-              <div className="mb-1.5 flex items-baseline justify-between gap-2 text-xs">
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
                 <span className="truncate text-ink-secondary">{buildLabel(progress, lag.xp > 0)}</span>
-                {progress.current && (
-                  <span className="shrink-0 font-mono tabular-nums text-ink-muted">{progress.xpLeft.toLocaleString("ko-KR")} XP 남음</span>
+                {/* 지금 짓는 건물에 모은 자원 / 필요한 자원 */}
+                {needs.length > 0 && (
+                  <span
+                    className="flex shrink-0 items-center gap-2 font-mono tabular-nums text-ink-muted"
+                    title={`${progress.xpLeft.toLocaleString("ko-KR")} XP 남음`}
+                  >
+                    {needs.map((n) => (
+                      <span key={n.res} className="flex items-center gap-0.5" data-done={n.have >= n.need ? "true" : undefined}>
+                        <ResourceIcon res={n.res} />
+                        <span className="sr-only">{n.name}</span>
+                        <span className={n.have >= n.need ? "text-ink-secondary" : undefined}>
+                          {n.have}/{n.need}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                 )}
               </div>
               <div
@@ -259,6 +277,7 @@ export default function PixelStage(props: PixelStageProps) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="지금 짓는 건물의 공사 진행률"
+                aria-valuetext={progress.current ? `${progress.pct}%, ${progress.xpLeft.toLocaleString("ko-KR")} XP 남음` : "문명을 다 이뤘어요"}
               >
                 <div
                   className="h-full rounded-full transition-[width] duration-700"
