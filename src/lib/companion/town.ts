@@ -1581,3 +1581,150 @@ export function villagerLine(ctx: TownTalkContext, villager: TownVillager, roll:
   } else lines.push("우리 마을이 별까지 닿았어요. 정말 멋져요!");
   return lines[Math.min(lines.length - 1, Math.floor(Math.max(0, roll) * lines.length))];
 }
+
+// ─── 눌러 보기 ────────────────────────────────────────────────────
+// 마을의 나무·바위·풀·건물·동물에 마우스를 올리면 이름표가 뜨고, 누르면 소리 글자와 부스러기가 튀며 살짝 움직인다.
+// 여기서는 무엇인지(이름·소리·부스러기·움직임)만 정한다. 새가 날아가고 토끼가 달아나고, 집을 두드리면 주민이 나오는 일은
+// TownStrip이 한다. 놀잇거리일 뿐이라 자원·XP는 바뀌지 않는다.
+
+/** 눌렀을 때 튀는 부스러기: 나무·돌·풀잎·단풍잎·눈·열매·꽃잎·불티·물방울 */
+export type TownChips = "wood" | "stone" | "leaf" | "fall" | "snow" | "berry" | "petal" | "spark" | "water";
+/** 눌렀을 때 움직임: sway 살랑(나무·풀) · bounce 통통(건물·소품) · jolt 덜컹(바위·울타리) */
+export type TownPokeMotion = "sway" | "bounce" | "jolt";
+
+export interface TownThing {
+  /** 이름표(마우스를 올리거나 손가락으로 누르면 뜬다) */
+  label: string;
+  /** 눌렀을 때 뜨는 소리 글자 */
+  sound: string;
+  chips: TownChips | null;
+  motion: TownPokeMotion | null;
+}
+
+interface ThingRow {
+  /** 이름이 없는 그림의 이름(건물·소품은 TownProp.name을 쓴다) */
+  label?: string;
+  sound: string;
+  chips?: TownChips;
+  motion?: TownPokeMotion;
+  /** 잎이 달린 나무·풀: 가을엔 단풍잎이, 겨울엔 눈이 떨어진다 */
+  leafy?: boolean;
+}
+
+const KNOCK: ThingRow = { sound: "똑똑!", motion: "bounce" };
+
+const THING_ROWS: Partial<Record<TownSpriteId, ThingRow>> = {
+  // 숲
+  bigtree: { sound: "바스락!", chips: "leaf", motion: "sway", leafy: true },
+  "tree-round": { label: "참나무", sound: "바스락!", chips: "leaf", motion: "sway", leafy: true },
+  "tree-pine": { label: "소나무", sound: "바스락!", chips: "leaf", motion: "sway", leafy: true },
+  sapling: { label: "어린나무", sound: "쑥쑥!", chips: "leaf", motion: "sway", leafy: true },
+  stump: { label: "그루터기", sound: "똑똑!", motion: "bounce" },
+  bush: { label: "열매 덤불", sound: "부스럭!", chips: "berry", motion: "sway" },
+  grass: { label: "풀숲", sound: "사락사락", chips: "leaf", motion: "sway", leafy: true },
+  wildflowers: { label: "들꽃", sound: "살랑살랑", chips: "petal", motion: "sway" },
+  "deco-mushroom": { label: "버섯", sound: "뽀잉!", motion: "bounce" },
+  rock: { label: "바위", sound: "딱!", chips: "stone", motion: "jolt" },
+  boulder: { label: "큰 바위", sound: "쿵!", chips: "stone", motion: "jolt" },
+  crystal: { label: "반짝 수정", sound: "반짝!", chips: "spark", motion: "bounce" },
+  // 원시·농경 시대
+  campfire: { sound: "타닥타닥!", chips: "spark", motion: "bounce" },
+  tent: KNOCK,
+  log: { sound: "통통!", motion: "bounce" },
+  woodpile: { sound: "탁!", chips: "wood", motion: "jolt" },
+  beanfield: { sound: "쑥쑥!", chips: "leaf", motion: "sway", leafy: true },
+  "hut-a": KNOCK,
+  "hut-b": KNOCK,
+  well: { sound: "퐁당!", chips: "water", motion: "bounce" },
+  noticeboard: { sound: "팔랑!", motion: "bounce" },
+  "site-piles": { sound: "차곡차곡", motion: "bounce" },
+  // 마을·읍내 시대
+  "cottage-a": KNOCK,
+  "cottage-b": KNOCK,
+  "house-a": KNOCK,
+  "house-b": KNOCK,
+  inn: KNOCK,
+  bakery: { sound: "고소한 냄새~", motion: "bounce" },
+  "stall-a": { sound: "어서 오세요!", motion: "bounce" },
+  "stall-b": { sound: "어서 오세요!", motion: "bounce" },
+  bridge: { sound: "졸졸졸", chips: "water", motion: "bounce" },
+  signpost: { sound: "삐걱!", motion: "sway" },
+  "deco-lamp": { sound: "깜빡!", motion: "sway" },
+  "deco-bench": { sound: "쉬어 가요~", motion: "bounce" },
+  "deco-flowers": { sound: "향긋!", chips: "petal", motion: "sway" },
+  "deco-fence": { sound: "탁탁!", motion: "jolt" },
+  "deco-swing": { sound: "흔들흔들!", motion: "sway" },
+  "deco-pond": { sound: "퐁당!", chips: "water" },
+  "deco-telescope": { sound: "반짝반짝!", chips: "spark", motion: "bounce" },
+  "deco-balloon": { label: "열기구", sound: "둥실둥실!" },
+  // 왕국 시대
+  wall: { label: "성벽", sound: "탄탄!", motion: "jolt" },
+  gate: { sound: "끼이익!", motion: "bounce" },
+  castle: { sound: "빰빠밤!", motion: "bounce" },
+  // 분야 건물
+  school: { sound: "딩동댕!", motion: "bounce" },
+  clocktower: { sound: "댕~ 댕~", motion: "bounce" },
+  forge: { sound: "깡! 깡!", chips: "spark", motion: "bounce" },
+  archive: { sound: "사각사각", motion: "bounce" },
+  greenhouse: { sound: "쑥쑥!", chips: "leaf", motion: "bounce" },
+  pagoda: { sound: "딩~", motion: "bounce" },
+  postoffice: { sound: "편지 왔어요!", motion: "bounce" },
+  windmill: { sound: "빙글빙글!", motion: "bounce" },
+  workshop: { sound: "뚝딱!", chips: "wood", motion: "bounce" },
+  // 학문·기계·우주 시대
+  library: { sound: "쉿!", motion: "bounce" },
+  observatory: { sound: "반짝반짝!", chips: "spark", motion: "bounce" },
+  station: { sound: "칙칙폭폭!", motion: "bounce" },
+  tower: { sound: "삐삐삐!", chips: "spark", motion: "bounce" },
+  lab: { sound: "삐빅!", chips: "spark", motion: "bounce" },
+  launchpad: { sound: "출발 준비 완료!" },
+  rocket: { sound: "출발 준비 완료!" },
+  train: { label: "기차", sound: "칙칙폭폭!" },
+};
+
+/**
+ * 겹쳐 그린 그림이 속한 그림 id: 덤불 열매 → 덤불, 풍차 날개 → 풍차, 발사대 위 로켓 → 발사대.
+ * 마우스를 올리거나 누르면 함께 빛나고 함께 움직인다.
+ */
+export function townOwnerId(id: string): string {
+  if (id === "rocket-ship") return "rocket";
+  return id.replace(/-(berries|blades)$/, "");
+}
+
+/** 마을 그림 하나가 무엇인지(이름표·소리·부스러기·움직임). 눌러 볼 것이 아니면 null */
+export function townThing(p: Pick<TownProp, "sprite" | "name" | "frame" | "site">, season: Season): TownThing | null {
+  const row = THING_ROWS[p.sprite];
+  if (!row) return null;
+  const pile = p.sprite === "site-piles" ? RESOURCES[p.frame] : undefined;
+  const label = pile ? `모아 둔 ${RESOURCE_INFO[pile].name}` : (p.name ?? row.label);
+  if (!label) return null;
+  // 공사 중인 건물은 망치 소리가 난다(아직 흔들 것이 없다)
+  if (p.site) return { label: `${label} · 짓는 중`, sound: "뚝딱뚝딱!", chips: "wood", motion: null };
+  let sound = row.sound;
+  let chips = row.chips ?? null;
+  if (row.leafy && season === "autumn") chips = "fall";
+  if ((row.leafy || p.sprite === "bush") && season === "winter") {
+    sound = "사르륵!";
+    chips = "snow";
+  }
+  return { label, sound, chips, motion: row.motion ?? null };
+}
+
+const CRITTER_THINGS: Record<CritterKind, { labels: readonly [string, string]; sound: string }> = {
+  rabbit: { labels: ["흰 토끼", "갈색 토끼"], sound: "깡충!" },
+  bird: { labels: ["파랑새", "울새"], sound: "짹짹!" },
+  butterfly: { labels: ["노랑나비", "분홍나비"], sound: "팔랑팔랑" },
+  firefly: { labels: ["반딧불이", "반딧불이"], sound: "반짝!" },
+};
+
+/** 숲의 동물(그림 줄마다 색이 달라 이름도 다르다) */
+export function critterThing(c: Pick<TownCritter, "kind" | "variant">): TownThing {
+  const row = CRITTER_THINGS[c.kind];
+  return { label: row.labels[c.variant === 1 ? 1 : 0], sound: row.sound, chips: null, motion: null };
+}
+
+/** 문을 두드렸을 때 안에서 나온 주민이 하는 말. roll은 0 이상 1 미만 */
+export function doorLine(hero: boolean, roll: number): string {
+  const lines = hero ? ["불렀어요?", "네~ 나가요!", "누가 왔나 했어요!"] : ["누구세요?", "네~ 나가요!", "놀러 왔어요?", "안녕하세요!"];
+  return lines[Math.min(lines.length - 1, Math.floor(Math.max(0, roll) * lines.length))];
+}

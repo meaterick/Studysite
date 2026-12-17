@@ -393,7 +393,7 @@ export default function PixelStage(props: PixelStageProps) {
                 <p className="mt-3.5 text-xs font-semibold text-ink-secondary">마을에서 해 볼 수 있어요</p>
                 <ul className="mt-1.5 grid gap-x-6 gap-y-1 text-xs text-ink-muted sm:grid-cols-2">
                   <li>
-                    <span className="font-semibold text-ink">쓰다듬기</span> · {josa(heroName, "을/를")} 콕 눌러요
+                    <span className="font-semibold text-ink">눌러 보기</span> · {heroName}·나무·동물·집을 콕 눌러요
                   </li>
                   <li>
                     <span className="font-semibold text-ink">옮기기</span> · {plan.population === 1 ? josa(heroName, "을/를") : "주민을"} 꾹 누른 채 끌어요

@@ -22,15 +22,22 @@ import {
   VILLAGER_FRAMES,
   VILLAGER_ROWS,
   VILLAGER_Z,
+  critterThing,
+  doorLine,
   townHash,
+  townOwnerId,
+  townThing,
   villagerLine,
+  type TownChips,
   type TownCritter,
   type TownPlan,
   type TownPoi,
+  type TownPokeMotion,
   type TownProp,
   type TownSource,
   type TownSprite,
   type TownTalkContext,
+  type TownThing,
   type TownTrip,
   type TownVillager,
   type VillagerFrame,
@@ -80,6 +87,8 @@ const JOB_WAIT_TICKS = 900;
 const JOB_LEG_TICKS = 450;
 /** 낮잠 자는 콩이를 깨우지 않고 이만큼(ms) 두면, 모을 자원이 있을 때 스스로 깬다 */
 const NAP_GRACE_MS = 15000;
+/** 무언가를 누르면 소리 글자가 떠오르는 동안 이름표를 이만큼(ms) 쉰다 */
+const TAG_QUIET_MS = 1000;
 
 // 사용자 동작·타이머·효과 안에서만 부른다(렌더링 중에는 쓰지 않는다).
 const roll = () => Math.random();
@@ -166,7 +175,8 @@ interface Sim {
   /** 열매를 딴 덤불과 다시 열리는 시각 */
   picked: Map<string, number>;
   critters: Map<string, Critter>;
-  train: { x: number; dir: 1 | -1; on: boolean; next: number };
+  /** called: 기차역을 눌러 기차를 부른 곳(역 가운데). 보이는 화면 바로 밖에서 들어온다 */
+  train: { x: number; dir: 1 | -1; on: boolean; next: number; called: number | null };
   rocket: { stage: "pad" | "fly" | "gone"; next: number };
 }
 
@@ -205,8 +215,93 @@ interface Critter {
   t: number;
 }
 
-type Chips = "wood" | "stone" | "leaf";
+type Chips = TownChips;
 type Effect = { id: number; x: number; y: number; text: string; big: boolean; heart: boolean; dx: number; chips?: Chips };
+
+/** 마우스를 올리거나 누른 것 */
+interface TownHit {
+  /** 같은 것인지 알아보는 이름(prop:… · felled:… · critter:… · bean:… · train · balloon) */
+  key: string;
+  kind: "prop" | "felled" | "critter" | "bean" | "train" | "balloon";
+  /** 그림 id(겹쳐 그린 그림이면 주인 그림) · 동물 id · 주민 번호 */
+  id: string;
+  thing: TownThing;
+  /** 가운데 x, 윗변·아랫변 높이(그림 픽셀): 이름표와 소리 글자를 띄울 곳 */
+  cx: number;
+  top: number;
+  bottom: number;
+  /** 테두리가 빛나는 그림 */
+  glow: HTMLElement[];
+  /** 누르면 흔들리는 그림 */
+  move: HTMLElement[];
+}
+
+/** 눌렀을 때 움직임(지금 움직이는 중이어도 그 위에 더한다: 도끼질 흔들림·자라나기·로켓 발사와 겹쳐도 된다) */
+const POKES: Record<TownPokeMotion, { frames: Keyframe[]; ms: number }> = {
+  sway: { frames: [{ rotate: "0deg" }, { rotate: "-4deg" }, { rotate: "3deg" }, { rotate: "-1.5deg" }, { rotate: "0deg" }], ms: 600 },
+  bounce: { frames: [{ translate: "0 0" }, { translate: "0 -4px" }, { translate: "0 0" }, { translate: "0 -1.5px" }, { translate: "0 0" }], ms: 420 },
+  jolt: { frames: [{ translate: "0 0" }, { translate: "-2px 0" }, { translate: "2px 0" }, { translate: "-1px 0" }, { translate: "0 0" }], ms: 280 },
+};
+
+function wiggle(el: HTMLElement, motion: TownPokeMotion) {
+  const m = POKES[motion];
+  try {
+    el.animate(m.frames, { duration: m.ms, easing: "ease-out", composite: "add" });
+  } catch {
+    // 움직임을 더하지 못하는 브라우저에서는 소리 글자와 부스러기만 뜬다
+  }
+}
+
+/** 그림 시트의 불투명한 칸(한 번만 읽는다). 읽지 못했으면 "none": 네모 칸 전체를 그림으로 친다 */
+type SpriteMask = { w: number; h: number; alpha: Uint8Array };
+const spriteMasks = new Map<string, SpriteMask | "loading" | "none">();
+
+function spriteMask(url: string): SpriteMask | null {
+  const known = spriteMasks.get(url);
+  if (known !== undefined) return typeof known === "string" ? null : known;
+  spriteMasks.set(url, "loading");
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("no 2d canvas");
+      ctx.drawImage(img, 0, 0);
+      const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const alpha = new Uint8Array(canvas.width * canvas.height);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+      spriteMasks.set(url, { w: canvas.width, h: canvas.height, alpha });
+    } catch {
+      spriteMasks.set(url, "none");
+    }
+  };
+  img.onerror = () => spriteMasks.set(url, "none");
+  img.src = url;
+  return null;
+}
+
+/**
+ * 그림 칸(frame)의 (lx, ly) 자리(그림 왼쪽 아래가 0, 그림 픽셀)에 색이 있는지. 투명한 곳은 누른 것으로 치지 않는다.
+ * 가로등처럼 가는 것도 누르기 쉽게 둘레 한 칸까지 본다. 그림을 아직 못 읽었으면 네모 칸 전체를 그림으로 친다.
+ */
+function spriteSolid(sp: TownSprite, frame: number, lx: number, ly: number): boolean {
+  const m = spriteMask(sp.url);
+  if (!m) return true;
+  const cx = Math.floor(lx);
+  const cy = sp.h - 1 - Math.floor(ly);
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const px = cx + dx;
+      const py = cy + dy;
+      if (px < 0 || py < 0 || px >= sp.w || py >= sp.h) continue;
+      const sx = frame * sp.w + px;
+      if (sx < m.w && py < m.h && m.alpha[py * m.w + sx] > 24) return true;
+    }
+  }
+  return false;
+}
 
 /** 토끼·새 그림 칸 */
 const RABBIT = { sit: 0, blink: 1, hopA: 2, hopB: 3, eat: 4 } as const;
@@ -410,6 +505,9 @@ export default function TownStrip({
   const trainRef = useRef<HTMLSpanElement>(null);
   const flameRef = useRef<HTMLSpanElement>(null);
   const bubbleRef = useRef<HTMLSpanElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  /** 누른 것에 마을이 반응한다(새·토끼·기차·로켓·집 안 주민). 소리 글자를 바꾸려면 글자를, 띄우지 않으려면 null을 돌려준다 */
+  const reactRef = useRef<((hit: TownHit, at: { x: number; y: number }) => string | null | undefined) | null>(null);
   const planRef = useRef(plan);
   const talkRef = useRef(talk);
   const onNewsRef = useRef(onNews);
@@ -438,7 +536,7 @@ export default function TownStrip({
     felled: new Map(),
     picked: new Map(),
     critters: new Map(),
-    train: { x: 0, dir: 1, on: false, next: 0 },
+    train: { x: 0, dir: 1, on: false, next: 0, called: null },
     rocket: { stage: "pad", next: 0 },
   });
   const pan = useRef<{ x: number; left: number; pointer: number } | null>(null);
@@ -480,6 +578,319 @@ export default function TownStrip({
     if (!box) return { lo: -width / 2, hi: width / 2 };
     const lo = (box.scrollLeft - Math.max(box.scrollWidth, width * S) / 2) / S;
     return { lo, hi: lo + box.clientWidth / S };
+  });
+
+  // ─── 눌러 보기: 나무·바위·동물·건물에 마우스를 올리면 테두리가 빛나며 이름표가 뜨고,
+  //     누르면 소리 글자와 부스러기가 튀며 살짝 움직인다(새는 날아가고 토끼는 달아나고, 집을 두드리면 주민이 나온다).
+  //     손가락으로 누르면 이름표를 잠깐 보여 준다. 그림의 투명한 곳은 누른 것으로 치지 않는다. ───
+  const [touch] = useState(() => {
+    let hover: TownHit | null = null;
+    /** 마우스가 마을 위에 있는 곳(화면 좌표) */
+    let pointer: { x: number; y: number } | null = null;
+    /** 누르기 시작한 곳(조금이라도 끌면 누르기가 아니라 둘러보기다) */
+    let tap: { id: number; x: number; y: number; at: number } | null = null;
+    let frame = 0;
+    let tagTimer = 0;
+    /** 누른 뒤 소리 글자가 떠오르는 동안은 이름표를 쉰다(같은 자리에 겹친다) */
+    let quietUntil = 0;
+    const poked = new Map<string, number>();
+
+    const worldAt = (clientX: number, clientY: number) => {
+      const rect = worldRef.current?.getBoundingClientRect();
+      if (!rect) return null;
+      return { x: (clientX - (rect.left + rect.width / 2)) / S, y: (rect.bottom - clientY) / S };
+    };
+
+    /** (clientX, clientY)에 있는 것 가운데 맨 앞의 것. 주민은 주민 그림을 직접 가리킬 때만 */
+    const hitAt = (clientX: number, clientY: number, target: Element | null): TownHit | null => {
+      const world = worldRef.current;
+      const pt = worldAt(clientX, clientY);
+      if (!world || !pt) return null;
+      const plan = planRef.current;
+      const s = sim.current;
+      const beanEl = target?.closest<HTMLElement>(".town-bean") ?? null;
+      if (beanEl && world.contains(beanEl)) {
+        const b = s.beans.get(Number(beanEl.dataset.bean));
+        if (!b || b.hidden) return null;
+        const label = b.v.hero && b.act === "nap" ? `${b.v.name} · 쿨쿨` : b.v.name;
+        return {
+          key: `bean:${b.v.id}`,
+          kind: "bean",
+          id: String(b.v.id),
+          thing: { label, sound: "", chips: null, motion: null },
+          cx: b.x,
+          top: b.y + 12,
+          bottom: b.y,
+          glow: [beanEl],
+          move: [],
+        };
+      }
+      const now = clock();
+      const seasonFrame = Math.max(0, SEASONS.indexOf(plan.season));
+      // 깊이(z)가 같으면 나중에 그린 것이 앞이므로, 그리는 차례대로 보며 같거나 더 앞인 것으로 바꾼다
+      let best: { z: number; kind: TownHit["kind"]; id: string } | null = null;
+      const near = (lx: number, ly: number, w: number, h: number) => lx >= -1 && ly >= -1 && lx <= w + 1 && ly <= h + 1;
+      for (const p of plan.props) {
+        if (best && p.z < best.z) continue;
+        if ((p.site && plan.wild) || s.felled.has(p.id)) continue;
+        if (p.id === "rocket-ship" && s.rocket.stage !== "pad") continue;
+        if (p.sprite === "berries" && (s.picked.get(townOwnerId(p.id)) ?? 0) > now) continue;
+        const sp = TOWN_SPRITES[p.sprite];
+        const lx = pt.x - p.x;
+        const ly = pt.y - p.y;
+        if (near(lx, ly, sp.w, sp.h) && spriteSolid(sp, p.site ? 0 : p.frame, lx, ly)) best = { z: p.z, kind: "prop", id: p.id };
+      }
+      for (const f of s.felled.values()) {
+        if (best && f.z + 1 < best.z) continue;
+        const sp = f.stage === "stump" ? TOWN_SPRITES.stump : TOWN_SPRITES.sapling;
+        const frameNo = f.stage === "stump" ? (plan.season === "winter" ? 1 : 0) : seasonFrame;
+        const lx = pt.x - Math.round(f.x - sp.w / 2);
+        if (near(lx, pt.y, sp.w, sp.h) && spriteSolid(sp, frameNo, lx, pt.y)) best = { z: f.z + 1, kind: "felled", id: f.id };
+      }
+      if (plan.balloon && (!best || best.z <= 5)) {
+        const sp = TOWN_SPRITES["deco-balloon"];
+        const lx = pt.x - 54;
+        const ly = pt.y - (plan.height - 26);
+        // 둥실둥실 떠 있으므로 위쪽을 조금 넉넉히 본다
+        if (lx >= 0 && lx <= sp.w && ly >= -1 && ly <= sp.h + 4) best = { z: 5, kind: "balloon", id: "balloon" };
+      }
+      const train = s.train;
+      if (plan.rails && train.on && (!best || best.z <= VILLAGER_Z - 1)) {
+        const sp = TOWN_SPRITES.train;
+        if (pt.x >= train.x && pt.x <= train.x + sp.w && pt.y >= 0 && pt.y <= sp.h) best = { z: VILLAGER_Z - 1, kind: "train", id: "train" };
+      }
+      for (const c of s.critters.values()) {
+        if (plan.night && (c.c.kind === "rabbit" || c.c.kind === "butterfly")) continue;
+        // 동물은 풀포기·덤불 뒤에 숨어 있어도 동물을 가리킨 것으로 친다(작고 살아 있어서 노리고 누르는 것이다)
+        const z = critterZ(c) + 20;
+        if (best && z < best.z) continue;
+        const sp = critterSprite(c.c.kind);
+        const w = sp?.w ?? 2;
+        const h = sp?.h ?? 2;
+        // 작은 것(새·나비·반딧불)일수록 둘레를 넉넉히 잡는다
+        const pad = c.c.kind === "rabbit" ? 1 : 3;
+        if (pt.x >= c.x - w / 2 - pad && pt.x <= c.x + w / 2 + pad && pt.y >= c.y - 1 && pt.y <= c.y + h + pad) best = { z, kind: "critter", id: c.c.id };
+      }
+      if (!best) return null;
+
+      if (best.kind === "prop") {
+        const owner = townOwnerId(best.id);
+        const ownerProp = plan.props.find((p) => p.id === owner) ?? plan.props.find((p) => p.id === best.id);
+        const found = ownerProp ? townThing(ownerProp, plan.season) : null;
+        if (!found) return null;
+        // 로켓이 날아간 동안에는 빈 발사대만 남는다
+        const thing = owner === "rocket" && s.rocket.stage !== "pad" ? { ...found, label: "빈 발사대" } : found;
+        // 겹쳐 그린 그림(열매·풍차 날개·로켓·밤 불빛)과 함께 빛나고 함께 움직인다
+        const members = plan.props.filter((p) => townOwnerId(p.id) === owner && !(p.id === "rocket-ship" && s.rocket.stage !== "pad"));
+        let lo = Infinity;
+        let hi = -Infinity;
+        let top = 0;
+        let bottom = Infinity;
+        for (const p of members) {
+          const sp = TOWN_SPRITES[p.sprite];
+          lo = Math.min(lo, p.x);
+          hi = Math.max(hi, p.x + sp.w);
+          top = Math.max(top, p.y + sp.h);
+          bottom = Math.min(bottom, p.y);
+        }
+        const els = members.flatMap((p) => [...world.querySelectorAll<HTMLElement>(`[data-prop="${p.id}"]`)]);
+        return {
+          key: `prop:${owner}`,
+          kind: "prop",
+          id: owner,
+          thing,
+          cx: (lo + hi) / 2,
+          top,
+          bottom,
+          glow: els.filter((el) => el.dataset.lit === undefined && !el.classList.contains("town-scaffold")),
+          move: thing.motion ? els : [],
+        };
+      }
+      if (best.kind === "felled") {
+        const f = s.felled.get(best.id);
+        if (!f) return null;
+        const sprite = f.stage === "stump" ? "stump" : "sapling";
+        const thing = townThing({ sprite, name: undefined, frame: 0, site: undefined }, plan.season);
+        if (!thing) return null;
+        const els = [...world.querySelectorAll<HTMLElement>(`[data-felled="${f.id}"]`)];
+        return { key: `felled:${f.id}`, kind: "felled", id: f.id, thing, cx: f.x, top: TOWN_SPRITES[sprite].h, bottom: 0, glow: els, move: els };
+      }
+      if (best.kind === "balloon") {
+        const thing = townThing({ sprite: "deco-balloon", name: undefined, frame: 0, site: undefined }, plan.season);
+        const el = world.querySelector<HTMLElement>(".town-balloon");
+        if (!thing) return null;
+        return { key: "balloon", kind: "balloon", id: "balloon", thing, cx: 62, top: plan.height - 2, bottom: plan.height - 26, glow: el ? [el] : [], move: [] };
+      }
+      if (best.kind === "train") {
+        const thing = townThing({ sprite: "train", name: undefined, frame: 0, site: undefined }, plan.season);
+        const el = trainRef.current;
+        if (!thing) return null;
+        const sp = TOWN_SPRITES.train;
+        return { key: "train", kind: "train", id: "train", thing, cx: train.x + sp.w / 2, top: sp.h, bottom: 0, glow: el ? [el] : [], move: [] };
+      }
+      const c = s.critters.get(best.id);
+      const el = critterEls.current.get(best.id);
+      if (!c) return null;
+      const h = critterSprite(c.c.kind)?.h ?? 2;
+      return { key: `critter:${c.c.id}`, kind: "critter", id: c.c.id, thing: critterThing(c.c), cx: c.x, top: c.y + h, bottom: c.y, glow: el ? [el] : [], move: [] };
+    };
+
+    /** 이름표를 가리킨 것 위에 띄운다(위에 자리가 없으면 아래에). 말하는 주민에게는 이미 말풍선이 있다 */
+    const placeTag = (hit: TownHit | null) => {
+      const el = tagRef.current;
+      if (!el) return;
+      const s = sim.current;
+      const talking = hit?.kind === "bean" && s.bubble?.id === Number(hit.id) && clock() < s.bubble.until;
+      if (!hit || talking || clock() < quietUntil) {
+        el.dataset.show = "false";
+        return;
+      }
+      // 움직이는 것은 지금 있는 곳을 따라간다(손가락으로 누른 뒤 잠깐 보여 줄 때)
+      if (hit.kind === "critter") {
+        const c = s.critters.get(hit.id);
+        if (c) {
+          hit.cx = c.x;
+          hit.bottom = c.y;
+          hit.top = c.y + (critterSprite(c.c.kind)?.h ?? 2);
+        }
+      } else if (hit.kind === "bean") {
+        const b = s.beans.get(Number(hit.id));
+        if (b) {
+          hit.cx = b.x;
+          hit.bottom = b.y;
+          hit.top = b.y + 12;
+        }
+      } else if (hit.kind === "train") hit.cx = s.train.x + TOWN_SPRITES.train.w / 2;
+      if (el.textContent !== hit.thing.label) el.textContent = hit.thing.label;
+      const w = el.offsetWidth / S;
+      const h = el.offsetHeight / S;
+      const view = viewRange();
+      const fit = (v: number) => Math.max(view.lo + w / 2 + 2, Math.min(view.hi - w / 2 - 2, v));
+      let x = fit(hit.cx);
+      const y = hit.top + 3 + h <= planRef.current.height ? hit.top + 3 : Math.max(0, hit.bottom - h - 3);
+      // 말풍선과 겹치면 그 옆으로 비켜서고, 비킬 자리가 없으면 말이 끝날 때까지 숨는다
+      const bubble = bubbleRef.current;
+      const talker = s.bubble ? s.beans.get(s.bubble.id) : undefined;
+      if (talker && bubble?.dataset.show === "true") {
+        const half = bubble.offsetWidth / S / 2 + 2;
+        const low = talker.y + 14;
+        const high = low + bubble.offsetHeight / S + 3;
+        const overlaps = (cx: number) => cx - w / 2 < talker.x + half && cx + w / 2 > talker.x - half && y < high && y + h > low;
+        if (overlaps(x)) x = fit(hit.cx < talker.x ? talker.x - half - w / 2 - 2 : talker.x + half + w / 2 + 2);
+        if (overlaps(x)) {
+          el.dataset.show = "false";
+          return;
+        }
+      }
+      el.style.transform = `translate3d(calc(${x * S}px - 50%), ${-y * S}px, 0)`;
+      el.dataset.show = "true";
+    };
+
+    const show = (hit: TownHit | null) => {
+      if (hover?.key !== hit?.key) {
+        if (hover) for (const el of hover.glow) delete el.dataset.hover;
+        if (hit) for (const el of hit.glow) el.dataset.hover = "true";
+      }
+      hover = hit;
+      const box = scrollRef.current;
+      if (box) box.style.cursor = hit ? "pointer" : "";
+      placeTag(hit);
+    };
+
+    /** 마우스가 가리키는 것을 다시 본다(마우스가 멈춰 있어도 동물·기차가 지나가고, 마을을 밀어 둘러본다) */
+    const refresh = () => {
+      if (!pointer) return;
+      const panning = !!pan.current && !tap;
+      if (panning || sim.current.drag) {
+        show(null);
+        return;
+      }
+      show(hitAt(pointer.x, pointer.y, document.elementFromPoint(pointer.x, pointer.y)));
+    };
+
+    const poke = (hit: TownHit, at: { x: number; y: number }) => {
+      const now = clock();
+      if (now - (poked.get(hit.key) ?? -Infinity) < 600) return;
+      if (poked.size > 64) poked.clear();
+      poked.set(hit.key, now);
+      const said = reactRef.current?.(hit, at);
+      const text = said === undefined ? hit.thing.sound : said;
+      if (hit.thing.motion && !prefersReducedMotion()) for (const el of hit.move) wiggle(el, hit.thing.motion);
+      if (hit.thing.chips) addChips(hit.cx, Math.max(2, hit.top - Math.min(6, (hit.top - hit.bottom) / 3)), hit.thing.chips);
+      if (text) {
+        addEffect(hit.cx, hit.top + 1, text);
+        quietUntil = now + TAG_QUIET_MS;
+      }
+    };
+
+    return {
+      /** 마을이 다시 그려졌다: 빛나던 그림이 바뀌었을 수 있으므로 다시 본다 */
+      reset: () => {
+        show(null);
+        refresh();
+      },
+      refresh,
+      /** 마을이 한 틱 움직였다: 움직이는 것(동물·주민·기차)을 가리키거나 누가 말하는 중이면 틱마다, 아니면 가끔 다시 본다 */
+      tick: (n: number) => {
+        const moving = hover?.kind === "critter" || hover?.kind === "bean" || hover?.kind === "train";
+        const talking = !!sim.current.bubble;
+        if (!pointer) {
+          // 손가락으로 띄운 이름표는 누른 것을 따라가며 말풍선을 피한다
+          if (hover && (moving || talking)) placeTag(hover);
+          return;
+        }
+        if (moving || talking || n % 3 === 0) refresh();
+      },
+      down: (e: ReactPointerEvent<HTMLDivElement>) => {
+        tap = null;
+        if (stillRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+        // 주민은 주민 그림이 따로 누른다(들어 올리기·쓰다듬기)
+        if ((e.target as Element).closest?.(".town-bean")) return;
+        tap = { id: e.pointerId, x: e.clientX, y: e.clientY, at: clock() };
+      },
+      move: (e: ReactPointerEvent<HTMLDivElement>) => {
+        if (tap && tap.id === e.pointerId && Math.abs(e.clientX - tap.x) + Math.abs(e.clientY - tap.y) > 6) tap = null;
+        if (e.pointerType === "touch" || stillRef.current) return;
+        pointer = { x: e.clientX, y: e.clientY };
+        if (frame) return;
+        frame = window.requestAnimationFrame(() => {
+          frame = 0;
+          refresh();
+        });
+      },
+      up: (e: ReactPointerEvent<HTMLDivElement>) => {
+        const t = tap;
+        tap = null;
+        if (!t || t.id !== e.pointerId || clock() - t.at > 800) return;
+        const hit = hitAt(e.clientX, e.clientY, null);
+        const at = worldAt(e.clientX, e.clientY);
+        if (!hit || !at) return;
+        poke(hit, at);
+        window.clearTimeout(tagTimer);
+        if (e.pointerType !== "touch") {
+          // 소리 글자가 떠오른 뒤 이름표가 다시 뜬다(마을이 멈춰 있어도)
+          refresh();
+          tagTimer = window.setTimeout(refresh, TAG_QUIET_MS + 50);
+          return;
+        }
+        // 손가락으로는 올려 볼 수 없으므로, 소리 글자가 떠오른 뒤 누른 것의 이름표를 잠깐 보여 준다
+        show(hit);
+        tagTimer = window.setTimeout(() => {
+          show(hit);
+          tagTimer = window.setTimeout(() => {
+            if (!pointer) show(null);
+          }, 1600);
+        }, TAG_QUIET_MS + 50);
+      },
+      cancel: () => {
+        tap = null;
+      },
+      leave: (e: ReactPointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === "touch") return;
+        pointer = null;
+        show(null);
+      },
+    };
   });
 
   // ─── 주민 상태 맞추기(새 집이 완공되면 새 친구가 숲에서 걸어 들어온다) ───
@@ -559,7 +970,9 @@ export default function TownStrip({
       const el = critterEls.current.get(c.c.id);
       if (el) paintCritter(el, c);
     }
-  }, [plan, talk, onNews, onDeliver, onHeroPoke, sleepyAtFirst]);
+    // 그림이 바뀌었을 수 있으므로 마우스가 가리키는 것을 다시 본다
+    touch.reset();
+  }, [plan, talk, onNews, onDeliver, onHeroPoke, sleepyAtFirst, touch]);
 
   // ─── 처음 화면: 자원을 가져갈 공사장이 가운데 오도록. 모을 자원이 없으면 콩이가 보이게 하고,
   //     지금 짓는 건물도 한 화면에 들어오면 둘 다 보이게 한다 ───
@@ -803,6 +1216,13 @@ export default function TownStrip({
         t.on = true;
         t.dir = roll() < 0.5 ? 1 : -1;
         t.x = t.dir > 0 ? -half - w : half;
+        // 기차역을 눌러 부른 기차는 마을 끝이 아니라, 역에서 가까운 쪽 화면 끝 바로 밖에서 들어와 곧 역 앞을 지난다
+        if (t.called !== null) {
+          const view = viewRange();
+          t.dir = t.called < (view.lo + view.hi) / 2 ? 1 : -1;
+          t.x = t.dir > 0 ? Math.max(-half - w, view.lo - w - 2) : Math.min(half, view.hi + 2);
+          t.called = null;
+        }
         el.dataset.on = "true";
       }
       t.x += t.dir * TRAIN_SPEED;
@@ -1179,6 +1599,69 @@ export default function TownStrip({
       }
     };
 
+    // ─── 누른 것에 마을이 반응한다 ───
+    reactRef.current = (hit, at) => {
+      const now = clock();
+      const plan = planRef.current;
+      if (hit.kind === "critter") {
+        const c = s.critters.get(hit.id);
+        if (!c) return undefined;
+        if (c.c.kind === "rabbit" && c.mode === "sit") {
+          // 깜짝 놀라 누른 곳 반대쪽으로 깡충깡충 달아난다
+          const away = Math.sign(c.x - at.x) || (roll() < 0.5 ? 1 : -1);
+          let tx = c.x + away * (18 + roll() * 10);
+          if (tx < c.c.lo || tx > c.c.hi) tx = Math.max(c.c.lo, Math.min(c.c.hi, c.x - away * (12 + roll() * 10)));
+          c.tx = tx;
+          c.mode = "hop";
+          c.eat = false;
+          c.p = 1.7;
+          c.dir = tx >= c.x ? 1 : -1;
+        } else if (c.c.kind === "bird" && c.mode === "perch") flyBird(c);
+        else if (c.c.kind === "butterfly") {
+          // 팔랑팔랑 먼 쪽으로 날아간다
+          c.tx = c.x - c.c.lo > c.c.hi - c.x ? c.c.lo : c.c.hi;
+          c.until = now + 3500;
+        }
+        return undefined;
+      }
+      if (hit.kind !== "prop") return undefined;
+      const prop = plan.props.find((p) => p.id === hit.id);
+      if (!prop || prop.site) return undefined;
+      // 나무를 흔들면 꼭대기에 앉아 있던 새가 날아간다
+      if (prop.sprite === "bigtree" || prop.sprite === "tree-round" || prop.sprite === "tree-pine") scareBirds(prop.id);
+      // 기차역을 누르면 기차가 곧 들어온다
+      if (prop.sprite === "station" && plan.rails && !s.train.on) {
+        s.train.next = now;
+        s.train.called = prop.x + TOWN_SPRITES.station.w / 2;
+      }
+      // 별빛 로켓을 누르면 곧바로 날아오른다("3, 2, 1, 슝!"은 날아오를 때 뜬다). 날아간 뒤에는 새 로켓을 기다린다
+      if (prop.id === "rocket" && plan.rocket) {
+        if (s.rocket.stage !== "pad") return "곧 새 로켓이 서요!";
+        s.rocket.next = now;
+        return null;
+      }
+      // 집·가게를 두드리면 안에 있던 주민이 나와 인사한다(밤에는 다들 잔다)
+      if (prop.building || prop.sprite === "bigtree") {
+        const w = TOWN_SPRITES[prop.sprite].w;
+        const inside = [...s.beans.values()].filter((b) => b.mode === "inside" && b.x >= prop.x - 3 && b.x <= prop.x + w + 3);
+        if (inside.length > 0) {
+          if (plan.night) return "쿨쿨…";
+          const b = inside[Math.floor(roll() * inside.length)];
+          b.hidden = false;
+          b.mode = "act";
+          b.act = "idle";
+          b.poi = null;
+          b.y = 0;
+          b.frame = "idle";
+          b.until = now + 3200;
+          const el = beanEls.current.get(b.v.id);
+          if (el) paintBean(el, b);
+          say(b.v.id, doorLine(b.v.hero, roll()));
+        }
+      }
+      return undefined;
+    };
+
     const tick = () => {
       if (!visible || document.hidden) return;
       const now = clock();
@@ -1349,6 +1832,8 @@ export default function TownStrip({
 
       // 말풍선은 말하는 주민을 따라간다
       if (s.bubble) placeBubble(s, bubbleRef.current, now);
+      // 마우스가 가리키는 것: 동물·주민·기차가 지나가도 이름표가 따라간다
+      touch.tick(s.ticks);
     };
 
     const timer = window.setInterval(tick, TICK_MS);
@@ -1367,8 +1852,9 @@ export default function TownStrip({
       s.running = false;
       cheerRef.current = null;
       dropJobRef.current = null;
+      reactRef.current = null;
     };
-  }, [addEffect, addChips, say]);
+  }, [addEffect, addChips, say, touch, viewRange]);
 
   // ─── 움직이지 않는 마을: 자원이 곧바로 공사장에 닿는다 ───
   useEffect(() => {
@@ -1682,10 +2168,24 @@ export default function TownStrip({
         role="region"
         aria-label={label}
         tabIndex={0}
-        onPointerDown={panStart}
-        onPointerMove={panMove}
-        onPointerUp={panEnd}
-        onPointerCancel={panEnd}
+        onPointerDown={(e) => {
+          touch.down(e);
+          panStart(e);
+        }}
+        onPointerMove={(e) => {
+          panMove(e);
+          touch.move(e);
+        }}
+        onPointerUp={(e) => {
+          panEnd(e);
+          touch.up(e);
+        }}
+        onPointerCancel={(e) => {
+          panEnd(e);
+          touch.cancel();
+        }}
+        onPointerLeave={touch.leave}
+        onScroll={touch.refresh}
       >
         <div ref={worldRef} className="town-world" style={{ width: plan.width * S }}>
           {plan.props.map((p) => {
@@ -1696,9 +2196,13 @@ export default function TownStrip({
               const sp = TOWN_SPRITES[p.sprite];
               return (
                 <span key={p.id} aria-hidden="true">
-                  <span className="town-s town-ghost" style={propStyle(p, 0)} />
-                  <span className="town-s town-rising" style={{ ...propStyle(p, 0), clipPath: `inset(${(sp.h - p.site.rows) * S}px 0 0 0)` }} />
-                  {p.site.deck > 0 && <span className="town-s town-scaffold" style={scaffoldStyle(p, p.site.deck)} />}
+                  <span className="town-s town-ghost" data-prop={p.id} style={propStyle(p, 0)} />
+                  <span
+                    className="town-s town-rising"
+                    data-prop={p.id}
+                    style={{ ...propStyle(p, 0), clipPath: `inset(${(sp.h - p.site.rows) * S}px 0 0 0)` }}
+                  />
+                  {p.site.deck > 0 && <span className="town-s town-scaffold" data-prop={p.id} style={scaffoldStyle(p, p.site.deck)} />}
                 </span>
               );
             }
@@ -1709,6 +2213,7 @@ export default function TownStrip({
                 ref={animated ? registerAnim(p.id, TOWN_SPRITES[p.sprite], p.anim) : tracked.has(p.id) ? registerProp(p.id) : undefined}
                 aria-hidden="true"
                 className="town-s"
+                data-prop={p.id}
                 data-town-fire={p.id === "campfire" ? "" : undefined}
                 style={propStyle(p)}
               />
@@ -1725,6 +2230,8 @@ export default function TownStrip({
                   ref={tracked.has(p.id) ? registerProp(`lit-${p.id}`) : undefined}
                   aria-hidden="true"
                   className="town-s town-lit"
+                  data-prop={p.id}
+                  data-lit=""
                   style={propStyle(p, p.lit!)}
                 />
               ))}
@@ -1740,6 +2247,7 @@ export default function TownStrip({
                   key={`felled-${f.id}-${f.stage}`}
                   aria-hidden="true"
                   className="town-s town-regrow"
+                  data-felled={f.id}
                   style={spriteStyle(sp, Math.round(f.x - sp.w / 2), 0, frame, f.z + 1)}
                 />
               );
@@ -1815,6 +2323,7 @@ export default function TownStrip({
                 tabIndex={hero ? 0 : undefined}
                 aria-label={hero ? (heroLabel ?? `${v.name} 쓰다듬기`) : undefined}
                 className="town-bean"
+                data-bean={v.id}
                 data-hero={v.hero ? "true" : undefined}
                 data-hidden={init.hidden}
                 style={{
@@ -1916,6 +2425,8 @@ export default function TownStrip({
           <span ref={bubbleRef} aria-hidden="true" className="town-bubble" data-show="false">
             {bubble && <span key={bubble.key}>{bubble.text}</span>}
           </span>
+          {/* 마우스를 올린 것의 이름표(글자는 스크립트가 바꾼다) */}
+          <span ref={tagRef} aria-hidden="true" className="town-tag" data-show="false" />
         </div>
       </div>
     </div>

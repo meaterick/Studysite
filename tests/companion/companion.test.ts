@@ -1011,3 +1011,73 @@ test("콩이 starts alone in the wild; chopping, mining and foraging raise a vil
   assert.ok(heard({ ...ctx, plan: big }, big.villagers[0]).has("우리 마을이 별까지 닿았어요. 정말 멋져요!"));
   assert.equal(town.townSeed("same"), town.townSeed("same"));
 });
+
+test("every tree, rock, animal and building has a name tag and a tap reaction", async () => {
+  const town = await import("../../src/lib/companion/town");
+  const plan = (xp: number, now = kst(2026, 5, 12), affinity: Record<string, number> = {}) => town.planTown({ xp, affinity, now, seed: 31, heroName: "콩이" });
+  const everyField = Object.fromEntries(town.FIELD_ORDER.map((f, i) => [f, i % 3 === 2 ? 20 : 500]));
+  const seasons = [kst(2026, 4, 10), kst(2026, 7, 10), kst(2026, 7, 10, 23), kst(2026, 10, 10), kst(2026, 12, 20), kst(2026, 12, 20, 23)];
+  const seenSprites = new Set<string>();
+  const seenLabels = new Set<string>();
+  for (const xp of [0, 10, 40, 120, 400, 1500, 6000, 7400, 16000, 26000, 30000]) {
+    for (const now of seasons) {
+      const p = plan(xp, now, xp >= 400 ? everyField : {});
+      const byId = new Map(p.props.map((x) => [x.id, x]));
+      for (const prop of p.props) {
+        // 겹쳐 그린 그림(덤불 열매·풍차 날개·발사대 위 로켓)은 주인 그림의 이름으로 빛나고 움직인다
+        const owner = byId.get(town.townOwnerId(prop.id));
+        assert.ok(owner, `${prop.id} belongs to a drawn prop`);
+        const thing = town.townThing(owner, p.season);
+        assert.ok(thing, `${prop.id} (${prop.sprite}) can be hovered and tapped`);
+        assert.ok(thing.label.length > 0 && !thing.label.includes("undefined"), `${prop.id}: ${thing.label}`);
+        assert.ok(thing.sound.length > 0, `${prop.id} makes a sound`);
+        if (owner.site) assert.match(thing.label, / · 짓는 중$/, "a site says it is being built");
+        seenSprites.add(prop.sprite);
+        seenLabels.add(thing.label);
+      }
+      for (const c of p.critters) {
+        const thing = town.critterThing(c);
+        assert.ok(thing.label.length > 0 && thing.sound.length > 0, c.id);
+        seenLabels.add(thing.label);
+      }
+    }
+  }
+  // 숲부터 우주 시대까지 나오는 것들(나무·바위·덤불·풀·건물·분야 건물·로켓)
+  for (const sprite of ["bigtree", "tree-pine", "tree-round", "rock", "boulder", "bush", "berries", "crystal", "campfire", "tent", "castle", "school", "windmill-blades", "rocket", "launchpad"]) {
+    assert.ok(seenSprites.has(sprite), `${sprite} shows up in some town`);
+  }
+  for (const label of ["콩이의 큰 나무", "소나무", "참나무", "바위", "큰 바위", "열매 덤불", "반짝 수정", "모닥불", "천막", "별빛 성", "파이썬 학당", "별빛 로켓", "흰 토끼", "파랑새", "노랑나비", "반딧불이"]) {
+    assert.ok(seenLabels.has(label), `${label} has a name tag`);
+  }
+  assert.equal(town.townOwnerId("wild-l-bush-3-berries"), "wild-l-bush-3");
+  assert.equal(town.townOwnerId("field-electromagnetism-blades"), "field-electromagnetism");
+  assert.equal(town.townOwnerId("rocket-ship"), "rocket");
+  assert.equal(town.townOwnerId("wall--48"), "wall--48");
+
+  // 계절마다 다른 것이 떨어진다: 봄·여름 풀잎, 가을 단풍잎, 겨울엔 눈(바스락 대신 사르륵)
+  const tree = { sprite: "tree-round" as const, name: undefined, frame: 0, site: undefined };
+  assert.deepEqual(town.townThing(tree, "summer"), { label: "참나무", sound: "바스락!", chips: "leaf", motion: "sway" });
+  assert.equal(town.townThing(tree, "autumn")?.chips, "fall");
+  assert.deepEqual(town.townThing(tree, "winter"), { label: "참나무", sound: "사르륵!", chips: "snow", motion: "sway" });
+  assert.equal(town.townThing({ sprite: "bush", name: undefined, frame: 0, site: undefined }, "winter")?.chips, "snow");
+  assert.equal(town.townThing({ sprite: "rock", name: undefined, frame: 1, site: undefined }, "winter")?.chips, "stone", "rocks stay rocks in the snow");
+  // 공사 중인 건물은 망치 소리가 나고 흔들리지 않는다. 자원 더미는 무엇을 모았는지 말한다
+  assert.deepEqual(town.townThing({ sprite: "hut-a", name: "초가 오두막", frame: 0, site: { pct: 0.4, rows: 7, deck: 0 } }, "spring"), {
+    label: "초가 오두막 · 짓는 중",
+    sound: "뚝딱뚝딱!",
+    chips: "wood",
+    motion: null,
+  });
+  assert.equal(town.townThing({ sprite: "site-piles", name: undefined, frame: 1, site: undefined }, "spring")?.label, "모아 둔 돌");
+  assert.equal(town.townThing({ sprite: "hut-b", name: "초가 오두막", frame: 0, site: undefined }, "spring")?.sound, "똑똑!");
+  assert.equal(town.townThing({ sprite: "villagers", name: undefined, frame: 0, site: undefined }, "spring"), null, "villagers are not props");
+  assert.deepEqual(town.critterThing({ kind: "rabbit", variant: 1 }), { label: "갈색 토끼", sound: "깡충!", chips: null, motion: null });
+  // 문을 두드리면 나온 주민이 인사한다
+  for (let i = 0; i < 10; i++) {
+    assert.ok(town.doorLine(true, i / 10).length > 0);
+    assert.ok(town.doorLine(false, i / 10).length > 0);
+  }
+  assert.equal(town.doorLine(false, 0), "누구세요?");
+  assert.equal(town.doorLine(true, 0), "불렀어요?");
+  assert.ok(town.doorLine(false, 5).length > 0, "rolls out of range stay in the list");
+});
