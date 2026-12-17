@@ -3,14 +3,15 @@ import { all, get, run, tx } from "@/lib/db";
 import { getField, type FieldSlug } from "@/content/catalog";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
-import { VILLAGE_STATE_ID, getWallet } from "./economy";
-import { REWARD_XP, isRewardKind, sanitizeVillageName, villageView, type RewardSourceKind, type VillageView } from "./rules";
-import { COIN_REWARD } from "./shop";
+import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type RewardSourceKind, type VillageView } from "./rules";
 import { kstDayNumber } from "./time";
 import { FIELD_BUILDINGS, fieldBuilt, townChange, townProgress } from "./town";
 
-/** 마지막 학습 뒤 이만큼 지나면 홈에서 심부름꾼이 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+/** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 큰 나무 그늘에서 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** character_state.character_id에 적는 값(마을 하나를 짓는 상태) */
+export const VILLAGE_STATE_ID = "kong-village";
 
 export interface UserFieldEntry {
   fieldSlug: FieldSlug;
@@ -30,7 +31,7 @@ export interface RewardEventItem {
 export interface CompanionSnapshot {
   village: VillageView;
   xp: number;
-  /** 마을 단계 번호(1~6) */
+  /** 마을 단계 번호(1 야생 숲 ~ 7 별빛 성채 도시) */
   tier: number;
   fieldAffinity: Record<string, number>;
   recentRewards: RewardEventItem[];
@@ -38,6 +39,8 @@ export interface CompanionSnapshot {
   sleepy: boolean;
   /** 날마다 다른 인사말을 고르는 값(한국 시간 기준 날짜 번호) */
   greetingSeed: number;
+  /** 이 요약을 만든 시각(마을의 계절·밤을 서버와 브라우저가 같게 그리도록 함께 넘긴다) */
+  now: number;
   updatedAt: string;
 }
 
@@ -46,8 +49,6 @@ export interface RewardGrantResult {
   awarded: boolean;
   sourceKind: RewardSourceKind;
   xpDelta: number;
-  /** 함께 받은 콩알 */
-  coins: number;
   previousXp: number;
   totalXp: number;
   /** 보상을 받은 분야의 XP(받기 전·후) */
@@ -60,8 +61,8 @@ export interface RewardGrantResult {
  */
 export interface CompanionReward {
   awarded: boolean;
-  /** 받은 자재(보상 종류)와 그 XP·콩알 */
-  snacks: { kind: RewardSourceKind; xp: number; coins: number }[];
+  /** 모아 온 자원(보상 종류)과 그 XP */
+  snacks: { kind: RewardSourceKind; xp: number }[];
   previousXp: number;
   totalXp: number;
   gainedXp: number;
@@ -71,10 +72,6 @@ export interface CompanionReward {
   fieldBuildings: string[];
   /** 이번에 커진 마을 단계 이름(없으면 null) */
   tierUp: string | null;
-  /** 이번에 받은 콩알 */
-  coins: number;
-  /** 받은 뒤 지갑에 있는 콩알 */
-  wallet: number;
 }
 
 interface CharacterRow {
@@ -108,23 +105,17 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     xp_delta: number;
     created_at: string;
   }>(
-    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다: 자재는 문제 → 수레 → 망치 순으로 내려온다.
+    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다: 자원은 문제 → 열매 바구니 → 반짝 수정 순으로 모은다.
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC, xp_delta DESC, source_kind DESC, source_id DESC LIMIT 6",
     userId
   );
-  // 문제를 풀거나, 분야를 담거나, 상점에서 사거나 주민에게 간식을 돌린 가장 최근 시각(그 뒤로 사흘이 지나면 낮잠)
+  // 문제를 풀거나 분야를 담은 가장 최근 시각(그 뒤로 사흘이 지나면 낮잠)
   const lastActive = get<{ t: string | null }>(
     `SELECT MAX(t) AS t FROM (
        SELECT MAX(created_at) AS t FROM reward_events WHERE user_id = ?
        UNION ALL
        SELECT MAX(updated_at) AS t FROM user_fields WHERE user_id = ?
-       UNION ALL
-       SELECT MAX(created_at) AS t FROM companion_feedings WHERE user_id = ?
-       UNION ALL
-       SELECT MAX(created_at) AS t FROM coin_spends WHERE user_id = ?
      )`,
-    userId,
-    userId,
     userId,
     userId
   )?.t ?? "";
@@ -147,6 +138,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     lastActiveAt: lastActive,
     sleepy: Number.isFinite(lastMs) && now - lastMs > SLEEP_AFTER_MS,
     greetingSeed: kstDayNumber(now),
+    now,
     updatedAt: row?.updated_at ?? "",
   };
 }
@@ -165,7 +157,6 @@ export function grantCompanionReward(
   }
 ): RewardGrantResult {
   const xpDelta = input.xpOverride ?? REWARD_XP[input.sourceKind];
-  const coins = COIN_REWARD[input.sourceKind];
   const now = new Date().toISOString();
 
   return tx(() => {
@@ -174,14 +165,14 @@ export function grantCompanionReward(
     const affinity = safeRecord<Record<string, number>>(existing?.field_affinity_json, {});
     const fieldBefore = affinity[input.fieldSlug] ?? 0;
 
+    // coins 열(예전 콩알)은 더 쓰지 않으므로 비워 둔다.
     const inserted = run(
-      "INSERT OR IGNORE INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, coins, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO reward_events (user_id, source_kind, source_id, field_slug, xp_delta, created_at) VALUES (?, ?, ?, ?, ?, ?)",
       userId,
       input.sourceKind,
       input.sourceId,
       input.fieldSlug,
       xpDelta,
-      coins,
       now
     );
 
@@ -190,7 +181,6 @@ export function grantCompanionReward(
         awarded: false,
         sourceKind: input.sourceKind,
         xpDelta: 0,
-        coins: 0,
         previousXp: currentXp,
         totalXp: currentXp,
         fieldXp: { before: fieldBefore, after: fieldBefore },
@@ -203,7 +193,7 @@ export function grantCompanionReward(
     const unlocks = new Set<string>(safeRecord<string[]>(existing?.unlocks_json, []));
     unlocks.add(`field:${input.fieldSlug}`);
 
-    // stage 열에는 마을 단계(1~6)를 적는다.
+    // stage 열에는 마을 단계(1~7)를 적는다.
     run(
       `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
        VALUES (?, ?, ?, ?, ?, '{}', ?, ?)
@@ -226,7 +216,6 @@ export function grantCompanionReward(
       awarded: true,
       sourceKind: input.sourceKind,
       xpDelta,
-      coins,
       previousXp: currentXp,
       totalXp: nextXp,
       fieldXp: { before: fieldBefore, after: affinity[input.fieldSlug] },
@@ -235,7 +224,7 @@ export function grantCompanionReward(
 }
 
 /**
- * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 완주 보상(자재 수레·황금 망치)을 한 번 지급한다.
+ * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 완주 보상(열매 바구니·반짝 수정)을 한 번 지급한다.
  */
 export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, moduleSlug: string): RewardGrantResult[] {
   const field = getField(fieldSlug);
@@ -270,7 +259,7 @@ export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, mo
 }
 
 /**
- * 문항을 처음 통과했을 때 부르는 진입점: 자재 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
+ * 문항을 처음 통과했을 때 부르는 진입점: 자원 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
  * 이번에 완공된 건물·커진 마을 단계를 한 번에 돌려준다.
  */
 export function awardCompanionReward(
@@ -290,21 +279,19 @@ export function awardCompanionReward(
   const fieldDone = !!building && !fieldBuilt(first.fieldXp.before) && fieldBuilt(last.fieldXp.after);
   return {
     awarded: granted.length > 0,
-    snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta, coins: r.coins })),
+    snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta })),
     previousXp: change.previousXp,
     totalXp: change.totalXp,
     gainedXp: change.gainedXp,
     completed: change.completed,
     fieldBuildings: fieldDone ? [building.name] : [],
     tierUp: change.tierUp?.name ?? null,
-    coins: granted.reduce((n, r) => n + r.coins, 0),
-    wallet: getWallet(userId).balance,
   };
 }
 
-/** 마을 이름을 짓는다. 빈 이름이면 기본 이름으로 돌아간다. 화면에 쓰이는 이름을 돌려준다. */
-export function renameVillage(userId: string, rawName: unknown): string {
-  const name = sanitizeVillageName(rawName);
+/** 콩이에게 이름을 지어 준다(마을 이름은 "이름네 마을"). 빈 이름이면 "콩이"로 돌아간다. 화면에 쓰이는 이름을 돌려준다. */
+export function renameHero(userId: string, rawName: unknown): string {
+  const name = sanitizeHeroName(rawName);
   const now = new Date().toISOString();
   run(
     `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, nickname)
@@ -315,7 +302,7 @@ export function renameVillage(userId: string, rawName: unknown): string {
     now,
     name
   );
-  return villageView(name, 0).name;
+  return villageView(name, 0).heroName;
 }
 
 /** 사용자가 레슨을 열거나 풀 때 해당 분야의 최근 활동(last_lesson)을 갱신하고 자동으로 내 분야에 담는다. */

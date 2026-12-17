@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
-import { CoinIcon, MaterialIcon } from "./PixelIcons";
-import { deliveryToast, isRewardKind, josa, pokeLine, type RewardSourceKind, type VillageView } from "@/lib/companion/rules";
-import { buildLabel, townChange, townProgress } from "@/lib/companion/town";
-import { COIN_NAME, formatCoins } from "@/lib/companion/shop";
+import { ResourceIcon } from "./PixelIcons";
+import { gatherToast, isRewardKind, josa, pokeLine, type RewardSourceKind, type VillageView } from "@/lib/companion/rules";
+import { buildLabel, completeNews, townChange, townProgress } from "@/lib/companion/town";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
@@ -14,11 +13,10 @@ interface CompanionEventDetail {
   reward?: Partial<CompanionReward>;
 }
 
-interface DeliveryToast {
+interface GatherToast {
   id: number;
   kinds: RewardSourceKind[];
   text: string;
-  coins: number;
   /** "뚝딱! 콩빵집 완공" 같은 마을 소식 줄 */
   news: string[];
 }
@@ -32,19 +30,18 @@ function strings(value: unknown): string[] {
 
 /**
  * 레슨·프로젝트 상단의 작은 마을 위젯.
- * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 건축 자재가 도착했다고 알려 주고(+XP),
- * 건물이 완공되거나 마을이 커지면 함께 알려 준다. 자재는 다음에 허브에 오면 하늘에서 내려와 주민들이 나른다.
+ * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 콩이가 숲에서 자원을 모았다고 알려 주고(+XP),
+ * 건물이 완공되거나 친구가 이사 오거나 마을이 커지면 함께 알려 준다. 허브에 가면 콩이가 그 자원을 공사장으로 나르는 모습을 볼 수 있다.
  */
 export default function MiniCompanion({ initial }: { initial: VillageView }) {
   const [xp, setXp] = useState(initial.xp);
   const [mood, setMood] = useState<VillagerMood>("idle");
-  const [toast, setToast] = useState<DeliveryToast | null>(null);
+  const [toast, setToast] = useState<GatherToast | null>(null);
   const [announce, setAnnounce] = useState("");
   const [line, setLine] = useState<string | null>(null);
   const [pokes, setPokes] = useState(0);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [wallet, setWallet] = useState<number | null>(null);
   const timers = useRef({ mood: 0, toast: 0 });
   const progress = townProgress(xp);
   const label = buildLabel(progress);
@@ -80,21 +77,20 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
       setXp((x) => Math.max(x, total));
 
       const kinds = (r.snacks ?? []).map((s) => s?.kind).filter((k): k is RewardSourceKind => typeof k === "string" && isRewardKind(k));
-      const text = deliveryToast(kinds, gained);
-      // 무중단 배포 중 이전 버전 서버가 돌려준 결과에는 마을 소식이 없을 수 있으므로 XP로 다시 계산한다.
+      const text = gatherToast(kinds, gained, initial.heroName);
+      // 마을 소식은 XP로 다시 계산한다(완공 이름은 서버가 준 것을 먼저 쓴다. 무중단 배포 중 이전 버전 서버의 결과에도 맞다).
       const change = townChange(previous, total);
       const completed = strings(r.completed).length > 0 ? strings(r.completed) : change.completed;
       const tierUp = typeof r.tierUp === "string" ? r.tierUp : change.tierUp?.name ?? null;
       const news = [
-        ...completed.map((name) => `뚝딱! ${name} 완공`),
+        ...completed.map(completeNews),
         ...strings(r.fieldBuildings).map((name) => `뚝딱! ${name} 완공`),
+        ...(change.friends > 0 ? [`새 친구 ${change.friends}명이 이사 왔어요!`] : []),
         ...(tierUp ? [`마을이 ${josa(tierUp, "(으)로")} 커졌어요!`] : []),
       ];
-      const coins = typeof r.coins === "number" ? r.coins : 0;
-      setToast({ id: Date.now(), kinds, text, coins, news });
-      if (typeof r.wallet === "number") setWallet(r.wallet);
+      setToast({ id: Date.now(), kinds, text, news });
       // 화면 읽기 프로그램용 문장: 이미 !·.·?로 끝나는 줄에는 마침표를 덧붙이지 않는다.
-      const sentences = [text, ...(coins > 0 ? [`${COIN_NAME} ${coins}개 획득`] : []), ...news];
+      const sentences = [text, ...news];
       setAnnounce(sentences.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(" "));
       window.clearTimeout(t.toast);
       t.toast = window.setTimeout(() => setToast(null), news.length ? 4200 : 2600);
@@ -107,7 +103,7 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
       window.clearTimeout(t.mood);
       window.clearTimeout(t.toast);
     };
-  }, []);
+  }, [initial.heroName]);
 
   // 펼친 카드도 Esc로 닫는다.
   useEffect(() => {
@@ -177,7 +173,7 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
         {announce}
       </span>
 
-      {/* 자재 도착 알림 */}
+      {/* 자원 모으기 알림 */}
       {toast && (
         <div
           key={toast.id}
@@ -186,16 +182,11 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
         >
           <span className="flex -space-x-1.5">
             {toast.kinds.map((k, i) => (
-              <MaterialIcon key={`${k}-${i}`} kind={k} scale={2} />
+              <ResourceIcon key={`${k}-${i}`} kind={k} scale={2} />
             ))}
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-xs font-bold text-ink">{toast.text}</span>
-            {toast.coins > 0 && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-secondary">
-                <CoinIcon scale={1} /> {COIN_NAME} +{formatCoins(toast.coins)}
-              </span>
-            )}
             {toast.news.map((n) => (
               <span key={n} className="text-[11px] font-bold text-[var(--accent)]">
                 ★ {n}
@@ -214,7 +205,7 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
               <button
                 type="button"
                 onClick={poke}
-                aria-label="심부름꾼에게 인사하기"
+                aria-label={`${initial.heroName} 쓰다듬기`}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
               >
                 <VillagerSprite mood={mood} scale={3} />
@@ -235,14 +226,9 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
                 <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(5, progress.pct)}%`, background: BUILD_COLOR }} />
               </div>
             </div>
-            {wallet !== null && (
-              <p className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-ink-secondary">
-                <CoinIcon scale={1} /> 지갑에 {COIN_NAME} <strong className="tabular-nums text-ink">{formatCoins(wallet)}</strong>개
-              </p>
-            )}
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
               {line ??
-                `문제를 처음 맞힐 때마다 건축 자재와 ${josa(COIN_NAME, "을/를")} 받아요. 허브에 가면 자재가 하늘에서 내려오고, 주민들이 날라서 마을을 지어요!`}
+                `문제를 처음 맞힐 때마다 ${josa(initial.heroName, "이/가")} 숲에서 자원을 모아 마을을 지어요. 허브에 가면 그 모습을 볼 수 있어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">

@@ -1,4 +1,3 @@
-import type { ThemeId } from "./shop";
 import { KST_OFFSET_MS } from "./time";
 
 // 콩 마을의 계절과 밤. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
@@ -20,13 +19,6 @@ export function seasonAt(now: number): Season {
   if (month >= 6 && month <= 8) return "summer";
   if (month >= 9 && month <= 11) return "autumn";
   return "winter";
-}
-
-/** 마을 풍경 테마에 따른 계절: 벚꽃 동산은 늘 봄, 눈꽃 동산은 늘 겨울, 사계절 들판은 진짜 계절을 따른다. */
-export function seasonForTheme(theme: ThemeId, now: number): Season {
-  if (theme === "sakura") return "spring";
-  if (theme === "snow") return "winter";
-  return seasonAt(now);
 }
 
 /** 한국 시간으로 밤(19시~다음 날 6시 전)이면 주민이 집에 들어가고 창문에 불이 켜진다. */
