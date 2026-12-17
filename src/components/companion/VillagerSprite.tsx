@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { COURIER_ROW, TOWN_SPRITES, VILLAGER_FRAMES, VILLAGER_ROWS, type VillagerFrame } from "@/lib/companion/town";
+import { HERO_ROW, TOWN_SPRITES, VILLAGER_FRAMES, VILLAGER_ROWS, type VillagerFrame } from "@/lib/companion/town";
 
 /** 콩 주민이 하는 일(그림 시트의 동작 칸을 이어 붙여 움직인다) */
 export type VillagerMood = "idle" | "walk" | "carry" | "work" | "cheer" | "sleep" | "sit";
@@ -42,18 +42,18 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * 콩 주민 한 명(9×12 도트)을 정수 배율로 선명하게 그린다. 기본은 허브를 돌아다니는 심부름꾼(빨간 모자).
+ * 콩 주민 한 명(9×12 도트)을 정수 배율로 선명하게 그린다. 기본은 주인공 콩이(빨간 목도리).
  * label을 비우면 장식으로 보고 보조 기술에서 숨긴다.
  */
 export default function VillagerSprite({
   mood = "idle",
-  row = COURIER_ROW,
+  row = HERO_ROW,
   scale = 2,
   label,
   className = "",
 }: {
   mood?: VillagerMood;
-  /** 그림 시트의 줄(콩 종류). 기본은 심부름꾼 */
+  /** 그림 시트의 줄(콩 종류). 기본은 콩이 */
   row?: number;
   scale?: number;
   label?: string;

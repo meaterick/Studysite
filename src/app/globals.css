@@ -687,7 +687,7 @@ body,
   image-rendering: pixelated;
 }
 
-/* 심부름꾼·마을 위젯 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
+/* 마을 위젯 반응 효과. 움직임 줄이기 설정에서는 모두 정지 상태로 보인다. */
 @media (prefers-reduced-motion: no-preference) {
   .companion-heart {
     animation: companion-heart 1s ease-out forwards;
@@ -1058,9 +1058,11 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 콩 주민들이 공부로 모은 자재로 건물을 짓는다.
+   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 야생 숲에서 콩이 혼자 시작해,
+   문제를 맞힐 때마다 콩이와 친구들이 숲에서 자원을 모아 와 마을을 짓는다.
    모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
-   겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순 · 자재 300 · 글자 350 · 말풍선 380 · 드는 주민 400
+   겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순 · 나르는 자원 300 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
+   띠 아래(상자 윗변 밑)는 잘려 보이지 않는다. 콩이가 상자 뒤로 숨을 때 이 경계로 쏙 내려간다.
    ────────────────────────────────────────────────────────────── */
 .town {
   position: relative;
@@ -1160,18 +1162,23 @@ html[data-motion="full"] body:has(.journey) header {
 .town-bean[data-held="true"] {
   cursor: grabbing;
 }
-.town-crate {
+/* 콩이가 숲으로 갈 때: 상자 윗변 아래로 쏙 내려가 숨는다(띠 아래는 잘린다) */
+.town-bean[data-duck="true"] {
+  translate: 0 26px;
+  opacity: 0;
+}
+/* 주민이 머리에 이고 나르는 자원(떨어뜨리면 그 자리 바닥에 놓인다) */
+.town-goods {
   position: absolute;
   bottom: 0;
   left: 50%;
   z-index: 300;
-  width: 14px;
-  height: 14px;
+  width: 0;
+  height: 0;
   pointer-events: none;
 }
-.town-crate[data-mode="ground"] .town-parachute,
-.town-crate[data-mode="carried"] .town-parachute {
-  display: none;
+.town-goods[data-mode="hidden"] {
+  visibility: hidden;
 }
 .town-effect {
   position: absolute;
@@ -1191,6 +1198,12 @@ html[data-motion="full"] body:has(.journey) header {
 .town-effect[data-big="true"] {
   font-size: 14px;
   color: #ffe27a;
+}
+.town-heart {
+  position: absolute;
+  z-index: 360;
+  translate: -50% 0;
+  pointer-events: none;
 }
 .town-bubble {
   position: absolute;
@@ -1231,9 +1244,9 @@ html[data-motion="full"] body:has(.journey) header {
 }
 
 /* ──────────────────────────────────────────────────────────────
-   심부름꾼 콩(KongPet): 허브 곳곳(정보 상자·분야 카드 윗변)을 돌아다니며 마을 소식을 전하는 콩 주민.
-   스크립트가 transform으로 옮긴다. 처음(서버 그림)에는 정보 상자 윗변, 마을 모닥불 오른쪽에 선다.
-   --kong-w·--kong-h는 몸 크기(CSS px)다. 말풍선·머리 위 효과·누르는 자리가 몸에 붙어 다닌다.
+   놀러 나간 콩이(KongPet): 마을에서 상자 뒤로 쏙 숨었다가, 화면에 보이는 분야 카드 윗변에 빼꼼 나타나 논다.
+   마을에 있을 때(data-home)는 이 그림을 숨기고 마을 속 콩이가 대신 보인다.
+   스크립트가 transform으로 옮긴다. --kong-w·--kong-h는 몸 크기(CSS px)이고, 누르는 자리가 몸에 붙어 다닌다.
    ────────────────────────────────────────────────────────────── */
 .kong-pet {
   --kong-w: 18px;
@@ -1249,6 +1262,9 @@ html[data-motion="full"] body:has(.journey) header {
 .kong-pet[data-placed="true"] {
   top: 0;
   left: 0;
+}
+.kong-pet[data-home="true"] .kong-pet-body {
+  visibility: hidden;
 }
 /* 단추는 몸 둘레만큼만 누를 수 있다(뒤의 마을 주민을 집을 수 있게) */
 .kong-pet-body {
@@ -1296,87 +1312,12 @@ html[data-motion="full"] body:has(.journey) header {
 .kong-pet-body:active .kong-pet-face {
   translate: 0 2px;
 }
-.kong-pet-over,
 .kong-pet-puffs {
   position: absolute;
+  bottom: 0;
   left: 0;
   width: 0;
   height: 0;
-}
-.kong-pet-over {
-  bottom: calc(var(--kong-h, 56px) - 2px);
-}
-.kong-pet-puffs {
-  bottom: 0;
-}
-.kong-pet-bubble {
-  position: absolute;
-  bottom: calc(var(--kong-h, 56px) + 12px);
-  left: 0;
-  width: max-content;
-  max-width: min(240px, 72vw);
-  padding: 6px 11px;
-  border-radius: 12px;
-  background: #fffdf7;
-  color: #2b2141;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  box-shadow:
-    0 0 0 2px #2b2141,
-    0 4px 0 2px rgba(43, 33, 65, 0.2);
-  transform: translateX(calc(-50% + var(--kong-shift, 0px)));
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-.kong-pet-bubble[data-show="true"] {
-  opacity: 1;
-}
-.kong-pet-bubble::after {
-  content: "";
-  position: absolute;
-  bottom: -6px;
-  left: calc(50% - var(--kong-shift, 0px));
-  width: 8px;
-  height: 8px;
-  translate: -50% 0;
-  rotate: 45deg;
-  background: #fffdf7;
-  box-shadow: 2px 2px 0 0 #2b2141;
-}
-/* 숨었거나 분야 카드에 놀러 가 있으면 말풍선·하트를 띄우지 않는다(화면의 글자·단추를 가리지 않게) */
-.kong-pet[data-ducked="true"] .kong-pet-bubble,
-.kong-pet[data-ducked="true"] .kong-pet-over,
-.kong-pet[data-away="true"] .kong-pet-bubble,
-.kong-pet[data-away="true"] .kong-pet-over {
-  visibility: hidden;
-}
-/* +XP·뚝딱! 글자는 머리 옆에서 떠올라 말풍선과 겹치지 않는다 */
-.kong-pet-float {
-  position: absolute;
-  bottom: calc(2px - var(--kong-h, 56px) / 2);
-  left: calc(var(--kong-w, 32px) / 2 + 8px);
-  white-space: nowrap;
-  font: 700 12px/1 var(--font-mono-code), ui-monospace, monospace;
-  color: #ffffff;
-  text-shadow:
-    1px 0 0 #2b2141,
-    -1px 0 0 #2b2141,
-    0 1px 0 #2b2141,
-    0 -1px 0 #2b2141,
-    0 2px 0 #2b2141;
-}
-/* 간식은 말풍선과 심부름꾼 몸 뒤로 떨어진다(말풍선 글자를 가리지 않고, 몸에 닿으면 쏙 먹은 것처럼 보인다) */
-.kong-pet-treat {
-  position: absolute;
-  z-index: -1;
-  bottom: 0;
-  left: 0;
-  translate: -50% 0;
-  opacity: 0;
 }
 .kong-pet-puffs i {
   position: absolute;
@@ -1389,8 +1330,19 @@ html[data-motion="full"] body:has(.journey) header {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .town-s[data-fresh="true"] {
-    animation: town-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  .town-s[data-shake="true"] {
+    animation: town-shake 0.32s linear infinite;
+  }
+  .town-bean[data-duck="true"] {
+    transition:
+      translate 0.3s ease-in,
+      opacity 0.3s ease-in;
+  }
+  .town-bean[data-pop="true"] {
+    animation: town-bean-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .town-heart {
+    animation: companion-heart 1s ease-out forwards;
   }
   .town-lit {
     animation: town-glow 2.6s ease-in-out infinite;
@@ -1410,16 +1362,9 @@ html[data-motion="full"] body:has(.journey) header {
   .town-effect {
     animation: town-float 1.6s ease-out forwards;
   }
-  .town-bubble > span,
-  .kong-pet-bubble > span {
+  .town-bubble > span {
     display: block;
     animation: companion-pop 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  }
-  .kong-pet-float {
-    animation: kong-float 1.6s ease-out forwards;
-  }
-  .kong-pet-treat {
-    animation: kong-treat 0.9s ease-in forwards;
   }
   .kong-pet-puffs i {
     animation: kong-puff 0.5s ease-out forwards;
@@ -1462,14 +1407,30 @@ html[data-motion="full"] body:has(.journey) header {
     opacity: 1;
   }
 }
-@keyframes town-pop {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.4);
+@keyframes town-shake {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
   }
-  to {
-    opacity: 1;
-    transform: none;
+  25% {
+    rotate: -2.5deg;
+    translate: -1px 0;
+  }
+  75% {
+    rotate: 2.5deg;
+    translate: 1px 0;
+  }
+}
+@keyframes town-bean-pop {
+  0% {
+    translate: 0 24px;
+  }
+  60% {
+    translate: 0 -5px;
+  }
+  100% {
+    translate: 0 0;
   }
 }
 @keyframes town-float {
@@ -1486,38 +1447,6 @@ html[data-motion="full"] body:has(.journey) header {
     translate: -50% -26px;
   }
 }
-@keyframes kong-float {
-  0% {
-    opacity: 0;
-    translate: 0 6px;
-  }
-  15% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -22px;
-  }
-}
-@keyframes kong-treat {
-  0% {
-    opacity: 0;
-    translate: -50% -34px;
-  }
-  15% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-    translate: -50% calc(var(--kong-h, 56px) * 0.75 - 2px);
-  }
-  100% {
-    opacity: 0;
-    translate: -50% calc(var(--kong-h, 56px) * 0.75 + 2px);
-    scale: 0.6;
-  }
-}
 @keyframes kong-puff {
   0% {
     opacity: 0.9;
@@ -1529,20 +1458,3 @@ html[data-motion="full"] body:has(.journey) header {
   }
 }
 
-/* 콩알 상점(사이트 기본 대화상자 안에 도트 그림 미리보기) */
-.shop-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  border: 1px solid var(--border-hairline);
-  border-radius: 0.875rem;
-  background: var(--surface-card);
-  padding: 0.625rem;
-}
-.shop-thumb {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 0.625rem;
-  background: var(--surface-card-2);
-}
