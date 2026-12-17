@@ -12,7 +12,7 @@ import {
   type Ref,
 } from "react";
 import { PixelHeart } from "./PixelIcons";
-import { RESOURCE_INFO, RESOURCES, josa, resourceWords } from "@/lib/companion/rules";
+import { RESOURCE_INFO, RESOURCES, josa, noResources, resourceList, resourceWords } from "@/lib/companion/rules";
 import { SEASONS } from "@/lib/companion/world";
 import {
   FIELD_BUILDING_XP,
@@ -574,7 +574,9 @@ export default function TownStrip({
       const site = p.sites.find((x) => x.field === first.field) ?? p.sites.find((x) => x.main);
       center = site ? site.x : p.campfireX;
     } else {
-      const heroX = p.villagers[0]?.x ?? p.heroHome;
+      // 콩이가 실제로 서 있는 자리(낮잠이면 큰 나무 그늘, 밤이면 모닥불 곁)를 본다. 그래야 "눌러 깨워 주세요"를 따라 할 수 있다
+      const heroV = p.villagers[0];
+      const heroX = heroV ? initialBean(p, heroV, sleepyAtFirst).x : p.heroHome;
       const main = focusRef.current === "site" ? p.sites.find((x) => x.main) : undefined;
       const room = box.clientWidth / S - 60;
       // 문명을 다 이뤘으면 발사대의 별빛 로켓이 보이게 한다(콩이도 함께 들어오면 둘 다)
@@ -585,7 +587,8 @@ export default function TownStrip({
       } else center = main && Math.abs(main.x - heroX) <= room ? (main.x + heroX) / 2 : heroX;
     }
     box.scrollLeft = Math.max(0, box.scrollWidth / 2 + center * S - box.clientWidth / 2);
-  }, []);
+    // sleepyAtFirst는 처음 값 그대로라 한 번만 돈다
+  }, [sleepyAtFirst]);
 
   // ─── 움직이기 ───
   useEffect(() => {
@@ -1117,15 +1120,21 @@ export default function TownStrip({
           b.target = goalOf(job);
         }
         if (!s.announced) {
-          // 콩이가 하는 말이다: 콩이가 직접 가면 "다녀올게요", 친구가 가면 친구 이름을 부른다
+          // 콩이가 하는 말이다: 학습자가 맞힌 문제 덕분에 무엇을 모으러 가는지 말한다.
+          // 콩이가 직접 가면 "다녀올게요", 친구가 가면 친구 이름을 부른다
           s.announced = true;
           const total = firstJobs.current.length;
           const farm = job.source?.kind === "farm";
           const errand = resourceWords(job.j.res, farm).errand;
           const where = farm ? "콩밭" : "숲";
+          const got = noResources();
+          for (const t of firstJobs.current) got[t.res] += t.units;
+          const list = resourceList(got);
           let text: string;
-          if (total > 1) text = plan.population === 1 ? `숲에 ${total}번 다녀올게요! 하나씩 모아 올게요.` : `일감이 ${total}개예요! 다 같이 숲으로 가요!`;
-          else text = b.v.hero ? `${errand} ${where}에 다녀올게요!` : `${josa(b.v.name, "이/가")} ${errand} ${josa(where, "(으)로")} 가요!`;
+          if (total > 1 && list)
+            text = plan.population === 1 ? `맞힌 문제만큼 ${josa(list, "을/를")} 하나씩 모아 올게요!` : `맞힌 문제만큼 ${josa(list, "을/를")} 다 같이 모으러 가요!`;
+          else if (total > 1) text = plan.population === 1 ? `숲에 ${total}번 다녀올게요! 하나씩 모아 올게요.` : "다 같이 숲으로 일하러 가요!";
+          else text = b.v.hero ? `맞힌 문제만큼 ${errand} ${where}에 다녀올게요!` : `${josa(b.v.name, "이/가")} ${errand} ${josa(where, "(으)로")} 가요!`;
           onNewsRef.current?.(text);
         }
       }

@@ -19,3 +19,17 @@ export function parseTownSeen(raw: string | undefined, key: string): number | nu
 export function townSeenCookie(key: string, ms: number): string {
   return `${TOWN_SEEN_COOKIE}=${key}.${Math.max(0, Math.floor(ms))}; path=/; max-age=31536000; samesite=lax`;
 }
+
+// "마을 키우는 법" 안내를 이미 본 사람(마을 열쇠)을 기억하는 쿠키. 안내는 처음 온 날(과 아직 아무것도 짓지 않았을 때)에만
+// 펼쳐 두고, 그다음부터는 접어 둔다(상자의 "키우는 법" 버튼으로 언제든 다시 연다).
+export const TOWN_GUIDE_COOKIE = "kong_town_guide";
+
+/** 이 마을 열쇠의 주인이 안내를 이미 봤나 */
+export function townGuideSeen(raw: string | undefined, key: string): boolean {
+  return !!raw && raw === key;
+}
+
+/** 브라우저가 document.cookie에 그대로 쓰는 문자열(1년 동안 기억) */
+export function townGuideCookie(key: string): string {
+  return `${TOWN_GUIDE_COOKIE}=${key}; path=/; max-age=31536000; samesite=lax`;
+}

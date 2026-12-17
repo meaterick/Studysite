@@ -11,7 +11,7 @@ import { RESOURCES, RESOURCE_INFO, heroGreeting, type Resource } from "@/lib/com
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
 import { startOfTodayKst } from "@/lib/companion/time";
 import { BUILD_ORDER, FIELD_BUILDING_XP, FIELD_ORDER, TOWN_TIERS, townProgress, townSeed, tripsFor, type RewardJob } from "@/lib/companion/town";
-import { TOWN_SEEN_COOKIE, parseTownSeen, townSeenCookie } from "@/lib/companion/townCookie";
+import { TOWN_GUIDE_COOKIE, TOWN_SEEN_COOKIE, parseTownSeen, townGuideCookie, townGuideSeen, townSeenCookie } from "@/lib/companion/townCookie";
 import PixelStage from "@/components/companion/PixelStage";
 import TownShowcase from "@/components/companion/TownShowcase";
 import { ResourceIcon } from "@/components/companion/PixelIcons";
@@ -68,7 +68,8 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   // 콩 마을: 지난번 허브에 온 뒤 받은 보상(최근 6건까지)은 콩이가 숲에 다녀올 일이 된다(보상마다 나무·돌·식량으로 나뉜다).
   // 어디까지 봤는지는 쿠키가 기억한다(처음이거나 다른 사람의 쿠키면 오늘 받은 보상만 모으러 간다).
   const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
-  const seenMs = parseTownSeen((await cookies()).get(TOWN_SEEN_COOKIE)?.value, townKey);
+  const jar = await cookies();
+  const seenMs = parseTownSeen(jar.get(TOWN_SEEN_COOKIE)?.value, townKey);
   const todayMs = Date.parse(startOfTodayKst(now));
   const rewards = snapshot.recentRewards
     .map((r) => ({ r, ms: Date.parse(r.createdAt) }))
@@ -106,6 +107,17 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   const myFieldSlugs = new Set(myFields.map((f) => f.slug));
   const otherFields = FIELDS.filter((f) => !myFieldSlugs.has(f.slug));
 
+  // 콩 마을 상자의 "문제 풀러 가기": 가장 최근에 공부한 분야의 다음 레슨(아직 고른 분야가 없으면 첫 분야의 첫 레슨)
+  const nextField = myFields[0] ?? FIELDS[0];
+  const nextLesson = nextField ? resolveResumeLesson(nextField, userFieldMap.get(nextField.slug)?.lastLesson ?? "", record) : undefined;
+  const nextStudy =
+    nextField && nextLesson
+      ? { href: learnHref(nextField.slug, nextLesson.module, nextLesson.id), field: nextField.title, lesson: nextLesson.title }
+      : null;
+
+  // "키우는 법" 안내: 처음 온 날과, 아직 아무것도 짓지 않았을 때(첫 정답 전)에는 펼쳐 둔다
+  const guideSeen = townGuideSeen(jar.get(TOWN_GUIDE_COOKIE)?.value, townKey);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -137,6 +149,9 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
         jobs={jobs}
         seenCookie={seenCookie}
         storageKey={`kong-town:${townKey}`}
+        next={nextStudy}
+        guideOpen={!guideSeen || snapshot.xp === 0}
+        guideCookie={guideSeen ? null : townGuideCookie(townKey)}
       />
 
       {/* 내가 선택한 / 진행 중인 학습 분야 */}

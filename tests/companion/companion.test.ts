@@ -184,6 +184,24 @@ test("the build schedule: the first right answer lights the campfire, projects n
   assert.equal(town.completeNews("천막"), "뚝딱! 천막 완공");
   assert.equal(town.completeNews("콩밭"), "뚝딱! 콩밭 완성");
 
+  // 정보 상자의 "다음 할 일": 문제를 몇 개쯤 더 맞히면 무엇이 생기나(가장 흔한 확인 문제 10 XP 기준)
+  assert.equal(town.problemsLeft(start), 1);
+  assert.equal(town.nextStepLine(start), "문제 1개만 맞히면 모닥불을 피워요!");
+  assert.equal(town.nextStepLine(town.townProgress(5)), "문제 1개만 더 맞히면 모닥불을 피워요!");
+  assert.equal(town.nextStepLine(town.townProgress(10)), "문제 2개쯤 더 맞히면 천막을 쳐요");
+  assert.equal(town.nextStepLine(town.townProgress(110)), "문제 4개쯤 더 맞히면 초가 오두막을 지어요");
+  assert.equal(town.nextStepLine(town.townProgress(145)), "문제 1개만 더 맞히면 초가 오두막을 지어요!");
+  assert.equal(town.problemsLeft(town.townProgress(7001)), 140, "1,399 XP left rounds up to whole problems");
+  assert.match(town.nextStepLine(town.townProgress(7001)), /^문제 140개쯤 더 맞히면 책숲 도서관을 지어요$/);
+  assert.match(town.nextStepLine(town.townProgress(0)), /맞히면/);
+  assert.equal(town.nextStepLine(start, true), "맞힌 문제만큼 자원을 모으는 중이에요.", "while the solved problems' resources are on their way");
+  assert.equal(town.problemsLeft(done), 0);
+  assert.equal(town.nextStepLine(done), "별빛 로켓까지 다 지었어요! 남은 레슨도 이어서 공부해 봐요.");
+  for (let xp = 0; xp < 27000; xp += 37) {
+    const line = town.nextStepLine(town.townProgress(xp));
+    assert.match(line, /^문제 [\d,]+개(만|쯤) (더 )?맞히면 .+[을를] .+요!?$/, `${xp}: ${line}`);
+  }
+
   // 모은 자원: 자원 장부를 따라 세고, 이어 붙여도 같다(나누어 세도 합이 같다).
   assert.deepEqual(town.gatherBetween(0, 10), { wood: 2, stone: 0, food: 0 });
   assert.deepEqual(town.gatherBetween(10, 30), { wood: 3, stone: 0, food: 1 });
@@ -354,6 +372,11 @@ test("Korean particles, 콩이's name, greetings and gathering news read natural
   assert.equal(gatherToast(noResources(), -3), "숲에서 일하고 왔어요! +0 XP");
   assert.equal(resourceSummary({ wood: 2, stone: 0, food: 1 }), "나무 +2 · 식량 +1");
   assert.equal(resourceSummary(noResources()), "");
+  // 콩이가 숲에 나갈 때 말하는 자원 목록(조사는 마지막 수에 붙는다)
+  assert.equal(rules.resourceList({ wood: 3, stone: 0, food: 2 }), "나무 3 · 식량 2");
+  assert.equal(rules.resourceList(noResources()), "");
+  assert.equal(rules.josa(rules.resourceList({ wood: 2, stone: 2, food: 3 }), "을/를"), "나무 2 · 돌 2 · 식량 3을");
+  assert.equal(rules.josa(rules.resourceList({ wood: 8, stone: 6, food: 2 }), "을/를"), "나무 8 · 돌 6 · 식량 2를");
 
   // 자원 아이콘 띠: 칸마다 그림이 있다.
   const file = pub(RESOURCE_SPRITE.url);
@@ -379,6 +402,14 @@ test("the town-seen cookie only trusts its own village key", async () => {
   assert.equal(parseTownSeen(`${key}.9999999999999999999`, key), null);
   assert.equal(parseTownSeen(`${key}.1;evil=1`, key), null);
   assert.equal(townSeenCookie(key, -10).split(";")[0], `${TOWN_SEEN_COOKIE}=${key}.0`);
+
+  // "키우는 법" 안내를 본 사람: 자기 마을 열쇠만 믿는다
+  const { TOWN_GUIDE_COOKIE, townGuideCookie, townGuideSeen } = await import("../../src/lib/companion/townCookie");
+  assert.equal(townGuideCookie(key), `${TOWN_GUIDE_COOKIE}=${key}; path=/; max-age=31536000; samesite=lax`);
+  assert.equal(townGuideSeen(key, key), true);
+  assert.equal(townGuideSeen("fedcba9876543210", key), false, "another learner on the same browser still gets the guide once");
+  assert.equal(townGuideSeen(undefined, key), false);
+  assert.equal(townGuideSeen("", key), false);
 });
 
 test("rewards are idempotent, light the campfire, grow the village, keep 콩이's name, naps, legacy rows and deletion", async () => {
