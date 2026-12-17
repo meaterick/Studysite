@@ -102,6 +102,13 @@ export function resourceSummary(got: ResourceCount): string {
     .join(" · ");
 }
 
+/** 모을 자원 한 줄: "나무 3 · 돌 2"(0개는 뺀다) */
+export function resourceList(c: ResourceCount): string {
+  return RESOURCES.filter((r) => c[r] > 0)
+    .map((r) => `${RESOURCE_INFO[r].name} ${c[r]}`)
+    .join(" · ");
+}
+
 /**
  * 레슨 알림 한 줄: "콩이가 나무를 베었어요! +10 XP",
  * 여러 자원이면 "콩이가 나무를 베고 돌을 캤어요! +25 XP"(나무 → 돌 → 식량 순서).

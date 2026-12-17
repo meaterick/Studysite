@@ -3,6 +3,7 @@ import {
   DEFAULT_HERO_NAME,
   RESOURCES,
   RESOURCE_INFO,
+  REWARD_XP,
   XP_PER_UNIT,
   josa,
   noResources,
@@ -717,6 +718,25 @@ export function buildLabel(p: TownProgress, busy = false): string {
   const w = wordsOf(p.current);
   if (p.xp === 0 && !busy) return `문제를 맞히면 ${josa(p.current.name, "을/를")} ${w.verb}`;
   return `${p.current.name} ${w.doing} 중`;
+}
+
+/** 지금 공사를 마치기까지 맞힐 문제 수(가장 흔한 확인 문제 기준이라 실습이면 더 적게 든다). 다 지었으면 0 */
+export function problemsLeft(p: TownProgress): number {
+  return p.current ? Math.max(1, Math.ceil(p.xpLeft / REWARD_XP.check_pass)) : 0;
+}
+
+/**
+ * 정보 상자의 "다음 할 일" 한 문장: 문제를 몇 개쯤 더 맞히면 무엇이 생기는지.
+ * "문제 1개만 맞히면 모닥불을 피워요!", "문제 3개쯤 더 맞히면 콩빵집을 지어요".
+ * busy면 맞힌 문제의 자원을 아직 나르는 중이다.
+ */
+export function nextStepLine(p: TownProgress, busy = false): string {
+  if (!p.current) return "별빛 로켓까지 다 지었어요! 남은 레슨도 이어서 공부해 봐요.";
+  if (busy) return "맞힌 문제만큼 자원을 모으는 중이에요.";
+  const n = problemsLeft(p);
+  const what = `${josa(p.current.name, "을/를")} ${wordsOf(p.current).verb}`;
+  if (n === 1) return `문제 1개만 ${p.xp === 0 ? "" : "더 "}맞히면 ${what}!`;
+  return `문제 ${n.toLocaleString("ko-KR")}개쯤 더 맞히면 ${what}`;
 }
 
 // ─── 마을 설계 ────────────────────────────────────────────────────

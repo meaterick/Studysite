@@ -128,6 +128,10 @@ try {
   assert.ok(hubHtml.includes("문제를 맞히면 모닥불을 피워요"), "the first project is lighting the campfire");
   assert.ok(hubHtml.includes("모은 자원 나무 0/2"), "the hub shows the wood the campfire still needs");
   assert.ok(hubHtml.includes("지금 짓는 건물의 공사 진행률"), "logged-in hub shows one construction progress bar");
+  // 처음 온 학습자도 무엇을 하면 되는지 안다: 다음 할 일 한 문장, 첫 레슨으로 가는 버튼, 펼쳐진 "키우는 법"
+  assert.ok(hubHtml.includes("문제 1개만 맞히면 모닥불을 피워요!"), "the box says what one right answer brings");
+  assert.ok(hubHtml.includes("첫 문제 풀러 가기") && hubHtml.includes('href="/learn/'), "the box links straight to the first lesson");
+  assert.ok(hubHtml.includes("키우는 법") && hubHtml.includes("이렇게 자라요") && hubHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how the village grows and what to try");
   for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
   assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("콩이 마을로 부르기"), "the hero can wander off from the info box");
