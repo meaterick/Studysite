@@ -31,7 +31,7 @@ export interface RewardEventItem {
 export interface CompanionSnapshot {
   village: VillageView;
   xp: number;
-  /** 마을 단계 번호(1 야생 숲 ~ 7 별빛 성채 도시) */
+  /** 문명 단계 번호(1 야생 숲 ~ 9 우주 시대) */
   tier: number;
   fieldAffinity: Record<string, number>;
   recentRewards: RewardEventItem[];
@@ -105,7 +105,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     xp_delta: number;
     created_at: string;
   }>(
-    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다: 자원은 문제 → 열매 바구니 → 반짝 수정 순으로 모은다.
+    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다: 숲에는 문제 → 모듈 완주 → 분야 완주 순으로 다녀온다.
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC, xp_delta DESC, source_kind DESC, source_id DESC LIMIT 6",
     userId
   );
@@ -224,7 +224,7 @@ export function grantCompanionReward(
 }
 
 /**
- * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 완주 보상(열매 바구니·반짝 수정)을 한 번 지급한다.
+ * 자동 채점 통과 후 해당 모듈 또는 분야의 모든 자동 채점 항목을 마쳤다면 완주 보상(모듈 80 XP·분야 300 XP)을 한 번 지급한다.
  */
 export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, moduleSlug: string): RewardGrantResult[] {
   const field = getField(fieldSlug);

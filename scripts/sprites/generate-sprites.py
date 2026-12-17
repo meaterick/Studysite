@@ -5,10 +5,9 @@
 콩 마을 그림(generate-town.py)이 이 파일의 팔레트·도형·음영·PNG 저장 함수를 그대로 가져다 쓴다
 (같은 외곽선·광원으로 한 세계처럼 보이게).
 
-- 자원 아이콘: public/sprites/resources.png (16×16 × 6개 = 96×16)
-  나뭇가지 · 돌멩이 · 통나무 · 큰 돌 · 열매 바구니 · 반짝 수정
-  (src/lib/companion/rules.ts의 REWARD_RESOURCE 순서: 확인 문제 · 출력 예측 · 코딩 실습 · 미니 프로젝트 ·
-  모듈 완료 · 분야 완료). 문제를 풀면 콩이와 친구들이 숲에서 이 자원을 모아 와 마을을 짓는다.
+- 자원 아이콘: public/sprites/resources.png (16×16 × 3개 = 48×16)
+  나무(통나무) · 돌(돌멩이) · 식량(열매 바구니): src/lib/companion/rules.ts의 RESOURCES 순서.
+  문제를 풀면 콩이와 친구들이 숲에서 나무를 베고 돌을 캐고 열매를 따 와 마을과 문명을 짓는다.
 
 Python 표준 라이브러리(struct, zlib, math)만 사용하며 실행할 때마다 같은 결과를 만든다.
     python3 scripts/sprites/generate-sprites.py
@@ -48,8 +47,6 @@ GOLD = [hexc("#fff4b8"), hexc("#ffd75e"), hexc("#f4b63c"), hexc("#d18f2b")]
 GOLD_EDGE = hexc("#a8682a")
 BERRY = [hexc("#ffb3be"), hexc("#ff5d73"), hexc("#e23b5b"), hexc("#b72a4c")]
 CREAM = [hexc("#ffffff"), hexc("#fff9f2"), hexc("#f1e4da"), hexc("#dccbbf")]
-SPARK = hexc("#ffd84d")
-SPARK_HI = hexc("#fffbe0")
 
 # 공사장·자원 색
 TIMBER = [hexc("#f9dcae"), hexc("#e6b67c"), hexc("#c98d55"), hexc("#9c673a")]
@@ -185,9 +182,6 @@ def block(c: Canvas, x0: int, y0: int, w: int, h: int, ramp: list[Color], rounde
 # ─── 숲에서 모으는 자원 아이콘(16×16) ─────────────────────────────
 
 LEAFY = [hexc("#d6ffb0"), hexc("#9fe57a"), hexc("#5fb85a"), hexc("#3f8a4c")]
-CRYSTAL = [hexc("#f2fffb"), hexc("#b8f5e4"), hexc("#7fdcc8"), hexc("#4fb3a6")]
-CRYSTAL_LILAC = [hexc("#faf4ff"), hexc("#dccbff"), hexc("#b79cf2"), hexc("#8f75d1")]
-MOSS = [hexc("#d9f5a6"), hexc("#a8dc78"), hexc("#7bbd5c")]
 
 
 def ring(mask: Mask) -> Mask:
@@ -207,26 +201,8 @@ def outline_around(c: Canvas, core: Mask):
             c.set(x, y, OL)
 
 
-def resource_twig(c: Canvas):
-    """잎 두 장이 달린 갈래 나뭇가지(확인 문제)."""
-    main = {(2 + i, 13 - i) for i in range(11)} | {(3 + i, 13 - i) for i in range(11)}
-    fork = {(8 + i, 8 - i) for i in range(1, 4)} | {(9 + i, 8 - i) for i in range(1, 4)}
-    stick = main | fork
-    for (x, y) in stick:
-        c.set(x, y, TIMBER[1] if (x - y) % 2 else TIMBER[2])
-    leaves: Mask = set()
-    for (cx_, cy_, rx, ry) in ((4.6, 5.6, 3.0, 2.1), (12.4, 11.4, 2.8, 2.0)):
-        leaf = ellipse(cx_, cy_, rx, ry)
-        leaves |= leaf
-        for (x, y) in leaf:
-            i = light_at(x, y, cx_, cy_, rx, ry)
-            c.set(x, y, LEAFY[0] if i > 0.8 else LEAFY[1] if i > 0.25 else LEAFY[2])
-    outline_around(c, stick | leaves)
-    c.set(13, 1, OL)
-
-
 def resource_pebble(c: Canvas):
-    """동글동글 돌멩이 세 개(출력 예측)."""
+    """동글동글 돌멩이 세 개(돌)."""
     ball(c, 5.0, 10.5, 4.2, 3.4, ROCK)
     ball(c, 11.2, 11.5, 3.6, 2.9, ROCK)
     ball(c, 8.4, 6.0, 3.4, 2.8, ROCK)
@@ -236,7 +212,7 @@ def resource_pebble(c: Canvas):
 
 
 def resource_log(c: Canvas):
-    """옆으로 누운 통나무: 오른쪽 끝에 나이테(코딩 실습)."""
+    """옆으로 누운 통나무: 오른쪽 끝에 나이테(나무)."""
     body = rect(1, 5, 11, 8) - {(1, 5), (1, 12)}
     flat(c, body, TIMBER[2])
     for (x, y) in body - edge(body):
@@ -258,23 +234,8 @@ def resource_log(c: Canvas):
     paint(c, leaf, LEAFY, (3.6, 2.6), (1.9, 1.3))
 
 
-def resource_bigstone(c: Canvas):
-    """이끼가 낀 큰 돌(미니 프로젝트)."""
-    m = ellipse(8.0, 9.0, 7.4, 6.4)
-    m = {(x, y) for (x, y) in m if y <= 14}
-    paint(c, m, ROCK, (8.0, 9.0), (7.4, 6.4))
-    for (x, y) in ((5, 9), (6, 10), (7, 10), (8, 11), (11, 8), (12, 9)):
-        if (x, y) in m and (x, y) not in edge(m):
-            c.set(x, y, ROCK[3])
-    for (x, y) in ((6, 4), (7, 3), (8, 3), (9, 3), (10, 4), (7, 4), (8, 4)):
-        if (x, y) in m and (x, y) not in edge(m):
-            c.set(x, y, MOSS[1] if (x + y) % 2 else MOSS[0])
-    c.set(4, 6, WHITE)
-    c.set(5, 5, WHITE)
-
-
 def resource_basket(c: Canvas):
-    """빨간 열매가 소복한 바구니(모듈 완료)."""
+    """빨간 열매가 소복한 바구니(식량)."""
     # 손잡이
     for (x, y) in ((2, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 3), (12, 4), (13, 5), (13, 6)):
         c.set(x, y, TIMBER[2])
@@ -300,38 +261,8 @@ def resource_basket(c: Canvas):
         c.set(x, 11, TIMBER[0] if x % 2 else TIMBER[1])
 
 
-def resource_crystal(c: Canvas):
-    """반짝이는 수정 덩어리(분야 완료): 끝이 뾰족한 육각 기둥 셋."""
-    shards: Mask = set()
-
-    def shard(mid: int, top: int, half: int, base: int, ramp: list[Color]):
-        nonlocal shards
-        for y in range(top, base + 1):
-            k = y - top
-            hw = min(half, k)  # 맨 위는 한 칸, 아래로 갈수록 넓어진다
-            for x in range(mid - hw, mid + hw + 1):
-                if k == 0 and x != mid:
-                    continue
-                col = ramp[0] if x < mid else ramp[1] if x == mid else ramp[2]
-                if y >= base - 1 and x != mid:
-                    col = ramp[1] if x < mid else ramp[3]
-                c.set(x, y, col)
-                shards.add((x, y))
-
-    shard(3, 7, 1, 14, CRYSTAL_LILAC)
-    shard(13, 5, 1, 14, CRYSTAL_LILAC)
-    shard(8, 1, 2, 14, CRYSTAL)
-    outline_around(c, shards)
-    c.set(7, 4, WHITE)
-    c.set(7, 5, WHITE)
-    c.set(2, 9, WHITE)
-    c.set(12, 7, WHITE)
-    for (x, y, col) in ((13, 1, SPARK), (13, 0, SPARK_HI), (12, 1, SPARK), (14, 1, SPARK), (13, 2, SPARK), (2, 3, SPARK_HI)):
-        if c.px[y][x] is None:
-            c.set(x, y, col)
-
-
-RESOURCES = [resource_twig, resource_pebble, resource_log, resource_bigstone, resource_basket, resource_crystal]
+# src/lib/companion/rules.ts의 RESOURCES 순서: 나무 · 돌 · 식량
+RESOURCES = [resource_log, resource_pebble, resource_basket]
 
 
 # ─── PNG 저장 ────────────────────────────────────────────────────

@@ -81,7 +81,9 @@ try {
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
   assert.ok(landingHtml.includes("PIXEL VILLAGE BUILDER"), "public landing previews the village builder");
-  assert.ok(landingHtml.includes("콩이와 친구들이 마을을 짓는 모습"), "public landing shows a live village strip");
+  assert.ok(landingHtml.includes("콩이와 친구들이 숲을 일궈 마을을 짓는 모습"), "public landing shows a live village strip");
+  assert.ok(landingHtml.includes("문명 9단계"), "public landing names the nine civilization eras");
+  assert.ok(landingHtml.includes("바위 캐기"), "public landing explains the wood, stone and food resources");
   for (const sprite of [
     "/sprites/resources.png",
     "/sprites/town/villagers.png",
@@ -93,15 +95,27 @@ try {
     "/sprites/town/grass.png",
     "/sprites/town/wildflowers.png",
     "/sprites/town/scaffold.png",
-    "/sprites/town/site-pile.png",
+    "/sprites/town/site-piles.png",
+    "/sprites/town/stump.png",
+    "/sprites/town/sapling.png",
+    "/sprites/town/berries.png",
+    "/sprites/town/rabbit.png",
+    "/sprites/town/bird.png",
+    "/sprites/town/butterfly.png",
+    "/sprites/town/library.png",
+    "/sprites/town/station.png",
+    "/sprites/town/rails.png",
+    "/sprites/town/train.png",
+    "/sprites/town/rocket.png",
+    "/sprites/town/flame.png",
     "/sprites/town/campfire.png",
     "/sprites/town/tent.png",
     "/sprites/town/tree-round.png",
   ]) {
     assert.equal((await request(sprite)).status, 200, `village sprite serves cleanly: ${sprite}`);
   }
-  // 콩알·간식·상점·낙하산 상자는 새 마을에서 없어졌다
-  for (const gone of ["/sprites/materials.png", "/sprites/coin.png", "/sprites/treats.png", "/sprites/town/crates.png", "/sprites/town/parachute.png"]) {
+  // 콩알·간식·상점·낙하산 상자, 예전 한 가지 자원 더미는 새 마을에서 없어졌다
+  for (const gone of ["/sprites/materials.png", "/sprites/coin.png", "/sprites/treats.png", "/sprites/town/crates.png", "/sprites/town/parachute.png", "/sprites/town/site-pile.png"]) {
     assert.equal((await request(gone)).status, 404, `removed village sprite is gone: ${gone}`);
   }
 
@@ -112,6 +126,7 @@ try {
   assert.ok(hubHtml.includes("콩이네 마을"), "logged-in hub shows the hero's village");
   assert.ok(hubHtml.includes("야생 숲") && hubHtml.includes("콩이 혼자 지내요"), "a new village starts in the wild with one hero");
   assert.ok(hubHtml.includes("문제를 맞히면 모닥불을 피워요"), "the first project is lighting the campfire");
+  assert.ok(hubHtml.includes("모은 자원 나무 0/2"), "the hub shows the wood the campfire still needs");
   assert.ok(hubHtml.includes("지금 짓는 건물의 공사 진행률"), "logged-in hub shows one construction progress bar");
   for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");

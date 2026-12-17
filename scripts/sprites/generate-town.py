@@ -2,8 +2,9 @@
 """
 콩 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
 
-처음엔 야생 숲에 콩이 혼자 산다. 문제를 풀면 콩이(와 늘어나는 친구들)가 숲에서 나뭇가지·돌·통나무 같은
-자원을 모아 와 모닥불부터 성채 도시까지 건물을 하나씩 짓는다. 콩 주민과 주인공 콩이, 콩이의 큰 나무,
+처음엔 야생 숲에 콩이 혼자 산다. 문제를 풀면 콩이(와 늘어나는 친구들)가 나무를 베고 돌을 캐고 열매를 따 와
+모닥불부터 별빛 로켓까지 건물을 하나씩 짓는다(야생 숲 → 원시 → 농경 → 마을 → 읍내 → 왕국 → 학문 → 기계 → 우주 시대).
+콩 주민과 주인공 콩이, 콩이의 큰 나무,
 야생 바위·풀·들꽃, 나르는 자원, 단계별 건물, 분야별 건물(공부한 분야마다 하나), 공사장(비계·자원 더미),
 마을이 커지면 저절로 생기는 꾸미기 소품, 계절 나무를 만든다.
 공용 도트 도구가 있는 generate-sprites.py의 팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 한 세계처럼 보이게 한다.
@@ -13,9 +14,14 @@
 - 주민: public/sprites/town/villagers.png  9×12 칸 × 12동작, 콩 다섯 가지 줄 + 주인공 콩이(빨간 목도리) 줄
 - 나무·덤불·풀·들꽃: 가로로 [봄, 여름, 가을, 겨울] 네 칸
 - 콩이의 큰 나무: bigtree.png [봄, 여름, 가을, 겨울, 밤 불빛] 다섯 칸
-- 야생 바위: rock.png(돌멩이), boulder.png(큰 돌), crystal.png(반짝 수정. 불빛 칸은 밤에 빛나는 수정)
-- 나르는 자원: goods.png(7×7 여섯 가지: 나뭇가지·돌멩이·통나무·큰 돌·열매 바구니·반짝 수정)
-- 공사장: scaffold.png(이어 붙이는 비계 무늬), site-pile.png(모아 온 통나무·돌 더미)
+- 야생 바위: rock.png(작은 바위), boulder.png(큰 바위), crystal.png(숲을 꾸미는 수정 바위. 불빛 칸은 밤에 빛나는 수정)
+- 나르는 자원: goods.png(7×7 세 가지: 나무·돌·식량)
+- 공사장: scaffold.png(이어 붙이는 비계 무늬), site-piles.png(12×7 세 가지: 모아 온 나무·돌·식량 더미)
+- 베어 낸 자리: stump.png(그루터기), sapling.png(다시 자라는 어린나무, 네 계절), berries.png(덤불 열매)
+- 숲의 동물: rabbit.png(10×9 × 다섯 동작, 흰·갈색 두 줄), bird.png(7×6 × 네 동작, 파랑새·울새 두 줄),
+  butterfly.png(5×4 × 두 동작, 노랑·분홍 두 줄)
+- 학문·기계·우주 시대: library, observatory, station, tower, lab, launchpad, rocket(건물 세 칸),
+  flame.png(로켓 불꽃 두 칸), rails.png(철길 무늬), train.png(기차 두 칸)
 
 크기는 src/lib/companion/town.ts의 TOWN_SPRITES와 같아야 한다(테스트가 PNG 머리글을 읽어 확인한다).
 Python 표준 라이브러리만 쓰고, 난수 대신 정수 해시를 써서 언제 실행해도 같은 결과를 만든다.
@@ -453,7 +459,7 @@ def villager_sheet() -> Canvas:
     return sheet
 
 
-# ─── 모닥불 야영지(1단계) ─────────────────────────────────────────
+# ─── 원시 시대(모닥불·천막·통나무 의자) ───────────────────────────
 
 
 def draw_campfire(f: int) -> Canvas:
@@ -565,7 +571,7 @@ def draw_signpost() -> Building:
     return b
 
 
-# ─── 새싹 마을·작은 마을(2~3단계) ─────────────────────────────────
+# ─── 농경·마을 시대(오두막·콩밭·우물·빵집) ─────────────────────────
 
 
 def draw_hut(variant: str) -> Building:
@@ -758,7 +764,7 @@ def draw_stall(variant: str) -> Building:
     return b
 
 
-# ─── 배움 읍내·반짝 도시(4~5단계) ─────────────────────────────────
+# ─── 읍내·왕국 시대(이층집·여관·다리·성) ───────────────────────────
 
 
 def draw_house2(variant: str) -> Building:
@@ -1606,7 +1612,7 @@ def draw_bigtree(season: str | None) -> Canvas:
 
 
 def draw_rock() -> Building:
-    """작은 바위(12×7): 돌멩이를 줍는 곳."""
+    """작은 바위(12×7): 돌을 캐는 곳."""
     b = Building(12, 7)
     m = ellipse(6, 6.2, 5.8, 5.4)
     m = {(x, y) for (x, y) in m if 0 <= y < 7}
@@ -1621,7 +1627,7 @@ def draw_rock() -> Building:
 
 
 def draw_boulder() -> Building:
-    """큰 바위(20×13): 큰 돌을 캐는 곳. 이끼가 덮였고 금이 갔다."""
+    """큰 바위(20×13): 돌을 캐는 곳. 이끼가 덮였고 금이 갔다."""
     b = Building(20, 13)
     m = ellipse(10, 12.4, 9.8, 11.6) | ellipse(15.5, 11.5, 4.5, 5)
     m = {(x, y) for (x, y) in m if 0 <= y < 13 and 0 <= x < 20}
@@ -1639,7 +1645,7 @@ def draw_boulder() -> Building:
 
 
 def draw_crystal_rock() -> Building:
-    """수정 바위(16×16): 반짝 수정을 캐는 곳. 밤에는 수정이 은은하게 빛난다."""
+    """수정 바위(16×16): 숲을 꾸미는 바위(캐지 않는다). 밤에는 수정이 은은하게 빛난다."""
     b = Building(16, 16)
     base = ellipse(8, 15.5, 8, 5.5)
     base = {(x, y) for (x, y) in base if 0 <= y < 16 and 0 <= x < 16}
@@ -1731,32 +1737,6 @@ def draw_wildflowers(season: str) -> Canvas:
     return c
 
 
-# 주민이 숲에서 모아 머리에 이고 나르는 자원(7×7): 보상 종류 순서(나뭇가지·돌멩이·통나무·큰 돌·열매 바구니·반짝 수정)
-GOODS = [
-    ["....LL.", "...LLo.", "..oo...", ".oto...", "oto....", "to.....", "o......"],
-    [".......", "..oo...", ".oSSo..", ".oSso..", "ooooo.o", "oSSsooS", "osssoss"],
-    [".......", "ooooooo", "otttTWo", "otxttWo", "otttxWo", "ooooooo", "......."],
-    [".......", "..ooo..", ".oMMSo.", "oSSSSso", "oSSsSso", "osssdso", ".ooooo."],
-    ["...g...", ".oRoRo.", "oRRRRRo", "ooooooo", "oTtTtTo", ".otTto.", "..ooo.."],
-    ["...o...", "..oCo..", "..oCo..", ".oCCco.", ".oCCco.", "oLCCcLo", "ooooooo"],
-]
-GOODS_COLORS = {
-    "o": OL, "L": hexc("#8fdf74"), "t": S.TIMBER[2], "T": S.TIMBER[1], "x": S.TIMBER[3], "W": S.TIMBER[0],
-    "S": S.ROCK[1], "s": S.ROCK[2], "d": S.ROCK[3], "M": MOSS[1],
-    "R": S.BERRY[1], "g": hexc("#5fb85a"),
-    "C": CRYSTAL[1], "c": CRYSTAL[2],
-}
-
-
-def draw_goods(i: int) -> Canvas:
-    c = Canvas(7, 7)
-    cmap = dict(GOODS_COLORS)
-    if i == 5:
-        cmap["L"] = CRYSTAL_LILAC[1]
-    stamp(c, 0, 0, GOODS[i], cmap)
-    return c
-
-
 def draw_scaffold() -> Canvas:
     """공사장 비계 무늬(8×8): 위 두 줄은 발판, 왼쪽 한 줄은 기둥. 가로·세로로 이어 붙여 쓴다."""
     c = Canvas(8, 8)
@@ -1769,25 +1749,618 @@ def draw_scaffold() -> Canvas:
     return c
 
 
-def draw_site_pile() -> Canvas:
-    """공사장 옆 자원 더미(14×7): 숲에서 모아 온 통나무 두 개와 돌, 나뭇가지."""
-    c = Canvas(14, 7)
-    for (x0, y0, w) in ((0, 4, 9), (2, 1, 8)):
-        log = rect(x0, y0, w, 3)
-        flat(c, log, S.TIMBER[2])
-        for x in range(x0 + 1, x0 + w - 1):
-            c.set(x, y0 + 1, S.TIMBER[1] if x % 3 else S.TIMBER[3])
-        c.set(x0 + w - 1, y0 + 1, S.TIMBER[0])
-    S.ball(c, 11.0, 4.6, 2.9, 2.4, S.ROCK)
-    S.ball(c, 12.4, 2.0, 1.6, 1.4, S.ROCK)
-    c.set(10, 3, WHITE)
-    return c
-
-
 def draw_sparkle(f: int) -> Canvas:
     c = Canvas(5, 5)
     rows = ["..y..", "..y..", "yywyy", "..y..", "..y.."] if f == 0 else ["y...y", ".y.y.", "..w..", ".y.y.", "y...y"]
     stamp(c, 0, 0, rows, {"y": SUNNY[1], "w": WHITE})
+    return c
+
+
+# ─── 숲 동물(토끼·새·나비): 칸마다 속 칠한 칸을 정하고 바깥에 1px 외곽선을 두른다 ─────
+
+
+FUR = [
+    [WHITE, hexc("#f6f2fb"), hexc("#ddd6ea"), hexc("#b8afcf")],  # 흰 토끼
+    [hexc("#fbe8d2"), hexc("#e9c39a"), hexc("#cf9c6e"), hexc("#a8774f")],  # 갈색 토끼
+]
+PLUME = [
+    [hexc("#dcefff"), hexc("#97cbf5"), hexc("#669ddd"), hexc("#4775b8")],  # 파랑새
+    [hexc("#ffe3d8"), hexc("#ffa58f"), hexc("#ec705f"), hexc("#bd4f48")],  # 울새
+]
+WING = [
+    [hexc("#fff6c2"), hexc("#ffdc5c"), hexc("#e9a92c")],  # 노랑나비
+    [hexc("#ffeaf3"), hexc("#ffb6d3"), hexc("#e982ab")],  # 분홍나비
+]
+
+
+def outlined(c: Canvas, ox: int, oy: int, cells: dict[tuple[int, int], Color], w: int, h: int):
+    """속 칠한 칸들을 칸(ox, oy) 안에 그리고, 바깥 테두리를 외곽선으로 두른다(칸 밖으로는 넘치지 않는다)."""
+    for (x, y), col in cells.items():
+        if 0 <= x < w and 0 <= y < h:
+            c.set(ox + x, oy + y, col)
+    for (x, y) in ring_of(set(cells)):
+        if 0 <= x < w and 0 <= y < h and (x, y) not in cells:
+            c.set(ox + x, oy + y, OL)
+
+
+def shaded(mask: Mask, ramp: list[Color], cx: float, cy: float, rx: float, ry: float) -> dict[tuple[int, int], Color]:
+    out: dict[tuple[int, int], Color] = {}
+    for (x, y) in mask:
+        i = S.light_at(x, y, cx, cy, rx, ry)
+        out[(x, y)] = ramp[0] if i > 0.7 else ramp[1] if i > 0.2 else ramp[2]
+    return out
+
+
+def draw_rabbit(c: Canvas, ox: int, oy: int, fur: list[Color], frame: str):
+    """토끼 한 칸(10×9, 오른쪽을 본다): sit · blink · hop-a(웅크림) · hop-b(뛰어오름) · eat(풀 오물오물)."""
+    stamp(c, ox, oy, RABBIT_ROWS[frame], {
+        "o": OL, "a": fur[0], "b": fur[1], "c": fur[2], "p": PINK[1], "e": EYE, "n": BLUSH, "t": WHITE,
+        "g": LEAF[2], "G": LEAF[1],
+    })
+
+
+RABBIT_ROWS = {
+    "sit": [
+        "......o.o.",
+        ".....oaoao",
+        ".....opopo",
+        "....oaaaao",
+        "..ooaaaeao",
+        ".oaaaaaaan",
+        "otabaaaao.",
+        "oabbbbbco.",
+        ".oooooooo.",
+    ],
+    "blink": [
+        "......o.o.",
+        ".....oaoao",
+        ".....opopo",
+        "....oaaaao",
+        "..ooaaacao",
+        ".oaaaaaaan",
+        "otabaaaao.",
+        "oabbbbbco.",
+        ".oooooooo.",
+    ],
+    "hop-a": [
+        "..........",
+        "....oo....",
+        "...opaoo..",
+        "....ooaao.",
+        "..ooaaaeao",
+        ".oaaaaaaan",
+        "otabaaaao.",
+        "oabbbbbco.",
+        ".oooooooo.",
+    ],
+    "hop-b": [
+        "...oo.....",
+        "..opaoo...",
+        "...ooaaao.",
+        "..ooaaaeao",
+        ".oaaaaaaan",
+        "otaaaaaao.",
+        ".obbbbbo..",
+        "obo...obo.",
+        "oo.....oo.",
+    ],
+    "eat": [
+        "..........",
+        "..........",
+        "..ooo.....",
+        ".oaapoo...",
+        "otaaaaaoo.",
+        "oaaaaaaaao",
+        "oabbaaaeao",
+        ".obbbbaaan",
+        "..ooooooGg",
+    ],
+}
+
+
+RABBIT_FRAMES = ("sit", "blink", "hop-a", "hop-b", "eat")
+
+
+def rabbit_sheet() -> Canvas:
+    W, H = 10, 9
+    c = Canvas(W * len(RABBIT_FRAMES), H * len(FUR))
+    for row, fur in enumerate(FUR):
+        for i, f in enumerate(RABBIT_FRAMES):
+            draw_rabbit(c, i * W, row * H, fur, f)
+    return c
+
+
+def draw_bird(c: Canvas, ox: int, oy: int, plume: list[Color], frame: str):
+    """작은 새 한 칸(7×6, 오른쪽을 본다): perch · peck(콕콕) · fly-a(날개 위) · fly-b(날개 아래)."""
+    stamp(c, ox, oy, BIRD_ROWS[frame], {
+        "o": OL, "p": plume[0], "P": plume[1], "C": plume[2], "W": CREAM_BELLY, "e": EYE, "k": SUNNY[2],
+    })
+
+
+BIRD_ROWS = {
+    "perch": [
+        "..ooo..",
+        ".oPPPo.",
+        "oPPPeok",
+        "oCPWWo.",
+        ".oCWo..",
+        "..k.k..",
+    ],
+    "peck": [
+        ".......",
+        ".ooo...",
+        "oPPPoo.",
+        "oCPPPeo",
+        ".oCWWPk",
+        "..k.oo.",
+    ],
+    "fly-a": [
+        "..oo...",
+        ".oPpo..",
+        "oCPPoo.",
+        "oCPPPeo",
+        ".oCWWok",
+        "..ooo..",
+    ],
+    "fly-b": [
+        ".......",
+        "...oo..",
+        "ooPPPoo",
+        "oCPPPek",
+        ".oCWWo.",
+        ".oCo...",
+    ],
+}
+
+
+CREAM_BELLY = hexc("#fff6e6")
+BIRD_FRAMES = ("perch", "peck", "fly-a", "fly-b")
+
+
+def bird_sheet() -> Canvas:
+    W, H = 7, 6
+    c = Canvas(W * len(BIRD_FRAMES), H * len(PLUME))
+    for row, plume in enumerate(PLUME):
+        for i, f in enumerate(BIRD_FRAMES):
+            draw_bird(c, i * W, row * H, plume, f)
+    return c
+
+
+def butterfly_sheet() -> Canvas:
+    """나비(5×4) 두 칸: 날개를 편 칸, 접은 칸. 줄마다 색이 다르다(외곽선 없이 짙은 몸통)."""
+    W, H = 5, 4
+    c = Canvas(W * 2, H * len(WING))
+    open_rows = ["ab.ba", "bBoBb", ".bob.", "..o.."]
+    shut_rows = [".a.a.", ".BoB.", "..o..", "..o.."]
+    for row, wing in enumerate(WING):
+        cmap = {"a": wing[0], "b": wing[1], "B": wing[2], "o": OL}
+        stamp(c, 0, row * H, open_rows, cmap)
+        stamp(c, W, row * H, shut_rows, cmap)
+    return c
+
+
+# ─── 그루터기·어린나무·열매 ─────────────────────────────────────────
+
+
+def draw_stump() -> Building:
+    """그루터기(10×6): 베어 낸 나무 밑동. 잘린 면에 나이테가 보이고 뿌리가 땅을 붙잡는다."""
+    b = Building(10, 6)
+    rows = [
+        "..oooooo..",
+        ".oawwrwao.",
+        ".obaaaabo.",
+        ".ocbdbbdo.",
+        ".ocbdbbdo.",
+        "ocoodbodoo",
+    ]
+    stamp(b.c, 0, 0, rows, {"o": OL, "a": S.TIMBER[0], "w": S.TIMBER[1], "r": S.TIMBER[2], "b": BARK[1], "c": BARK[0], "d": BARK[2]})
+    return b
+
+
+def draw_sapling(season: str) -> Canvas:
+    """어린나무(7×10): 베어 낸 자리에 다시 자라는 작은 나무."""
+    c = Canvas(7, 10)
+    for y in range(5, 10):
+        c.set(3, y, WOOD[2])
+    c.set(2, 9, WOOD[3])
+    c.set(4, 9, WOOD[3])
+    pal = CANOPY[season]
+    m = ellipse(3.5, 3.4, 3.3, 3.1)
+    m = {(x, y) for (x, y) in m if 0 <= x < 7 and 0 <= y < 10}
+    paint(c, m, pal, (3, 2.8), (3.3, 3.1))
+    c.set(5, 6, pal[1])
+    c.set(6, 6, OL)
+    c.set(5, 7, OL)
+    if season == "spring":
+        c.set(2, 2, PAPER[0])
+        c.set(4, 4, PINK[2])
+    return c
+
+
+def draw_berries() -> Canvas:
+    """덤불에 달린 빨간 열매(11×7, 덤불 위에 겹쳐 그린다)."""
+    c = Canvas(11, 7)
+    for (x, y) in ((2, 3), (5, 1), (7, 4), (8, 2)):
+        c.set(x, y, BERRY_HI)
+        c.set(x + 1, y, S.BERRY[1])
+        c.set(x, y + 1, S.BERRY[2])
+        c.set(x + 1, y + 1, S.BERRY[3])
+    return c
+
+
+BERRY_HI = hexc("#ffd6dc")
+
+
+# ─── 나르는 자원과 공사장 자원 더미(나무·돌·식량) ──────────────────────
+
+GOODS = [
+    [".......", ".ooooo.", "otxtTWo", "oxttrWo", "ottxTWo", ".ooooo.", "......."],
+    [".......", "..ooo..", ".oMMSo.", "oSSSSso", "oSSsSso", "osssdso", ".ooooo."],
+    ["...g...", ".oRoRo.", "oRRRRRo", "ooooooo", "oTtTtTo", ".otTto.", "..ooo.."],
+]
+GOODS_COLORS = {
+    "o": OL, "t": BARK[1], "T": S.TIMBER[1], "x": BARK[2], "W": S.TIMBER[0], "r": S.TIMBER[2],
+    "S": S.ROCK[1], "s": S.ROCK[2], "d": S.ROCK[3], "M": MOSS[1],
+    "R": S.BERRY[1], "g": hexc("#5fb85a"),
+}
+
+
+def draw_goods(i: int) -> Canvas:
+    c = Canvas(7, 7)
+    stamp(c, 0, 0, GOODS[i], GOODS_COLORS)
+    return c
+
+
+def draw_pile(kind: str) -> Canvas:
+    """공사장 옆 자원 더미(12×7): 통나무 단면을 쌓은 나무 더미, 다듬은 돌 더미, 열매 바구니와 콩 자루."""
+    c = Canvas(12, 7)
+    if kind == "wood":
+        # 통나무 단면을 쌓은 장작더미(아래 셋, 위 둘)
+        stamp(c, 0, 0, [
+            "...ooooo....",
+            "..oawaoawo..",
+            ".oorwooorwoo",
+            "oawaoawaoawo",
+            "owrwoorwoowo",
+            "oawaoawaoawo",
+            "oooooooooooo",
+        ], {"o": OL, "a": S.TIMBER[0], "w": S.TIMBER[1], "r": S.TIMBER[2]})
+    elif kind == "stone":
+        S.block(c, 0, 3, 6, 4, STONE)
+        S.block(c, 6, 3, 6, 4, STONE)
+        S.block(c, 3, 0, 6, 4, STONE)
+        c.set(1, 4, WHITE)
+        c.set(4, 1, WHITE)
+    else:
+        # 콩 자루(왼쪽)와 열매 바구니(오른쪽)
+        sack = ellipse(3.0, 4.2, 2.9, 2.8) | rect(2, 0, 2, 2)
+        sack = {(x, y) for (x, y) in sack if 0 <= x < 12 and 0 <= y < 7}
+        paint(c, sack, [hexc("#fbf1dc"), hexc("#ecd9b3"), hexc("#d6bb8a"), hexc("#b39567")], (2.5, 3.5), (2.9, 2.8))
+        c.set(2, 2, S.ROPE[1])
+        c.set(3, 2, S.ROPE[1])
+        basket = {(x, y) for y in range(4, 7) for x in range(5 + (y - 4) // 2, 12 - (y - 4) // 2)}
+        flat(c, basket, S.TIMBER[1])
+        for (x, y) in basket - edge(basket):
+            c.set(x, y, S.TIMBER[0] if (x + y) % 2 else S.TIMBER[2])
+        for (x, y) in ((6, 3), (8, 2), (10, 3), (7, 3), (9, 3)):
+            c.set(x, y, S.BERRY[1] if (x + y) % 2 else S.BERRY[2])
+        c.set(8, 1, LEAF[2])
+    return c
+
+
+# ─── 학문 시대: 책숲 도서관, 별 보는 천문대 ───────────────────────────
+
+
+def draw_library() -> Building:
+    """책숲 도서관(30×28): 기둥이 늘어선 하얀 도서관, 초록 박공에 둥근 창, 키 큰 창과 아치 문."""
+    b = Building(30, 28)
+    b.wall(1, 12, 28, 16, WALL)
+    # 기둥 네 개
+    for cx_ in (2, 8, 20, 26):
+        for y in range(13, 26):
+            b.c.set(cx_, y, STONE[0])
+            b.c.set(cx_ + 1, y, STONE[2])
+        b.c.set(cx_, 13, STONE[3])
+        b.c.set(cx_ + 1, 13, STONE[3])
+    for x in range(1, 29):
+        b.c.set(x, 27, STONE[3] if x % 2 else STONE[2])
+        b.c.set(x, 26, STONE[1])
+    b.gable(15, 12, 15.4, 9, MINTROOF)
+    # 박공의 둥근 창(밤에 불이 켜진다)
+    oculus = ellipse(15, 8.5, 2.6, 2.2)
+    flat(b.c, oculus, GLASS[1])
+    for (x, y) in oculus - edge(oculus):
+        b.c.set(x, y, GLASS[0] if x < 15 else GLASS[1])
+        b.lights.set(x, y, LIT[1])
+        b.keep.add((x, y))
+    # 키 큰 창(밤에 불이 켜진다)
+    b.window(4, 15, 4, 8, cross=False)
+    b.window(22, 15, 4, 8, cross=False)
+    b.door(12, 18, 6, 8, ramp=CHOCO, round_top=True, lit=True)
+    # 문 위 책꽂이 띠
+    for x in range(11, 19):
+        b.c.set(x, 15, [ROOF[1], SKYROOF[1], SUNNY[1], MINTROOF[1]][x % 4])
+        b.c.set(x, 16, [ROOF[2], SKYROOF[2], SUNNY[2], MINTROOF[2]][x % 4])
+        b.c.set(x, 17, OL)
+    return b
+
+
+def draw_observatory() -> Building:
+    """별 보는 천문대(22×36): 돌탑 위 둥근 지붕, 지붕 틈으로 망원경이 하늘을 본다."""
+    b = Building(22, 36)
+    b.wall(4, 16, 14, 20, STONE)
+    for y in range(18, 35, 4):
+        for x in range(5, 17):
+            b.c.set(x, y, STONE[2] if (x + y) % 3 else STONE[1])
+    # 둥근 지붕
+    dome = {(x, y) for (x, y) in ellipse(11, 16.5, 8.6, 9.2) if y <= 16}
+    paint(b.c, dome, LILACROOF, (9, 10), (8.6, 9.2))
+    for y in range(8, 16):
+        b.c.set(11, y, PLUM_DARK)
+        b.c.set(12, y, PLUM_DARK)
+    # 망원경
+    for i in range(5):
+        b.c.set(13 + i, 9 - i, BRASS[1] if i % 2 else BRASS[2])
+        b.c.set(13 + i, 10 - i, BRASS[3])
+    b.c.set(18, 4, OL)
+    b.c.set(17, 4, BRASS[0])
+    for x in range(3, 19):
+        b.c.set(x, 16, OL)
+    b.window(9, 20, 4, 4)
+    b.door(8, 28, 6, 8, ramp=WOOD, round_top=True, lit=True)
+    # 별 깃발
+    for y in range(1, 4):
+        b.c.set(4, y + 6, OL)
+    stamp(b.c, 5, 6, ["ys", "sy"], {"y": SUNNY[1], "s": SUNNY[2]})
+    return b
+
+
+# ─── 기계 시대: 기차역, 철길, 기차, 전파탑 ─────────────────────────────
+
+
+def draw_station() -> Building:
+    """칙칙폭폭 기차역(38×26): 벽돌 역사 가운데 둥근 시계, 하늘색 지붕, 플랫폼 차양."""
+    b = Building(38, 26)
+    b.wall(4, 11, 30, 15, PEACH)
+    for x in range(5, 33):
+        b.c.set(x, 24, BRICK[2] if x % 3 else BRICK[1])
+        b.c.set(x, 23, BRICK[1])
+    b.gable(19, 11, 15.6, 8, SKYROOF)
+    # 시계
+    clock = ellipse(19, 6.5, 3.2, 3.2)
+    flat(b.c, clock, PAPER[0])
+    b.c.set(19, 6, OL)
+    b.c.set(19, 5, OL)
+    b.c.set(20, 6, OL)
+    # 양옆 플랫폼 차양(기둥 위 납작 지붕)
+    b.slab(0, 13, 5, 3, SKYROOF)
+    b.slab(33, 13, 5, 3, SKYROOF)
+    for y in range(16, 26):
+        b.c.set(1, y, METAL[3])
+        b.c.set(36, y, METAL[3])
+    b.window(7, 14, 5, 5)
+    b.window(26, 14, 5, 5)
+    b.door(16, 17, 6, 9, ramp=SKYROOF, lit=True)
+    # 문 위 기차 간판
+    stamp(b.c, 14, 13, ["oooooooooo", "oWrrWWwwWo", "oooooooooo"], {"o": OL, "W": PAPER[0], "r": ROOF[2], "w": SKYROOF[2]})
+    return b
+
+
+def draw_rails() -> Canvas:
+    """철길 무늬(8×3): 레일 아래 침목이 보인다. 가로로 이어 붙인다."""
+    c = Canvas(8, 3)
+    for x in range(8):
+        c.set(x, 0, METAL[1])
+        c.set(x, 1, METAL[3])
+    for x in (1, 2, 5, 6):
+        c.set(x, 2, WOOD[2] if x % 2 else WOOD[3])
+    return c
+
+
+def draw_train(f: int) -> Canvas:
+    """기차(46×14) 두 칸: 민트 객차 하나와 빨간 증기 기관차(오른쪽을 본다). 칸마다 바퀴 살이 돈다."""
+    c = Canvas(46, 14)
+    # 객차
+    S.block(c, 1, 3, 19, 8, MINT)
+    S.block(c, 0, 1, 21, 3, SKYROOF)
+    for wx in (3, 8, 13):
+        flat(c, rect(wx, 5, 4, 3), GLASS[1])
+        c.set(wx + 1, 6, GLASS[0])
+    # 연결고리
+    for x in range(20, 23):
+        c.set(x, 9, METAL[3])
+    # 기관차: 운전석과 보일러
+    S.block(c, 22, 2, 8, 9, ROOF)
+    S.block(c, 21, 0, 10, 3, PLUM_RAMP)
+    flat(c, rect(24, 4, 4, 3), GLASS[1])
+    S.block(c, 29, 5, 14, 6, ROOF)
+    for x in (33, 38):
+        for y in range(6, 10):
+            c.set(x, y, BRASS[1])
+    # 굴뚝과 앞 등
+    S.block(c, 37, 1, 4, 5, PLUM_RAMP)
+    c.set(42, 6, SUNNY[1])
+    c.set(43, 6, SUNNY[0])
+    # 앞 배장기
+    for i in range(3):
+        c.set(43 + i, 10 - i // 2, METAL[2])
+    c.set(45, 10, OL)
+    # 바퀴
+    for wx in (4, 15, 25, 32, 39):
+        wheel = ellipse(wx + 0.5, 11.5, 2.0, 2.0)
+        wheel = {(x, y) for (x, y) in wheel if y < 14}
+        flat(c, wheel, METAL[1])
+        hub = (wx, 11) if f == 0 else (wx + 1, 12)
+        c.set(hub[0], hub[1], METAL[3])
+        c.set(wx + (1 if f == 0 else 0), 11 + (1 if f == 0 else 0), METAL[0])
+    for x in range(25, 41):
+        c.set(x, 10, METAL[3] if (x + f) % 3 else METAL[2])
+    return c
+
+
+PLUM_RAMP = [hexc("#7a6f99"), PLUM_DARK, hexc("#3a3154"), hexc("#2b2141")]
+
+
+def draw_tower() -> Building:
+    """반짝 전파탑(16×46): 빨강·하양 다리의 격자 철탑, 꼭대기 빨간 불(밤에 깜빡), 옆구리 접시 안테나."""
+    b = Building(16, 46)
+    top, bottom, seg = 7, 45, 8
+
+    def legs(y: int) -> tuple[int, int]:
+        t = (y - top) / (bottom - top)
+        half = 1.6 + 5.6 * t
+        return int(math.floor(7.5 - half + 0.5)), int(math.floor(7.5 + half + 0.5)) - 1
+
+    # 엇갈린 버팀대(X)와 가로대
+    for s0 in range(top, bottom, seg):
+        s1 = min(bottom, s0 + seg)
+        l0, r0 = legs(s0)
+        l1, r1 = legs(s1)
+        for i in range(41):
+            f = i / 40
+            y = int(round(s0 + (s1 - s0) * f))
+            xa = int(round((l0 + 1) + ((r1 - 1) - (l0 + 1)) * f))
+            xb = int(round((r0 - 1) + ((l1 + 1) - (r0 - 1)) * f))
+            b.c.set(xa, y, METAL[2])
+            b.c.set(xb, y, METAL[2])
+        for x in range(l1 + 1, r1):
+            b.c.set(x, s1, METAL[3])
+    # 다리(빨강·하양 띠)
+    for y in range(top, bottom + 1):
+        l, r = legs(y)
+        band = ((y - top) // seg) % 2 == 0
+        b.c.set(l, y, OL)
+        b.c.set(l + 1, y, ROOF[2] if band else PAPER[1])
+        b.c.set(r, y, OL)
+        b.c.set(r - 1, y, ROOF[3] if band else PAPER[2])
+    # 꼭대기 전망대와 안테나
+    S.block(b.c, 4, 5, 8, 4, SKYROOF)
+    for y in range(1, 5):
+        b.c.set(7, y, METAL[2])
+        b.c.set(8, y, METAL[3])
+    stamp(b.c, 6, 0, ["oRRo"], {"o": OL, "R": ROOF[2]})
+    b.lights.set(7, 0, hexc("#ff6b6b"))
+    b.lights.set(8, 0, hexc("#ffb3b3"))
+    b.keep |= {(7, 0), (8, 0)}
+    # 접시 안테나
+    stamp(b.c, 0, 17, [".oo", "oWo", "oWo", ".oo"], {"o": OL, "W": PAPER[1]})
+    b.c.set(3, 18, METAL[3])
+    return b
+
+
+# ─── 우주 시대: 별빛 연구소, 발사대, 로켓, 로켓 불꽃 ───────────────────
+
+
+def draw_lab() -> Building:
+    """별빛 연구소(34×24): 라일락 연구동 위에 커다란 유리 돔, 태양 전지판과 접시 안테나."""
+    b = Building(34, 24)
+    b.wall(1, 13, 32, 11, LILACWALL)
+    # 유리 돔(밤에는 안이 환하다)
+    dome = {(x, y) for (x, y) in ellipse(17, 13.5, 10.5, 11) if y <= 13}
+    flat(b.c, dome, GLASS[1])
+    inner = dome - edge(dome)
+    for (x, y) in inner:
+        stripe = (x - 17) % 5 == 0 or y in (7, 10)
+        b.c.set(x, y, GLASS[3] if stripe else GLASS[0] if x < 15 and y < 9 else GLASS[1])
+        if not stripe:
+            b.lights.set(x, y, LIT[0] if y < 9 else LIT[1])
+        b.keep.add((x, y))
+    # 돔 안 작은 별
+    b.c.set(19, 6, SUNNY[1])
+    b.lights.set(19, 6, WHITE)
+    # 태양 전지판(왼쪽 지붕)
+    for i in range(6):
+        for j in range(3):
+            b.c.set(2 + i, 10 + j - i // 3, SOLAR[(i + j) % 2])
+    b.c.set(4, 12, METAL[3])
+    # 접시 안테나(오른쪽)
+    stamp(b.c, 28, 7, [".oo.", "oWWo", ".oWo", "..o."], {"o": OL, "W": PAPER[1]})
+    for y in range(11, 13):
+        b.c.set(30, y, METAL[3])
+    b.window(4, 16, 4, 4)
+    b.window(26, 16, 4, 4)
+    b.door(14, 16, 6, 8, ramp=LILACROOF, lit=True)
+    return b
+
+
+SOLAR = [hexc("#4f6fc9"), hexc("#7b96e3")]
+
+
+def draw_launchpad() -> Building:
+    """발사대(30×10): 노랑 줄무늬 받침대와 양끝 신호등."""
+    b = Building(30, 10)
+    S.block(b.c, 2, 5, 26, 5, METAL)
+    for x in range(3, 27):
+        b.c.set(x, 6, SUNNY[1] if (x // 2) % 2 == 0 else PLUM_DARK)
+    for (x0, x1) in ((4, 7), (22, 25)):
+        for x in range(x0, x1):
+            b.c.set(x, 9, OL)
+    # 양끝 신호등(밤에 빛난다)
+    for lx in (0, 28):
+        for y in range(2, 10):
+            b.c.set(lx, y, METAL[3])
+            b.c.set(lx + 1, y, METAL[2])
+        b.c.set(lx, 1, ROOF[2])
+        b.c.set(lx + 1, 1, ROOF[1])
+        b.lights.set(lx, 1, hexc("#ff7a7a"))
+        b.lights.set(lx + 1, 1, hexc("#ffc2c2"))
+        b.keep |= {(lx, 1), (lx + 1, 1)}
+    return b
+
+
+def draw_rocket() -> Building:
+    """별빛 로켓(14×38): 하얀 몸통, 빨간 뾰족 머리와 날개, 둥근 창. 발사대 위에 선다."""
+    b = Building(14, 38)
+    body: Mask = set()
+    for y in range(0, 33):
+        if y < 10:
+            hw = 0.6 + 2.6 * (y / 10) ** 0.7
+        else:
+            hw = 3.2 if y < 30 else 3.2 - (y - 29) * 0.4
+        for x in range(int(math.floor(7 - hw)), int(math.ceil(7 + hw))):
+            body.add((x, y))
+    flat(b.c, body, PAPER[1])
+    for (x, y) in body - edge(body):
+        col = PAPER[0] if x < 6 else PAPER[1] if x < 8 else PAPER[2]
+        if y < 10:
+            col = ROOF[1] if x < 7 else ROOF[2]
+        if y in (22, 23):
+            col = ROOF[2] if x < 8 else ROOF[3]
+        b.c.set(x, y, col)
+    # 둥근 창(밤에 불이 켜진다)
+    window = ellipse(7, 15.5, 2.2, 2.2)
+    flat(b.c, window, GLASS[1], outline=OL)
+    for (x, y) in window - edge(window):
+        b.c.set(x, y, GLASS[0] if x < 7 else GLASS[1])
+        b.lights.set(x, y, LIT[0])
+        b.keep.add((x, y))
+    # 날개
+    for (sx, d) in ((3, -1), (10, 1)):
+        fin: Mask = set()
+        for j in range(8):
+            for k in range(3):
+                x = sx + d * k
+                y = 26 + j - (2 - k) * (1 if j < 2 else 0)
+                if j >= k:
+                    fin.add((x, y))
+        flat(b.c, fin, ROOF[2])
+        for (x, y) in fin - edge(fin):
+            b.c.set(x, y, ROOF[1] if d < 0 else ROOF[3])
+    # 분사구
+    S.block(b.c, 5, 33, 4, 5, METAL)
+    return b
+
+
+def draw_flame(f: int) -> Canvas:
+    """로켓 불꽃(8×9) 두 칸: 아래로 뿜는 불꽃이 일렁인다."""
+    c = Canvas(8, 9)
+    length = 8 if f == 0 else 6
+    for j in range(length + 1):
+        hw = 3.4 * (1 - j / (length + 1.5))
+        for x in range(int(math.floor(4 - hw)), int(math.ceil(4 + hw))):
+            d = abs(x + 0.5 - 4) / max(0.6, hw)
+            col = FIRE[0] if d < 0.35 and j < length - 2 else FIRE[1] if d < 0.6 else FIRE[2] if d < 0.85 else FIRE[3]
+            c.set(x, j, col)
     return c
 
 
@@ -1831,9 +2404,17 @@ PREVIEW_BUILDERS = [
     lambda: frames_to_sheet([draw_bigtree(s) for s in SEASONS] + [draw_bigtree(None)]),
     draw_rock, draw_boulder, draw_crystal_rock,
     lambda: frames_to_sheet([draw_grass(s) for s in SEASONS]), lambda: frames_to_sheet([draw_wildflowers(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_goods(i) for i in range(len(GOODS))]), draw_scaffold, draw_site_pile,
+    lambda: frames_to_sheet([draw_goods(i) for i in range(len(GOODS))]), draw_scaffold,
+    lambda: frames_to_sheet([draw_pile(k) for k in PILE_KINDS]),
     lambda: frames_to_sheet([draw_sparkle(0), draw_sparkle(1)]),
+    draw_stump, lambda: frames_to_sheet([draw_sapling(s) for s in SEASONS]), draw_berries,
+    rabbit_sheet, bird_sheet, butterfly_sheet,
+    draw_library, draw_observatory, draw_station, draw_tower, draw_lab, draw_launchpad, draw_rocket,
+    lambda: frames_to_sheet([draw_flame(0), draw_flame(1)]), draw_rails,
+    lambda: frames_to_sheet([draw_train(0), draw_train(1)]),
 ]
+
+PILE_KINDS = ("wood", "stone", "food")
 
 # ─── 저장 ────────────────────────────────────────────────────────
 
@@ -1879,6 +2460,14 @@ BUILDINGS = {
     "rock": draw_rock,
     "boulder": draw_boulder,
     "crystal": draw_crystal_rock,
+    "stump": draw_stump,
+    "library": draw_library,
+    "observatory": draw_observatory,
+    "station": draw_station,
+    "tower": draw_tower,
+    "lab": draw_lab,
+    "launchpad": draw_launchpad,
+    "rocket": draw_rocket,
 }
 
 
@@ -1905,8 +2494,16 @@ def main():
     outputs.append(save("wildflowers.png", frames_to_sheet([draw_wildflowers(s) for s in SEASONS])))
     outputs.append(save("goods.png", frames_to_sheet([draw_goods(i) for i in range(len(GOODS))])))
     outputs.append(save("scaffold.png", draw_scaffold()))
-    outputs.append(save("site-pile.png", draw_site_pile()))
+    outputs.append(save("site-piles.png", frames_to_sheet([draw_pile(k) for k in PILE_KINDS])))
     outputs.append(save("sparkle.png", frames_to_sheet([draw_sparkle(0), draw_sparkle(1)])))
+    outputs.append(save("sapling.png", frames_to_sheet([draw_sapling(s) for s in SEASONS])))
+    outputs.append(save("berries.png", draw_berries()))
+    outputs.append(save("rabbit.png", rabbit_sheet()))
+    outputs.append(save("bird.png", bird_sheet()))
+    outputs.append(save("butterfly.png", butterfly_sheet()))
+    outputs.append(save("flame.png", frames_to_sheet([draw_flame(0), draw_flame(1)])))
+    outputs.append(save("rails.png", draw_rails()))
+    outputs.append(save("train.png", frames_to_sheet([draw_train(0), draw_train(1)])))
     total = 0
     for out in outputs:
         size = os.path.getsize(out)

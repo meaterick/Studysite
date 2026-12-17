@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import { ResourceIcon } from "./PixelIcons";
-import { gatherToast, isRewardKind, josa, pokeLine, type RewardSourceKind, type VillageView } from "@/lib/companion/rules";
-import { buildLabel, completeNews, townChange, townProgress } from "@/lib/companion/town";
+import { RESOURCES, gatherToast, josa, pokeLine, type Resource, type VillageView } from "@/lib/companion/rules";
+import { buildLabel, completeNews, hasFarm, resourceNeeds, townChange, townProgress } from "@/lib/companion/town";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
@@ -15,7 +15,8 @@ interface CompanionEventDetail {
 
 interface GatherToast {
   id: number;
-  kinds: RewardSourceKind[];
+  /** 이번에 모은 자원 종류(아이콘) */
+  res: Resource[];
   text: string;
   /** "뚝딱! 콩빵집 완공" 같은 마을 소식 줄 */
   news: string[];
@@ -30,8 +31,9 @@ function strings(value: unknown): string[] {
 
 /**
  * 레슨·프로젝트 상단의 작은 마을 위젯.
- * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 콩이가 숲에서 자원을 모았다고 알려 주고(+XP),
- * 건물이 완공되거나 친구가 이사 오거나 마을이 커지면 함께 알려 준다. 허브에 가면 콩이가 그 자원을 공사장으로 나르는 모습을 볼 수 있다.
+ * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 콩이가 나무를 베거나 돌을 캐거나 열매를 땄다고
+ * 알려 주고(+XP), 건물이 완공되거나 친구가 이사 오거나 문명이 커지면 함께 알려 준다. 허브에 가면 콩이가 숲에서
+ * 그 자원을 모아 공사장으로 나르는 모습을 볼 수 있다.
  */
 export default function MiniCompanion({ initial }: { initial: VillageView }) {
   const [xp, setXp] = useState(initial.xp);
@@ -76,19 +78,19 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
       const previous = typeof r.previousXp === "number" ? r.previousXp : Math.max(0, total - gained);
       setXp((x) => Math.max(x, total));
 
-      const kinds = (r.snacks ?? []).map((s) => s?.kind).filter((k): k is RewardSourceKind => typeof k === "string" && isRewardKind(k));
-      const text = gatherToast(kinds, gained, initial.heroName);
-      // 마을 소식은 XP로 다시 계산한다(완공 이름은 서버가 준 것을 먼저 쓴다. 무중단 배포 중 이전 버전 서버의 결과에도 맞다).
+      // 모은 자원과 마을 소식은 XP로 다시 계산한다(완공 이름은 서버가 준 것을 먼저 쓴다. 무중단 배포 중 이전 버전 서버의 결과에도 맞다).
       const change = townChange(previous, total);
+      const res = RESOURCES.filter((k) => change.got[k] > 0);
+      const text = gatherToast(change.got, gained, initial.heroName, hasFarm(previous));
       const completed = strings(r.completed).length > 0 ? strings(r.completed) : change.completed;
       const tierUp = typeof r.tierUp === "string" ? r.tierUp : change.tierUp?.name ?? null;
       const news = [
         ...completed.map(completeNews),
         ...strings(r.fieldBuildings).map((name) => `뚝딱! ${name} 완공`),
         ...(change.friends > 0 ? [`새 친구 ${change.friends}명이 이사 왔어요!`] : []),
-        ...(tierUp ? [`마을이 ${josa(tierUp, "(으)로")} 커졌어요!`] : []),
+        ...(tierUp ? [`${josa(tierUp, "이/가")} 열렸어요!`] : []),
       ];
-      setToast({ id: Date.now(), kinds, text, news });
+      setToast({ id: Date.now(), res, text, news });
       // 화면 읽기 프로그램용 문장: 이미 !·.·?로 끝나는 줄에는 마침표를 덧붙이지 않는다.
       const sentences = [text, ...news];
       setAnnounce(sentences.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(" "));
@@ -181,8 +183,8 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
           className="companion-pop pointer-events-none absolute right-0 top-full z-[60] mt-2 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1.5 pl-2 pr-3 shadow-[var(--shadow-raised)]"
         >
           <span className="flex -space-x-1.5">
-            {toast.kinds.map((k, i) => (
-              <ResourceIcon key={`${k}-${i}`} kind={k} scale={2} />
+            {toast.res.map((k) => (
+              <ResourceIcon key={k} res={k} scale={2} />
             ))}
           </span>
           <span className="flex flex-col gap-0.5">
@@ -225,10 +227,22 @@ export default function MiniCompanion({ initial }: { initial: VillageView }) {
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)]">
                 <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(5, progress.pct)}%`, background: BUILD_COLOR }} />
               </div>
+              {/* 지금 짓는 건물에 모은 자원 / 필요한 자원 */}
+              {progress.current && (
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] tabular-nums text-ink-muted">
+                  {resourceNeeds(progress).map((n) => (
+                    <span key={n.res} className="flex items-center gap-0.5">
+                      <ResourceIcon res={n.res} />
+                      <span className="sr-only">{n.name}</span>
+                      {n.have}/{n.need}
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
             <p className="mt-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
               {line ??
-                `문제를 처음 맞힐 때마다 ${josa(initial.heroName, "이/가")} 숲에서 자원을 모아 마을을 지어요. 허브에 가면 그 모습을 볼 수 있어요!`}
+                `문제를 처음 맞힐 때마다 ${josa(initial.heroName, "이/가")} 나무를 베고 돌을 캐고 열매를 따 와 마을을 지어요. 허브에 가면 그 모습을 볼 수 있어요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
