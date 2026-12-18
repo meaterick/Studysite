@@ -132,6 +132,11 @@ try {
   assert.ok(hubHtml.includes("문제 1개만 맞히면 모닥불을 피워요!"), "the box says what one right answer brings");
   assert.ok(hubHtml.includes("첫 문제 풀러 가기") && hubHtml.includes('href="/learn/'), "the box links straight to the first lesson");
   assert.ok(hubHtml.includes("키우는 법") && hubHtml.includes("이렇게 자라요") && hubHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how the village grows and what to try");
+  // 나무·바위·동물·집은 마우스를 올리면 이름표가 뜨고 누르면 반응한다
+  assert.ok(
+    hubHtml.includes("눌러 보기") && hubHtml.includes('data-prop="bigtree"') && hubHtml.includes('class="town-tag"'),
+    "the town's trees, rocks and buildings can be hovered and tapped"
+  );
   for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
   assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("콩이 마을로 부르기"), "the hero can wander off from the info box");

@@ -1259,6 +1259,78 @@ html[data-motion="full"] body:has(.journey) header {
 .town-chips[data-kind="leaf"] {
   --chip: #62c15f;
 }
+/* 눌러 보기: 단풍잎·눈·열매·꽃잎·불티·물방울 */
+.town-chips[data-kind="fall"] {
+  --chip: #f08a3c;
+}
+.town-chips[data-kind="snow"] {
+  --chip: #eef4ff;
+}
+.town-chips[data-kind="snow"] i {
+  box-shadow: 0 0 0 1px rgb(43 33 65 / 0.35);
+}
+.town-chips[data-kind="berry"] {
+  --chip: #e0475b;
+}
+.town-chips[data-kind="petal"] {
+  --chip: #ff9fc6;
+}
+.town-chips[data-kind="spark"] {
+  --chip: #ffc93d;
+}
+.town-chips[data-kind="water"] {
+  --chip: #5fbcf5;
+}
+
+/* 눌러 보기: 마우스를 올린 그림은 도트 한 칸 두께의 테두리가 빛나고, 위에 이름표가 뜬다 */
+.town {
+  --town-hover: #f0a531;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .town {
+    --town-hover: #ffe27a;
+  }
+}
+:root[data-theme="dark"] .town {
+  --town-hover: #ffe27a;
+}
+.town [data-hover="true"] {
+  filter: brightness(1.08) drop-shadow(2px 0 0 var(--town-hover)) drop-shadow(-2px 0 0 var(--town-hover))
+    drop-shadow(0 2px 0 var(--town-hover)) drop-shadow(0 -2px 0 var(--town-hover));
+}
+.town .town-ghost[data-hover="true"] {
+  filter: grayscale(1) drop-shadow(2px 0 0 var(--town-hover)) drop-shadow(-2px 0 0 var(--town-hover))
+    drop-shadow(0 2px 0 var(--town-hover)) drop-shadow(0 -2px 0 var(--town-hover));
+}
+.town-tag {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 370;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #2b2141;
+  color: #fffdf7;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgb(43 33 65 / 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.town-tag[data-show="true"] {
+  opacity: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .town-tag {
+    box-shadow: 0 0 0 1px rgb(255 253 247 / 0.28);
+  }
+}
+:root[data-theme="dark"] .town-tag {
+  box-shadow: 0 0 0 1px rgb(255 253 247 / 0.28);
+}
 .town-effect {
   position: absolute;
   z-index: 350;
