@@ -47,3 +47,55 @@ a.row:hover { background:var(--surface-card-2); }
 .footer { border-top:1px solid var(--border-hairline); margin-top:2.5rem; padding-top:1rem; font-size:.7rem; line-height:1.8; color:var(--text-muted); }
 @media(max-width:1100px) { .workspace { grid-template-columns:10rem minmax(0,1fr); gap:1.25rem; } .columns,.caseLayout { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:760px) { .workspace { grid-template-columns:minmax(0,1fr); gap:1.25rem; } .rail { position:static; } .navigation { grid-template-columns:repeat(5,minmax(0,1fr)); gap:.2rem; } .navItem { flex-direction:column; gap:.4rem; padding:.6rem .15rem; font-size:.68rem; border-radius:.7rem; text-align:center; } .badge,.railNote { display:none; } .header { margin-bottom:1.25rem; } .metrics { gap:.5rem; } .metric { padding:1rem .65rem; } .metric strong { font-size:1.9rem; } .description { font-size:.8rem; } .detail { padding:1rem; } }
+/* ── v2: 자동 방어 대시보드 ── */
+.badgeAlert { color:var(--status-critical); background:color-mix(in srgb, var(--status-critical) 12%, var(--surface-card)); }
+.hero { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1.5rem; align-items:center; padding:1.5rem; border:1px solid var(--border-hairline); border-radius:1.15rem; background:var(--surface-card); box-shadow:var(--shadow-card); border-left-width:4px; }
+.heroCalm { border-left-color:var(--status-good); }
+.heroAttention { border-left-color:var(--status-warning); }
+.heroStopped { border-left-color:var(--status-critical); }
+.heroTitle { display:flex; align-items:center; gap:.6rem; font-size:1.15rem; font-weight:700; letter-spacing:-.02em; color:var(--text-primary); line-height:1.45; }
+.heroMeta { margin-top:.55rem; font-size:.78rem; line-height:1.7; color:var(--text-secondary); }
+.statusMark { display:inline-grid; place-items:center; flex:none; width:1.35rem; height:1.35rem; border-radius:50%; font-size:.72rem; font-weight:800; color:#fff; }
+.markGood { background:var(--status-good); }
+.markWarn { background:var(--status-warning); }
+.markBad { background:var(--status-critical); }
+.markOff { background:var(--text-muted); }
+.grade { text-align:right; }
+.grade strong { display:block; font-size:3rem; line-height:1; font-weight:750; letter-spacing:-.05em; color:var(--text-primary); }
+.grade span { display:block; margin-top:.4rem; font-size:.7rem; color:var(--text-muted); }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.85rem; margin:1.25rem 0; }
+.kpi { padding:1.1rem 1.15rem; border:1px solid var(--border-hairline); border-radius:1rem; background:var(--surface-card); min-width:0; }
+a.kpi:hover { background:var(--surface-card-2); }
+.kpi dt { font-size:.72rem; color:var(--text-muted); }
+.kpi dd { margin-top:.5rem; font-size:1.9rem; line-height:1.1; font-weight:700; letter-spacing:-.04em; color:var(--text-primary); }
+.kpi p { margin-top:.35rem; font-size:.68rem; line-height:1.6; color:var(--text-muted); }
+.kpiAlert dd { color:var(--status-critical); }
+.meter { position:relative; height:.4rem; border-radius:1rem; background:var(--surface-card-2); overflow:hidden; }
+.meterFill { position:absolute; inset:0 auto 0 0; border-radius:1rem; background:var(--series-blue); }
+.meterHot { background:var(--status-critical); }
+.meterWarm { background:var(--status-warning); }
+.familyList { display:grid; gap:.55rem; margin-top:.75rem; }
+.familyRow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) 2.5rem; gap:.6rem; align-items:center; font-size:.7rem; color:var(--text-secondary); }
+.familyRow span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.actions { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.5rem; margin-top:1rem; }
+.noteInput { min-width:10rem; flex:1 1 12rem; border-radius:.6rem; border:1px solid var(--border-hairline); background:var(--surface-card); padding:.45rem .7rem; font-size:.78rem; color:var(--text-primary); }
+.reason { margin-top:.85rem; padding:.85rem 1rem; border-radius:.75rem; background:color-mix(in srgb, var(--status-warning) 9%, var(--surface-card)); font-size:.78rem; line-height:1.75; color:var(--text-body); }
+.feed { display:grid; }
+.feedItem { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.35rem .8rem; padding:.85rem 1.25rem; border-bottom:1px solid var(--border-hairline); font-size:.76rem; line-height:1.65; }
+.feedItem:last-child { border-bottom:0; }
+.feedItem time { color:var(--text-muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.feedItem p { color:var(--text-secondary); overflow-wrap:anywhere; }
+.feedItem strong { color:var(--text-primary); font-weight:650; }
+.check { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.85rem; padding:1rem 1.25rem; border-bottom:1px solid var(--border-hairline); }
+.check:last-child { border-bottom:0; }
+.check h3 { font-size:.84rem; font-weight:650; color:var(--text-primary); line-height:1.5; }
+.check p { margin-top:.25rem; font-size:.75rem; line-height:1.7; color:var(--text-secondary); }
+.fix { margin-top:.5rem !important; padding:.55rem .75rem; border-radius:.6rem; background:var(--surface-card-2); color:var(--text-body) !important; }
+.choice { display:grid; gap:.6rem; }
+.choiceItem { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.75rem; padding:1rem; border:1px solid var(--border-hairline); border-radius:.9rem; background:var(--surface-card); cursor:pointer; }
+.choiceItem:has(input:checked) { border-color:var(--text-primary); box-shadow:inset 0 0 0 1px var(--text-primary); }
+.choiceItem strong { display:block; font-size:.84rem; color:var(--text-primary); }
+.choiceItem span { display:block; margin-top:.25rem; font-size:.74rem; line-height:1.65; color:var(--text-secondary); }
+.mono { font-family:var(--font-mono-code); }
+@media(max-width:1100px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) { .navigation { grid-template-columns:repeat(3,minmax(0,1fr)); } .hero { grid-template-columns:minmax(0,1fr); padding:1.15rem; } .grade { text-align:left; } .grade strong { font-size:2.4rem; } .kpi dd { font-size:1.6rem; } .familyRow { grid-template-columns:5.5rem minmax(0,1fr) 2.2rem; } }

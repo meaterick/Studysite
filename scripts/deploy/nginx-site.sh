@@ -97,7 +97,8 @@ render() {
   cat <<NGINX
 # 이 파일은 배포(scripts/deploy/nginx-site.sh)가 매번 새로 만든다. 직접 고치지 말 것.
 # Do not log request_uri, args, cookies, referrers or OAuth codes.
-log_format aegis_security escape=json '{"at":"\$time_iso8601","ip":"\$remote_addr","method":"\$request_method","path":"\$uri","status":\$status}';
+# site = Sec-Fetch-Site(cross-site 등 네 값 중 하나): 다른 사이트가 방문자 브라우저로 보내게 한 요청은 앱이 점수에 넣지 않는다.
+log_format aegis_security escape=json '{"at":"\$time_iso8601","ip":"\$remote_addr","method":"\$request_method","path":"\$uri","status":\$status,"site":"\$http_sec_fetch_site"}';
 map \$status \$aegis_security_loggable {
     ~^[45] 1;
     default 0;

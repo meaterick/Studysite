@@ -10,7 +10,7 @@ const OPERATOR_NAV = [
   { href: "/operator/members", label: "학습자" },
   { href: "/operator/content", label: "콘텐츠" },
   { href: "/operator/settings", label: "운영 설정" },
-  { href: "/operator/security", label: "보안 기록" },
+  { href: "/operator/security", label: "보안 센터" },
   { href: "/operator/system", label: "시스템" },
 ];
 

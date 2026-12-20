@@ -1,7 +1,10 @@
-import { requireUser } from "@/lib/dal";
-import { formatDate } from "@/lib/datetime";
+import { getCurrentSession, requireUser } from "@/lib/dal";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 import { logoutAllDevices } from "@/lib/accountActions";
+import { maskIp } from "@/lib/security/ip";
+import { listUserSessions } from "@/lib/security/sessions";
 import DeleteAccountButton from "@/components/account/DeleteAccountButton";
+import DeviceSessions, { type DeviceSessionView } from "@/components/account/DeviceSessions";
 import PageHeader from "@/components/PageHeader";
 
 export const metadata = { title: "내 계정" };
@@ -10,11 +13,21 @@ const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "학습
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
+  const current = await getCurrentSession();
   const rows = [
     { k: "역할", v: ROLE_LABEL[user.role] ?? user.role },
     { k: "가입일", v: formatDate(user.createdAt) },
     { k: "로그인", v: "Google" },
   ];
+  // 세션 id는 DB에 저장된 해시값이다(쿠키 값이 아니다). 화면에는 IP를 일부 가려서 보여 준다.
+  const sessions: DeviceSessionView[] = listUserSessions(user.id).map((s) => ({
+    id: s.id,
+    device: s.agent || "알 수 없는 기기",
+    network: maskIp(s.ip),
+    lastSeen: formatDateTime(s.last_seen_at),
+    since: formatDate(s.created_at),
+    current: !!current && s.id === current.sessionId,
+  }));
 
   return (
     <div className="mx-auto max-w-xl px-4 py-14 sm:px-6 sm:py-20">
@@ -47,6 +60,20 @@ export default async function AccountPage() {
           <button className="btn btn-ghost w-full border border-[var(--border-hairline)]">모든 기기 로그아웃</button>
         </form>
       </div>
+
+      <section aria-labelledby="devices-heading" className="mt-14">
+        <h2 id="devices-heading" className="text-sm font-semibold text-ink">
+          로그인된 기기
+        </h2>
+        <p className="mb-4 mt-1 text-sm text-ink-muted">
+          모르는 기기가 보이면 그 기기를 로그아웃하세요. 오래 쓰지 않은 기기는 자동으로 로그아웃됩니다(관리자 7일, 학습자 14일).
+        </p>
+        {sessions.length > 0 ? (
+          <DeviceSessions sessions={sessions} />
+        ) : (
+          <p className="border-y border-[var(--border-hairline)] py-3.5 text-sm text-ink-muted">기기 목록은 다음 로그인부터 표시됩니다.</p>
+        )}
+      </section>
 
       <section aria-labelledby="danger-heading" className="mt-20 border-t border-[var(--border-hairline)] pt-8">
         <h2 id="danger-heading" className="text-sm font-semibold text-ink">

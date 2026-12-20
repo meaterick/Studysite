@@ -1,5 +1,6 @@
 import "server-only";
-import { recordSecurityEvent } from "./securityEvents";
+import type { SecurityContext } from "./security/context";
+import { recordSecurityEvent } from "./security/signals";
 
 // 프로세스 메모리 안의 간단한 요청 빈도 제한(토큰 버킷). 서버는 PM2 단일 프로세스로 돌기 때문에
 // (배포 전환 중 몇 초만 두 프로세스가 겹친다) 외부 저장소 없이도 충분하다. 계정 하나가 자동화로
@@ -25,14 +26,19 @@ export const RATE_RULES = {
   learningWrite: { burst: 20, perSecond: 1 / 2 },
   /** 제출 기록에서 이전 제출본의 작업 공간을 펼쳐 볼 때 */
   notebookRead: { burst: 20, perSecond: 1 },
+  /** 공개 검색(로그인 없이 쓰므로 IP별) */
+  search: { burst: 30, perSecond: 2 },
 } as const satisfies Record<string, RateRule>;
 
 const globalStore = globalThis as unknown as { __aegisRateBuckets?: Map<string, Bucket> };
 const buckets = (globalStore.__aegisRateBuckets ??= new Map<string, Bucket>());
 const MAX_KEYS = 20_000;
 
-/** key(예: "chat:<사용자 id>")에 대해 한 번 소비한다. 허용되면 true. */
-export function consumeRate(key: string, rule: RateRule): boolean {
+/**
+ * key(예: "learn:<사용자 id>")에 대해 한 번 소비한다. 허용되면 true.
+ * 거절하면 보안 기록을 남긴다: context가 없으면 key의 뒷부분을 계정 id로 본다(계정 단위 위험 점수).
+ */
+export function consumeRate(key: string, rule: RateRule, context?: SecurityContext): boolean {
   const now = Date.now();
   let bucket = buckets.get(key);
   if (!bucket) {
@@ -44,8 +50,9 @@ export function consumeRate(key: string, rule: RateRule): boolean {
     bucket.updatedAt = now;
   }
   if (bucket.tokens < 1) {
-    const [action, userId] = key.split(":", 2);
-    recordSecurityEvent("rate_limited", { userId, path: `/actions/${action}`, status: 429 });
+    const split = key.indexOf(":");
+    const action = split > 0 ? key.slice(0, split) : key;
+    recordSecurityEvent("rate_limited", context ?? { userId: split > 0 ? key.slice(split + 1) : "", path: `/actions/${action}`, status: 429 });
     return false;
   }
   bucket.tokens -= 1;

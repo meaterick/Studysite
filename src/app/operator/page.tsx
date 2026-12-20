@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { securitySummary } from "@/lib/securityEvents";
 import { requireAdmin } from "@/lib/dal";
+import { securityHeadline } from "@/lib/security/dashboard";
 import { countOpenContentReports } from "@/lib/reportStore";
 import { countUsersByRole } from "@/lib/userStore";
 import { checkStatMap, moduleActivity } from "@/lib/operatorStats";
@@ -12,7 +12,7 @@ export const metadata = { title: "운영자 대시보드" };
 
 export default async function OperatorHome() {
   await requireAdmin("/operator");
-  const security = securitySummary();
+  const security = securityHeadline();
   const openReports = countOpenContentReports();
   const members = countUsersByRole().member;
   const lowChecks = [...checkStatMap().values()].filter((s) => s.low).length;
@@ -34,8 +34,12 @@ export default async function OperatorHome() {
           </form>
         }
       />
-      <Link href="/operator/security" className={`callout mt-6 block ${security.high > 0 ? "callout-warn" : "callout-good"}`}>
-        보안 센터 · 최근 24시간 높은 위험 신호 {security.high}건 · 요청 한도 초과 {security.limited}건 → 확인하기
+      <Link href="/operator/security" className={`callout mt-6 block ${security.attention > 0 || security.stopped ? "callout-warn" : "callout-good"}`}>
+        {security.stopped
+          ? "보안 센터 · 자동 방어가 멈췄습니다 → 확인하기"
+          : security.attention > 0
+            ? `보안 센터 · 확인이 필요한 일 ${security.attention}건 → 확인하기`
+            : `보안 센터 · 자동 방어 작동 중 · 24시간 자동 처리 ${security.automated}건 · 지금 할 일 없음`}
       </Link>
       {openReports > 0 ? (
         <NextStep title={`확인이 필요한 오류 제보 ${openReports}건`} href="/operator/reports" cta="제보 확인하기" />

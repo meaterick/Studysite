@@ -1,4 +1,4 @@
-import { hostSecuritySnapshot } from "@/lib/hostSecurity";
+import { hostSecuritySnapshot } from "@/lib/security/host";
 import { formatDateTime } from "@/lib/datetime";
 
 export default function HostSecurityPanel() {

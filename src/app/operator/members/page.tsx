@@ -4,7 +4,8 @@ import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/dal";
 import { deleteUser, findUserById, listUsers, setUserRole } from "@/lib/userStore";
-import { recordSecurityEvent, securityRequest } from "@/lib/securityEvents";
+import { audit } from "@/lib/security/audit";
+import { recordSecurityEvent, securityRequest } from "@/lib/security/signals";
 import { completedLessonsByUser, descriptiveCountsByUser, lastLearningActivity } from "@/lib/learningStore";
 import { MODULES } from "@/content/course";
 import { formatDateTime, formatDate } from "@/lib/datetime";
@@ -48,6 +49,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
       status: 200,
       detail: `권한 변경 (${target.id}: ${target.role} -> ${nextRole})`,
     });
+    audit(actingAdmin.id, "member", target.id, `권한 변경 ${target.role} → ${nextRole} (모든 세션 종료)`);
     redirect("/operator/members");
   }
 
@@ -74,6 +76,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
         status: 200,
         detail: `관리자 회원 삭제 (${target.id}, ${target.role})`,
       });
+      audit(actingAdmin.id, "member", target.id, `회원 삭제 (${target.role})`);
     }
     redirect("/operator/members");
   }

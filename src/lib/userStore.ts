@@ -137,10 +137,20 @@ export async function findOrCreateGoogleUser(input: {
   });
 }
 
-/** 사용자의 세션 버전을 올려 기존 발급된 모든 기기의 로그인 쿠키를 즉시 무효화한다. */
-export function bumpSessionVersion(id: string): number {
+/** 세션 등록부(auth_sessions)의 남은 세션도 같은 트랜잭션에서 폐기한다(기기 목록이 실제와 맞게). */
+function revokeRegisteredSessions(id: string, reason: string, keepSessionId = ""): void {
+  run("UPDATE auth_sessions SET revoked_at = ?, revoked_reason = ? WHERE user_id = ? AND revoked_at = '' AND id <> ?",
+    new Date().toISOString(), reason, id, keepSessionId);
+}
+
+/**
+ * 사용자의 세션 버전을 올려 기존 발급된 모든 기기의 로그인 쿠키를 즉시 무효화한다.
+ * keepSessionId(세션 등록부 id)를 주면 그 세션은 폐기하지 않는다(호출한 쪽이 새 버전 쿠키를 다시 준다).
+ */
+export function bumpSessionVersion(id: string, keepSessionId = ""): number {
   return tx(() => {
     run("UPDATE users SET session_version = session_version + 1 WHERE id = ?", id);
+    revokeRegisteredSessions(id, keepSessionId ? "others" : "all", keepSessionId);
     return get<{ session_version: number }>("SELECT session_version FROM users WHERE id = ?", id)?.session_version ?? 1;
   });
 }
@@ -155,6 +165,7 @@ export function setUserRole(id: string, role: Role): UserRecord {
       if (admins <= 1) throw new Error("LAST_ADMIN");
     }
     run("UPDATE users SET role = ?, session_version = session_version + 1 WHERE id = ?", role, id);
+    revokeRegisteredSessions(id, "role");
     return fromRow(get<UserRow>(`SELECT ${COLUMNS} FROM users WHERE id = ?`, id)!);
   });
 }
