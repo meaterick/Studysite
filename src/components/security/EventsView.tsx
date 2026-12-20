@@ -81,7 +81,7 @@ function EdgeEvents() {
                 <div className="flex flex-wrap justify-between gap-2 text-xs">
                   <span className="font-semibold text-ink">
                     HTTP {e.status} · {e.limited ? "요청 한도 초과" : e.probe ? "민감 경로 탐색" : e.status >= 500 ? "서버 오류" : "실패 응답"}
-                    {e.induced && <span className="ml-2 font-normal text-ink-muted">다른 사이트가 유도 · 단독 차단 없음</span>}
+                    {e.induced && <span className="ml-2 font-normal text-ink-muted">다른 사이트가 유도 · 균형 정책에선 단독 차단 없음</span>}
                   </span>
                   <time dateTime={e.at} className="text-ink-muted">{formatDateTime(e.at)}</time>
                 </div>

@@ -337,7 +337,7 @@ try {
   const upgraded = await request("/", { cookie: cookies.legacy, ip: memberIp, headers: { "sec-fetch-dest": "document" } });
   assert.equal(upgraded.status, 200);
   assert.match(upgraded.headers.get("set-cookie") ?? "", /aegis_session=ey/, "legacy cookies are moved to the session registry");
-  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but never blocked alone, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
+  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but not blocked alone under the balanced policy, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
 } catch (err) {
   console.error(output);
   throw err;

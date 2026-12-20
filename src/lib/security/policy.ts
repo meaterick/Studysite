@@ -107,9 +107,8 @@ export function policyConfig(mode: PolicyMode = policyMode(), level: DefenseLeve
     halfLifeMs: 10 * 60_000,
     ladder: strict ? LADDERS.strict : LADDERS.balanced,
     // 계정 남용(서버 액션 한도 초과)은 IP 점수에 조금만 반영한다(공유 IP 보호).
-    // 유도 요청은 어느 정책에서도 그것만으로 차단 기준에 닿지 않는다(악성 페이지가 방문자 IP를 차단시키지 못하게).
-    caps: { abuse: Math.round((strict ? 40 : 30) * factor), induced: Math.round((strict ? 60 : 70) * factor) },
-    // 균형 정책: soft 신호(404·429·로그인 실패·권한 위반)의 합은 차단 기준의 70%까지만 센다. 그래서 그것만으로는
+    caps: { abuse: Math.round((strict ? 40 : 30) * factor) },
+    // 균형 정책: soft 신호(404·429·로그인 실패·권한 위반·유도 요청)의 합은 차단 기준의 70%까지만 센다. 그래서 그것만으로는
     // 감시까지만 하고, 민감 경로 탐색 같은 도구 신호가 더해져야 차단한다. 방어 단계에 맞춰 같이 줄여
     // 공격 대응 단계에서도 이 성질이 지켜진다. 엄격 정책은 상한이 없다.
     softCap: strict ? Number.POSITIVE_INFINITY : Math.round(70 * factor),

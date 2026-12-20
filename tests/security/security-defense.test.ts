@@ -206,23 +206,18 @@ test("IP defense and risk engine", async (t) => {
     setPolicyMode("balanced");
   });
 
-  await t.test("requests another site makes a visitor's browser send are refused, logged and counted as induced, which never blocks alone", async () => {
+  await t.test("requests another site makes a visitor's browser send are refused, logged and counted as induced, which balanced never blocks on alone", async () => {
     clear();
     const victim = "203.0.113.36";
     const induced = (pathname: string, method = "GET", site = "cross-site") => new NextRequest(`https://study.example${pathname}`, { method, headers: { "x-real-ip": victim, "sec-fetch-site": site, ...(method === "POST" ? { origin: "https://evil.example" } : {}) } });
-    for (const mode of ["balanced", "strict"] as const) {
-      clear();
-      setPolicyMode(mode);
-      for (let i = 0; i < 30; i++) assert.equal((await proxy(induced(probes[i % 3]))).status, 404);
-      for (let i = 0; i < 30; i++) assert.equal((await proxy(induced("/logout", "POST"))).status, 403);
-      for (let i = 0; i < 10; i++) assert.equal((await proxy(induced("/operator/security", "GET", "same-site"))).status, 307);
-      assert.equal(activeIpRule(victim), undefined, `${mode}: a malicious page cannot get its visitors blocked`);
-      const score = actorScore(victim);
-      assert.ok(score >= policyConfig().watch && score < policyConfig().block, `${mode}: induced requests are watched, not blocked (${score})`);
-      const incident = findOpenIncident(`ip:${victim}`)!;
-      assert.deepEqual([incident.family, incident.needs_review, incident.status], ["induced", 0, "active"]);
-    }
-    setPolicyMode("balanced");
+    for (let i = 0; i < 30; i++) assert.equal((await proxy(induced(probes[i % 3]))).status, 404);
+    for (let i = 0; i < 30; i++) assert.equal((await proxy(induced("/logout", "POST"))).status, 403);
+    for (let i = 0; i < 10; i++) assert.equal((await proxy(induced("/operator/security", "GET", "same-site"))).status, 307);
+    assert.equal(activeIpRule(victim), undefined, "a malicious page cannot get its visitors blocked");
+    const score = actorScore(victim);
+    assert.ok(score >= policyConfig().watch && score < policyConfig().block, `induced requests are watched, not blocked (${score})`);
+    const incident = findOpenIncident(`ip:${victim}`)!;
+    assert.deepEqual([incident.family, incident.needs_review, incident.status], ["induced", 0, "active"]);
     flushSecurityEvents();
     assert.match(get<{ detail: string }>("SELECT detail FROM security_events WHERE kind = 'probe' AND ip = ?", victim)!.detail, /다른 사이트가 유도/);
     assert.ok(get("SELECT 1 FROM security_events WHERE kind = 'csrf_rejected' AND ip = ?", victim));
@@ -235,6 +230,12 @@ test("IP defense and risk engine", async (t) => {
       await proxy(forger(`/api/x${i}`, i % 2 ? "PUT" : "DELETE"));
     }
     assert.equal(activeIpRule("203.0.113.38")?.source, "auto", "forging Sec-Fetch-Site does not switch scoring off");
+    // 엄격 정책은 공유 IP 상한이 없어 유도 요청(또는 이 헤더를 꾸민 GET 탐색)만으로도 차단한다.
+    clear();
+    setPolicyMode("strict");
+    for (let i = 0; i < 12 && !activeIpRule("203.0.113.38"); i++) await proxy(forger(probes[i % 3]));
+    assert.equal(activeIpRule("203.0.113.38")?.source, "auto", "strict still blocks on induced requests alone");
+    setPolicyMode("balanced");
     // 주소창에 직접 친 요청(none)이나 헤더가 없는 도구 요청은 원래 계열로 센다.
     clear();
     await proxy(induced("/.env", "GET", "none"));
@@ -271,9 +272,8 @@ test("IP defense and risk engine", async (t) => {
     for (let i = 0; i < 3; i++) recordSecurityEvent("probe", { ip: "203.0.113.31", path: `/.env.${i}` });
     assert.equal(findOpenIncident("ip:203.0.113.31")!.needs_review, 0, "same cause, no repeated review");
     assert.equal(activeIpRule("203.0.113.31"), undefined);
-    // 자동 차단을 막던 이유(감시만 정책)가 사라지면 다음 재판단에서 정책대로 차단한다.
-    setPolicyMode("balanced");
-    actors().get("ip:203.0.113.31")!.reviewedAt = 0;
+    // 자동 차단을 막던 이유(감시만 정책)가 사라지면 30초를 기다리지 않고 다음 신호에서 정책대로 차단한다.
+    assert.equal(applySecurityChange(admin.id, "", form({ operation: "policy", mode: "balanced" })).ok, true);
     recordSecurityEvent("probe", { ip: "203.0.113.31", path: "/.git/HEAD" });
     assert.equal(activeIpRule("203.0.113.31")?.source, "auto", "switching monitor → balanced contains an actor that was waiting for review");
     assert.equal(findOpenIncident("ip:203.0.113.31")!.status, "contained");
@@ -298,6 +298,13 @@ test("IP defense and risk engine", async (t) => {
     for (let i = 0; i < 8; i++) recordSecurityEvent("probe", { ip: "203.0.113.34", path: probes[i % 3] });
     assert.equal(activeIpRule("203.0.113.34"), undefined);
     assert.match(findOpenIncident("ip:203.0.113.34")!.review_reason, /관리자 세션/);
+    // '종료'하면 확인 대기를 풀어, 같은 이유라도 다음 신호에서 새 사건으로 다시 묻는다.
+    const adminNet = findOpenIncident("ip:203.0.113.34")!;
+    assert.equal(applySecurityChange(admin.id, "", form({ operation: "incident", id: adminNet.id, decision: "resolve" })).ok, true);
+    recordSecurityEvent("probe", { ip: "203.0.113.34", path: "/.git/ORIG_HEAD" });
+    const reopened = findOpenIncident("ip:203.0.113.34")!;
+    assert.notEqual(reopened.id, adminNet.id);
+    assert.deepEqual([reopened.needs_review, activeIpRule("203.0.113.34")], [1, undefined]);
     assert.ok(get("SELECT 1 FROM security_audit WHERE action = 'auto_review'"));
   });
 

@@ -11,7 +11,7 @@ import { decryptSession, encryptSession, SESSION_COOKIE, sessionCookieOptions, t
 
 const PUBLIC_IMAGE_PATHS = new Set(["/images/aegis-mark.svg", "/images/aegis-oauth-logo.png"]);
 const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/api/health"]);
-const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 단독으로는 차단하지 않음";
+const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 균형 정책에서는 단독으로 차단하지 않음";
 
 type Auth = { payload: SessionPayload | null; check: SessionCheck | null };
 
@@ -33,7 +33,7 @@ async function authenticate(token: string | undefined): Promise<Auth> {
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   // 다른 사이트가 방문자의 브라우저로 보내게 한 요청(<img src="/.env">, 외부 폼 제출 등)은 거절·기록하고 '유도 요청'(soft) 계열로 센다.
-  // 그래야 공격자가 남의 브라우저로 학교·회사 IP를 자동 차단시킬 수 없고, 이 헤더를 꾸민 도구도 점수에서 빠지지 않는다.
+  // 그래야 균형 정책에서 공격자가 남의 브라우저로 학교·회사 IP를 자동 차단시킬 수 없고, 이 헤더를 꾸민 도구도 점수에서 빠지지 않는다.
   const ctx: SecurityContext = { ip: clientIp(req.headers), method: req.method, path: pathname, induced: isBrowserInduced(req) };
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   let auth: Auth | undefined;

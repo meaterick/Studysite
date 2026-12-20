@@ -275,6 +275,22 @@ export function forgetUserActor(userId: string): void {
   if (userId) engine().actors.delete(`user:${userId}`);
 }
 
+/** 운영자가 사건을 '종료'하면 확인 대기를 풀어 다음 신호에서 처음부터 다시 판단한다(같은 이유라도 새 사건으로 다시 묻는다). */
+export function resetReview(subject: string): void {
+  const e = engine();
+  const actor = e.actors.get(subject);
+  if (actor?.state !== "review") return;
+  actor.state = "watch";
+  actor.reviewKey = undefined;
+  actor.reviewedAt = 0;
+  e.dirty = true;
+}
+
+/** 정책을 바꾸면 확인 대기 중인 대상을 30초 간격을 기다리지 않고 다음 신호에서 바로 다시 판단한다. */
+export function recheckReviews(): void {
+  for (const actor of engine().actors.values()) if (actor.state === "review") actor.reviewedAt = 0;
+}
+
 export interface ActorView { subject: string; ip: string; userId: string; score: number; state: ActorState; families: Partial<Record<ThreatFamily, number>>; paths: string[]; hits: number; first: string; last: string }
 
 export function engineSnapshot(limit = 12) {

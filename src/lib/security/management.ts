@@ -3,7 +3,7 @@ import { tx } from "../db";
 import { bumpSessionVersion, findUserById } from "../userStore";
 import { audit } from "./audit";
 import { DEFENSE_LEVELS, POLICY_MODES, type DefenseLevel, type PolicyMode } from "./catalog";
-import { forgetActor, forgetUserActor } from "./engine";
+import { forgetActor, forgetUserActor, recheckReviews, resetReview } from "./engine";
 import { logSecurityEvent } from "./events";
 import { acknowledgeIncident, closeIncident, containIncident, findIncident } from "./incidents";
 import { isBannableIp, normalizeIp } from "./ip";
@@ -46,6 +46,7 @@ export function applySecurityChange(actorId: string, ownIp: string, data: FormDa
         const mode = value("mode", 20);
         if (!Object.hasOwn(POLICY_MODES, mode)) throw new Error("INVALID_POLICY");
         setPolicyMode(mode as PolicyMode);
+        recheckReviews();
         logSecurityEvent("security_policy_changed", { userId: actorId, detail: `자동 방어 정책 → ${POLICY_MODES[mode as PolicyMode].label}` });
         audit(actorId, "policy", "", `자동 방어 정책 → ${POLICY_MODES[mode as PolicyMode].label}`);
         return { ok: true, message: `자동 방어 정책을 '${POLICY_MODES[mode as PolicyMode].label}'(으)로 바꿨습니다. 이미 적용된 차단은 만료 시각까지 유지됩니다.` };
@@ -111,6 +112,7 @@ function decideIncident(actorId: string, ownIp: string, id: string, decision: st
   }
   if (decision === "resolve") {
     closeIncident(id, "resolved", actorId, note || "운영자 종료");
+    resetReview(incident.subject);
     record("종료");
     return { ok: true, message: "사건을 종료했습니다. 다시 신호가 오면 새 사건으로 엽니다." };
   }

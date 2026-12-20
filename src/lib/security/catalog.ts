@@ -20,7 +20,7 @@ export const THREAT_FAMILIES = {
   ssh: { label: "SSH 무차별 대입", short: "SSH 대입", soft: false },
   abuse: { label: "계정의 과도한 요청", short: "계정 남용", soft: true },
   // 다른 사이트가 방문자 브라우저로 보내게 했을 수 있는 요청(Sec-Fetch-Site: cross-site·same-site).
-  // 이 헤더는 공격 도구도 붙일 수 있으므로 빼지 않고 이 계열로 센다. soft라 균형 정책에서는 이것만으로 차단하지 않는다.
+  // 이 헤더는 공격 도구도 붙일 수 있으므로 빼지 않고 이 계열로 센다. soft라 균형 정책에서는 이것만으로 차단하지 않고, 상한이 없는 엄격 정책에서는 차단한다.
   induced: { label: "다른 사이트가 유도한 요청", short: "유도 요청", soft: true },
 } as const;
 export type ThreatFamily = keyof typeof THREAT_FAMILIES;

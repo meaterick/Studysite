@@ -96,10 +96,11 @@ function judgeSshLogin(e: HostSshEvent, detail: string): void {
     upsertIncident({ subject: `ssh-login:${e.ip}`, ip: e.ip, family: "ssh", title: e.root ? "처음 보는 IP의 root SSH 로그인" : "처음 보는 IP의 SSH 로그인",
       severity: e.root ? "high" : "warning", score: 0, signals: 1, evidence: { families: {}, paths: [], hits: 1 }, needsReview: true, suggestion: "check_host",
       reviewReason: `${detail}. 본인(또는 승인된 관리자)의 접속이면 '확인'을 누르십시오. 다음부터 이 IP의 로그인은 기록만 합니다.` });
+  } else {
+    // 운영자가 확인한(이미 아는) IP만 마지막 로그인 시각을 갱신한다. 처음 보는 IP·무차별 대입 뒤 로그인은
+    // 운영자가 사건에서 '확인'을 눌러야 신뢰 목록에 들어간다(trustSshIp).
+    saveKnownSshIp(known, e.ip, e.at);
   }
-  // 운영자가 확인한(이미 아는) IP만 마지막 로그인 시각을 갱신한다. 처음 보는 IP·무차별 대입 뒤 로그인은
-  // 운영자가 사건에서 '확인'을 눌러야 신뢰 목록에 들어간다(trustSshIp).
-  else if (seen) saveKnownSshIp(known, e.ip, e.at);
 }
 
 function saveKnownSshIp(known: Record<string, string>, ip: string, at: string): void {
