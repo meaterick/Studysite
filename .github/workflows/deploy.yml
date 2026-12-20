@@ -241,6 +241,21 @@ jobs:
             bash scripts/deploy/nginx-site.sh "$(cat "$DEPLOY_DIR/active-port")"
           fi
 
+      - name: Renew the HTTPS certificate when it is close to expiry
+        # certbot renews only certificates with under 30 days left, so this is a no-op most days.
+        # --webroot points renewal at the challenge folder nginx-site.sh serves on :80 and saves that
+        # in the renewal config, so certbot's own timer keeps working between deploys too. (Renewal
+        # used to be stored as a webroot nginx did not serve, every renewal 404'd and the certificate expired.)
+        run: |
+          if ! sudo test -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" || ! command -v certbot >/dev/null 2>&1; then
+            echo "no certificate yet; skipping renewal"
+            exit 0
+          fi
+          sudo certbot renew --non-interactive --no-random-sleep-on-renew \
+            --cert-name "${DOMAIN}" --webroot -w /var/www/letsencrypt \
+            --deploy-hook "systemctl reload nginx" \
+            || echo "::warning::certbot renew failed — run 'sudo certbot renew --dry-run' on the server for details."
+
       - name: Rotate app and PM2 logs
         # Hourly logrotate (systemd timer): cut logs past 20MB or a day old, keep 14.
         run: bash scripts/deploy/logrotate.sh
@@ -266,6 +281,16 @@ jobs:
           curl -m 5 -s -H "Host: ${DOMAIN}" -o /dev/null -w "http://127.0.0.1/ -> %{http_code} (expect 301)\n" http://127.0.0.1/ || echo "http://127.0.0.1/ -> (connection failed)"
           curl -m 5 -sk --resolve "${DOMAIN}:443:127.0.0.1" -o /dev/null -w "https://${DOMAIN}/ (loopback) -> %{http_code}\n" "https://${DOMAIN}/" || echo "https (loopback) -> (connection failed)"
           curl -m 5 -s -o /dev/null -w "https://${DOMAIN}/ -> %{http_code}\n" "https://${DOMAIN}/" || echo "https://${DOMAIN}/ -> (connection failed -- check DNS / OCI Security List for 80+443, 'sudo certbot certificates', and 'pm2 logs')"
+          # An expired certificate takes the whole site down (HSTS leaves browsers no way past the warning),
+          # so fail the deploy loudly when the served certificate is expired or has under 7 days left.
+          if sudo test -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem"; then
+            CERT="$(echo | openssl s_client -connect 127.0.0.1:443 -servername "${DOMAIN}" 2>/dev/null | openssl x509 -noout -enddate -checkend 604800 2>&1)" && OK=1 || OK=0
+            echo "served certificate: ${CERT}"
+            if [ "$OK" != 1 ]; then
+              echo "::error::The HTTPS certificate for ${DOMAIN} is expired or expires within 7 days. Check 'sudo certbot renew --dry-run' on the server."
+              exit 1
+            fi
+          fi
 
       - name: Delete the build cache entry
         if: always()

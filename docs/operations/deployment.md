@@ -27,7 +27,7 @@ Google Cloud에서 OAuth 동의 화면과 웹 클라이언트를 설정하고, �
 2. OCI 러너는 스왑과 PM2 systemd 서비스를 확인합니다. 스왑이 없으면 2GB 파일을 만들어 재부팅 뒤에도 사용합니다. 배포 중 새 버전과 옛 버전이 잠시 함께 실행되므로 이 단계가 실패하면 전환을 시작하기 전에 배포를 멈춥니다.
 3. 배포는 러너 작업 폴더 밖의 `/home/ubuntu/aegis-ai-study`(`DEPLOY_DIR`)에서 이뤄집니다. 실행별 번들은 `releases/`에 복사하고, 환경 파일 `.env.production.local`은 권한 600으로 매번 생성합니다. `data/`와 `logs/`는 릴리스 밖에 둡니다. Actions 러너가 작업을 끝낸 뒤에도 PM2 systemd 서비스가 앱을 실행합니다.
 4. nginx가 설치됐는지 확인한 뒤 새 버전을 유휴 포트(3000과 3001 중 하나)에서 시작합니다. `/api/health`가 성공하면 `pm2 save`로 목록을 저장하고 nginx를 전환합니다. 상태 점검 또는 nginx 설정 검사가 실패하면 새 버전만 정리하고 기존 버전으로 계속 서비스합니다. 성공하면 기존 프로세스를 종료하고 최근 릴리스 3개를 남깁니다. [무중단 배포 스크립트](../../scripts/deploy/deploy.sh)
-5. 최초 배포라면 certbot으로 인증서 발급을 시도합니다. 기존 인증서가 있으면 매 배포 시 HTTPS 설정을 생성하고 갱신은 certbot 타이머가 처리합니다. 앱·PM2 로그는 매시간 회전 조건을 검사해 하루 경과 또는 20MB 초과 시 압축하고 14개를 보관합니다. [nginx 설정](../../scripts/deploy/nginx-site.sh) · [로그 회전](../../scripts/deploy/logrotate.sh)
+5. 최초 배포라면 certbot으로 인증서 발급을 시도합니다. 기존 인증서가 있으면 매 배포 시 HTTPS 설정을 생성하고, 만료 30일 전부터는 배포 때 `certbot renew`로 갱신합니다(배포 사이에는 certbot 타이머). 80번 포트는 `/.well-known/acme-challenge/`를 `/var/www/letsencrypt`에서 내주므로 webroot·nginx 어느 방식으로도 갱신 확인이 통과합니다. 배포 마지막 검증에서 내주는 인증서가 만료됐거나 7일 안에 만료되면 배포를 실패로 표시합니다. 앱·PM2 로그는 매시간 회전 조건을 검사해 하루 경과 또는 20MB 초과 시 압축하고 14개를 보관합니다. [nginx 설정](../../scripts/deploy/nginx-site.sh) · [로그 회전](../../scripts/deploy/logrotate.sh)
 6. 배포 검증이 끝나면 해당 번들 캐시를 지웁니다. deploy 잡이 실패하면 캐시가 남아 있는 동안 **Re-run failed jobs**로 그 잡만 다시 실행할 수 있습니다.
 
 ## 응답과 장애 확인
