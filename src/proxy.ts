@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { publicOrigin } from "@/lib/publicOrigin";
 import { inspectRequestPath, logPath } from "@/lib/security/catalog";
 import { clientIp, deviceLabel, type SecurityContext } from "@/lib/security/context";
-import { blockedResponse, blockingRule } from "@/lib/security/gate";
+import { blockedResponse, blockingRule, geoBlocked, geoBlockedResponse } from "@/lib/security/gate";
 import { checkSession, createSession, touchSession, type SessionCheck } from "@/lib/security/sessions";
 import { recordSecurityEvent } from "@/lib/security/signals";
 import { decryptSession, encryptSession, SESSION_COOKIE, sessionCookieOptions, type SessionPayload } from "@/lib/session";
@@ -26,7 +26,7 @@ async function authenticate(token: string | undefined): Promise<Auth> {
   }
 }
 
-// 요청 입구. 순서: IP 차단 → 민감 경로 탐색(404) → 허용 메서드 → 외부 출처 변경 요청(CSRF) → 정적 파일 통과 →
+// 요청 입구. 순서: IP 차단 → 국외 접속 차단 → 민감 경로 탐색(404) → 허용 메서드 → 외부 출처 변경 요청(CSRF) → 정적 파일 통과 →
 // 세션 확인(위조·폐기 쿠키는 지운다) → 로그인·권한이 필요한 영역 → 요청마다 새 nonce의 CSP.
 // 하는 일은 메모리 조회와 SQLite 기본키 조회 두 번뿐이다(Next.js 권장: Proxy에서 느린 작업을 하지 않는다).
 // 실제 권한 확인은 각 페이지·서버 액션이 requireUser/requireAdmin으로 다시 한다 — Proxy는 1차 방어선일 뿐이다.
@@ -49,6 +49,13 @@ export async function proxy(req: NextRequest) {
   if (rule && !(await verifiedAdmin())) {
     recordSecurityEvent("ip_blocked", { ...ctx, path: "/ip-blocked", status: 403, detail: `요청 경로 ${logPath(pathname)}` });
     return blockedResponse(rule);
+  }
+
+  // 1-2) 국외 접속 차단: 한국에 할당된 IP 대역 밖이면 거절한다(정적 파일 포함). 허용 규칙에 넣은 IP와
+  // 현재 DB 기준 관리자는 통과한다. 이미 막은 요청이므로 위험 점수에는 넣지 않는다.
+  if (geoBlocked(ctx.ip) && !(await verifiedAdmin())) {
+    recordSecurityEvent("geo_blocked", { ...ctx, path: "/geo-blocked", status: 403, detail: `요청 경로 ${logPath(pathname)}` });
+    return geoBlockedResponse();
   }
 
   // 2) 환경 파일·Git·관리 도구 탐색: 항상 404. 운영자 본인의 점검은 위험 점수에 넣지 않는다.

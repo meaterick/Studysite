@@ -47,7 +47,7 @@ export default function OverviewView({ state }: { state: OverviewState }) {
           <dt>자동 차단 중</dt><dd>{rules.automatic}</dd><p>전체 차단 {rules.deny} · 허용 {rules.allow}</p>
         </Link>
         <Link href={`${base}?view=events&group=detections`} prefetch={false} className={styles.kpi}>
-          <dt>위협 신호 · 24시간</dt><dd>{summary.signals.toLocaleString()}</dd><p>위험 IP {summary.ips.toLocaleString()}개 · 거절 {summary.refused.toLocaleString()}회</p>
+          <dt>위협 신호 · 24시간</dt><dd>{summary.signals.toLocaleString()}</dd><p>위험 IP {summary.ips.toLocaleString()}개 · 거절 {summary.refused.toLocaleString()}회 · 해외 거절 {summary.geo.toLocaleString()}회</p>
         </Link>
         <Link href={`${base}?view=automation`} prefetch={false} className={styles.kpi}>
           <dt>자동 처리 · 24시간</dt><dd>{state.automated.toLocaleString()}</dd><p>차단 {(state.actions.auto_block ?? 0) + (state.actions.auto_escalate ?? 0)} · 해제 {state.actions.auto_release ?? 0} · 사건 종료 {state.actions.auto_resolve ?? 0}</p>

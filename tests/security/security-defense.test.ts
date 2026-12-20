@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 
 test("IP defense and risk engine", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-defense-"));
-  Object.assign(process.env, { DATA_DIR: dir, SESSION_SECRET: "a-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", NODE_ENV: "production", TRUST_PROXY: "1", ADMIN_EMAILS: "owner@example.com" });
+  Object.assign(process.env, { DATA_DIR: dir, SESSION_SECRET: "a-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", NODE_ENV: "production", SECURITY_GEO_REFRESH: "0", TRUST_PROXY: "1", ADMIN_EMAILS: "owner@example.com" });
   const { all, get, run, tx } = await import("../../src/lib/db");
   const { normalizeIp, isBannableIp, maskIp } = await import("../../src/lib/security/ip");
   const { activeIpRule, saveIpRule, removeIpRule, MAX_IP_RULES, listIpRules, ipRuleHistory, invalidateIpRuleCache, expireIpRules } = await import("../../src/lib/security/rules");

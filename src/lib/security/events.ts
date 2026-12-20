@@ -144,12 +144,14 @@ const SIGNAL_KINDS = (Object.keys(SECURITY_KINDS) as SecurityKind[]).filter((k) 
 export function securitySummary() {
   flushSecurityEvents();
   const since = new Date(Date.now() - 86400_000).toISOString();
-  const totals = get<{ signals: number; high: number; refused: number; limited: number; ips: number }>(`SELECT
+  const totals = get<{ signals: number; high: number; refused: number; limited: number; ips: number; geo: number; geoIps: number }>(`SELECT
       COALESCE(SUM(CASE WHEN kind IN (${placeholders(SIGNAL_KINDS.length)}) THEN count ELSE 0 END), 0) AS signals,
       COALESCE(SUM(CASE WHEN severity = 'high' THEN count ELSE 0 END), 0) AS high,
       COALESCE(SUM(CASE WHEN kind = 'ip_blocked' THEN count ELSE 0 END), 0) AS refused,
       COALESCE(SUM(CASE WHEN kind IN ('rate_limited', 'auth_rate_limited') THEN count ELSE 0 END), 0) AS limited,
-      COUNT(DISTINCT CASE WHEN severity <> 'info' AND ip <> '' THEN ip END) AS ips
+      COUNT(DISTINCT CASE WHEN severity <> 'info' AND ip <> '' THEN ip END) AS ips,
+      COALESCE(SUM(CASE WHEN kind = 'geo_blocked' THEN count ELSE 0 END), 0) AS geo,
+      COUNT(DISTINCT CASE WHEN kind = 'geo_blocked' THEN ip END) AS geoIps
     FROM security_events WHERE last_at >= ?`, ...SIGNAL_KINDS, since)!;
   return totals;
 }

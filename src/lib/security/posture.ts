@@ -5,6 +5,7 @@ import { diskUsage } from "../diskGuard";
 import { get, getMeta } from "../db";
 import { countUsersByRole } from "../userStore";
 import { edgeHealth } from "./edge";
+import { GEO_STALE_DAYS, geoStatus } from "./geo";
 import { eventWriterStatus } from "./events";
 import { hostIngestionStatus, hostSecuritySnapshot, hostTelemetry } from "./host";
 import { policyMode } from "./policy";
@@ -35,6 +36,17 @@ export const evaluatePosture = cache((): { score: number; grade: string; checks:
   checks.push(ipEnforcementEnabled()
     ? check("enforcement", "app", 2, "pass", "IP 차단 적용", "차단 규칙이 모든 요청(정적 파일 포함)에 적용됩니다.")
     : check("enforcement", "app", 2, "warn", "IP 차단 적용이 꺼져 있습니다", "SECURITY_IP_ENFORCEMENT=0(복구 모드)이라 규칙을 저장만 하고 적용하지 않습니다.", "복구가 끝났으면 SECURITY_IP_ENFORCEMENT 설정을 지우고 다시 배포하십시오."));
+  const geo = geoStatus();
+  const refresh = geo.refresh ? `${geo.refresh.ok ? "성공" : `실패(${geo.refresh.message})`} ${formatDateTime(geo.refresh.at)}` : "기록 없음";
+  checks.push(geo.killSwitch
+    ? check("geo", "app", 2, "warn", "국외 접속 차단이 비상 스위치로 꺼져 있습니다", "SECURITY_GEO_BLOCK=0이라 해외 IP의 접속도 받습니다.", "복구가 끝났으면 SECURITY_GEO_BLOCK 설정을 지우고 다시 배포하십시오.")
+    : geo.policy === "off"
+      ? check("geo", "app", 2, "warn", "국외 접속 차단이 꺼져 있습니다", "나라와 관계없이 접속을 받습니다.", "자동화 설정의 '국외 접속 차단'에서 '국내만 허용'을 고르십시오.")
+      : !trusted
+        ? check("geo", "app", 2, "warn", "국외 접속 차단이 동작하지 않습니다", "요청자 IP를 알 수 없어(TRUST_PROXY=1 없음) 나라를 판단하지 못합니다.", "nginx 뒤에서 실행 중이면 .env.production.local에 TRUST_PROXY=1을 두고 다시 배포하십시오.")
+        : geo.ageDays > GEO_STALE_DAYS
+          ? check("geo", "app", 2, "warn", "국외 접속 차단 목록이 오래됐습니다", `기준일 ${geo.sourceDate}(${geo.ageDays}일 전) · 자동 갱신 ${refresh}`, "서버가 ftp.apnic.net에 HTTPS로 접속할 수 있는지 확인하십시오. 저장소에서 npm run geo:update로 기본 목록을 새로 만들어 배포해도 됩니다.")
+          : check("geo", "app", 2, "pass", "국외 접속 차단", `한국 대역 밖의 접속을 거절합니다 · IPv4 대역 ${geo.ipv4Ranges}개 · IPv6 ${geo.ipv6Prefixes}개 · 기준일 ${geo.sourceDate}`));
   const mode = policyMode();
   checks.push(mode === "monitor"
     ? check("automation", "app", 2, "warn", "자동 차단이 꺼져 있습니다(감시만)", "차단 기준을 넘은 IP가 운영자 확인 목록에 쌓입니다.", "자동 방어 설정에서 '균형'을 고르면 시스템이 스스로 차단합니다.")

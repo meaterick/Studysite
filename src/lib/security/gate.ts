@@ -1,5 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import { isGeoBlocked } from "./geo";
 import { isBannableIp } from "./ip";
 import { activeIpRule, ipEnforcementEnabled, type IpRule } from "./rules";
 
@@ -20,6 +21,26 @@ export function blockingRule(ip: string | undefined): IpRule | undefined {
     }
     return undefined;
   }
+}
+
+/** 국외 접속 차단 대상이면 true(geo.ts). 예상하지 못한 오류가 나면 막지 않고 1분에 한 번만 알린다. */
+export function geoBlocked(ip: string | undefined): boolean {
+  try {
+    return isGeoBlocked(ip);
+  } catch {
+    if (Date.now() - (holder.__aegisGateErrorAt ?? 0) > 60_000) {
+      holder.__aegisGateErrorAt = Date.now();
+      console.error("[security] geo gate unavailable");
+    }
+    return false;
+  }
+}
+
+export function geoBlockedResponse(): NextResponse {
+  return new NextResponse("한국에서만 이용할 수 있는 사이트입니다. 해외에서는 접속할 수 없습니다.\nThis site is available only in South Korea.\n", {
+    status: 403,
+    headers: { "cache-control": "private, no-store", "content-type": "text/plain; charset=utf-8" },
+  });
 }
 
 export function blockedResponse(rule: IpRule): NextResponse {

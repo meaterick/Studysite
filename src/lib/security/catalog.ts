@@ -57,6 +57,7 @@ export const SECURITY_KINDS = {
   auth_rate_limited: { label: "로그인 요청 한도 초과", severity: "warning", advice: "같은 IP의 로그인 요청이 한도를 넘었습니다.", signal: { family: "auth", weight: 6 } },
   oauth_replayed: { label: "로그인 응답 재사용 거절", severity: "warning", advice: "이미 처리한 로그인 응답이 다시 왔습니다. 정상 사용자는 새로 로그인하면 됩니다.", signal: { family: "auth", weight: 12 } },
   ip_blocked: { label: "차단 IP 요청 거절", severity: "info", advice: "활성 차단 규칙으로 거절했습니다. 거절해도 만료 시각은 늘어나지 않습니다." },
+  geo_blocked: { label: "해외 접속 거절", severity: "info", advice: "한국에 할당된 IP 대역 밖에서 온 요청을 거절했습니다. 자동화 설정에서 끌 수 있고, 허용 규칙에 넣은 IP와 로그인한 관리자는 통과합니다." },
   ip_banned: { label: "IP 차단", severity: "info", advice: "자동 대응 또는 운영자가 IP를 차단했습니다.", change: true },
   ip_allowed: { label: "IP 허용", severity: "info", advice: "허용 목록 IP는 차단하지 않고 기록만 남깁니다.", change: true },
   ip_rule_removed: { label: "IP 규칙 해제", severity: "info", advice: "운영자가 차단·허용 규칙을 해제했습니다.", change: true },

@@ -7,14 +7,14 @@ import { performance } from "node:perf_hooks";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-security-cost-"));
 const edge = path.join(dir, "edge.log"), host = path.join(dir, "host.json");
-Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SESSION_SECRET: "isolated-security-cost-test-secret-32-characters", PUBLIC_ORIGIN: "https://study.example", TRUST_PROXY: "1", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: host });
+Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SECURITY_GEO_REFRESH: "0", SESSION_SECRET: "isolated-security-cost-test-secret-32-characters", PUBLIC_ORIGIN: "https://study.example", TRUST_PROXY: "1", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: host });
 fs.writeFileSync(edge, "");
 fs.writeFileSync(host, JSON.stringify({ version: 1, checkedAt: new Date().toISOString(), sshChecked: true, sshTruncated: false, sshEvents: [], firewalls: [] }));
 const { pollEdgeLog } = await import("../../src/lib/security/edge.ts");
 const { pollHostTelemetry, hostTelemetry } = await import("../../src/lib/security/host.ts");
 const { recordSecurityEvent } = await import("../../src/lib/security/signals.ts");
 const { flushSecurityEvents } = await import("../../src/lib/security/events.ts");
-const { blockingRule } = await import("../../src/lib/security/gate.ts");
+const { blockingRule, geoBlocked } = await import("../../src/lib/security/gate.ts");
 const { saveDefenseState } = await import("../../src/lib/security/policy.ts");
 const { run, all, tx, exec } = await import("../../src/lib/db.ts");
 saveDefenseState({ level: "normal", since: new Date().toISOString(), reason: "benchmark", pinnedUntil: new Date(Date.now() + 3600_000).toISOString(), pinnedBy: "benchmark" });
@@ -58,6 +58,14 @@ const gate = measure("10,000 gate checks for a blocked IP", () => {
   for (let i = 0; i < 10000; i++) if (blockingRule("203.0.113.90")) blocked++;
   return { blocked };
 });
+// 4) 국외 접속 판단 10,000건(한국·해외, IPv4·IPv6): 메모리의 한국 대역을 이진 탐색(DB 조회 없음이 목표).
+geoBlocked("8.8.8.8");
+const geo = measure("10,000 overseas checks (Korean/foreign, IPv4/IPv6)", () => {
+  const ips = ["168.126.63.1", "8.8.8.8", "2001:e60::1", "2404:6800::1"];
+  let refused = 0;
+  for (let i = 0; i < 10000; i++) if (geoBlocked(ips[i % 4])) refused++;
+  return { refused };
+});
 scratch.close();
 
 const now = new Date().toISOString();
@@ -70,4 +78,4 @@ const before = performance.now();
 for (let i = 0; i < 100; i++) all(query, ...params);
 const filteredQuery = { rowsStored: 10000, repetitions: 100, milliseconds: +(performance.now() - before).toFixed(2), plan: all("EXPLAIN QUERY PLAN " + query, ...params).map((p) => p.detail) };
 exec("PRAGMA wal_checkpoint(TRUNCATE)");
-console.log(JSON.stringify({ node: process.version, idle, scanner, gate, filteredQuery }, null, 2));
+console.log(JSON.stringify({ node: process.version, idle, scanner, gate, geo, filteredQuery }, null, 2));

@@ -280,7 +280,8 @@ jobs:
           fi
           curl -m 5 -s -H "Host: ${DOMAIN}" -o /dev/null -w "http://127.0.0.1/ -> %{http_code} (expect 301)\n" http://127.0.0.1/ || echo "http://127.0.0.1/ -> (connection failed)"
           curl -m 5 -sk --resolve "${DOMAIN}:443:127.0.0.1" -o /dev/null -w "https://${DOMAIN}/ (loopback) -> %{http_code}\n" "https://${DOMAIN}/" || echo "https (loopback) -> (connection failed)"
-          curl -m 5 -s -o /dev/null -w "https://${DOMAIN}/ -> %{http_code}\n" "https://${DOMAIN}/" || echo "https://${DOMAIN}/ -> (connection failed -- check DNS / OCI Security List for 80+443, 'sudo certbot certificates', and 'pm2 logs')"
+          # 서버 자신의 공인 IP는 해외 회사(클라우드)에 등록된 대역이라 국외 접속 차단에 걸려 403이 나올 수 있다(정상).
+          curl -m 5 -s -o /dev/null -w "https://${DOMAIN}/ -> %{http_code} (403 can be the overseas block: the server's own public IP is registered outside Korea)\n" "https://${DOMAIN}/" || echo "https://${DOMAIN}/ -> (connection failed -- check DNS / OCI Security List for 80+443, 'sudo certbot certificates', and 'pm2 logs')"
           # An expired certificate takes the whole site down (HSTS leaves browsers no way past the warning),
           # so fail the deploy loudly when the served certificate is expired or has under 7 days left.
           if sudo test -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem"; then

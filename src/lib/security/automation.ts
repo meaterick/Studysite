@@ -8,13 +8,14 @@ import { pruneRequestGuards } from "./guard";
 import { pruneHostSeen } from "./host";
 import { pruneIncidents, resolveQuietIncidents } from "./incidents";
 import { defenseState, policyConfig, saveDefenseState } from "./policy";
+import { maybeRefreshGeo } from "./geo";
 import { evaluatePosture } from "./posture";
 import { activeIpRule, expireIpRules, pruneIpHistory } from "./rules";
 import { pruneSessions } from "./sessions";
 
 // 자동화 루프: 운영자가 하던 일을 30초마다 대신한다.
 // 차단 만료 정리 → 점수 감쇠 → 조용해진 사건 자동 종료 → 공격 규모에 맞춘 방어 단계 조정 → 점수 저장,
-// 5분마다 보안 점검 결과 변화 기록, 1시간마다 보관 기한 정리, 하루 한 번 DB 무결성 점검.
+// 5분마다 보안 점검 결과 변화 기록, 1시간마다 보관 기한 정리, 하루 한 번 DB 무결성 점검, 매주 국가 IP 목록 갱신.
 
 const TICK_MS = 30_000;
 const QUIET_MS = 2 * 3600_000;
@@ -122,6 +123,7 @@ export function runAutomationTick(now = Date.now()): void {
     ["defense", () => { adjustDefenseLevel(now); }],
     ["persist", () => { if (now - l.lastPersist >= 60_000) { persistEngine(); l.lastPersist = now; } }],
     ["posture", () => { if (now - l.lastPosture >= 5 * 60_000) { watchPosture(); l.lastPosture = now; } }],
+    ["geo", () => { maybeRefreshGeo(now); }],
     ["prune", () => { if (now - l.lastPrune >= 3600_000) { prune(); l.lastPrune = now; } }],
   ];
   for (const [name, step] of steps) {

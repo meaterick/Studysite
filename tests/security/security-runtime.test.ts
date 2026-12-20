@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 test("security runtime cost and source correctness", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-runtime-"));
   const edge = path.join(dir, "edge.log"), file = path.join(dir, "host.json");
-  Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SESSION_SECRET: "runtime-test-secret-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", TRUST_PROXY: "1", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: file });
+  Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SECURITY_GEO_REFRESH: "0", SESSION_SECRET: "runtime-test-secret-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", TRUST_PROXY: "1", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: file });
   fs.writeFileSync(edge, "");
   const snapshot = { version: 1, checkedAt: new Date().toISOString(), sshChecked: true, sshTruncated: false, sshEvents: [], firewalls: [] };
   fs.writeFileSync(file, JSON.stringify(snapshot));

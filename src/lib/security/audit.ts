@@ -19,6 +19,8 @@ export const AUDIT_ACTIONS = {
   unblock: "규칙 해제",
   incident: "사건 처리",
   policy: "정책 변경",
+  geo: "국외 접속 차단 설정",
+  geo_refresh: "국가 IP 목록 갱신",
   sessions: "세션 종료",
   member: "회원 변경",
   settings: "운영 설정 변경",

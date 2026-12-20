@@ -18,7 +18,7 @@ fs.writeFileSync(telemetryFile, JSON.stringify({ version: 1, checkedAt: new Date
   sshEvents: Array.from({ length: 10 }, (_, i) => ({ id: i.toString(16).padStart(32, "0"), at: new Date(Date.now() - 60_000 + i).toISOString(), ip: "203.0.113.88", outcome: "failed", method: "password", root: false })),
   firewalls: [{ family: "ipv4", checked: true, policy: "ACCEPT", publicTcpPorts: [22, 80, 443, 3000], truncated: false,
     blockedIps: [{ ip: "89.176.0.185", position: 9, coverage: "unreachable", earlierAllowedPorts: [22, 80, 443] }] }] }));
-const env = { ...process.env, SECURITY_HOST_TELEMETRY: telemetryFile, GOOGLE_CLIENT_ID: "offline-test-client", GOOGLE_CLIENT_SECRET: "offline-test-client-secret", NODE_ENV: "production", DATA_DIR: dir, TRUST_PROXY: "1", SESSION_SECRET: "http-smoke-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", ADMIN_EMAILS: "owner@example.com", SECURITY_NGINX_LOG: edgeFile, SECURITY_IP_ENFORCEMENT: "1" };
+const env = { ...process.env, SECURITY_HOST_TELEMETRY: telemetryFile, GOOGLE_CLIENT_ID: "offline-test-client", GOOGLE_CLIENT_SECRET: "offline-test-client-secret", NODE_ENV: "production", DATA_DIR: dir, TRUST_PROXY: "1", SESSION_SECRET: "http-smoke-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", ADMIN_EMAILS: "owner@example.com", SECURITY_NGINX_LOG: edgeFile, SECURITY_IP_ENFORCEMENT: "1", SECURITY_GEO_REFRESH: "0" };
 const seeded = spawnSync(process.execPath, ["--conditions=react-server", "--import", "tsx", "-e", `
 (async()=>{
  const {findOrCreateGoogleUser}=require('./src/lib/userStore.ts');const {encryptSession}=require('./src/lib/session.ts');
@@ -73,6 +73,7 @@ const FORMS = {
   unblock: { view: "rules&mode=all", match: (b) => b.includes('name="operation" value="unblock"') },
   policy: { view: "automation", match: (b) => b.includes('name="operation" value="policy"') },
   incident: { view: "incidents&filter=all", match: (b) => b.includes('name="operation" value="incident"') },
+  geo: { view: "automation", match: (b) => b.includes('name="operation" value="geo"') },
 };
 /** 관리자 화면에서 폼을 받아 값만 바꿔 일반 폼 제출(자바스크립트 없이)로 보낸다. cookie를 바꾸면 다른 사용자의 재전송이 된다. */
 async function manage(form, values, { cookie = cookies.admin, ip = ownerIp } = {}) {
@@ -331,13 +332,39 @@ try {
   const replayLogs = await (await request("/operator/security?view=events&kind=oauth_replayed&ip=203.0.113.92", { cookie: cookies.admin })).text();
   assert.ok(replayLogs.includes("로그인 응답 재사용 거절")); assert.equal(replayLogs.includes("never-exchanged"), false);
 
+  // 국외 접속 차단(기본으로 켜짐): 한국 대역 밖 IP는 정적 파일·상태 확인까지 403, 한국 IP·관리자 세션·허용 규칙은 통과.
+  // 위의 검사들이 쓴 203.0.113.x는 문서용 예약 주소라 나라를 따지지 않는다.
+  const abroad = "8.8.8.8", domestic = "168.126.63.1";
+  const refusedAbroad = await request("/", { ip: abroad });
+  assert.equal(refusedAbroad.status, 403);
+  assert.ok((await refusedAbroad.text()).includes("한국에서만 이용할 수 있는 사이트입니다"));
+  assert.equal((await request("/_next/static/fixture.js", { ip: abroad })).status, 403);
+  assert.equal((await request("/api/health", { ip: "2404:6800:4004::1" })).status, 403, "foreign IPv6 is refused too");
+  assert.equal((await request("/", { ip: domestic })).status, 200, "Korean IPv4 passes");
+  assert.equal((await request("/", { ip: "2001:e60:1::1" })).status, 200, "Korean IPv6 passes");
+  assert.equal((await request("/operator/security", { ip: abroad, cookie: cookies.admin })).status, 200, "a verified admin abroad is not locked out");
+  assert.equal((await request("/account", { ip: abroad, cookie: cookies.member })).status, 403, "members abroad are refused");
+  await manage("manual", { operation: "allow", ip: "8.8.4.4", minutes: "60", reason: "HTTP smoke overseas partner" });
+  assert.equal((await request("/", { ip: "8.8.4.4" })).status, 200, "an operator allow rule passes the overseas block");
+  await manage("unblock", { ip: "8.8.4.4" });
+  assert.equal((await request("/", { ip: "8.8.4.4" })).status, 403);
+  assert.equal((await manage("geo", { mode: "off" })).status, 200);
+  assert.equal((await request("/", { ip: abroad })).status, 200, "the operator can switch the overseas block off");
+  await manage("geo", { mode: "kr" });
+  assert.equal((await request("/", { ip: abroad })).status, 403);
+  const geoLogs = visible(await (await request(`/operator/security?view=events&kind=geo_blocked&ip=${abroad}`, { cookie: cookies.admin })).text());
+  assert.ok(geoLogs.includes("해외 접속 거절"), "overseas refusals are recorded");
+  const geoPanel = visible(await (await request("/operator/security?view=automation", { cookie: cookies.admin })).text());
+  assert.ok(geoPanel.includes("현재 국내만 허용") && geoPanel.includes("한국 대역 IPv4"), "the automation view shows the overseas block");
+  assert.ok(visible(await (await request("/operator/security?view=posture", { cookie: cookies.admin })).text()).includes("국외 접속 차단"));
+
   // 세션 등록부: 기기 목록, 이전 버전 쿠키의 자동 전환.
   const account = visible(await (await request("/account", { cookie: cookies.member, ip: memberIp })).text());
   assert.ok(account.includes("로그인된 기기") && account.includes("지금 이 기기") && account.includes("Firefox · Windows"));
   const upgraded = await request("/", { cookie: cookies.legacy, ip: memberIp, headers: { "sec-fetch-dest": "document" } });
   assert.equal(upgraded.status, 200);
   assert.match(upgraded.headers.get("set-cookie") ?? "", /aegis_session=ey/, "legacy cookies are moved to the session registry");
-  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but not blocked alone under the balanced policy, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
+  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but not blocked alone under the balanced policy, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, overseas block (Korea-only IPv4/IPv6, admin and allow-rule pass, operator switch), device sessions and legacy cookie upgrade.");
 } catch (err) {
   console.error(output);
   throw err;

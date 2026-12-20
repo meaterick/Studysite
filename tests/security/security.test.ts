@@ -11,7 +11,7 @@ test("security regression", async (t) => {
   process.env.DATA_DIR = dir;
   process.env.SESSION_SECRET = "a-secure-test-secret-with-over-32-characters";
   process.env.PUBLIC_ORIGIN = "https://study.example";
-  Object.assign(process.env, { NODE_ENV: "production" });
+  Object.assign(process.env, { NODE_ENV: "production", SECURITY_GEO_REFRESH: "0" });
   const { NextRequest } = await import("next/server");
   const { signingKey, configuredOrigin } = await import("../../src/lib/securityConfig");
   const { encryptSession, decryptSession } = await import("../../src/lib/session");

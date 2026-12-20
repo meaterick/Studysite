@@ -6,7 +6,7 @@ import path from "node:path";
 
 test("security monitoring, incidents and automation", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-monitoring-"));
-  Object.assign(process.env, { DATA_DIR: dir, SESSION_SECRET: "monitoring-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", NODE_ENV: "production", TRUST_PROXY: "1", ADMIN_EMAILS: "owner@example.com" });
+  Object.assign(process.env, { DATA_DIR: dir, SESSION_SECRET: "monitoring-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", NODE_ENV: "production", SECURITY_GEO_REFRESH: "0", TRUST_PROXY: "1", ADMIN_EMAILS: "owner@example.com" });
   const { get, all, run } = await import("../../src/lib/db");
   const { inspectRequestPath } = await import("../../src/lib/security/catalog");
   const { consumeAuthRequest, claimOAuthNonce } = await import("../../src/lib/security/guard");

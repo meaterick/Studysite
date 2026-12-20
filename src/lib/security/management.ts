@@ -5,6 +5,7 @@ import { audit } from "./audit";
 import { DEFENSE_LEVELS, POLICY_MODES, type DefenseLevel, type PolicyMode } from "./catalog";
 import { forgetActor, forgetUserActor, recheckReviews, resetReview } from "./engine";
 import { logSecurityEvent } from "./events";
+import { GEO_POLICIES, geoKillSwitch, geoVerdict, setGeoPolicy, type GeoPolicy } from "./geo";
 import { acknowledgeIncident, closeIncident, containIncident, findIncident } from "./incidents";
 import { isBannableIp, normalizeIp } from "./ip";
 import { defenseState, formatExpiry, formatMinutes, saveDefenseState, setPolicyMode } from "./policy";
@@ -23,6 +24,7 @@ const ERRORS: Record<string, string> = {
   IP_UNAVAILABLE: "본인 IP를 확인할 수 없어 차단하지 않았습니다(TRUST_PROXY 설정 필요).",
   RULE_LIMIT: "차단 규칙 저장소가 운영자 규칙으로 가득 찼습니다. 필요 없는 규칙을 해제해 주십시오.",
   INVALID_POLICY: "올바른 정책을 선택해 주십시오.",
+  INVALID_GEO: "국외 접속 차단 설정을 선택해 주십시오.",
 };
 export type SecurityChangeResult = { ok: boolean; message: string };
 
@@ -50,6 +52,19 @@ export function applySecurityChange(actorId: string, ownIp: string, data: FormDa
         logSecurityEvent("security_policy_changed", { userId: actorId, detail: `자동 방어 정책 → ${POLICY_MODES[mode as PolicyMode].label}` });
         audit(actorId, "policy", "", `자동 방어 정책 → ${POLICY_MODES[mode as PolicyMode].label}`);
         return { ok: true, message: `자동 방어 정책을 '${POLICY_MODES[mode as PolicyMode].label}'(으)로 바꿨습니다. 이미 적용된 차단은 만료 시각까지 유지됩니다.` };
+      }
+      if (op === "geo") {
+        const policy = value("mode", 10);
+        if (!Object.hasOwn(GEO_POLICIES, policy)) throw new Error("INVALID_GEO");
+        setGeoPolicy(policy as GeoPolicy);
+        const label = GEO_POLICIES[policy as GeoPolicy].label;
+        logSecurityEvent("security_policy_changed", { userId: actorId, detail: `국외 접속 차단 → ${label}` });
+        audit(actorId, "geo", "", `국외 접속 차단 → ${label}`);
+        if (policy === "off") return { ok: true, message: "국외 접속 차단을 껐습니다. 나라와 관계없이 접속을 받습니다." };
+        if (geoKillSwitch()) return { ok: true, message: "설정은 저장했지만 SECURITY_GEO_BLOCK=0(비상 스위치)이라 아직 적용되지 않습니다." };
+        // 관리자 세션은 국외에서도 통과하지만, 로그인이 끊기면 다시 들어올 수 없다는 것을 알려 준다.
+        const abroad = geoVerdict(ownIp) === "foreign" && activeIpRule(ownIp)?.mode !== "allow";
+        return { ok: true, message: `국외 접속 차단을 켰습니다. 한국 IP 대역 밖의 접속은 바로 거절됩니다.${abroad ? " 지금 접속한 IP는 국외 대역이라 이 관리자 세션으로만 들어올 수 있습니다." : ""}` };
       }
       if (op === "defense") {
         const level = value("level", 20);
