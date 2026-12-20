@@ -1,29 +1,25 @@
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { FIELDS, getField, type Field } from "@/content/catalog";
+import { FIELDS, type Field } from "@/content/catalog";
 import { getLesson } from "@/content/course";
 import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
-import { RESOURCES, RESOURCE_INFO, heroGreeting, type Resource } from "@/lib/companion/rules";
+import { REWARD_XP, XP_PER_UNIT, heroGreeting } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
-import { startOfTodayKst } from "@/lib/companion/time";
-import { BUILD_ORDER, FIELD_BUILDING_XP, FIELD_ORDER, TOWN_TIERS, townProgress, townSeed, tripsFor, type RewardJob } from "@/lib/companion/town";
-import { TOWN_GUIDE_COOKIE, TOWN_SEEN_COOKIE, parseTownSeen, townGuideCookie, townGuideSeen, townSeenCookie } from "@/lib/companion/townCookie";
+import { BUILD_ITEMS, STARTER_RESOURCES, TOWN_TIERS, townSeed } from "@/lib/companion/town";
+import { TOWN_GUIDE_COOKIE, TOWN_INCOME_COOKIE, parseTownIncome, townGuideCookie, townGuideSeen, townIncomeCookie } from "@/lib/companion/townCookie";
 import PixelStage from "@/components/companion/PixelStage";
 import TownShowcase from "@/components/companion/TownShowcase";
-import { ResourceIcon } from "@/components/companion/PixelIcons";
+import { ResourceMark } from "@/components/companion/PixelIcons";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
 export const metadata = {
   title: "meaterickedu | 다분야 자율 학습",
 };
-
-/** 첫 화면 자원 설명: 자원마다 얻는 법 */
-const RESOURCE_HOW: Record<Resource, string> = { wood: "나무 베기", stone: "바위 캐기", food: "열매·콩 거두기" };
 
 export default async function HomePage() {
   const user = await getCurrentUser();
@@ -56,39 +52,18 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   const userFields = getUserFields(userId);
   const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
 
-  // 분야별 친화도 정렬
-  const affinities = Object.entries(snapshot.fieldAffinity)
-    .map(([slug, xp]) => {
-      const f = getField(slug);
-      return f ? { slug: f.slug, title: f.title, color: f.color, xp } : null;
-    })
-    .filter((x): x is NonNullable<typeof x> => !!x && x.xp > 0)
-    .sort((a, b) => b.xp - a.xp);
-
-  // 콩 마을: 지난번 허브에 온 뒤 받은 보상(최근 6건까지)은 콩이가 숲에 다녀올 일이 된다(보상마다 나무·돌·식량으로 나뉜다).
-  // 어디까지 봤는지는 쿠키가 기억한다(처음이거나 다른 사람의 쿠키면 오늘 받은 보상만 모으러 간다).
+  // 콩 마을: 지난번 허브에 온 뒤 문제를 맞혀 새로 생긴 자원은 콩이가 알린다. 어디까지 알렸는지는 쿠키가 기억한다
+  // (처음이거나 다른 사람의 쿠키면 알리지 않고 인사만 한다). 무엇을 배웠는지(분야)는 마을과 상관없다.
+  const town = snapshot.town;
   const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
   const jar = await cookies();
-  const seenMs = parseTownSeen(jar.get(TOWN_SEEN_COOKIE)?.value, townKey);
-  const todayMs = Date.parse(startOfTodayKst(now));
-  const rewards = snapshot.recentRewards
-    .map((r) => ({ r, ms: Date.parse(r.createdAt) }))
-    .filter((x) => Number.isFinite(x.ms) && x.r.xpDelta > 0);
-  const unseen: RewardJob[] = rewards
-    .filter(({ ms }) => (seenMs === null ? ms >= todayMs : ms > seenMs))
-    .reverse()
-    .map(({ r }) => ({ id: `${r.sourceKind}:${r.sourceId}`, kind: r.sourceKind, field: r.fieldSlug, xp: r.xpDelta }));
-  const jobs = tripsFor(unseen, snapshot.xp);
-  const newestMs = rewards.reduce((m, x) => Math.max(m, x.ms), 0);
-  const seenCookie = newestMs > 0 && newestMs !== seenMs ? townSeenCookie(townKey, newestMs) : null;
-
-  // 인사말은 모은 자원이 공사장에 닿기 전 마을(처음 그리는 모습)에 맞춘다.
-  const shownXp = Math.max(0, snapshot.xp - jobs.reduce((n, j) => n + j.xp, 0));
+  const seenIncome = parseTownIncome(jar.get(TOWN_INCOME_COOKIE)?.value, townKey);
+  const gained = seenIncome === null ? 0 : Math.max(0, town.income - seenIncome);
+  const incomeCookie = seenIncome !== town.income ? townIncomeCookie(townKey, town.income) : null;
   const greeting = heroGreeting({
-    tier: townProgress(shownXp).tier.tier,
-    xp: shownXp,
+    tier: town.era,
+    empty: town.items.length === 0,
     heroName: snapshot.village.heroName,
-    topFieldTitle: affinities[0]?.title,
     sleepy: snapshot.sleepy,
     seed: snapshot.greetingSeed,
   });
@@ -110,10 +85,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   // 콩 마을 상자의 "문제 풀러 가기": 가장 최근에 공부한 분야의 다음 레슨(아직 고른 분야가 없으면 첫 분야의 첫 레슨)
   const nextField = myFields[0] ?? FIELDS[0];
   const nextLesson = nextField ? resolveResumeLesson(nextField, userFieldMap.get(nextField.slug)?.lastLesson ?? "", record) : undefined;
-  const nextStudy =
-    nextField && nextLesson
-      ? { href: learnHref(nextField.slug, nextLesson.module, nextLesson.id), field: nextField.title, lesson: nextLesson.title }
-      : null;
+  const studyHref = nextField && nextLesson ? learnHref(nextField.slug, nextLesson.module, nextLesson.id) : null;
 
   // "키우는 법" 안내: 처음 온 날과, 아직 아무것도 짓지 않았을 때(첫 정답 전)에는 펼쳐 둔다
   const guideSeen = townGuideSeen(jar.get(TOWN_GUIDE_COOKIE)?.value, townKey);
@@ -137,20 +109,20 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
         </div>
       </div>
 
-      {/* 콩 마을: 숲과 동물뿐인 야생에서 콩이 혼자 시작해, 문제를 풀 때마다 나무를 베고 돌을 캐 마을과 문명을 짓는다 */}
+      {/* 콩 마을: 텅 빈 들판에서 콩이 혼자 시작해, 문제를 맞혀 생긴 자원으로 무엇이든 원하는 곳에 짓는다 */}
       <PixelStage
         userName={userName}
         village={snapshot.village}
+        town={town}
+        gained={gained}
         greeting={greeting}
         sleepy={snapshot.sleepy}
-        affinities={affinities}
         now={now}
         townSeed={townSeed(townKey)}
-        jobs={jobs}
-        seenCookie={seenCookie}
+        incomeCookie={incomeCookie}
         storageKey={`kong-town:${townKey}`}
-        next={nextStudy}
-        guideOpen={!guideSeen || snapshot.xp === 0}
+        studyHref={studyHref}
+        guideOpen={!guideSeen || town.items.length === 0}
         guideCookie={guideSeen ? null : townGuideCookie(townKey)}
       />
 
@@ -184,7 +156,6 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
                 <article
                   key={field.slug}
                   data-kong-perch="field"
-                  data-kong-label={field.title}
                   className="glass-card glass-card-interactive relative flex flex-col justify-between overflow-hidden p-5"
                 >
                   <div
@@ -261,7 +232,6 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
               <div
                 key={field.slug}
                 data-kong-perch="field"
-                data-kong-label={field.title}
                 className="glass-card glass-card-interactive flex flex-col justify-between p-4"
               >
                 <div>
@@ -296,7 +266,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
 function PublicLanding() {
   const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
   const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
-  const fieldTitles = Object.fromEntries(FIELDS.map((f) => [f.slug, f.title]));
+  const checkUnits = Math.floor(REWARD_XP.check_pass / XP_PER_UNIT);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -312,7 +282,7 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">마을을 지으며</span> 배우세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 작은 콩이가 나무를 베고 돌을 캐 와, 숲과 동물뿐인 야생에 나만의 마을과 문명을 한 채씩 지어 갑니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 자원이 생기고, 그 자원으로 텅 빈 들판에 나만의 마을을 마음대로 지어 갑니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -332,26 +302,36 @@ function PublicLanding() {
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-mono font-bold text-ink">PIXEL VILLAGE BUILDER</span>
             <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
-              {`건물 ${BUILD_ORDER.length + FIELD_ORDER.length}채 · 문명 ${TOWN_TIERS.length}단계`}
+              {`짓기 ${BUILD_ITEMS.length}가지 · 시대 ${TOWN_TIERS.length}단계`}
             </span>
           </div>
           <div className="-mx-2 mt-3">
-            <TownShowcase fieldTitles={fieldTitles} />
+            <TownShowcase />
           </div>
-          <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
-            {RESOURCES.map((res) => (
-              <li key={res} className="flex items-center gap-1.5 text-[11px] leading-tight">
-                <ResourceIcon res={res} scale={1} />
+          <ol className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
+            {[
+              { title: "문제 맞히기", body: `한 문제에 자원 ${checkUnits}개부터` },
+              { title: "골라서 놓기", body: "무엇이든, 어디든" },
+              { title: "뚝딱뚝딱", body: "콩이와 친구들이 지어요" },
+            ].map((step, i) => (
+              <li key={step.title} className="flex items-start gap-1.5 text-[11px] leading-tight">
+                {i === 0 ? (
+                  <ResourceMark className="mt-px" />
+                ) : (
+                  <span aria-hidden="true" className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] font-mono text-[9px] font-bold text-ink">
+                    {i + 1}
+                  </span>
+                )}
                 <span className="min-w-0">
-                  <span className="font-semibold text-ink">{RESOURCE_INFO[res].name}</span>
-                  <span className="block text-[10px] text-ink-muted">{RESOURCE_HOW[res]}</span>
+                  <span className="font-semibold text-ink">{step.title}</span>
+                  <span className="block text-[10px] text-ink-muted">{step.body}</span>
                 </span>
               </li>
             ))}
-          </ul>
+          </ol>
           <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => t.name).join(" → ")}</p>
           <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-            처음엔 숲과 동물뿐인 야생에 콩이 혼자예요. 문제를 처음 맞힐 때마다 콩이가 나무를 베고 돌을 캐고 열매를 따 와 모닥불·천막·콩밭을 차례로 짓고, 집이 생기면 친구들이 이사 와요. 원시 시대에서 시작해 왕국·기계 시대를 지나 로켓을 쏘아 올리는 우주 시대까지 문명을 일궈요. 한 분야에서 {FIELD_BUILDING_XP} XP를 모으면 파이썬 학당 같은 그 분야 건물도 생겨요. 며칠 쉬어도 지은 건물은 그대로예요.
+            처음엔 텅 빈 들판에 콩이 혼자예요. 문제를 처음 맞힐 때마다 자원이 생기고(처음 {STARTER_RESOURCES}개는 선물), 그 자원으로 집·가게·나무·꽃·성·기차역·로켓까지 무엇이든 골라 원하는 자리에 놓으면 콩이와 친구들이 뚝딱뚝딱 지어요. 집을 지으면 친구가 이사 오고, 많이 지을수록 새 시대가 열려요. 마음에 안 들면 옮기거나 허물어도 자원은 그대로 돌아와요.
           </p>
         </div>
       </section>
@@ -369,7 +349,7 @@ function PublicLanding() {
           },
           {
             title: "재도전과 즉각 피드백",
-            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 곧바로 콩이가 숲에서 나무를 베고 돌을 캐 마을을 짓습니다.`,
+            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 곧바로 마을을 지을 자원이 생깁니다.`,
           },
         ].map((item) => (
           <div key={item.title} className="glass-card p-5">
