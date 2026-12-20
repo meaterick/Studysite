@@ -20,6 +20,9 @@ sudo touch "$SECURITY_LOG"
 sudo chown "root:$(id -gn)" "$SECURITY_LOG"
 sudo chmod 640 "$SECURITY_LOG"
 CONF=/etc/nginx/sites-available/aegis-ai-study.conf
+# 인증서 갱신 확인 파일(webroot). certbot이 webroot 방식이든 nginx 방식이든 80번 포트에서 찾을 수 있게 둔다.
+ACME_ROOT=/var/www/letsencrypt
+sudo install -d -m 755 "${ACME_ROOT}/.well-known/acme-challenge"
 LIVE="/etc/letsencrypt/live/${DOMAIN}"
 
 # /etc/letsencrypt/live는 root만 읽을 수 있어서, 러너 사용자로 [ -f ]를 하면 인증서가 있어도 "없음"이 된다.
@@ -27,6 +30,19 @@ LIVE="/etc/letsencrypt/live/${DOMAIN}"
 exists() { sudo test -f "$1"; }
 HAS_CERT=0
 if exists "${LIVE}/fullchain.pem" && exists "${LIVE}/privkey.pem"; then HAS_CERT=1; fi
+
+# Let's Encrypt가 http://도메인/.well-known/acme-challenge/<토큰> 을 가져가는 자리.
+# 이 위치가 없으면 요청이 HTTPS 리다이렉트나 앱으로 가서 404가 나고, 갱신이 실패해 인증서가 만료된다.
+# (certbot nginx 플러그인은 토큰별 정확 일치 위치를 잠시 더하므로 그쪽이 우선하고, 이 위치와 충돌하지 않는다.)
+acme_location() {
+  cat <<NGINX
+    location ^~ /.well-known/acme-challenge/ {
+        root ${ACME_ROOT};
+        default_type text/plain;
+        try_files \$uri =404;
+    }
+NGINX
+}
 
 common_server() {
   cat <<NGINX
@@ -132,7 +148,7 @@ server {
     listen [::]:80;
     server_name ${DOMAIN};
     server_tokens off;
-    # certbot 갱신(nginx 플러그인)이 /.well-known/acme-challenge/<토큰> 위치를 잠시 추가해 쓴다.
+$(acme_location)
     # \$host 대신 고정 DOMAIN을 써서 Host 헤더 기반 오픈 리다이렉트를 차단한다.
     location / {
         return 301 https://${DOMAIN}\$request_uri;
@@ -171,6 +187,7 @@ server {
     listen [::]:80;
     server_name ${DOMAIN};
 
+$(acme_location)
 $(common_server)
 }
 NGINX
