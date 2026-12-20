@@ -13,11 +13,9 @@
   (불빛 칸은 창문 불빛만 있어 밤에 위에 겹쳐 그린다)
 - 주민: public/sprites/town/villagers.png  9×12 칸 × 12동작, 콩 다섯 가지 줄 + 주인공 콩이(빨간 목도리) 줄
 - 나무·덤불·풀·들꽃: 가로로 [봄, 여름, 가을, 겨울] 네 칸
-- 콩이의 큰 나무: bigtree.png [봄, 여름, 가을, 겨울, 밤 불빛] 다섯 칸
 - 야생 바위: rock.png(작은 바위), boulder.png(큰 바위), crystal.png(숲을 꾸미는 수정 바위. 불빛 칸은 밤에 빛나는 수정)
-- 나르는 자원: goods.png(7×7 세 가지: 나무·돌·식량)
 - 공사장: scaffold.png(이어 붙이는 비계 무늬), site-piles.png(12×7 세 가지: 모아 온 나무·돌·식량 더미)
-- 베어 낸 자리: stump.png(그루터기), sapling.png(다시 자라는 어린나무, 네 계절), berries.png(덤불 열매)
+- 어린나무: sapling.png(네 계절)
 - 숲의 동물: rabbit.png(10×9 × 다섯 동작, 흰·갈색 두 줄), bird.png(7×6 × 네 동작, 파랑새·울새 두 줄),
   butterfly.png(5×4 × 두 동작, 노랑·분홍 두 줄)
 - 학문·기계·우주 시대: library, observatory, station, tower, lab, launchpad, rocket(건물 세 칸),
@@ -1548,69 +1546,6 @@ HOLLOW = hexc("#4a3226")
 BIGTREE_W, BIGTREE_H = 34, 42
 
 
-def draw_bigtree(season: str | None) -> Canvas:
-    """콩이의 큰 나무(34×42): 뭉게뭉게 잎 아래 굵은 줄기, 뿌리 사이에 동그란 나무 구멍 집.
-    season이 None이면 밤 불빛 칸(구멍 집이 따뜻하게 빛난다)."""
-    c = Canvas(BIGTREE_W, BIGTREE_H)
-    door = {(x, y) for y in range(33, 41) for x in range(14, 20)} - {(14, 33), (19, 33), (14, 34), (19, 34)}
-    if season is None:
-        for (x, y) in door - edge(door):
-            c.set(x, y, LIT_GLOW[1] if y > 36 else LIT_GLOW[0])
-        return c
-    # 줄기와 뿌리
-    trunk: Mask = set()
-    for y in range(18, 42):
-        spread = max(0, y - 35)
-        for x in range(12 - spread - (1 if y == 41 else 0), 22 + spread + (1 if y == 41 else 0)):
-            trunk.add((x, y))
-    flat(c, trunk, BARK[2])
-    for y in range(18, 42):
-        xs = sorted(x for (x, yy) in trunk if yy == y)
-        w = len(xs)
-        for i, x in enumerate(xs):
-            if (x, y) in edge(trunk):
-                continue
-            c.set(x, y, BARK[0] if i <= 1 else BARK[1] if i < w * 0.5 else BARK[2] if i < w - 2 else BARK[3])
-    for (x, y) in ((14, 28), (14, 29), (19, 31), (19, 32), (20, 26), (13, 35)):
-        c.set(x, y, BARK[3])
-    # 나무 구멍 문(둥근 아치)
-    flat(c, door, HOLLOW)
-    for (x, y) in door - edge(door):
-        c.set(x, y, hexc("#5c4030") if y < 36 else HOLLOW)
-    c.set(18, 38, BRASS[1])
-    # 잎 뭉치(계절): 아래로 늘어진 뭉게구름 모양
-    pal = CANOPY[season]
-    blobs = [
-        (17, 11, 13.6, 9.2), (6.2, 16.5, 5.8, 5.2), (27.8, 16.5, 5.8, 5.2),
-        (10.5, 20.5, 5.6, 4.2), (23.5, 20.5, 5.6, 4.2), (17, 4.8, 8.6, 4.8), (9, 7.5, 6, 5), (25, 7.5, 6, 5),
-    ]
-    m: Mask = set()
-    for (cx_, cy_, rx, ry) in blobs:
-        m |= ellipse(cx_, cy_, rx, ry)
-    m = {(x, y) for (x, y) in m if 0 <= x < BIGTREE_W and 0 <= y < 26}
-    paint(c, m, pal, (13, 8), (16, 12))
-    dots = {"spring": [PAPER[0], PINK[0]], "summer": [LEAF[0], ROOF[1]], "autumn": [SUNNY[1], ROOF[2]], "winter": [WHITE, SNOW[2]]}[season]
-    for (x, y) in m - edge(m):
-        r = h32(x, y, 77)
-        if r < 0.06:
-            c.set(x, y, dots[0])
-        elif r < 0.1:
-            c.set(x, y, dots[1])
-    # 잎 사이로 보이는 가지 끝
-    for (x, y) in ((16, 22), (17, 23), (18, 22)):
-        if (x, y) in m and (x, y) not in edge(m):
-            c.set(x, y, BARK[2])
-    if season == "winter":
-        # 뿌리 위에 쌓인 눈
-        for x in range(5, 30):
-            if 13 <= x <= 20:
-                continue
-            ys = [y for y in range(36, 42) if opaque(c, x, y)]
-            if ys and h32(x, 3, 9) < 0.8:
-                c.set(x, ys[0], SNOW[1])
-    return c
-
-
 def draw_rock() -> Building:
     """작은 바위(12×7): 돌을 캐는 곳."""
     b = Building(12, 7)
@@ -1942,21 +1877,6 @@ def butterfly_sheet() -> Canvas:
 # ─── 그루터기·어린나무·열매 ─────────────────────────────────────────
 
 
-def draw_stump() -> Building:
-    """그루터기(10×6): 베어 낸 나무 밑동. 잘린 면에 나이테가 보이고 뿌리가 땅을 붙잡는다."""
-    b = Building(10, 6)
-    rows = [
-        "..oooooo..",
-        ".oawwrwao.",
-        ".obaaaabo.",
-        ".ocbdbbdo.",
-        ".ocbdbbdo.",
-        "ocoodbodoo",
-    ]
-    stamp(b.c, 0, 0, rows, {"o": OL, "a": S.TIMBER[0], "w": S.TIMBER[1], "r": S.TIMBER[2], "b": BARK[1], "c": BARK[0], "d": BARK[2]})
-    return b
-
-
 def draw_sapling(season: str) -> Canvas:
     """어린나무(7×10): 베어 낸 자리에 다시 자라는 작은 나무."""
     c = Canvas(7, 10)
@@ -1977,38 +1897,11 @@ def draw_sapling(season: str) -> Canvas:
     return c
 
 
-def draw_berries() -> Canvas:
-    """덤불에 달린 빨간 열매(11×7, 덤불 위에 겹쳐 그린다)."""
-    c = Canvas(11, 7)
-    for (x, y) in ((2, 3), (5, 1), (7, 4), (8, 2)):
-        c.set(x, y, BERRY_HI)
-        c.set(x + 1, y, S.BERRY[1])
-        c.set(x, y + 1, S.BERRY[2])
-        c.set(x + 1, y + 1, S.BERRY[3])
-    return c
-
-
 BERRY_HI = hexc("#ffd6dc")
 
 
 # ─── 나르는 자원과 공사장 자원 더미(나무·돌·식량) ──────────────────────
 
-GOODS = [
-    [".......", ".ooooo.", "otxtTWo", "oxttrWo", "ottxTWo", ".ooooo.", "......."],
-    [".......", "..ooo..", ".oMMSo.", "oSSSSso", "oSSsSso", "osssdso", ".ooooo."],
-    ["...g...", ".oRoRo.", "oRRRRRo", "ooooooo", "oTtTtTo", ".otTto.", "..ooo.."],
-]
-GOODS_COLORS = {
-    "o": OL, "t": BARK[1], "T": S.TIMBER[1], "x": BARK[2], "W": S.TIMBER[0], "r": S.TIMBER[2],
-    "S": S.ROCK[1], "s": S.ROCK[2], "d": S.ROCK[3], "M": MOSS[1],
-    "R": S.BERRY[1], "g": hexc("#5fb85a"),
-}
-
-
-def draw_goods(i: int) -> Canvas:
-    c = Canvas(7, 7)
-    stamp(c, 0, 0, GOODS[i], GOODS_COLORS)
-    return c
 
 
 def draw_pile(kind: str) -> Canvas:
@@ -2401,13 +2294,12 @@ PREVIEW_BUILDERS = [
     lambda: frames_to_sheet([draw_swing(0), draw_swing(1)]), draw_telescope, draw_balloon,
     lambda: frames_to_sheet([draw_round_tree(s) for s in SEASONS]), lambda: frames_to_sheet([draw_pine(s) for s in SEASONS]),
     lambda: frames_to_sheet([draw_bush(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_bigtree(s) for s in SEASONS] + [draw_bigtree(None)]),
     draw_rock, draw_boulder, draw_crystal_rock,
     lambda: frames_to_sheet([draw_grass(s) for s in SEASONS]), lambda: frames_to_sheet([draw_wildflowers(s) for s in SEASONS]),
-    lambda: frames_to_sheet([draw_goods(i) for i in range(len(GOODS))]), draw_scaffold,
+    draw_scaffold,
     lambda: frames_to_sheet([draw_pile(k) for k in PILE_KINDS]),
     lambda: frames_to_sheet([draw_sparkle(0), draw_sparkle(1)]),
-    draw_stump, lambda: frames_to_sheet([draw_sapling(s) for s in SEASONS]), draw_berries,
+    lambda: frames_to_sheet([draw_sapling(s) for s in SEASONS]),
     rabbit_sheet, bird_sheet, butterfly_sheet,
     draw_library, draw_observatory, draw_station, draw_tower, draw_lab, draw_launchpad, draw_rocket,
     lambda: frames_to_sheet([draw_flame(0), draw_flame(1)]), draw_rails,
@@ -2460,7 +2352,6 @@ BUILDINGS = {
     "rock": draw_rock,
     "boulder": draw_boulder,
     "crystal": draw_crystal_rock,
-    "stump": draw_stump,
     "library": draw_library,
     "observatory": draw_observatory,
     "station": draw_station,
@@ -2489,15 +2380,12 @@ def main():
     outputs.append(save("tree-round.png", frames_to_sheet([draw_round_tree(s) for s in SEASONS])))
     outputs.append(save("tree-pine.png", frames_to_sheet([draw_pine(s) for s in SEASONS])))
     outputs.append(save("bush.png", frames_to_sheet([draw_bush(s) for s in SEASONS])))
-    outputs.append(save("bigtree.png", frames_to_sheet([draw_bigtree(s) for s in SEASONS] + [draw_bigtree(None)])))
     outputs.append(save("grass.png", frames_to_sheet([draw_grass(s) for s in SEASONS])))
     outputs.append(save("wildflowers.png", frames_to_sheet([draw_wildflowers(s) for s in SEASONS])))
-    outputs.append(save("goods.png", frames_to_sheet([draw_goods(i) for i in range(len(GOODS))])))
     outputs.append(save("scaffold.png", draw_scaffold()))
     outputs.append(save("site-piles.png", frames_to_sheet([draw_pile(k) for k in PILE_KINDS])))
     outputs.append(save("sparkle.png", frames_to_sheet([draw_sparkle(0), draw_sparkle(1)])))
     outputs.append(save("sapling.png", frames_to_sheet([draw_sapling(s) for s in SEASONS])))
-    outputs.append(save("berries.png", draw_berries()))
     outputs.append(save("rabbit.png", rabbit_sheet()))
     outputs.append(save("bird.png", bird_sheet()))
     outputs.append(save("butterfly.png", butterfly_sheet()))

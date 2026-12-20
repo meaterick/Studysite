@@ -98,14 +98,13 @@ try {
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
   assert.ok(landingHtml.includes("PIXEL VILLAGE BUILDER"), "public landing previews the village builder");
-  assert.ok(landingHtml.includes("콩이와 친구들이 숲을 일궈 마을을 짓는 모습"), "public landing shows a live village strip");
-  assert.ok(landingHtml.includes("문명 9단계"), "public landing names the nine civilization eras");
-  assert.ok(landingHtml.includes("바위 캐기"), "public landing explains the wood, stone and food resources");
+  assert.ok(landingHtml.includes("콩이와 친구들이 들판에 골라 놓은 것을 뚝딱뚝딱 짓는 마을"), "public landing shows a live village strip");
+  assert.ok(landingHtml.includes("가지 · 시대 9단계"), "public landing names the build list and the nine eras");
+  assert.ok(landingHtml.includes("골라서 놓기") && landingHtml.includes("옮기거나 허물어도"), "public landing explains free building");
+  for (const gone of ["바위 캐기", "나무 베기", "파이썬 학당"]) assert.ok(!landingHtml.includes(gone), `public landing no longer mentions ${gone}`);
   for (const sprite of [
     "/sprites/resources.png",
     "/sprites/town/villagers.png",
-    "/sprites/town/goods.png",
-    "/sprites/town/bigtree.png",
     "/sprites/town/rock.png",
     "/sprites/town/boulder.png",
     "/sprites/town/crystal.png",
@@ -113,9 +112,9 @@ try {
     "/sprites/town/wildflowers.png",
     "/sprites/town/scaffold.png",
     "/sprites/town/site-piles.png",
-    "/sprites/town/stump.png",
     "/sprites/town/sapling.png",
-    "/sprites/town/berries.png",
+    "/sprites/town/bakery.png",
+    "/sprites/town/launchpad.png",
     "/sprites/town/rabbit.png",
     "/sprites/town/bird.png",
     "/sprites/town/butterfly.png",
@@ -131,8 +130,19 @@ try {
   ]) {
     assert.equal((await request(sprite)).status, 200, `village sprite serves cleanly: ${sprite}`);
   }
-  // 콩알·간식·상점·낙하산 상자, 예전 한 가지 자원 더미는 새 마을에서 없어졌다
-  for (const gone of ["/sprites/materials.png", "/sprites/coin.png", "/sprites/treats.png", "/sprites/town/crates.png", "/sprites/town/parachute.png", "/sprites/town/site-pile.png"]) {
+  // 콩알·간식·상점·낙하산 상자, 예전 자원 더미, 콩이의 큰 나무·그루터기·덤불 열매·나르는 자원은 새 마을에서 없어졌다
+  for (const gone of [
+    "/sprites/materials.png",
+    "/sprites/coin.png",
+    "/sprites/treats.png",
+    "/sprites/town/crates.png",
+    "/sprites/town/parachute.png",
+    "/sprites/town/site-pile.png",
+    "/sprites/town/bigtree.png",
+    "/sprites/town/stump.png",
+    "/sprites/town/berries.png",
+    "/sprites/town/goods.png",
+  ]) {
     assert.equal((await request(gone)).status, 404, `removed village sprite is gone: ${gone}`);
   }
 
@@ -141,19 +151,17 @@ try {
   const hubHtml = await hubRes.text();
   assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
   assert.ok(hubHtml.includes("콩이네 마을"), "logged-in hub shows the hero's village");
-  assert.ok(hubHtml.includes("야생 숲") && hubHtml.includes("콩이 혼자 지내요"), "a new village starts in the wild with one hero");
-  assert.ok(hubHtml.includes("문제를 맞히면 모닥불을 피워요"), "the first project is lighting the campfire");
-  assert.ok(hubHtml.includes("모은 자원 나무 0/2"), "the hub shows the wood the campfire still needs");
-  assert.ok(hubHtml.includes("지금 짓는 건물의 공사 진행률"), "logged-in hub shows one construction progress bar");
+  assert.ok(hubHtml.includes("빈 들판") && hubHtml.includes("콩이 혼자 지내요"), "a new village starts as an empty meadow with one hero");
+  assert.ok(!hubHtml.includes("data-prop="), "nothing stands on a new learner's meadow, not even a tree");
+  assert.ok(hubHtml.includes("자원 6개로 무엇이든 지을 수 있어요"), "a new learner gets six starter resources to build anything");
+  assert.ok(hubHtml.includes(">짓기<"), "the box has a build button");
+  assert.ok(hubHtml.includes("다음 시대 · 원시 시대") && hubHtml.includes("자원 2개만큼 더 지으면 열려요"), "the box shows how far the next era is");
   // 처음 온 학습자도 무엇을 하면 되는지 안다: 다음 할 일 한 문장, 첫 레슨으로 가는 버튼, 펼쳐진 "키우는 법"
-  assert.ok(hubHtml.includes("문제 1개만 맞히면 모닥불을 피워요!"), "the box says what one right answer brings");
   assert.ok(hubHtml.includes("첫 문제 풀러 가기") && hubHtml.includes('href="/learn/'), "the box links straight to the first lesson");
-  assert.ok(hubHtml.includes("키우는 법") && hubHtml.includes("이렇게 자라요") && hubHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how the village grows and what to try");
-  // 나무·바위·동물·집은 마우스를 올리면 이름표가 뜨고 누르면 반응한다
-  assert.ok(
-    hubHtml.includes("눌러 보기") && hubHtml.includes('data-prop="bigtree"') && hubHtml.includes('class="town-tag"'),
-    "the town's trees, rocks and buildings can be hovered and tapped"
-  );
+  assert.ok(hubHtml.includes("키우는 법") && hubHtml.includes("이렇게 키워요") && hubHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how to build and what to try");
+  // 마을의 것들은 마우스를 올리면 이름표가 뜨고 누르면 반응한다
+  assert.ok(hubHtml.includes("눌러 보기") && hubHtml.includes('class="town-tag"'), "the town's things can be hovered and tapped");
+  for (const gone of ["야생 숲", "나무 베기", "모은 자원 나무", "공사 진행률"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
   for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
   assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
   assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("콩이 마을로 부르기"), "the hero can wander off from the info box");
@@ -192,7 +200,8 @@ try {
   assert.ok(splitHtml.includes('id="check-heading"'), "split lesson renders the check questions");
   assert.ok(splitHtml.includes('id="practice-heading"'), "split lesson renders the coding exercises");
   assert.ok(splitHtml.includes('id="predict-heading"'), "split lesson renders the output predictions");
-  assert.ok(splitHtml.includes("공사 현황"), "split lesson mounts the live village widget");
+  assert.ok(splitHtml.includes(": 쓸 수 있는 자원 "), "split lesson mounts the live village widget");
+  assert.equal(splitHtml.includes("공사 현황"), false, "the lesson widget no longer reports building progress");
   assert.ok(splitHtml.includes("실습 접기"), "split lesson includes collapsible workbench toggle");
 
   // Module project workspace renders cleanly at the new route without legacy upload controls.

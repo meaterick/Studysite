@@ -440,6 +440,23 @@ MIGRATIONS.push({ version: 13, name: "security-shield-v2", sql: `
   CREATE INDEX IF NOT EXISTS security_ip_history_time ON security_ip_history (at DESC, id DESC);
 ` });
 
+// v14: 학습자가 고른 자리에 하나씩 짓는 콩 마을. 마을에 놓인 것(종류·자리)과, 가장 크게 지었던 마을 규모(시대를 정한다)를 적는다.
+// town_seq는 마지막으로 매긴 번호다. 허문 것의 번호를 새로 놓은 것에 다시 쓰지 않는다(화면이 번호로 완공 축하를 기억한다).
+// 자원 잔액은 따로 적지 않고 "문제로 모은 자원 − 서 있는 것들에 든 자원"으로 계산한다(허물면 그대로 돌아온다).
+// 새 표·새 열만 더하므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
+MIGRATIONS.push({ version: 14, name: "town-items", sql: `
+  CREATE TABLE IF NOT EXISTS town_items (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    x INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, id)
+  ) WITHOUT ROWID;
+
+  ALTER TABLE character_state ADD COLUMN town_peak INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE character_state ADD COLUMN town_seq INTEGER NOT NULL DEFAULT 0;` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

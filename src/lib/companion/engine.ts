@@ -5,9 +5,9 @@ import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
 import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type RewardSourceKind, type VillageView } from "./rules";
 import { kstDayNumber } from "./time";
-import { FIELD_BUILDINGS, fieldBuilt, townChange, townProgress } from "./town";
+import { fitProblem, placeProblem, resourcesGained, townState, type PlaceProblem, type TownItem, type TownState } from "./town";
 
-/** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 큰 나무 그늘에서 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+/** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** character_state.character_id에 적는 값(마을 하나를 짓는 상태) */
@@ -31,8 +31,10 @@ export interface RewardEventItem {
 export interface CompanionSnapshot {
   village: VillageView;
   xp: number;
-  /** 문명 단계 번호(1 야생 숲 ~ 9 우주 시대) */
+  /** 열린 시대 번호(1 빈 들판 ~ 9 우주 시대) */
   tier: number;
+  /** 마을에 놓인 것과 자원 */
+  town: TownState;
   fieldAffinity: Record<string, number>;
   recentRewards: RewardEventItem[];
   lastActiveAt: string;
@@ -57,21 +59,23 @@ export interface RewardGrantResult {
 
 /**
  * 문항 통과 보상과 그에 이어 받은 모듈·분야 완주 보상을 합친 결과. 브라우저의 마을 위젯이 그대로 쓴다.
- * 무중단 배포 중에는 이전 버전 화면이 이 값을 받을 수 있으므로 예전 이름(snacks·gainedXp·totalXp)을 그대로 쓴다.
+ * 무중단 배포 중에는 이전 버전 화면이 이 값을 받을 수 있으므로 예전 이름(snacks·gainedXp·totalXp·completed…)을 그대로 둔다.
  */
 export interface CompanionReward {
   awarded: boolean;
-  /** 모아 온 자원(보상 종류)과 그 XP */
+  /** 받은 보상 종류와 그 XP */
   snacks: { kind: RewardSourceKind; xp: number }[];
   previousXp: number;
   totalXp: number;
   gainedXp: number;
-  /** 이번에 완공된 마을 건물 이름 */
+  /** 예전 화면용(이제 저절로 지어지는 건물이 없으므로 늘 빈 목록) */
   completed: string[];
-  /** 이번에 완공된 분야 건물 이름 */
   fieldBuildings: string[];
-  /** 이번에 커진 마을 단계 이름(없으면 null) */
   tierUp: string | null;
+  /** 이번에 생긴 자원 */
+  resources: number;
+  /** 지금 쓸 수 있는 자원 */
+  balance: number;
 }
 
 interface CharacterRow {
@@ -84,6 +88,15 @@ interface CharacterRow {
   unlocks_json: string;
   updated_at: string;
   nickname?: string;
+  town_peak?: number;
+  town_seq?: number;
+}
+
+/** 마을에 놓인 것과 자원(지금까지 모은 자원 − 서 있는 것들에 든 자원) */
+function loadTown(userId: string, row?: Pick<CharacterRow, "xp" | "town_peak">): TownState {
+  const state = row ?? get<Pick<CharacterRow, "xp" | "town_peak">>("SELECT xp, town_peak FROM character_state WHERE user_id = ?", userId);
+  const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
+  return townState(state?.xp ?? 0, items, state?.town_peak ?? 0);
 }
 
 function safeRecord<T>(raw: string | undefined, fallback: T): T {
@@ -105,7 +118,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
     xp_delta: number;
     created_at: string;
   }>(
-    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다: 숲에는 문제 → 모듈 완주 → 분야 완주 순으로 다녀온다.
+    // 같은 밀리초에 쌓인 보상(문제 + 모듈·분야 완주)은 큰 보상을 더 나중 것으로 본다(문제 → 모듈 완주 → 분야 완주 순).
     "SELECT source_kind, source_id, field_slug, xp_delta, created_at FROM reward_events WHERE user_id = ? ORDER BY created_at DESC, xp_delta DESC, source_kind DESC, source_id DESC LIMIT 6",
     userId
   );
@@ -121,10 +134,13 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
   )?.t ?? "";
   const lastMs = lastActive ? Date.parse(lastActive) : NaN;
 
+  const town = loadTown(userId, row ?? undefined);
+
   return {
     village: villageView(row?.nickname ?? "", xp),
     xp,
-    tier: townProgress(xp).tier.tier,
+    tier: town.era,
+    town,
     fieldAffinity: safeRecord<Record<string, number>>(row?.field_affinity_json, {}),
     recentRewards: recentRows
       .filter((r) => isRewardKind(r.source_kind))
@@ -193,20 +209,18 @@ export function grantCompanionReward(
     const unlocks = new Set<string>(safeRecord<string[]>(existing?.unlocks_json, []));
     unlocks.add(`field:${input.fieldSlug}`);
 
-    // stage 열에는 마을 단계(1~7)를 적는다.
+    // stage 열(예전 마을 단계)은 더 쓰지 않는다. 시대는 town_peak로 정한다.
     run(
       `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
-       VALUES (?, ?, ?, ?, ?, '{}', ?, ?)
+       VALUES (?, ?, ?, 1, ?, '{}', ?, ?)
        ON CONFLICT(user_id) DO UPDATE SET
          xp = excluded.xp,
-         stage = excluded.stage,
          field_affinity_json = excluded.field_affinity_json,
          unlocks_json = excluded.unlocks_json,
          updated_at = excluded.updated_at`,
       userId,
       VILLAGE_STATE_ID,
       nextXp,
-      townProgress(nextXp).tier.tier,
       JSON.stringify(affinity),
       JSON.stringify([...unlocks]),
       now
@@ -259,8 +273,8 @@ export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, mo
 }
 
 /**
- * 문항을 처음 통과했을 때 부르는 진입점: 자원 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
- * 이번에 완공된 건물·커진 마을 단계를 한 번에 돌려준다.
+ * 문항을 처음 통과했을 때 부르는 진입점: 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
+ * 이번에 생긴 마을 자원과 지금 쓸 수 있는 자원을 한 번에 돌려준다.
  */
 export function awardCompanionReward(
   userId: string,
@@ -274,19 +288,89 @@ export function awardCompanionReward(
   const milestones = checkAndGrantMilestones(userId, input.fieldSlug, input.moduleSlug);
   const granted = [first, ...milestones].filter((r) => r.awarded);
   const last = granted[granted.length - 1] ?? first;
-  const change = townChange(first.previousXp, last.totalXp);
-  const building = FIELD_BUILDINGS[input.fieldSlug];
-  const fieldDone = !!building && !fieldBuilt(first.fieldXp.before) && fieldBuilt(last.fieldXp.after);
+  const previousXp = first.previousXp;
+  const totalXp = Math.max(previousXp, last.totalXp);
   return {
     awarded: granted.length > 0,
     snacks: granted.map((r) => ({ kind: r.sourceKind, xp: r.xpDelta })),
-    previousXp: change.previousXp,
-    totalXp: change.totalXp,
-    gainedXp: change.gainedXp,
-    completed: change.completed,
-    fieldBuildings: fieldDone ? [building.name] : [],
-    tierUp: change.tierUp?.name ?? null,
+    previousXp,
+    totalXp,
+    gainedXp: totalXp - previousXp,
+    completed: [],
+    fieldBuildings: [],
+    tierUp: null,
+    resources: resourcesGained(previousXp, totalXp),
+    balance: loadTown(userId).balance,
   };
+}
+
+// ─── 마을 짓기: 놓기·옮기기·허물기 ─────────────────────────────────────
+
+/** 마을을 바꾼 결과. 바꾸지 못했으면 까닭(problem)과 지금 마을을 돌려준다 */
+export type TownEditResult =
+  | { ok: true; town: TownState; item: TownItem | null }
+  | { ok: false; problem: PlaceProblem | "missing"; town: TownState };
+
+export function getTownState(userId: string): TownState {
+  return loadTown(userId);
+}
+
+/** 마지막으로 매긴 번호와 가장 크게 지었던 마을 규모를 늘린다(둘 다 줄이지 않는다) */
+function raiseTownMarks(userId: string, seq: number, value: number, now: string): void {
+  run(
+    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, town_peak, town_seq)
+     VALUES (?, ?, 0, 1, '{}', '{}', '[]', ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       town_peak = MAX(character_state.town_peak, excluded.town_peak),
+       town_seq = MAX(character_state.town_seq, excluded.town_seq)`,
+    userId,
+    VILLAGE_STATE_ID,
+    now,
+    value,
+    seq
+  );
+}
+
+/** 짓기 목록의 것(kind)을 들판의 x(왼쪽 끝)에 놓는다. 시대·자원·자리를 서버에서 다시 확인한다 */
+export function placeTownItem(userId: string, kind: string, x: number): TownEditResult {
+  return tx(() => {
+    const town = loadTown(userId);
+    const problem = placeProblem(town, kind, x);
+    if (problem) return { ok: false as const, problem, town };
+    // 번호는 계속 늘어난다: 허문 것의 번호를 다시 쓰지 않는다
+    const maxId = get<{ m: number | null }>("SELECT MAX(id) AS m FROM town_items WHERE user_id = ?", userId)?.m ?? 0;
+    const seq = get<{ s: number | null }>("SELECT town_seq AS s FROM character_state WHERE user_id = ?", userId)?.s ?? 0;
+    const id = Math.max(maxId, seq) + 1;
+    const now = new Date().toISOString();
+    run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, ?, ?, ?, ?)", userId, id, kind, x, now);
+    const next = loadTown(userId);
+    raiseTownMarks(userId, id, next.value, now);
+    return { ok: true as const, town: next, item: { id, kind, x } };
+  });
+}
+
+/** 놓인 것을 다른 자리로 옮긴다(자원은 그대로) */
+export function moveTownItem(userId: string, id: number, x: number): TownEditResult {
+  return tx(() => {
+    const town = loadTown(userId);
+    const item = town.items.find((it) => it.id === id);
+    if (!item) return { ok: false as const, problem: "missing" as const, town };
+    const problem = fitProblem(town.items, item.kind, x, id);
+    if (problem) return { ok: false as const, problem, town };
+    run("UPDATE town_items SET x = ? WHERE user_id = ? AND id = ?", x, userId, id);
+    return { ok: true as const, town: loadTown(userId), item: { ...item, x } };
+  });
+}
+
+/** 놓인 것을 허문다(든 자원은 모두 돌아오고, 열린 시대는 그대로다) */
+export function removeTownItem(userId: string, id: number): TownEditResult {
+  return tx(() => {
+    const town = loadTown(userId);
+    const item = town.items.find((it) => it.id === id);
+    if (!item) return { ok: false as const, problem: "missing" as const, town };
+    run("DELETE FROM town_items WHERE user_id = ? AND id = ?", userId, id);
+    return { ok: true as const, town: loadTown(userId), item: null };
+  });
 }
 
 /** 콩이에게 이름을 지어 준다(마을 이름은 "이름네 마을"). 빈 이름이면 "콩이"로 돌아간다. 화면에 쓰이는 이름을 돌려준다. */

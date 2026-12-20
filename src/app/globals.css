@@ -1058,11 +1058,11 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 숲과 동물뿐인 야생에서 콩이 혼자 시작해,
-   문제를 맞힐 때마다 콩이와 친구들이 나무를 베고 돌을 캐고 열매를 따 와 마을과 문명을 짓는다.
+   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 텅 빈 들판에서 콩이 혼자 시작해,
+   학습자가 문제를 맞혀 생긴 자원으로 무엇이든 골라 원하는 곳에 놓으면 콩이와 친구들이 뚝딱뚝딱 짓는다.
    모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
    겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순(앉은 새 47 · 철길·기차 79 · 주민 80 · 토끼 86 · 나비·반딧불 98~99)
-   · 나는 새 130 · 나르는 자원 300 · 부스러기 340 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
+   · 나는 새 130 · 놓을 자리 그림자 200 · 부스러기 340 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
    띠 아래(상자 윗변 밑)는 잘려 보이지 않는다. 콩이가 상자 뒤로 숨을 때 이 경계로 쏙 내려간다.
    ────────────────────────────────────────────────────────────── */
 .town {
@@ -1163,25 +1163,12 @@ html[data-motion="full"] body:has(.journey) header {
 .town-bean[data-held="true"] {
   cursor: grabbing;
 }
-/* 콩이가 숲으로 갈 때: 상자 윗변 아래로 쏙 내려가 숨는다(띠 아래는 잘린다) */
+/* 콩이가 놀러 갈 때: 상자 윗변 아래로 쏙 내려가 숨는다(띠 아래는 잘린다) */
 .town-bean[data-duck="true"] {
   translate: 0 26px;
   opacity: 0;
 }
-/* 주민이 머리에 이고 나르는 자원(떨어뜨리면 그 자리 바닥에 놓인다) */
-.town-goods {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  z-index: 300;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.town-goods[data-mode="hidden"] {
-  visibility: hidden;
-}
-/* 숲의 동물: 토끼·새·나비는 그림 시트(줄마다 색), 반딧불은 빛나는 점 */
+/* 들판의 동물: 토끼·새·나비는 그림 시트(줄마다 색), 반딧불은 빛나는 점 */
 .town-critter {
   position: absolute;
   bottom: 0;
@@ -1227,16 +1214,11 @@ html[data-motion="full"] body:has(.journey) header {
 .town-train[data-on="true"] {
   opacity: 1;
 }
-/* 딴 열매, 베어 넘긴 나무, 날아간 로켓은 다시 자라거나 새로 설 때까지 보이지 않는다 */
-.town-s[data-picked="true"] {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.town-s[data-fell="true"],
+/* 날아간 로켓은 새 로켓이 설 때까지 보이지 않는다 */
 .town-s[data-launch="gone"] {
   opacity: 0;
 }
-/* 도끼질·곡괭이질·열매 따기 때 튀는 부스러기 */
+/* 망치질·눌러 보기 때 튀는 부스러기 */
 .town-chips {
   position: absolute;
   z-index: 340;
@@ -1331,6 +1313,146 @@ html[data-motion="full"] body:has(.journey) header {
 :root[data-theme="dark"] .town-tag {
   box-shadow: 0 0 0 1px rgb(255 253 247 / 0.28);
 }
+/* 짓기: 놓을 자리를 고를 때는 흐린 그림자와 바닥에 차지할 자리(초록은 놓을 수 있음, 빨강은 겹침)를 그린다.
+   옮기거나 허물 것을 고를 때는 고른 것에 테두리를, 옮기는 중인 것은 흐리게. 이때 주민은 누를 수 없다(뒤의 땅을 누른다) */
+.town[data-mode="place"] .town-scroll {
+  cursor: crosshair;
+}
+.town[data-mode="place"] .town-bean,
+.town[data-mode="edit"] .town-bean {
+  pointer-events: none;
+}
+.town-place {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+/* 놓을 자리의 그림자: 한 칸 테두리로 둘러 눈 덮인 겨울 그림도 잘 보인다(놓을 수 있으면 초록, 없으면 빨강) */
+.town-place .town-s {
+  opacity: 0.85;
+  filter: drop-shadow(2px 0 0 #3fb26a) drop-shadow(-2px 0 0 #3fb26a) drop-shadow(0 2px 0 #3fb26a) drop-shadow(0 -2px 0 #3fb26a);
+}
+.town-place[data-ok="false"] .town-s {
+  opacity: 0.6;
+  filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-40deg) brightness(0.95) drop-shadow(2px 0 0 #e0475b) drop-shadow(-2px 0 0 #e0475b)
+    drop-shadow(0 2px 0 #e0475b) drop-shadow(0 -2px 0 #e0475b);
+}
+.town-footprint {
+  position: absolute;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: #3fb26a;
+  box-shadow: 0 0 0 1px rgb(43 33 65 / 0.35);
+}
+.town-place[data-ok="false"] .town-footprint {
+  background: #e0475b;
+}
+.town [data-selected="true"] {
+  filter: brightness(1.06) drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--accent)) drop-shadow(0 2px 0 var(--accent))
+    drop-shadow(0 -2px 0 var(--accent));
+}
+.town .town-ghost[data-selected="true"] {
+  filter: grayscale(1) drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--accent)) drop-shadow(0 2px 0 var(--accent))
+    drop-shadow(0 -2px 0 var(--accent));
+}
+.town [data-moving="true"] {
+  opacity: 0.3;
+}
+/* 짓기 목록의 칸: 작은 그림 · 이름 · 드는 자원. 아직 열리지 않은 것은 그림자만, 자원이 모자란 것은 흐리게 */
+.town-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 7px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.town-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.town-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.town-card[data-state="short"] .town-card-art {
+  opacity: 0.5;
+}
+.town-card[data-state="locked"] {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.town-card[data-state="locked"]:hover {
+  transform: none;
+}
+.town-card[data-state="locked"] .town-card-art > span:first-child {
+  filter: brightness(0);
+  opacity: 0.16;
+}
+.town-card-art {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 44px;
+  align-items: flex-end;
+  justify-content: center;
+}
+.town-card-art-sm {
+  width: 40px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.town-card-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+}
+/* 새로 생긴 자원(+N)이 잠깐 반짝인다 */
+.town-wallet-fresh {
+  position: absolute;
+  top: -11px;
+  right: -8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffe27a;
+  color: #2b2141;
+  font: 700 11px/1.3 var(--font-mono-code), ui-monospace, monospace;
+  box-shadow: 0 0 0 1.5px #2b2141;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .town-wallet-fresh {
+    opacity: 1;
+  }
+}
+@keyframes town-fresh {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  8%,
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 .town-effect {
   position: absolute;
   z-index: 350;
@@ -1385,7 +1507,8 @@ html[data-motion="full"] body:has(.journey) header {
   content: "";
   position: absolute;
   bottom: -6px;
-  left: 50%;
+  /* 꼬리는 말하는 주민을 가리킨다(들판 끝에서 말풍선이 안쪽으로 비켜 서면 --tail만큼 옮긴다) */
+  left: calc(50% + var(--tail, 0px));
   width: 8px;
   height: 8px;
   translate: -50% 0;
@@ -1482,14 +1605,13 @@ html[data-motion="full"] body:has(.journey) header {
 }
 @media (prefers-reduced-motion: no-preference) {
   .town-s[data-shake="true"] {
-    animation: town-shake 0.32s linear infinite;
+    animation: town-shake 0.4s linear infinite;
   }
-  .town-s[data-fell="true"] {
-    animation: town-fell 0.9s cubic-bezier(0.55, 0, 0.9, 0.55) forwards;
+  .town-s[data-built="true"] {
+    animation: town-built 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
-  .town-s[data-grow="true"],
-  .town-regrow {
-    animation: town-grow 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  .town-wallet-fresh {
+    animation: town-fresh 6s ease-out forwards;
   }
   .town-critter[data-kind="firefly"] {
     animation: town-firefly 2.4s ease-in-out infinite;
@@ -1595,42 +1717,29 @@ html[data-motion="full"] body:has(.journey) header {
     opacity: 1;
   }
 }
+/* 망치질하는 동안 올라가는 건물이 살짝 들썩인다 */
 @keyframes town-shake {
   0%,
   100% {
-    rotate: 0deg;
     translate: 0 0;
   }
-  25% {
-    rotate: -2.5deg;
-    translate: -1px 0;
+  30% {
+    translate: 0 -1px;
   }
-  75% {
-    rotate: 2.5deg;
-    translate: 1px 0;
+  60% {
+    translate: 0 0.5px;
   }
 }
-@keyframes town-fell {
+/* 다 지으면 통 하고 튀어 오른다 */
+@keyframes town-built {
   0% {
-    rotate: 0deg;
-    opacity: 1;
+    scale: 1 0.82;
   }
-  75% {
-    opacity: 1;
+  55% {
+    scale: 1 1.08;
   }
   100% {
-    rotate: calc(var(--fall-dir, 1) * 84deg);
-    opacity: 0;
-  }
-}
-@keyframes town-grow {
-  0% {
-    scale: 0.2;
-    opacity: 0;
-  }
-  100% {
-    scale: 1;
-    opacity: 1;
+    scale: 1 1;
   }
 }
 @keyframes town-firefly {

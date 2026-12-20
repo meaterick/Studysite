@@ -67,7 +67,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
             </span>
           )}
         </nav>
-        <MiniCompanion initial={companion.village} />
+        <MiniCompanion initial={companion.village} balance={companion.town.balance} peak={companion.town.peak} />
       </div>
 
       <header className="mb-10">

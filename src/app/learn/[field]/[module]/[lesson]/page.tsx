@@ -444,7 +444,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         checkIds={checkIds}
         defaultTab={defaultTab}
         topRightActions={
-          <MiniCompanion initial={companion.village} />
+          <MiniCompanion initial={companion.village} balance={companion.town.balance} peak={companion.town.peak} />
         }
       />
     </ProgressProvider>

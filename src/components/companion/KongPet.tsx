@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import type { TownStripApi } from "./TownStrip";
-import { josa } from "@/lib/companion/rules";
 
 // 놀러 다니는 콩이: 평소에는 마을(정보 상자 윗변의 도트 마을)에서 지내다가, 한가할 때 가끔 마을에서 쏙 숨어
 // 화면에 보이는 분야 카드 위 빈자리로 빼꼼 나타난다. 거기서 걷고, 공부하고, 옆 카드로 폴짝 건너가다가
-// 마을로 돌아와 어디에 다녀왔는지 말한다(말은 마을 안의 콩이가 한다).
+// 마을로 돌아와 놀다 온 이야기를 한다(말은 마을 안의 콩이가 한다). 짓기를 열면 곧바로 마을로 돌아온다.
 // 서는 곳은 [data-kong-perch="field"] 요소(분야 카드)의 윗변이다. 좌표는 정보 상자([data-kong-perch="home"]) 기준이라 스크롤과 상관없다.
 // 화면의 글자·단추·카드는 절대 가리지 않는다: 머리 위가 비어 있는 자리에만 서고, 말풍선 없이 조용히 논다.
 // 마을에 있을 때는 이 그림이 보이지 않는다(마을 안의 콩이가 그 콩이다). 놀러 나간 콩이를 누르면 곧바로 마을로 돌아온다.
@@ -44,16 +43,13 @@ function pick<T>(list: T[]): T {
   return list[Math.floor(roll() * list.length)];
 }
 
-/** 분야 이름에서 괄호 설명을 뺀다. 예: "데이터 처리 (NumPy · pandas)" → "데이터 처리" */
-const shortTitle = (title: string) => title.replace(/\s*\(.*\)\s*$/, "");
-
-/** 분야 카드에 들렀다가 마을에 돌아와서 하는 말 */
-const BACK_LINES: ((title: string) => string)[] = [
-  (t) => `${t} 쪽에 놀러 갔다 왔어요!`,
-  (t) => `킁킁, ${t} 쪽에서 달콤한 열매 냄새가 났어요!`,
-  (t) => `${josa(t, "이/가")} 기다리고 있었어요.`,
-  (t) => `${josa(t, "을/를")} 풀면 나무를 베어 올게요!`,
-  (t) => `${t} 문제를 풀 때마다 마을이 한 뼘씩 자라요. 같이 해 볼까요?`,
+/** 카드 위에서 놀다가 마을에 돌아와서 하는 말 */
+const BACK_LINES = [
+  "저쪽에 놀러 갔다 왔어요!",
+  "킁킁, 저쪽에서 달콤한 냄새가 났어요!",
+  "구경 잘 했어요. 이제 뭘 지어 볼까요?",
+  "폴짝폴짝 뛰어다녔더니 신나요!",
+  "다녀왔어요! 마을이 그새 더 예뻐졌어요.",
 ];
 
 /** 서 있는 곳: 분야 카드 윗변의 가운데에서 몇 px 옆인지 */
@@ -100,9 +96,11 @@ export interface KongPetProps {
   heroName: string;
   /** 놀러 나간 콩이를 눌렀다(마을로 돌아온 뒤에 부른다) */
   onPoke: () => void;
+  /** 바뀔 때마다 놀러 나간 콩이가 곧바로 마을로 돌아온다(짓기를 열었을 때) */
+  recall?: number;
 }
 
-export default function KongPet({ api, heroName, onPoke }: KongPetProps) {
+export default function KongPet({ api, heroName, onPoke, recall = 0 }: KongPetProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const riseRef = useRef<HTMLSpanElement>(null);
   const puffRef = useRef<HTMLSpanElement>(null);
@@ -423,8 +421,7 @@ export default function KongPet({ api, heroName, onPoke }: KongPetProps) {
       const from = s.spot?.el;
       if (!(await duck()) || my !== s.token) return false;
       settleHome();
-      const title = from?.dataset.kongLabel;
-      api.current?.heroPop(title && roll() < 0.7 ? pick(BACK_LINES)(shortTitle(title)) : undefined);
+      api.current?.heroPop(from && roll() < 0.6 ? pick(BACK_LINES) : undefined);
       return true;
     };
 
@@ -509,6 +506,14 @@ export default function KongPet({ api, heroName, onPoke }: KongPetProps) {
       s.recall = null;
     };
   }, [api]);
+
+  // 짓기를 열면 놀러 나간 콩이가 마을로 돌아와 공사를 돕는다
+  const recallSeen = useRef(recall);
+  useEffect(() => {
+    if (recall === recallSeen.current) return;
+    recallSeen.current = recall;
+    st.current.recall?.();
+  }, [recall]);
 
   const hold = (on: boolean, kind: "hover" | "focus") => {
     st.current[kind] = on;

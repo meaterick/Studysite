@@ -1,10 +1,8 @@
 // 콩 마을 보상 규칙과 말. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다(DB·세션 접근 금지).
 //
 // - 경험치(XP)는 자동 채점 문항을 "처음" 맞힐 때만 쌓이고 절대 줄지 않는다(무처벌 원칙).
-// - 처음엔 나무와 풀, 동물뿐인 숲에 콩이 혼자 산다. 문제를 맞히면 그 XP만큼 콩이(와 친구들)가 일한다:
-//   5 XP가 일손 한 번이고, 한 번 일할 때마다 나무를 베거나 돌을 캐거나 열매를 따서 자원(나무·돌·식량) 하나를 모은다.
-// - 무엇을 모을지는 지금 짓는 건물에 무엇이 모자란지로 정해진다(town.ts의 BUILD_ORDER와 자원 장부).
-//   자원이 다 모이면 건물이 완공되고, 모닥불에서 시작한 마을이 왕국·기차역·로켓을 지닌 문명으로 자란다.
+// - 5 XP마다 마을 자원 1이 생긴다. 어느 분야의 어떤 문제인지는 상관없다.
+// - 자원으로 무엇을 어디에 지을지는 학습자가 정한다(town.ts의 짓기 목록·놓을 자리).
 
 export type RewardSourceKind =
   | "check_pass"
@@ -48,78 +46,32 @@ export function isRewardKind(value: string): value is RewardSourceKind {
 
 // ─── 자원 ────────────────────────────────────────────────────────
 
-/** 이만큼의 XP가 일손 한 번(자원 하나)이다. 보상 XP는 모두 5의 배수다 */
+/** 이만큼의 XP가 자원 1이다. 보상 XP는 모두 5의 배수다 */
 export const XP_PER_UNIT = 5;
 
-/** 숲에서 모으는 자원: 나무(나무를 벤다), 돌(바위를 캔다), 식량(열매를 따거나 콩밭에서 거둔다) */
+/** 자원 아이콘에 그리는 것: 나무·돌·식량(셋을 나란히 그려 "자원"을 나타낸다) */
 export type Resource = "wood" | "stone" | "food";
 
-/** 자원 표시 순서. resources.png와 town/goods.png·town/site-piles.png의 칸 순서와 같다 */
+/** 아이콘 순서. resources.png와 town/site-piles.png의 칸 순서와 같다 */
 export const RESOURCES: Resource[] = ["wood", "stone", "food"];
-
-export type ResourceCount = Record<Resource, number>;
 
 export interface ResourceInfo {
   name: string;
   /** public/sprites/resources.png 안의 순서(16×16 아이콘) */
   icon: number;
-  /** "나무를 베러"처럼 숲에 가는 까닭 */
-  errand: string;
-  /** "나무를 베었어요"처럼 모아 온 일 */
-  got: string;
-  /** "나무를 베고"처럼 이어 말할 때 */
-  and: string;
 }
 
 export const RESOURCE_INFO: Record<Resource, ResourceInfo> = {
-  wood: { name: "나무", icon: 0, errand: "나무를 베러", got: "나무를 베었어요", and: "나무를 베고" },
-  stone: { name: "돌", icon: 1, errand: "돌을 캐러", got: "돌을 캤어요", and: "돌을 캐고" },
-  food: { name: "식량", icon: 2, errand: "열매를 따러", got: "열매를 땄어요", and: "열매를 따고" },
+  wood: { name: "나무", icon: 0 },
+  stone: { name: "돌", icon: 1 },
+  food: { name: "식량", icon: 2 },
 };
-
-/** 콩밭이 생긴 뒤에는 식량을 열매 대신 콩밭에서 거둔다 */
-const FARM_FOOD: Pick<ResourceInfo, "errand" | "got" | "and"> = { errand: "콩을 거두러", got: "콩을 거뒀어요", and: "콩을 거두고" };
-
-/** 자원을 모으는 말(콩밭이 있으면 식량은 콩을 거둔다) */
-export function resourceWords(r: Resource, farm = false): Pick<ResourceInfo, "errand" | "got" | "and"> {
-  return r === "food" && farm ? FARM_FOOD : RESOURCE_INFO[r];
-}
 
 export const RESOURCE_SPRITE = { url: "/sprites/resources.png", size: 16, count: RESOURCES.length } as const;
 
-export function noResources(): ResourceCount {
-  return { wood: 0, stone: 0, food: 0 };
-}
-
-export function resourceTotal(c: ResourceCount): number {
-  return c.wood + c.stone + c.food;
-}
-
-/** 모은 자원 한 줄: "나무 +2 · 식량 +1" */
-export function resourceSummary(got: ResourceCount): string {
-  return RESOURCES.filter((r) => got[r] > 0)
-    .map((r) => `${RESOURCE_INFO[r].name} +${got[r]}`)
-    .join(" · ");
-}
-
-/** 모을 자원 한 줄: "나무 3 · 돌 2"(0개는 뺀다) */
-export function resourceList(c: ResourceCount): string {
-  return RESOURCES.filter((r) => c[r] > 0)
-    .map((r) => `${RESOURCE_INFO[r].name} ${c[r]}`)
-    .join(" · ");
-}
-
-/**
- * 레슨 알림 한 줄: "콩이가 나무를 베었어요! +10 XP",
- * 여러 자원이면 "콩이가 나무를 베고 돌을 캤어요! +25 XP"(나무 → 돌 → 식량 순서).
- */
-export function gatherToast(got: ResourceCount, gainedXp: number, heroName = "", farm = false): string {
-  const who = heroName ? `${josa(heroName, "이/가")} ` : "";
-  const xp = `+${Math.max(0, Math.floor(gainedXp))} XP`;
-  const kinds = RESOURCES.filter((r) => got[r] > 0);
-  if (kinds.length === 0) return `${who}숲에서 일하고 왔어요! ${xp}`;
-  const words = kinds.map((r, i) => (i === kinds.length - 1 ? resourceWords(r, farm).got : resourceWords(r, farm).and));
-  return `${who}${words.join(" ")}! ${xp}`;
+/** 받은 보상 XP로 생긴 자원 한 줄: "자원 +2" */
+export function resourceToast(units: number): string {
+  return `자원 +${Math.max(0, Math.floor(units)).toLocaleString("ko-KR")}`;
 }
 
 // ─── 주인공 이름 ─────────────────────────────────────────────────
@@ -149,7 +101,7 @@ export function villageNameOf(heroName: string): string {
   return `${heroName}네 마을`;
 }
 
-/** 브라우저 컴포넌트에 넘기는 마을 요약(나머지는 town.ts의 townProgress·planTown으로 계산한다) */
+/** 브라우저 컴포넌트에 넘기는 마을 이름 요약(마을 모습은 town.ts의 townState·planTown으로 계산한다) */
 export interface VillageView {
   /** 주인공 이름(지어 준 이름이 없으면 "콩이") */
   heroName: string;
@@ -216,59 +168,28 @@ export function josa(word: string, pair: JosaPair): string {
 // ─── 콩이의 말(무처벌 원칙: 쉬었다 와도 절대 탓하지 않는다) ─────────────────
 
 const TIER_LINES: Record<number, string[]> = {
-  1: [
-    "숲에서 혼자 지내요. 문제를 맞히면 나무를 베어 모닥불을 피울게요!",
-    "토끼랑 새들이 제 친구예요. 그래도 마을이 있으면 좋겠어요!",
-    "숲에는 나무도 돌도 열매도 가득해요. 무엇부터 지어 볼까요?",
-  ],
-  2: [
-    "모닥불이 따뜻해요. 천막을 치면 첫 친구가 온대요!",
-    "한 문제 한 문제가 나무 한 그루예요. 영차!",
-    "밤에도 모닥불 곁이라 하나도 안 무서워요.",
-  ],
-  3: [
-    "콩밭을 일궜어요! 이제 열매 대신 콩을 거둬요.",
-    "친구랑 같이 지으니까 금방이에요. 영차영차!",
-    "레슨 하나 끝낼 때마다 마을이 한 뼘씩 자라요.",
-  ],
+  1: ["텅 빈 들판이에요. 짓기를 눌러 무엇이든 지어 봐요!", "모닥불을 피우면 밤에도 따뜻할 거예요.", "나무를 심으면 새가 놀러 온대요!"],
+  2: ["모닥불이 따뜻해요. 천막을 치면 제가 먼저 이사할래요!", "장작더미를 쌓고 콩밭을 일궈 볼까요?", "어디에 무엇을 놓을지는 마음대로예요!"],
+  3: ["집을 하나 더 지으면 새 친구가 이사 와요!", "우물물이 시원하면 좋겠어요.", "꽃밭을 가꾸면 나비가 찾아와요."],
   4: [
     "빵 굽는 냄새가 솔솔! 마을이 북적이기 시작했어요.",
-    "새 친구가 이사 와서 일손이 늘었어요.",
-    "예전에 푼 문제를 다시 풀면 더 오래 기억난대요.",
+    "가로등을 세우면 밤길이 환해요.",
+    "마음에 안 들면 옮기거나 허물어도 괜찮아요. 자원은 그대로 돌아와요!",
   ],
-  5: [
-    "이층집이 늘어선 읍내가 됐어요. 다 공부 덕분이에요!",
-    "새로운 분야를 공부하면 그 분야 건물도 지어져요.",
-    "마을이 넓어지면서 숲이 조금씩 물러나요.",
-  ],
-  6: [
-    "별빛 성이 마을을 지켜 줘요. 함께 지어 줘서 고마워요!",
-    "이제 왕국이에요! 성벽 쌓느라 돌을 정말 많이 캤어요.",
-    "처음엔 저 혼자였는데, 왕국이 됐어요!",
-  ],
-  7: [
-    "책숲 도서관은 늘 조용하고 따뜻해요.",
-    "공부하는 마을답게 어디서나 책 읽는 친구가 보여요.",
-    "언젠가 별까지 닿을 수 있을까요?",
-  ],
-  8: [
-    "칙칙폭폭! 기차 소리가 들리면 신나요.",
-    "처음엔 나무 한 그루였는데, 이제 기차가 달려요!",
-    "기계가 늘어도 나무 베기는 제가 제일 잘해요.",
-  ],
-  9: [
-    "별까지 가는 길을 연구하고 있어요!",
-    "숲에서 시작한 마을이 우주를 꿈꿔요. 고마워요!",
-    "배운 것들이 마을 곳곳에서 반짝여요.",
-  ],
+  5: ["이층집이 늘어선 읍내가 됐어요!", "풍차가 빙글빙글 돌아요.", "연못을 파면 친구들이 낚시하러 가요."],
+  6: ["별빛 성을 지을 수 있대요. 어디에 지을까요?", "성벽을 쌓아 우리만의 왕국을 만들어요!", "처음엔 텅 빈 들판이었는데, 왕국이 됐어요!"],
+  7: ["도서관은 늘 조용하고 따뜻해요.", "천문대에서 별을 보면 마음이 반짝여요.", "언젠가 별까지 닿을 수 있을까요?"],
+  8: ["칙칙폭폭! 기차 소리가 들리면 신나요.", "열기구를 띄우면 하늘에서 마을이 보여요!", "처음엔 모닥불 하나였는데, 이제 기차가 달려요!"],
+  9: ["별빛 로켓을 만들 수 있어요!", "들판에서 시작한 마을이 우주를 꿈꿔요. 고마워요!", "이 마을은 전부 우리가 고른 자리에 지었어요!"],
 };
 
 export interface GreetingContext {
+  /** 열린 시대 번호 */
   tier: number;
-  xp: number;
+  /** 아직 아무것도 놓지 않았다 */
+  empty: boolean;
   /** 주인공 이름(비우면 "콩이") */
   heroName?: string;
-  topFieldTitle?: string;
   sleepy?: boolean;
   /** 날마다 다른 대사를 고르기 위한 값(예: 날짜 숫자). 서버·브라우저에서 같은 값을 써야 한다. */
   seed?: number;
@@ -277,25 +198,21 @@ export interface GreetingContext {
 /** 허브에 들어왔을 때 콩이가 하는 첫마디 */
 export function heroGreeting(ctx: GreetingContext): string {
   if (ctx.sleepy) return "쿨쿨… 새근새근… (눌러서 깨워 주세요)";
-  if (ctx.xp === 0) {
+  if (ctx.empty) {
     const name = sanitizeHeroName(ctx.heroName ?? "") || DEFAULT_HERO_NAME;
-    return `안녕하세요! 저는 ${josa(name, "이에요/예요")}. 문제를 맞히면 숲에서 나무를 베어 모닥불을 피울게요!`;
+    return `안녕하세요! 저는 ${josa(name, "이에요/예요")}. 여기는 텅 빈 들판이에요. 짓기를 눌러 무엇이든 원하는 곳에 지어 봐요!`;
   }
   const lines = TIER_LINES[ctx.tier] ?? TIER_LINES[1];
   const seed = Math.abs(Math.floor(ctx.seed ?? 0));
-  const pick = seed % (lines.length + (ctx.topFieldTitle ? 1 : 0));
-  if (ctx.topFieldTitle && pick === lines.length) {
-    return `요즘은 ${ctx.topFieldTitle} 공부 덕분에 일손이 바빠요!`;
-  }
-  return lines[pick];
+  return lines[seed % lines.length];
 }
 
 const POKE_LINES = [
   "헤헤, 간지러워요!",
   "목도리 예쁘죠? 헤헤",
   "같이 마을 만드니까 행복해요!",
-  "영차영차! 오늘도 나무 베는 중이에요",
-  "숲에서 아기 토끼를 봤어요!",
+  "영차영차! 오늘은 뭘 지어 볼까요?",
+  "들판에서 아기 토끼를 봤어요!",
   "꺄르르~",
 ];
 
