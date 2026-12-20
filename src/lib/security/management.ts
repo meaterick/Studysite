@@ -3,12 +3,13 @@ import { tx } from "../db";
 import { bumpSessionVersion, findUserById } from "../userStore";
 import { audit } from "./audit";
 import { DEFENSE_LEVELS, POLICY_MODES, type DefenseLevel, type PolicyMode } from "./catalog";
-import { forgetActor } from "./engine";
+import { forgetActor, forgetUserActor } from "./engine";
 import { logSecurityEvent } from "./events";
 import { acknowledgeIncident, closeIncident, containIncident, findIncident } from "./incidents";
 import { isBannableIp, normalizeIp } from "./ip";
 import { defenseState, formatExpiry, formatMinutes, saveDefenseState, setPolicyMode } from "./policy";
 import { activeIpRule, removeIpRule, RULE_MINUTES, saveIpRule } from "./rules";
+import { trustSshIp } from "./host";
 import { revokeUserSessions } from "./sessions";
 
 // 운영자 조치의 유일한 입구. 행위자는 매번 DB에서 관리자 여부를 다시 읽고, 폼에서 역할·행위자·출처를 받지 않는다.
@@ -103,8 +104,10 @@ function decideIncident(actorId: string, ownIp: string, id: string, decision: st
   };
   if (decision === "confirm") {
     acknowledgeIncident(id, actorId, note);
-    record("확인");
-    return { ok: true, message: "확인했습니다. 사건은 조용해지면 자동으로 닫힙니다." };
+    const sshLogin = incident.subject.startsWith("ssh-login:") && !!incident.ip;
+    if (sshLogin) trustSshIp(incident.ip!);
+    record(sshLogin ? "확인 · 이 IP의 SSH 로그인 신뢰" : "확인");
+    return { ok: true, message: sshLogin ? "확인했습니다. 이 IP의 다음 SSH 로그인은 기록만 합니다." : "확인했습니다. 사건은 조용해지면 자동으로 닫힙니다." };
   }
   if (decision === "resolve") {
     closeIncident(id, "resolved", actorId, note || "운영자 종료");
@@ -116,6 +119,7 @@ function decideIncident(actorId: string, ownIp: string, id: string, decision: st
     let released = false;
     if (incident.ip && activeIpRule(incident.ip)?.source === "auto") released = !!removeIpRule(incident.ip, actorId);
     if (incident.ip) forgetActor(incident.ip);
+    if (incident.subject.startsWith("user:")) forgetUserActor(incident.user_id);
     record(released ? "오탐 · 자동 차단 해제" : "오탐");
     return { ok: true, message: released ? "오탐으로 처리하고 자동 차단을 풀었습니다." : "오탐으로 처리했습니다." };
   }

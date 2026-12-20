@@ -172,6 +172,17 @@ test("security monitoring, incidents and automation", async (t) => {
     assert.deepEqual([brute.severity, brute.needs_review, brute.suggestion], ["critical", 1, "check_host"]);
     const root = findOpenIncident("ssh-login:203.0.113.21")!;
     assert.deepEqual([root.severity, root.needs_review], ["high", 1]);
+    // 확인하지 않은 IP는 두 번째 로그인에도 신뢰하지 않는다(무차별 대입 뒤 성공 IP 포함).
+    const again = { ...snapshot, checkedAt: new Date(Date.now() + 1500).toISOString(), sshEvents: [
+      { id: id(110), at: at(5000), ip: "203.0.113.20", outcome: "accepted", method: "password", root: false },
+      { id: id(111), at: at(4000), ip: "203.0.113.22", outcome: "accepted", method: "publickey", root: false }] };
+    fs.writeFileSync(file, JSON.stringify(again));
+    assert.equal(pollHostTelemetry(), 2);
+    assert.equal(findIncident(brute.id)!.needs_review, 1);
+    run("UPDATE security_incidents SET needs_review = 0 WHERE subject = 'ssh-login:203.0.113.22'");
+    fs.writeFileSync(file, JSON.stringify({ ...again, checkedAt: new Date(Date.now() + 1700).toISOString(), sshEvents: [{ id: id(112), at: at(3000), ip: "203.0.113.22", outcome: "accepted", method: "publickey", root: false }] }));
+    assert.equal(pollHostTelemetry(), 1);
+    assert.equal(findOpenIncident("ssh-login:203.0.113.22")!.needs_review, 1, "an unconfirmed IP is not trusted by its second login");
     assert.equal(applySecurityChange(owner.id, ownIp, form({ operation: "incident", id: root.id, decision: "confirm" })).ok, true);
 
     // 확인한 IP의 다음 로그인은 기록만 한다.

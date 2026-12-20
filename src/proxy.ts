@@ -11,7 +11,7 @@ import { decryptSession, encryptSession, SESSION_COOKIE, sessionCookieOptions, t
 
 const PUBLIC_IMAGE_PATHS = new Set(["/images/aegis-mark.svg", "/images/aegis-oauth-logo.png"]);
 const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/api/health"]);
-const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 위험 점수 제외";
+const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 단독으로는 차단하지 않음";
 
 type Auth = { payload: SessionPayload | null; check: SessionCheck | null };
 
@@ -32,9 +32,9 @@ async function authenticate(token: string | undefined): Promise<Auth> {
 // 실제 권한 확인은 각 페이지·서버 액션이 requireUser/requireAdmin으로 다시 한다 — Proxy는 1차 방어선일 뿐이다.
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  // 다른 사이트가 방문자의 브라우저로 보내게 한 요청(<img src="/.env">, 외부 폼 제출 등)은 거절·기록하되 점수에 넣지 않는다.
-  // 그렇지 않으면 공격자가 남의 브라우저로 학교·회사 IP 전체를 자동 차단시킬 수 있다. 공격 도구는 이 헤더를 보내지 않는다.
-  const ctx: SecurityContext = { ip: clientIp(req.headers), method: req.method, path: pathname, skipDetection: isBrowserInduced(req) };
+  // 다른 사이트가 방문자의 브라우저로 보내게 한 요청(<img src="/.env">, 외부 폼 제출 등)은 거절·기록하고 '유도 요청'(soft) 계열로 센다.
+  // 그래야 공격자가 남의 브라우저로 학교·회사 IP를 자동 차단시킬 수 없고, 이 헤더를 꾸민 도구도 점수에서 빠지지 않는다.
+  const ctx: SecurityContext = { ip: clientIp(req.headers), method: req.method, path: pathname, induced: isBrowserInduced(req) };
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   let auth: Auth | undefined;
   const session = async () => (auth ??= await authenticate(token));
@@ -54,13 +54,14 @@ export async function proxy(req: NextRequest) {
   // 2) 환경 파일·Git·관리 도구 탐색: 항상 404. 운영자 본인의 점검은 위험 점수에 넣지 않는다.
   const probe = inspectRequestPath(pathname);
   if (probe) {
-    recordSecurityEvent("probe", { ...ctx, status: 404, detail: `${probe.category} · ${probe.reason}${ctx.skipDetection ? ` · ${INDUCED_NOTE}` : ""}`, skipDetection: ctx.skipDetection || (await verifiedAdmin()) });
+    recordSecurityEvent("probe", { ...ctx, status: 404, detail: `${probe.category} · ${probe.reason}${ctx.induced ? ` · ${INDUCED_NOTE}` : ""}`, skipDetection: await verifiedAdmin() });
     return new NextResponse(null, { status: 404 });
   }
 
   // 3) 서비스가 쓰지 않는 메서드
   if (!["GET", "HEAD", "OPTIONS", "POST"].includes(req.method)) {
-    recordSecurityEvent("request_rejected", { ...ctx, status: 405, skipDetection: ctx.skipDetection || (await verifiedAdmin()) });
+    // 다른 출처의 페이지는 사전 요청(preflight) 없이 이런 메서드를 보낼 수 없다. 유도 헤더가 붙어 있어도 꾸민 것이다.
+    recordSecurityEvent("request_rejected", { ...ctx, induced: false, status: 405, skipDetection: await verifiedAdmin() });
     return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD, OPTIONS, POST", "Cache-Control": "no-store" } });
   }
 
@@ -70,7 +71,7 @@ export async function proxy(req: NextRequest) {
     const fetchSite = req.headers.get("sec-fetch-site");
     const validOrigin = origin === publicOrigin(req);
     if ((origin && !validOrigin) || fetchSite === "cross-site" || (!validOrigin && fetchSite !== "same-origin")) {
-      recordSecurityEvent("csrf_rejected", { ...ctx, status: 403, detail: ctx.skipDetection ? INDUCED_NOTE : "" });
+      recordSecurityEvent("csrf_rejected", { ...ctx, status: 403, detail: ctx.induced ? INDUCED_NOTE : "" });
       return new NextResponse(null, { status: 403 });
     }
   }

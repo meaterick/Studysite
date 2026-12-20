@@ -104,11 +104,11 @@ export function pollEdgeLog(): number {
       const current = edgeCursor();
       if (JSON.stringify(current) !== JSON.stringify(old)) return 0;
       for (const e of events) {
-        // 남의 사이트가 방문자 브라우저로 보내게 한 요청은 점수에 넣지 않는다(무고한 IP 차단 유도 방지).
-        if (e.induced) continue;
+        // 남의 사이트가 방문자 브라우저로 보내게 했을 수 있는 요청은 '유도 요청' 계열로 센다(무고한 IP 차단 유도 방지).
+        const context = { ip: e.ip, path: e.path, method: e.method, status: e.status, induced: e.induced };
         // 민감 경로 탐색은 Proxy가 이미 셌다. 배포 직후의 정적 파일 404는 공격이 아니다.
-        if (e.status === 404 && !e.probe && !isStaticAssetPath(e.path)) observeEdge("not_found", { ip: e.ip, path: e.path, method: e.method, status: e.status });
-        if (e.status === 429) observeEdge("rate_limited", { ip: e.ip, path: e.path, method: e.method, status: e.status });
+        if (e.status === 404 && !e.probe && !isStaticAssetPath(e.path)) observeEdge("not_found", context);
+        if (e.status === 429) observeEdge("rate_limited", context);
       }
       setMeta(KEY, JSON.stringify({ file, inode, offset: offset + consumed, checkedAt: new Date().toISOString(), processed: (old?.processed ?? 0) + events.length } satisfies Cursor));
       return events.length;

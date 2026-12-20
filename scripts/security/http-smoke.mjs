@@ -291,7 +291,7 @@ try {
   assert.ok(automationHtml.includes("자동 차단") && automationHtml.includes(scanner), "the automation log shows what the system did");
   assert.equal(automationHtml.includes("nginx 로그를 읽지 못합니다"), false, "collectors report before the first posture check, so a restart logs no false alarm");
 
-  // 다른 사이트가 방문자의 브라우저로 보내게 한 탐색은 404로 거절하되 그 방문자를 차단하지 않는다.
+  // 다른 사이트가 방문자의 브라우저로 보내게 한 탐색은 404로 거절하고 '유도 요청'으로 감시하되 그 방문자를 차단하지 않는다.
   for (let i = 0; i < 12; i++) assert.equal((await request(probes[i % 3], { ip: "203.0.113.87", headers: { "sec-fetch-site": "cross-site" } })).status, 404);
   assert.equal((await request("/", { ip: "203.0.113.87" })).status, 200, "a malicious page cannot get its visitors blocked");
 
@@ -307,7 +307,14 @@ try {
   }
   assert.equal(detected, true, "background nginx collector opens an incident");
   assert.equal((await request("/", { ip: "203.0.113.85" })).status, 200, "ordinary 404s never block on their own");
-  assert.equal(/data-incident-id=/.test(await (await request("/operator/security?view=incidents&filter=all&ip=203.0.113.86", { cookie: cookies.admin })).text()), false, "browser-induced nginx lines are not scored");
+  assert.equal((await request("/", { ip: "203.0.113.86" })).status, 200, "browser-induced nginx lines never block on their own");
+  assert.ok(visible(await (await request("/operator/security?view=incidents&filter=all&ip=203.0.113.87", { cookie: cookies.admin })).text()).includes("다른 사이트가 유도한 요청"), "induced requests are watched as their own family");
+  // Sec-Fetch-Site를 꾸며도 점수는 꺼지지 않는다: 다른 출처의 페이지는 preflight 없이 PUT·DELETE를 보낼 수 없다.
+  for (let i = 0; i < 12; i++) {
+    await request(probes[i % 3], { ip: "203.0.113.88", headers: { "sec-fetch-site": "cross-site" } });
+    await request(`/api/x${i}`, { ip: "203.0.113.88", method: i % 2 ? "PUT" : "DELETE", headers: { "sec-fetch-site": "cross-site" } });
+  }
+  assert.equal((await request("/", { ip: "203.0.113.88" })).status, 403, "a forged Sec-Fetch-Site header does not switch scoring off");
 
   for (const target of ["/%252eenv", "/.ssh/id_rsa", "/database.sqlite3"]) assert.equal((await request(target, { ip: "203.0.113.90" })).status, 404);
   assert.equal((await request("/", { ip: "203.0.113.90", method: "DELETE" })).status, 405);
@@ -330,7 +337,7 @@ try {
   const upgraded = await request("/", { cookie: cookies.legacy, ip: memberIp, headers: { "sec-fetch-dest": "document" } });
   assert.equal(upgraded.status, 200);
   assert.match(upgraded.headers.get("set-cookie") ?? "", /aegis_session=ey/, "legacy cookies are moved to the session registry");
-  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced request exemption, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
+  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but never blocked alone, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
 } catch (err) {
   console.error(output);
   throw err;

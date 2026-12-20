@@ -10,6 +10,8 @@ export interface SecurityContext {
   detail?: string;
   /** 탐지 점수에 넣지 않는다(검증된 운영자 요청·이미 거절한 요청) */
   skipDetection?: boolean;
+  /** 다른 사이트가 유도했을 수 있는 요청(Fetch Metadata). 점수를 '유도 요청' 계열로 센다. */
+  induced?: boolean;
   /** 신호가 실제로 생긴 시각(ms). 서버 로그처럼 늦게 읽는 출처에서 쓴다. */
   signalAt?: number;
 }
