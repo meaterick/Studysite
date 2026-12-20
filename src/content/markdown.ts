@@ -218,11 +218,12 @@ export type InlineToken =
 /**
  * Render simple inline markdown (**bold**, *italic*, `code`, $math$, [text](https://…), [text](/site/path)) into tokens.
  * 사이트 안 주소(/로 시작)는 레슨 참조 [[lesson:id]]를 풀어 쓴 결과다(src/content/course.ts).
+ * "//다른-사이트"·"/\다른-사이트"처럼 브라우저가 외부 주소로 읽는 형태는 링크로 만들지 않는다.
  */
 export function renderInline(text: string): InlineToken[] {
   const parts: InlineToken[] = [];
   const regex =
-    /(\*\*[^*]+\*\*|`[^`]+`|\$[^$\n]+\$|\[[^\]\n]+\]\((?:https?:\/\/|\/)[^)\s]*\)|\*(?=\S)[^*$\n]+?(?<=\S)\*)/g;
+    /(\*\*[^*]+\*\*|`[^`]+`|\$[^$\n]+\$|\[[^\]\n]+\]\((?:https?:\/\/|\/(?![\/\\]))[^)\s]*\)|\*(?=\S)[^*$\n]+?(?<=\S)\*)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(text)) !== null) {

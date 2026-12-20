@@ -7,25 +7,58 @@ import { performance } from "node:perf_hooks";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-security-cost-"));
 const edge = path.join(dir, "edge.log"), host = path.join(dir, "host.json");
-Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SESSION_SECRET: "isolated-security-cost-test-secret-32-characters", PUBLIC_ORIGIN: "https://study.example", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: host });
+Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: "production", SESSION_SECRET: "isolated-security-cost-test-secret-32-characters", PUBLIC_ORIGIN: "https://study.example", TRUST_PROXY: "1", SECURITY_NGINX_LOG: edge, SECURITY_HOST_TELEMETRY: host });
 fs.writeFileSync(edge, "");
 fs.writeFileSync(host, JSON.stringify({ version: 1, checkedAt: new Date().toISOString(), sshChecked: true, sshTruncated: false, sshEvents: [], firewalls: [] }));
-const { pollSecurityEdgeLog } = await import("../../src/lib/securityEdgeMonitor.ts");
-const { pollHostTelemetry, hostTelemetry } = await import("../../src/lib/hostTelemetry.ts");
+const { pollEdgeLog } = await import("../../src/lib/security/edge.ts");
+const { pollHostTelemetry, hostTelemetry } = await import("../../src/lib/security/host.ts");
+const { recordSecurityEvent } = await import("../../src/lib/security/signals.ts");
+const { flushSecurityEvents } = await import("../../src/lib/security/events.ts");
+const { blockingRule } = await import("../../src/lib/security/gate.ts");
+const { saveDefenseState } = await import("../../src/lib/security/policy.ts");
 const { run, all, tx, exec } = await import("../../src/lib/db.ts");
-pollSecurityEdgeLog(); pollHostTelemetry(); hostTelemetry();
-const counters = { transactions: 0, writes: 0, snapshotReads: 0 };
+saveDefenseState({ level: "normal", since: new Date().toISOString(), reason: "benchmark", pinnedUntil: new Date(Date.now() + 3600_000).toISOString(), pinnedBy: "benchmark" });
+pollEdgeLog(); pollHostTelemetry(); hostTelemetry();
+
+const counters = { transactions: 0, writes: 0, reads: 0, snapshotReads: 0 };
 const originalExec = DatabaseSync.prototype.exec, originalRead = fs.readFileSync;
 const scratch = new DatabaseSync(":memory:");
 const prototype = Object.getPrototypeOf(scratch.prepare("SELECT 1"));
-const originalRun = prototype.run;
-DatabaseSync.prototype.exec = function(sql) { if (/^BEGIN IMMEDIATE/.test(sql)) counters.transactions++; return originalExec.call(this, sql); };
-prototype.run = function(...values) { counters.writes++; return originalRun.apply(this, values); };
-fs.readFileSync = function(file, ...args) { if (file === host) counters.snapshotReads++; return originalRead.call(this, file, ...args); };
-const started = performance.now();
-for (let i = 0; i < 100; i++) { pollSecurityEdgeLog(); pollHostTelemetry(); hostTelemetry(); }
-const idle = { pollsPerSource: 100, ...counters, milliseconds: +(performance.now() - started).toFixed(2) };
-DatabaseSync.prototype.exec = originalExec; prototype.run = originalRun; fs.readFileSync = originalRead; scratch.close();
+const originalRun = prototype.run, originalGet = prototype.get, originalAll = prototype.all;
+const instrument = () => {
+  DatabaseSync.prototype.exec = function (sql) { if (/^BEGIN IMMEDIATE/.test(sql)) counters.transactions++; return originalExec.call(this, sql); };
+  prototype.run = function (...values) { counters.writes++; return originalRun.apply(this, values); };
+  prototype.get = function (...values) { counters.reads++; return originalGet.apply(this, values); };
+  prototype.all = function (...values) { counters.reads++; return originalAll.apply(this, values); };
+  fs.readFileSync = function (file, ...args) { if (file === host) counters.snapshotReads++; return originalRead.call(this, file, ...args); };
+};
+const restore = () => {
+  DatabaseSync.prototype.exec = originalExec; prototype.run = originalRun; prototype.get = originalGet; prototype.all = originalAll; fs.readFileSync = originalRead;
+};
+const measure = (label, fn) => {
+  Object.assign(counters, { transactions: 0, writes: 0, reads: 0, snapshotReads: 0 });
+  instrument();
+  const started = performance.now();
+  const extra = fn() ?? {};
+  const milliseconds = +(performance.now() - started).toFixed(2);
+  restore();
+  return { label, ...counters, milliseconds, ...extra };
+};
+
+// 1) 바뀐 것이 없을 때 수집 루프의 비용(쓰기 잠금·쓰기·스냅숏 재해석 없음이 목표).
+const idle = measure("idle polling ×100", () => { for (let i = 0; i < 100; i++) { pollEdgeLog(); pollHostTelemetry(); hostTelemetry(); } });
+// 2) 스캐너 1,000건: 점수·사건·차단까지 포함한 요청 경로 비용(기록은 메모리에서 묶었다가 한 번에 쓴다).
+const scanner = measure("1,000 probes from one IP", () => {
+  for (let i = 0; i < 1000; i++) recordSecurityEvent("probe", { ip: "203.0.113.90", path: ["/.env", "/.git/config", "/wp-login.php"][i % 3], status: 404 });
+  flushSecurityEvents();
+});
+// 3) 차단된 IP의 요청 10,000건: 메모리 스냅숏에서 판단(DB 조회 없음이 목표).
+const gate = measure("10,000 gate checks for a blocked IP", () => {
+  let blocked = 0;
+  for (let i = 0; i < 10000; i++) if (blockingRule("203.0.113.90")) blocked++;
+  return { blocked };
+});
+scratch.close();
 
 const now = new Date().toISOString();
 tx(() => {
@@ -37,4 +70,4 @@ const before = performance.now();
 for (let i = 0; i < 100; i++) all(query, ...params);
 const filteredQuery = { rowsStored: 10000, repetitions: 100, milliseconds: +(performance.now() - before).toFixed(2), plan: all("EXPLAIN QUERY PLAN " + query, ...params).map((p) => p.detail) };
 exec("PRAGMA wal_checkpoint(TRUNCATE)");
-console.log(JSON.stringify({ node: process.version, idle, filteredQuery }, null, 2));
+console.log(JSON.stringify({ node: process.version, idle, scanner, gate, filteredQuery }, null, 2));

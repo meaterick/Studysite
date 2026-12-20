@@ -381,11 +381,70 @@ MIGRATIONS.push({ version: 12, name: "companion-coins-and-shop", sql: `
   CREATE INDEX IF NOT EXISTS idx_companion_feedings_user ON companion_feedings (user_id, created_at DESC);
 ` });
 
-// v13: 학습자가 고른 자리에 하나씩 짓는 콩 마을. 마을에 놓인 것(종류·자리)과, 가장 크게 지었던 마을 규모(시대를 정한다)를 적는다.
+// 보안 시스템 v2(src/lib/security/). 표를 새로 더하기만 한다: 무중단 배포 중 겹친 이전 버전은 security_cases·
+// security_detection_windows를 계속 쓰고, 새 버전은 아래 표를 쓴다(예전 표는 보관 기한 정리로 비워진다).
+// - security_incidents: 위험 점수 엔진이 열고 스스로 닫는 사건. 운영자 판단이 필요한 것만 needs_review = 1.
+// - security_audit: 자동화와 운영자의 모든 보안 조치(누가·무엇을·왜).
+// - auth_sessions: 로그인 세션 등록부. 쿠키(JWT)의 sid는 SHA-256으로만 저장하고, 기기별 로그아웃·유휴 만료에 쓴다.
+MIGRATIONS.push({ version: 13, name: "security-shield-v2", sql: `
+  CREATE TABLE IF NOT EXISTS security_incidents (
+    id TEXT PRIMARY KEY,
+    subject TEXT NOT NULL,
+    ip TEXT NOT NULL DEFAULT '',
+    user_id TEXT NOT NULL DEFAULT '',
+    family TEXT NOT NULL,
+    title TEXT NOT NULL,
+    severity TEXT NOT NULL CHECK (severity IN ('warning', 'high', 'critical')),
+    status TEXT NOT NULL CHECK (status IN ('active', 'contained', 'resolved', 'dismissed')),
+    needs_review INTEGER NOT NULL DEFAULT 0,
+    review_reason TEXT NOT NULL DEFAULT '',
+    suggestion TEXT NOT NULL DEFAULT '',
+    score_peak REAL NOT NULL DEFAULT 0,
+    signals INTEGER NOT NULL DEFAULT 0,
+    evidence TEXT NOT NULL DEFAULT '',
+    response TEXT NOT NULL DEFAULT '',
+    first_at TEXT NOT NULL,
+    last_at TEXT NOT NULL,
+    closed_at TEXT NOT NULL DEFAULT '',
+    closed_by TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS security_incidents_open ON security_incidents (status, needs_review, last_at DESC);
+  CREATE INDEX IF NOT EXISTS security_incidents_review ON security_incidents (needs_review, last_at DESC);
+  CREATE INDEX IF NOT EXISTS security_incidents_subject ON security_incidents (subject, last_at DESC);
+  CREATE INDEX IF NOT EXISTS security_incidents_time ON security_incidents (last_at DESC);
+
+  CREATE TABLE IF NOT EXISTS security_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL DEFAULT '',
+    detail TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS security_audit_time ON security_audit (at DESC, id DESC);
+
+  CREATE TABLE IF NOT EXISTS auth_sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    ip TEXT NOT NULL DEFAULT '',
+    agent TEXT NOT NULL DEFAULT '',
+    revoked_at TEXT NOT NULL DEFAULT '',
+    revoked_reason TEXT NOT NULL DEFAULT ''
+  ) WITHOUT ROWID;
+  CREATE INDEX IF NOT EXISTS auth_sessions_user ON auth_sessions (user_id, last_seen_at DESC);
+  CREATE INDEX IF NOT EXISTS auth_sessions_expiry ON auth_sessions (expires_at);
+  CREATE INDEX IF NOT EXISTS security_ip_history_time ON security_ip_history (at DESC, id DESC);
+` });
+
+// v14: 학습자가 고른 자리에 하나씩 짓는 콩 마을. 마을에 놓인 것(종류·자리)과, 가장 크게 지었던 마을 규모(시대를 정한다)를 적는다.
 // town_seq는 마지막으로 매긴 번호다. 허문 것의 번호를 새로 놓은 것에 다시 쓰지 않는다(화면이 번호로 완공 축하를 기억한다).
 // 자원 잔액은 따로 적지 않고 "문제로 모은 자원 − 서 있는 것들에 든 자원"으로 계산한다(허물면 그대로 돌아온다).
 // 새 표·새 열만 더하므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
-MIGRATIONS.push({ version: 13, name: "town-items", sql: `
+MIGRATIONS.push({ version: 14, name: "town-items", sql: `
   CREATE TABLE IF NOT EXISTS town_items (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     id INTEGER NOT NULL,
@@ -396,8 +455,7 @@ MIGRATIONS.push({ version: 13, name: "town-items", sql: `
   ) WITHOUT ROWID;
 
   ALTER TABLE character_state ADD COLUMN town_peak INTEGER NOT NULL DEFAULT 0;
-  ALTER TABLE character_state ADD COLUMN town_seq INTEGER NOT NULL DEFAULT 0;
-` });
+  ALTER TABLE character_state ADD COLUMN town_seq INTEGER NOT NULL DEFAULT 0;` });
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
