@@ -8,10 +8,12 @@ export const SESSION_COOKIE = "aegis_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30일
 const SESSION_AUDIENCE = "meatericked:session";
 
-interface SessionPayload {
+export interface SessionPayload {
   uid: string;
   role: Role;
   sv?: number;
+  /** 세션 등록부(auth_sessions)의 무작위 id. DB에는 이 값의 해시만 있다. 없는 쿠키는 이전 버전이 발급한 것이다. */
+  sid?: string;
   [key: string]: unknown;
 }
 
@@ -44,7 +46,10 @@ export async function decryptSession(token: string | undefined): Promise<Session
     if (protectedHeader.typ !== "session") return null;
     if (typeof payload.uid !== "string" || !payload.uid || !["admin", "member"].includes(String(payload.role))) return null;
     const sv = typeof payload.sv === "number" && Number.isInteger(payload.sv) && payload.sv >= 1 ? payload.sv : 1;
-    return { ...(payload as unknown as SessionPayload), sv };
+    // sid가 있는데 형식이 틀리면 이전 버전 쿠키처럼 받아 주지 않고 거절한다.
+    if (payload.sid !== undefined && (typeof payload.sid !== "string" || !/^[A-Za-z0-9_-]{32,64}$/.test(payload.sid))) return null;
+    const sid = typeof payload.sid === "string" ? payload.sid : undefined;
+    return { uid: payload.uid, role: payload.role as Role, sv, ...(sid ? { sid } : {}) };
   } catch {
     return null;
   }

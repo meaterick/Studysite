@@ -58,7 +58,9 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: SITE_CSP },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), browsing-topics=()" },
+          // 다른 사이트가 연 창과 window.opener로 이어지지 않게 한다(로그인은 팝업이 아니라 전체 페이지 이동이라 영향 없음).
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },
       {

@@ -14,21 +14,26 @@ fs.writeFileSync(path.join(dir, "host-security.json"), JSON.stringify({ version:
   listeners: [{ protocol: "tcp", port: 53, scope: "all", process: "named" }, { protocol: "tcp", port: 3001, scope: "loopback", process: "node" }],
   tcpChecked: true, udpChecked: true, sshChecked: true, ssh: { passwordauthentication: "no" }, runnerIsRoot: false, runnerPasswordlessSudoAll: true }));
 const telemetryFile = path.join(dir, "telemetry.json");
-const sshBucket = Math.floor(Date.now() / 300_000) * 300_000;
 fs.writeFileSync(telemetryFile, JSON.stringify({ version: 1, checkedAt: new Date().toISOString(), sshChecked: true, sshTruncated: false,
-  sshEvents: Array.from({ length: 10 }, (_, i) => ({ id: i.toString(16).padStart(32, "0"), at: new Date(sshBucket + i).toISOString(), ip: "203.0.113.88", outcome: "failed", method: "password", root: false })),
+  sshEvents: Array.from({ length: 10 }, (_, i) => ({ id: i.toString(16).padStart(32, "0"), at: new Date(Date.now() - 60_000 + i).toISOString(), ip: "203.0.113.88", outcome: "failed", method: "password", root: false })),
   firewalls: [{ family: "ipv4", checked: true, policy: "ACCEPT", publicTcpPorts: [22, 80, 443, 3000], truncated: false,
     blockedIps: [{ ip: "89.176.0.185", position: 9, coverage: "unreachable", earlierAllowedPorts: [22, 80, 443] }] }] }));
 const env = { ...process.env, SECURITY_HOST_TELEMETRY: telemetryFile, GOOGLE_CLIENT_ID: "offline-test-client", GOOGLE_CLIENT_SECRET: "offline-test-client-secret", NODE_ENV: "production", DATA_DIR: dir, TRUST_PROXY: "1", SESSION_SECRET: "http-smoke-test-secret-with-more-than-32-characters", PUBLIC_ORIGIN: "https://study.example", ADMIN_EMAILS: "owner@example.com", SECURITY_NGINX_LOG: edgeFile, SECURITY_IP_ENFORCEMENT: "1" };
 const seeded = spawnSync(process.execPath, ["--conditions=react-server", "--import", "tsx", "-e", `
 (async()=>{
  const {findOrCreateGoogleUser}=require('./src/lib/userStore.ts');const {encryptSession}=require('./src/lib/session.ts');
+ const {createSession}=require('./src/lib/security/sessions.ts');
  const admin=await findOrCreateGoogleUser({email:'owner@example.com',subject:'smoke-owner',name:'Owner'});
  const member=await findOrCreateGoogleUser({email:'member@example.com',subject:'smoke-member',name:'Member'});
- const {createGoogleOAuthState,verifyGoogleOAuthState}=require('./src/lib/googleOAuth.ts');
- const {claimOAuthNonce}=require('./src/lib/securityRequestGuard.ts');
- const replay=await createGoogleOAuthState('/account'); const verified=await verifyGoogleOAuthState(replay); claimOAuthNonce(verified.nonce);
- console.log(JSON.stringify({replay,admin:await encryptSession({uid:admin.id,role:admin.role}),member:await encryptSession({uid:member.id,role:member.role})}));
+ const {startGoogleOAuthState}=require('./src/lib/googleOAuth.ts');
+ const {claimOAuthNonce}=require('./src/lib/security/guard.ts');
+ const {state:replay,nonce}=await startGoogleOAuthState('/account'); claimOAuthNonce(nonce);
+ const adminSid=createSession(admin.id,{ip:'203.0.113.200',agent:'Chrome · macOS'});
+ const memberSid=createSession(member.id,{ip:'203.0.113.201',agent:'Firefox · Windows'});
+ console.log(JSON.stringify({replay,
+   admin:await encryptSession({uid:admin.id,role:admin.role,sid:adminSid}),
+   member:await encryptSession({uid:member.id,role:member.role,sid:memberSid}),
+   legacy:await encryptSession({uid:member.id,role:member.role})}));
 })();`], { env, encoding: "utf8" });
 assert.equal(seeded.status, 0, seeded.stderr);
 const cookies = JSON.parse(seeded.stdout.trim());
@@ -45,11 +50,14 @@ const ownerIp = "203.0.113.200";
 const request = (pathname, { cookie, ip = ownerIp, ...init } = {}) => fetch(base + pathname, {
   redirect: "manual", ...init, headers: { "x-real-ip": ip, ...(cookie ? { cookie: `aegis_session=${cookie}` } : {}), ...init.headers },
 });
+const memberIp = "203.0.113.201";
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-function hiddenActionForm(html, policy = false, caseForm = false) {
-  for (const match of html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)) {
-    const body = match[1];
-    if (caseForm ? !body.includes('name="operation" value="case"') : policy ? !body.includes('name="operation" value="policy"') : !body.includes('name="reason"')) continue;
+const visible = (html) => html.replace(/<!--[\s\S]*?-->/g, "");
+/** 서버가 그린 보안 센터 폼(SecurityForm) 하나의 숨은 입력값($ACTION_ 메타데이터 포함). match로 어떤 폼인지 고른다. */
+function actionForm(html, match) {
+  for (const form of html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)) {
+    const body = form[1];
+    if (!match(body)) continue;
     const data = new FormData();
     for (const input of body.matchAll(/<input\b([^>]+)>/g)) {
       const a = Object.fromEntries([...input[1].matchAll(/([\w:$-]+)="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]));
@@ -58,14 +66,23 @@ function hiddenActionForm(html, policy = false, caseForm = false) {
     assert.ok([...data.keys()].some((k) => k.startsWith("$ACTION_")), "server-rendered action metadata");
     return data;
   }
-  throw new Error("Management form not rendered");
+  throw new Error("Security form not rendered");
 }
-async function manage(values, cookie = cookies.admin) {
-  const html = await (await request("/operator/security?view=blocked", { cookie: cookies.admin })).text();
-  const data = hiddenActionForm(html, values.operation === "policy");
+const FORMS = {
+  manual: { view: "rules", match: (b) => b.includes('name="reason"') },
+  unblock: { view: "rules&mode=all", match: (b) => b.includes('name="operation" value="unblock"') },
+  policy: { view: "automation", match: (b) => b.includes('name="operation" value="policy"') },
+  incident: { view: "incidents&filter=all", match: (b) => b.includes('name="operation" value="incident"') },
+};
+/** 관리자 화면에서 폼을 받아 값만 바꿔 일반 폼 제출(자바스크립트 없이)로 보낸다. cookie를 바꾸면 다른 사용자의 재전송이 된다. */
+async function manage(form, values, { cookie = cookies.admin, ip = ownerIp } = {}) {
+  const url = `/operator/security?view=${FORMS[form].view}`;
+  const html = await (await request(url, { cookie: cookies.admin })).text();
+  const data = actionForm(html, FORMS[form].match);
   for (const [key, value] of Object.entries(values)) data.set(key, value);
-  return request("/operator/security?view=blocked", { cookie, method: "POST", headers: { origin: env.PUBLIC_ORIGIN, "x-forwarded-host": "study.example" }, body: data });
+  return request(url, { cookie, ip, method: "POST", headers: { origin: env.PUBLIC_ORIGIN, "x-forwarded-host": "study.example" }, body: data });
 }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   let ready = false;
@@ -202,98 +219,125 @@ try {
   const fresh = await request("/operator/security", { cookie: cookies.admin, headers: { "x-nonce": "attacker", "content-security-policy": "script-src 'unsafe-inline'" } });
   assert.notEqual(fresh.headers.get("content-security-policy"), csp, "unique nonce per request");
   assert.equal(fresh.headers.get("content-security-policy").includes("nonce-attacker"), false);
-  assert.ok(html.includes("현재 차단된 IP"));
-  for (const view of ["blocked", "events", "edge", "host", "alerts", "ssh"]) {
+  assert.ok(html.includes("보안 센터") && html.includes("확인이 필요한 일"), "overview shows what needs a human");
+
+  // 모든 화면(이전 주소 포함): 관리자만 열 수 있다.
+  const views = ["overview", "incidents", "rules", "events", "events&source=nginx", "events&source=ssh", "posture", "automation", "blocked", "alerts", "host", "edge", "ssh"];
+  for (const view of views) {
     const response = await request(`/operator/security?view=${view}`, { cookie: cookies.admin });
     assert.equal(response.status, 200, view);
-    const body = await response.text();
-    if (view === "host") { assert.ok(body.includes("서버 전체 권한으로 확대 가능")); assert.ok(body.includes("named")); assert.ok(body.includes("도달하지 못함")); }
-    if (view === "ssh") assert.ok(body.includes("203.0.113.88"));
-    assert.equal((await request(`/operator/security?view=${view}`, { cookie: cookies.member })).status, 307, `member cannot access ${view}`);
+    const body = visible(await response.text());
+    if (view === "posture" || view === "host") { assert.ok(body.includes("서버 전체 권한으로 확대 가능")); assert.ok(body.includes("named")); assert.ok(body.includes("도달하지 못함")); }
+    if (view === "events&source=ssh" || view === "ssh") assert.ok(body.includes("203.0.113.88"));
+    if (view === "rules" || view === "blocked") { assert.ok(body.includes("현재 IP " + ownerIp)); assert.ok(body.includes("차단·허용 변경 이력")); assert.ok(body.includes("거절한 요청 · 24시간")); }
+    if (view === "automation") assert.ok(body.includes('name="operation" value="policy"') && body.includes("균형(권장)"));
+    assert.equal((await request(`/operator/security?view=${view}`, { cookie: cookies.member, ip: memberIp })).status, 307, `member cannot access ${view}`);
   }
-  const blockedHtml = await (await request("/operator/security?view=blocked", { cookie: cookies.admin })).text();
-  assert.ok(blockedHtml.includes("자동 차단 사용") || blockedHtml.includes("새 자동 차단 중지"));
-  assert.ok(blockedHtml.replace(/<!--[\s\S]*?-->/g, "").includes("현재 IP " + ownerIp));
   assert.equal((await request("/operator/security")).status, 307);
-  assert.equal((await request("/operator/security", { cookie: cookies.member })).status, 307);
 
+  // 운영자 수동 차단·허용, 본인 IP 보호, 학습자 재전송 거절.
   const target = "203.0.113.81";
-  const values = { operation: "deny", ip: target, minutes: "60", reason: "HTTP smoke manual ban" };
-  const saved = await manage(values);
+  const values = { operation: "block", ip: target, minutes: "60", reason: "HTTP smoke manual ban" };
+  const saved = await manage("manual", values);
   assert.equal(saved.status, 200);
   assert.ok((await saved.text()).includes("HTTP smoke manual ban"));
   assert.equal((await request("/", { ip: target })).status, 403);
   assert.equal((await request("/_next/static/fixture.js", { ip: target })).status, 403);
-  assert.equal((await request("/operator/security", { ip: target, cookie: cookies.admin })).status, 200);
-  const rulePage = await (await request(`/operator/security?view=blocked&ip=${target}`, { cookie: cookies.admin })).text();
-  assert.ok(rulePage.includes("차단 해제"));
-  assert.ok(rulePage.includes("거절한 요청 · 24시간"));
-  assert.ok(rulePage.includes("HTTP smoke manual ban"));
-  await manage({ ...values, operation: "allow", reason: "HTTP smoke allow" });
+  assert.equal((await request("/operator/security", { ip: target, cookie: cookies.admin })).status, 200, "a verified admin is never locked out");
+  const rulePage = visible(await (await request(`/operator/security?view=rules&q=${target}`, { cookie: cookies.admin })).text());
+  assert.ok(rulePage.includes("차단 해제") && rulePage.includes("HTTP smoke manual ban") && rulePage.includes(`data-rule-ip="${target}"`));
+  await manage("manual", { ...values, operation: "allow", reason: "HTTP smoke allow" });
   assert.equal((await request("/", { ip: target })).status, 200);
-  await manage({ ...values, operation: "deny", ip: ownerIp });
-  assert.equal((await request("/", { ip: ownerIp })).status, 200, "own IP cannot be banned");
-  await manage({ ...values, ip: "203.0.113.82" }, cookies.member);
-  assert.equal((await request("/", { ip: "203.0.113.82" })).status, 200, "member action replay cannot ban");
-  await manage({ operation: "policy", enabled: "0" });
-  const probes = ["/.env", "/.git/config", "/wp-login.php"];
-  for (let i = 0; i < 12; i++) await request(probes[i % 3], { ip: "203.0.113.83" });
-  assert.equal((await request("/", { ip: "203.0.113.83" })).status, 200, "monitor-only policy");
-  await manage({ operation: "policy", enabled: "1" });
-  const scanner = "203.0.113.84";
-  for (let i = 0; i < 10; i++) assert.equal((await request(probes[i % 3], { ip: scanner })).status, 404);
-  assert.equal((await request("/", { ip: scanner })).status, 403);
-  const alertUrl = `/operator/security?view=alerts&ip=${scanner}`;
-  const caseList = await (await request(alertUrl, { cookie: cookies.admin })).text();
-  const caseId = caseList.match(/data-case-id="([a-f0-9]{24})"/)?.[1];
-  assert.ok(caseId, "case can be selected from the response list");
-  assert.equal(caseList.includes('name="operation" value="case"'), false, "list does not render a form/history for every case");
-  const selectedUrl = alertUrl + "&case=" + caseId;
-  const caseHtml = await (await request(selectedUrl, { cookie: cookies.admin })).text();
-  assert.ok(caseHtml.includes("탐지·대응"));
-  const review = hiddenActionForm(caseHtml, false, true);
-  review.set("status", "resolved"); review.set("note", "HTTP smoke case review");
-  const reviewed = await request(selectedUrl, { cookie: cookies.admin, method: "POST", headers: { origin: env.PUBLIC_ORIGIN, "x-forwarded-host": "study.example" }, body: review });
-  assert.equal(reviewed.status, 200);
-  const reviewedHtml = await (await request(`/operator/security?view=alerts&status=resolved&ip=${scanner}&case=${caseId}`, { cookie: cookies.admin })).text();
-  assert.ok(reviewedHtml.includes("HTTP smoke case review"));
-  const forged = hiddenActionForm(reviewedHtml, false, true);
-  forged.set("status", "dismissed"); forged.set("note", "member-forged-review");
-  await request(selectedUrl, { cookie: cookies.member, method: "POST", headers: { origin: env.PUBLIC_ORIGIN, "x-forwarded-host": "study.example" }, body: forged });
-  const unchanged = await (await request(`/operator/security?view=alerts&status=resolved&ip=${scanner}&case=${caseId}`, { cookie: cookies.admin })).text();
-  assert.equal(unchanged.includes("member-forged-review"), false);
-  assert.ok(unchanged.includes("HTTP smoke case review"));
-  await manage({ operation: "remove", ip: scanner });
-  assert.equal((await request("/", { ip: scanner })).status, 200);
+  await manage("manual", { ...values, ip: ownerIp });
+  assert.equal((await request("/", { ip: ownerIp })).status, 200, "own IP cannot be blocked");
+  await manage("manual", { ...values, ip: "203.0.113.82" }, { cookie: cookies.member, ip: memberIp });
+  assert.equal((await request("/", { ip: "203.0.113.82" })).status, 200, "member action replay cannot block");
+  await manage("unblock", { ip: target });
+  assert.ok(!visible(await (await request(`/operator/security?view=rules&mode=all&q=${target}`, { cookie: cookies.admin })).text()).includes(`data-rule-ip="${target}"`));
 
-  const historyHtml = await (await request(`/operator/security?view=blocked&ip=${scanner}`, { cookie: cookies.admin })).text();
-  assert.ok(historyHtml.includes("차단·허용 변경 이력"));
-  assert.ok(historyHtml.includes("해제"));
+  // 감시만 정책: 차단하지 않고 운영자 확인 목록에 올린다.
+  const probes = ["/.env", "/.git/config", "/wp-login.php"];
+  await manage("policy", { mode: "monitor" });
+  for (let i = 0; i < 8; i++) assert.equal((await request(probes[i % 3], { ip: "203.0.113.83" })).status, 404);
+  assert.equal((await request("/", { ip: "203.0.113.83" })).status, 200, "monitor-only policy");
+  const review = visible(await (await request("/operator/security?view=incidents&filter=review&ip=203.0.113.83", { cookie: cookies.admin })).text());
+  assert.ok(/data-incident-id="[a-f0-9]{24}"/.test(review) && review.includes("감시만"), "the operator is asked to decide");
+  await manage("policy", { mode: "balanced" });
+
+  // 균형 정책: 스캐너는 6번째 탐색에서 자동 차단되고, 사건은 '자동 차단됨'으로 남는다.
+  const scanner = "203.0.113.84";
+  for (let i = 0; i < 6; i++) assert.equal((await request(probes[i % 3], { ip: scanner })).status, 404);
+  assert.equal((await request("/", { ip: scanner })).status, 403);
+  const contained = visible(await (await request(`/operator/security?view=incidents&filter=contained&ip=${scanner}`, { cookie: cookies.admin })).text());
+  const incidentId = contained.match(/data-incident-id="([a-f0-9]{24})"/)?.[1];
+  assert.ok(incidentId && contained.includes("자동 차단 15분"), "automatic containment is recorded on the incident");
+  // 학습자가 관리자 폼을 재전송해도 사건이 바뀌지 않는다.
+  await manage("incident", { id: incidentId, decision: "dismiss", note: "member-forged-review" }, { cookie: cookies.member, ip: memberIp });
+  assert.equal((await request("/", { ip: scanner })).status, 403);
+  // 운영자의 '오탐 처리'는 사건을 닫고 자동 차단을 푼다.
+  const dismissed = await manage("incident", { id: incidentId, decision: "dismiss", note: "HTTP smoke false positive" });
+  assert.equal(dismissed.status, 200);
+  assert.equal((await request("/", { ip: scanner })).status, 200);
+  const closed = visible(await (await request(`/operator/security?view=incidents&filter=closed&ip=${scanner}`, { cookie: cookies.admin })).text());
+  assert.ok(closed.includes("HTTP smoke false positive") && !closed.includes("member-forged-review"));
+  const historyHtml = visible(await (await request(`/operator/security?view=rules&hip=${scanner}`, { cookie: cookies.admin })).text());
+  assert.ok(historyHtml.includes("차단·허용 변경 이력") && historyHtml.includes("해제") && historyHtml.includes("설정"));
   const changesHtml = await (await request("/operator/security?view=events&group=changes", { cookie: cookies.admin })).text();
   assert.ok(changesHtml.includes("HTTP smoke manual ban"));
-  const alertsHtml = await (await request("/operator/security?view=events&group=detections", { cookie: cookies.admin })).text();
-  assert.equal(alertsHtml.includes("HTTP smoke manual ban"), false, "detection view excludes management changes");
+  const detectionsHtml = await (await request("/operator/security?view=events&group=detections", { cookie: cookies.admin })).text();
+  assert.equal(detectionsHtml.includes("HTTP smoke manual ban"), false, "detection view excludes management changes");
+  assert.ok(detectionsHtml.includes("위협 자동 차단"));
+  const automationHtml = visible(await (await request("/operator/security?view=automation", { cookie: cookies.admin })).text());
+  assert.ok(automationHtml.includes("자동 차단") && automationHtml.includes(scanner), "the automation log shows what the system did");
+  assert.equal(automationHtml.includes("nginx 로그를 읽지 못합니다"), false, "collectors report before the first posture check, so a restart logs no false alarm");
 
-  fs.appendFileSync(edgeFile, Array.from({ length: 20 }, (_, i) => JSON.stringify({ at: new Date().toISOString(), ip: "203.0.113.85", method: "GET", path: `/unknown/${i}?code=not-stored`, status: 404 }) + "\n").join(""));
+  // 다른 사이트가 방문자의 브라우저로 보내게 한 탐색은 404로 거절하고 '유도 요청'으로 감시하되 그 방문자를 차단하지 않는다.
+  for (let i = 0; i < 12; i++) assert.equal((await request(probes[i % 3], { ip: "203.0.113.87", headers: { "sec-fetch-site": "cross-site" } })).status, 404);
+  assert.equal((await request("/", { ip: "203.0.113.87" })).status, 200, "a malicious page cannot get its visitors blocked");
+
+  // nginx 로그: 반복 404는 사건(감시)으로 열리지만 그것만으로는 차단하지 않는다. 쿼리 문자열은 저장하지 않는다.
+  fs.appendFileSync(edgeFile, Array.from({ length: 20 }, (_, i) => JSON.stringify({ at: new Date().toISOString(), ip: "203.0.113.85", method: "GET", path: `/unknown/${i}?code=not-stored`, status: 404, site: "" }) + "\n").join("")
+    + Array.from({ length: 30 }, (_, i) => JSON.stringify({ at: new Date().toISOString(), ip: "203.0.113.86", method: "GET", path: `/x/${i}`, status: 404, site: "cross-site" }) + "\n").join(""));
   let detected = false;
-  for (let i = 0; i < 15; i++) {
-    const page = await (await request("/operator/security?kind=scan_detected&ip=203.0.113.85", { cookie: cookies.admin })).text();
+  for (let i = 0; i < 20; i++) {
+    const page = await (await request("/operator/security?view=incidents&filter=open&ip=203.0.113.85", { cookie: cookies.admin })).text();
     assert.equal(page.includes("not-stored"), false);
-    if (page.includes("서로 다른 주소의 404 응답 20회")) { detected = true; break; }
-    await new Promise((r) => setTimeout(r, 1000));
+    if (/data-incident-id="[a-f0-9]{24}"/.test(page)) { detected = true; break; }
+    await sleep(1000);
   }
-  assert.equal(detected, true, "background nginx collector emits scan alert");
-  assert.equal((await request("/", { ip: "203.0.113.85" })).status, 200, "ordinary 404 alerts never auto-ban");
+  assert.equal(detected, true, "background nginx collector opens an incident");
+  assert.equal((await request("/", { ip: "203.0.113.85" })).status, 200, "ordinary 404s never block on their own");
+  assert.equal((await request("/", { ip: "203.0.113.86" })).status, 200, "browser-induced nginx lines never block on their own");
+  assert.ok(visible(await (await request("/operator/security?view=incidents&filter=all&ip=203.0.113.87", { cookie: cookies.admin })).text()).includes("다른 사이트가 유도한 요청"), "induced requests are watched as their own family");
+  // Sec-Fetch-Site를 꾸며도 점수는 꺼지지 않는다: 다른 출처의 페이지는 preflight 없이 PUT·DELETE를 보낼 수 없다.
+  for (let i = 0; i < 12; i++) {
+    await request(probes[i % 3], { ip: "203.0.113.88", headers: { "sec-fetch-site": "cross-site" } });
+    await request(`/api/x${i}`, { ip: "203.0.113.88", method: i % 2 ? "PUT" : "DELETE", headers: { "sec-fetch-site": "cross-site" } });
+  }
+  assert.equal((await request("/", { ip: "203.0.113.88" })).status, 403, "a forged Sec-Fetch-Site header does not switch scoring off");
+
   for (const target of ["/%252eenv", "/.ssh/id_rsa", "/database.sqlite3"]) assert.equal((await request(target, { ip: "203.0.113.90" })).status, 404);
   assert.equal((await request("/", { ip: "203.0.113.90", method: "DELETE" })).status, 405);
   for (let i = 0; i < 30; i++) assert.equal((await request("/api/auth/google", { ip: "203.0.113.91" })).status, 307);
   const limitedAuth = await request("/api/auth/google", { ip: "203.0.113.91" });
   assert.equal(limitedAuth.status, 429); assert.ok(Number(limitedAuth.headers.get("retry-after")) > 0);
+  const started = await request("/api/auth/google", { ip: "203.0.113.93" });
+  const location = new URL(started.headers.get("location"));
+  assert.equal(location.searchParams.get("code_challenge_method"), "S256", "PKCE");
+  assert.match(location.searchParams.get("code_challenge") ?? "", /^[A-Za-z0-9_-]{43}$/);
+  assert.ok(location.searchParams.get("nonce"), "OIDC nonce");
   const replayed = await request(`/api/auth/google/callback?state=${encodeURIComponent(cookies.replay)}&code=never-exchanged`, { ip: "203.0.113.92", headers: { cookie: `aegis_google_oauth_state=${cookies.replay}` } });
   assert.equal(replayed.status, 307);
   const replayLogs = await (await request("/operator/security?view=events&kind=oauth_replayed&ip=203.0.113.92", { cookie: cookies.admin })).text();
   assert.ok(replayLogs.includes("로그인 응답 재사용 거절")); assert.equal(replayLogs.includes("never-exchanged"), false);
-  console.log("Production HTTP smoke passed: monitoring views and source health, case review and member replay denial, auth quota, OAuth replay rejection, encoded probe/method rejection; native admin forms, member replay rejection, self protection, manual/allow rules and policy toggle, automatic ban/release, asset denial, admin recovery, background nginx detection.");
+
+  // 세션 등록부: 기기 목록, 이전 버전 쿠키의 자동 전환.
+  const account = visible(await (await request("/account", { cookie: cookies.member, ip: memberIp })).text());
+  assert.ok(account.includes("로그인된 기기") && account.includes("지금 이 기기") && account.includes("Firefox · Windows"));
+  const upgraded = await request("/", { cookie: cookies.legacy, ip: memberIp, headers: { "sec-fetch-dest": "document" } });
+  assert.equal(upgraded.status, 200);
+  assert.match(upgraded.headers.get("set-cookie") ?? "", /aegis_session=ey/, "legacy cookies are moved to the session registry");
+  console.log("Production HTTP smoke passed: overview/incidents/rules/events/posture/automation views and legacy links, admin-only access, manual block/allow/unblock with self and replay protection, monitor/balanced policy, automatic containment and false-positive release, browser-induced requests watched but not blocked alone under the balanced policy, forged Fetch Metadata still blocked, background nginx incident without block, encoded probe/method rejection, auth quota, PKCE/nonce, OAuth replay rejection, device sessions and legacy cookie upgrade.");
 } catch (err) {
   console.error(output);
   throw err;

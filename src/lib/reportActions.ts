@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requireUser } from "./dal";
 import { consumeRate, RATE_LIMIT_MESSAGE, RATE_RULES } from "./rateLimit";
 import { createContentReport, updateContentReportStatus, type ReportCategory, type ReportStatus } from "./reportStore";
-import { recordSecurityEvent, securityRequest } from "./securityEvents";
+import { recordSecurityEvent, securityRequest } from "./security/signals";
 
 const VALID_CATEGORIES = new Set<ReportCategory>(["typo", "code", "concept", "other"]);
 const VALID_STATUSES = new Set<ReportStatus>(["open", "resolved", "dismissed"]);
