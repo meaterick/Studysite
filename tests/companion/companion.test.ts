@@ -65,86 +65,116 @@ function opaqueIn(alpha: (x: number, y: number) => number, x0: number, y0: numbe
 /** 한국 시간(KST) 그 날 그 시각의 밀리초 */
 const kst = (y: number, mo: number, d: number, h = 12, m = 0) => Date.UTC(y, mo - 1, d, h - 9, m);
 
-/** 짓기 목록의 모든 것을 한 번씩 들판에 늘어놓은 것(겹쳐도 그리기에는 상관없다) */
+/** 서버가 적어 두는 마을 장부: 맞힌 XP, 숲에서 모은 재료 [나무, 돌, 열매], 숲에 가느라 쓴 기운, 가장 크게 지었던 규모 */
+const ledger = (xp: number, gathered: [number, number, number] = [0, 0, 0], energyUsed = 0, peak = 0) => ({
+  xp,
+  gathered: { wood: gathered[0], stone: gathered[1], food: gathered[2] },
+  energyUsed,
+  peak,
+});
+
+/** 짓기 목록의 모든 것을 한 번씩 마을에 늘어놓은 것(겹쳐도 그리기에는 상관없다) */
 async function everyItem() {
   const town = await import("../../src/lib/companion/town");
   return town.BUILD_ITEMS.map((d, i) => ({ id: i + 1, kind: d.kind, x: -town.LAND_HALF + ((i * 37) % 480) }));
 }
 
-test("자원 come only from right answers (plus a starter gift), and eras open by the biggest village ever built", async () => {
+test("기운 come only from right answers (plus a starter gift), materials only from the forest, and eras open by the biggest village ever built", async () => {
   const town = await import("../../src/lib/companion/town");
   const { REWARD_XP, REWARD_KINDS, XP_PER_UNIT } = await import("../../src/lib/companion/rules");
 
-  // 보상은 모두 자원으로 딱 나누어떨어진다: 확인 문제 2 · 출력 예측 3 · 실습 7 · 프로젝트 12 · 모듈 완주 16 · 분야 완주 60
+  // 보상은 모두 기운으로 딱 나누어떨어진다: 확인 문제 2 · 출력 예측 3 · 실습 7 · 프로젝트 12 · 모듈 완주 16 · 분야 완주 60
   assert.deepEqual(
     REWARD_KINDS.map((k) => REWARD_XP[k] / XP_PER_UNIT),
     [2, 3, 7, 12, 16, 60]
   );
-  assert.equal(town.STARTER_RESOURCES, 6, "a little gift so the meadow can be tried before the first right answer");
+  assert.equal(town.STARTER_ENERGY, 6, "a little gift so the forest can be tried before the first right answer");
+  assert.equal(town.GATHER_YIELD, 3, "one 기운 brings back three materials from the forest");
   assert.equal(town.townIncome(0), 6);
   assert.equal(town.townIncome(9), 7);
   assert.equal(town.townIncome(10), 8);
   assert.equal(town.townIncome(-50), 6);
   assert.equal(town.townIncome(Number.NaN), 6);
-  assert.equal(town.resourcesGained(0, 10), 2);
-  assert.equal(town.resourcesGained(10, 10), 0);
-  assert.equal(town.resourcesGained(14, 15), 1, "자원 follow the running total, not each reward");
-  assert.equal(town.resourcesGained(15, 10), 0, "자원 never go down");
+  assert.equal(town.energyGained(0, 10), 2);
+  assert.equal(town.energyGained(10, 10), 0);
+  assert.equal(town.energyGained(14, 15), 1, "기운 follow the running total, not each reward");
+  assert.equal(town.energyGained(15, 10), 0, "기운 never go down");
 
-  // 시대: 빈 들판에서 우주 시대까지. 예전의 "학문 시대"는 "문화 시대"가 됐다(마을은 공부 분야와 상관없다)
+  // 시대: 야생 숲에서 우주 시대까지. 지은 규모(든 재료 수)로 열린다
   assert.deepEqual(
     town.TOWN_TIERS.map((t) => t.tier),
     [1, 2, 3, 4, 5, 6, 7, 8, 9]
   );
   assert.deepEqual(
     town.TOWN_TIERS.map((t) => t.name),
-    ["빈 들판", "원시 시대", "농경 시대", "마을 시대", "읍내 시대", "왕국 시대", "문화 시대", "기계 시대", "우주 시대"]
+    ["야생 숲", "원시 시대", "농경 시대", "마을 시대", "읍내 시대", "왕국 시대", "문화 시대", "기계 시대", "우주 시대"]
   );
-  assert.equal(town.TOWN_TIERS[0].at, 0);
-  for (let i = 1; i < town.TOWN_TIERS.length; i++) assert.ok(town.TOWN_TIERS[i].at > town.TOWN_TIERS[i - 1].at, "each era needs a bigger village");
+  assert.deepEqual(
+    town.TOWN_TIERS.map((t) => t.at),
+    [0, 6, 36, 120, 300, 660, 1350, 2400, 3900]
+  );
   for (const t of town.TOWN_TIERS) assert.ok(t.blurb.length > 0 && !/분야|학당|공부/.test(t.blurb), t.blurb);
   assert.equal(town.tierOf(0).tier, 1);
-  assert.equal(town.tierOf(2).tier, 2, "the first campfire opens the stone age");
-  assert.equal(town.tierOf(11).tier, 2);
-  assert.equal(town.tierOf(12).tier, 3);
-  assert.equal(town.tierOf(1300).tier, 9);
+  assert.equal(town.tierOf(6).tier, 2, "the first campfire (나무 6) opens the stone age");
+  assert.equal(town.tierOf(35).tier, 2);
+  assert.equal(town.tierOf(36).tier, 3);
+  assert.equal(town.tierOf(3900).tier, 9);
   assert.equal(town.tierOf(1e9).tier, 9);
   assert.equal(town.tierOf(-5).tier, 1);
   assert.equal(town.tierOf(Number.NaN).tier, 1);
-  assert.deepEqual(town.nextTierOf(0), { tier: town.TOWN_TIERS[1], left: 2 });
-  assert.deepEqual(town.nextTierOf(1299), { tier: town.TOWN_TIERS[8], left: 1 });
-  assert.equal(town.nextTierOf(1300), null);
+  assert.deepEqual(town.nextTierOf(0), { tier: town.TOWN_TIERS[1], left: 6 });
+  assert.deepEqual(town.nextTierOf(3899), { tier: town.TOWN_TIERS[8], left: 1 });
+  assert.equal(town.nextTierOf(3900), null);
 
-  // 마을 상태: 잔액 = 모은 자원 − 서 있는 것들에 든 자원. 목록에 없는 것(예전 숲의 큰 나무)은 빼고, 잔액은 0 밑으로 내려가지 않는다
-  const st = town.townState(10, [
-    { id: 1, kind: "campfire", x: -7 },
-    { id: 2, kind: "bigtree", x: 40 },
-    { id: 3, kind: "tent", x: -60 },
-  ]);
+  // 마을 상태: 기운 = 받은 것 − 숲에 가느라 쓴 것, 재료 = 모은 것 − 서 있는 것들에 든 것.
+  // 목록에 없는 것은 빼고, 0 밑으로 내려가지 않는다. 다시 자라는 중인 곳은 시각이 제대로 적힌 것만 남긴다
+  const st = town.townState(
+    ledger(10, [20, 5, 4], 3),
+    [
+      { id: 1, kind: "campfire", x: -7 },
+      { id: 2, kind: "bigtree", x: 40 },
+      { id: 3, kind: "tent", x: 100 },
+    ],
+    { "wild-l-tree-0": 5, "wild-r-bush-2": Number.NaN }
+  );
   assert.deepEqual(st, {
     items: [
       { id: 1, kind: "campfire", x: -7 },
-      { id: 3, kind: "tent", x: -60 },
+      { id: 3, kind: "tent", x: 100 },
     ],
     income: 8,
-    value: 6,
-    balance: 2,
-    peak: 6,
+    energy: 5,
+    materials: { wood: 5, stone: 5, food: 1 },
+    value: 18,
+    peak: 18,
     era: 2,
+    taken: { "wild-l-tree-0": 5 },
   });
-  assert.equal(town.townState(0, [{ id: 1, kind: "castle", x: 0 }]).balance, 0);
+  assert.deepEqual(town.townState(ledger(0), [{ id: 1, kind: "castle", x: 0 }]).materials, { wood: 0, stone: 0, food: 0 });
+  assert.equal(town.townState(ledger(0, [0, 0, 0], 99), []).energy, 0);
   // 가장 크게 지었던 규모(peak)로 시대를 정하므로 다 허물어도 시대는 닫히지 않는다
-  const kept = town.townState(500, [], 120);
+  const kept = town.townState(ledger(500, [9, 9, 9], 0, 360), []);
   assert.equal(kept.value, 0);
-  assert.equal(kept.peak, 120);
+  assert.equal(kept.peak, 360);
   assert.equal(kept.era, 5);
-  assert.equal(kept.balance, kept.income);
-  assert.equal(town.townState(0, [], Number.NaN).peak, 0);
-  assert.equal(town.townValue([{ kind: "campfire" }, { kind: "tent" }, { kind: "nope" }]), 6);
+  assert.equal(kept.energy, kept.income);
+  assert.deepEqual(kept.materials, { wood: 9, stone: 9, food: 9 });
+  assert.equal(town.townState(ledger(0, [0, 0, 0], 0, Number.NaN), []).peak, 0);
+  const some = [{ kind: "campfire" }, { kind: "tent" }, { kind: "nope" }];
+  assert.deepEqual(town.townCost(some), { wood: 15, stone: 0, food: 3 });
+  assert.equal(town.townValue(some), 18);
+
+  // 무엇이 얼마나 더 있어야 하는지 읽기 좋게
+  assert.deepEqual(town.shortOf(st, town.itemDef("hut-a")!), { wood: 16, stone: 0, food: 5 });
+  assert.equal(town.shortText(town.shortOf(st, town.itemDef("hut-a")!)), "나무 16 · 열매 5");
+  assert.equal(town.shortText(town.shortOf(st, town.itemDef("log")!)), "", "enough wood for a log");
+  assert.equal(town.recipeText(town.itemDef("tent")!), "나무 9 · 열매 3");
+  assert.equal(town.gatherText("stone"), "돌 +3");
 });
 
-test("the build list: every item is drawn, named and priced; every era adds something new and can be reached on the field", async () => {
+test("the build list: every item is drawn, named and made of what the forest gives; every era adds something new and can be reached", async () => {
   const town = await import("../../src/lib/companion/town");
+  const { RESOURCES } = await import("../../src/lib/companion/rules");
   const items = town.BUILD_ITEMS;
   assert.equal(items.length, 55);
   assert.equal(new Set(items.map((d) => d.kind)).size, items.length, "kinds are unique");
@@ -152,7 +182,15 @@ test("the build list: every item is drawn, named and priced; every era adds some
   const groups = new Set(town.BUILD_GROUPS.map((g) => g.key));
   for (const d of items) {
     assert.ok(d.sprite in town.TOWN_SPRITES, `${d.kind} has a sprite`);
-    assert.ok(Number.isInteger(d.cost) && d.cost >= 1, `${d.kind} costs whole 자원`);
+    for (const r of RESOURCES) {
+      const n = d.recipe[r];
+      assert.ok(Number.isInteger(n) && n >= 0 && n % town.GATHER_YIELD === 0, `${d.kind} asks whole trips to the forest for ${r}`);
+    }
+    assert.ok(town.recipeTotal(d) >= town.GATHER_YIELD, `${d.kind} costs at least one trip`);
+    assert.equal(
+      town.recipeTotal(d),
+      town.recipeParts(d).reduce((n, p) => n + p.n, 0)
+    );
     assert.ok(d.era >= 1 && d.era <= town.TOWN_TIERS.length, `${d.kind} era`);
     assert.ok(groups.has(d.group), `${d.kind} group`);
     assert.equal(town.itemDef(d.kind), d);
@@ -165,28 +203,37 @@ test("the build list: every item is drawn, named and priced; every era adds some
   }
   for (const g of town.BUILD_GROUPS) assert.ok(items.some((d) => d.group === g.key), `${g.name} has items`);
   for (const t of town.TOWN_TIERS) assert.ok(items.some((d) => d.era === t.tier), `${t.name} unlocks something new`);
-  // 처음 선물로 받은 자원으로 바로 놓아 볼 것이 있다
-  const firstDay = items.filter((d) => d.era === 1 && d.cost <= town.STARTER_RESOURCES).map((d) => d.kind);
+  // 처음 선물(기운 6 = 숲에 여섯 번)이면 첫 모닥불과 첫 천막을 딱 지을 수 있다
+  const gift = town.STARTER_ENERGY * town.GATHER_YIELD;
+  assert.equal(town.recipeTotal(town.itemDef("campfire")!) + town.recipeTotal(town.itemDef("tent")!), gift);
+  const firstDay = items.filter((d) => d.era === 1 && town.recipeTotal(d) <= gift).map((d) => d.kind);
   for (const k of ["campfire", "tent", "tree-round", "wildflowers", "rock"]) assert.ok(firstDay.includes(k), k);
+  // 재료는 숲에서 나는 대로 든다: 모닥불은 나무, 바위는 돌, 나무를 심는 데는 열매(씨앗)
+  assert.deepEqual(town.itemDef("campfire")!.recipe, { wood: 6, stone: 0, food: 0 });
+  assert.deepEqual(town.itemDef("tent")!.recipe, { wood: 9, stone: 0, food: 3 });
+  assert.deepEqual(town.itemDef("rock")!.recipe, { wood: 0, stone: 3, food: 0 });
+  assert.deepEqual(town.itemDef("tree-round")!.recipe, { wood: 0, stone: 0, food: 6 });
+  assert.equal(town.recipeText(town.itemDef("hut-a")!), "나무 21 · 돌 3 · 열매 6");
   assert.equal(town.itemDef("__proto__"), undefined);
   assert.equal(town.itemDef("constructor"), undefined);
-  assert.equal(town.itemDef("bigtree"), undefined, "the wild forest's big tree is gone");
+  assert.equal(town.itemDef("bigtree"), undefined, "콩이's big tree belongs to the forest, not to the build list");
   assert.deepEqual(items.filter((d) => d.unique).map((d) => d.kind).sort(), ["castle", "rocket", "station"]);
 
-  // 각 시대는 그 앞 시대까지 열린 것만으로 지어서 열 수 있다(층마다 들판 너비 안에서, 마을에 놓을 수 있는 수 안에서)
+  // 각 시대는 그 앞 시대까지 열린 것만으로 지어서 열 수 있다(콩이의 큰 나무 자리를 뺀 땅에서, 마을에 놓을 수 있는 수 안에서)
   const landW = town.LAND_HALF * 2;
+  const bigW = town.TOWN_SPRITES.bigtree.w;
   for (let e = 1; e < town.TOWN_TIERS.length; e++) {
     let value = 0;
     let count = 0;
     for (const layer of ["far", "tree", "back", "front", "sky"] as const) {
       const pool = items
         .filter((d) => d.era <= e && d.layer === layer)
-        .sort((a, b) => b.cost / town.itemWidth(b) - a.cost / town.itemWidth(a));
-      let room = landW;
+        .sort((a, b) => town.recipeTotal(b) / town.itemWidth(b) - town.recipeTotal(a) / town.itemWidth(a));
+      let room = layer === "front" || layer === "sky" ? landW : landW - bigW;
       for (const d of pool) {
         const w = town.itemWidth(d);
         const n = Math.min(d.unique ? Math.min(1, Math.floor(room / w)) : Math.floor(room / w), town.MAX_ITEMS - count);
-        value += n * d.cost;
+        value += n * town.recipeTotal(d);
         count += n;
         room -= n * w;
       }
@@ -227,59 +274,74 @@ test("the build list: every item is drawn, named and priced; every era adds some
   assert.equal(news("rocket"), "별빛 로켓을 만들었어요!");
 });
 
-test("placing, moving and snapping: inside the field, no overlap within a layer, open eras, one-of-a-kind and enough 자원", async () => {
+test("placing, moving and snapping: inside the village, around 콩이's big tree, open eras, one-of-a-kind and enough materials", async () => {
   const town = await import("../../src/lib/companion/town");
   const P = town.placeProblem;
-  const empty = town.townState(0, []);
-  assert.equal(P(empty, "campfire", -7), null);
-  assert.equal(P(empty, "tent", -town.LAND_HALF), null, "right up to the left edge");
-  assert.equal(P(empty, "tent", town.LAND_HALF - 18), null, "right up to the right edge");
-  assert.equal(P(empty, "tent", town.LAND_HALF - 17), "bounds");
-  assert.equal(P(empty, "tent", -town.LAND_HALF - 1), "bounds");
-  assert.equal(P(empty, "tent", 0.5), "bounds", "only whole pixels");
-  assert.equal(P(empty, "tent", Number.NaN), "bounds");
-  assert.equal(P(empty, "tent", Number.POSITIVE_INFINITY), "bounds");
-  assert.equal(P(empty, "dragon", 0), "unknown");
-  assert.equal(P(empty, "constructor", 0), "unknown");
-  assert.equal(P(empty, "hut-a", 0), "locked");
-  assert.equal(P(empty, "castle", 0), "locked");
+  const rich = town.townState(ledger(0, [999, 999, 999]), []);
+  assert.equal(P(rich, "campfire", -7), null);
+  assert.equal(P(rich, "tent", -town.LAND_HALF), null, "right up to the left edge");
+  assert.equal(P(rich, "tent", town.LAND_HALF - 18), null, "right up to the right edge");
+  assert.equal(P(rich, "tent", town.LAND_HALF - 17), "bounds");
+  assert.equal(P(rich, "tent", -town.LAND_HALF - 1), "bounds");
+  assert.equal(P(rich, "tent", 0.5), "bounds", "only whole pixels");
+  assert.equal(P(rich, "tent", Number.NaN), "bounds");
+  assert.equal(P(rich, "tent", Number.POSITIVE_INFINITY), "bounds");
+  assert.equal(P(rich, "dragon", 0), "unknown");
+  assert.equal(P(rich, "constructor", 0), "unknown");
+  assert.equal(P(rich, "hut-a", 0), "locked");
+  assert.equal(P(rich, "castle", 0), "locked");
+  assert.equal(P(town.townState(ledger(0), []), "campfire", -7), "cost", "nothing is built from thin air: gather first");
 
-  const camp = town.townState(0, [{ id: 1, kind: "tent", x: -100 }]);
-  assert.equal(camp.balance, 2);
-  assert.equal(P(camp, "tent", 0), "cost");
-  assert.equal(P(camp, "boulder", 0), null, "exactly enough");
-  assert.equal(P(camp, "tent", -90), "overlap", "two houses cannot share a spot (and the spot is told before the cost)");
-  assert.equal(P(camp, "tree-round", -96), null, "a tree can stand behind a house");
-  assert.equal(P(camp, "wildflowers", -95), null, "flowers can bloom in front of a house");
-  assert.equal(town.fitProblem(camp.items, "tent", -82), null, "edges may touch");
-  assert.equal(town.fitProblem(camp.items, "tent", -117), "overlap");
-  assert.equal(town.fitProblem(camp.items, "tent", -118), null);
-  assert.equal(town.fitProblem(camp.items, "tent", -90, 1), null, "moving an item ignores its own spot");
+  // 콩이의 큰 나무 자리에는 집·나무를 놓을 수 없지만, 그 앞에는 모닥불·꽃을 놓을 수 있다
+  const bigW = town.TOWN_SPRITES.bigtree.w;
+  assert.equal(P(rich, "tent", town.BIGTREE_X), "overlap");
+  assert.equal(P(rich, "tree-round", town.BIGTREE_X + 10), "overlap");
+  assert.equal(P(rich, "campfire", town.BIGTREE_X + 10), null);
+  assert.equal(town.fitProblem([], "tent", town.BIGTREE_X + bigW), null, "right beside the big tree");
+  assert.equal(town.fitProblem([], "tent", town.BIGTREE_X + bigW - 1), "overlap");
+  assert.equal(town.fitProblem([], "tent", town.BIGTREE_X - 18), null);
+  assert.equal(town.fitProblem([], "tent", town.BIGTREE_X - 17), "overlap");
+
+  // 재료(모은 것 − 서 있는 것)가 하나라도 모자라면 놓지 않는다. 자리는 재료보다 먼저 알린다
+  const camp = town.townState(ledger(0, [12, 3, 3]), [{ id: 1, kind: "tent", x: -20 }]);
+  assert.deepEqual(camp.materials, { wood: 3, stone: 3, food: 0 });
+  assert.equal(P(camp, "log", 40), null, "exactly enough wood");
+  assert.equal(P(camp, "rock", 40), null, "exactly enough stone");
+  assert.equal(P(camp, "campfire", 40), "cost", "a campfire needs 6 wood");
+  assert.equal(P(camp, "bush", 40), "cost", "no berries left");
+  assert.equal(P(camp, "tent", -10), "overlap", "two houses cannot share a spot (and the spot is told before the cost)");
+  assert.equal(P(camp, "rock", -16), null, "a rock can sit in front of a house");
+  assert.equal(town.fitProblem(camp.items, "tent", -2), null, "edges may touch");
+  assert.equal(town.fitProblem(camp.items, "tent", -3), "overlap");
+  assert.equal(town.fitProblem(camp.items, "tent", -10, 1), null, "moving an item ignores its own spot");
   assert.equal(town.fitProblem(camp.items, "dragon", 0), "unknown");
 
-  const kingdom = town.townState(100_000, [{ id: 1, kind: "castle", x: -200 }], 1300);
+  const kingdom = town.townState(ledger(0, [99_999, 99_999, 99_999], 0, 3900), [{ id: 1, kind: "castle", x: -250 }]);
   assert.equal(P(kingdom, "castle", 100), "unique");
   assert.equal(P(kingdom, "station", 0), null);
   const crowded = town.townState(
-    100_000,
+    ledger(0, [99_999, 99_999, 99_999]),
     Array.from({ length: town.MAX_ITEMS }, (_, i) => ({ id: i + 1, kind: "grass", x: -town.LAND_HALF + (i % 60) * 9 }))
   );
   assert.equal(crowded.items.length, town.MAX_ITEMS);
   assert.equal(P(crowded, "tree-round", 0), "full");
   for (const k of ["unknown", "locked", "unique", "full", "bounds", "overlap", "cost"] as const) assert.ok(town.PLACE_PROBLEM_TEXT[k].length > 0, k);
+  assert.match(town.PLACE_PROBLEM_TEXT.cost, /숲/, "a missing material points to the forest");
 
-  // 겹치는 자리를 가리키면 SNAP 안에서 가장 가까운 빈자리로 붙는다
+  // 겹치는 자리를 가리키면 SNAP 안에서 가장 가까운 빈자리로 붙는다(콩이의 큰 나무 바로 옆도 빈자리 후보다)
   assert.equal(town.snapX([], "tent", 0), 0);
   assert.equal(town.snapX([], "tent", 3.6), 4, "rounds to a whole pixel");
-  assert.equal(town.snapX(camp.items, "tent", -95), -82, "slides to the nearest free side");
-  assert.equal(town.snapX(camp.items, "tent", -110), -118);
-  assert.equal(town.snapX([], "tent", 260), town.LAND_HALF - 18, "stays inside the field");
+  assert.equal(town.snapX([], "tent", -60), town.BIGTREE_X + bigW, "slides off 콩이's big tree");
+  assert.equal(town.snapX([], "campfire", -60), -60, "a campfire may sit in front of it");
+  assert.equal(town.snapX(camp.items, "tent", -15), -2, "slides to the nearest free side");
+  assert.equal(town.snapX(camp.items, "tent", -30), town.BIGTREE_X + bigW, "or squeezes in between the tent and the big tree");
+  assert.equal(town.snapX([], "tent", 260), town.LAND_HALF - 18, "stays inside the village");
   assert.equal(town.snapX([], "tent", -300), -town.LAND_HALF);
-  const row = [-54, -36, -18, 0, 18, 36].map((x, i) => ({ id: i + 1, kind: "tent", x }));
-  assert.equal(town.snapX(row, "tent", 0), null, "no free spot within reach");
-  assert.equal(town.snapX(row, "tent", 30), 54);
-  assert.equal(town.snapX(row, "tree-round", 0), 0, "other layers do not block");
-  assert.equal(town.snapX(camp.items, "tent", -95, 1), -95, "moving an item ignores itself");
+  const row = [40, 58, 76, 94, 112, 130].map((x, i) => ({ id: i + 1, kind: "tent", x }));
+  assert.equal(town.snapX(row, "tent", 85), null, "no free spot within reach");
+  assert.equal(town.snapX(row, "tent", 120), 148);
+  assert.equal(town.snapX(row, "tree-round", 85), 85, "other layers do not block");
+  assert.equal(town.snapX(camp.items, "tent", -15, 1), -15, "moving an item ignores itself");
   assert.equal(town.snapX(camp.items, "dragon", 0), null);
 });
 
@@ -301,9 +363,12 @@ test("Korean particles, 콩이's name and what 콩이 says read naturally", asyn
   assert.equal(josa("콩밭", "이/가"), "콩밭이");
   assert.equal(josa("원시 시대", "이/가"), "원시 시대가");
   assert.equal(josa("우주 시대", "(으)로"), "우주 시대로");
-  assert.equal(josa("자원 3", "이/가"), "자원 3이", "numbers are read aloud: 삼이");
-  assert.equal(josa("자원 12", "이/가"), "자원 12가", "…십이가");
-  assert.equal(josa("자원 1,200", "이/가"), "자원 1,200이", "…이백이");
+  assert.equal(josa("기운 3", "이/가"), "기운 3이", "numbers are read aloud: 삼이");
+  assert.equal(josa("기운 12", "이/가"), "기운 12가", "…십이가");
+  assert.equal(josa("기운 1,200", "이/가"), "기운 1,200이", "…이백이");
+  assert.equal(josa("큰 나무 그늘", "(으)로"), "큰 나무 그늘로");
+  assert.equal(josa("그루터기", "이/가"), "그루터기가");
+  assert.equal(josa("열매 덤불", "을/를"), "열매 덤불을");
   assert.equal(josa("완두", "이에요/예요"), "완두예요");
   assert.equal(josa("팥돌", "이에요/예요"), "팥돌이에요");
   assert.equal(josa("Bean", "은/는"), "Bean은");
@@ -332,12 +397,12 @@ test("Korean particles, 콩이's name and what 콩이 says read naturally", asyn
   assert.equal(villageView("", Number.NaN).xp, 0);
   assert.equal(villageView("", -5).xp, 0);
 
-  // 첫마디: 빈 들판에서는 무엇이든 원하는 곳에 지어 보자고 하고, 그다음부터는 시대마다 날마다 다른 말을 한다
+  // 첫마디: 처음엔 숲의 나무를 눌러 보라고 하고, 그다음부터는 시대마다 날마다 다른 말을 한다
   const { heroGreeting, pokeLine, wakeLine, POKE_COMBO } = rules;
   assert.match(heroGreeting({ tier: 3, empty: false, sleepy: true }), /쿨쿨/);
   assert.equal(
     heroGreeting({ tier: 1, empty: true }),
-    "안녕하세요! 저는 콩이예요. 여기는 텅 빈 들판이에요. 짓기를 눌러 무엇이든 원하는 곳에 지어 봐요!"
+    "안녕하세요! 저는 콩이예요. 여기는 제가 사는 숲이에요. 나무를 누르면 제가 베어 올게요!"
   );
   assert.match(heroGreeting({ tier: 1, empty: true, heroName: "팥돌" }), /저는 팥돌이에요/);
   assert.match(heroGreeting({ tier: 4, empty: true, heroName: "   " }), /저는 콩이예요/, "an emptied village greets like a new one");
@@ -360,16 +425,20 @@ test("Korean particles, 콩이's name and what 콩이 says read naturally", asyn
   assert.match(wakeLine("픽셀"), /픽셀님/);
   assert.ok(!wakeLine().includes("undefined"));
 
-  // 자원은 한 가지다. 아이콘은 나무·돌·식량 셋을 나란히 그려 "자원"을 나타낸다
+  // 기운은 문제를 맞혀 생기고, 재료는 숲에서 모으는 나무·돌·열매 세 가지다(아이콘도 그 순서)
   const { REWARD_KINDS, RESOURCES, RESOURCE_INFO, RESOURCE_SPRITE, isRewardKind, resourceToast } = rules;
   assert.equal(REWARD_KINDS.length, 6);
   assert.equal(isRewardKind("lab_pass"), true);
   assert.equal(isRewardKind("__proto__"), false);
-  assert.equal(resourceToast(2), "자원 +2");
-  assert.equal(resourceToast(1200), "자원 +1,200");
-  assert.equal(resourceToast(2.9), "자원 +2");
-  assert.equal(resourceToast(-3), "자원 +0");
+  assert.equal(resourceToast(2), "기운 +2");
+  assert.equal(resourceToast(1200), "기운 +1,200");
+  assert.equal(resourceToast(2.9), "기운 +2");
+  assert.equal(resourceToast(-3), "기운 +0");
   assert.deepEqual(RESOURCES, ["wood", "stone", "food"]);
+  assert.deepEqual(
+    RESOURCES.map((r) => RESOURCE_INFO[r].name),
+    ["나무", "돌", "열매"]
+  );
   assert.deepEqual(
     RESOURCES.map((r) => RESOURCE_INFO[r].icon),
     Array.from({ length: RESOURCE_SPRITE.count }, (_, i) => i),
@@ -410,11 +479,11 @@ test("the income cookie and the guide cookie only trust their own village key", 
   assert.equal(townGuideSeen("", key), false);
 });
 
-test("rewards bring 자원; the server checks every placement, refunds removals in full, never reuses a number and never closes an era", async () => {
+test("rewards bring 기운; each trip to the forest spends 1 for 3 materials and the spot regrows; the server checks every gather and placement, refunds removals in full and never closes an era", async () => {
   const { findOrCreateGoogleUser, deleteUser } = await import("../../src/lib/userStore");
   const { all, get, run } = await import("../../src/lib/db");
   const { REWARD_XP } = await import("../../src/lib/companion/rules");
-  const { STARTER_RESOURCES } = await import("../../src/lib/companion/town");
+  const town = await import("../../src/lib/companion/town");
   const {
     getCompanionSnapshot,
     grantCompanionReward,
@@ -424,49 +493,94 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
     setFieldPinned,
     getUserFields,
     getTownState,
+    gatherTownSource,
     placeTownItem,
     moveTownItem,
     removeTownItem,
+    townKeyOf,
+    townSeedOf,
     SLEEP_AFTER_MS,
   } = await import("../../src/lib/companion/engine");
-  type Edit = ReturnType<typeof placeTownItem>;
-  const problem = (r: Edit) => (r.ok ? null : r.problem);
-  const ok = (r: Edit) => {
-    if (!r.ok) assert.fail(`expected the edit to work, got "${r.problem}"`);
-    return r;
+  const problem = (r: { ok: boolean; problem?: string }) => (r.ok ? null : r.problem);
+  const ok = <R extends { ok: boolean; problem?: string }>(r: R): Extract<R, { ok: true }> => {
+    if (!r.ok) assert.fail(`expected it to work, got "${r.problem}"`);
+    return r as Extract<R, { ok: true }>;
   };
   const marks = (userId: string) => {
     const row = get<{ town_peak: number; town_seq: number }>("SELECT town_peak, town_seq FROM character_state WHERE user_id = ?", userId);
     return row ? { peak: row.town_peak, seq: row.town_seq } : null;
   };
+  const count = (table: string, userId: string) => get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`, userId)?.n;
+  const none = { wood: 0, stone: 0, food: 0 };
+  const forestOf = (userId: string) => town.townSources({ seed: townSeedOf(userId), items: [], taken: {} });
 
   // Seed an admin first so pixel-learner is a normal member that can be deleted without tripping LAST_ADMIN.
   await findOrCreateGoogleUser({ email: "admin-seed@example.com", subject: "sub-admin-seed", name: "관리자" });
   const user = await findOrCreateGoogleUser({ email: "pixel-learner@example.com", subject: "sub-pixel-1", name: "픽셀학습자" });
+  const seed = townSeedOf(user.id);
+  assert.match(townKeyOf(user.id), /^[0-9a-f]{16}$/);
+  assert.equal(seed, town.townSeed(townKeyOf(user.id)), "the browser draws the same forest from the village key");
 
-  // 처음엔 텅 빈 들판에 콩이 혼자다. 첫 정답 전에도 놓아 볼 수 있게 자원 6개를 선물로 준다.
-  const initial = getCompanionSnapshot(user.id, 1_765_843_200_000);
+  // 처음엔 야생 숲에 콩이 혼자다. 첫 정답 전에도 숲에 가 볼 수 있게 기운 6을 선물로 준다.
+  const t0 = kst(2026, 5, 12, 10);
+  const initial = getCompanionSnapshot(user.id, t0);
   assert.equal(initial.xp, 0);
   assert.equal(initial.tier, 1);
-  assert.deepEqual(initial.town, { items: [], income: STARTER_RESOURCES, value: 0, balance: STARTER_RESOURCES, peak: 0, era: 1 });
+  assert.deepEqual(initial.town, { items: [], income: 6, energy: 6, materials: none, value: 0, peak: 0, era: 1, taken: {} });
   assert.deepEqual(initial.village, { heroName: "콩이", customName: "", name: "콩이네 마을", xp: 0 });
   assert.equal(initial.recentRewards.length, 0);
   assert.equal(initial.sleepy, false, "a brand-new learner is not asleep");
-  assert.equal(initial.now, 1_765_843_200_000, "the snapshot carries the time the village is drawn at");
+  assert.equal(initial.now, t0, "the snapshot carries the time the village is drawn at");
 
-  // 모닥불(자원 2)을 피우면 원시 시대가 열린다. 첫 번호는 1이다
+  // 숲의 나무를 베면 기운 1로 나무 3을 얻는다. 그 나무는 그루터기가 되어 4시간 동안 다시 자란다
+  const forest = forestOf(user.id);
+  const trees = forest.filter((s) => s.kind === "tree");
+  const rock = forest.find((s) => s.kind === "rock" || s.kind === "boulder");
+  const bushes = forest.filter((s) => s.kind === "bush");
+  assert.ok(trees.length >= 10 && rock && bushes.length >= 2, "the forest has trees, rocks and berry bushes");
+  const chop = ok(gatherTownSource(user.id, trees[0].id, t0));
+  assert.equal(chop.res, "wood");
+  assert.equal(chop.gained, 3);
+  assert.equal(chop.town.energy, 5);
+  assert.deepEqual(chop.town.materials, { wood: 3, stone: 0, food: 0 });
+  assert.deepEqual(chop.town.taken, { [trees[0].id]: t0 });
+  assert.equal(problem(gatherTownSource(user.id, trees[0].id, t0 + 60_000)), "resting");
+  assert.equal(problem(gatherTownSource(user.id, trees[0].id, t0 + town.REGROW_MS.tree - 1)), "resting");
+  assert.deepEqual(getCompanionSnapshot(user.id, t0 + 60_000).town.taken, { [trees[0].id]: t0 }, "the hub draws the stump");
+  // 숲에 없는 곳, 콩이의 큰 나무, 풀은 모을 수 없다(서버가 다시 확인한다)
+  for (const id of ["wild-l-tree-999", "item-77", "bigtree", "wild-l-grass-0", "", "wild-l-tree-1; DROP TABLE users"]) {
+    assert.equal(problem(gatherTownSource(user.id, id, t0)), "missing", id);
+  }
+  // 바위를 캐면 돌, 덤불에서 따면 열매
+  const mined = ok(gatherTownSource(user.id, rock!.id, t0 + 1000));
+  assert.equal(mined.res, "stone");
+  const picked = ok(gatherTownSource(user.id, bushes[0].id, t0 + 2000));
+  assert.equal(picked.res, "food");
+  assert.deepEqual(picked.town.materials, { wood: 3, stone: 3, food: 3 });
+  assert.equal(picked.town.energy, 3);
+  for (let i = 1; i <= 3; i++) ok(gatherTownSource(user.id, trees[i].id, t0 + 2000 + i * 1000));
+  // 기운을 다 쓰면 더 모을 수 없다
+  const tired = gatherTownSource(user.id, trees[4].id, t0 + 6000);
+  assert.equal(problem(tired), "energy");
+  assert.equal(tired.town.energy, 0);
+  assert.deepEqual(tired.town.materials, { wood: 12, stone: 3, food: 3 });
+  assert.equal(count("town_sources", user.id), 6, "one row per spot");
+
+  // 모은 재료로 짓는다: 모닥불(나무 6)을 피우면 원시 시대가 열린다. 첫 번호는 1이다
   const fire = ok(placeTownItem(user.id, "campfire", -7));
   assert.deepEqual(fire.item, { id: 1, kind: "campfire", x: -7 });
-  assert.deepEqual(fire.town, { items: [{ id: 1, kind: "campfire", x: -7 }], income: 6, value: 2, balance: 4, peak: 2, era: 2 });
-  assert.deepEqual(marks(user.id), { peak: 2, seq: 1 });
-  ok(placeTownItem(user.id, "tent", -60));
-  assert.equal(getTownState(user.id).balance, 0);
-  // 서버가 다시 확인한다: 자원이 모자라면 놓지 않는다(화면을 건너뛴 요청도 같다)
-  const broke = placeTownItem(user.id, "sapling", 100);
-  assert.equal(problem(broke), "cost");
-  assert.deepEqual(broke.town, getTownState(user.id), "a refusal brings back the town as it is");
+  assert.deepEqual(fire.town.materials, { wood: 6, stone: 3, food: 3 });
+  assert.equal(fire.town.value, 6);
+  assert.equal(fire.town.peak, 6);
+  assert.equal(fire.town.era, 2);
+  assert.deepEqual(marks(user.id), { peak: 6, seq: 1 });
+  // 천막(나무 9 · 열매 3)에는 나무가 모자라다. 서버가 다시 확인한다(화면을 건너뛴 요청도 같다)
+  const short = placeTownItem(user.id, "tent", -20);
+  assert.equal(problem(short), "cost");
+  assert.deepEqual(short.town, getTownState(user.id), "a refusal brings back the town as it is");
+  assert.equal(problem(placeTownItem(user.id, "tent", town.BIGTREE_X)), "overlap", "콩이's big tree keeps its spot");
 
-  // 첫 정답(10 XP)에 자원 2개가 생긴다. 무엇이 저절로 지어지지는 않는다
+  // 첫 정답(10 XP)에 기운 2가 생긴다. 무엇이 저절로 지어지거나 모이지는 않는다
   const answer = { sourceKind: "check_pass" as const, sourceId: "electric-charge:c1", fieldSlug: "electromagnetism" as const, moduleSlug: "no-such-module" };
   const first = awardCompanionReward(user.id, answer);
   assert.deepEqual(
@@ -478,11 +592,11 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   assert.equal(first.previousXp, 0);
   assert.equal(first.totalXp, 10);
   assert.equal(first.gainedXp, 10);
-  assert.equal(first.resources, 2);
-  assert.equal(first.balance, 2);
+  assert.equal(first.resources, 2, "the old field name now carries the 기운 just earned");
+  assert.equal(first.balance, 2, "and the 기운 there is to spend");
   assert.deepEqual(first.snacks, [{ kind: "check_pass", xp: 10 }]);
-  assert.deepEqual(first.completed, [], "nothing builds itself any more");
-  assert.deepEqual(first.fieldBuildings, [], "no study field has a building any more");
+  assert.deepEqual(first.completed, [], "nothing builds itself");
+  assert.deepEqual(first.fieldBuildings, [], "no study field has a building");
   assert.equal(first.tierUp, null);
   const again = awardCompanionReward(user.id, answer);
   assert.equal(again.awarded, false);
@@ -490,17 +604,54 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   assert.equal(again.resources, 0);
   assert.equal(again.balance, 2);
   assert.deepEqual(again.snacks, []);
+  assert.deepEqual(getTownState(user.id).materials, { wood: 6, stone: 3, food: 3 }, "a reward brings 기운, not materials");
 
-  // 같은 층끼리만 겹칠 수 없다(나무는 집 뒤에 설 수 있다). 겹침은 자원보다 먼저 알린다
-  assert.equal(problem(placeTownItem(user.id, "tent", -50)), "overlap");
-  const tree = ok(placeTownItem(user.id, "tree-round", -60));
-  assert.equal(tree.item?.id, 3);
-  assert.equal(tree.town.balance, 0);
-  assert.equal(problem(placeTownItem(user.id, "castle", 0)), "locked");
-  assert.equal(problem(placeTownItem(user.id, "dragon", 0)), "unknown");
-  assert.equal(problem(placeTownItem(user.id, "__proto__", 0)), "unknown");
-  assert.equal(problem(placeTownItem(user.id, "tent", 260)), "bounds");
-  assert.equal(problem(placeTownItem(user.id, "tent", 1.5)), "bounds");
+  // 다 자란 나무는 다시 벨 수 있다. 나무가 모이면 천막을 친다
+  const later4h = t0 + town.REGROW_MS.tree;
+  const regrown = ok(gatherTownSource(user.id, trees[0].id, later4h));
+  assert.equal(regrown.town.energy, 1);
+  assert.deepEqual(regrown.town.materials, { wood: 9, stone: 3, food: 3 });
+  const tent = ok(placeTownItem(user.id, "tent", -20));
+  assert.equal(tent.item?.id, 2);
+  assert.deepEqual(tent.town.materials, { wood: 0, stone: 3, food: 0 });
+  assert.equal(tent.town.value, 18);
+
+  // 놓은 것이 숲의 것을 덮으면 그곳은 치워져 모을 수 없다. 놓은 바위·심은 나무는 그 자리에서 모을 수 있다
+  const items = getTownState(user.id).items;
+  const covered = town.planWild(seed).find((w) => w.id !== bushes[0].id && w.source === "bush" && town.fitProblem(items, "rock", w.x) === null);
+  assert.ok(covered, "a berry bush to cover");
+  const rockItem = ok(placeTownItem(user.id, "rock", covered.x));
+  assert.equal(rockItem.item?.id, 3);
+  assert.equal(problem(gatherTownSource(user.id, covered.id, later4h)), "missing", "the bush under the rock is cleared away");
+  const quarry = ok(gatherTownSource(user.id, "item-3", later4h));
+  assert.equal(quarry.res, "stone");
+  assert.equal(quarry.town.energy, 0);
+  assert.deepEqual(quarry.town.materials, { wood: 0, stone: 3, food: 0 });
+
+  // 옮기기: 재료는 그대로, 같은 층의 다른 것·콩이의 큰 나무와는 겹칠 수 없다
+  assert.equal(problem(moveTownItem(user.id, 2, town.BIGTREE_X)), "overlap");
+  assert.equal(problem(moveTownItem(user.id, 2, 1000)), "bounds");
+  assert.equal(problem(moveTownItem(user.id, 2, -0.5)), "bounds");
+  assert.equal(problem(moveTownItem(user.id, 999, 0)), "missing");
+  const moved = ok(moveTownItem(user.id, 2, 100));
+  assert.deepEqual(moved.item, { id: 2, kind: "tent", x: 100 });
+  assert.deepEqual(moved.town.materials, { wood: 0, stone: 3, food: 0 });
+
+  // 허물기: 든 재료를 모두 돌려받고, 열린 시대는 그대로다
+  const gone = ok(removeTownItem(user.id, 1));
+  assert.equal(gone.item, null);
+  assert.deepEqual(gone.town.materials, { wood: 6, stone: 3, food: 0 });
+  assert.equal(gone.town.peak, 21);
+  assert.equal(gone.town.era, 2);
+  assert.equal(problem(removeTownItem(user.id, 1)), "missing");
+  for (const id of [2, 3]) ok(removeTownItem(user.id, id));
+  const bare = getTownState(user.id);
+  assert.deepEqual([bare.items, bare.materials, bare.value, bare.peak, bare.era], [[], { wood: 15, stone: 6, food: 3 }, 0, 21, 2]);
+  // 허문 것의 번호는 다시 쓰지 않는다(화면이 번호로 완공 축하를 기억한다)
+  const log = ok(placeTownItem(user.id, "log", 30));
+  assert.equal(log.item?.id, 4);
+  assert.deepEqual(marks(user.id), { peak: 21, seq: 4 });
+  assert.equal(count("town_items", user.id), 1);
 
   const r1 = grantCompanionReward(user.id, { sourceKind: "lab_pass", sourceId: "binary-fixed-width-bits/ex1", fieldSlug: "embedded" });
   assert.equal(r1.awarded, true);
@@ -513,51 +664,11 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   assert.equal(dup.awarded, false);
   assert.equal(dup.xpDelta, 0);
   assert.equal(dup.totalXp, 45);
-  assert.equal(getTownState(user.id).balance, 7, "45 XP is 9 자원, plus the gift of 6, minus 8 standing");
-
-  // 지은 것들에 든 자원이 12가 되면 농경 시대가 열린다
-  const tent2 = ok(placeTownItem(user.id, "tent", 40));
-  assert.equal(tent2.item?.id, 4);
-  assert.equal(tent2.town.value, 12);
-  assert.equal(tent2.town.era, 3);
-  assert.equal(tent2.town.balance, 3);
-
-  // 옮기기: 자원은 그대로, 같은 층의 다른 것과는 겹칠 수 없다
-  assert.equal(problem(moveTownItem(user.id, 2, 40)), "overlap");
-  assert.equal(problem(moveTownItem(user.id, 2, 1000)), "bounds");
-  assert.equal(problem(moveTownItem(user.id, 2, -0.5)), "bounds");
-  assert.equal(problem(moveTownItem(user.id, 999, 0)), "missing");
-  const moved = ok(moveTownItem(user.id, 2, 100));
-  assert.deepEqual(moved.item, { id: 2, kind: "tent", x: 100 });
-  assert.equal(moved.town.balance, 3);
-  ok(moveTownItem(user.id, 2, 104));
-  ok(moveTownItem(user.id, 3, 40));
-  assert.deepEqual(getTownState(user.id).items, [
-    { id: 1, kind: "campfire", x: -7 },
-    { id: 2, kind: "tent", x: 104 },
-    { id: 3, kind: "tree-round", x: 40 },
-    { id: 4, kind: "tent", x: 40 },
-  ]);
-
-  // 허물기: 든 자원을 모두 돌려받고, 열린 시대는 그대로다
-  const gone = ok(removeTownItem(user.id, 1));
-  assert.equal(gone.item, null);
-  assert.equal(gone.town.balance, 5);
-  assert.equal(gone.town.peak, 12);
-  assert.equal(gone.town.era, 3);
-  assert.equal(problem(removeTownItem(user.id, 1)), "missing");
-  for (const id of [2, 3, 4]) ok(removeTownItem(user.id, id));
-  assert.deepEqual(getTownState(user.id), { items: [], income: 15, value: 0, balance: 15, peak: 12, era: 3 });
-  // 허문 것의 번호는 다시 쓰지 않는다(화면이 번호로 완공 축하를 기억한다)
-  const hut = ok(placeTownItem(user.id, "hut-a", 0));
-  assert.equal(hut.item?.id, 5);
-  assert.equal(hut.town.balance, 5);
-  assert.deepEqual(marks(user.id), { peak: 12, seq: 5 });
-  assert.equal(get<{ n: number }>("SELECT COUNT(*) AS n FROM town_items WHERE user_id = ?", user.id)?.n, 1);
+  assert.equal(getTownState(user.id).energy, 7, "45 XP is 9 기운, plus the gift of 6, minus 8 trips to the forest");
 
   const snap = getCompanionSnapshot(user.id);
   assert.equal(snap.xp, 45);
-  assert.equal(snap.tier, 3);
+  assert.equal(snap.tier, 2);
   assert.deepEqual(snap.town, getTownState(user.id));
   assert.equal(snap.village.xp, 45);
   assert.equal(snap.fieldAffinity.embedded, 35);
@@ -582,10 +693,10 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
     "new rewards leave the old coin column empty"
   );
 
-  // 오래 쉬면 콩이가 낮잠을 잔다(지은 것과 자원은 그대로).
-  const later = getCompanionSnapshot(user.id, Date.now() + SLEEP_AFTER_MS + 60_000);
-  assert.equal(later.sleepy, true);
-  assert.deepEqual(later.town, snap.town, "a nap keeps the village and the 자원");
+  // 오래 쉬면 콩이가 낮잠을 잔다(지은 것, 기운과 재료는 그대로).
+  const napping = getCompanionSnapshot(user.id, Date.now() + SLEEP_AFTER_MS + 60_000);
+  assert.equal(napping.sleepy, true);
+  assert.deepEqual(napping.town, snap.town, "a nap keeps the village, the 기운 and the materials");
   assert.equal(getCompanionSnapshot(user.id).sleepy, false);
 
   // 콩이 이름 짓기: 마을 이름은 "이름네 마을"이 되고, 비우면 "콩이"로 돌아간다.
@@ -607,7 +718,7 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   fields = getUserFields(user.id);
   assert.ok(fields.some((f) => f.fieldSlug === "python" && !f.pinned));
 
-  // 예전 캐릭터·예전 마을의 행: 경험치는 모두 자원이 되고, 마을은 텅 빈 들판에서 다시 시작한다. 지어 준 이름은 그대로다.
+  // 예전 캐릭터의 행: 경험치는 모두 기운이 되고, 마을은 야생 숲에서 새로 시작한다. 지어 준 이름은 그대로다.
   const legacy = await findOrCreateGoogleUser({ email: "legacy-learner@example.com", subject: "sub-legacy-1", name: "옛학습자" });
   run(
     `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
@@ -618,11 +729,11 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   const legacySnap = getCompanionSnapshot(legacy.id);
   assert.equal(legacySnap.xp, 400);
   assert.equal(legacySnap.tier, 1, "the old stage column does not open eras");
-  assert.deepEqual(legacySnap.town, { items: [], income: 86, value: 0, balance: 86, peak: 0, era: 1 });
+  assert.deepEqual(legacySnap.town, { items: [], income: 86, energy: 86, materials: none, value: 0, peak: 0, era: 1, taken: {} });
   assert.equal(legacySnap.village.name, "콩이네 마을");
   grantCompanionReward(legacy.id, { sourceKind: "check_pass", sourceId: "legacy:c1", fieldSlug: "python" });
   assert.equal(getCompanionSnapshot(legacy.id).fieldAffinity.python, 410);
-  assert.equal(getTownState(legacy.id).balance, 88);
+  assert.equal(getTownState(legacy.id).energy, 88);
 
   const mayor = await findOrCreateGoogleUser({ email: "old-mayor@example.com", subject: "sub-mayor-1", name: "옛마을" });
   run(
@@ -635,33 +746,81 @@ test("rewards bring 자원; the server checks every placement, refunds removals 
   assert.equal(mayorSnap.village.heroName, "별빛", "an old village name keeps its name without the 마을");
   assert.equal(mayorSnap.village.name, "별빛네 마을");
   assert.equal(mayorSnap.tier, 1);
-  assert.equal(mayorSnap.town.balance, 466, "2,300 XP becomes 460 자원 plus the gift");
-  const castleTry = placeTownItem(mayor.id, "castle", 0);
-  assert.equal(problem(castleTry), "locked", "자원 alone do not open eras: building does");
+  assert.equal(mayorSnap.town.energy, 466, "2,300 XP becomes 460 기운 plus the gift");
+  assert.equal(problem(placeTownItem(mayor.id, "castle", 0)), "locked", "기운 alone do not open eras: building does");
 
-  // 이름부터 지어 준 사용자(이름 열만 있는 행)도, 행이 아예 없는 사용자도 바로 놓을 수 있다.
+  // 야생 숲 전에 자원으로 지은 마을(마이그레이션이 town_legacy = 1로 표시한다): 지은 것은 그대로 두고, 남은 자원은 기운이 되며,
+  // 재료는 0에서 시작한다. 가장 크게 지었던 규모는 새 단위(×3)가 되어 열린 시대도 그대로다.
+  const builder = await findOrCreateGoogleUser({ email: "free-builder@example.com", subject: "sub-builder-1", name: "옛건축가" });
+  const iso = new Date().toISOString();
+  run(
+    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, town_peak, town_seq, town_legacy)
+     VALUES (?, 'kong-village', 400, 1, '{}', '{}', '[]', ?, 20, 3, 1)`,
+    builder.id,
+    iso
+  );
+  // 빈 들판 한가운데(지금 콩이의 큰 나무 자리)에 친 천막은 큰 나무 바로 옆으로 비켜 선다. 모닥불은 큰 나무 앞에 그대로 있어도 된다
+  run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, 1, 'campfire', -60, ?)", builder.id, iso);
+  run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, 2, 'tent', -60, ?)", builder.id, iso);
+  run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, 3, 'tent', 100, ?)", builder.id, iso);
+  const converted = getCompanionSnapshot(builder.id).town;
+  assert.deepEqual(
+    converted,
+    {
+      items: [
+        { id: 1, kind: "campfire", x: -60 },
+        { id: 2, kind: "tent", x: town.BIGTREE_X + town.TOWN_SPRITES.bigtree.w },
+        { id: 3, kind: "tent", x: 100 },
+      ],
+      income: 86,
+      energy: 76,
+      materials: none,
+      value: 30,
+      peak: 60,
+      era: 3,
+      taken: {},
+    },
+    "86 자원 earned and 10 spent on a campfire and two tents: 76 기운 left, and the era stays open"
+  );
+  converted.items.forEach((it, i) => assert.equal(town.fitProblem(converted.items.slice(0, i), it.kind, it.x), null, `${it.kind} fits`));
+  assert.deepEqual(getCompanionSnapshot(builder.id).town, converted, "the village is moved over once");
+  const ledgerRow = get<Record<string, number>>(
+    "SELECT town_wood, town_stone, town_food, town_energy_used, town_peak, town_legacy FROM character_state WHERE user_id = ?",
+    builder.id
+  )!;
+  assert.deepEqual({ ...ledgerRow }, { town_wood: 24, town_stone: 0, town_food: 6, town_energy_used: 10, town_peak: 60, town_legacy: 0 });
+  const oldTent = ok(removeTownItem(builder.id, 3));
+  assert.deepEqual(oldTent.town.materials, { wood: 9, stone: 0, food: 3 }, "taking down an old tent gives its materials back");
+  const nextItem = ok(placeTownItem(builder.id, "log", 30));
+  assert.equal(nextItem.item?.id, 4, "numbers keep counting from the old village");
+
+  // 이름부터 지어 준 사용자(이름 열만 있는 행)도, 행이 아예 없는 사용자도 숲에 바로 갈 수 있다.
   const namer = await findOrCreateGoogleUser({ email: "namer@example.com", subject: "sub-namer-1", name: "이름짓기" });
   assert.equal(renameHero(namer.id, "별님"), "별님");
   assert.equal(getCompanionSnapshot(namer.id).village.name, "별님네 마을");
-  ok(placeTownItem(namer.id, "campfire", 0));
-  assert.equal(getCompanionSnapshot(namer.id).village.name, "별님네 마을", "placing keeps the name");
+  const namerTrip = ok(gatherTownSource(namer.id, forestOf(namer.id).find((s) => s.kind === "tree")!.id));
+  assert.equal(namerTrip.town.energy, 5);
+  assert.equal(getCompanionSnapshot(namer.id).village.name, "별님네 마을", "gathering keeps the name");
   const newbie = await findOrCreateGoogleUser({ email: "newbie@example.com", subject: "sub-newbie-1", name: "새내기" });
-  assert.equal(get<{ n: number }>("SELECT COUNT(*) AS n FROM character_state WHERE user_id = ?", newbie.id)?.n, 0);
-  const firstTent = ok(placeTownItem(newbie.id, "tent", 0));
-  assert.equal(firstTent.item?.id, 1);
-  assert.deepEqual(marks(newbie.id), { peak: 4, seq: 1 });
+  assert.equal(count("character_state", newbie.id), 0);
+  assert.equal(problem(placeTownItem(newbie.id, "tent", 0)), "cost", "nothing to build with before a trip to the forest");
+  const newbieTrip = ok(gatherTownSource(newbie.id, forestOf(newbie.id).find((s) => s.kind === "bush")!.id));
+  assert.deepEqual([newbieTrip.res, newbieTrip.town.energy, newbieTrip.town.materials], ["food", 5, { wood: 0, stone: 0, food: 3 }]);
   assert.equal(getCompanionSnapshot(newbie.id).xp, 0);
+  assert.equal(count("character_state", newbie.id), 1);
 
   // Deleting a user cascades all companion, town & user_fields rows cleanly
+  assert.ok((count("town_sources", user.id) ?? 0) > 0);
   await deleteUser(user.id);
   const afterDel = getCompanionSnapshot(user.id);
   assert.equal(afterDel.xp, 0);
   assert.equal(afterDel.recentRewards.length, 0);
   assert.equal(afterDel.village.customName, "");
   assert.deepEqual(afterDel.town.items, []);
+  assert.deepEqual(afterDel.town.taken, {});
   assert.equal(getUserFields(user.id).length, 0);
-  for (const table of ["reward_events", "character_state", "user_fields", "town_items"]) {
-    assert.equal(get<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`, user.id)?.n, 0, table);
+  for (const table of ["reward_events", "character_state", "user_fields", "town_items", "town_sources"]) {
+    assert.equal(count(table, user.id), 0, table);
   }
 });
 
@@ -713,7 +872,7 @@ test("finishing every auto-graded item of a module brings the module bonus exact
   ]);
   assert.equal(reward.gainedXp, REWARD_XP.check_pass + REWARD_XP.module_milestone);
   assert.equal(reward.totalXp, 90);
-  assert.equal(reward.resources, 18, "10 + 80 XP is 18 자원");
+  assert.equal(reward.resources, 18, "10 + 80 XP is 18 기운");
   assert.equal(reward.balance, 24, "plus the starter gift of 6");
   assert.deepEqual(reward.completed, []);
   assert.equal(reward.tierUp, null);
@@ -758,7 +917,7 @@ test("every town sprite sheet has the right size and every frame drawn", async (
     // 칸마다 그림이 있다. 세 칸 그림(기본·눈·불빛)의 셋째 칸은 불이 켜지는 건물만 그린다(아래 불빛 검사에서 확인한다).
     for (let row = 0; row < rows; row++) {
       for (let f = 0; f < sp.frames; f++) {
-        if (sp.frames === 3 && f === 2 && id !== "site-piles" && id !== "campfire") continue;
+        if (sp.frames === 3 && f === 2 && id !== "site-piles" && id !== "campfire" && id !== "goods") continue;
         assert.ok(opaqueIn(alpha, f * sp.w, row * sp.h, sp.w, sp.h) > 0, `${id} row ${row} frame ${f} is drawn`);
       }
     }
@@ -773,10 +932,12 @@ test("every town sprite sheet has the right size and every frame drawn", async (
     }
   }
   assert.equal(town.TOWN_SPRITES["site-piles"].frames, RESOURCES.length, "one pile per material at a site");
-  // 예전 숲의 그림(큰 나무·그루터기·열매·나르는 자원)은 지웠다
-  for (const old of ["bigtree", "stump", "berries", "goods"]) {
-    assert.equal(old in town.TOWN_SPRITES, false, old);
-    assert.equal(fs.existsSync(pub(`/sprites/town/${old}.png`)), false, `${old}.png is gone`);
+  assert.equal(town.TOWN_SPRITES.goods.frames, RESOURCES.length, "one bundle per material to carry home");
+  // 숲의 그림: 콩이의 큰 나무(계절 넷 + 밤 불빛), 그루터기, 덤불의 열매, 돌 부스러기, 나르는 재료
+  assert.equal(town.TOWN_SPRITES.bigtree.frames, 5);
+  for (const id of ["bigtree", "stump", "berries", "rubble", "goods"]) {
+    assert.ok(id in town.TOWN_SPRITES, id);
+    assert.ok(fs.existsSync(pub(`/sprites/town/${id}.png`)), `${id}.png is drawn`);
   }
 
   // 밤에 불빛 칸을 겹쳐 그리는 것은 그 칸이 실제로 그려져 있다
@@ -789,7 +950,7 @@ test("every town sprite sheet has the right size and every frame drawn", async (
   }
 });
 
-test("the empty meadow: just 콩이 and one rabbit; then only what the learner places, built hammer step by hammer step", async () => {
+test("the wild forest: 콩이's big tree in a clearing with trees, rocks and berry bushes all around; what is gathered regrows; what the learner places is built hammer step by hammer step", async () => {
   const town = await import("../../src/lib/companion/town");
   const { josa } = await import("../../src/lib/companion/rules");
   const spring = kst(2026, 5, 12);
@@ -797,41 +958,146 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   const plan = (items: Items, extra: Partial<Parameters<typeof town.planTown>[0]> = {}) =>
     town.planTown({ items, era: 9, now: spring, seed: 31, ...extra });
 
-  // 처음엔 텅 빈 들판: 나무 한 그루, 바위 하나 없이 콩이와 토끼 한 마리뿐이다
-  const meadow = town.planTown({ items: [], era: 1, now: spring, seed: 31 });
-  assert.equal(meadow.empty, true);
-  assert.deepEqual(meadow.props, [], "no tree, no rock: nothing stands until the learner builds it");
-  assert.equal(meadow.tier.name, "빈 들판");
-  assert.equal(meadow.nextTier?.name, "원시 시대");
-  assert.equal(meadow.population, 1);
+  // 처음엔 야생 숲: 빈터에 콩이의 큰 나무(콩이의 집)가 있고, 둘레는 온통 숲이다
+  const wild = town.planTown({ items: [], era: 1, now: spring, seed: 31 });
+  assert.equal(wild.empty, true);
+  assert.equal(wild.tier.name, "야생 숲");
+  assert.equal(wild.nextTier?.name, "원시 시대");
+  const big = wild.props.find((p) => p.id === "bigtree");
+  assert.deepEqual([big?.sprite, big?.x, big?.y, big?.name], ["bigtree", town.BIGTREE_X, 0, "콩이의 큰 나무"]);
+  assert.equal(wild.population, 1);
   assert.deepEqual(
-    meadow.villagers.map((v) => [v.name, v.hero, v.bean, v.job]),
+    wild.villagers.map((v) => [v.name, v.hero, v.bean, v.job]),
     [["콩이", true, town.HERO_ROW, "hero-rest"]]
   );
-  assert.equal(meadow.heroHome, null);
+  assert.equal(wild.heroHome, town.BIGTREE_X + 17, "콩이 lives in the hollow of the big tree");
+  assert.equal(wild.villagers[0].homeX, wild.heroHome);
   assert.deepEqual(
-    meadow.pois.map((p) => p.key),
-    ["hero-rest"]
+    wild.pois.filter((p) => p.key.startsWith("hero-")).map((p) => [p.key, p.label]),
+    [
+      ["hero-home", "콩이의 큰 나무"],
+      ["hero-rest", "큰 나무 그늘"],
+    ]
   );
+  assert.deepEqual(wild.sites, []);
+  assert.equal(wild.buildings, 0);
+  assert.equal(wild.rails, false);
+  assert.equal(wild.rocket, null);
+  assert.deepEqual(wild.land, { lo: -town.LAND_HALF, hi: town.LAND_HALF });
+  assert.equal(wild.width % 2, 0);
+  assert.ok(wild.width > town.LAND_HALF * 2, "a little room past the village for friends walking in");
+  assert.ok(wild.height >= 30, "room for the speech bubble");
+  assert.equal(plan([], { heroName: "팥돌" }).props.find((p) => p.id === "bigtree")?.name, "팥돌의 큰 나무");
+
+  // 숲은 seed로만 정해진다(서버와 브라우저가 같은 숲을 그린다). 사람마다 숲이 다르고, 빈터는 비어 있다
+  const forest = town.planWild(31);
+  assert.equal(town.planWild(31), forest, "the forest is worked out once per seed");
+  assert.notDeepEqual(
+    town.planWild(32).map((w) => w.x),
+    forest.map((w) => w.x),
+    "every learner has a different forest"
+  );
+  assert.equal(new Set(forest.map((w) => w.id)).size, forest.length, "ids are unique");
+  for (const w of forest) {
+    const width = town.TOWN_SPRITES[w.kind].w;
+    assert.ok(w.x >= -town.LAND_HALF && w.x + width <= town.LAND_HALF, `${w.id} stands in the village`);
+    assert.ok(w.x + width <= town.CLEARING.lo || w.x >= town.CLEARING.hi, `${w.id} leaves the clearing open`);
+    assert.match(w.id, town.SOURCE_ID_RE);
+  }
+  for (const k of ["tree-round", "tree-pine", "bush", "rock", "boulder", "grass", "wildflowers"]) assert.ok(forest.some((w) => w.kind === k), `the forest has ${k}`);
+  assert.ok(forest.filter((w) => w.layer === "tree").length >= 20, "trees stand close together at the back");
+
+  // 숲의 나무·바위·덤불이 모을 수 있는 곳이다(풀·들꽃·버섯·수정은 꾸밈이다). 일하는 자리는 그 곁, 마을 쪽이다
+  const sources = wild.sources;
+  assert.deepEqual(sources, town.townSources({ seed: 31, items: [], taken: {} }));
+  assert.equal(sources.length, forest.filter((w) => w.source).length);
+  assert.deepEqual([...new Set(sources.map((s) => s.kind))].sort(), ["boulder", "bush", "rock", "tree"]);
+  for (const s of sources) {
+    assert.equal(s.res, town.SOURCE_RES[s.kind]);
+    assert.equal(s.readyAt, 0);
+    assert.equal(s.takenAt, null);
+    assert.ok(Math.abs(s.x - s.face) <= 12, `${s.id}: the gatherer stands right by it`);
+    assert.ok(Math.abs(s.x) < Math.abs(s.face), `${s.id}: on the village side`);
+  }
+  for (const s of sources.filter((x) => x.kind === "bush")) assert.ok(wild.props.some((p) => p.id === `${s.id}-berries`), `${s.id} has berries`);
+  assert.deepEqual(town.SOURCE_RES, { tree: "wood", rock: "stone", boulder: "stone", bush: "food" });
+
+  // 모은 곳은 다시 자란다: 나무 4시간(그루터기 → 어린나무), 바위 2시간(돌 부스러기), 덤불 1시간(열매 없는 덤불)
+  const HOUR = 3_600_000;
+  assert.deepEqual(town.REGROW_MS, { tree: 4 * HOUR, rock: 2 * HOUR, boulder: 2 * HOUR, bush: HOUR });
+  assert.equal(town.MAX_REGROW_MS, 4 * HOUR);
+  assert.equal(town.sourceLook("tree", null, spring), "ready");
+  assert.equal(town.sourceLook("tree", spring, spring), "stump");
+  assert.equal(town.sourceLook("tree", spring, spring + 2 * HOUR - 1), "stump");
+  assert.equal(town.sourceLook("tree", spring, spring + 2 * HOUR), "sapling");
+  assert.equal(town.sourceLook("tree", spring, spring + 4 * HOUR), "ready");
+  assert.equal(town.sourceLook("rock", spring, spring + HOUR), "rubble");
+  assert.equal(town.sourceLook("boulder", spring, spring + 2 * HOUR), "ready");
+  assert.equal(town.sourceLook("bush", spring, spring + 59 * 60_000), "bare");
+  assert.equal(town.sourceLook("bush", spring, spring + HOUR), "ready");
+  const tree = sources.find((s) => s.kind === "tree")!;
+  const bush = sources.find((s) => s.kind === "bush")!;
+  const rock = sources.find((s) => s.kind === "rock")!;
+  const taken = { [tree.id]: spring - 1000, [bush.id]: spring - 1000, [rock.id]: spring - 1000 };
+  const resting = town.planTown({ items: [], era: 1, now: spring, seed: 31, taken });
+  const drawn = (p: typeof resting, id: string) => p.props.find((x) => x.id === id);
+  assert.equal(drawn(resting, tree.id)?.sprite, "stump");
+  assert.equal(drawn(resting, rock.id)?.sprite, "rubble");
+  assert.equal(drawn(resting, bush.id)?.sprite, "bush");
+  assert.equal(drawn(resting, `${bush.id}-berries`), undefined, "the berries are picked");
+  assert.equal(drawn(resting, tree.id)?.name, undefined, "a stump is not called a pine any more");
+  assert.equal(resting.sources.find((s) => s.id === tree.id)?.readyAt, spring - 1000 + town.REGROW_MS.tree);
+  assert.equal(drawn(town.planTown({ items: [], era: 1, now: spring + 3 * HOUR, seed: 31, taken }), tree.id)?.sprite, "sapling");
   assert.deepEqual(
-    meadow.critters.map((c) => c.kind),
-    ["rabbit"]
+    town.planTown({ items: [], era: 1, now: spring + 4 * HOUR, seed: 31, taken }).props,
+    town.planTown({ items: [], era: 1, now: spring + 4 * HOUR, seed: 31 }).props,
+    "four hours later the forest is whole again"
   );
-  assert.deepEqual(meadow.sites, []);
-  assert.deepEqual(meadow.perches, []);
-  assert.equal(meadow.buildings, 0);
-  assert.equal(meadow.rails, false);
-  assert.equal(meadow.rocket, null);
-  assert.deepEqual(meadow.land, { lo: -town.LAND_HALF, hi: town.LAND_HALF });
-  assert.equal(meadow.width % 2, 0);
-  assert.ok(meadow.width > town.LAND_HALF * 2, "a little room past the field for friends walking in");
-  assert.ok(meadow.height >= 30, "room for the speech bubble");
-  assert.deepEqual(plan([{ id: 1, kind: "bigtree", x: 0 }]).props, [], "pieces of the old wild forest are not drawn");
+
+  // 서버와 허브가 같은 규칙으로 모을 수 있는지 본다
+  const st = (energy: number) => ({ items: [], taken, energy });
+  assert.deepEqual(town.checkGather(st(1), 31, tree.id, spring), { ok: false, problem: "resting" });
+  assert.deepEqual(town.checkGather(st(1), 31, tree.id, spring - 1000 + town.REGROW_MS.tree), {
+    ok: true,
+    source: resting.sources.find((s) => s.id === tree.id),
+  });
+  const fresh = sources.find((s) => !(s.id in taken))!;
+  assert.deepEqual(town.checkGather(st(0), 31, fresh.id, spring), { ok: false, problem: "energy" });
+  assert.deepEqual(town.checkGather(st(1), 31, "wild-l-tree-999", spring), { ok: false, problem: "missing" });
+  for (const id of ["wild-l-tree-3", "wild-r-deco-mushroom-12", "item-12"]) assert.ok(town.SOURCE_ID_RE.test(id), id);
+  for (const id of ["bigtree", "wild-x-tree-1", "wild-l-TREE-1", "wild-l-tree-1;drop", "item-", "item-1234567890", " item-1"]) {
+    assert.equal(town.SOURCE_ID_RE.test(id), false, id);
+  }
+  for (const text of Object.values(town.GATHER_PROBLEM_TEXT)) assert.ok(text.length > 0);
+
+  // 놓은 것이 숲의 것을 덮으면 그것은 치워진다(같은 층이거나 그보다 앞에 있던 것만). 심은 나무·덤불·놓은 바위도 모을 수 있다
+  const pine = forest.find((w) => w.id === tree.id)!;
+  const wildBush = forest.find((w) => w.id === bush.id)!;
+  const planted = [
+    { id: 1, kind: "tree-round", x: pine.x },
+    { id: 2, kind: "tent", x: wildBush.x },
+  ];
+  assert.equal(town.fitProblem([planted[0]], "tent", wildBush.x), null);
+  const after = town.townSources({ seed: 31, items: planted, taken: {} });
+  assert.equal(after.some((s) => s.id === tree.id), false, "a tree planted on top replaces the wild one");
+  assert.equal(after.some((s) => s.id === bush.id), false, "a house clears the bush in front of it");
+  assert.deepEqual(
+    after.filter((s) => s.id.startsWith("item-")).map((s) => [s.id, s.kind, s.res, s.name]),
+    [["item-1", "tree", "wood", "참나무"]]
+  );
+  assert.equal(town.wildHidden(pine, [{ id: 1, kind: "tent", x: pine.x }]), false, "a wild tree may stand behind a house");
+  assert.equal(town.wildHidden(pine, [{ id: 1, kind: "deco-balloon", x: pine.x }]), false, "the sky hides nothing");
+  assert.equal(town.wildHidden(pine, [{ id: 1, kind: "dragon", x: pine.x }]), false);
+  assert.deepEqual(
+    town.townSources({ seed: 31, items: planted, taken: {}, skip: new Set([1]) }).filter((s) => s.id.startsWith("item-")),
+    [],
+    "a tree still being planted cannot be cut"
+  );
 
   const items: Items = [
     { id: 1, kind: "campfire", x: -7 },
-    { id: 2, kind: "tent", x: -60 },
-    { id: 3, kind: "tent", x: 40 },
+    { id: 2, kind: "tent", x: -36 },
+    { id: 3, kind: "tent", x: 30 },
     { id: 4, kind: "tree-round", x: -120 },
     { id: 5, kind: "tree-pine", x: 120 },
     { id: 6, kind: "bush", x: 70 },
@@ -855,35 +1121,43 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
     assert.equal(body.item, it.id);
     assert.equal(body.done, true);
     assert.equal(body.site, undefined);
-    // 놓을 때 보던 그림자와 똑같은 자리에 선다(덧그림 포함)
+    // 놓을 때 보던 그림자와 똑같은 자리에 선다(덧그림 포함, 덤불의 열매는 빼고)
     const byName = (a: { sprite: string }, b: { sprite: string }) => a.sprite.localeCompare(b.sprite);
-    const drawn = v.props.filter((p) => p.item === it.id).map((p) => ({ sprite: p.sprite, x: p.x, y: p.y }));
-    assert.deepEqual(drawn.sort(byName), town.itemParts(def, it.x).sort(byName), `${it.kind} stands where its shadow was`);
+    const parts = v.props.filter((p) => p.item === it.id && p.sprite !== "berries").map((p) => ({ sprite: p.sprite, x: p.x, y: p.y }));
+    assert.deepEqual(parts.sort(byName), town.itemParts(def, it.x).sort(byName), `${it.kind} stands where its shadow was`);
   }
   for (let i = 1; i < v.props.length; i++) assert.ok(v.props[i - 1].z <= v.props[i].z, "drawn back to front");
+  assert.ok(v.props.some((p) => p.id === "item-6-berries"), "a planted bush bears berries too");
   assert.equal(v.buildings, 3, "two tents and a windmill; fires, trees and flowers are not buildings");
   assert.equal(v.props.find((p) => p.id === "item-1")?.anim, 3, "the campfire flickers");
   assert.equal(v.props.find((p) => p.id === "item-11-blades")?.anim, 2, "the windmill turns");
   assert.equal(v.props.find((p) => p.id === "item-12")?.y, town.SKY_Y, "the balloon floats");
-  // 콩이는 첫 집으로 이사하고, 다음 집에는 새 친구가 산다
-  assert.equal(v.population, 2);
-  assert.ok(v.heroHome !== null && v.heroHome > -60 && v.heroHome < -42, "콩이 moves into the first house");
-  assert.equal(v.pois.find((p) => p.key === "hero-home")?.label, "천막");
-  assert.equal(v.villagers[0].homeX, v.heroHome);
-  assert.equal(v.villagers[1].hero, false);
-  assert.ok(v.villagers[1].homeX > 40 && v.villagers[1].homeX < 58, "a friend moves into the second");
-  assert.equal(v.campfireX, 0);
-  assert.equal(v.pois.find((p) => p.key === "hero-rest")?.x, -16, "콩이 rests beside the first campfire");
-  // 덤불·풀숲 셋에 토끼가 한 마리 더, 나무마다 새가, 꽃에는 나비가 찾아온다
-  const kinds = (p: typeof v) => p.critters.map((c) => c.kind).sort();
-  assert.deepEqual(kinds(v), ["bird", "bird", "butterfly", "rabbit", "rabbit"]);
-  assert.deepEqual(
-    v.critters
-      .filter((c) => c.kind === "bird")
-      .map((c) => c.perch)
-      .sort(),
-    ["item-4", "item-5"]
+  assert.ok(
+    v.props.filter((p) => p.id.startsWith("wild-")).length < forest.length,
+    "what the learner placed clears away the wild things under it"
   );
+  // 콩이는 큰 나무에 살고, 천막마다 새 친구가 이사 온다
+  assert.equal(v.population, 3);
+  assert.equal(v.heroHome, town.BIGTREE_X + 17);
+  assert.equal(v.villagers[0].homeX, v.heroHome);
+  assert.deepEqual(
+    v.villagers.slice(1).map((x) => x.hero),
+    [false, false]
+  );
+  assert.ok(v.villagers[1].homeX > -36 && v.villagers[1].homeX < -18, "a friend moves into the first tent");
+  assert.ok(v.villagers[2].homeX > 30 && v.villagers[2].homeX < 48, "another into the second");
+  assert.equal(v.campfireX, 0);
+  assert.deepEqual(
+    [v.pois.find((p) => p.key === "hero-rest")?.x, v.pois.find((p) => p.key === "hero-rest")?.label],
+    [-16, "모닥불 곁"],
+    "콩이 rests beside the first campfire"
+  );
+  // 숲과 마을의 동물: 새는 나무에 앉고, 토끼가 뛰놀고, 꽃에는 나비가 온다
+  const byId = new Map(v.props.map((p) => [p.id, p]));
+  const birds = v.critters.filter((c) => c.kind === "bird");
+  assert.ok(birds.length > 0);
+  for (const b of birds) assert.match(byId.get(b.perch!)?.sprite ?? "", /^tree-/, `${b.id} sits in a tree`);
+  assert.ok(v.critters.some((c) => c.kind === "rabbit") && v.critters.some((c) => c.kind === "butterfly"));
 
   // 짓는 중: 주민이 공사장 양옆(높은 것은 비계 위)에서 망치질한다. 새로 놓은 것부터 짓는다
   const building = plan(items, { building: { 3: 0, 11: 1 } });
@@ -905,15 +1179,20 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   assert.equal(building.props.some((p) => p.id === "item-11-blades"), false, "no blades until it is done");
   assert.ok(building.props.some((p) => p.id === "item-11-pile2"), "a big site has two piles of materials");
   assert.ok(building.props.some((p) => p.id === "item-3-pile") && !building.props.some((p) => p.id === "item-3-pile2"));
-  assert.equal(building.population, 1, "nobody moves into a tent that is still going up");
+  assert.equal(building.population, 2, "nobody moves into a tent that is still going up");
   assert.equal(building.villagers[0].job, "item-11:site-l", "콩이 grabs a hammer");
   assert.deepEqual(plan(items, { building: { 3: 2 } }), v, "the last hammer step finishes it");
   assert.deepEqual(plan(items, { building: { 3: 9 } }), v);
   assert.equal(plan(items, { building: { 3: -1 } }).sites[0].pct, 0);
+  assert.equal(
+    building.sources.some((s) => s.id === "item-5") && !plan(items, { building: { 5: 0 } }).sources.some((s) => s.id === "item-5"),
+    true,
+    "a tree still being planted is not for cutting"
+  );
 
   // 기차역은 철길을 깔고, 다 만든 로켓은 가끔 날아오른다
   const space = plan([
-    { id: 1, kind: "station", x: -100 },
+    { id: 1, kind: "station", x: -200 },
     { id: 2, kind: "rocket", x: 50 },
   ]);
   assert.equal(space.rails, true);
@@ -930,11 +1209,13 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   assert.equal(winterNight.season, "winter");
   assert.equal(winterNight.props.find((p) => p.id === "item-2")?.frame, 1, "snow on the roof");
   assert.equal(winterNight.props.find((p) => p.id === "item-4")?.frame, 3, "a winter tree");
-  assert.deepEqual(kinds(winterNight), ["bird", "bird", "rabbit", "rabbit"]);
+  assert.equal(winterNight.props.find((p) => p.id === "bigtree")?.frame, 3, "the big tree wears the season too");
+  assert.ok(!winterNight.critters.some((c) => c.kind === "butterfly" || c.kind === "firefly"));
   assert.ok(winterNight.villagers.some((x) => x.nightOwl), "a night owl stays by the fire");
   const summerNight = plan(items, { now: kst(2026, 7, 10, 22) });
   assert.equal(summerNight.props.find((p) => p.id === "item-4")?.frame, 1);
-  assert.equal(summerNight.critters.filter((c) => c.kind === "firefly").length, 3, "fireflies glow by the flowers and trees");
+  assert.ok(summerNight.critters.filter((c) => c.kind === "firefly").length >= 3, "fireflies glow by the flowers and trees");
+  assert.equal(summerNight.props.find((p) => p.id === "bigtree")?.lit, 4, "a lamp in 콩이's window at night");
   assert.equal(
     plan(items, { now: kst(2026, 12, 15), building: { 2: 0 } }).props.find((p) => p.id === "item-2")?.frame,
     0,
@@ -951,16 +1232,16 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   assert.equal(new Set(crowd.villagers.map((x) => x.name)).size, crowd.villagers.length, "every friend has a different name");
   assert.equal(plan([], { heroName: "   " }).villagers[0].name, "콩이");
 
-  // 주민의 말: 마을 이야기만 하고, 짓는 것마다 알맞은 말을 쓴다(모닥불은 피우고, 나무는 심는다)
+  // 주민의 말: 숲과 마을 이야기만 하고, 짓는 것마다 알맞은 말을 쓴다(모닥불은 피우고, 나무는 심는다)
   const ctx = (p: typeof v) => ({ plan: p, villageName: "콩이네 마을", heroName: "콩이" });
   const heard = (p: typeof v, who: number) => new Set(Array.from({ length: 80 }, (_, i) => town.villagerLine(ctx(p), p.villagers[who], i / 80)));
-  const alone = heard(meadow, 0);
-  assert.ok(alone.has("들판에서 혼자 지내지만 토끼가 있어서 안 심심해요"));
-  assert.ok(alone.has("집을 지어 주면 제가 먼저 이사할래요!"));
-  assert.ok(alone.has("텅 빈 들판이에요. 첫 모닥불을 피워 볼까요?"));
+  const alone = heard(wild, 0);
+  assert.ok(alone.has("숲에서 혼자 지내지만 토끼가 있어서 안 심심해요"));
+  assert.ok(alone.has("큰 나무 구멍 집은 아늑하고 따뜻해요!"));
+  assert.ok(alone.has("나무를 두 번 베어 오면 첫 모닥불을 피울 수 있어요!"), "the first hint matches the campfire recipe");
   const hero = heard(v, 0);
-  assert.ok(hero.has("제 집이 생겨서 정말 좋아요. 아늑해요!"));
-  assert.ok(hero.has("친구가 1명이나 생겼어요. 처음엔 저 혼자였는데!"));
+  assert.ok(hero.has("큰 나무 구멍 집은 아늑하고 따뜻해요!"));
+  assert.ok(hero.has("친구가 2명이나 생겼어요. 처음엔 저 혼자였는데!"));
   assert.ok(heard(v, 1).has(`저는 ${josa(v.villagers[1].name, "이에요/예요")}. 콩이가 반겨 줘서 이사 왔어요!`), "friends say who welcomed them");
   const kindling = plan([{ id: 1, kind: "campfire", x: -7 }], { building: { 1: 0 } });
   assert.equal(kindling.villagers[0].job, "item-1:site-l");
@@ -968,7 +1249,7 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   assert.ok(heard(plan([{ id: 1, kind: "tree-round", x: 0 }], { building: { 1: 0 } }), 0).has("참나무를 심는 중이었어요!"));
   assert.ok(heard(building, 0).has("풍차를 짓는 중이었어요!"));
   assert.ok(heard(space, 0).has("우리 마을이 별까지 닿았어요. 정말 멋져요!"));
-  for (const p of [meadow, v, building, kindling, crowd, winterNight]) {
+  for (const p of [wild, v, building, kindling, crowd, winterNight]) {
     for (const who of p.villagers) {
       for (let i = 0; i < 20; i++) {
         const line = town.villagerLine(ctx(p), who, i / 20);
@@ -982,18 +1263,25 @@ test("the empty meadow: just 콩이 and one rabbit; then only what the learner p
   assert.equal(town.townSeed("same"), town.townSeed("same"));
 });
 
-test("everything the learner can build, and every animal, has a name tag and a tap reaction", async () => {
+test("everything in the forest and the village, and every animal, has a name tag and a tap reaction", async () => {
   const town = await import("../../src/lib/companion/town");
   const items = await everyItem();
   const allSites = Object.fromEntries(items.map((it) => [it.id, 0]));
   const seasons = [kst(2026, 4, 10), kst(2026, 7, 10), kst(2026, 7, 10, 23), kst(2026, 10, 10), kst(2026, 12, 20), kst(2026, 12, 20, 23)];
+  // 숲에서 모은 곳은 시간에 따라 그루터기·어린나무·돌 부스러기·열매 없는 덤불이 된다
+  const wildSources = town.townSources({ seed: 31, items: [], taken: {} });
   const seen = new Set<string>();
   for (const now of seasons) {
-    for (const building of [undefined, allSites]) {
-      const p = town.planTown({ items, era: 9, now, seed: 31, building });
+    const taken = Object.fromEntries(wildSources.map((s, i) => [s.id, now - (i % 4) * 3_600_000 - 1]));
+    for (const p of [
+      town.planTown({ items, era: 9, now, seed: 31 }),
+      town.planTown({ items, era: 9, now, seed: 31, building: allSites }),
+      town.planTown({ items: [], era: 1, now, seed: 31 }),
+      town.planTown({ items: [], era: 1, now, seed: 31, taken }),
+    ]) {
       const byId = new Map(p.props.map((x) => [x.id, x]));
       for (const prop of p.props) {
-        // 겹쳐 그린 그림(풍차 날개·발사대 위 로켓·공사장 재료 더미)은 주인 그림의 이름으로 빛나고 움직인다
+        // 겹쳐 그린 그림(풍차 날개·발사대 위 로켓·공사장 재료 더미·덤불의 열매)은 주인 그림의 이름으로 빛나고 움직인다
         const owner = byId.get(town.townOwnerId(prop.id));
         assert.ok(owner, `${prop.id} belongs to a drawn prop`);
         const thing = town.townThing(owner, p.season);
@@ -1001,7 +1289,8 @@ test("everything the learner can build, and every animal, has a name tag and a t
         assert.ok(thing.label.length > 0 && !thing.label.includes("undefined"), `${prop.id}: ${thing.label}`);
         assert.ok(thing.sound.length > 0, `${prop.id} makes a sound`);
         if (owner.site) assert.match(thing.label, / · \S+는 중$/, "a site says it is going up");
-        else assert.equal(thing.label, town.itemDef(owner.kind!)?.name, "the name tag is the name in the build list");
+        else if (owner.item !== undefined) assert.equal(thing.label, town.itemDef(owner.kind!)?.name, "the name tag is the name in the build list");
+        else if (owner.name && prop === owner) assert.equal(thing.label, owner.name, "a wild thing is called by its name");
         seen.add(thing.label);
       }
       for (const c of p.critters) {
@@ -1012,9 +1301,26 @@ test("everything the learner can build, and every animal, has a name tag and a t
     }
   }
   for (const d of town.BUILD_ITEMS) assert.ok(seen.has(d.name), `${d.name} has a name tag`);
-  for (const label of ["파랑새", "울새", "노랑나비", "분홍나비", "반딧불이", "모닥불 · 피우는 중", "참나무 · 심는 중", "천막 · 치는 중", "초가 오두막 · 짓는 중"]) {
+  // 덤불에 달린 열매는 덤불의 이름표("열매 덤불")를 함께 쓴다
+  const forestLabels = ["콩이의 큰 나무", "소나무", "열매 덤불", "큰 바위", "풀숲", "그루터기", "어린나무", "돌 부스러기", "덤불"];
+  for (const label of [...forestLabels, "파랑새", "울새", "노랑나비", "분홍나비", "반딧불이", "모닥불 · 피우는 중", "참나무 · 심는 중", "천막 · 치는 중", "초가 오두막 · 짓는 중"]) {
     assert.ok(seen.has(label), `${label} shows up`);
   }
+  // 콩이의 큰 나무는 숲의 나무처럼 바스락거리고, 그루터기는 똑똑 두드려진다
+  assert.deepEqual(town.townThing({ sprite: "bigtree", name: "콩이의 큰 나무", frame: 0, site: undefined }, "summer"), {
+    label: "콩이의 큰 나무",
+    sound: "바스락!",
+    chips: "leaf",
+    motion: "sway",
+  });
+  assert.deepEqual(town.townThing({ sprite: "stump", name: undefined, frame: 0, site: undefined }, "spring"), {
+    label: "그루터기",
+    sound: "똑똑!",
+    chips: null,
+    motion: "bounce",
+  });
+  assert.equal(town.townThing({ sprite: "rubble", name: undefined, frame: 0, site: undefined }, "winter")?.chips, "stone");
+  assert.equal(town.townThing({ sprite: "berries", name: undefined, frame: 0, site: undefined }, "spring")?.label, "열매");
   assert.deepEqual(town.critterThing({ kind: "rabbit", variant: 0 }), { label: "흰 토끼", sound: "깡충!", chips: null, motion: null });
   assert.equal(town.critterThing({ kind: "rabbit", variant: 1 }).label, "갈색 토끼");
   assert.equal(town.townOwnerId("item-12-blades"), "item-12");
@@ -1023,6 +1329,10 @@ test("everything the learner can build, and every animal, has a name tag and a t
   assert.equal(town.townOwnerId("item-12-pile2"), "item-12");
   assert.equal(town.townOwnerId("item-12"), "item-12");
   assert.equal(town.townOwnerId("item-120"), "item-120");
+  assert.equal(town.townOwnerId("item-6-berries"), "item-6");
+  assert.equal(town.townOwnerId("wild-l-bush-1-berries"), "wild-l-bush-1");
+  assert.equal(town.townOwnerId("wild-r-tree-12"), "wild-r-tree-12");
+  assert.equal(town.townOwnerId("bigtree"), "bigtree");
 
   // 계절마다 다른 것이 떨어진다: 봄·여름 풀잎, 가을 단풍잎, 겨울엔 눈(바스락 대신 사르륵)
   const tree = { sprite: "tree-round" as const, name: "참나무", frame: 0, site: undefined };

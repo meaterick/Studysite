@@ -1168,6 +1168,37 @@ html[data-motion="full"] body:has(.journey) header {
   translate: 0 26px;
   opacity: 0;
 }
+/* 숲에서 모은 재료(통나무·돌·열매 바구니)를 머리 위로 들어 보인다 */
+.town-goods {
+  display: none;
+  position: absolute;
+  left: 2px;
+  bottom: 19px;
+  width: 14px;
+  height: 14px;
+  background-image: url(/sprites/town/goods.png);
+  background-size: 42px 14px;
+  background-repeat: no-repeat;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.town-bean[data-goods] .town-goods {
+  display: block;
+}
+.town-bean[data-goods="stone"] .town-goods {
+  background-position: -14px 0;
+}
+.town-bean[data-goods="food"] .town-goods {
+  background-position: -28px 0;
+}
+/* 숲에서 모으기: 넘어가는 나무, 부서지는 바위, 따서 사라지는 열매(허브가 다시 그리면 그루터기·돌 부스러기가 된다) */
+.town-s[data-fell="true"],
+.town-s[data-crumble="true"],
+.town-s[data-picked="true"] {
+  opacity: 0;
+}
 /* 들판의 동물: 토끼·새·나비는 그림 시트(줄마다 색), 반딧불은 빛나는 점 */
 .town-critter {
   position: absolute;
@@ -1604,6 +1635,15 @@ html[data-motion="full"] body:has(.journey) header {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .town-s[data-fell="true"] {
+    animation: town-fell 0.75s cubic-bezier(0.55, 0, 0.9, 0.55) forwards;
+  }
+  .town-s[data-crumble="true"] {
+    animation: town-crumble 0.6s ease-in forwards;
+  }
+  .town-s[data-picked="true"] {
+    transition: opacity 0.4s ease;
+  }
   .town-s[data-shake="true"] {
     animation: town-shake 0.4s linear infinite;
   }
@@ -1728,6 +1768,34 @@ html[data-motion="full"] body:has(.journey) header {
   }
   60% {
     translate: 0 0.5px;
+  }
+}
+/* 베어 낸 나무는 주민 반대쪽으로 넘어가고, 캐낸 바위는 납작해지며 부서진다 */
+@keyframes town-fell {
+  0% {
+    rotate: 0deg;
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    rotate: calc(var(--fall-dir, 1) * 84deg);
+    opacity: 0;
+  }
+}
+@keyframes town-crumble {
+  0% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  40% {
+    scale: 1.06 0.8;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.12 0.2;
+    opacity: 0;
   }
 }
 /* 다 지으면 통 하고 튀어 오른다 */

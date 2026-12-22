@@ -1,4 +1,4 @@
-import { RESOURCES, RESOURCE_INFO, RESOURCE_SPRITE, type Resource } from "@/lib/companion/rules";
+import { RESOURCE_INFO, RESOURCE_SPRITE, type Resource } from "@/lib/companion/rules";
 import { SKY_Y, TOWN_SPRITES, itemParts, type TownItemDef } from "@/lib/companion/town";
 
 /** 한 줄로 늘어놓은 도트 아이콘 띠에서 index번째 칸을 정수 배로 키워 그린다. 장식이므로 숨긴다. */
@@ -34,7 +34,7 @@ function SheetIcon({
   );
 }
 
-/** 자원 한 가지(나무·돌·식량) 그림. 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
+/** 재료 한 가지(나무·돌·열매) 그림. 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
 export function ResourceIcon({ res, scale = 1, className = "" }: { res: Resource; scale?: 1 | 2 | 3; className?: string }) {
   return (
     <SheetIcon
@@ -45,6 +45,20 @@ export function ResourceIcon({ res, scale = 1, className = "" }: { res: Resource
       scale={scale}
       className={className}
     />
+  );
+}
+
+const BOLT_ROWS = [".....ooo", "....oyyo", "...oyho.", "..oyho..", ".oyyyooo", "oyyyyyyo", "ooooyyo.", "...oyyo.", "..oyyo..", "..oyo...", "..oo...."];
+const BOLT_COLORS: Record<string, string> = { o: "#2b2141", y: "#ffc93d", h: "#fff3b0" };
+
+/** 기운(문제를 맞히면 생기고, 숲에서 한 번 모을 때 하나씩 든다): 도트 번개. 이름은 옆 글자로 읽히므로 장식으로 숨긴다. */
+export function EnergyIcon({ size = 15, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 8 11" width={(size * 8) / 11} height={size} shapeRendering="crispEdges" className={`shrink-0 ${className}`}>
+      {BOLT_ROWS.flatMap((row, y) =>
+        Array.from(row).map((ch, x) => (BOLT_COLORS[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={BOLT_COLORS[ch]} /> : null))
+      )}
+    </svg>
   );
 }
 
@@ -66,17 +80,6 @@ export function PixelHeart({ size = 14, color = "#ff6f91", className = "" }: { s
       )}
       <rect x={1} y={1} width={1} height={1} fill="#ffffff" opacity={0.85} />
     </svg>
-  );
-}
-
-/** "자원" 표시: 나무·돌·식량 그림 셋을 살짝 겹쳐 놓는다(장식) */
-export function ResourceMark({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={`inline-flex shrink-0 -space-x-1.5 ${className}`}>
-      {RESOURCES.map((r) => (
-        <ResourceIcon key={r} res={r} />
-      ))}
-    </span>
   );
 }
 

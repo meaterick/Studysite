@@ -12,7 +12,7 @@ import {
   type Ref,
 } from "react";
 import { PixelHeart } from "./PixelIcons";
-import { josa } from "@/lib/companion/rules";
+import { josa, type Resource } from "@/lib/companion/rules";
 import { SEASONS } from "@/lib/companion/world";
 import {
   TOWN_SCALE,
@@ -23,6 +23,7 @@ import {
   builtNews,
   critterThing,
   doorLine,
+  gatherText,
   itemDef,
   itemParts,
   townHash,
@@ -34,7 +35,9 @@ import {
   type TownPlan,
   type TownPoi,
   type TownPokeMotion,
+  type SourceKind,
   type TownProp,
+  type TownSource,
   type TownSprite,
   type TownTalkContext,
   type TownThing,
@@ -42,9 +45,12 @@ import {
   type VillagerFrame,
 } from "@/lib/companion/town";
 
-// 콩 마을: 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 처음엔 텅 빈 들판에 콩이와 토끼 한 마리뿐이다.
+// 콩 마을: 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 처음엔 야생 숲 한가운데 큰 나무에 콩이 혼자 산다.
 // 건물·나무·주민·동물이 모두 바닥선(상자 윗변)을 딛고 서고, 깊이는 겹치는 순서(z)로만 나타낸다.
-// 학습자가 짓기 목록에서 고른 것을 들판에 놓으면(허브가 plan에 공사장으로 넣는다) 손이 빈 주민(처음엔 콩이)이 달려와
+// 숲의 나무·바위·덤불을 누르면 허브에 알리고(onSource), 허브가 맡기면(api.gather) 콩이(친구가 생기면 손이 빈 친구)가 달려가
+// 나무를 베고·바위를 캐고·열매를 딴다. 서버가 받아 준 뒤(api.confirmGather) 일을 마치면 나무가 넘어가고 모은 재료를 머리 위로
+// 들어 보이며, onGathered를 알린다. 허브가 그곳을 다시 자라는 중으로 그리면 그루터기·돌 부스러기·열매 없는 덤불이 된다.
+// 학습자가 짓기 목록에서 고른 것을 마을에 놓으면(허브가 plan에 공사장으로 넣는다) 손이 빈 주민(처음엔 콩이)이 달려와
 // 망치질한다. 망치질 한 번이 끝날 때마다 onBuildStep을 알리고, 허브가 그만큼 올린 공사장을 다시 그린다.
 // 높은 건물에는 비계를 세워 올라가 망치질하고, 다 지으면 다 같이 만세를 부른다.
 // 놓을 자리를 고를 때(mode "place")는 마우스가 가리키는 곳·누른 곳을 허브에 알리고(onAim·onSpot) 흐린 그림자를 그린다.
@@ -77,6 +83,26 @@ const ROCKET_BACK_MS = 9000;
 const JOB_LEG_TICKS = 400;
 /** 무언가를 누르면 소리 글자가 떠오르는 동안 이름표를 이만큼(ms) 쉰다 */
 const TAG_QUIET_MS = 1000;
+/** 숲에서 한 번 모으는 데 걸리는 시간(ms): 도끼질·곡괭이질·열매 따기 */
+const GATHER_MS: Record<SourceKind, number> = { tree: 2400, rock: 2000, boulder: 2600, bush: 1600 };
+/** 일을 마친 뒤 나무가 넘어가고·바위가 부서지고·열매가 사라지는 동안(ms). 그다음에 onGathered를 알린다 */
+const GATHER_END_MS = 750;
+/** 모은 재료를 머리 위로 들어 보이는 시간(ms) */
+const SHOW_GOODS_MS = 1500;
+/** 모으는 동안 튀는 부스러기와 흔들림, 다 모았을 때의 소리 */
+const GATHER_FX: Record<SourceKind, { chips: TownChips; motion: TownPokeMotion; end: string }> = {
+  tree: { chips: "wood", motion: "sway", end: "쿵!" },
+  rock: { chips: "stone", motion: "jolt", end: "와르르!" },
+  boulder: { chips: "stone", motion: "jolt", end: "와르르!" },
+  bush: { chips: "berry", motion: "sway", end: "톡톡!" },
+};
+/** 일하러 가며 하는 말 */
+const GATHER_GO: Record<SourceKind, string> = {
+  tree: "영차, 나무 베러 가요!",
+  rock: "바위 캐러 가요!",
+  boulder: "큰 바위도 문제없어요!",
+  bush: "열매 따러 가요!",
+};
 
 // 사용자 동작·타이머·효과 안에서만 부른다(렌더링 중에는 쓰지 않는다).
 const roll = () => Math.random();
@@ -101,6 +127,12 @@ export interface TownStripApi {
   viewCenter(): number;
   /** 마을 화면에 키보드 초점을 둔다(←→로 놓을 자리를 옮기거나 고를 수 있게) */
   focus(): void;
+  /** 콩이(친구가 있으면 가장 가까운 손이 빈 주민)가 숲의 한 곳(TownSource id)으로 모으러 간다. 맡았으면 true */
+  gather(source: string): boolean;
+  /** 서버가 받아 주었다: 일을 마치면 나무가 넘어가고 onGathered를 알린다(움직임 줄이기에서는 곧바로) */
+  confirmGather(source: string): void;
+  /** 서버가 받아 주지 않았다: 하던 일을 그만둔다 */
+  cancelGather(source: string): void;
 }
 
 export type TownMode = "play" | "place" | "edit";
@@ -129,6 +161,10 @@ interface Bean {
   climbTo: number;
   /** 맡은 공사 일 */
   job: string | null;
+  /** 모으러 가는 곳(TownSource id) */
+  task: string | null;
+  /** 머리 위로 들어 보이는 재료 */
+  goods: Resource | null;
   speakOnLand: boolean;
   frame: VillagerFrame;
   hidden: boolean;
@@ -150,9 +186,25 @@ interface Job {
   since: number;
 }
 
+/** 숲에서 한 번 모으기 */
+interface Gather {
+  source: string;
+  /** 맡은 주민(아직 없으면 null) */
+  bean: number | null;
+  /** go: 가는 중 · work: 일하는 중 · end: 다 모아서 들어 보이는 중 */
+  stage: "go" | "work" | "end";
+  /** 서버가 받아 주었다(받아 주기 전에는 일을 마치지 않는다) */
+  ok: boolean;
+  /** 일을 마칠 수 있는 때 · 들어 보이기를 마칠 때 */
+  until: number;
+  /** 지금 단계를 시작한 틱 */
+  since: number;
+}
+
 interface Sim {
   beans: Map<number, Bean>;
   jobs: Map<string, Job>;
+  gathers: Map<string, Gather>;
   jobSeq: number;
   drag: { id: number; pointer: number; moved: boolean; sx: number; sy: number; napping: boolean } | null;
   /** 말하는 주민과 말풍선 가운데(그림 픽셀). 들판 끝에서는 말풍선이 마을 안쪽으로 비켜 선다 */
@@ -468,6 +520,12 @@ export interface TownStripProps {
   onPickItem?: (item: number | null) => void;
   /** place·edit: Esc로 그만둔다 */
   onCancel?: () => void;
+  /** play: 숲의 나무·바위·덤불(모을 수 있는 곳, 다시 자라는 중인 곳 포함)을 눌렀다 */
+  onSource?: (source: string) => void;
+  /** 모으기를 마쳤다(나무가 넘어갔다): 허브가 그곳을 다시 자라는 중으로 그린다 */
+  onGathered?: (source: string) => void;
+  /** 이름표에 덧붙일 말(모을 수 있는 곳: "베면 나무 +3" · 다시 자라는 곳: "다시 자라는 중") */
+  sourceTag?: (source: TownSource) => string;
 }
 
 export default function TownStrip({
@@ -493,6 +551,9 @@ export default function TownStrip({
   onSpot,
   onPickItem,
   onCancel,
+  onSource,
+  onGathered,
+  sourceTag,
 }: TownStripProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -518,6 +579,11 @@ export default function TownStrip({
   const onSpotRef = useRef(onSpot);
   const onPickRef = useRef(onPickItem);
   const onCancelRef = useRef(onCancel);
+  const onSourceRef = useRef(onSource);
+  const onGatheredRef = useRef(onGathered);
+  const sourceTagRef = useRef(sourceTag);
+  /** 넘어간 나무·부서진 바위: 허브가 다시 그려 모습이 바뀌면(그루터기) 표시를 지운다. id → 그때의 그림 */
+  const fallen = useRef(new Map<string, string>());
   /** 키보드로 그림자·고른 것을 옮겼다: 화면 밖이면 따라가 보여 준다 */
   const followRef = useRef(false);
   // 낮잠은 처음 그릴 때만 정한다. 서버가 다시 그려 값이 바뀌어도 지금 모습을 되돌리지 않는다
@@ -529,6 +595,7 @@ export default function TownStrip({
   const sim = useRef<Sim>({
     beans: new Map(),
     jobs: new Map(),
+    gathers: new Map(),
     jobSeq: 0,
     drag: null,
     bubble: null,
@@ -597,6 +664,8 @@ export default function TownStrip({
     let tagTimer = 0;
     /** 누른 뒤 소리 글자가 떠오르는 동안은 이름표를 쉰다(같은 자리에 겹친다) */
     let quietUntil = 0;
+    /** 키보드(←→)로 고른 숲의 나무·바위·덤불 */
+    let keyed: string | null = null;
     const poked = new Map<string, number>();
 
     const worldAt = (clientX: number, clientY: number) => {
@@ -663,41 +732,7 @@ export default function TownStrip({
       }
       if (!best) return null;
 
-      if (best.kind === "prop") {
-        const owner = townOwnerId(best.id);
-        const ownerProp = plan.props.find((p) => p.id === owner) ?? plan.props.find((p) => p.id === best.id);
-        const found = ownerProp ? townThing(ownerProp, plan.season) : null;
-        if (!found || !ownerProp) return null;
-        const rocketOwner = plan.rocket ? townOwnerId(plan.rocket) : null;
-        // 로켓이 날아간 동안에는 빈 발사대만 남는다
-        const thing = owner === rocketOwner && s.rocket.stage !== "pad" ? { ...found, label: "빈 발사대" } : found;
-        // 겹쳐 그린 그림(풍차 날개·로켓·밤 불빛·재료 더미)과 함께 빛나고 함께 움직인다
-        const members = plan.props.filter((p) => townOwnerId(p.id) === owner && !(p.id === plan.rocket && s.rocket.stage !== "pad"));
-        let lo = Infinity;
-        let hi = -Infinity;
-        let top = 0;
-        let bottom = Infinity;
-        for (const p of members) {
-          const sp = TOWN_SPRITES[p.sprite];
-          lo = Math.min(lo, p.x);
-          hi = Math.max(hi, p.x + sp.w);
-          top = Math.max(top, p.y + sp.h);
-          bottom = Math.min(bottom, p.y);
-        }
-        const els = members.flatMap((p) => [...world.querySelectorAll<HTMLElement>(`[data-prop="${p.id}"]`)]);
-        return {
-          key: `prop:${owner}`,
-          kind: "prop",
-          id: owner,
-          item: ownerProp.item,
-          thing,
-          cx: (lo + hi) / 2,
-          top,
-          bottom,
-          glow: els.filter((el) => el.dataset.lit === undefined && !el.classList.contains("town-scaffold")),
-          move: thing.motion ? els : [],
-        };
-      }
+      if (best.kind === "prop") return hitProp(best.id);
       if (best.kind === "train") {
         const thing = townThing({ sprite: "train", name: undefined, frame: 0, site: undefined }, plan.season);
         const el = trainRef.current;
@@ -710,6 +745,50 @@ export default function TownStrip({
       if (!c) return null;
       const h = critterSprite(c.c.kind)?.h ?? 2;
       return { key: `critter:${c.c.id}`, kind: "critter", id: c.c.id, thing: critterThing(c.c), cx: c.x, top: c.y + h, bottom: c.y, glow: el ? [el] : [], move: [] };
+    };
+
+    /** 그림 하나(겹쳐 그린 그림이면 주인 그림과 함께): 이름표·테두리·흔들림을 만든다 */
+    const hitProp = (id: string): TownHit | null => {
+      const world = worldRef.current;
+      if (!world) return null;
+      const plan = planRef.current;
+      const s = sim.current;
+      const owner = townOwnerId(id);
+      const ownerProp = plan.props.find((p) => p.id === owner) ?? plan.props.find((p) => p.id === id);
+      const found = ownerProp ? townThing(ownerProp, plan.season) : null;
+      if (!found || !ownerProp) return null;
+      const rocketOwner = plan.rocket ? townOwnerId(plan.rocket) : null;
+      // 로켓이 날아간 동안에는 빈 발사대만 남는다
+      const thing = owner === rocketOwner && s.rocket.stage !== "pad" ? { ...found, label: "빈 발사대" } : found;
+      // 겹쳐 그린 그림(풍차 날개·로켓·밤 불빛·재료 더미)과 함께 빛나고 함께 움직인다
+      const members = plan.props.filter((p) => townOwnerId(p.id) === owner && !(p.id === plan.rocket && s.rocket.stage !== "pad"));
+      let lo = Infinity;
+      let hi = -Infinity;
+      let top = 0;
+      let bottom = Infinity;
+      for (const p of members) {
+        const sp = TOWN_SPRITES[p.sprite];
+        lo = Math.min(lo, p.x);
+        hi = Math.max(hi, p.x + sp.w);
+        top = Math.max(top, p.y + sp.h);
+        bottom = Math.min(bottom, p.y);
+      }
+      const els = members.flatMap((p) => [...world.querySelectorAll<HTMLElement>(`[data-prop="${p.id}"]`)]);
+      // 숲에서 모을 수 있는 곳은 무엇을 얼마나 얻는지(다시 자라는 중이면 그렇다고) 이름표에 덧붙인다
+      const source = modeRef.current === "play" ? plan.sources.find((x) => x.id === owner) : undefined;
+      const extra = source ? sourceTagRef.current?.(source) : undefined;
+      return {
+        key: `prop:${owner}`,
+        kind: "prop",
+        id: owner,
+        item: ownerProp.item,
+        thing: extra ? { ...thing, label: `${thing.label} · ${extra}` } : thing,
+        cx: (lo + hi) / 2,
+        top,
+        bottom,
+        glow: els.filter((el) => el.dataset.lit === undefined && !el.classList.contains("town-scaffold")),
+        move: thing.motion ? els : [],
+      };
     };
 
     /** 이름표를 가리킨 것 위에 띄운다(위에 자리가 없으면 아래에). 말하는 주민에게는 이미 말풍선이 있다 */
@@ -813,7 +892,25 @@ export default function TownStrip({
       /** 마을이 다시 그려졌거나 모드가 바뀌었다: 빛나던 그림이 바뀌었을 수 있으므로 다시 본다 */
       reset: () => {
         show(null);
-        refresh();
+        if (pointer) refresh();
+        else if (keyed && modeRef.current === "play") show(hitProp(keyed));
+      },
+      /** 키보드로 고른 곳(없으면 null): 테두리와 이름표를 띄운다 */
+      keyShow: (id: string | null) => {
+        keyed = id;
+        show(id ? hitProp(id) : null);
+      },
+      keyed: () => keyed,
+      /** 키보드로 고른 곳을 누른다(Enter) */
+      keyTap: (id: string) => {
+        const hit = hitProp(id);
+        if (!hit) return;
+        poke(hit, { x: hit.cx, y: hit.top });
+        if (planRef.current.sources.some((x) => x.id === hit.id)) onSourceRef.current?.(hit.id);
+        window.clearTimeout(tagTimer);
+        tagTimer = window.setTimeout(() => {
+          if (keyed === id) show(hitProp(id));
+        }, TAG_QUIET_MS + 50);
       },
       refresh,
       /** 마을이 한 틱 움직였다: 움직이는 것(동물·주민·기차)을 가리키거나 누가 말하는 중이면 틱마다, 아니면 가끔 다시 본다 */
@@ -864,6 +961,8 @@ export default function TownStrip({
         }
         if (!hit) return;
         poke(hit, at);
+        // 숲의 나무·바위·덤불: 허브가 콩이를 보낼지 정한다(기운이 없거나 다시 자라는 중이면 콩이가 그렇다고 말한다)
+        if (hit.kind === "prop" && planRef.current.sources.some((x) => x.id === hit.id)) onSourceRef.current?.(hit.id);
         window.clearTimeout(tagTimer);
         if (e.pointerType !== "touch") {
           // 소리 글자가 떠오른 뒤 이름표가 다시 뜬다(마을이 멈춰 있어도)
@@ -901,9 +1000,12 @@ export default function TownStrip({
     onSpotRef.current = onSpot;
     onPickRef.current = onPickItem;
     onCancelRef.current = onCancel;
+    onSourceRef.current = onSource;
+    onGatheredRef.current = onGathered;
+    sourceTagRef.current = sourceTag;
     ghostRef.current = ghost;
     selectedRef.current = selected;
-  }, [talk, onNews, onBuildStep, onHeroPoke, onAim, onSpot, onPickItem, onCancel, ghost, selected]);
+  }, [talk, onNews, onBuildStep, onHeroPoke, onAim, onSpot, onPickItem, onCancel, onSource, onGathered, sourceTag, ghost, selected]);
 
   useLayoutEffect(() => {
     if (modeRef.current === mode) return;
@@ -966,6 +1068,8 @@ export default function TownStrip({
         vy: 0,
         climbTo: 0,
         job: null,
+        task: null,
+        goods: null,
         speakOnLand: false,
         frame: init.frame,
         hidden: init.hidden,
@@ -999,6 +1103,21 @@ export default function TownStrip({
     }
     // 로켓을 옮기거나 허물거나 새로 만들면 발사 순서를 처음부터
     if (s.rocket.id !== plan.rocket) s.rocket = { id: plan.rocket, stage: "pad", next: 0 };
+    // 넘어간 나무·부서진 바위: 허브가 다시 그려 그루터기·돌 부스러기가 되었으면 표시를 지우고 통 튀어나오게 한다
+    for (const [id, sprite] of fallen.current) {
+      const p = plan.props.find((q) => q.id === id);
+      if (p && p.sprite === sprite) continue;
+      fallen.current.delete(id);
+      for (const el of worldRef.current?.querySelectorAll<HTMLElement>(`[data-prop="${id}"]`) ?? []) {
+        delete el.dataset.fell;
+        delete el.dataset.crumble;
+        el.style.removeProperty("--fall-dir");
+        if (!frozen(stillRef.current)) {
+          el.dataset.built = "true";
+          window.setTimeout(() => delete el.dataset.built, 700);
+        }
+      }
+    }
     // 마을이 다시 그려지면 React가 처음 자리를 다시 적을 수 있으므로, 화면에 그리기 전에 지금 자리로 되돌린다
     for (const b of s.beans.values()) {
       const el = beanEls.current.get(b.v.id);
@@ -1090,7 +1209,7 @@ export default function TownStrip({
         }
       }
       if (pick === null) {
-        // 산책: 텅 빈 들판에서도 너무 멀리 가지 않고 가운데 쪽으로 돌아온다
+        // 산책: 숲 속으로 너무 멀리 가지 않고 가운데 빈터 쪽으로 돌아온다
         const drift = Math.abs(b.x) > 150 ? -Math.sign(b.x) * 30 : 0;
         b.poi = null;
         b.target = Math.max(-half, Math.min(half, b.x + drift + (roll() - 0.5) * 90));
@@ -1379,7 +1498,7 @@ export default function TownStrip({
       let indoor: Bean | null = null;
       const nearer = (a: Bean | null, b: Bean) => !a || Math.abs(b.x - x) < Math.abs(a.x - x);
       for (const b of s.beans.values()) {
-        if (b.job || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
+        if (b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
         if (b.mode === "inside") {
           if (nearer(indoor, b)) indoor = b;
         } else if (b.y > 4) {
@@ -1434,15 +1553,180 @@ export default function TownStrip({
       }
     };
 
+    // ─── 숲에서 모으기: 맡은 주민이 달려가 나무를 베고·바위를 캐고·열매를 딴다 ───
+    const sourceOf = (id: string) => planRef.current.sources.find((x) => x.id === id);
+
+    /** 모으기를 끝낸다(맡았던 주민은 손이 빈다) */
+    const dropGather = (g: Gather) => {
+      s.gathers.delete(g.source);
+      const b = g.bean !== null ? s.beans.get(g.bean) : undefined;
+      if (b && b.task === g.source) {
+        b.task = null;
+        b.goods = null;
+      }
+    };
+
+    /** 맡은 주민을 모을 곳으로 보낸다(집 안이면 나오고, 비계 위면 뛰어내린 뒤 달려간다) */
+    const sendGather = (b: Bean, g: Gather, src: TownSource) => {
+      g.bean = b.v.id;
+      g.stage = "go";
+      g.since = s.ticks;
+      b.task = g.source;
+      b.poi = null;
+      if (b.mode === "inside") {
+        b.hidden = false;
+        b.frame = "walk-a";
+        b.y = 0;
+      }
+      if (b.y > 4) {
+        b.mode = "fall";
+        b.vy = 0;
+        return;
+      }
+      b.y = 0;
+      b.mode = "walk";
+      b.target = src.x;
+      // 앞장서며 한마디(다른 말풍선이 떠 있지 않을 때만)
+      if (!s.bubble) say(b.v.id, GATHER_GO[src.kind]);
+    };
+
+    /** 모을 곳에 닿았다: 그쪽을 바라보고 일을 시작한다 */
+    const startGather = (b: Bean, g: Gather, src: TownSource, now: number) => {
+      g.stage = "work";
+      g.since = s.ticks;
+      g.until = now + GATHER_MS[src.kind] * (0.9 + roll() * 0.2);
+      b.mode = "act";
+      b.act = "work";
+      b.until = Infinity;
+      b.x = src.x;
+      b.y = 0;
+      b.dir = src.face >= b.x ? 1 : -1;
+    };
+
+    /** 다 모았다: 나무가 넘어가고(바위는 부서지고, 열매는 사라지고) 주민이 모은 재료를 머리 위로 들어 보인다 */
+    const endGather = (b: Bean, g: Gather, src: TownSource, now: number) => {
+      g.stage = "end";
+      g.until = now + SHOW_GOODS_MS;
+      b.goods = src.res;
+      b.act = "cheer";
+      const world = worldRef.current;
+      const els = [...(world?.querySelectorAll<HTMLElement>(`[data-prop="${src.id}"]`) ?? [])];
+      const berries = [...(world?.querySelectorAll<HTMLElement>(`[data-prop="${src.id}-berries"]`) ?? [])];
+      const prop = planRef.current.props.find((p) => p.id === src.id);
+      const top = prop ? prop.y + TOWN_SPRITES[prop.sprite].h : 12;
+      const fx = GATHER_FX[src.kind];
+      if (src.kind === "tree") {
+        // 주민 반대쪽으로 넘어간다
+        for (const el of els) {
+          el.style.setProperty("--fall-dir", String(src.face >= b.x ? 1 : -1));
+          el.dataset.fell = "true";
+        }
+      } else if (src.kind === "bush") for (const el of berries) el.dataset.picked = "true";
+      else for (const el of els) el.dataset.crumble = "true";
+      if (prop && src.kind !== "bush") fallen.current.set(src.id, prop.sprite);
+      addChips(src.face, Math.max(3, Math.min(10, top / 2)), fx.chips);
+      addEffect(src.face, top + 1, fx.end);
+      addEffect(b.x, b.y + 21, gatherText(src.res), true);
+      const id = src.id;
+      window.setTimeout(() => {
+        onGatheredRef.current?.(id);
+        // 허브가 다시 그리지 않았으면 원래 모습으로 돌아온다
+        window.setTimeout(() => {
+          for (const el of worldRef.current?.querySelectorAll<HTMLElement>(`[data-prop="${id}-berries"]`) ?? []) delete el.dataset.picked;
+          if (!fallen.current.delete(id)) return;
+          for (const el of worldRef.current?.querySelectorAll<HTMLElement>(`[data-prop="${id}"]`) ?? []) {
+            delete el.dataset.fell;
+            delete el.dataset.crumble;
+          }
+        }, 3000);
+      }, GATHER_END_MS);
+    };
+
+    /** 아직 맡은 주민이 없는 모으기를 손이 빈 주민에게 맡긴다(모을 곳에 가까운 주민부터) */
+    const assignGathers = (now: number) => {
+      for (const g of [...s.gathers.values()]) {
+        if (g.bean !== null) continue;
+        const src = sourceOf(g.source);
+        if (!src) {
+          // 모을 곳이 없어졌다(그 자리에 무언가를 놓았다): 서버가 받아 준 일은 마친 것으로 친다
+          if (g.ok) {
+            s.gathers.delete(g.source);
+            onGatheredRef.current?.(g.source);
+          }
+          continue;
+        }
+        const b = freeBean(src.x);
+        if (!b) {
+          if (s.jobs.size === 0) wakeHero(now);
+          return;
+        }
+        sendGather(b, g, src);
+      }
+    };
+
+    /** 일하는 주민 한 틱: 도끼질·곡괭이질·열매 따기, 다 모으면 들어 보이기 */
+    const workGather = (b: Bean, g: Gather, now: number) => {
+      if (g.stage === "end") {
+        b.frame = "cheer";
+        if (now >= g.until) {
+          dropGather(g);
+          b.act = "idle";
+          b.poi = null;
+          b.until = now + 1200 + roll() * 1600;
+        }
+        return;
+      }
+      const src = sourceOf(g.source);
+      if (!src) {
+        // 일하던 곳이 없어졌다: 손을 놓는다(서버가 받아 주면 마친 것으로 친다)
+        b.task = null;
+        g.bean = null;
+        g.stage = "go";
+        b.act = "idle";
+        b.until = now + 1000;
+        return;
+      }
+      b.frame = Math.floor(b.t / 2) % 2 === 0 ? "work-a" : "work-b";
+      const fx = GATHER_FX[src.kind];
+      if (b.t % 6 === 0) addChips(b.x + b.dir * 5, b.y + (src.kind === "tree" ? 7 : 4), src.kind === "bush" ? "leaf" : fx.chips);
+      if (b.t % 9 === 0) {
+        const ids = src.kind === "bush" ? [src.id, `${src.id}-berries`] : [src.id];
+        for (const id of ids) for (const el of worldRef.current?.querySelectorAll<HTMLElement>(`[data-prop="${id}"]`) ?? []) wiggle(el, fx.motion);
+      }
+      if (now >= g.until && g.ok) endGather(b, g, src, now);
+    };
+
     /** 들어 올린 주민은 맡은 일을 내려놓는다(다른 주민이 이어서 한다) */
     dropJobRef.current = (b: Bean) => {
       const job = b.job ? s.jobs.get(b.job) : undefined;
       b.job = null;
       if (job) s.jobs.delete(job.key);
+      const g = b.task ? s.gathers.get(b.task) : undefined;
+      b.task = null;
+      b.goods = null;
+      if (g?.stage === "end") s.gathers.delete(g.source);
+      else if (g) {
+        g.bean = null;
+        g.stage = "go";
+      }
     };
 
     const arrive = (b: Bean, now: number) => {
       const plan = planRef.current;
+      const g = b.task ? s.gathers.get(b.task) : undefined;
+      if (g) {
+        const src = sourceOf(g.source);
+        if (src) startGather(b, g, src, now);
+        else {
+          b.task = null;
+          g.bean = null;
+          b.mode = "act";
+          b.act = "idle";
+          b.until = now + 1000;
+        }
+        return;
+      }
+      b.task = null;
       const job = b.job ? s.jobs.get(b.job) : undefined;
       if (job) {
         const spot = findPoi(plan, job.spot);
@@ -1492,7 +1776,7 @@ export default function TownStrip({
     cheerRef.current = (ms: number) => {
       const now = clock();
       for (const b of s.beans.values()) {
-        if (b.hidden || b.job || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
+        if (b.hidden || b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
         b.mode = "act";
         b.act = "cheer";
         b.until = now + ms + roll() * 600;
@@ -1577,6 +1861,13 @@ export default function TownStrip({
           } else if (b && b.mode === "walk") choose(b, now);
         } else if (job.stage === "go" && s.ticks - job.since > JOB_LEG_TICKS) finishStep(job, null, now);
       }
+      // 모으러 가는 길이 너무 오래 걸리면(막혔다) 그 자리에서 일을 시작한다
+      for (const g of s.gathers.values()) {
+        if (g.stage !== "go" || g.bean === null || s.ticks - g.since <= JOB_LEG_TICKS) continue;
+        const b = s.beans.get(g.bean);
+        const src = sourceOf(g.source);
+        if (b && src && b.task === g.source && b.mode === "walk") startGather(b, g, src, now);
+      }
       for (const b of s.beans.values()) {
         b.t++;
         const job = b.job ? s.jobs.get(b.job) : undefined;
@@ -1588,9 +1879,15 @@ export default function TownStrip({
               const spot = findPoi(plan, job.spot);
               if (spot) b.target = spot.x;
             }
+            if (b.task) {
+              // 심은 나무를 옮겼으면 따라간다
+              const src = sourceOf(b.task);
+              if (src) b.target = src.x;
+            }
             const dx = b.target - b.x;
-            // 공사장으로는 뛰어간다
-            const step = job ? RUN : WALK;
+            // 공사장과 모을 곳으로는 뛰어간다
+            const busy = !!job || !!b.task;
+            const step = busy ? RUN : WALK;
             if (Math.abs(dx) <= step) {
               b.x = b.target;
               arrive(b, now);
@@ -1598,7 +1895,7 @@ export default function TownStrip({
               b.x += Math.sign(dx) * step;
               b.dir = dx > 0 ? 1 : -1;
             }
-            const stepFrame = job ? b.t % 2 === 0 : Math.floor(b.t / 2) % 2 === 0;
+            const stepFrame = busy ? b.t % 2 === 0 : Math.floor(b.t / 2) % 2 === 0;
             if (b.mode === "walk") b.frame = stepFrame ? "walk-a" : "walk-b";
             break;
           }
@@ -1619,6 +1916,12 @@ export default function TownStrip({
             break;
           }
           case "act": {
+            const g = b.task ? s.gathers.get(b.task) : undefined;
+            if (g) {
+              workGather(b, g, now);
+              break;
+            }
+            if (b.task) b.task = null;
             if (job?.stage === "work") {
               b.frame = Math.floor(b.t / 2) % 2 === 0 ? "work-a" : "work-b";
               // 망치질마다 나무 부스러기가 튄다
@@ -1680,6 +1983,13 @@ export default function TownStrip({
                 b.frame = "walk-a";
                 break;
               }
+              const src = b.task ? sourceOf(b.task) : undefined;
+              if (src) {
+                b.mode = "walk";
+                b.target = src.x;
+                b.frame = "walk-a";
+                break;
+              }
               b.mode = "act";
               b.act = "idle";
               b.poi = null;
@@ -1699,7 +2009,10 @@ export default function TownStrip({
         const el = beanEls.current.get(b.v.id);
         if (el) paintBean(el, b);
       }
-      if (s.ticks % 2 === 0) assign(now);
+      if (s.ticks % 2 === 0) {
+        assign(now);
+        assignGathers(now);
+      }
       shakeSites();
       moveCritters(now);
       moveTrain(now);
@@ -1775,12 +2088,11 @@ export default function TownStrip({
     say(0, heroLine.text);
   }, [heroLine, say]);
 
-  // ─── 완공 축하(지난번·방금 전에 없던 것), 콩이의 이사, 이사 온 친구, 새 시대 ───
+  // ─── 완공 축하(지난번·방금 전에 없던 것), 이사 온 친구, 새 시대 ───
   // 망치질이 잇달아 끝나 마을이 금세 다시 그려져도 앞선 축하가 사라지지 않도록, 축하 타이머는 화면을 떠날 때만 지운다.
   const celebrations = useRef(new Set<number>());
   const tierSeen = useRef(0);
   const popSeen = useRef(0);
-  const homeSeen = useRef<number | null | undefined>(undefined);
   useEffect(() => {
     const timers = celebrations.current;
     return () => {
@@ -1794,11 +2106,8 @@ export default function TownStrip({
     tierSeen.current = plan.tier.tier;
     const prevPop = popSeen.current;
     popSeen.current = plan.villagers.length;
-    const prevHome = homeSeen.current;
-    homeSeen.current = plan.heroHome;
     const grown = prevTier > 0 && plan.tier.tier > prevTier ? plan.tier : null;
     const arrivals = prevPop > 0 ? plan.villagers.slice(prevPop) : [];
-    const movedIn = prevHome === null && plan.heroHome !== null ? findPoi(plan, "hero-home") : undefined;
     let built: TownProp[] = [];
     if (storageKey) {
       const key = `${storageKey}:built3`;
@@ -1821,8 +2130,7 @@ export default function TownStrip({
     const defs = built.map((p) => (p.kind ? itemDef(p.kind) : undefined)).filter((d): d is NonNullable<typeof d> => !!d);
     if (defs.length > 0 && defs.length <= 2) lines.push(...defs.map((d) => builtNews(d)));
     else if (defs.length > 2) lines.push(`뚝딱뚝딱! ${josa(defs[0].name, "와/과")} ${defs.length - 1}개를 더 지었어요!`);
-    if (movedIn) lines.push(`${josa(talkRef.current.heroName, "이/가")} ${josa(movedIn.label, "(으)로")} 이사했어요!`);
-    const friends = movedIn ? arrivals.filter((v) => !v.hero) : arrivals;
+    const friends = arrivals.filter((v) => !v.hero);
     if (friends.length > 0) lines.push(`새 친구 ${josa(friends.map((v) => v.name).join(", "), "이/가")} 이사 왔어요!`);
     if (grown) lines.push(`${josa(grown.name, "이/가")} 열렸어요! 새로 지을 수 있는 것이 생겼어요.`);
     if (lines.length === 0) return;
@@ -1856,8 +2164,8 @@ export default function TownStrip({
         const s = sim.current;
         const b = s.beans.get(0);
         const plan = planRef.current;
-        if (!s.running || !b || plan.night || plan.sites.length > 0 || s.jobs.size > 0 || s.drag || modeRef.current !== "play") return false;
-        if (b.hidden || b.job || b.act === "nap" || b.y > 0 || (b.mode !== "act" && b.mode !== "walk")) return false;
+        if (!s.running || !b || plan.night || plan.sites.length > 0 || s.jobs.size > 0 || s.gathers.size > 0 || s.drag || modeRef.current !== "play") return false;
+        if (b.hidden || b.job || b.task || b.act === "nap" || b.y > 0 || (b.mode !== "act" && b.mode !== "walk")) return false;
         const view = viewRange();
         return b.x > view.lo + 8 && b.x < view.hi - 8;
       },
@@ -1911,8 +2219,56 @@ export default function TownStrip({
         return (view.lo + view.hi) / 2;
       },
       focus: () => scrollRef.current?.focus({ preventScroll: true }),
+      gather: (source) => {
+        const s = sim.current;
+        if (s.gathers.has(source) || !planRef.current.sources.some((x) => x.id === source)) return false;
+        s.gathers.set(source, { source, bean: null, stage: "go", ok: false, until: 0, since: s.ticks });
+        // 놀러 갔던 콩이는 돌아와서 일한다
+        const hero = s.beans.get(0);
+        if (hero?.mode === "away") {
+          hero.mode = "act";
+          hero.hidden = false;
+          hero.act = "idle";
+          hero.until = 0;
+          const el = beanEls.current.get(0);
+          if (el) {
+            delete el.dataset.duck;
+            paintBean(el, hero);
+          }
+        }
+        return true;
+      },
+      confirmGather: (source) => {
+        const s = sim.current;
+        const g = s.gathers.get(source);
+        if (g) g.ok = true;
+        // 움직이지 않는 마을, 또는 이미 일을 내려놓은 곳: 곧바로 마친 것으로 친다(허브가 그루터기로 다시 그린다)
+        if (!g || !s.running) {
+          s.gathers.delete(source);
+          const src = planRef.current.sources.find((x) => x.id === source);
+          const prop = planRef.current.props.find((p) => p.id === source);
+          if (src && prop) addEffect(src.face, prop.y + TOWN_SPRITES[prop.sprite].h + 1, gatherText(src.res), true);
+          window.setTimeout(() => onGatheredRef.current?.(source), 0);
+        }
+      },
+      cancelGather: (source) => {
+        const s = sim.current;
+        const g = s.gathers.get(source);
+        if (!g) return;
+        s.gathers.delete(source);
+        const b = g.bean !== null ? s.beans.get(g.bean) : undefined;
+        if (!b || b.task !== source) return;
+        b.task = null;
+        b.goods = null;
+        if (b.mode === "walk" || b.mode === "act") {
+          b.mode = "act";
+          b.act = "idle";
+          b.poi = null;
+          b.until = clock() + 1500;
+        }
+      },
     }),
-    [say, viewRange]
+    [say, viewRange, addEffect]
   );
 
   // ─── 주민 들었다 놓기, 콩이 쓰다듬기 ───
@@ -2025,7 +2381,38 @@ export default function TownStrip({
   /** 키보드로 놓을 자리 옮기기(←→, Shift는 크게)·놓기(Enter), 옮기거나 허물 것 고르기(←→), 그만두기(Esc) */
   const regionKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const m = modeRef.current;
-    if (m === "play" || e.target !== e.currentTarget) return;
+    if (e.target !== e.currentTarget) return;
+    if (m === "play") {
+      // 둘러보기: ←→로 숲의 나무·바위·덤불을 고르고 Enter로 모으러 보낸다
+      if (stillRef.current) return;
+      const side = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+      const srcs = [...planRef.current.sources].sort((a, b) => a.face - b.face);
+      if (side !== 0 && srcs.length > 0) {
+        e.preventDefault();
+        const cur = srcs.findIndex((x) => x.id === touch.keyed());
+        let at: number;
+        if (cur < 0) {
+          const view = viewRange();
+          const mid = (view.lo + view.hi) / 2;
+          at = side > 0 ? srcs.findIndex((x) => x.face >= mid) : srcs.map((x) => x.face <= mid).lastIndexOf(true);
+          if (at < 0) at = side > 0 ? srcs.length - 1 : 0;
+        } else at = Math.max(0, Math.min(srcs.length - 1, cur + side));
+        const pick = srcs[at];
+        const box = scrollRef.current;
+        const view = viewRange();
+        if (box && box.scrollWidth > box.clientWidth && (pick.face < view.lo + 10 || pick.face > view.hi - 10)) {
+          box.scrollTo({ left: Math.max(0, box.scrollWidth / 2 + pick.face * S - box.clientWidth / 2), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        }
+        touch.keyShow(pick.id);
+      } else if ((e.key === "Enter" || e.key === " ") && touch.keyed()) {
+        e.preventDefault();
+        touch.keyTap(touch.keyed()!);
+      } else if (e.key === "Escape" && touch.keyed()) {
+        e.preventDefault();
+        touch.keyShow(null);
+      }
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       onCancelRef.current?.();
@@ -2108,6 +2495,9 @@ export default function TownStrip({
         aria-label={label}
         tabIndex={0}
         onKeyDown={regionKey}
+        onBlur={(e) => {
+          if (e.target === e.currentTarget && touch.keyed()) touch.keyShow(null);
+        }}
         onPointerDown={(e) => {
           touch.down(e);
           panStart(e);
@@ -2258,7 +2648,10 @@ export default function TownStrip({
                 onPointerUp={(e) => drop(e, v.id)}
                 onPointerCancel={(e) => drop(e, v.id)}
                 onKeyDown={hero ? pokeKey : undefined}
-              />
+              >
+                {/* 숲에서 모은 재료를 머리 위로 들어 보인다 */}
+                <span className="town-goods" aria-hidden="true" />
+              </span>
             );
           })}
 
@@ -2388,4 +2781,6 @@ function paintBean(el: HTMLSpanElement, b: Bean) {
   el.style.zIndex = String(b.mode === "held" ? 400 : VILLAGER_Z + (b.v.hero ? 1 : 0));
   el.dataset.hidden = String(b.hidden);
   el.dataset.held = String(b.mode === "held" || b.mode === "fall");
+  if (b.goods) el.dataset.goods = b.goods;
+  else delete el.dataset.goods;
 }

@@ -457,6 +457,30 @@ MIGRATIONS.push({ version: 14, name: "town-items", sql: `
   ALTER TABLE character_state ADD COLUMN town_peak INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE character_state ADD COLUMN town_seq INTEGER NOT NULL DEFAULT 0;` });
 
+// v15: 야생 숲에서 모아 짓기. 학습으로 생긴 기운을 써서 숲의 나무·바위·덤불에서 재료(나무·돌·열매)를 모으고, 그 재료로 짓는다.
+// town_wood·town_stone·town_food는 지금까지 모은 재료, town_energy_used는 그러느라 쓴 기운이다(잔액은 계산한다:
+// 기운 = 받은 기운 − 쓴 기운, 재료 = 모은 재료 − 서 있는 것들에 든 재료). town_sources는 모은 곳과 그 시각으로,
+// 다시 자라는 동안(그루터기·돌 부스러기) 또 모으지 못하게 한다.
+// town_legacy = 1인 사용자(v14에서 이미 지은 마을)는 처음 열 때 한 번 옮긴다(companion/engine.ts convertLegacyTown):
+// 지은 것은 그대로 두고(콩이의 큰 나무 자리에 선 집·나무만 곁으로 비켜 둔다), 남은 자원은 기운이 되고, 가장 크게 지었던 규모는 새 단위(×3)로 바꾼다.
+// 새 표·새 열만 더하므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
+MIGRATIONS.push({ version: 15, name: "town-wild", sql: `
+  CREATE TABLE IF NOT EXISTS town_sources (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    source TEXT NOT NULL,
+    taken_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, source)
+  ) WITHOUT ROWID;
+
+  ALTER TABLE character_state ADD COLUMN town_wood INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE character_state ADD COLUMN town_stone INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE character_state ADD COLUMN town_food INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE character_state ADD COLUMN town_energy_used INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE character_state ADD COLUMN town_legacy INTEGER NOT NULL DEFAULT 0;
+
+  UPDATE character_state SET town_legacy = 1
+   WHERE town_peak > 0 OR user_id IN (SELECT DISTINCT user_id FROM town_items);` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

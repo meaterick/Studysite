@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
-import { ResourceMark } from "./PixelIcons";
+import { EnergyIcon } from "./PixelIcons";
 import { REWARD_XP, XP_PER_UNIT, josa, pokeLine, resourceToast, type VillageView } from "@/lib/companion/rules";
 import { tierOf } from "@/lib/companion/town";
 import type { CompanionReward } from "@/lib/companion/engine";
@@ -21,12 +21,12 @@ interface GainToast {
 const HIDE_KEY = "meatericked:mini-companion-hidden";
 
 /**
- * 레슨·프로젝트 상단의 작은 마을 위젯. 쓸 수 있는 자원을 보여 준다.
- * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 "자원 +N"이 톡 튀어나오고,
- * 허브에 가면 그 자원으로 무엇이든 원하는 곳에 지을 수 있다. 무엇을 배우는지(분야)는 마을과 상관없다.
+ * 레슨·프로젝트 상단의 작은 마을 위젯. 콩이의 기운을 보여 준다.
+ * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 "기운 +N"이 톡 튀어나오고,
+ * 허브에 가면 그 기운으로 숲에서 나무·돌·열매를 모아 무엇이든 지을 수 있다. 무엇을 배우는지(분야)는 마을과 상관없다.
  */
-export default function MiniCompanion({ initial, balance: initialBalance, peak }: { initial: VillageView; balance: number; peak: number }) {
-  const [balance, setBalance] = useState(initialBalance);
+export default function MiniCompanion({ initial, energy: initialEnergy, peak }: { initial: VillageView; energy: number; peak: number }) {
+  const [energy, setEnergy] = useState(initialEnergy);
   const [mood, setMood] = useState<VillagerMood>("idle");
   const [toast, setToast] = useState<GainToast | null>(null);
   const [announce, setAnnounce] = useState("");
@@ -63,17 +63,17 @@ export default function MiniCompanion({ initial, balance: initialBalance, peak }
         react("cheer", 1200);
         return;
       }
-      // 새로 생긴 자원: 서버가 준 값을 먼저 쓰고(무중단 배포 중 이전 버전 서버의 결과에도 맞게) 없으면 XP로 계산한다
+      // 새로 생긴 기운: 서버가 준 값을 먼저 쓰고(무중단 배포 중 이전 버전 서버의 결과에도 맞게) 없으면 XP로 계산한다
       const gainedXp = typeof r.gainedXp === "number" ? r.gainedXp : 0;
       const units = typeof r.resources === "number" ? r.resources : Math.floor(gainedXp / XP_PER_UNIT);
-      if (typeof r.balance === "number") setBalance(r.balance);
-      else setBalance((b) => b + units);
+      if (typeof r.balance === "number") setEnergy(r.balance);
+      else setEnergy((b) => b + units);
       if (units <= 0) {
         react("cheer", 1200);
         return;
       }
       setToast({ id: Date.now(), units });
-      setAnnounce(`${resourceToast(units)}. 허브에서 원하는 것을 지을 수 있어요.`);
+      setAnnounce(`${resourceToast(units)}. 허브의 숲에서 재료를 모을 수 있어요.`);
       window.clearTimeout(t.toast);
       t.toast = window.setTimeout(() => setToast(null), 2800);
       react("cheer", 2000);
@@ -125,7 +125,7 @@ export default function MiniCompanion({ initial, balance: initialBalance, peak }
         title={`${initial.name} 다시 보이기`}
         className="rounded-lg border border-[var(--border-hairline)] px-2 py-1 font-mono text-[11px] text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
       >
-        자원 {balance}
+        기운 {energy}
       </button>
     );
   }
@@ -135,19 +135,19 @@ export default function MiniCompanion({ initial, balance: initialBalance, peak }
       <button
         type="button"
         onClick={() => {
-          // 카드를 펼치면 "자원 +N" 알림은 접는다(카드 제목을 가리지 않게)
+          // 카드를 펼치면 "기운 +N" 알림은 접는다(카드 제목을 가리지 않게)
           setToast(null);
           setOpen((o) => !o);
         }}
         aria-expanded={open}
-        aria-label={`${initial.name}: 쓸 수 있는 자원 ${balance}개`}
+        aria-label={`${initial.name}: 기운 ${energy}`}
         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
       >
         <VillagerSprite mood={mood} scale={2} />
         <span className="hidden items-center gap-1.5 leading-none sm:flex">
-          <ResourceMark />
-          <span className="text-[11px] text-ink-secondary">자원</span>
-          <span className="font-mono text-xs font-bold tabular-nums text-ink">{balance}</span>
+          <EnergyIcon size={13} />
+          <span className="text-[11px] text-ink-secondary">기운</span>
+          <span className="font-mono text-xs font-bold tabular-nums text-ink">{energy}</span>
         </span>
       </button>
 
@@ -155,17 +155,17 @@ export default function MiniCompanion({ initial, balance: initialBalance, peak }
         {announce}
       </span>
 
-      {/* 자원이 생겼을 때 */}
+      {/* 기운이 생겼을 때 */}
       {toast && (
         <div
           key={toast.id}
           aria-hidden="true"
           className="companion-pop pointer-events-none absolute right-0 top-full z-[60] mt-2 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1.5 pl-2.5 pr-3 shadow-[var(--shadow-raised)]"
         >
-          <ResourceMark />
+          <EnergyIcon />
           <span className="flex flex-col gap-0.5">
             <span className="text-xs font-bold text-ink">{resourceToast(toast.units)}</span>
-            <span className="text-[11px] text-ink-muted">허브에서 원하는 걸 지어요!</span>
+            <span className="text-[11px] text-ink-muted">허브의 숲에서 재료를 모아요!</span>
           </span>
         </div>
       )}
@@ -188,18 +188,18 @@ export default function MiniCompanion({ initial, balance: initialBalance, peak }
                 <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-secondary">
                   {era.name} ·
-                  <ResourceMark />
-                  자원 <span className="font-mono font-bold tabular-nums text-ink">{balance}</span>
+                  <EnergyIcon size={13} />
+                  기운 <span className="font-mono font-bold tabular-nums text-ink">{energy}</span>
                 </p>
               </div>
             </div>
             <p className="mt-3 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
               {line ??
-                `문제를 처음 맞힐 때마다 자원이 생겨요(확인 문제 하나면 ${checkUnits}개). 허브에서 ${josa(initial.heroName, "와/과")} 함께 무엇이든 원하는 곳에 지어요!`}
+                `문제를 처음 맞힐 때마다 기운이 생겨요(확인 문제 하나면 ${checkUnits}). 허브의 숲에서 ${josa(initial.heroName, "이/가")} 기운으로 나무·돌·열매를 모아 와요!`}
             </p>
             <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
-                마을 꾸미러 가기 →
+                마을로 가기 →
               </Link>
               <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink">
                 접어두기

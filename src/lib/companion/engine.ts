@@ -1,11 +1,28 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { all, get, run, tx } from "@/lib/db";
 import { getField, type FieldSlug } from "@/content/catalog";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
-import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type RewardSourceKind, type VillageView } from "./rules";
+import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type Resource, type RewardSourceKind, type VillageView } from "./rules";
 import { kstDayNumber } from "./time";
-import { fitProblem, placeProblem, resourcesGained, townState, type PlaceProblem, type TownItem, type TownState } from "./town";
+import {
+  GATHER_YIELD,
+  LAND_HALF,
+  MAX_REGROW_MS,
+  checkGather,
+  energyGained,
+  fitProblem,
+  placeProblem,
+  townCost,
+  townSeed,
+  townState,
+  townValue,
+  type GatherProblem,
+  type PlaceProblem,
+  type TownItem,
+  type TownState,
+} from "./town";
 
 /** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
@@ -31,9 +48,9 @@ export interface RewardEventItem {
 export interface CompanionSnapshot {
   village: VillageView;
   xp: number;
-  /** 열린 시대 번호(1 빈 들판 ~ 9 우주 시대) */
+  /** 열린 시대 번호(1 야생 숲 ~ 9 우주 시대) */
   tier: number;
-  /** 마을에 놓인 것과 자원 */
+  /** 마을에 놓인 것, 기운과 재료, 다시 자라는 중인 곳 */
   town: TownState;
   fieldAffinity: Record<string, number>;
   recentRewards: RewardEventItem[];
@@ -72,9 +89,9 @@ export interface CompanionReward {
   completed: string[];
   fieldBuildings: string[];
   tierUp: string | null;
-  /** 이번에 생긴 자원 */
+  /** 이번에 생긴 기운(예전 이름 그대로) */
   resources: number;
-  /** 지금 쓸 수 있는 자원 */
+  /** 지금 쓸 수 있는 기운(예전 이름 그대로) */
   balance: number;
 }
 
@@ -92,11 +109,87 @@ interface CharacterRow {
   town_seq?: number;
 }
 
-/** 마을에 놓인 것과 자원(지금까지 모은 자원 − 서 있는 것들에 든 자원) */
-function loadTown(userId: string, row?: Pick<CharacterRow, "xp" | "town_peak">): TownState {
-  const state = row ?? get<Pick<CharacterRow, "xp" | "town_peak">>("SELECT xp, town_peak FROM character_state WHERE user_id = ?", userId);
+interface TownRow {
+  xp: number;
+  town_peak: number;
+  town_wood: number;
+  town_stone: number;
+  town_food: number;
+  town_energy_used: number;
+}
+
+/** 마을 그림의 열쇠(숲의 모양을 정하는 값). 사용자 id를 그대로 드러내지 않는다 */
+export function townKeyOf(userId: string): string {
+  return createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
+}
+
+/** 사용자의 숲 모양(서버와 브라우저가 같은 숲을 그린다) */
+export function townSeedOf(userId: string): number {
+  return townSeed(townKeyOf(userId));
+}
+
+/**
+ * 야생 숲 전에 지은 마을(v14, town_legacy = 1)을 한 번 옮긴다. 지은 것은 그대로 두고(콩이의 큰 나무 자리에 선 것만 곁으로 비켜 둔다), 그것들에 든 재료를 모은 것으로 치고(재료 잔액 0),
+ * 예전 자원을 쓴 만큼 기운을 쓴 것으로 친다(남은 자원이 그대로 기운이 된다). 가장 크게 지었던 규모는 새 단위(×3)로 바꾼다.
+ */
+function convertLegacyTown(userId: string): void {
+  tx(() => {
+    const row = get<{ town_legacy: number }>("SELECT town_legacy FROM character_state WHERE user_id = ?", userId);
+    if (row?.town_legacy !== 1) return;
+    const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
+    // 콩이의 큰 나무 자리(빈 들판의 한가운데)에 지어 둔 집·나무는 가장 가까운 빈자리로 비켜 둔다. 빈자리가 없으면 그대로 둔다
+    for (const it of items) {
+      if (fitProblem([], it.kind, it.x) !== "overlap") continue;
+      const x = nearestFreeX(items, it);
+      if (x === null) continue;
+      run("UPDATE town_items SET x = ? WHERE user_id = ? AND id = ?", x, userId, it.id);
+      it.x = x;
+    }
+    const cost = townCost(items);
+    // 새 재료 수는 예전 자원의 GATHER_YIELD배이므로 예전에 쓴 자원 = 새 규모 ÷ GATHER_YIELD
+    const spent = Math.round(townValue(items) / GATHER_YIELD);
+    run(
+      `UPDATE character_state SET
+         town_wood = town_wood + ?, town_stone = town_stone + ?, town_food = town_food + ?,
+         town_energy_used = town_energy_used + ?, town_peak = town_peak * ?, town_legacy = 0
+       WHERE user_id = ? AND town_legacy = 1`,
+      cost.wood,
+      cost.stone,
+      cost.food,
+      spent,
+      GATHER_YIELD,
+      userId
+    );
+  });
+}
+
+/** 놓인 것(it)이 설 수 있는 가장 가까운 x(같은 층의 다른 것·콩이의 큰 나무와 겹치지 않는 곳). 마을 어디에도 없으면 null */
+function nearestFreeX(items: readonly TownItem[], it: TownItem): number | null {
+  for (let d = 1; d <= LAND_HALF * 2; d++) {
+    for (const x of [it.x - d, it.x + d]) if (fitProblem(items, it.kind, x, it.id) === null) return x;
+  }
+  return null;
+}
+
+/** 마을에 놓인 것, 기운(받은 것 − 쓴 것)과 재료(모은 것 − 서 있는 것들에 든 것), 다시 자라는 중인 곳 */
+function loadTown(userId: string, now = Date.now()): TownState {
+  convertLegacyTown(userId);
+  const row = get<TownRow>("SELECT xp, town_peak, town_wood, town_stone, town_food, town_energy_used FROM character_state WHERE user_id = ?", userId);
   const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
-  return townState(state?.xp ?? 0, items, state?.town_peak ?? 0);
+  const taken: Record<string, number> = {};
+  for (const r of all<{ source: string; taken_at: number }>("SELECT source, taken_at FROM town_sources WHERE user_id = ? AND taken_at > ?", userId, now - MAX_REGROW_MS)) {
+    taken[r.source] = r.taken_at;
+  }
+  return townState(
+    {
+      xp: row?.xp ?? 0,
+      gathered: { wood: row?.town_wood ?? 0, stone: row?.town_stone ?? 0, food: row?.town_food ?? 0 },
+      energyUsed: row?.town_energy_used ?? 0,
+      peak: row?.town_peak ?? 0,
+    },
+    items,
+    taken
+  );
 }
 
 function safeRecord<T>(raw: string | undefined, fallback: T): T {
@@ -134,7 +227,7 @@ export function getCompanionSnapshot(userId: string, now = Date.now()): Companio
   )?.t ?? "";
   const lastMs = lastActive ? Date.parse(lastActive) : NaN;
 
-  const town = loadTown(userId, row ?? undefined);
+  const town = loadTown(userId, now);
 
   return {
     village: villageView(row?.nickname ?? "", xp),
@@ -274,7 +367,7 @@ export function checkAndGrantMilestones(userId: string, fieldSlug: FieldSlug, mo
 
 /**
  * 문항을 처음 통과했을 때 부르는 진입점: 보상을 주고, 이어서 모듈·분야 완주 보상까지 확인해
- * 이번에 생긴 마을 자원과 지금 쓸 수 있는 자원을 한 번에 돌려준다.
+ * 이번에 생긴 기운과 지금 쓸 수 있는 기운을 한 번에 돌려준다.
  */
 export function awardCompanionReward(
   userId: string,
@@ -299,9 +392,52 @@ export function awardCompanionReward(
     completed: [],
     fieldBuildings: [],
     tierUp: null,
-    resources: resourcesGained(previousXp, totalXp),
-    balance: loadTown(userId).balance,
+    resources: energyGained(previousXp, totalXp),
+    balance: loadTown(userId).energy,
   };
+}
+
+// ─── 숲에서 모으기 ───────────────────────────────────────────────
+
+/** 모은 결과. 모으지 못했으면 까닭(problem)과 지금 마을을 돌려준다 */
+export type GatherResult =
+  | { ok: true; town: TownState; res: Resource; gained: number }
+  | { ok: false; problem: GatherProblem; town: TownState };
+
+const RES_COLUMN: Record<Resource, "town_wood" | "town_stone" | "town_food"> = { wood: "town_wood", stone: "town_stone", food: "town_food" };
+
+/**
+ * 숲의 나무·바위·덤불(또는 심은 것) 한 곳에서 재료를 모은다: 기운 1을 쓰고 재료 GATHER_YIELD개를 얻는다.
+ * 그곳은 다시 자랄 때까지(REGROW_MS) 또 모을 수 없다. 있는 곳인지·다 자랐는지·기운이 있는지를 트랜잭션 안에서 다시 본다.
+ */
+export function gatherTownSource(userId: string, source: string, now = Date.now()): GatherResult {
+  return tx(() => {
+    const town = loadTown(userId, now);
+    const check = checkGather(town, townSeedOf(userId), source, now);
+    if (!check.ok) return { ok: false as const, problem: check.problem, town };
+    const col = RES_COLUMN[check.source.res];
+    run(
+      `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, town_energy_used, ${col})
+       VALUES (?, ?, 0, 1, '{}', '{}', '[]', ?, 1, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         town_energy_used = character_state.town_energy_used + 1,
+         ${col} = character_state.${col} + excluded.${col}`,
+      userId,
+      VILLAGE_STATE_ID,
+      new Date(now).toISOString(),
+      GATHER_YIELD
+    );
+    // 다 자란 지 오래된 기록은 지운다(곳마다 한 줄이라 쌓이지 않지만, 허문 것의 기록까지 남길 까닭은 없다)
+    run("DELETE FROM town_sources WHERE user_id = ? AND taken_at <= ?", userId, now - MAX_REGROW_MS);
+    run(
+      `INSERT INTO town_sources (user_id, source, taken_at) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, source) DO UPDATE SET taken_at = excluded.taken_at`,
+      userId,
+      source,
+      now
+    );
+    return { ok: true as const, town: loadTown(userId, now), res: check.source.res, gained: GATHER_YIELD };
+  });
 }
 
 // ─── 마을 짓기: 놓기·옮기기·허물기 ─────────────────────────────────────
@@ -331,7 +467,7 @@ function raiseTownMarks(userId: string, seq: number, value: number, now: string)
   );
 }
 
-/** 짓기 목록의 것(kind)을 들판의 x(왼쪽 끝)에 놓는다. 시대·자원·자리를 서버에서 다시 확인한다 */
+/** 짓기 목록의 것(kind)을 들판의 x(왼쪽 끝)에 놓는다. 시대·재료·자리를 서버에서 다시 확인한다 */
 export function placeTownItem(userId: string, kind: string, x: number): TownEditResult {
   return tx(() => {
     const town = loadTown(userId);
@@ -349,7 +485,7 @@ export function placeTownItem(userId: string, kind: string, x: number): TownEdit
   });
 }
 
-/** 놓인 것을 다른 자리로 옮긴다(자원은 그대로) */
+/** 놓인 것을 다른 자리로 옮긴다(재료는 그대로) */
 export function moveTownItem(userId: string, id: number, x: number): TownEditResult {
   return tx(() => {
     const town = loadTown(userId);
@@ -362,7 +498,7 @@ export function moveTownItem(userId: string, id: number, x: number): TownEditRes
   });
 }
 
-/** 놓인 것을 허문다(든 자원은 모두 돌아오고, 열린 시대는 그대로다) */
+/** 놓인 것을 허문다(든 재료는 모두 돌아오고, 열린 시대는 그대로다) */
 export function removeTownItem(userId: string, id: number): TownEditResult {
   return tx(() => {
     const town = loadTown(userId);
