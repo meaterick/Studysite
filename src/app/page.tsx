@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { FIELDS, type Field } from "@/content/catalog";
@@ -7,13 +6,13 @@ import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
-import { REWARD_XP, XP_PER_UNIT, heroGreeting } from "@/lib/companion/rules";
-import { getCompanionSnapshot, getUserFields } from "@/lib/companion/engine";
-import { BUILD_ITEMS, STARTER_RESOURCES, TOWN_TIERS, townSeed } from "@/lib/companion/town";
+import { REWARD_XP, XP_PER_UNIT, heroGreeting, josa } from "@/lib/companion/rules";
+import { getCompanionSnapshot, getUserFields, townKeyOf } from "@/lib/companion/engine";
+import { BUILD_ITEMS, GATHER_YIELD, STARTER_ENERGY, TOWN_TIERS, townSeed } from "@/lib/companion/town";
 import { TOWN_GUIDE_COOKIE, TOWN_INCOME_COOKIE, parseTownIncome, townGuideCookie, townGuideSeen, townIncomeCookie } from "@/lib/companion/townCookie";
 import PixelStage from "@/components/companion/PixelStage";
 import TownShowcase from "@/components/companion/TownShowcase";
-import { ResourceMark } from "@/components/companion/PixelIcons";
+import { EnergyIcon } from "@/components/companion/PixelIcons";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
@@ -52,10 +51,10 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   const userFields = getUserFields(userId);
   const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
 
-  // 콩 마을: 지난번 허브에 온 뒤 문제를 맞혀 새로 생긴 자원은 콩이가 알린다. 어디까지 알렸는지는 쿠키가 기억한다
+  // 콩 마을: 지난번 허브에 온 뒤 문제를 맞혀 새로 생긴 기운은 콩이가 알린다. 어디까지 알렸는지는 쿠키가 기억한다
   // (처음이거나 다른 사람의 쿠키면 알리지 않고 인사만 한다). 무엇을 배웠는지(분야)는 마을과 상관없다.
   const town = snapshot.town;
-  const townKey = createHash("sha256").update(`kong-town:${userId}`).digest("hex").slice(0, 16);
+  const townKey = townKeyOf(userId);
   const jar = await cookies();
   const seenIncome = parseTownIncome(jar.get(TOWN_INCOME_COOKIE)?.value, townKey);
   const gained = seenIncome === null ? 0 : Math.max(0, town.income - seenIncome);
@@ -109,7 +108,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
         </div>
       </div>
 
-      {/* 콩 마을: 텅 빈 들판에서 콩이 혼자 시작해, 문제를 맞혀 생긴 자원으로 무엇이든 원하는 곳에 짓는다 */}
+      {/* 콩 마을: 야생 숲 큰 나무에서 콩이 혼자 시작해, 문제를 맞혀 생긴 기운으로 숲에서 재료를 모아 무엇이든 짓는다 */}
       <PixelStage
         userName={userName}
         village={snapshot.village}
@@ -282,7 +281,7 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">마을을 지으며</span> 배우세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 자원이 생기고, 그 자원으로 텅 빈 들판에 나만의 마을을 마음대로 지어 갑니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 콩이의 기운이 생기고, 그 기운으로 야생 숲에서 재료를 모아 나만의 마을을 마음대로 지어 갑니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -300,7 +299,7 @@ function PublicLanding() {
         {/* 콩 마을 짓기 미리보기 카드 */}
         <div className="glass-card relative overflow-hidden p-6">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-mono font-bold text-ink">PIXEL VILLAGE BUILDER</span>
+            <span className="font-mono font-bold text-ink">PIXEL FOREST VILLAGE</span>
             <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
               {`짓기 ${BUILD_ITEMS.length}가지 · 시대 ${TOWN_TIERS.length}단계`}
             </span>
@@ -310,13 +309,13 @@ function PublicLanding() {
           </div>
           <ol className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
             {[
-              { title: "문제 맞히기", body: `한 문제에 자원 ${checkUnits}개부터` },
-              { title: "골라서 놓기", body: "무엇이든, 어디든" },
-              { title: "뚝딱뚝딱", body: "콩이와 친구들이 지어요" },
+              { title: "문제 맞히기", body: `한 문제에 기운 ${checkUnits}부터` },
+              { title: "숲에서 모으기", body: "나무·돌·열매" },
+              { title: "골라서 짓기", body: "무엇이든, 어디든" },
             ].map((step, i) => (
               <li key={step.title} className="flex items-start gap-1.5 text-[11px] leading-tight">
                 {i === 0 ? (
-                  <ResourceMark className="mt-px" />
+                  <EnergyIcon size={14} className="mt-px" />
                 ) : (
                   <span aria-hidden="true" className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] font-mono text-[9px] font-bold text-ink">
                     {i + 1}
@@ -331,7 +330,7 @@ function PublicLanding() {
           </ol>
           <p className="mt-3 text-[10px] leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => t.name).join(" → ")}</p>
           <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-            처음엔 텅 빈 들판에 콩이 혼자예요. 문제를 처음 맞힐 때마다 자원이 생기고(처음 {STARTER_RESOURCES}개는 선물), 그 자원으로 집·가게·나무·꽃·성·기차역·로켓까지 무엇이든 골라 원하는 자리에 놓으면 콩이와 친구들이 뚝딱뚝딱 지어요. 집을 지으면 친구가 이사 오고, 많이 지을수록 새 시대가 열려요. 마음에 안 들면 옮기거나 허물어도 자원은 그대로 돌아와요.
+            처음엔 야생 숲 한가운데 큰 나무에 콩이 혼자 살아요. 문제를 처음 맞힐 때마다 기운이 생기고(처음 {josa(String(STARTER_ENERGY), "은/는")} 선물), 숲의 나무·바위·덤불을 누르면 콩이가 기운 하나로 나무·돌·열매를 {GATHER_YIELD}개씩 모아 와요. 모은 재료로 집·가게·꽃·성·기차역·로켓까지 무엇이든 골라 원하는 자리에 지어요. 집을 지으면 친구가 이사 와서 같이 모으고, 많이 지을수록 새 시대가 열려요. 벤 나무는 다시 자라고, 허물면 재료가 그대로 돌아와요.
           </p>
         </div>
       </section>
@@ -349,7 +348,7 @@ function PublicLanding() {
           },
           {
             title: "재도전과 즉각 피드백",
-            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 곧바로 마을을 지을 자원이 생깁니다.`,
+            body: `이미 맞힌 문제도 ‘다시 풀기’로 언제든 복습할 수 있으며, 자동 채점을 통과하면 곧바로 콩이의 기운이 생겨 숲에서 마을 재료를 모을 수 있습니다.`,
           },
         ].map((item) => (
           <div key={item.title} className="glass-card p-5">
