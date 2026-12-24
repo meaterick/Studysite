@@ -3,8 +3,8 @@
 // C 컴파일러 워커(public/c-worker.js)를 감싸는 싱글턴 클라이언트.
 // 컴파일러는 처음 한 번만 내려받고(약 22MB, 이후에는 브라우저 캐시), 페이지의 모든 C 코드가 워커 하나를 함께 쓴다.
 // 실행은 wasm이라 워커를 막으므로, 끝나지 않는 코드는 워커째 종료하고 다음 실행 때 새로 만든다.
-import { C_ANSWER_FILE, C_SUPPORTS, buildCGrade, buildCRun, buildCSyntaxCheck, cTestNames, parseCReport, type CBuild } from "./cHarness";
-import { explainCDiagnostic, formatCDiagnostic, parseCDiagnostics } from "./cDiagnostics";
+import { C_SUPPORT, buildCGrade, buildCRun, buildCSyntaxCheck, cDataFiles, cTestNames, type CBuild, type CFile } from "./cHarness";
+import { cPlace, explainCDiagnostic, formatCDiagnostic, parseCDiagnostics } from "./cDiagnostics";
 import type { LabGradeReport, LabTestResult } from "./labHarness";
 
 export type CStatus = "loading-compiler" | "compiling" | "running";
@@ -12,15 +12,34 @@ export type CStatus = "loading-compiler" | "compiling" | "running";
 export interface CHandlers {
   /** percent는 컴파일러를 내려받는 동안에만 온다. */
   onStatus?: (status: CStatus, percent?: number) => void;
-  onStream?: (name: "stdout" | "stderr", text: string) => void;
+  /** 글은 앞에 온 글에 그대로 이어 붙인다. stdin은 프로그램이 읽어 간 입력이다. */
+  onStream?: (name: "stdout" | "stderr" | "stdin", text: string) => void;
+}
+
+export interface CRunOptions {
+  /** 키보드로 친 것처럼 프로그램에 넘길 입력 */
+  input?: string;
+  /** 프로그램 이름 뒤에 적은 인자 */
+  args?: string[];
+  /** 앞선 실행이 남긴 파일 */
+  disk?: Record<string, string>;
 }
 
 export interface CRunResult {
   ok: boolean;
-  /** main이 0이 아닌 값을 돌려주었을 때의 안내 */
+  /** 프로그램이 0이 아닌 종료 코드로 끝났을 때의 안내 */
   result?: string;
   error?: string;
   timedOut?: boolean;
+  /** 실행이 끝났을 때 남아 있는 파일 */
+  files?: COutputFile[];
+}
+
+export interface COutputFile {
+  name: string;
+  text: string;
+  /** 프로그램이 만들거나 고쳤는지 */
+  changed: boolean;
 }
 
 export interface CGradeResult {
@@ -37,12 +56,34 @@ const IDLE_LIMIT_MS = 5 * 60_000;
 const STOPPED = "실행을 중단했습니다.";
 const LOOP_HINT = "반복문의 종료 조건을 확인하십시오.";
 
+interface Place {
+  file: string;
+  line: number;
+}
+
+/** 실행 한 번의 결과(public/c-worker.js의 run-done) */
 interface RunOutcome {
   exitCode: number;
+  /** 메모리나 정의되지 않은 동작 검사에 걸렸으면 그 까닭과 자리. 학습자의 파일에서 자리를 찾지 못하면 file이 비어 있다. */
+  problem: (Place & { message: string }) | null;
+  /** wasm이 스스로 멈춘 까닭 */
   trap: string | null;
+  place?: Place;
   stack: string;
   outputLimit: boolean;
-  report: string;
+  /** 채점 항목의 결과: P 통과 / F 통과하지 못함 */
+  reports: { kind: string; text: string }[];
+  /** 해제하지 않은 메모리와 닫지 않은 파일의 안내 */
+  leaks: string;
+  /** 입력을 하나도 주지 않았는데 읽으려고 했는지 */
+  noInput: boolean;
+  files: COutputFile[];
+}
+
+/** 실행 하나의 조건. test가 없으면 main부터 실행한다. */
+interface RunSpec extends Omit<CRunOptions, "disk"> {
+  test?: number;
+  data?: Record<string, string>;
 }
 
 interface JobResult {
@@ -71,7 +112,7 @@ type WorkerMessage =
   | { type: "preload-failed" }
   | { type: "status"; id: string; status: CStatus }
   | { type: "compiled"; id: string; ok: boolean; diagnostics: string }
-  | { type: "stream"; id: string; name: "stdout" | "stderr"; text: string }
+  | { type: "stream"; id: string; name: "stdout" | "stderr" | "stdin"; text: string }
   | { type: "run-start"; id: string; index: number }
   | ({ type: "run-done"; id: string; index: number } & RunOutcome)
   | { type: "done"; id: string }
@@ -133,6 +174,8 @@ function dropWhenIdle() {
 }
 
 function dropWorker() {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = null;
   worker?.terminate();
   worker = null;
 }
@@ -181,7 +224,7 @@ function handleMessage(message: WorkerMessage) {
     case "run-done":
       if (job.timer) clearTimeout(job.timer);
       job.timer = null;
-      job.result.runs.push({ exitCode: message.exitCode, trap: message.trap, stack: message.stack, outputLimit: message.outputLimit, report: message.report });
+      job.result.runs.push(message);
       break;
     case "done":
       finish(message.id, "done");
@@ -208,7 +251,7 @@ function getWorker(): Worker {
   return worker;
 }
 
-function submit(build: CBuild, runs: string[][], limitMs: number, handlers: JobHandlers): Promise<JobResult> {
+function submit(build: CBuild, runs: RunSpec[], limitMs: number, handlers: JobHandlers): Promise<JobResult> {
   return new Promise((resolve) => {
     const id = String(++sequence);
     const target = getWorker();
@@ -222,7 +265,7 @@ function submit(build: CBuild, runs: string[][], limitMs: number, handlers: JobH
 export function preloadCCompiler() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (worker || connection?.saveData) return;
-  getWorker().postMessage({ type: "preload", supports: C_SUPPORTS });
+  getWorker().postMessage({ type: "preload", support: C_SUPPORT });
 }
 
 export function forceStopC() {
@@ -240,17 +283,17 @@ function failureText(job: JobResult): string {
 
 const MAX_SHOWN = 3;
 
-function diagnosticsText(raw: string, severity: "error" | "warning"): string {
+function diagnosticsText(raw: string, severity: "error" | "warning", sources: string[]): string {
   // 같은 까닭의 오류가 여러 줄에서 되풀이되면 처음 것만 보인다.
   const seen = new Set<string>();
   const all = parseCDiagnostics(raw).filter((d) => {
     const reason = explainCDiagnostic(d) ?? d.message;
-    if (d.severity !== severity || seen.has(reason)) return false;
+    if (d.severity !== severity || seen.has(reason) || (severity === "warning" && !sources.includes(d.file))) return false;
     seen.add(reason);
     return true;
   });
   if (all.length === 0) return severity === "error" ? raw.trim() : "";
-  const shown = all.slice(0, MAX_SHOWN).map((d) => formatCDiagnostic(d, C_ANSWER_FILE));
+  const shown = all.slice(0, MAX_SHOWN).map((d) => formatCDiagnostic(d, sources));
   if (all.length > MAX_SHOWN) shown.push(severity === "error" ? "앞의 오류를 고치면 뒤의 오류가 함께 사라질 때가 많습니다." : `경고가 ${all.length - MAX_SHOWN}개 더 있습니다.`);
   return shown.join("\n");
 }
@@ -260,11 +303,11 @@ function trapText(trap: string): string {
   if (/call stack|recursion/i.test(trap)) return "함수 호출이 끝없이 이어져 스택이 넘쳤습니다. 재귀가 끝나는 조건을 확인하십시오.";
   if (/indirect call|null function|table index|signature mismatch/i.test(trap)) return "NULL이거나 모양이 다른 함수 포인터를 불렀습니다.";
   if (/memory|out of bounds/i.test(trap)) return "프로그램에 없는 메모리에 접근했습니다. 배열 번호와 포인터를 확인하십시오.";
-  if (/unreachable/i.test(trap)) return "abort나 assert로 프로그램이 멈췄습니다.";
+  if (/unreachable/i.test(trap)) return "abort로 프로그램이 멈췄습니다.";
   return `프로그램이 멈췄습니다. (${trap})`;
 }
 
-/** 멈춘 곳에서 가장 가까운 학습자 함수의 이름 */
+/** 멈춘 곳에서 가장 가까운 학습자 함수의 이름. 줄 번호를 알려 주지 않는 브라우저에서 쓴다. */
 function trapFunction(stack: string, code: string): string | null {
   for (const line of stack.split("\n")) {
     // 크롬 "at program.wasm.fill (wasm://", 파이어폭스 "program.wasm.fill@", 사파리 "wasm-function[fill]@"
@@ -276,65 +319,74 @@ function trapFunction(stack: string, code: string): string | null {
 }
 
 /** 실행 중 오류를 한 줄로 적는다. 오류가 없으면 null */
-function runtimeError(run: RunOutcome, code: string): string | null {
+function runtimeError(run: RunOutcome, files: CFile[], sources: string[]): string | null {
   if (run.outputLimit) return `출력이 너무 많아 중단했습니다. ${LOOP_HINT}`;
-  if (run.trap) {
-    if (!/\bmain\s*\(/.test(code)) return "main 함수가 없습니다. 프로그램은 int main(void)에서 시작합니다.";
-    const name = trapFunction(run.stack, code);
-    return `${trapText(run.trap)}${name ? ` (${name} 함수에서 멈춤)` : ""}`;
+  const at = (place: Place) => `${cPlace(place.file, place.line, sources)}: `;
+  if (run.problem) {
+    const { file, message } = run.problem;
+    if (sources.includes(file)) return `${at(run.problem)}${message}`;
+    return /^main 함수가 없습니다/.test(message) ? message : `함수가 돌려준 값을 확인하다가 멈췄습니다. ${message}`;
   }
-  const report = parseCReport(run.report);
-  if (report?.kind !== "error") return null;
-  return report.file === C_ANSWER_FILE ? `${report.line}번째 줄: ${report.message}` : `함수가 돌려준 값을 확인하다가 멈췄습니다. ${report.message}`;
+  if (!run.trap) return null;
+  if (run.place) return `${at(run.place)}${trapText(run.trap)}`;
+  const name = trapFunction(run.stack, files.map((file) => file.text).join("\n"));
+  return `${trapText(run.trap)}${name ? ` (${name} 함수에서 멈춤)` : ""}`;
 }
 
 // ─── 실행과 채점 ──────────────────────────────────────────────────────
 /** main부터 실행한다. 경고는 표준 오류로, 출력은 나오는 대로 넘긴다. */
-export async function runC(code: string, handlers: CHandlers = {}): Promise<CRunResult> {
+export async function runC(files: CFile[], handlers: CHandlers = {}, { input = "", args = [], disk }: CRunOptions = {}): Promise<CRunResult> {
   const { onStatus, onStream = () => undefined } = handlers;
+  const build = buildCRun(files);
   const onCompiled = (diagnostics: string) => {
-    const warnings = diagnosticsText(diagnostics, "warning");
-    if (warnings) onStream("stderr", warnings);
+    const warnings = diagnosticsText(diagnostics, "warning", build.sources);
+    if (warnings) onStream("stderr", `${warnings}\n`);
   };
-  const job = await submit(buildCRun(code), [[]], C_RUN_LIMIT_MS, { onStatus, onStream, onCompiled });
-  if (job.compiled && !job.compiled.ok) return { ok: false, error: diagnosticsText(job.compiled.diagnostics, "error") };
+  const job = await submit(build, [{ input, args, data: { ...disk, ...cDataFiles(files) } }], C_RUN_LIMIT_MS, { onStatus, onStream, onCompiled });
+  if (job.compiled && !job.compiled.ok) return { ok: false, error: diagnosticsText(job.compiled.diagnostics, "error", build.sources) };
   if (job.end === "timeout") return { ok: false, timedOut: true, error: `실행 시간이 ${C_RUN_LIMIT_MS / 1000}초를 넘어 중단했습니다. ${LOOP_HINT}` };
   if (job.end !== "done") return { ok: false, error: failureText(job) };
   const run = job.runs[0];
-  const error = runtimeError(run, code);
-  if (error) return { ok: false, error };
-  return { ok: true, result: run.exitCode !== 0 ? `종료 코드: ${run.exitCode} (main이 돌려준 값)` : undefined };
+  const error = runtimeError(run, files, build.sources);
+  if (run.noInput) onStream("stderr", "입력 칸이 비어 있어 프로그램이 아무것도 읽지 못했습니다.\n");
+  if (error) return { ok: false, error, files: run.files };
+  if (run.leaks && run.exitCode === 0) onStream("stderr", `${run.leaks}\n`);
+  return { ok: true, result: run.exitCode !== 0 ? `종료 코드: ${run.exitCode}` : undefined, files: run.files };
 }
 
-function testResult(name: string, run: RunOutcome, code: string): LabTestResult {
-  const error = runtimeError(run, code);
+function testResult(name: string, run: RunOutcome, files: CFile[], sources: string[]): LabTestResult {
+  const error = runtimeError(run, files, sources);
   if (error) return { name, ok: false, message: error };
-  const report = parseCReport(run.report);
-  if (report?.kind === "pass") return { name, ok: true };
-  if (report?.kind === "fail") return { name, ok: false, message: report.message };
+  const report = run.reports.at(-1);
+  if (report?.kind === "P") return { name, ok: true };
+  if (report?.kind === "F") return { name, ok: false, message: report.text };
   return { name, ok: false, message: run.exitCode === 2 ? "채점 항목을 찾지 못했습니다." : "함수가 끝나기 전에 프로그램이 종료되었습니다(exit 호출)." };
 }
 
-/** 학습자의 함수를 채점 코드로 검사한다. 항목마다 프로그램을 새로 시작한다. */
-export async function gradeC(code: string, tests: string, handlers: Pick<CHandlers, "onStatus"> = {}): Promise<CGradeResult> {
+/** 학습자의 코드를 채점 코드로 검사한다. 항목마다 프로그램을 새로 시작한다. */
+export async function gradeC(files: CFile[], tests: string, handlers: Pick<CHandlers, "onStatus"> = {}): Promise<CGradeResult> {
   const names = cTestNames(tests);
-  const job = await submit(buildCGrade(code, tests), names.map((_, i) => [String(i)]), C_TEST_LIMIT_MS, handlers);
+  const build = buildCGrade(files, tests);
+  const data = cDataFiles(files);
+  const job = await submit(build, names.map((_, test) => ({ test, data })), C_TEST_LIMIT_MS, handlers);
   if (job.compiled && !job.compiled.ok) {
-    const own = await submit(buildCSyntaxCheck(code), [], C_TEST_LIMIT_MS, handlers);
+    const own = await submit(buildCSyntaxCheck(files), [], C_TEST_LIMIT_MS, handlers);
     if (own.end !== "done") return { report: null, error: failureText(own) };
+    const errors = diagnosticsText(job.compiled.diagnostics, "error", build.sources);
     const error = own.compiled?.ok
-      ? `채점 코드가 부르는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${diagnosticsText(job.compiled.diagnostics, "error")}`
-      : diagnosticsText(own.compiled?.diagnostics ?? "", "error");
+      ? `채점 코드가 부르는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${errors}`
+      : diagnosticsText(own.compiled?.diagnostics ?? "", "error", build.sources);
     return { report: { stdout: "", error, tests: [] } };
   }
   if (job.end === "done" || job.end === "timeout") {
     const results = names.map((name, i): LabTestResult => {
-      if (i < job.runs.length) return testResult(name, job.runs[i], code);
+      if (i < job.runs.length) return testResult(name, job.runs[i], files, build.sources);
       return i === job.runs.length
         ? { name, ok: false, message: `${C_TEST_LIMIT_MS / 1000}초 안에 끝나지 않아 중단했습니다. ${LOOP_HINT}` }
         : { name, ok: false, message: "앞 항목이 끝나지 않아 실행하지 않았습니다." };
     });
-    return { report: { stdout: "", error: null, tests: results } };
+    const warnings = diagnosticsText(job.compiled?.diagnostics ?? "", "warning", build.sources);
+    return { report: { stdout: "", error: null, tests: results, warnings: warnings || undefined } };
   }
   return { report: null, error: failureText(job) };
 }

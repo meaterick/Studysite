@@ -177,7 +177,7 @@ export async function runJs(code: string, { onStream }: JsRunHandlers = {}): Pro
   const end = await follow(openWorker({ mode: "run", scripts }), {
     limitMs: RUN_LIMIT_MS,
     onMessage(message) {
-      if (message.type === "stream") onStream?.(message.name, message.text);
+      if (message.type === "stream") onStream?.(message.name, `${message.text}\n`);
       if (message.type === "syntax") error ??= say.syntax(message.error);
       if (message.type === "error") error ??= say.error(message.error);
     },
@@ -241,7 +241,7 @@ export function openPage(host: HTMLElement, source: PageSource, handlers: PageHa
     {
       limitMs: RUN_LIMIT_MS,
       onMessage(message) {
-        if (message.type === "stream") handlers.onStream?.(message.name, message.text);
+        if (message.type === "stream") handlers.onStream?.(message.name, `${message.text}\n`);
         else if (message.type === "syntax") report(say.syntax(message.error));
         else if (message.type === "error") report(say.error(message.error));
         else if (message.type === "height") handlers.onHeight?.(message.value);

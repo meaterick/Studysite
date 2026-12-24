@@ -157,13 +157,22 @@ export function BlocksRenderer({
             );
           case "code": {
             const lang = interactiveCode && b.lang ? RUNNABLE_CELLS[b.lang.toLowerCase()] : undefined;
+            // 실행하는 셀 바로 아래의 입력은 그 셀의 입력 칸이 된다.
+            const before = blocks[i - 1];
+            if (b.lang === "stdin" && interactiveCode && before?.type === "code" && RUNNABLE_CELLS[before.lang ?? ""]) return null;
             if (!lang) return <CodeBlock key={i} lang={b.lang} code={b.code} />;
 
             const ordinal = ordinals[lang] ?? 0;
             ordinals[lang] = ordinal + 1;
             // Python 셀은 언어를 구분하기 전부터 번호만으로 저장했다.
             const cellId = `${docKey ?? "doc"}:${lang === "python" ? "" : lang}${ordinal}`;
-            return lang === "html" ? <PageCell key={i} cellId={cellId} starterCode={b.code} /> : <LazyCodeCell key={i} cellId={cellId} starterCode={b.code} lang={lang} />;
+            const after = blocks[i + 1];
+            const stdin = after?.type === "code" && after.lang === "stdin" ? after.code : undefined;
+            return lang === "html" ? (
+              <PageCell key={i} cellId={cellId} starterCode={b.code} />
+            ) : (
+              <LazyCodeCell key={i} cellId={cellId} starterCode={b.code} stdin={stdin} lang={lang} />
+            );
           }
           case "formula":
             return (

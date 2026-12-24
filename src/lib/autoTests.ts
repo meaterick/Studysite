@@ -1,6 +1,7 @@
 "use client";
 
-// 프로젝트의 자동 테스트. Python은 셀을 실행한 이름공간에서, 웹은 모든 칸을 합친 화면을 테스트마다 새로 열어 실행한다.
+// 프로젝트의 자동 테스트. Python은 셀을 실행한 이름공간에서, 웹은 모든 칸을 합친 화면을, C는 모든 칸을 함께 컴파일한 프로그램을 테스트마다 새로 열어 실행한다.
+import { cAutoTests, cProjectFiles } from "./cHarness";
 import { pageAutoTests, type PageSource } from "./jsJob";
 import { buildAutoTestProgram, parseAutoTestResults, type AutoTestResult } from "./labHarness";
 import { runPython, type RunStatus } from "./pyRunner";
@@ -40,4 +41,15 @@ export async function runPageAutoTests(tests: AutoTestCase[], page: PageSource, 
     results: graded.map(({ ok, message }, i) => ({ id: tests[i].id, ok, message })),
     error: report.tests.length > tests.length ? report.tests[0].message : undefined,
   };
+}
+
+export async function runCAutoTests(tests: AutoTestCase[], cells: { name?: string; code: string }[], onStatus: (text: string) => void): Promise<AutoTestOutcome> {
+  const { gradeC } = await import("./cRunner");
+  const files = cProjectFiles(cells);
+  const { report, error } = await gradeC(files, cAutoTests(files, tests), {
+    onStatus: (status, percent) =>
+      onStatus(status === "loading-compiler" ? `C 컴파일러를 준비하고 있습니다…${percent === undefined ? "" : ` ${percent}%`}` : status === "compiling" ? "모든 파일을 함께 컴파일하고 있습니다…" : PYTHON_STATUS.running),
+  });
+  if (!report || report.error) return { results: null, error: report?.error ?? error };
+  return { results: report.tests.map(({ ok, message }, i) => ({ id: tests[i].id, ok, message })) };
 }

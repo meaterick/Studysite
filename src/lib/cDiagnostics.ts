@@ -98,14 +98,25 @@ const RULES: [RegExp, Explain][] = [
   [/^(?:while loop|for loop|if statement) has empty body/, () => "조건 바로 뒤에 세미콜론(;)이 있어 본문이 비었습니다."],
   [/^(?:equality|relational) comparison result unused/, () => "비교한 결과를 쓰지 않습니다. 값을 넣으려면 ==가 아니라 =를 씁니다."],
   [/^expression result unused/, () => "계산한 결과를 어디에도 넣지 않았습니다."],
-  [/^format specifies type '(.+?)' but the argument has type '(.+?)'/, (m) => `printf의 서식과 넘긴 값의 자료형이 다릅니다(서식 ${m[1]}, 넘긴 값 ${m[2]}).`],
-  [/^more '%' conversions than data arguments/, () => "printf의 서식보다 넘긴 값이 적습니다."],
-  [/^data argument not used by format string/, () => "printf에 넘긴 값이 서식보다 많습니다."],
+  [
+    /^format specifies type '(.+?)' but the argument has type '(.+?)'/,
+    (m) =>
+      m[1].endsWith("*") && m[1] !== "char *"
+        ? `scanf의 서식과 넘긴 주소가 맞지 않습니다(서식 ${m[1]}, 넘긴 값 ${m[2]}). 변수 이름 앞에 &를 붙였는지, 서식과 변수의 자료형이 같은지 확인하십시오.`
+        : `서식과 넘긴 값의 자료형이 다릅니다(서식 ${m[1]}, 넘긴 값 ${m[2]}).`,
+  ],
+  [/^more '%' conversions than data arguments/, () => "서식의 %보다 넘긴 값이 적습니다."],
+  [/^data argument not used by format string/, () => "넘긴 값이 서식의 %보다 많습니다."],
+  [/^'(\w+)' will always overflow; destination buffer has size (\d+), but the source string has length (\d+)/, (m) => `${m[1]}로 옮길 문자열은 끝의 '\\0'까지 ${m[3]}바이트인데 받을 배열은 ${m[2]}바이트입니다.`],
+  [/^'(\w+)' will always overflow; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}로 ${m[3]}바이트를 옮기는데 받을 곳은 ${m[2]}바이트입니다.`],
+  [/^'(\w+)' size argument is too large; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}에 넘긴 크기는 ${m[3]}인데 받을 배열은 ${m[2]}바이트입니다.`],
+  [/^attempt to call free on non-heap object '(.+?)'/, (m) => `'${m[1]}'은 malloc으로 받은 메모리가 아니므로 free에 넘길 수 없습니다.`],
   [/^array index (\S+) is (?:past the end|before the beginning) of/, (m) => `배열 범위를 벗어난 번호(${m[1]})입니다.`],
   [/^implicit conversion from '(.+?)' to '(.+?)' changes value from (\S+) to (\S+)/, (m) => `${m[2]}에 들어가지 않는 값이라 바뀌어 저장됩니다(${m[3]} → ${m[4]}).`],
   [/^shift count (?:>=|is negative)/, () => "시프트하는 칸 수가 자료형의 비트 수를 벗어났습니다."],
   [/^all paths through this function will call itself/, () => "이 함수는 어떤 경우에도 자기 자신을 다시 부릅니다. 끝나는 조건이 필요합니다."],
   [/^static assertion failed/, () => "_Static_assert의 조건이 거짓입니다."],
+  [/^duplicate symbol: (\S+)/, (m) => `'${m[1]}'의 정의가 두 파일에 있습니다. 정의는 .c 파일 하나에만 두고 헤더에는 선언만 적으십시오.`],
   [
     /undefined symbol: (\S+)/,
     (m) =>
@@ -167,9 +178,12 @@ function trimSource(source: string): string {
   return `    ${code.slice(indent)}\n    ${marker.slice(indent)}`;
 }
 
+/** 학습자가 쓴 파일(sources) 안의 자리. 파일이 하나면 줄 번호만 적는다. */
+export const cPlace = (file: string, line: number, sources: string[]) => `${sources.length > 1 ? `${file} ` : ""}${line}번째 줄`;
+
 /** 화면에 보일 글: 줄 번호와 우리말 설명, 문제가 난 자리, clang 원문. 줄 번호는 학습자의 코드일 때만 적는다. */
-export function formatCDiagnostic(d: CDiagnostic, answerFile: string): string {
-  const where = d.file === answerFile ? `${d.line}번째 줄` : d.file ? "채점 코드" : "연결 단계";
+export function formatCDiagnostic(d: CDiagnostic, sources: string[]): string {
+  const where = sources.includes(d.file) ? cPlace(d.file, d.line, sources) : d.file ? "채점 코드" : "연결 단계";
   const label = d.severity === "warning" ? `경고 · ${where}` : where;
   const explained = explainCDiagnostic(d);
   const source = trimSource(d.source);

@@ -22,6 +22,7 @@ export function exerciseView(id: string, exercise: Exercise, record: LearningRec
     starter: exercise.starter,
     tests: exercise.tests,
     page: exercise.page,
+    stdin: exercise.stdin,
     hints: exercise.hints.map((hint) => {
       const outline = hintOutline(hint, exercise.solution, exercise.starter, exercise.lang);
       return { full: <Inline text={hint} />, outline: outline === null ? undefined : <Inline text={outline} /> };

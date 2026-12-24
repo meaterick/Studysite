@@ -293,8 +293,9 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       cellIds.add(cell.id);
       if (cell.kind === "code") {
         if (!cell.starter.trim()) fail(`${tctx} ${cell.id}: 시작 코드가 비어 있음`);
-        // 웹 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
+        // 웹과 C 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
         if (isWebLang(cell.lang) && !/^[\w-]+\.(html|css|js)$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: 웹 셀의 label은 파일 이름(예: app.js)이어야 함`);
+        if (cell.lang === "c" && !/^[\w-]+\.[ch]$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: C 셀의 label은 파일 이름(예: ledger.c)이어야 함`);
       } else {
         if (!cell.prompt.trim()) fail(`${tctx} ${cell.id}: 답안 안내(prompt)가 비어 있음`);
         checkInline(cell.prompt, `${tctx} ${cell.id}`);
@@ -304,8 +305,10 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       }
     }
   }
-  const langs = new Set(spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [isWebLang(c.lang)] : [])));
-  if (langs.size > 1) fail(`${ctx}: 웹 셀과 Python 셀을 한 과제에 섞을 수 없음`);
+  const codeCells = spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [c] : []));
+  if (new Set(codeCells.map((c) => (isWebLang(c.lang) ? "web" : (c.lang ?? "python")))).size > 1) fail(`${ctx}: 웹 셀, C 셀, Python 셀을 한 과제에 섞을 수 없음`);
+  const names = codeCells.flatMap((c) => (c.lang === "c" ? [c.label] : []));
+  if (new Set(names).size !== names.length) fail(`${ctx}: C 셀의 파일 이름이 중복`);
   const rubricIds = new Set<string>();
   let sum = 0;
   for (const c of spec.rubric) {

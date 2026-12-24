@@ -18,6 +18,8 @@ export interface LabGradeReport {
   error: string | null;
   /** 코드가 실행 도중에 멈췄으면 그 오류가 첫 항목으로 들어간다. */
   tests: LabTestResult[];
+  /** 컴파일러가 알려 준 경고(C) */
+  warnings?: string;
 }
 
 export interface AutoTestResult {

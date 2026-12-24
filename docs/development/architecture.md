@@ -11,8 +11,9 @@
   `uploads/<제출 id>/`에 저장합니다. 자세한 내용은 [데이터 저장소](../operations/data.md)를 참고하세요.
   초안이 없으면 `src/lib/submissionStore.ts`가 이전 제출본의 마지막 노트북을 읽습니다. 계정을 삭제하면 학습 기록, 초안, 대화, 이전 제출물도 함께 삭제됩니다.
 - 학습 코드는 학습자의 브라우저에서만 실행합니다. Python은 Pyodide 워커(`public/pyodide-worker.js`)가, C는 Clang으로 WebAssembly를 만들어 돌리는 워커(`public/c-worker.js`)가 맡습니다.
+  C 프로그램에는 `src/lib/cRuntime.ts`를 함께 연결해 메모리를 잘못 쓴 줄을 찾고, 키보드 입력과 파일은 워커의 메모리에서 흉내 냅니다.
   JavaScript는 실행할 때마다 새로 여는 워커(`public/js-worker.js`)가, 화면이 있는 HTML·CSS·JavaScript는 출처가 없는 프레임(`public/web-sandbox.html`)이 맡습니다. 두 파일은 `src/lib/jsHarness.ts`의 실행 코드를 받아 돌리는 껍데기이고, 프레임에는 이 사이트의 쿠키·저장소·화면에 닿을 권한이 없습니다.
-  Python 코드 셀은 페이지에서 하나의 이름공간을, 과제 작업 공간은 과제마다 별도의 이름공간을 씁니다. C와 웹 셀은 셀마다 따로 실행합니다. 웹 프로젝트는 모든 셀을 이어 한 화면으로 엽니다.
+  Python 코드 셀은 페이지에서 하나의 이름공간을, 과제 작업 공간은 과제마다 별도의 이름공간을 씁니다. C와 웹 셀은 셀마다 따로 실행합니다. 웹 프로젝트는 모든 셀을 이어 한 화면으로 열고, C 프로젝트는 모든 셀을 함께 컴파일해 한 프로그램으로 실행합니다.
   화면은 모든 언어를 `src/lib/codeRuntime.ts`로 똑같이 다룹니다. C 컴파일러(약 22MB)는 C 셀이나 실습을 처음 실행할 때 내려받고, 브라우저가 1년 동안 보관합니다.
   코드 편집기(Monaco)는 외부 CDN이 아니라 빌드 때 `node_modules`에서 복사한 `/vendor/monaco`에서 불러옵니다(`scripts/copy-monaco.mjs`).
 - 남용 방지: 계정별 요청 빈도 제한(채팅·작업 공간 저장·확인 문제, `src/lib/rateLimit.ts`), 채팅 실시간 연결 수 제한

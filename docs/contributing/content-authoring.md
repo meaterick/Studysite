@@ -60,15 +60,30 @@ TEST("ring_put: 가득 차면 넣지 않고 false를 돌려준다") {
     ring_t r = {0};
     CHECK_EQ(ring_put(&r, 7), true, "빈 버퍼에 넣은 결과");
 }
+TEST("두 수를 읽어 합을 출력한다") {
+    CHECK_OUTPUT(RUN_MAIN("3 5\n"), "합: 8\n", "3 5를 입력했을 때의 출력");
+}
 ```
 
 - `TEST("이름")`은 줄 머리에 씁니다. 항목마다 프로그램을 새로 시작하므로 앞 항목이 바꾼 전역 변수가 남지 않습니다.
-- 비교에는 `CHECK(조건, "설명")`, `CHECK_EQ`(정수), `CHECK_HEX`(16진수로 표시), `CHECK_NEAR`(실수, 허용 오차), `CHECK_BYTES`, `CHECK_STR`를 씁니다. 마지막 인자에 무엇을 비교했는지 적으면 실제 값과 기대한 값은 자동으로 붙습니다.
-- 시작 코드는 경고 없이 컴파일되고, `main`이 결과와 기대값을 출력해야 합니다. 레지스터를 흉내 낸 코드는 맨 위에 "고치지 않습니다" 주석과 함께 둡니다.
-- 브라우저는 32비트라 `int`·`long`·포인터가 모두 4바이트입니다. 결과가 포인터·`long`·`size_t`의 크기에 따라 달라지면 안 됩니다. `fork`, 스레드, 파일, `sleep`은 쓸 수 없습니다.
-- 배열 범위를 벗어나거나 정수가 넘치면 그 줄에서 멈추고 까닭을 알려 줍니다(UBSan).
+- 채점 코드에서 쓰는 도구는 `src/lib/cRuntime.ts`에 있습니다. 마지막 인자에 무엇을 비교했는지 적으면 실제 값과 기대한 값은 자동으로 붙습니다.
+
+| 하는 일 | 도구 |
+| --- | --- |
+| 값 비교 | `CHECK(조건, "설명")`, `CHECK_EQ`(정수), `CHECK_HEX`(16진수로 표시), `CHECK_NEAR`(실수, 허용 오차), `CHECK_BYTES`, `CHECK_STR`, `CHECK_OUTPUT`(여러 줄 출력, 줄 끝 공백은 무시) |
+| 프로그램 실행 | `RUN_MAIN(입력)`과 `RUN_ARGS(입력, "인자", …)`는 학습자의 `main`을 새로 시작해 출력한 글을 돌려줌. 이어서 `EXIT_CODE()`, `ERROR_OUTPUT()`으로 종료 코드와 표준 오류를 봄 |
+| 함수의 출력과 입력 | `OUTPUT_OF(문장)`은 그 문장이 출력한 글, `SET_INPUT(글)`은 다음에 읽을 입력 |
+| 파일 | `WRITE_FILE(이름, 글)`, `READ_FILE(이름)`(없으면 `NULL`) |
+| 메모리 | `CHECK_NO_LEAK("설명")`, `LIVE_BLOCKS()`, `LIVE_BYTES()`, `MALLOC_CALLS()`, `FAIL_MALLOC(n)`(n번째 할당부터 실패) |
+
+- 시작 코드는 경고 없이 컴파일되고, `main`이 결과와 기대값을 출력해야 합니다. 일부러 오류를 넣어 두고 찾게 하는 실습은 `faulty: true`로 표시합니다.
+- 레지스터를 흉내 낸 코드는 맨 위에 "고치지 않습니다" 주석과 함께 둡니다.
+- 프로그램이 입력을 읽으면 편집기 아래에 입력 칸이 나옵니다. 실습은 `stdin`, 본문 셀은 바로 아래의 ` ```stdin ` 블록에 미리 채울 글을 적습니다. 입력을 하나씩 주고받는 화면은 아니므로, 프로그램이 읽을 글을 모두 적어 둡니다.
+- 한 칸에 파일 여러 개를 적으려면 `// ===== counter.h =====` 줄로 나눕니다. `.c`와 `.h`가 아닌 이름은 프로그램이 읽을 자료 파일이 됩니다. 이때 채점 코드는 따로 컴파일하므로 필요한 헤더를 직접 `#include`합니다.
+- 브라우저는 32비트라 `int`·`long`·포인터가 모두 4바이트입니다. `fork`, 스레드, `sleep`은 쓸 수 없습니다. 파일은 실행하는 동안만 메모리에 있습니다.
+- 배열과 할당한 메모리의 범위를 벗어난 접근, 해제한 메모리의 사용, 정수 넘침, `NULL` 접근은 그 줄에서 멈추고 까닭을 알려 줍니다. 해제하지 않은 메모리와 닫지 않은 파일은 실행이 끝난 뒤 알려 줍니다. 초기화하지 않은 `int`는 늘 -1입니다.
 - C를 요구하지 않는 분야(운영체제)의 C 실습은 `optional: true`로 두고, 문제에 `[[lesson:c-language-basics]]`를 적습니다.
-- 본문의 ` ```c-run ` 셀은 셀마다 `main`이 있는 완성된 프로그램이어야 합니다. Python 셀과 달리 앞 셀의 변수를 이어 쓰지 않습니다.
+- 본문의 ` ```c-run ` 셀은 셀마다 `main`이 있는 완성된 프로그램이어야 합니다. Python 셀과 달리 앞 셀의 변수를 이어 쓰지 않습니다. 바로 아래의 ` ```output ` 블록에는 화면에 보이는 그대로 적습니다. 경고, 읽어 간 입력, 실행 중 오류, 종료 코드도 들어갑니다.
 
 **웹 실습**은 `lang`에 `"javascript"`, `"html"`, `"css"` 가운데 학습자가 고치는 언어를 적고 `js`·`html`·`css` 태그로 씁니다. 내려받는 것은 없습니다. 학습자의 코드는 이 사이트의 쿠키와 저장소에 닿지 못하는 격리된 곳에서 실행하며, 바깥 네트워크와 외부 파일도 막혀 있습니다.
 
@@ -117,7 +132,7 @@ test("addTodo: 앞뒤 빈칸을 지우고, 빈 글이면 더하지 않는다", a
 
 ## 과제
 
-과제 항목(`tasks`)마다 설명(`instructions`, 마크다운)과 셀(`cells`: 시작 코드가 있는 `code` 셀, 안내 문구·최소 글자 수·답안 틀을 가진 `text` 셀), 구분(`tier`: 핵심은 기본 작업, 보충·심화는 선택)을 둡니다. 자기 점검 기준은 `rubric`에 씁니다. 기존 콘텐츠 검증용 배점 합계는 `maxScore`와 같아야 합니다. 웹 프로젝트의 `code` 셀은 `lang`과 함께 `label`에 파일 이름(`app.js`)을 적습니다. 모든 셀을 HTML, CSS, JavaScript 순서로 이어 한 화면으로 실행하므로, 한 과제에 Python 셀과 섞지 않습니다. `autoTests`는 과제 작업 공간의 이름공간(웹 프로젝트는 완성한 화면)에서 실행하는 자기 점검이고, `challenges`는 자동 채점되는 선택 심화 문제입니다. `gradingNotes`는 콘텐츠 검수 참고용입니다.
+과제 항목(`tasks`)마다 설명(`instructions`, 마크다운)과 셀(`cells`: 시작 코드가 있는 `code` 셀, 안내 문구·최소 글자 수·답안 틀을 가진 `text` 셀), 구분(`tier`: 핵심은 기본 작업, 보충·심화는 선택)을 둡니다. 자기 점검 기준은 `rubric`에 씁니다. 기존 콘텐츠 검증용 배점 합계는 `maxScore`와 같아야 합니다. 웹과 C 프로젝트의 `code` 셀은 `lang`과 함께 `label`에 파일 이름(`app.js`, `ledger.c`)을 적습니다. 웹은 모든 셀을 HTML, CSS, JavaScript 순서로 이어 한 화면으로 실행하고, C는 모든 셀을 함께 컴파일해 한 프로그램으로 실행합니다. 그래서 한 과제에 다른 언어의 셀을 섞지 않습니다. `autoTests`는 과제 작업 공간의 이름공간(웹은 완성한 화면, C는 `TEST` 안)에서 실행하는 자기 점검이고, `challenges`는 자동 채점되는 선택 심화 문제입니다. `gradingNotes`는 콘텐츠 검수 참고용입니다.
 
 `provideCourseDocs: true`인 과제는 작업 공간에서 학습 자료를 `/course/<모듈 slug>.md`(확장 모듈 제외)로 읽을 수 있습니다. 파일마다 모듈 제목과 레슨 제목·본문이 들어 있습니다.
 
@@ -139,9 +154,9 @@ npm run validate:content
 npm run check:labs
 ```
 
-로컬 Python과 C 컴파일러로 모범 답안이 모든 채점 항목을 통과하는지, 시작 코드는 통과하지 못하는지, 채점이 너무 느리지 않은지(브라우저 시간 제한 대비), 출력 예측의 기대 출력이 실제와 같은지, 본문 코드 셀이 오류 없이 실행되고 셀 바로 아래의 실행 결과 블록(` ```output `)이 실제 출력과 같은지, 과제 자동 테스트가 TODO를 채운 참조 노트북(`scripts/content/fixtures.ts`)에서는 통과하고 시작 코드에서는 실패하는지 확인합니다. 일부만 검사하려면 `npm run check:labs -- <모듈 slug | 레슨 id | 과제 key> …`처럼 이름을 적습니다.
+로컬 Python과 브라우저용 C 컴파일러로 모범 답안이 모든 채점 항목을 통과하는지, 시작 코드는 통과하지 못하는지, 채점이 너무 느리지 않은지(브라우저 시간 제한 대비), 출력 예측의 기대 출력이 실제와 같은지, 본문 코드 셀이 오류 없이 실행되고 셀 바로 아래의 실행 결과 블록(` ```output `)이 실제 출력과 같은지, 과제 자동 테스트가 TODO를 채운 참조 노트북(`scripts/content/fixtures.ts`)에서는 통과하고 시작 코드에서는 실패하는지 확인합니다. 일부만 검사하려면 `npm run check:labs -- <모듈 slug | 레슨 id | 과제 key> …`처럼 이름을 적습니다.
 
-필요한 Python 패키지는 `python -m pip install -r scripts/content/requirements.txt`로 설치합니다. 버전은 학습자의 Pyodide 환경과 맞춰 고정되어 있으므로 가상환경을 따로 만들어 쓰는 것이 좋습니다. `check:labs`는 Windows에서 `python`, 그 밖의 환경에서 `python3`을 쓰며, 환경 변수 `PYTHON`으로 가상환경의 실행 파일을 지정할 수 있습니다(예: `PYTHON=.venv/bin/python npm run check:labs`). C 실습과 셀에는 `clang`이나 `gcc`가 필요하고, 환경 변수 `CC`로 지정할 수 있습니다. 이 컴퓨터는 64비트이고 브라우저는 32비트이므로, 새 C 실습은 브라우저에서도 한 번 채점해 봅니다. 웹 실습과 셀은 사이트와 같은 실행 코드를 이 컴퓨터의 Chrome이나 Chromium에서 돌려 확인합니다. 화면이 없는 JavaScript 실습은 `npm run test:curriculum`도 Node.js로 채점해 봅니다.
+필요한 Python 패키지는 `python -m pip install -r scripts/content/requirements.txt`로 설치합니다. 버전은 학습자의 Pyodide 환경과 맞춰 고정되어 있으므로 가상환경을 따로 만들어 쓰는 것이 좋습니다. `check:labs`는 Windows에서 `python`, 그 밖의 환경에서 `python3`을 쓰며, 환경 변수 `PYTHON`으로 가상환경의 실행 파일을 지정할 수 있습니다(예: `PYTHON=.venv/bin/python npm run check:labs`). C 실습과 셀은 사이트의 워커(`public/c-worker.js`)와 같은 버전의 컴파일러를 Node.js에서 돌려 확인하므로, 학습자에게 보일 출력과 안내가 그대로 나옵니다. 컴파일러(약 100MB)는 처음 한 번 `node_modules/.cache`에 내려받습니다. 웹 실습과 셀은 사이트와 같은 실행 코드를 이 컴퓨터의 Chrome이나 Chromium에서 돌려 확인합니다. 화면이 없는 JavaScript 실습은 `npm run test:curriculum`도 Node.js로 채점해 봅니다.
 
 ```bash
 npm run audit:content

@@ -8,13 +8,14 @@ import { FIELDS } from "../../src/content/catalog";
 import type { Exercise, Lesson } from "../../src/content/types";
 import { renderInline } from "../../src/content/markdown";
 import { explainCDiagnostic, formatCDiagnostic, parseCDiagnostics } from "../../src/lib/cDiagnostics";
-import { C_ANSWER_FILE, C_TESTS_FILE, buildCGrade, buildCRun, cTestNames, parseCReport } from "../../src/lib/cHarness";
+import { C_ANSWER_FILE, buildCGrade, buildCRun, cAutoTests, cDataFiles, cProgramNeeds, cProjectFiles, cTestNames, splitCFiles } from "../../src/lib/cHarness";
 import { hintOutline } from "../../src/lib/hintOutline";
 import { cssProblems, explainJsError, findBracketProblem, htmlProblems } from "../../src/lib/jsDiagnostics";
 import { JS_HARNESS } from "../../src/lib/jsHarness";
 import { composePage, isWebLang, jsTestNames, showsPage, type JsJob, type JsMessage } from "../../src/lib/jsJob";
 import { guardLoops, prepareJsTests } from "../../src/lib/jsTools";
 import { buildGradeProgram, parseGradeReport, pythonTestNames } from "../../src/lib/labHarness";
+import { appendOutput, type NotebookOutput } from "../../src/lib/notebook";
 import { labTestNames } from "../../src/lib/labTests";
 import { explainPythonError, readableTraceback } from "../../src/lib/pyDiagnostics";
 
@@ -131,24 +132,50 @@ test("clang diagnostics are placed in the learner's file and explained in Korean
   assert.equal(explainCDiagnostic(found[0]), "문장 끝에 세미콜론(;)이 빠졌습니다.");
   assert.ok(explainCDiagnostic(found[1])!.includes("300 → 44"));
   assert.ok(explainCDiagnostic(found[2])!.includes("'blink'의 본문이 없습니다"));
-  const shown = formatCDiagnostic(found[0], C_ANSWER_FILE).split("\n");
+  const shown = formatCDiagnostic(found[0], [C_ANSWER_FILE]).split("\n");
   assert.equal(shown[0], "4번째 줄: 문장 끝에 세미콜론(;)이 빠졌습니다.");
   assert.equal(shown[1], '    printf("LED 준비 완료\\n")');
   assert.equal(shown.at(-1), "    expected ';' after expression", "the original message stays for searching");
 });
 
-test("C programs are built from the learner's file, and each test reports one result", () => {
+test("a C program is built from the learner's file, with line numbers that match the editor", () => {
   const code = "int twice(int x) { return x * 2; }\nint main(void) { return 0; }\n";
-  const run = buildCRun(code);
-  assert.ok(run.files[C_ANSWER_FILE].startsWith(code), "line numbers in the learner's file do not shift");
-  // 채점할 때는 한 파일로 잇되, #line으로 줄 번호와 파일 이름을 학습자 코드와 채점 코드에 맞춘다.
-  const [graded] = Object.values(buildCGrade(code, 'TEST("두 배") {\n    CHECK_EQ(twice(3), 6, "twice(3)");\n}\n').files);
-  assert.ok(graded.includes(`#line 1 "${C_ANSWER_FILE}"\n${code}`), "line numbers match the editor");
-  assert.ok(graded.includes(`#line 1 "${C_TESTS_FILE}"\nTEST("두 배")`));
-  assert.deepEqual(parseCReport("P\n"), { kind: "pass" });
-  assert.deepEqual(parseCReport("Ftwice(3) = 9 (기대한 값 6)\n"), { kind: "fail", message: "twice(3) = 9 (기대한 값 6)" });
-  assert.deepEqual(parseCReport(`E${C_ANSWER_FILE}:7:배열의 범위를 벗어났습니다.`), { kind: "error", file: C_ANSWER_FILE, line: 7, message: "배열의 범위를 벗어났습니다." });
-  assert.equal(parseCReport(""), null);
+  const files = splitCFiles(code);
+  assert.ok(buildCRun(files).files[C_ANSWER_FILE].startsWith(`#line 1 "${C_ANSWER_FILE}"\n${code}`));
+  // 파일이 하나면 채점 코드를 그 뒤에 붙여, 채점 코드가 학습자의 자료형도 쓸 수 있다.
+  const graded = buildCGrade(files, 'TEST("두 배") {\n    CHECK_EQ(twice(3), 6, "twice(3)");\n}\n');
+  assert.deepEqual(Object.keys(graded.files), [C_ANSWER_FILE]);
+  assert.ok(graded.files[C_ANSWER_FILE].indexOf(code) < graded.files[C_ANSWER_FILE].indexOf('TEST("두 배")'));
+  assert.deepEqual(graded.sources, [C_ANSWER_FILE]);
+});
+
+test("one editor can hold several C files and a data file", () => {
+  const files = splitCFiles('// ===== twice.h =====\nint twice(int x);\n// ===== main.c =====\n#include "twice.h"\nint main(void) { return twice(1); }\n// ===== scores.txt =====\n3\n5\n');
+  assert.deepEqual(files.map((f) => [f.name, f.line]), [["twice.h", 2], ["main.c", 4], ["scores.txt", 7]]);
+  assert.deepEqual(cDataFiles(files), { "scores.txt": "3\n5\n" });
+  const graded = buildCGrade(files, 'TEST("하나") {\n}\n');
+  assert.ok(graded.files["main.c"].startsWith(`#line 4 "${C_ANSWER_FILE}"\n#include "twice.h"`), "errors point at the line in the editor");
+  assert.ok(graded.args.includes("main.c") && !graded.args.includes("twice.h") && !("scores.txt" in graded.files));
+});
+
+test("every cell of a C project is a file, and its tests see the project's headers", () => {
+  const files = cProjectFiles([{ name: "twice.h", code: "int twice(int x);" }, { name: "twice.c", code: "int twice(int x) { return x * 2; }" }]);
+  const tests = cAutoTests(files, [{ title: "두 배", code: 'CHECK_EQ(twice(3), 6, "twice(3)");' }]);
+  assert.deepEqual(cTestNames(tests), ["두 배"]);
+  assert.ok(tests.startsWith('#include "twice.h"\n'));
+  assert.deepEqual(buildCGrade(files, tests).sources, ["twice.h", "twice.c"]);
+});
+
+test("the input box appears only for C programs that read input or take arguments", () => {
+  assert.deepEqual(cProgramNeeds('int main(void) { int n; scanf("%d", &n); }'), { input: true, args: false });
+  assert.deepEqual(cProgramNeeds("int main(int argc, char *argv[]) { char s[9]; fgets(s, 9, stdin); }"), { input: true, args: true });
+  assert.deepEqual(cProgramNeeds('int main(void) { FILE *f = fopen("a.txt", "r"); int n; fscanf(f, "%d", &n); }  // scanf("%d")'), { input: false, args: false });
+});
+
+test("program output keeps its own line breaks, and echoed input stays apart", () => {
+  const all = [["stdout", "이름? "], ["stdin", "콩이\n"], ["stdout", "안녕"], ["stdout", ", 콩이\n"]] as const;
+  const outputs = all.reduce((shown: NotebookOutput[], [name, text]) => appendOutput(shown, { type: "stream", name, text }), []);
+  assert.deepEqual(outputs.map((o) => (o.type === "stream" ? [o.name, o.text] : [])), [["stdout", "이름? "], ["stdin", "콩이\n"], ["stdout", "안녕, 콩이\n"]]);
 });
 
 test("inline code can contain backticks when it is written with two", () => {
