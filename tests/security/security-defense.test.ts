@@ -14,7 +14,7 @@ test("IP defense and risk engine", async (t) => {
   const { applySecurityChange } = await import("../../src/lib/security/management");
   const { flushSecurityEvents, securitySummary } = await import("../../src/lib/security/events");
   const { recordSecurityEvent } = await import("../../src/lib/security/signals");
-  const { actorScore, engineSnapshot, persistEngine, resetEngine, observeEdge } = await import("../../src/lib/security/engine");
+  const { actorScore, familyScore, engineSnapshot, persistEngine, resetEngine, observeEdge } = await import("../../src/lib/security/engine");
   const { findOpenIncident } = await import("../../src/lib/security/incidents");
   const { policyConfig, setPolicyMode, saveDefenseState } = await import("../../src/lib/security/policy");
   const { createSession } = await import("../../src/lib/security/sessions");
@@ -239,7 +239,8 @@ test("IP defense and risk engine", async (t) => {
     // 주소창에 직접 친 요청(none)이나 헤더가 없는 도구 요청은 원래 계열로 센다.
     clear();
     await proxy(induced("/.env", "GET", "none"));
-    assert.ok(actorScore(victim) >= 25);
+    // 점수는 1밀리초만 지나도 조금 줄어드므로 반올림해 견준다.
+    assert.equal(Math.round(familyScore(victim, "probe")), 25, "a typed-in request counts as a probe, not as induced");
 
     // nginx 로그도 같은 규칙: site가 cross-site인 줄은 유도 요청으로 세고 그것만으로는 차단하지 않는다.
     const file = path.join(dir, "nginx.log");
