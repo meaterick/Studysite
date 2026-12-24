@@ -1,24 +1,24 @@
 import { DEFAULT_HERO_NAME, RESOURCES, RESOURCE_INFO, XP_PER_UNIT, josa, sanitizeHeroName, type Resource } from "./rules";
 import { SEASONS, isNightAt, seasonAt, type Season } from "./world";
 
-// 콩 마을: 야생 숲 한가운데 빈터에서 콩이 혼자 시작해, 숲에서 모은 재료로 학습자가 고른 것을 고른 자리에 지어 가는 도트 마을.
+// 콩 마을: 야생 숲 빈터의 맨몸 콩이 하나에서 시작해, 숲에서 모은 재료로 문명을 한 시대씩 일으키는 도트 마을.
 // 서버와 브라우저가 함께 쓰는 순수 함수만 둔다(DB·세션 접근 금지).
 //
-// - 처음엔 야생 숲이다. 빈터에 콩이의 큰 나무(콩이의 집)가 있고, 둘레는 나무·바위·열매 덤불·풀·들꽃과 동물들이다.
+// - 처음엔 콩이 혼자다. 집도 친구도 동물도 없고, 빈터 둘레에 나무·바위·열매 덤불·풀·들꽃만 있다.
 //   숲의 모양은 사용자마다 조금 다르지만 늘 같다(planWild: seed로만 정해진다).
 // - 자동 채점 문제를 처음 맞히면 콩이에게 기운이 생긴다(5 XP마다 기운 1, 처음 선물 STARTER_ENERGY). 어느 분야의 어떤 문제인지는 상관없다.
 // - 숲에서 모으기: 나무를 누르면 콩이가 베어 나무를, 바위를 누르면 캐어 돌을, 열매 덤불을 누르면 따서 열매를 GATHER_YIELD개씩 모아 온다.
 //   한 번에 기운 1이 든다. 벤 나무는 그루터기 → 어린나무 → 다시 나무로 자라고, 캔 바위와 딴 덤불도 시간이 지나면 돌아온다(REGROW_MS).
 //   숲은 줄어들지 않는다. 학습자가 심은 나무·덤불·바위도 똑같이 모을 수 있다.
-// - 모은 재료(나무·돌·열매)로 짓기 목록(BUILD_ITEMS)에서 무엇이든 골라 원하는 자리에 놓으면, 콩이와 친구들이 달려와 뚝딱뚝딱 짓는다.
+// - 모은 재료(나무·돌·열매)로 짓기 목록(BUILD_ITEMS)에서 고른 것을 원하는 자리에 놓으면, 콩이와 친구들이 달려와 뚝딱뚝딱 짓는다.
 //   지은 것은 언제든 옮기거나 허물 수 있고, 허물면 든 재료를 모두 돌려받는다.
 // - 놓은 자리의 덤불·바위·풀은 치워지고(허물면 다시 나타난다), 숲의 나무는 집 뒤에 그대로 남는다.
-//   같은 층(TownLayer)끼리는 겹쳐 놓을 수 없고, 콩이의 큰 나무 자리에는 집·나무를 놓을 수 없다.
-// - 지은 것들에 든 재료(마을 규모)가 커지면 새 시대가 열리고 새 건물을 지을 수 있다. 시대는 가장 크게 지었던 규모로 정하므로
-//   허물어도 닫히지 않는다.
-// - 집을 지으면 새 친구가 이사 온다. 나무를 심으면 새가, 꽃을 심으면 나비가 더 찾아온다.
-// - 배경은 없다. 건물·나무·주민·동물이 모두 정보 상자의 윗변(바닥선)을 딛고 선다.
-// - 계절은 한국 시간의 진짜 계절을 따른다. 밤에는 친구들이 집에 들어가고, 콩이는 큰 나무 집으로 들어간다.
+//   같은 층(TownLayer)끼리는 겹쳐 놓을 수 없다.
+// - 시대마다 과제(ERA_QUESTS)가 있고, 모두 지으면 다음 시대가 열린다(불 → 집·농사 → 마을 → 왕국 → 로켓). 새 시대에는 새 건물을
+//   지을 수 있고 콩이의 옷차림이 바뀐다. 열린 시대는 저장하므로 허물어도 닫히지 않는다.
+// - 첫 집은 콩이의 집이고, 그다음 집부터 새 친구가 이사 온다.
+// - 배경은 없다. 건물·나무·주민이 모두 정보 상자의 윗변(바닥선)을 딛고 선다.
+// - 계절은 한국 시간의 진짜 계절을 따른다. 밤에는 친구들이 집에 들어가고, 집이 생기기 전의 콩이는 모닥불 곁에서 쉰다.
 // - 나쁜 일은 일어나지 않는다(무처벌 원칙). 기운과 재료는 저절로 줄지 않고, 지은 것은 학습자가 허물 때만 사라진다.
 //
 // 좌표는 "그림 픽셀"이고 1그림 픽셀은 화면 2px(TOWN_SCALE)이다. x는 들판 가운데가 0, 왼쪽이 음수다.
@@ -56,17 +56,9 @@ export interface TownSprite {
   h: number;
   /** 가로로 이어 붙인 칸 수 */
   frames: number;
-  /** 세로로 이어 붙인 줄 수(동물 색깔). 비우면 한 줄 */
-  rows?: number;
 }
 
-const ts = (name: string, w: number, h: number, frames = 3, rows?: number): TownSprite => ({
-  url: `/sprites/town/${name}.png`,
-  w,
-  h,
-  frames,
-  ...(rows ? { rows } : {}),
-});
+const ts = (name: string, w: number, h: number, frames = 3): TownSprite => ({ url: `/sprites/town/${name}.png`, w, h, frames });
 
 /**
  * scripts/sprites/generate-town.py가 만드는 그림. 크기는 tests/companion에서 PNG 머리글로 확인한다.
@@ -139,8 +131,6 @@ export const TOWN_SPRITES = {
   boulder: ts("boulder", 20, 13),
   crystal: ts("crystal", 16, 16),
   sapling: ts("sapling", 7, 10, 4),
-  /** 콩이의 큰 나무: 봄·여름·가을·겨울, 다섯째 칸은 밤에 빛나는 나무 구멍 집 */
-  bigtree: ts("bigtree", 34, 42, 5),
   /** 벤 나무의 그루터기(기본·눈 덮임·빈 불빛 칸) */
   stump: ts("stump", 10, 6),
   /** 캔 바위 자리의 돌 부스러기 */
@@ -149,10 +139,6 @@ export const TOWN_SPRITES = {
   berries: ts("berries", 11, 7, 1),
   /** 모아서 나르는 재료(나무·돌·열매) */
   goods: ts("goods", 7, 7, 3),
-  /** 동물: 토끼(앉기·깜빡·깡충 두 칸·오물오물), 새(앉기·콕콕·날갯짓 두 칸), 나비(날갯짓 두 칸). 줄마다 색이 다르다 */
-  rabbit: ts("rabbit", 10, 9, 5, 2),
-  bird: ts("bird", 7, 6, 4, 2),
-  butterfly: ts("butterfly", 5, 4, 2, 2),
   /** 공사장 비계 무늬(가로·세로로 이어 붙인다) */
   scaffold: ts("scaffold", 8, 8, 1),
   /** 공사장 옆에 쌓아 둔 재료(나무·돌·식량) */
@@ -162,7 +148,7 @@ export const TOWN_SPRITES = {
 
 export type TownSpriteId = keyof typeof TOWN_SPRITES;
 
-/** 주민 그림 시트: 가로는 동작 칸, 세로는 콩 다섯 종류(완두·노란콩·팥·서리태·호랑이콩)와 주인공 콩이(빨간 목도리) */
+/** 주민 그림 시트: 가로는 동작 칸, 세로는 콩 다섯 종류(완두·노란콩·팥·서리태·호랑이콩)와 주인공 콩이의 시대별 옷차림 */
 export const VILLAGER_FRAMES = [
   "idle",
   "blink",
@@ -179,14 +165,18 @@ export const VILLAGER_FRAMES = [
 ] as const;
 export type VillagerFrame = (typeof VILLAGER_FRAMES)[number];
 export const BEAN_KINDS = 5;
-/** 주인공 콩이(빨간 목도리)의 줄 */
+/** 주인공 콩이의 첫 줄(야생의 맨몸). 그 아래로 시대 차례로 옷차림이 이어진다 */
 export const HERO_ROW = 5;
-/** 주민 그림 시트의 줄 수 */
-export const VILLAGER_ROWS = 6;
+/** 주민 그림 시트의 줄 수: 콩 다섯 줄 + 시대 아홉 줄 */
+export const VILLAGER_ROWS = HERO_ROW + 9;
+
+/** 그 시대 콩이의 줄 */
+export function heroRow(era: number): number {
+  return HERO_ROW + tierAt(era).tier - 1;
+}
 
 /** 밤에 불빛 칸(셋째 칸)이 있는 그림 */
 const LIT = new Set<TownSpriteId>([
-  "bigtree",
   "hut-a",
   "hut-b",
   "cottage-a",
@@ -216,11 +206,10 @@ const LIT = new Set<TownSpriteId>([
 ]);
 
 /** 계절마다 칸이 바뀌는 그림 */
-const SEASONAL = new Set<TownSpriteId>(["bigtree", "tree-round", "tree-pine", "bush", "grass", "wildflowers", "sapling"]);
+const SEASONAL = new Set<TownSpriteId>(["tree-round", "tree-pine", "bush", "grass", "wildflowers", "sapling"]);
 
 /** 문(가운데 x)과 굴뚝(가운데 x, 맨 위 y). 그림 왼쪽 위 기준이며 generate-town.py --meta 값이다. */
 const DOORS: Partial<Record<TownSpriteId, number>> = {
-  bigtree: 17,
   tent: 9.5,
   "hut-a": 10,
   "hut-b": 7,
@@ -267,22 +256,24 @@ export const LAUNCH_DECK = 6;
 export interface TownTier {
   tier: number;
   name: string;
-  /** 가장 크게 지었던 마을 규모(지은 것들에 든 재료 수)가 이만큼이면 이 시대가 열린다 */
-  at: number;
+  /** 이 시대의 콩이 옷차림 */
+  look: string;
+  /** 이 시대가 열리면 콩이에게 일어나는 일(소식) */
+  dress: string;
   blurb: string;
 }
 
-/** 시대: 야생 숲에서 우주 시대까지. 지은 만큼 열린다 */
+/** 시대: 야생 숲에서 우주 시대까지. 앞 시대의 과제(ERA_QUESTS)를 모두 지으면 열린다 */
 export const TOWN_TIERS: TownTier[] = [
-  { tier: 1, name: "야생 숲", at: 0, blurb: "나무와 바위, 열매 덤불뿐인 숲이에요. 숲에서 재료를 모아 무엇이든 지어요." },
-  { tier: 2, name: "원시 시대", at: 6, blurb: "모닥불을 피웠어요. 장작더미를 쌓고 콩밭을 일굴 수 있어요." },
-  { tier: 3, name: "농경 시대", at: 36, blurb: "오두막과 우물, 마을 게시판을 지을 수 있어요." },
-  { tier: 4, name: "마을 시대", at: 120, blurb: "빵집과 가판대, 예쁜 지붕 집이 들어서요." },
-  { tier: 5, name: "읍내 시대", at: 300, blurb: "이층집과 여관, 풍차와 시계탑이 서는 읍내예요." },
-  { tier: 6, name: "왕국 시대", at: 660, blurb: "별빛 성과 성벽, 대장간과 온실을 지을 수 있어요." },
-  { tier: 7, name: "문화 시대", at: 1350, blurb: "도서관과 천문대, 학교와 층층탑이 생겨요." },
-  { tier: 8, name: "기계 시대", at: 2400, blurb: "기차역과 전파탑이 서고, 하늘에 열기구를 띄워요." },
-  { tier: 9, name: "우주 시대", at: 3900, blurb: "별빛 연구소에서 로켓을 쏘아 올려요!" },
+  { tier: 1, name: "야생 숲", look: "맨몸", dress: "", blurb: "숲에 콩이 혼자예요. 먼저 모닥불을 피워요." },
+  { tier: 2, name: "원시 시대", look: "가죽옷", dress: "가죽옷을 지어 입었어요", blurb: "불을 피웠어요. 천막을 치고 콩밭을 일궈요." },
+  { tier: 3, name: "농경 시대", look: "밀짚모자", dress: "밀짚모자를 썼어요", blurb: "농사를 시작했어요. 우물과 오두막, 게시판을 세워요." },
+  { tier: 4, name: "마을 시대", look: "빨간 목도리", dress: "빨간 목도리를 둘렀어요", blurb: "친구들이 모여요. 콩빵집과 가판대, 지붕 집을 지어요." },
+  { tier: 5, name: "읍내 시대", look: "멋쟁이 모자", dress: "멋쟁이 모자를 썼어요", blurb: "읍내가 됐어요. 이층집과 풍차, 시계탑을 세워요." },
+  { tier: 6, name: "왕국 시대", look: "금관과 망토", dress: "금관을 쓰고 망토를 둘렀어요", blurb: "왕국이 열렸어요. 별빛 성과 성문을 지어요." },
+  { tier: 7, name: "문화 시대", look: "학사모와 안경", dress: "학사모와 안경을 썼어요", blurb: "배움의 시대예요. 도서관과 천문대, 학교를 지어요." },
+  { tier: 8, name: "기계 시대", look: "작업복과 고글", dress: "작업복을 입고 고글을 썼어요", blurb: "기계의 시대예요. 기차역과 전파탑을 세워요." },
+  { tier: 9, name: "우주 시대", look: "우주복", dress: "우주복을 입었어요", blurb: "마지막 시대예요. 연구소를 짓고 로켓을 쏘아 올려요!" },
 ];
 
 function safeInt(v: unknown): number {
@@ -291,11 +282,57 @@ function safeInt(v: unknown): number {
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 
-/** 가장 크게 지었던 마을 규모로 정한 시대 */
-export function tierOf(peak: number): TownTier {
-  let t = TOWN_TIERS[0];
-  for (const tier of TOWN_TIERS) if (safeInt(peak) >= tier.at) t = tier;
-  return t;
+/** 시대 번호(1~9, 벗어나면 가까운 끝)의 시대 */
+export function tierAt(era: number): TownTier {
+  return TOWN_TIERS[Math.max(1, Math.min(TOWN_TIERS.length, safeInt(era))) - 1];
+}
+
+/** 과제가 생기기 전에는 가장 크게 지었던 규모(든 재료 수)로 시대를 열었다. 그때 연 시대는 그대로 이어 받는다 */
+const LEGACY_ERA_AT = [0, 6, 36, 120, 300, 660, 1350, 2400, 3900];
+
+export function legacyEraOf(peak: number): number {
+  return LEGACY_ERA_AT.reduce((era, at, i) => (safeInt(peak) >= at ? i + 1 : era), 1);
+}
+
+/** 시대의 과제 하나: 이 가운데 하나를 지으면 끝난다(첫 번째가 과제를 눌렀을 때 고르는 것) */
+export interface EraQuest {
+  name: string;
+  kinds: readonly string[];
+}
+
+const quest = (name: string, ...kinds: string[]): EraQuest => ({ name, kinds });
+
+/** 시대별 과제(TOWN_TIERS 차례). 모두 지으면 다음 시대가 열린다. 마지막 시대의 과제를 다 지으면 문명이 완성된다 */
+export const ERA_QUESTS: readonly (readonly EraQuest[])[] = [
+  [quest("모닥불", "campfire")],
+  [quest("천막", "tent"), quest("콩밭", "beanfield")],
+  [quest("우물", "well"), quest("오두막", "hut-a", "hut-b"), quest("게시판", "noticeboard")],
+  [quest("콩빵집", "bakery"), quest("가판대", "stall-a", "stall-b"), quest("지붕 집", "cottage-a", "cottage-b")],
+  [quest("이층집", "house-a", "house-b"), quest("풍차", "windmill"), quest("시계탑", "clocktower")],
+  [quest("별빛 성", "castle"), quest("성문", "gate")],
+  [quest("도서관", "library"), quest("천문대", "observatory"), quest("학교", "school")],
+  [quest("기차역", "station"), quest("전파탑", "tower")],
+  [quest("연구소", "lab"), quest("로켓", "rocket")],
+];
+
+export function questsOf(era: number): readonly EraQuest[] {
+  return ERA_QUESTS[tierAt(era).tier - 1];
+}
+
+export function questDone(items: readonly Pick<TownItem, "kind">[], q: EraQuest): boolean {
+  return items.some((it) => q.kinds.includes(it.kind));
+}
+
+/** era에서 시작해, 과제를 모두 지은 시대를 지나 다다른 시대(내려가지 않는다) */
+export function eraAfter(items: readonly Pick<TownItem, "kind">[], era: number): number {
+  let e = tierAt(era).tier;
+  while (e < TOWN_TIERS.length && questsOf(e).every((q) => questDone(items, q))) e++;
+  return e;
+}
+
+/** 마지막 시대의 과제까지 모두 지었는가(문명 완성) */
+export function civComplete(items: readonly Pick<TownItem, "kind">[], era: number): boolean {
+  return tierAt(era).tier === TOWN_TIERS.length && questsOf(era).every((q) => questDone(items, q));
 }
 
 // ─── 짓기 목록 ────────────────────────────────────────────────────
@@ -393,7 +430,7 @@ const DEFS: Def[] = [
   { kind: "house-a", name: "이층집", r: [45, 30, 15], era: 5, group: "home", layer: "back", residents: 2 },
   { kind: "house-b", name: "다락방 이층집", r: [45, 30, 15], era: 5, group: "home", layer: "back", residents: 2 },
   { kind: "inn", name: "달빛 여관", r: [54, 36, 30], era: 5, group: "home", layer: "back", residents: 2, poi: "inn" },
-  { kind: "castle", name: "별빛 성", r: [150, 390, 60], era: 6, group: "home", layer: "far", residents: 2, unique: true },
+  { kind: "castle", name: "별빛 성", r: [90, 240, 30], era: 6, group: "home", layer: "far", residents: 2, unique: true },
   // 마을 건물
   { kind: "campfire", name: "모닥불", r: [6, 0, 0], era: 1, group: "village", layer: "front", z: 72, poi: "fire", anim: 3, words: { verb: "피워요", done: "피웠어요", doing: "피우는" } },
   { kind: "woodpile", name: "장작더미", r: [12, 0, 0], era: 2, group: "village", layer: "back", poi: "chop", words: STACK },
@@ -514,12 +551,12 @@ export interface TownItem {
   x: number;
 }
 
-/** 서버가 적어 둔 값: 맞힌 문제로 쌓인 XP, 숲에서 모은 재료와 그러느라 쓴 기운, 가장 크게 지었던 마을 규모 */
+/** 서버가 적어 둔 값: 맞힌 문제로 쌓인 XP, 숲에서 모은 재료와 그러느라 쓴 기운, 지금까지 다다른 시대 */
 export interface TownLedger {
   xp: number;
   gathered: Recipe;
   energyUsed: number;
-  peak: number;
+  era: number;
 }
 
 /** 마을의 지금 상태(서버가 계산해 허브·레슨 위젯에 넘긴다) */
@@ -531,11 +568,7 @@ export interface TownState {
   energy: number;
   /** 쓸 수 있는 재료(숲에서 모은 것 − 지금 서 있는 것들에 든 것) */
   materials: Recipe;
-  /** 지금 서 있는 것들에 든 재료 수(마을 규모) */
-  value: number;
-  /** 가장 크게 지었던 마을 규모(허물어도 줄지 않는다) */
-  peak: number;
-  /** 열린 시대 번호(1 야생 숲 ~ 9 우주 시대) */
+  /** 열린 시대 번호(1 야생 숲 ~ 9 우주 시대). 과제를 모두 지으면 올라가고 내려가지 않는다 */
   era: number;
   /** 다시 자라는 중인 곳: 모은 곳(TownSource id) → 모은 시각(ms) */
   taken: Record<string, number>;
@@ -578,8 +611,6 @@ export function townState(ledger: TownLedger, items: readonly TownItem[], taken:
   const cost = townCost(clean);
   const materials = emptyRecipe();
   for (const r of RESOURCES) materials[r] = Math.max(0, safeInt(ledger.gathered[r]) - cost[r]);
-  const value = RESOURCES.reduce((n, r) => n + cost[r], 0);
-  const peak = Math.max(safeInt(ledger.peak), value);
   const rest: Record<string, number> = {};
   for (const [id, at] of Object.entries(taken)) if (typeof at === "number" && Number.isFinite(at)) rest[id] = at;
   return {
@@ -587,18 +618,9 @@ export function townState(ledger: TownLedger, items: readonly TownItem[], taken:
     income,
     energy: Math.max(0, income - safeInt(ledger.energyUsed)),
     materials,
-    value,
-    peak,
-    era: tierOf(peak).tier,
+    era: eraAfter(clean, ledger.era),
     taken: rest,
   };
-}
-
-/** 다음 시대와 거기까지 더 지어야 할 규모(다 열었으면 null) */
-export function nextTierOf(peak: number): { tier: TownTier; left: number } | null {
-  const now = tierOf(peak);
-  const next = TOWN_TIERS[now.tier] ?? null;
-  return next ? { tier: next, left: Math.max(0, next.at - safeInt(peak)) } : null;
 }
 
 /** 지으려면 더 모아야 하는 재료(다 있으면 모두 0) */
@@ -619,10 +641,8 @@ export function shortText(short: Recipe): string {
 
 const HOUR = 60 * 60 * 1000;
 
-/** 콩이의 큰 나무(왼쪽 끝 x): 빈터 왼쪽에 처음부터 서 있는 콩이의 집. 옮기거나 허물 수 없다 */
-export const BIGTREE_X = -72;
 /** 처음부터 비어 있는 빈터(이 안에는 숲이 없다) */
-export const CLEARING = { lo: -86, hi: 58 } as const;
+export const CLEARING = { lo: -62, hi: 62 } as const;
 
 /** 모을 수 있는 것: 나무(베어 넘긴다) · 바위·큰 바위(캔다) · 덤불(열매를 딴다) */
 export type SourceKind = "tree" | "rock" | "boulder" | "bush";
@@ -840,18 +860,13 @@ function spanOf(def: TownItemDef, x: number): [number, number] {
   return [x, x + itemWidth(def)];
 }
 
-/** 콩이의 큰 나무가 막는 층(성·성벽, 나무, 건물). 앞쪽 소품·하늘의 것은 큰 나무 앞에 놓을 수 있다 */
-const BIGTREE_BLOCKS = new Set<TownLayer>(["far", "tree", "back"]);
-const BIGTREE_SPAN: [number, number] = [BIGTREE_X, BIGTREE_X + 34];
-
-/** 들판 안이고 같은 층의 다른 것·콩이의 큰 나무와 겹치지 않는가(옮길 때는 옮기는 것 자신을 뺀다) */
+/** 들판 안이고 같은 층의 다른 것과 겹치지 않는가(옮길 때는 옮기는 것 자신을 뺀다) */
 export function fitProblem(items: readonly TownItem[], kind: string, x: number, ignore?: number): "unknown" | "bounds" | "overlap" | null {
   const def = itemDef(kind);
   if (!def) return "unknown";
   if (!Number.isInteger(x)) return "bounds";
   const [lo, hi] = spanOf(def, x);
   if (lo < -LAND_HALF || hi > LAND_HALF) return "bounds";
-  if (BIGTREE_BLOCKS.has(def.layer) && lo < BIGTREE_SPAN[1] && BIGTREE_SPAN[0] < hi) return "overlap";
   for (const it of items) {
     if (it.id === ignore) continue;
     const other = itemDef(it.kind);
@@ -876,19 +891,16 @@ export function placeProblem(state: TownState, kind: string, x: number): PlacePr
 }
 
 /**
- * x(왼쪽 끝)에 놓을 수 없으면 SNAP 안에서 가장 가까운 빈자리(왼쪽 끝 x)를 찾는다. 없으면 null.
- * 빈자리 후보는 x 자신, 들판 양 끝, 같은 층 다른 것들과 콩이의 큰 나무 바로 옆이다.
+ * x(왼쪽 끝)에 놓을 수 없으면 reach(기본 SNAP) 안에서 가장 가까운 빈자리(왼쪽 끝 x)를 찾는다. 없으면 null.
+ * reach를 Infinity로 주면 들판 어디든 찾는다(빈틈은 늘 들판 끝이나 다른 것 옆에서 시작하므로 빠뜨리지 않는다).
+ * 빈자리 후보는 x 자신, 들판 양 끝, 같은 층 다른 것들 바로 옆이다.
  */
-export function snapX(items: readonly TownItem[], kind: string, x: number, ignore?: number): number | null {
+export function snapX(items: readonly TownItem[], kind: string, x: number, ignore?: number, reach = SNAP): number | null {
   const def = itemDef(kind);
   if (!def) return null;
   const w = itemWidth(def);
   const want = Math.round(x);
   const cands = new Set<number>([want, -LAND_HALF, LAND_HALF - w]);
-  if (BIGTREE_BLOCKS.has(def.layer)) {
-    cands.add(BIGTREE_SPAN[1]);
-    cands.add(BIGTREE_SPAN[0] - w);
-  }
   for (const it of items) {
     if (it.id === ignore) continue;
     const other = itemDef(it.kind);
@@ -898,7 +910,7 @@ export function snapX(items: readonly TownItem[], kind: string, x: number, ignor
   }
   let best: number | null = null;
   for (const c of cands) {
-    if (Math.abs(c - want) > SNAP) continue;
+    if (Math.abs(c - want) > reach) continue;
     if (fitProblem(items, kind, c, ignore)) continue;
     if (best === null || Math.abs(c - want) < Math.abs(best - want)) best = c;
   }
@@ -985,13 +997,13 @@ export interface TownSite {
 export interface TownVillager {
   id: number;
   name: string;
-  /** 콩 종류(그림 시트의 줄). 주인공 콩이는 HERO_ROW */
+  /** 콩 종류(그림 시트의 줄). 주인공 콩이는 시대별 옷차림 줄(heroRow) */
   bean: number;
   /** 주인공 콩이(처음부터 들판에 있던 주민) */
   hero: boolean;
   /** 처음 자리 */
   x: number;
-  /** 밤에 돌아가는 집 문(마을 x). 집 없는 콩이는 쉼터 */
+  /** 밤에 돌아가는 집 문(마을 x). 집이 없으면 쉬는 자리 */
   homeX: number;
   /** 가장 좋아하는 일(TownPoi key, 없으면 빈 문자열) */
   job: string;
@@ -999,35 +1011,8 @@ export interface TownVillager {
   nightOwl: boolean;
 }
 
-/** 들판의 동물 */
-export type CritterKind = "rabbit" | "bird" | "butterfly" | "firefly";
-
-export interface TownCritter {
-  id: string;
-  kind: CritterKind;
-  /** 그림 줄(색) */
-  variant: number;
-  /** 처음 자리(마을 x) */
-  x: number;
-  /** 바닥선에서 높이(새는 나무 꼭대기, 나비·반딧불은 공중) */
-  y: number;
-  /** 돌아다니는 범위(마을 x) */
-  lo: number;
-  hi: number;
-  /** 새가 앉은 나무(TownPerch id) */
-  perch?: string;
-}
-
-/** 새가 앉는 나무 꼭대기 */
-export interface TownPerch {
-  id: string;
-  x: number;
-  y: number;
-}
-
 export interface TownPlan {
   tier: TownTier;
-  nextTier: TownTier | null;
   /** 아직 아무것도 짓지 않은 야생 숲 */
   empty: boolean;
   /** 지을 수 있는 땅(그림 픽셀) */
@@ -1041,13 +1026,11 @@ export interface TownPlan {
   props: TownProp[];
   /** 친구들이 모이는 곳: 첫 모닥불 가운데(없으면 들판 가운데) */
   campfireX: number;
-  /** 콩이의 집(큰 나무) 문 */
-  heroHome: number;
+  /** 콩이의 집 문(집을 짓기 전에는 null) */
+  heroHome: number | null;
   villagers: TownVillager[];
   pois: TownPoi[];
   sites: TownSite[];
-  critters: TownCritter[];
-  perches: TownPerch[];
   /** 모을 수 있는 곳(숲과 심은 것). 다시 자라는 중인 곳도 들어 있다(readyAt) */
   sources: TownSource[];
   population: number;
@@ -1056,6 +1039,8 @@ export interface TownPlan {
   rails: boolean;
   /** 다 만든 별빛 로켓(TownProp id). 가끔 하늘로 날아올랐다 새 로켓이 선다 */
   rocket: string | null;
+  /** 문명 완성: 마지막 시대의 과제까지 다 지었다(짓는 중인 것은 아직 아니다) */
+  civDone: boolean;
 }
 
 /** 마을을 그리는 데 필요한 것 */
@@ -1122,17 +1107,14 @@ export function planTown(input: TownInput): TownPlan {
   const night = isNightAt(input.now);
   const seasonFrame = SEASONS.indexOf(season);
   const snowy = season === "winter";
-  const tier = TOWN_TIERS[Math.max(1, Math.min(TOWN_TIERS.length, Math.floor(input.era) || 1)) - 1];
+  const tier = tierAt(input.era);
   const heroName = sanitizeHeroName(input.heroName ?? "") || DEFAULT_HERO_NAME;
   const items = [...input.items].filter((it) => itemDef(it.kind)).sort((a, b) => a.id - b.id);
 
   const props: TownProp[] = [];
   const pois: TownPoi[] = [];
   const sites: TownSite[] = [];
-  const homes: { id: number; name: string; door: number; residents: number }[] = [];
-  const perches: TownPerch[] = [];
-  const bushes: number[] = [];
-  const flowers: number[] = [];
+  const homes: { name: string; door: number; residents: number; rank: number }[] = [];
   let campfireX: number | null = null;
   let rails = false;
   let rocket: string | null = null;
@@ -1154,7 +1136,7 @@ export function planTown(input: TownInput): TownPlan {
       y,
       z: opts.z ?? 60,
       frame: finished ? frame : 0,
-      lit: finished && LIT.has(sprite) ? (sprite === "bigtree" ? 4 : 2) : null,
+      lit: finished && LIT.has(sprite) ? 2 : null,
       anim: finished ? (opts.anim ?? 1) : 1,
       name: opts.name,
       item: opts.item,
@@ -1252,9 +1234,7 @@ export function planTown(input: TownInput): TownPlan {
       continue;
     }
     if (srcKind === "bush" && look === "ready") put(`${id}-berries`, "berries", it.x, { z: def.z + 1, item: it.id });
-    if (def.residents) homes.push({ id: it.id, name: def.name, door: doorOf(p), residents: def.residents });
-    if (def.layer === "tree" && look === "ready") perches.push({ id, x: Math.round(centerOf(p)), y: TOWN_SPRITES[def.sprite].h - 1 });
-    if (def.kind === "bush" || def.kind === "grass") bushes.push(Math.round(centerOf(p)));
+    if (def.residents) homes.push({ name: def.name, door: doorOf(p), residents: def.residents, rank: def.group === "home" ? 0 : 1 });
     const c = centerOf(p);
     const key = (suffix: string) => `${id}:${suffix}`;
     switch (def.poi) {
@@ -1287,7 +1267,6 @@ export function planTown(input: TownInput): TownPlan {
         pois.push({ key: key("shop"), kind: "shop", x: c, enter: false, act: "idle", label: def.name });
         break;
       case "flowers":
-        flowers.push(Math.round(c));
         pois.push({ key: key("flowers"), kind: "flowers", x: Math.round(c), enter: false, act: "idle", when: "day", label: def.name });
         break;
       case "bakery":
@@ -1315,13 +1294,6 @@ export function planTown(input: TownInput): TownPlan {
     }
   }
 
-  // 콩이의 큰 나무(처음부터 있다): 나무 구멍이 콩이의 집이고, 모닥불이 생기기 전에는 큰 나무 그늘에서 쉰다
-  const bigtree = put("bigtree", "bigtree", BIGTREE_X, { z: 56, name: `${heroName}의 큰 나무` });
-  const heroHome = Math.round(doorOf(bigtree));
-  pois.push({ key: "hero-home", kind: "home", x: heroHome, enter: true, act: "idle", label: bigtree.name! });
-  const restX = campfireX !== null ? Math.round(campfireX) - 16 : heroHome + 22;
-  pois.push({ key: "hero-rest", kind: "rest", x: restX, face: campfireX ?? undefined, enter: false, act: "sit", label: campfireX !== null ? "모닥불 곁" : "큰 나무 그늘" });
-
   // 야생 숲: 놓은 것에 가린 곳만 치워지고 나머지는 늘 제자리다. 모은 곳은 다시 자라는 동안 그루터기·어린나무·돌 부스러기가 된다
   for (const w of planWild(seed)) {
     if (wildHidden(w, items)) continue;
@@ -1330,10 +1302,7 @@ export function planTown(input: TownInput): TownPlan {
     const p = put(w.id, at.sprite, at.x, { z: w.z, name: look === "ready" ? w.name : undefined });
     const c = Math.round(centerOf(p));
     if (w.source === "bush" && look === "ready") put(`${w.id}-berries`, "berries", w.x, { z: w.z + 1 });
-    if (w.layer === "tree" && look === "ready") perches.push({ id: w.id, x: c, y: TOWN_SPRITES[w.kind].h - 1 });
-    if (w.kind === "bush" || w.kind === "grass") bushes.push(c);
     if (w.kind === "wildflowers") {
-      flowers.push(c);
       pois.push({ key: w.id, kind: "flowers", x: c, enter: false, act: "idle", when: "day", label: w.name });
     }
   }
@@ -1342,45 +1311,21 @@ export function planTown(input: TownInput): TownPlan {
   const width = (LAND_HALF + EDGE) * 2;
   const half = width / 2;
 
-  // 동물: 숲의 덤불·풀숲 곁에서 토끼가 놀고(덤불·풀숲을 심으면 늘어난다), 나무 꼭대기에 새가, 들꽃 둘레에 나비가 찾아온다.
-  // 밤에는 토끼·나비가 숨고, 나무·꽃 둘레에 반딧불이 뜬다(겨울엔 나비·반딧불이 없다)
-  const critters: TownCritter[] = [];
-  const lim = (x: number) => Math.max(-half + 8, Math.min(half - 8, x));
-  const rabbitHomes = [Math.round((townHash(1, seed, 91) - 0.5) * 60), ...[...bushes].sort((a, b) => Math.abs(a) - Math.abs(b))];
-  const rabbits = Math.min(3, 1 + Math.floor(bushes.length / 3));
-  for (let i = 0; i < rabbits; i++) {
-    const home = rabbitHomes[i === 0 ? 0 : Math.min(rabbitHomes.length - 1, i * 3)];
-    critters.push({ id: `rabbit-${i}`, kind: "rabbit", variant: townHash(i, seed, 91) < 0.5 ? 0 : 1, x: lim(home), y: 0, lo: lim(home - 26), hi: lim(home + 26) });
-  }
-  const birdTrees = [...perches].sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
-  const birds = Math.min(3, birdTrees.length);
-  for (let i = 0; i < birds; i++) {
-    const t = birdTrees[Math.floor((i * birdTrees.length) / birds)];
-    critters.push({ id: `bird-${i}`, kind: "bird", variant: i % 2, x: t.x, y: t.y, lo: -half + 4, hi: half - 4, perch: t.id });
-  }
-  if (season !== "winter") {
-    const anchors = [...flowers].sort((a, b) => Math.abs(a) - Math.abs(b));
-    const flies = Math.min(3, anchors.length);
-    for (let i = 0; i < flies; i++) {
-      const a = anchors[i];
-      critters.push({ id: `butterfly-${i}`, kind: "butterfly", variant: i % 2, x: lim(a), y: 10 + i * 3, lo: lim(a - 18), hi: lim(a + 18) });
-    }
-    if (night) {
-      const glow = [...flowers, ...perches.map((p) => p.x)].sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 4);
-      glow.forEach((x, i) => {
-        critters.push({ id: `firefly-${i}`, kind: "firefly", variant: 0, x: lim(x), y: 6 + Math.round(townHash(i, seed, 95) * 16), lo: lim(x - 12), hi: lim(x + 12) });
-      });
-    }
-  }
-
-  // 주민: 콩이 하나에서 시작해(콩이는 큰 나무에 산다), 다 지은 집마다 정해진 수만큼 새 친구가 이사 온다.
+  // 주민: 처음엔 콩이 하나뿐이다. 첫 집은 콩이의 집(집 묶음을 먼저)이고, 그다음 자리부터 새 친구가 이사 온다.
   // 앞쪽 주민부터 공사장 일자리를 맡고, 나머지는 마을 일을 하거나 쉰다.
-  const residents = homes.reduce((n, h) => n + h.residents, 0);
-  const population = Math.min(MAX_VILLAGERS, 1 + residents);
+  const byHome = [...homes].sort((a, b) => a.rank - b.rank);
   const homeSlots: number[] = [];
-  homes.forEach((h) => {
+  byHome.forEach((h) => {
     for (let k = 0; k < h.residents; k++) homeSlots.push(Math.round(h.door));
   });
+  const population = Math.max(1, Math.min(MAX_VILLAGERS, homeSlots.length));
+  const heroHome = homeSlots[0] ?? null;
+  if (heroHome !== null) pois.push({ key: "hero-home", kind: "home", x: heroHome, enter: true, act: "idle", label: `${heroName}네 ${byHome[0].name}` });
+  // 콩이가 쉬는 자리: 모닥불 곁 → 집 앞 → 빈터의 맨땅
+  const restX = campfireX !== null ? Math.round(campfireX) - 16 : heroHome !== null ? heroHome + 14 : -12;
+  const restLabel = campfireX !== null ? "모닥불 곁" : heroHome !== null ? "집 앞" : "빈터";
+  pois.push({ key: "hero-rest", kind: "rest", x: restX, face: campfireX ?? undefined, enter: false, act: "sit", label: restLabel });
+
   // 새로 놓은 것부터 짓는다
   sites.sort((a, b) => b.item - a.item);
   const builderJobs = sites.flatMap((s) => s.spots);
@@ -1392,7 +1337,7 @@ export function planTown(input: TownInput): TownPlan {
   const usedNames = new Set<string>([heroName]);
   for (let i = 0; i < population; i++) {
     const hero = i === 0;
-    const bean = hero ? HERO_ROW : (i - 1 + seed) % BEAN_KINDS;
+    const bean = hero ? heroRow(tier.tier) : (i - 1 + seed) % BEAN_KINDS;
     let name = heroName;
     if (!hero) {
       const pool = BEAN_NAMES[bean];
@@ -1407,7 +1352,7 @@ export function planTown(input: TownInput): TownPlan {
     else if (workPois.length > 0) job = workPois[(i + seed) % workPois.length].key;
     else if (restPois.length > 0) job = restPois[i % restPois.length].key;
     else if (hero) job = "hero-rest";
-    const homeX = hero ? heroHome : (homeSlots[i - 1] ?? restX);
+    const homeX = homeSlots[i] ?? restX;
     const at = pois.find((p) => p.key === job);
     const steady = at && (at.act === "sit" || at.kind === "build" || at.kind === "scaffold");
     const jitter = Math.round((townHash(i, seed, 51) - 0.5) * 16);
@@ -1428,7 +1373,6 @@ export function planTown(input: TownInput): TownPlan {
 
   return {
     tier,
-    nextTier: TOWN_TIERS[tier.tier] ?? null,
     empty: items.length === 0,
     land: { lo: -LAND_HALF, hi: LAND_HALF },
     width,
@@ -1441,13 +1385,12 @@ export function planTown(input: TownInput): TownPlan {
     villagers,
     pois,
     sites,
-    critters,
-    perches,
     sources,
     population,
     buildings: props.filter((p) => p.building).length,
     rails,
     rocket,
+    civDone: civComplete(items.filter((it) => !siteItems.has(it.id)), tier.tier),
   };
 }
 
@@ -1499,8 +1442,8 @@ export function villagerLine(ctx: TownTalkContext, villager: TownVillager, roll:
   ];
   if (villager.hero) {
     lines.push(
-      plan.population > 1 ? `친구가 ${plan.population - 1}명이나 생겼어요. 처음엔 저 혼자였는데!` : "숲에서 혼자 지내지만 토끼가 있어서 안 심심해요",
-      "큰 나무 구멍 집은 아늑하고 따뜻해요!"
+      plan.population > 1 ? `친구가 ${plan.population - 1}명이나 생겼어요. 처음엔 저 혼자였는데!` : "아직은 저 혼자예요. 마을을 키우면 친구들이 올 거예요!",
+      plan.heroHome !== null ? "우리 집이 생겼어요. 얼마나 아늑한지 몰라요!" : "아직 집이 없어서 땅바닥에서 자요…"
     );
   } else {
     lines.push(`저는 ${josa(villager.name, "이에요/예요")}. ${josa(heroName, "이/가")} 반겨 줘서 이사 왔어요!`);
@@ -1519,9 +1462,9 @@ export function villagerLine(ctx: TownTalkContext, villager: TownVillager, roll:
 }
 
 // ─── 눌러 보기 ────────────────────────────────────────────────────
-// 마을의 나무·바위·풀·건물·동물에 마우스를 올리면 이름표가 뜨고, 누르면 소리 글자와 부스러기가 튀며 살짝 움직인다.
-// 여기서는 무엇인지(이름·소리·부스러기·움직임)만 정한다. 새가 날아가고 토끼가 달아나고, 집을 두드리면 주민이 나오는 일은
-// TownStrip이 한다. 놀잇거리일 뿐이라 기운·재료는 바뀌지 않는다(숲에서 모으기는 허브가 따로 맡긴다).
+// 마을의 나무·바위·풀·건물에 마우스를 올리면 이름표가 뜨고, 누르면 소리 글자와 부스러기가 튀며 살짝 움직인다.
+// 여기서는 무엇인지(이름·소리·부스러기·움직임)만 정한다. 집을 두드리면 주민이 나오는 일은 TownStrip이 한다.
+// 놀잇거리일 뿐이라 기운·재료는 바뀌지 않는다(숲에서 모으기는 허브가 따로 맡긴다).
 
 /** 눌렀을 때 튀는 부스러기: 나무·돌·풀잎·단풍잎·눈·열매·꽃잎·불티·물방울 */
 export type TownChips = "wood" | "stone" | "leaf" | "fall" | "snow" | "berry" | "petal" | "spark" | "water";
@@ -1561,7 +1504,6 @@ const THING_ROWS: Partial<Record<TownSpriteId, ThingRow>> = {
   rock: { label: "바위", sound: "딱!", chips: "stone", motion: "jolt" },
   boulder: { label: "큰 바위", sound: "쿵!", chips: "stone", motion: "jolt" },
   crystal: { label: "반짝 수정", sound: "반짝!", chips: "spark", motion: "bounce" },
-  bigtree: { label: "콩이의 큰 나무", sound: "바스락!", chips: "leaf", motion: "sway", leafy: true },
   stump: { label: "그루터기", sound: "똑똑!", motion: "bounce" },
   rubble: { label: "돌 부스러기", sound: "달그락!", chips: "stone", motion: "jolt" },
   berries: { label: "열매", sound: "말랑!", chips: "berry", motion: "sway" },
@@ -1645,19 +1587,6 @@ export function townThing(p: Pick<TownProp, "sprite" | "name" | "frame" | "site"
     chips = "snow";
   }
   return { label, sound, chips, motion: row.motion ?? null };
-}
-
-const CRITTER_THINGS: Record<CritterKind, { labels: readonly [string, string]; sound: string }> = {
-  rabbit: { labels: ["흰 토끼", "갈색 토끼"], sound: "깡충!" },
-  bird: { labels: ["파랑새", "울새"], sound: "짹짹!" },
-  butterfly: { labels: ["노랑나비", "분홍나비"], sound: "팔랑팔랑" },
-  firefly: { labels: ["반딧불이", "반딧불이"], sound: "반짝!" },
-};
-
-/** 들판의 동물(그림 줄마다 색이 달라 이름도 다르다) */
-export function critterThing(c: Pick<TownCritter, "kind" | "variant">): TownThing {
-  const row = CRITTER_THINGS[c.kind];
-  return { label: row.labels[c.variant === 1 ? 1 : 0], sound: row.sound, chips: null, motion: null };
 }
 
 /** 문을 두드렸을 때 안에서 나온 주민이 하는 말. roll은 0 이상 1 미만 */

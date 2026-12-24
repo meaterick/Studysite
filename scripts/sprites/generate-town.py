@@ -2,24 +2,21 @@
 """
 콩 마을(내 학습 허브 정보 상자 윗변에 배경 없이 서는 가로로 긴 도트 마을) 스프라이트 생성기.
 
-마을은 야생 숲에서 시작한다. 숲 한가운데 빈터에 콩이의 큰 나무(콩이의 집)가 있고, 둘레는 나무·바위·열매 덤불·풀·들꽃과
-동물들이다. 학습자가 숲의 나무를 누르면 콩이가 베어 나무를, 바위를 누르면 캐어 돌을, 덤불을 누르면 열매를 모아 오고,
+마을은 야생 숲에서 시작한다. 처음엔 빈터에 맨몸의 콩이 혼자이고, 둘레는 나무·바위·열매 덤불·풀·들꽃이다.
+학습자가 숲의 나무를 누르면 콩이가 베어 나무를, 바위를 누르면 캐어 돌을, 덤불을 누르면 열매를 모아 오고,
 모은 재료로 무엇이든 골라 원하는 자리에 짓는다. 벤 나무는 그루터기 → 어린나무 → 다시 나무로 자라고,
 캔 바위 자리에는 돌 부스러기가 남았다가 다시 바위가 되고, 딴 덤불에는 열매가 다시 열린다.
 공용 도트 도구가 있는 generate-sprites.py의 팔레트·도형·PNG 저장 함수를 그대로 가져다 써서 한 세계처럼 보이게 한다.
 
 - 건물: public/sprites/town/<id>.png  가로로 [기본, 눈 덮임, 불빛] 세 칸
   (불빛 칸은 창문 불빛만 있어 밤에 위에 겹쳐 그린다)
-- 주민: public/sprites/town/villagers.png  9×12 칸 × 12동작, 콩 다섯 가지 줄 + 주인공 콩이(빨간 목도리) 줄
+- 주민: public/sprites/town/villagers.png  9×12 칸 × 12동작, 콩 다섯 가지 줄 + 주인공 콩이의 시대별 옷차림 아홉 줄
 - 나무·덤불·풀·들꽃: 가로로 [봄, 여름, 가을, 겨울] 네 칸
 - 야생 바위: rock.png(작은 바위), boulder.png(큰 바위), crystal.png(숲을 꾸미는 수정 바위. 불빛 칸은 밤에 빛나는 수정)
 - 공사장: scaffold.png(이어 붙이는 비계 무늬), site-piles.png(12×7 세 가지: 모아 온 나무·돌·식량 더미)
-- 콩이의 큰 나무: bigtree.png [봄, 여름, 가을, 겨울, 밤 불빛] 다섯 칸
 - 모은 뒤 남는 자리: stump.png(그루터기), sapling.png(다시 자라는 어린나무, 네 계절),
   rubble.png(캔 바위 자리의 돌 부스러기), berries.png(덤불에 다시 열리는 열매, 덤불 위에 겹쳐 그림)
 - 나르는 재료: goods.png(7×7 세 가지: 나무·돌·열매)
-- 숲의 동물: rabbit.png(10×9 × 다섯 동작, 흰·갈색 두 줄), bird.png(7×6 × 네 동작, 파랑새·울새 두 줄),
-  butterfly.png(5×4 × 두 동작, 노랑·분홍 두 줄)
 - 문화·기계·우주 시대: library, observatory, station, tower, lab, launchpad, rocket(건물 세 칸),
   flame.png(로켓 불꽃 두 칸), rails.png(철길 무늬), train.png(기차 두 칸)
 
@@ -345,35 +342,129 @@ VW, VH = 9, 12
 VILLAGER_FRAMES = (
     "idle", "blink", "walk-a", "walk-b", "carry-a", "carry-b", "work-a", "work-b", "held", "sit", "cheer", "sleep",
 )
-# 주인공 콩이: 노란콩에 빨간 목도리를 둘렀다(야생에서 혼자 마을을 짓기 시작한 첫 주민)
+# 주인공 콩이: 노란콩. 야생에서 맨몸으로 시작해 시대가 오를 때마다 옷차림이 바뀐다
 HERO = S.BEAN
 SCARF = [hexc("#ff9aa2"), hexc("#f2646f"), hexc("#c9435a")]
+ERAS = 9
+# 모자를 쓰는 시대(새싹이 모자 위로 한 칸 올라온다)
+HAT_ERAS = (3, 5, 6, 7)
+HIDE = [hexc("#f0c896"), hexc("#cf9a62"), hexc("#a2703f"), hexc("#6f4a2c")]
+CAPE = [hexc("#ff8a8f"), hexc("#d9434f"), hexc("#a22c44")]
+CAPDARK = [hexc("#6a62a0"), hexc("#443d6b")]
+SUIT = [hexc("#ffffff"), hexc("#e3e9f7"), hexc("#bcc6de")]
+HELMET = [hexc("#eafaff"), hexc("#9fd4ff")]
 
 
-def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bool, scarf: bool = False):
-    """콩 주민 한 칸(9×12). 동그란 콩 몸통, 머리 위 새싹, 점 눈과 볼터치. scarf면 빨간 목도리를 두른 주인공 콩이."""
+def band_rows(c: Canvas, body: set, rows, ramp: list[Color]):
+    """몸통의 rows 줄을 옷 색으로 칠한다(가장자리는 어둡게, 왼쪽에 빛)."""
+    rim = edge(body)
+    for y in rows:
+        xs = sorted(x for (x, yy) in body if yy == y)
+        for x in xs:
+            c.set(x, y, ramp[2] if (x, y) in rim else ramp[0] if x == xs[0] + 1 else ramp[1])
+
+
+def dress(c: Canvas, ox: int, era: int, body: set, top: int, ey: int):
+    """시대별 콩이 옷차림: 2 가죽옷 3 밀짚모자 5 멋쟁이 모자 6 금관·망토 7 학사모·안경 8 고글·작업복 9 우주복 (1 맨몸, 4 목도리)."""
+    bottom = max(y for (_, y) in body)
+    lower = range(ey + 2, bottom + 1)
+    inner = body - edge(body)
+    if era == 2:
+        band_rows(c, body, lower, HIDE)
+        c.set(ox + 3, ey + 1, HIDE[1])  # 어깨끈
+        for (x, y) in ((ox + 3, ey + 2), (ox + 6, ey + 3), (ox + 4, ey + 4)):
+            if (x, y) in inner:
+                c.set(x, y, HIDE[3])
+    elif era == 3:
+        # 챙 넓은 밀짚모자(챙 끝은 짙게, 모자 곁에 작은 꽃 한 송이)
+        for x in range(ox, ox + 9):
+            c.set(x, top, STRAW[3] if x in (ox, ox + 8) else STRAW[2] if x in (ox + 1, ox + 7) else STRAW[1])
+        for x in range(ox + 2, ox + 7):
+            c.set(x, top - 1, STRAW[0] if x in (ox + 3, ox + 4) else STRAW[2])
+        c.set(ox + 6, top - 1, CAPE[0])
+    elif era == 5:
+        for x in range(ox + 2, ox + 7):
+            c.set(x, top, SKYROOF[3] if x == ox + 6 else SKYROOF[2])
+        for x in range(ox + 3, ox + 6):
+            c.set(x, top - 1, SKYROOF[1] if x == ox + 3 else SKYROOF[2])
+        c.set(ox + 7, top, SKYROOF[3])
+        c.set(ox + 8, top, SKYROOF[3])
+        c.set(ox + 2, ey + 2, WHITE)
+        c.set(ox + 6, ey + 2, WHITE)
+        c.set(ox + 3, ey + 2, CAPE[1])
+        c.set(ox + 4, ey + 2, CAPE[2])
+        c.set(ox + 5, ey + 2, CAPE[1])
+    elif era == 6:
+        # 망토는 몸 뒤(빈 칸에만)
+        for y in range(ey + 1, bottom + 1):
+            xs = sorted(x for (x, yy) in body if yy == y)
+            if xs:
+                for x in (xs[0] - 1, xs[-1] + 1):
+                    if 0 <= x < c.w and 0 <= y < c.h and c.px[y][x] is None:
+                        c.set(x, y, CAPE[1] if y < bottom else CAPE[2])
+        for x in range(ox + 2, ox + 7):
+            c.set(x, top, GOLD[1] if x != ox + 4 else CAPE[1])
+        for x in (ox + 2, ox + 4, ox + 6):
+            c.set(x, top - 1, GOLD[0] if x != ox + 6 else GOLD[2])
+    elif era == 7:
+        for x in range(ox + 1, ox + 8):
+            c.set(x, top - 1, CAPDARK[0] if x in (ox + 2, ox + 3) else CAPDARK[1])
+        for x in range(ox + 3, ox + 6):
+            c.set(x, top, CAPDARK[1])
+        c.set(ox + 7, top, GOLD[1])
+        c.set(ox + 7, top + 1, GOLD[2])
+        for x in (ox + 2, ox + 4, ox + 6):  # 둥근 안경
+            c.set(x, ey, METAL[1])
+    elif era == 8:
+        band_rows(c, body, lower, SKYROOF[1:])
+        c.set(ox + 3, ey + 1, SKYROOF[2])  # 멜빵
+        c.set(ox + 5, ey + 1, SKYROOF[2])
+        c.set(ox + 3, ey + 2, GOLD[1])
+        c.set(ox + 5, ey + 2, GOLD[1])
+        xs = sorted(x for (x, yy) in body if yy == ey - 1)
+        for x in xs:
+            c.set(x, ey - 1, HELMET[1] if x in (ox + 3, ox + 5) else METAL[3])
+    elif era == 9:
+        band_rows(c, body, lower, SUIT)
+        c.set(ox + 3, ey + 3, CAPE[1])
+        c.set(ox + 5, ey + 3, SKYROOF[2])
+        # 투명 헬멧: 머리를 감싼 유리 테두리(새싹은 안에 둔다)
+        cx, hy = ox + 4.5, (top + ey) / 2 + 0.5
+        dome = ellipse(cx, hy, 4.4, 4.2)
+        for (x, y) in edge(dome):
+            if y <= ey + 1 and 0 <= x < c.w and 0 <= y < c.h and c.px[y][x] is None:
+                c.set(x, y, HELMET[1])
+        c.set(ox + 2, top, HELMET[0])
+        for x in (ox + 1, ox + 2, ox + 6, ox + 7):
+            c.set(x, ey + 2, METAL[2])
+
+
+def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bool, scarf: bool = False, era: int = 0):
+    """콩 주민 한 칸(9×12). 동그란 콩 몸통, 머리 위 새싹, 점 눈과 볼터치. era(1~9)는 주인공 콩이의 시대별 옷차림."""
+    scarf = scarf or era == 4
     lift = {"walk-b": 1, "carry-b": 1, "held": 1, "sit": -1, "sleep": -1, "cheer": 2}.get(frame, 0)
     cy = 7.6 - lift
     body = ellipse(ox + 4.5, cy, 3.55, 3.5)
     paint(c, body, ramp, (ox + 4.5, cy), (3.55, 3.5))
     top = min(y for (_, y) in body)
-    # 새싹: 줄기와 잎 두 장
+    # 새싹: 줄기와 잎 두 장(모자를 쓰면 모자 위로 올라온다)
     stem_x = ox + 4
-    c.set(stem_x, top - 1, SPROUT[2])
+    sprout = top - 1 if era in HAT_ERAS else top
+    c.set(stem_x, sprout - 1, SPROUT[2])
     if frame == "held":
-        c.set(stem_x - 1, top - 2, SPROUT[1])
-        c.set(stem_x - 2, top - 2, SPROUT[0])
-        c.set(stem_x + 1, top - 2, SPROUT[1])
+        c.set(stem_x - 1, sprout - 2, SPROUT[1])
+        c.set(stem_x - 2, sprout - 2, SPROUT[0])
+        c.set(stem_x + 1, sprout - 2, SPROUT[1])
     elif frame == "sleep":
         # 잘 때는 잎이 축 처진다
-        c.set(stem_x - 1, top - 1, SPROUT[1])
-        c.set(stem_x + 1, top - 1, SPROUT[1])
-        c.set(stem_x + 2, top - 1, SPROUT[0])
+        c.set(stem_x - 1, sprout - 1, SPROUT[1])
+        c.set(stem_x + 1, sprout - 1, SPROUT[1])
+        c.set(stem_x + 2, sprout - 1, SPROUT[0])
     else:
-        c.set(stem_x + 1, top - 2, SPROUT[1])
-        c.set(stem_x + 2, top - 2, SPROUT[0])
-        c.set(stem_x - 1, top - 2, SPROUT[1])
-        c.set(stem_x, top - 2, SPROUT[2])
+        c.set(stem_x + 1, sprout - 2, SPROUT[1])
+        c.set(stem_x + 2, sprout - 2, SPROUT[0])
+        c.set(stem_x - 1, sprout - 2, SPROUT[1])
+        c.set(stem_x, sprout - 2, SPROUT[2])
     # 점박이 강낭콩
     if speckle:
         for (x, y) in ((ox + 2, int(cy) + 2), (ox + 6, int(cy) - 1), (ox + 5, int(cy) + 2)):
@@ -405,6 +496,8 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
             c.set(tail, sy, SCARF[1])
             c.set(tail, sy + 1, SCARF[2])
             c.set(tail - 1, sy + 1, OL)
+    if era:
+        dress(c, ox, era, body, top, ey)
     # 발
     bottom = max(y for (_, y) in body)
     fy = bottom + 1
@@ -432,26 +525,28 @@ def draw_villager(c: Canvas, ox: int, ramp: list[Color], frame: str, speckle: bo
         c.set(ox + 8, top - 1, OL)
     elif frame in ("work-a", "work-b"):
         c.set(ox + 1, int(cy) + 1, OL)
-    # 일할 때 드는 작은 망치
+    # 일할 때 드는 작은 망치(콩이의 야생·원시 시대는 돌도끼)
+    tool = STONE[1:] if 1 <= era <= 2 else METAL
     if frame == "work-a":
         c.set(ox + 7, int(cy), WOOD[2])
         c.set(ox + 8, int(cy) - 1, WOOD[2])
-        c.set(ox + 8, int(cy) - 2, METAL[2])
-        c.set(ox + 7, int(cy) - 2, METAL[1])
+        c.set(ox + 8, int(cy) - 2, tool[2])
+        c.set(ox + 7, int(cy) - 2, tool[1])
     elif frame == "work-b":
         c.set(ox + 7, int(cy) + 1, WOOD[2])
         c.set(ox + 8, int(cy) + 1, WOOD[2])
-        c.set(ox + 8, int(cy) + 2, METAL[2])
-        c.set(ox + 8, int(cy), METAL[1])
+        c.set(ox + 8, int(cy) + 2, tool[2])
+        c.set(ox + 8, int(cy), tool[1])
 
 
 def villager_sheet() -> Canvas:
-    rows = [(ramp, row == 4, False) for row, ramp in enumerate(BEANS)] + [(HERO, False, True)]
+    # 콩 주민 다섯 줄 + 주인공 콩이의 시대별 옷차림 아홉 줄
+    rows = [(ramp, row == 4, 0) for row, ramp in enumerate(BEANS)] + [(HERO, False, era) for era in range(1, ERAS + 1)]
     sheet = Canvas(VW * len(VILLAGER_FRAMES), VH * len(rows))
-    for row, (ramp, speckle, scarf) in enumerate(rows):
+    for row, (ramp, speckle, era) in enumerate(rows):
         for i, frame in enumerate(VILLAGER_FRAMES):
             cell = Canvas(VW, VH)
-            draw_villager(cell, 0, ramp, frame, speckle=speckle, scarf=scarf)
+            draw_villager(cell, 0, ramp, frame, speckle=speckle, era=era)
             for y in range(VH):
                 for x in range(VW):
                     if cell.px[y][x] is not None:
@@ -1535,7 +1630,7 @@ def draw_bush(season: str) -> Canvas:
     return c
 
 
-# ─── 야생: 콩이의 큰 나무, 바위, 큰 바위, 수정 바위, 풀, 들꽃 ───────────
+# ─── 야생: 바위, 큰 바위, 수정 바위, 풀, 들꽃 ──────────────────────
 
 
 ROCKY = S.ROCK
@@ -1543,74 +1638,6 @@ MOSS = [hexc("#d9f5a6"), hexc("#a8dc78"), hexc("#7bbd5c"), hexc("#5b9a4e")]
 CRYSTAL = [hexc("#f2fffb"), hexc("#b8f5e4"), hexc("#7fdcc8"), hexc("#4fb3a6")]
 CRYSTAL_LILAC = [hexc("#faf4ff"), hexc("#dccbff"), hexc("#b79cf2"), hexc("#8f75d1")]
 BARK = [hexc("#e2b483"), hexc("#c48b5c"), hexc("#9e6942"), hexc("#734a31")]
-HOLLOW = hexc("#4a3226")
-
-BIGTREE_W, BIGTREE_H = 34, 42
-
-
-def draw_bigtree(season: str | None) -> Canvas:
-    """콩이의 큰 나무(34×42): 뭉게뭉게 잎 아래 굵은 줄기, 뿌리 사이에 동그란 나무 구멍 집.
-    season이 None이면 밤 불빛 칸(구멍 집이 따뜻하게 빛난다)."""
-    c = Canvas(BIGTREE_W, BIGTREE_H)
-    door = {(x, y) for y in range(33, 41) for x in range(14, 20)} - {(14, 33), (19, 33), (14, 34), (19, 34)}
-    if season is None:
-        for (x, y) in door - edge(door):
-            c.set(x, y, LIT_GLOW[1] if y > 36 else LIT_GLOW[0])
-        return c
-    # 줄기와 뿌리
-    trunk: Mask = set()
-    for y in range(18, 42):
-        spread = max(0, y - 35)
-        for x in range(12 - spread - (1 if y == 41 else 0), 22 + spread + (1 if y == 41 else 0)):
-            trunk.add((x, y))
-    flat(c, trunk, BARK[2])
-    for y in range(18, 42):
-        xs = sorted(x for (x, yy) in trunk if yy == y)
-        w = len(xs)
-        for i, x in enumerate(xs):
-            if (x, y) in edge(trunk):
-                continue
-            c.set(x, y, BARK[0] if i <= 1 else BARK[1] if i < w * 0.5 else BARK[2] if i < w - 2 else BARK[3])
-    for (x, y) in ((14, 28), (14, 29), (19, 31), (19, 32), (20, 26), (13, 35)):
-        c.set(x, y, BARK[3])
-    # 나무 구멍 문(둥근 아치)
-    flat(c, door, HOLLOW)
-    for (x, y) in door - edge(door):
-        c.set(x, y, hexc("#5c4030") if y < 36 else HOLLOW)
-    c.set(18, 38, BRASS[1])
-    # 잎 뭉치(계절): 아래로 늘어진 뭉게구름 모양
-    pal = CANOPY[season]
-    blobs = [
-        (17, 11, 13.6, 9.2), (6.2, 16.5, 5.8, 5.2), (27.8, 16.5, 5.8, 5.2),
-        (10.5, 20.5, 5.6, 4.2), (23.5, 20.5, 5.6, 4.2), (17, 4.8, 8.6, 4.8), (9, 7.5, 6, 5), (25, 7.5, 6, 5),
-    ]
-    m: Mask = set()
-    for (cx_, cy_, rx, ry) in blobs:
-        m |= ellipse(cx_, cy_, rx, ry)
-    m = {(x, y) for (x, y) in m if 0 <= x < BIGTREE_W and 0 <= y < 26}
-    paint(c, m, pal, (13, 8), (16, 12))
-    dots = {"spring": [PAPER[0], PINK[0]], "summer": [LEAF[0], ROOF[1]], "autumn": [SUNNY[1], ROOF[2]], "winter": [WHITE, SNOW[2]]}[season]
-    for (x, y) in m - edge(m):
-        r = h32(x, y, 77)
-        if r < 0.06:
-            c.set(x, y, dots[0])
-        elif r < 0.1:
-            c.set(x, y, dots[1])
-    # 잎 사이로 보이는 가지 끝
-    for (x, y) in ((16, 22), (17, 23), (18, 22)):
-        if (x, y) in m and (x, y) not in edge(m):
-            c.set(x, y, BARK[2])
-    if season == "winter":
-        # 뿌리 위에 쌓인 눈
-        for x in range(5, 30):
-            if 13 <= x <= 20:
-                continue
-            ys = [y for y in range(36, 42) if opaque(c, x, y)]
-            if ys and h32(x, 3, 9) < 0.8:
-                c.set(x, ys[0], SNOW[1])
-    return c
-
-
 
 def draw_rock() -> Building:
     """작은 바위(12×7): 돌을 캐는 곳."""
@@ -1754,189 +1781,6 @@ def draw_sparkle(f: int) -> Canvas:
     c = Canvas(5, 5)
     rows = ["..y..", "..y..", "yywyy", "..y..", "..y.."] if f == 0 else ["y...y", ".y.y.", "..w..", ".y.y.", "y...y"]
     stamp(c, 0, 0, rows, {"y": SUNNY[1], "w": WHITE})
-    return c
-
-
-# ─── 숲 동물(토끼·새·나비): 칸마다 속 칠한 칸을 정하고 바깥에 1px 외곽선을 두른다 ─────
-
-
-FUR = [
-    [WHITE, hexc("#f6f2fb"), hexc("#ddd6ea"), hexc("#b8afcf")],  # 흰 토끼
-    [hexc("#fbe8d2"), hexc("#e9c39a"), hexc("#cf9c6e"), hexc("#a8774f")],  # 갈색 토끼
-]
-PLUME = [
-    [hexc("#dcefff"), hexc("#97cbf5"), hexc("#669ddd"), hexc("#4775b8")],  # 파랑새
-    [hexc("#ffe3d8"), hexc("#ffa58f"), hexc("#ec705f"), hexc("#bd4f48")],  # 울새
-]
-WING = [
-    [hexc("#fff6c2"), hexc("#ffdc5c"), hexc("#e9a92c")],  # 노랑나비
-    [hexc("#ffeaf3"), hexc("#ffb6d3"), hexc("#e982ab")],  # 분홍나비
-]
-
-
-def outlined(c: Canvas, ox: int, oy: int, cells: dict[tuple[int, int], Color], w: int, h: int):
-    """속 칠한 칸들을 칸(ox, oy) 안에 그리고, 바깥 테두리를 외곽선으로 두른다(칸 밖으로는 넘치지 않는다)."""
-    for (x, y), col in cells.items():
-        if 0 <= x < w and 0 <= y < h:
-            c.set(ox + x, oy + y, col)
-    for (x, y) in ring_of(set(cells)):
-        if 0 <= x < w and 0 <= y < h and (x, y) not in cells:
-            c.set(ox + x, oy + y, OL)
-
-
-def shaded(mask: Mask, ramp: list[Color], cx: float, cy: float, rx: float, ry: float) -> dict[tuple[int, int], Color]:
-    out: dict[tuple[int, int], Color] = {}
-    for (x, y) in mask:
-        i = S.light_at(x, y, cx, cy, rx, ry)
-        out[(x, y)] = ramp[0] if i > 0.7 else ramp[1] if i > 0.2 else ramp[2]
-    return out
-
-
-def draw_rabbit(c: Canvas, ox: int, oy: int, fur: list[Color], frame: str):
-    """토끼 한 칸(10×9, 오른쪽을 본다): sit · blink · hop-a(웅크림) · hop-b(뛰어오름) · eat(풀 오물오물)."""
-    stamp(c, ox, oy, RABBIT_ROWS[frame], {
-        "o": OL, "a": fur[0], "b": fur[1], "c": fur[2], "p": PINK[1], "e": EYE, "n": BLUSH, "t": WHITE,
-        "g": LEAF[2], "G": LEAF[1],
-    })
-
-
-RABBIT_ROWS = {
-    "sit": [
-        "......o.o.",
-        ".....oaoao",
-        ".....opopo",
-        "....oaaaao",
-        "..ooaaaeao",
-        ".oaaaaaaan",
-        "otabaaaao.",
-        "oabbbbbco.",
-        ".oooooooo.",
-    ],
-    "blink": [
-        "......o.o.",
-        ".....oaoao",
-        ".....opopo",
-        "....oaaaao",
-        "..ooaaacao",
-        ".oaaaaaaan",
-        "otabaaaao.",
-        "oabbbbbco.",
-        ".oooooooo.",
-    ],
-    "hop-a": [
-        "..........",
-        "....oo....",
-        "...opaoo..",
-        "....ooaao.",
-        "..ooaaaeao",
-        ".oaaaaaaan",
-        "otabaaaao.",
-        "oabbbbbco.",
-        ".oooooooo.",
-    ],
-    "hop-b": [
-        "...oo.....",
-        "..opaoo...",
-        "...ooaaao.",
-        "..ooaaaeao",
-        ".oaaaaaaan",
-        "otaaaaaao.",
-        ".obbbbbo..",
-        "obo...obo.",
-        "oo.....oo.",
-    ],
-    "eat": [
-        "..........",
-        "..........",
-        "..ooo.....",
-        ".oaapoo...",
-        "otaaaaaoo.",
-        "oaaaaaaaao",
-        "oabbaaaeao",
-        ".obbbbaaan",
-        "..ooooooGg",
-    ],
-}
-
-
-RABBIT_FRAMES = ("sit", "blink", "hop-a", "hop-b", "eat")
-
-
-def rabbit_sheet() -> Canvas:
-    W, H = 10, 9
-    c = Canvas(W * len(RABBIT_FRAMES), H * len(FUR))
-    for row, fur in enumerate(FUR):
-        for i, f in enumerate(RABBIT_FRAMES):
-            draw_rabbit(c, i * W, row * H, fur, f)
-    return c
-
-
-def draw_bird(c: Canvas, ox: int, oy: int, plume: list[Color], frame: str):
-    """작은 새 한 칸(7×6, 오른쪽을 본다): perch · peck(콕콕) · fly-a(날개 위) · fly-b(날개 아래)."""
-    stamp(c, ox, oy, BIRD_ROWS[frame], {
-        "o": OL, "p": plume[0], "P": plume[1], "C": plume[2], "W": CREAM_BELLY, "e": EYE, "k": SUNNY[2],
-    })
-
-
-BIRD_ROWS = {
-    "perch": [
-        "..ooo..",
-        ".oPPPo.",
-        "oPPPeok",
-        "oCPWWo.",
-        ".oCWo..",
-        "..k.k..",
-    ],
-    "peck": [
-        ".......",
-        ".ooo...",
-        "oPPPoo.",
-        "oCPPPeo",
-        ".oCWWPk",
-        "..k.oo.",
-    ],
-    "fly-a": [
-        "..oo...",
-        ".oPpo..",
-        "oCPPoo.",
-        "oCPPPeo",
-        ".oCWWok",
-        "..ooo..",
-    ],
-    "fly-b": [
-        ".......",
-        "...oo..",
-        "ooPPPoo",
-        "oCPPPek",
-        ".oCWWo.",
-        ".oCo...",
-    ],
-}
-
-
-CREAM_BELLY = hexc("#fff6e6")
-BIRD_FRAMES = ("perch", "peck", "fly-a", "fly-b")
-
-
-def bird_sheet() -> Canvas:
-    W, H = 7, 6
-    c = Canvas(W * len(BIRD_FRAMES), H * len(PLUME))
-    for row, plume in enumerate(PLUME):
-        for i, f in enumerate(BIRD_FRAMES):
-            draw_bird(c, i * W, row * H, plume, f)
-    return c
-
-
-def butterfly_sheet() -> Canvas:
-    """나비(5×4) 두 칸: 날개를 편 칸, 접은 칸. 줄마다 색이 다르다(외곽선 없이 짙은 몸통)."""
-    W, H = 5, 4
-    c = Canvas(W * 2, H * len(WING))
-    open_rows = ["ab.ba", "bBoBb", ".bob.", "..o.."]
-    shut_rows = [".a.a.", ".BoB.", "..o..", "..o.."]
-    for row, wing in enumerate(WING):
-        cmap = {"a": wing[0], "b": wing[1], "B": wing[2], "o": OL}
-        stamp(c, 0, row * H, open_rows, cmap)
-        stamp(c, W, row * H, shut_rows, cmap)
     return c
 
 
@@ -2425,7 +2269,6 @@ PREVIEW_BUILDERS = [
     lambda: frames_to_sheet([draw_pile(k) for k in PILE_KINDS]),
     lambda: frames_to_sheet([draw_sparkle(0), draw_sparkle(1)]),
     lambda: frames_to_sheet([draw_sapling(s) for s in SEASONS]),
-    rabbit_sheet, bird_sheet, butterfly_sheet,
     draw_library, draw_observatory, draw_station, draw_tower, draw_lab, draw_launchpad, draw_rocket,
     lambda: frames_to_sheet([draw_flame(0), draw_flame(1)]), draw_rails,
     lambda: frames_to_sheet([draw_train(0), draw_train(1)]),
@@ -2513,12 +2356,8 @@ def main():
     outputs.append(save("site-piles.png", frames_to_sheet([draw_pile(k) for k in PILE_KINDS])))
     outputs.append(save("sparkle.png", frames_to_sheet([draw_sparkle(0), draw_sparkle(1)])))
     outputs.append(save("sapling.png", frames_to_sheet([draw_sapling(s) for s in SEASONS])))
-    outputs.append(save("bigtree.png", frames_to_sheet([draw_bigtree(s) for s in SEASONS] + [draw_bigtree(None)])))
     outputs.append(save("berries.png", draw_berries()))
     outputs.append(save("goods.png", frames_to_sheet([draw_goods(i) for i in range(len(GOODS))])))
-    outputs.append(save("rabbit.png", rabbit_sheet()))
-    outputs.append(save("bird.png", bird_sheet()))
-    outputs.append(save("butterfly.png", butterfly_sheet()))
     outputs.append(save("flame.png", frames_to_sheet([draw_flame(0), draw_flame(1)])))
     outputs.append(save("rails.png", draw_rails()))
     outputs.append(save("train.png", frames_to_sheet([draw_train(0), draw_train(1)])))

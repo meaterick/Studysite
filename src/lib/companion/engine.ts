@@ -8,11 +8,11 @@ import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type Resource, 
 import { kstDayNumber } from "./time";
 import {
   GATHER_YIELD,
-  LAND_HALF,
   MAX_REGROW_MS,
   checkGather,
   energyGained,
   fitProblem,
+  legacyEraOf,
   placeProblem,
   townCost,
   townSeed,
@@ -112,6 +112,7 @@ interface CharacterRow {
 interface TownRow {
   xp: number;
   town_peak: number;
+  town_era: number;
   town_wood: number;
   town_stone: number;
   town_food: number;
@@ -129,7 +130,7 @@ export function townSeedOf(userId: string): number {
 }
 
 /**
- * 야생 숲 전에 지은 마을(v14, town_legacy = 1)을 한 번 옮긴다. 지은 것은 그대로 두고(콩이의 큰 나무 자리에 선 것만 곁으로 비켜 둔다), 그것들에 든 재료를 모은 것으로 치고(재료 잔액 0),
+ * 야생 숲 전에 지은 마을(v14, town_legacy = 1)을 한 번 옮긴다. 지은 것은 그대로 두고, 그것들에 든 재료를 모은 것으로 치고(재료 잔액 0),
  * 예전 자원을 쓴 만큼 기운을 쓴 것으로 친다(남은 자원이 그대로 기운이 된다). 가장 크게 지었던 규모는 새 단위(×3)로 바꾼다.
  */
 function convertLegacyTown(userId: string): void {
@@ -137,14 +138,6 @@ function convertLegacyTown(userId: string): void {
     const row = get<{ town_legacy: number }>("SELECT town_legacy FROM character_state WHERE user_id = ?", userId);
     if (row?.town_legacy !== 1) return;
     const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
-    // 콩이의 큰 나무 자리(빈 들판의 한가운데)에 지어 둔 집·나무는 가장 가까운 빈자리로 비켜 둔다. 빈자리가 없으면 그대로 둔다
-    for (const it of items) {
-      if (fitProblem([], it.kind, it.x) !== "overlap") continue;
-      const x = nearestFreeX(items, it);
-      if (x === null) continue;
-      run("UPDATE town_items SET x = ? WHERE user_id = ? AND id = ?", x, userId, it.id);
-      it.x = x;
-    }
     const cost = townCost(items);
     // 새 재료 수는 예전 자원의 GATHER_YIELD배이므로 예전에 쓴 자원 = 새 규모 ÷ GATHER_YIELD
     const spent = Math.round(townValue(items) / GATHER_YIELD);
@@ -163,33 +156,29 @@ function convertLegacyTown(userId: string): void {
   });
 }
 
-/** 놓인 것(it)이 설 수 있는 가장 가까운 x(같은 층의 다른 것·콩이의 큰 나무와 겹치지 않는 곳). 마을 어디에도 없으면 null */
-function nearestFreeX(items: readonly TownItem[], it: TownItem): number | null {
-  for (let d = 1; d <= LAND_HALF * 2; d++) {
-    for (const x of [it.x - d, it.x + d]) if (fitProblem(items, it.kind, x, it.id) === null) return x;
-  }
-  return null;
-}
-
-/** 마을에 놓인 것, 기운(받은 것 − 쓴 것)과 재료(모은 것 − 서 있는 것들에 든 것), 다시 자라는 중인 곳 */
+/** 마을에 놓인 것, 기운(받은 것 − 쓴 것)과 재료(모은 것 − 서 있는 것들에 든 것), 다시 자라는 중인 곳, 다다른 시대 */
 function loadTown(userId: string, now = Date.now()): TownState {
   convertLegacyTown(userId);
-  const row = get<TownRow>("SELECT xp, town_peak, town_wood, town_stone, town_food, town_energy_used FROM character_state WHERE user_id = ?", userId);
+  const row = get<TownRow>("SELECT xp, town_peak, town_era, town_wood, town_stone, town_food, town_energy_used FROM character_state WHERE user_id = ?", userId);
   const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
   const taken: Record<string, number> = {};
   for (const r of all<{ source: string; taken_at: number }>("SELECT source, taken_at FROM town_sources WHERE user_id = ? AND taken_at > ?", userId, now - MAX_REGROW_MS)) {
     taken[r.source] = r.taken_at;
   }
-  return townState(
+  const town = townState(
     {
       xp: row?.xp ?? 0,
       gathered: { wood: row?.town_wood ?? 0, stone: row?.town_stone ?? 0, food: row?.town_food ?? 0 },
       energyUsed: row?.town_energy_used ?? 0,
-      peak: row?.town_peak ?? 0,
+      // town_era가 0이면 과제가 생기기 전의 사용자다: 그때 연 시대를 이어 받는다
+      era: row?.town_era || legacyEraOf(row?.town_peak ?? 0),
     },
     items,
     taken
   );
+  // 과제를 마쳐 오른 시대는 적어 둔다(허물어도 내려가지 않는다)
+  if (row && town.era > row.town_era) run("UPDATE character_state SET town_era = ? WHERE user_id = ? AND town_era < ?", town.era, userId, town.era);
+  return town;
 }
 
 function safeRecord<T>(raw: string | undefined, fallback: T): T {
@@ -302,7 +291,7 @@ export function grantCompanionReward(
     const unlocks = new Set<string>(safeRecord<string[]>(existing?.unlocks_json, []));
     unlocks.add(`field:${input.fieldSlug}`);
 
-    // stage 열(예전 마을 단계)은 더 쓰지 않는다. 시대는 town_peak로 정한다.
+    // stage 열(예전 마을 단계)은 더 쓰지 않는다. 시대는 마을 과제로 올라 town_era에 적는다.
     run(
       `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at)
        VALUES (?, ?, ?, 1, ?, '{}', ?, ?)
@@ -451,18 +440,15 @@ export function getTownState(userId: string): TownState {
   return loadTown(userId);
 }
 
-/** 마지막으로 매긴 번호와 가장 크게 지었던 마을 규모를 늘린다(둘 다 줄이지 않는다) */
-function raiseTownMarks(userId: string, seq: number, value: number, now: string): void {
+/** 마지막으로 매긴 번호를 늘린다(줄이지 않는다). 행이 없으면 만든다 */
+function raiseTownSeq(userId: string, seq: number, now: string): void {
   run(
-    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, town_peak, town_seq)
-     VALUES (?, ?, 0, 1, '{}', '{}', '[]', ?, ?, ?)
-     ON CONFLICT(user_id) DO UPDATE SET
-       town_peak = MAX(character_state.town_peak, excluded.town_peak),
-       town_seq = MAX(character_state.town_seq, excluded.town_seq)`,
+    `INSERT INTO character_state (user_id, character_id, xp, stage, field_affinity_json, equipped_json, unlocks_json, updated_at, town_seq)
+     VALUES (?, ?, 0, 1, '{}', '{}', '[]', ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET town_seq = MAX(character_state.town_seq, excluded.town_seq)`,
     userId,
     VILLAGE_STATE_ID,
     now,
-    value,
     seq
   );
 }
@@ -479,9 +465,8 @@ export function placeTownItem(userId: string, kind: string, x: number): TownEdit
     const id = Math.max(maxId, seq) + 1;
     const now = new Date().toISOString();
     run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, ?, ?, ?, ?)", userId, id, kind, x, now);
-    const next = loadTown(userId);
-    raiseTownMarks(userId, id, next.value, now);
-    return { ok: true as const, town: next, item: { id, kind, x } };
+    raiseTownSeq(userId, id, now);
+    return { ok: true as const, town: loadTown(userId), item: { id, kind, x } };
   });
 }
 
