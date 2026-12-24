@@ -15,7 +15,8 @@ export type FieldSlug =
   | "llm"
   | "electromagnetism"
   | "embedded"
-  | "os";
+  | "os"
+  | "web";
 
 export interface FieldSpec {
   slug: FieldSlug;
@@ -162,6 +163,18 @@ const FIELD_SPECS: FieldSpec[] = [
     studyGuide: "C 언어나 리눅스를 써 본 적이 없어도 OS-1의 시스템 콜·인터럽트부터 순서대로 따라갈 수 있습니다. 본문의 단계표를 손으로 계산한 뒤 Python 코드로 검산하고, 브라우저 실험에서 값을 바꿔 결과가 달라지는 이유를 확인하십시오. C를 배운 분은 시스템 콜·잠금·페이지 테이블 같은 커널 코드를 C로 구현하는 선택 실습에도 도전할 수 있습니다. 마지막 모듈의 미니 운영체제 시뮬레이터에서 스케줄러·페이지 교체·파일 시스템을 하나로 묶어 마무리합니다.",
     moduleSlugs: FIELD_MODULE_SLUGS.os,
   },
+  {
+    slug: "web",
+    code: "WEB",
+    title: "웹 개발",
+    summary: "HTML·CSS로 화면을 만들고 JavaScript로 움직이게 한 뒤, 서버와 데이터를 주고받는 앱을 상태 관리·테스트·보안까지 갖춰 완성합니다. 코드를 고치면 옆 화면이 바로 바뀝니다.",
+    description: "주소를 입력하면 화면이 나타나는 과정에서 출발해, HTML과 CSS로 화면을 만들고 JavaScript로 버튼·입력·목록을 다룹니다. 이벤트 루프와 Promise로 비동기 코드의 순서를 읽고 fetch로 서버와 데이터를 주고받으며, 상태와 화면을 나누고 테스트를 붙여 앱을 키웁니다. 마지막에는 XSS·CORS·CSRF가 생기는 까닭과 막는 방법까지 다룹니다.",
+    topics: ["HTML · CSS · 반응형 화면", "JavaScript · DOM · 이벤트", "비동기 · HTTP · fetch", "상태 관리 · 테스트 · 웹 보안"],
+    color: "var(--track-web)",
+    recommendedPrerequisites: [],
+    studyGuide: "프로그래밍이 처음이어도 WEB-1의 HTML부터 순서대로 따라갈 수 있습니다. 편집기의 코드를 고치면 미리보기가 바로 바뀌므로, 고치기 전에 결과를 먼저 예상하십시오. Python을 배운 분은 WEB-2에서 두 언어의 다른 점을 비교하며 빠르게 지나갈 수 있습니다. 실습 코드는 브라우저 안의 격리된 화면에서 실행되고, 통신 실습은 연습용 서버가 답합니다. 마지막 모듈에서 할 일 앱을 처음부터 끝까지 만들어 마무리합니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS.web,
+  },
 ];
 
 function buildFields(): Field[] {
@@ -230,6 +243,7 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   electromagnetism: "electromagnetism",
   embedded: "embedded",
   os: "os",
+  web: "web",
 };
 
 /** 모듈이 분야 안에서 갖는 표시 번호 (예: "PY-1", "ES-3") */

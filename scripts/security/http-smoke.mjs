@@ -179,6 +179,7 @@ try {
   assert.ok(fieldsHtml.includes("임베디드"), "public /fields lists embedded as 1st-class field");
   assert.ok(fieldsHtml.includes("전자기학"), "public /fields lists electromagnetism as 1st-class field");
   assert.ok(fieldsHtml.includes("운영체제"), "public /fields lists operating systems as 1st-class field");
+  assert.ok(fieldsHtml.includes("웹 개발"), "public /fields lists web development as 1st-class field");
 
   const searchRes = await request("/api/search?q=UART");
   assert.equal(searchRes.status, 200);
@@ -186,6 +187,8 @@ try {
   assert.ok(Array.isArray(searchJson.results) && searchJson.results.some((r) => r.href.includes("/learn/embedded/")), "search API returns embedded lesson");
   const osSearch = await (await request(`/api/search?q=${encodeURIComponent("교착 상태")}`)).json();
   assert.ok(osSearch.results.some((r) => r.href.includes("/learn/os/")), "search API returns operating systems lesson");
+  const webSearch = await (await request("/api/search?q=CORS")).json();
+  assert.ok(webSearch.results.some((r) => r.href.includes("/learn/web/")), "search API returns web development lesson");
 
   // Unauthenticated access to private learning lessons and non-whitelisted images is blocked.
   assert.equal((await request("/learn/data/numpy/numpy-arrays")).status, 307);
@@ -256,6 +259,23 @@ try {
   }
   const lessonWithC = await (await request("/learn/embedded/embedded-architecture/c-language-basics", { cookie: cookies.member, ip: memberIp })).text();
   assert.ok(lessonWithC.includes("C 언어 첫걸음") && lessonWithC.includes("통과 조건"), "the first C lesson renders its labs with their pass conditions");
+
+  // 웹 실습의 실행 환경은 로그인 없이 열리지만 어디에도 연결하지 못하고, 화면 프레임은 주소창에 직접 열어도 이 사이트의 출처를 갖지 못한다.
+  const policyOf = (response) => Object.fromEntries((response.headers.get("content-security-policy") ?? "").split(";").map((p) => p.trim().split(/ (.*)/)));
+  const jsWorker = await request("/js-worker.js");
+  const workerPolicy = policyOf(jsWorker);
+  assert.equal(jsWorker.status, 200, "/js-worker.js is served without login");
+  assert.deepEqual([workerPolicy["default-src"], workerPolicy["connect-src"], workerPolicy["script-src"]], ["'none'", "'none'", "'unsafe-eval'"], "the JavaScript worker cannot reach any address");
+  const sandbox = await request("/web-sandbox.html");
+  const sandboxPolicy = policyOf(sandbox);
+  assert.equal(sandbox.status, 200, "/web-sandbox.html is served without login");
+  assert.equal(sandboxPolicy.sandbox, "allow-scripts allow-forms", "the page sandbox never gets this site's origin");
+  assert.deepEqual([sandboxPolicy["default-src"], sandboxPolicy["connect-src"], sandboxPolicy["form-action"], sandboxPolicy["frame-ancestors"]], ["'none'", "'none'", "'none'", "'self'"], "the page sandbox cannot reach any address and opens only inside this site");
+  assert.equal(sandbox.headers.get("x-frame-options"), "SAMEORIGIN");
+  const webLesson = await (await request("/learn/web/dom-events/dom-select-update", { cookie: cookies.member, ip: memberIp })).text();
+  assert.ok(webLesson.includes("통과 조건"), "a web lesson renders its labs with their pass conditions");
+  const webProject = await (await request("/learn/web/web-security/project", { cookie: cookies.member, ip: memberIp })).text();
+  assert.ok(webProject.includes("index.html") && webProject.includes("app.js"), "the web project shows its files by name");
 
   // 모든 화면(이전 주소 포함): 관리자만 열 수 있다.
   const views = ["overview", "incidents", "rules", "events", "events&source=nginx", "events&source=ssh", "posture", "automation", "blocked", "alerts", "host", "edge", "ssh"];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import { EditorView, drawSelection, dropCursor, highlightSpecialChars, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
@@ -11,7 +11,15 @@ import { tags as t } from "@lezer/highlight";
 import type { CodeLang } from "@/content/types";
 import { cSupport } from "./cLanguage";
 
-const LANGUAGE = { python, c: () => cSupport };
+/** 웹 언어는 웹 실습에서만 쓰므로 편집기를 띄운 뒤에 불러온다. */
+const web = (lang: "javascript" | "html" | "css") => () => import("./webLanguages").then((m) => m.WEB_LANGUAGES[lang]());
+const LANGUAGE: Record<CodeLang, { indent: number; load: () => Extension | Promise<Extension> }> = {
+  python: { indent: 4, load: python },
+  c: { indent: 4, load: () => cSupport },
+  javascript: { indent: 2, load: web("javascript") },
+  html: { indent: 2, load: web("html") },
+  css: { indent: 2, load: web("css") },
+};
 
 // CSS 변수 기반 문법 강조와 에디터 테마: 다크/라이트 전환 시 React 리렌더링이나 깜빡임 없이 즉시 반영된다.
 const syntaxStyle = HighlightStyle.define([
@@ -21,6 +29,10 @@ const syntaxStyle = HighlightStyle.define([
   { tag: [t.number, t.integer, t.float, t.bool, t.null], color: "var(--syn-number)" },
   { tag: [t.function(t.variableName), t.function(t.propertyName), t.className], color: "var(--syn-call)" },
   { tag: [t.standard(t.variableName), t.self, t.special(t.variableName)], color: "var(--syn-builtin)" },
+  { tag: t.tagName, color: "var(--syn-keyword)" },
+  { tag: t.attributeName, color: "var(--syn-call)" },
+  { tag: t.attributeValue, color: "var(--syn-string)" },
+  { tag: t.documentMeta, color: "var(--syn-comment)" },
   { tag: [t.operator, t.punctuation], color: "var(--text-secondary)" },
 ]);
 
@@ -87,7 +99,7 @@ export interface CodeEditorProps {
 }
 
 /**
- * CodeMirror 6 기반 경량 코드 편집기(Python, C).
+ * CodeMirror 6 기반 경량 코드 편집기.
  * Monaco(25 MB)를 대체하며 키 입력 시 React 옵션 재할당이 없고 모바일 터치 편집에도 안정적이다.
  */
 export default function CodeEditor({
@@ -124,6 +136,9 @@ export default function CodeEditor({
     const host = hostRef.current;
     if (!host) return;
     const ro = readOnlyComp.current;
+    const { indent, load } = LANGUAGE[lang];
+    const language = new Compartment();
+    const loaded = load();
     const shortcuts = keymap.of([
       {
         key: "Shift-Enter",
@@ -163,9 +178,9 @@ export default function CodeEditor({
         indentOnInput(),
         bracketMatching(),
         closeBrackets(),
-        indentUnit.of("    "),
-        EditorState.tabSize.of(4),
-        LANGUAGE[lang](),
+        indentUnit.of(" ".repeat(indent)),
+        EditorState.tabSize.of(indent),
+        language.of(loaded instanceof Promise ? [] : loaded),
         syntaxHighlighting(syntaxStyle),
         editorTheme,
         EditorView.contentAttributes.of({ "aria-label": ariaLabel }),
@@ -181,6 +196,14 @@ export default function CodeEditor({
 
     const view = new EditorView({ state, parent: host });
     viewRef.current = view;
+    if (loaded instanceof Promise) {
+      loaded.then(
+        (extension) => {
+          if (viewRef.current === view) view.dispatch({ effects: language.reconfigure(extension) });
+        },
+        () => undefined, // 색만 없을 뿐 편집은 그대로 된다.
+      );
+    }
     return () => {
       view.destroy();
       viewRef.current = null;

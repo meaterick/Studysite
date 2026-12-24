@@ -3,6 +3,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import CodeEditor from "@/components/editor/CodeEditor";
+import type { CodeLang } from "@/content/types";
+import { isWebLang } from "@/lib/jsJob";
 import type { NotebookCell } from "@/lib/notebook";
 import CellOutputs from "./CellOutputs";
 
@@ -11,6 +13,7 @@ import CellOutputs from "./CellOutputs";
  */
 const NotebookCodeCell = memo(function NotebookCodeCell({
   cell,
+  lang = "python",
   label,
   execCount,
   running,
@@ -22,6 +25,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
   onDelete,
 }: {
   cell: NotebookCell;
+  lang?: CodeLang;
   label?: string;
   execCount?: number;
   running: boolean;
@@ -56,6 +60,9 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
 
   const lineCount = Math.max(cell.source.split("\n").length, 3);
   const minHeight = Math.min(Math.max(lineCount * 21 + 20, 96), 400);
+  const web = isWebLang(lang);
+  // HTML과 CSS는 입력하는 대로 화면에 반영되므로 실행 단추도 실행 상태도 없다.
+  const live = web && lang !== "javascript";
   const state = !cell.executedAt
     ? { text: "실행 전", cls: "text-ink-muted" }
     : cell.stale
@@ -68,9 +75,9 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
     <div ref={ref} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
-          <span className="font-mono text-ink-muted">[{execCount ?? " "}]</span>
-          <span className="truncate font-medium text-ink-secondary">{label ?? (cell.custom ? "추가한 코드 셀" : "코드")}</span>
-          <span className={state.cls}>· {state.text}</span>
+          {!web && <span className="font-mono text-ink-muted">[{execCount ?? " "}]</span>}
+          <span className={`truncate font-medium text-ink-secondary ${web ? "font-mono" : ""}`}>{label ?? (cell.custom ? "추가한 코드 셀" : "코드")}</span>
+          {live ? <span className="text-ink-muted">· 고치면 화면이 바로 바뀜</span> : <span className={state.cls}>· {state.text}</span>}
         </div>
         <div className="flex items-center gap-1.5">
           {onReset && (
@@ -88,19 +95,22 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
               삭제
             </button>
           )}
-          <button
-            type="button"
-            onClick={onRun}
-            disabled={running || disabled}
-            title="Shift+Enter"
-            className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
-          >
-            {running ? "실행 중…" : "실행"}
-          </button>
+          {!live && (
+            <button
+              type="button"
+              onClick={onRun}
+              disabled={running || disabled}
+              title="Shift+Enter"
+              className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
+            >
+              {running ? "실행 중…" : "실행"}
+            </button>
+          )}
         </div>
       </div>
       {active ? (
         <CodeEditor
+          lang={lang}
           value={cell.source}
           onChange={onChange}
           onRun={onRun}
@@ -111,7 +121,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
         />
       ) : (
         <button type="button" onClick={() => setActive(true)} className="block w-full cursor-text text-left">
-          <CodeBlock lang="python" code={cell.source || " "} />
+          <CodeBlock lang={lang} code={cell.source || " "} />
         </button>
       )}
       <CellOutputs outputs={cell.outputs} status={status} />

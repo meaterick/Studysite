@@ -1,6 +1,6 @@
 import type { Block, Lesson, LessonSource, Module, ModuleSource, RecallItem, TrackId } from "./types";
 import { TIER_ORDER } from "./tiers";
-import { parseMarkdown } from "./markdown";
+import { RUNNABLE_CELLS, parseMarkdown } from "./markdown";
 import { TRACKS, getTrack, isOptionalTrack } from "./curriculum/tracks";
 import { CONCEPTS, getConcept } from "./curriculum/concepts";
 import { MODULE_SOURCES } from "./modules";
@@ -55,7 +55,7 @@ export function codeCellMinutes(code: string): number {
 /** 본문 분량·코드 셀·그림·문항 수로 예상 학습 시간을 계산한다(5분 단위, 최소 10분). */
 function estimateMinutes(blocks: Block[], lesson: LessonSource): number {
   const chars = blocks.reduce((sum, b) => sum + blockTextLength(b), 0);
-  const codeMinutes = blocks.reduce((sum, b) => sum + (b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run") ? codeCellMinutes(b.code) : 0), 0);
+  const codeMinutes = blocks.reduce((sum, b) => sum + (b.type === "code" && !!RUNNABLE_CELLS[b.lang ?? ""] ? codeCellMinutes(b.code) : 0), 0);
   const figures = blocks.filter((b) => b.type === "diagram" || b.type === "image").length;
   const raw =
     chars / READ_CHARS_PER_MINUTE +

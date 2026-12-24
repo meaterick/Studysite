@@ -22,7 +22,7 @@ export type CalloutTone = "info" | "warn" | "example" | "quote" | "tip" | "task"
 
 // ─── 커리큘럼 계층: 트랙 → 모듈 → 레슨 ────────────────────────────────────────
 
-export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded" | "os";
+export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded" | "os" | "web";
 
 export interface Reference {
   title: string;
@@ -44,7 +44,14 @@ export interface Check {
 }
 
 /** 브라우저에서 실행하는 언어 */
-export type CodeLang = "python" | "c";
+export type CodeLang = "python" | "c" | "javascript" | "html" | "css";
+
+/** 웹 페이지 하나를 이루는 세 부분 */
+export interface PageParts {
+  html?: string;
+  css?: string;
+  js?: string;
+}
 
 /** TODO를 채우는 코딩 실습. 학습자 코드는 브라우저에서만 실행·채점한다. */
 export interface Exercise {
@@ -62,8 +69,14 @@ export interface Exercise {
   /**
    * 채점 코드. Python은 `@test("항목")` 함수들로, 학습자 코드를 실행한 이름공간에서 이어서 실행한다.
    * C는 줄 머리에 쓴 `TEST("항목") { … }`로, 항목마다 프로그램을 새로 시작한다(lib/cHarness.ts).
+   * JavaScript·HTML·CSS는 줄 머리에 쓴 `test("항목", () => { … })`로, 항목마다 코드를 처음부터 다시 실행한다(lib/jsHarness.ts).
    */
   tests: string;
+  /**
+   * 화면을 만드는 실습에서 이미 완성해 둔 나머지 부분. 학습자는 읽을 수만 있다. js는 학습자의 코드보다 먼저 실행한다.
+   * 이 값이 있거나 lang이 html·css면 편집기 아래에 화면을 함께 보여 주고, 없는 JavaScript 실습은 출력만 확인한다.
+   */
+  page?: PageParts;
   /** 단계별 힌트(2개 이상, 앞에서부터 하나씩 공개) */
   hints: string[];
   /** 모범 답안. 모든 항목을 통과했거나 힌트를 모두 본 뒤 한 번 이상 채점했을 때만 공개한다. */
@@ -176,6 +189,8 @@ export type AssignmentCellSpec =
       starter: string;
       /** 셀 위에 표시할 짧은 설명 */
       label?: string;
+      /** 생략하면 Python. html·css·javascript 셀은 모두 모여 한 화면이 된다(과제 하나에서 Python과 섞지 않는다). */
+      lang?: CodeLang;
     }
   | {
       kind: "text";

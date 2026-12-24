@@ -11,7 +11,7 @@
  *      [[lesson:id]] 참조 대상, "N주차" 같은 예전 일정 번호, 비유·구어체 표현(경고)
  *   5. 과제: 키·과제 단계·셀 id, 핵심 → 보충 → 심화 순서, 채점 기준 배점 합 = 만점, 자동 테스트·심화 문제
  *
- * 코드가 실제로 채점을 통과하는지는 npm run check:labs가 Python으로 실행해 확인한다.
+ * 코드가 실제로 채점을 통과하는지는 npm run check:labs가 실행해 확인한다.
  */
 import fs from "fs";
 import path from "path";
@@ -19,11 +19,11 @@ import katex from "katex";
 import { CONCEPTS, CORE_PATH, MODULES, TRACKS, getConcept, getLesson, getModule, moduleOfAssignment } from "../../src/content/course";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { LEGACY_STAGE_LESSON, LEGACY_WEEK_ASSIGNMENT_MODULE } from "../../src/content/curriculum/legacy";
-import { parseMarkdown } from "../../src/content/markdown";
+import { INLINE_CODE, parseMarkdown } from "../../src/content/markdown";
 import { TIER_ORDER } from "../../src/content/tiers";
 import { DIAGRAMS } from "../../src/components/diagrams";
-import { cTestNames } from "../../src/lib/cHarness";
-import { pythonTestNames } from "../../src/lib/labHarness";
+import { isWebLang, showsPage } from "../../src/lib/jsJob";
+import { labTestMark, labTestNames } from "../../src/lib/labTests";
 import type { AssignmentSource, Block, Exercise, Lesson, Module, TrackId } from "../../src/content/types";
 
 const ROOT = path.join(__dirname, "../..");
@@ -79,7 +79,7 @@ const STAGE_REF = /」\s*단계/;
 function checkProse(text: string, context: string) {
   if (/\[\[lesson:[^\]]*\]\]/.test(text)) fail(`${context}: 대상이 없는 레슨 참조 ${text.match(/\[\[lesson:[^\]]*\]\]/)![0]}`);
   if (PLACEHOLDER.test(text)) fail(`${context}: 작성 중 표시가 남아 있음`);
-  const prose = text.replace(/\$[^$\n]+\$/g, "").replace(/`[^`]+`/g, "").replace(/\]\([^)]*\)/g, "]");
+  const prose = text.replace(INLINE_CODE, "").replace(/\$[^$\n]+\$/g, "").replace(/\]\([^)]*\)/g, "]");
   if (WEEK_REF.test(prose)) fail(`${context}: 예전 일정 번호 "${prose.match(WEEK_REF)![0]}" — 다른 레슨은 [[lesson:id]]로 가리킵니다`);
   if (STAGE_REF.test(prose)) warn(`${context}: 예전 "「…」 단계" 표현 — [[lesson:id]] 참조로 바꾸십시오`);
   for (const [re, label] of STYLE_HINTS) {
@@ -91,9 +91,10 @@ function checkProse(text: string, context: string) {
 function checkInline(text: string, context: string) {
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
-  while ((m = mathRe.exec(text))) checkTex(m[1], context);
+  const withoutCode = text.replace(INLINE_CODE, "");
+  while ((m = mathRe.exec(withoutCode))) checkTex(m[1], context);
   // 넓이·부피 단위(m², cm³ 등)는 수식이 아니다.
-  const stripped = text.replace(/\$[^$\n]+\$/g, "").replace(/`[^`]+`/g, "").replace(/(?:k|c|m)?m[²³]/g, "");
+  const stripped = withoutCode.replace(/\$[^$\n]+\$/g, "").replace(/(?:k|c|m)?m[²³]/g, "");
   const raw = stripped.match(RAW_MATH_HINT);
   if (raw) warn(`${context}: $...$ 밖에 수식으로 보이는 표현 "${raw[0]}" — KaTeX로 렌더링되지 않습니다`);
   checkProse(text, context);
@@ -157,10 +158,15 @@ function checkExercise(e: Exercise, context: string) {
   if (!e.title.trim()) fail(`${context}: title이 비어 있음`);
   checkMarkdown(e.prompt, `${context} 문제`);
   if (!e.starter.includes("TODO")) fail(`${context}: 시작 코드에 TODO 표시가 없음`);
-  const names = e.lang === "c" ? cTestNames(e.tests) : pythonTestNames(e.tests);
-  if (names.length === 0) fail(`${context}: 채점 코드에 ${e.lang === "c" ? 'TEST("이름")' : "@test"} 항목이 없음`);
+  const names = labTestNames(e);
+  if (names.length === 0) fail(`${context}: 채점 코드에 ${labTestMark(e.lang)}"이름") 항목이 없음`);
   if (new Set(names).size !== names.length) fail(`${context}: 채점 항목 이름 중복`);
   if (!e.solution.trim()) fail(`${context}: 모범 답안이 비어 있음`);
+  if (e.page) {
+    if (!showsPage(e.lang ?? "python", e.page)) fail(`${context}: page는 HTML·CSS·JavaScript 실습에만 적습니다`);
+    const own = e.lang === "javascript" ? null : (e.lang as "html" | "css");
+    if (own && e.page[own] !== undefined) fail(`${context}: 학습자가 고치는 ${own}을 page에도 적었습니다`);
+  }
   if (e.hints.length < 2) fail(`${context}: 힌트가 2개 미만`);
   e.hints.forEach((h) => checkInline(h, `${context} 힌트`));
 }
@@ -196,7 +202,12 @@ function checkLesson(lesson: Lesson, mod: Module) {
   for (const c of lesson.concepts ?? []) if (!getConcept(c)) fail(`${ctx}: 없는 개념 id "${c}"`);
   if (lesson.tier === "core" && !lesson.concepts?.length && !mod.trackInfo.standalone && mod.track !== "intro" && mod.track !== "capstone") warn(`${ctx}: 핵심 레슨인데 다루는 개념(concepts)이 없음`);
   if (lesson.tier !== "core" && lesson.concepts?.length) fail(`${ctx}: 개념(concepts)은 핵심 레슨에만 연결합니다(보충·심화는 requires로 선수 레슨을 적습니다)`);
-  for (const r of lesson.requires ?? []) if (!getLesson(r)) fail(`${ctx}: requires의 레슨 "${r}"이(가) 없음`);
+  for (const r of lesson.requires ?? []) {
+    const required = getLesson(r);
+    if (!required) fail(`${ctx}: requires의 레슨 "${r}"이(가) 없음`);
+    // 핵심만 따라가는 학습자가 배우지 않은 것을 먼저 요구하지 않는다.
+    else if (lesson.tier === "core" && required.tier !== "core") fail(`${ctx}: 핵심 레슨이 ${required.tier === "supplement" ? "보충" : "심화"} 레슨 "${r}"을(를) 요구함`);
+  }
 
   const minChecks = lesson.tier === "core" ? 4 : 2;
   if (lesson.checks.length < minChecks) fail(`${ctx}: 확인 문제 ${lesson.checks.length}개 — ${lesson.tier === "core" ? "핵심" : "보충·심화"} 레슨은 ${minChecks}개 이상`);
@@ -282,6 +293,8 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       cellIds.add(cell.id);
       if (cell.kind === "code") {
         if (!cell.starter.trim()) fail(`${tctx} ${cell.id}: 시작 코드가 비어 있음`);
+        // 웹 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
+        if (isWebLang(cell.lang) && !/^[\w-]+\.(html|css|js)$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: 웹 셀의 label은 파일 이름(예: app.js)이어야 함`);
       } else {
         if (!cell.prompt.trim()) fail(`${tctx} ${cell.id}: 답안 안내(prompt)가 비어 있음`);
         checkInline(cell.prompt, `${tctx} ${cell.id}`);
@@ -291,6 +304,8 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       }
     }
   }
+  const langs = new Set(spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [isWebLang(c.lang)] : [])));
+  if (langs.size > 1) fail(`${ctx}: 웹 셀과 Python 셀을 한 과제에 섞을 수 없음`);
   const rubricIds = new Set<string>();
   let sum = 0;
   for (const c of spec.rubric) {

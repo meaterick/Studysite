@@ -39,6 +39,11 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyG
     topics: ["커널 모드·시스템 콜·인터럽트", "프로세스·스레드·CPU 스케줄링", "잠금·세마포어·교착 상태", "페이징·페이지 교체·파일 시스템"],
     studyGuide: "OS-1의 시스템 콜과 인터럽트부터 순서대로 공부하십시오. 본문의 단계표를 손으로 따라 계산한 뒤 Python 코드로 검산하고, 브라우저 실험에서 값을 바꿔 결과가 달라지는 이유를 확인하십시오. C 언어나 리눅스를 써 본 적이 없어도 따라갈 수 있습니다. 커널 코드를 C로 구현하는 실습은 선택입니다.",
   },
+  web: {
+    description: "주소를 입력하면 화면이 나타나는 과정에서 출발해 HTML과 CSS로 화면을 만들고, JavaScript로 입력과 목록을 다루고, 서버와 데이터를 주고받는 앱을 완성합니다. 코드를 고치면 옆의 미리보기가 바로 바뀝니다.",
+    topics: ["HTML·CSS·반응형 배치", "JavaScript·DOM·이벤트", "이벤트 루프·Promise·fetch", "상태 관리·테스트·웹 보안"],
+    studyGuide: "프로그래밍이 처음이어도 WEB-1의 HTML부터 순서대로 따라갈 수 있습니다. 코드를 고치기 전에 화면이 어떻게 바뀔지 먼저 예상하고, 미리보기와 비교하십시오. 자동 채점 실습은 통과 조건을 먼저 읽고 시작하면 헤매지 않습니다.",
+  },
 };
 
 export function learningField(id: TrackId) {

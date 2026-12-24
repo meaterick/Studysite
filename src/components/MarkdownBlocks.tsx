@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Block, CodeLang } from "@/content/types";
-import { parseMarkdown, renderInline } from "@/content/markdown";
+import { RUNNABLE_CELLS, parseMarkdown, renderInline } from "@/content/markdown";
 import { DIAGRAMS } from "@/components/diagrams";
 import CodeBlock from "@/components/CodeBlock";
 import LazyCodeCell from "@/components/LazyCodeCell";
+import PageCell from "@/components/PageCell";
 import { renderMath } from "@/lib/katex";
-
-/** 본문에서 편집·실행할 수 있는 코드 블록의 언어 표시. ```c는 하드웨어나 커널이 있어야 도는 참고 코드라 실행하지 않는다. */
-const RUNNABLE: Record<string, CodeLang | undefined> = { python: "python", py: "python", "c-run": "c" };
 
 export function Inline({ text }: { text: string }) {
   const parts = renderInline(text);
@@ -80,11 +78,11 @@ export function BlocksRenderer({
   blocks: Block[];
   /** 코드 셀 저장 키(IndexedDB)를 만드는 데 쓰이는 이 문서의 고유 식별자 */
   docKey?: string;
-  /** true면 python과 c-run 코드 블록을 정적 텍스트가 아니라 실행 가능한 셀로 렌더링 */
+  /** true면 python, c-run, js-run, html-run 코드 블록을 정적 텍스트가 아니라 실행 가능한 셀로 렌더링 */
   interactiveCode?: boolean;
 }) {
   // 언어마다 따로 세어, 한 언어의 셀을 더해도 다른 언어 셀의 저장 키가 밀리지 않게 한다.
-  const ordinals: Record<CodeLang, number> = { python: 0, c: 0 };
+  const ordinals: Partial<Record<CodeLang, number>> = {};
   return (
     <div className="prose-week max-w-none space-y-5 text-ink-body">
       {blocks.map((b, i) => {
@@ -158,11 +156,14 @@ export function BlocksRenderer({
               </div>
             );
           case "code": {
-            const lang = interactiveCode && b.lang ? RUNNABLE[b.lang.toLowerCase()] : undefined;
+            const lang = interactiveCode && b.lang ? RUNNABLE_CELLS[b.lang.toLowerCase()] : undefined;
             if (!lang) return <CodeBlock key={i} lang={b.lang} code={b.code} />;
 
-            const cellId = `${docKey ?? "doc"}:${lang === "c" ? "c" : ""}${ordinals[lang]++}`;
-            return <LazyCodeCell key={i} cellId={cellId} starterCode={b.code} lang={lang} />;
+            const ordinal = ordinals[lang] ?? 0;
+            ordinals[lang] = ordinal + 1;
+            // Python 셀은 언어를 구분하기 전부터 번호만으로 저장했다.
+            const cellId = `${docKey ?? "doc"}:${lang === "python" ? "" : lang}${ordinal}`;
+            return lang === "html" ? <PageCell key={i} cellId={cellId} starterCode={b.code} /> : <LazyCodeCell key={i} cellId={cellId} starterCode={b.code} lang={lang} />;
           }
           case "formula":
             return (

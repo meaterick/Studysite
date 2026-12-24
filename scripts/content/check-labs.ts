@@ -1,12 +1,13 @@
 /**
- * 코딩 실습·출력 예측·과제 자동 테스트를 이 컴퓨터의 CPython과 C 컴파일러로 실제 실행해 검증한다(브라우저와 같은 채점 프로그램 사용).
+ * 코딩 실습·출력 예측·과제 자동 테스트를 이 컴퓨터의 CPython, C 컴파일러, Chrome으로 실제 실행해 검증한다(사이트와 같은 채점 프로그램 사용).
  *   0. 레슨 본문의 실행 가능한 코드 셀(\`\`\`python)을 레슨마다 새 이름공간에서 위에서부터 차례로 실행해 오류가 없어야 한다.
  *      브라우저에서 학습자가 셀을 순서대로 실행하는 것과 같다. Colab 전용 셀(\`\`\`python-colab)은 건너뛴다.
  *      C 셀(\`\`\`c-run)은 셀마다 따로 컴파일해 실행하며 경고도 없어야 한다.
+ *      JavaScript 셀(\`\`\`js-run)과 HTML 셀(\`\`\`html-run)도 셀마다 따로 실행한다. HTML 셀은 화면을 연다.
  *      셀 바로 아래에 실행 결과 블록(\`\`\`output)이 있으면 그 셀의 실제 출력과 같아야 한다(줄 끝 공백만 무시).
  *   1. 레슨 실습·과제 심화 문제: 모범 답안은 모든 채점 항목을 통과하고, 시작 코드는 통과하지 못해야 한다.
  *      화면에 미리 보여 주는 통과 조건(채점 코드에서 읽은 항목 이름)이 실제 채점 항목과 같아야 한다.
- *      C 실습은 시작 코드도 경고 없이 컴파일되어야 한다.
+ *      C 실습은 시작 코드도 경고 없이 컴파일되어야 하고, 웹 실습은 시작 코드도 오류 없이 실행되어야 한다.
  *   2. 출력 예측 문제: 코드를 실행한 출력이 정답(expected)과 같아야 한다.
  *   3. 과제 자동 테스트: 시작 코드의 TODO를 채운 참조 노트북(scripts/content/fixtures.ts)은 통과하고,
  *      채우지 않은 시작 코드는 하나 이상 실패해야 한다.
@@ -14,6 +15,7 @@
  * 사용법: npm run check:labs [-- <모듈 slug | 레슨 id | 과제 key> ...]
  *   Python과 numpy·pandas·scikit-learn·matplotlib가 필요하다(scripts/content/requirements.txt). PYTHON으로 실행 파일을 지정할 수 있다.
  *   C 실습에는 clang이나 gcc가 필요하다. CC로 실행 파일을 지정할 수 있다.
+ *   웹 실습에는 Chrome이나 Chromium이 필요하다. CHROME으로 실행 파일을 지정할 수 있다.
  * 빌드에는 필요하지 않은 개발용 검사다. 콘텐츠 구조 검사는 npm run validate:content가 한다.
  */
 import { spawnSync } from "child_process";
@@ -21,10 +23,13 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { MODULES, courseDocuments, itemId } from "../../src/content/course";
-import type { Block, Exercise, Lesson, Predict } from "../../src/content/types";
-import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport, pythonTestNames } from "../../src/lib/labHarness";
+import type { AssignmentSource, Block, Exercise, Lesson, Module, Predict } from "../../src/content/types";
+import { composePage, composeProject, isWebLang, pageAutoTests, showsPage } from "../../src/lib/jsJob";
+import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport, type LabGradeReport } from "../../src/lib/labHarness";
+import { labTestNames } from "../../src/lib/labTests";
 import { ASSIGNMENT_FIXTURES } from "./fixtures";
 import { NativeC } from "./native-c";
+import { WebLabs, type WebRun } from "./web-labs";
 
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !MODULES.some((m) => m.slug === name || m.assignment?.key === name || m.lessons.some((l) => l.id === name)));
@@ -37,6 +42,7 @@ const courseDir = path.join(tmp, "course");
 fs.mkdirSync(courseDir);
 for (const doc of courseDocuments()) fs.writeFileSync(path.join(courseDir, path.basename(doc.path)), doc.content);
 const nativeC = new NativeC(tmp);
+const webLabs = new WebLabs(tmp);
 
 let failures = 0;
 let checks = 0;
@@ -178,8 +184,87 @@ function checkCExercise(id: string, ex: Exercise) {
   console.log(`  ${good.tests && !bad.length ? "✓" : "✗"} ${id} (C, ${good.tests?.length ?? 0}항목, 시작 코드 ${passed}개 통과)`);
 }
 
+async function checkWebCells(lesson: Lesson) {
+  const cells = [
+    ...runnableCells(lesson.learn, ["js-run"]).map((cell, i) => ({ ...cell, name: `JavaScript 셀 ${i + 1}`, open: false })),
+    ...runnableCells(lesson.learn, ["html-run"]).map((cell, i) => ({ ...cell, name: `HTML 셀 ${i + 1}`, open: true })),
+  ];
+  if (cells.length === 0) return;
+  let ok = true;
+  for (const { code, expected, name, open } of cells) {
+    const res = open ? await webLabs.open(composePage("html", code)) : await webLabs.run(code);
+    const wrong = [...res.errors, ...res.problems];
+    if (expected !== undefined && outputLines(res.stdout) !== outputLines(expected))
+      wrong.push(`실행 결과 블록이 실제 출력과 다름\n  실제: ${JSON.stringify(outputLines(res.stdout))}\n  블록: ${JSON.stringify(outputLines(expected))}`);
+    if (wrong.length) {
+      ok = false;
+      fail(`${lesson.id}: 본문 ${name} — ${wrong.join("\n")}`);
+    }
+  }
+  console.log(`  ${ok ? "✓" : "✗"} ${lesson.id} 본문 웹 셀 ${cells.length}개`);
+}
+
+/** 화면이 있는 실습이면 화면을, 아니면 콘솔 코드를 채점하는 함수와 실행하는 함수 */
+function webLab(ex: Exercise) {
+  const lang = ex.lang ?? "javascript";
+  const page = showsPage(lang, ex.page);
+  return {
+    page,
+    grade: (code: string) => (page ? webLabs.gradePage(composePage(lang, code, ex.page), ex.tests, code) : webLabs.grade(code, ex.tests)),
+    run: (code: string): Promise<WebRun> => (page ? webLabs.open(composePage(lang, code, ex.page)) : webLabs.run(code)),
+  };
+}
+
+const passedCount = (report: LabGradeReport | null) => report?.tests.filter((t) => t.ok).length ?? 0;
+
+async function checkWebExercise(id: string, ex: Exercise) {
+  const { page, grade, run } = webLab(ex);
+  for (const [label, code] of [["모범 답안", ex.solution], ["시작 코드", ex.starter]] as const) {
+    const res = await run(code);
+    if (res.errors.length) fail(`${id}: ${label}를 실행하면 오류 — ${res.errors.join("\n")}`);
+    if (res.problems.length) fail(`${id}: ${label}에서 브라우저가 건너뛰는 코드 — ${res.problems.join(" / ")}`);
+  }
+  const good = await grade(ex.solution);
+  const names = labTestNames(ex);
+  const bad = good.report?.tests.filter((t) => !t.ok) ?? [];
+  if (!good.report || good.report.error) fail(`${id}: 모범 답안을 채점하지 못함 — ${good.error ?? good.report?.error}`);
+  else if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+  else if (good.report.tests.length !== names.length) fail(`${id}: 화면에 보이는 통과 조건 ${names.length}개와 실제 채점 항목 ${good.report.tests.length}개가 다름`);
+  const starter = await grade(ex.starter);
+  const passed = passedCount(starter.report);
+  if (!starter.report || starter.report.error) fail(`${id}: 시작 코드를 채점하지 못함 — ${starter.error ?? starter.report?.error}`);
+  else if (passed === names.length) fail(`${id}: 시작 코드가 모든 채점 항목을 통과함(TODO 없이도 통과)`);
+  console.log(`  ${good.report && !bad.length ? "✓" : "✗"} ${id} (${ex.lang}${page ? " 화면" : ""}, ${names.length}항목, 시작 코드 ${passed}개 통과)`);
+}
+
+/** 웹 프로젝트: 참조 답안은 자동 테스트를 모두 통과하고, 시작 코드는 오류 없이 열리되 모두 통과하지는 못해야 한다. */
+async function checkWebProject(spec: AssignmentSource, notebook: (patched: boolean) => string[]) {
+  const cells = spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [c] : []));
+  const tests = pageAutoTests(spec.autoTests);
+  const page = (patched: boolean) => {
+    const sources = notebook(patched);
+    return composeProject(cells.map((c, i) => ({ lang: c.lang, name: c.label, code: sources[i] })));
+  };
+  for (const [label, patched] of [["참조 답안", true], ["시작 코드", false]] as const) {
+    const source = page(patched);
+    const opened = await webLabs.open(source);
+    if (opened.errors.length || opened.problems.length) fail(`${spec.key}: ${label} 화면을 열면 오류 — ${[...opened.errors, ...opened.problems].join(" / ")}`);
+    const { report, error } = await webLabs.gradePage(source, tests, (source.scripts ?? []).map((s) => s.code).join("\n"));
+    const total = spec.autoTests.length;
+    const passed = passedCount(report);
+    if (!report || report.error) fail(`${spec.key}: ${label} 자동 테스트를 실행하지 못함 — ${error ?? report?.error}`);
+    else if (patched && passed < total) fail(`${spec.key}: 참조 답안이 통과하지 못한 자동 테스트 — ${report.tests.filter((t) => !t.ok).map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+    else if (!patched && passed === total) fail(`${spec.key}: 시작 코드가 자동 테스트를 모두 통과함`);
+    else console.log(`  ✓ ${label}: 자동 테스트 ${passed}/${total}개 통과`);
+  }
+}
+
 /** 출력 예측 문제의 코드를 실행한 출력. 실행하지 못하면 오류를 돌려준다. */
-function predictOutput(item: Predict): { stdout: string; error?: string } {
+async function predictOutput(item: Predict): Promise<{ stdout: string; error?: string }> {
+  if (item.lang === "javascript") {
+    const { stdout, errors } = await webLabs.run(item.code);
+    return { stdout, error: errors[0] };
+  }
   if (item.lang === "c") {
     const res = nativeC.run(item.code);
     return { stdout: res.stdout, error: res.diagnostics || res.error || undefined };
@@ -188,7 +273,8 @@ function predictOutput(item: Predict): { stdout: string; error?: string } {
   return { stdout: res.stdout, error: res.status === 0 ? undefined : res.stderr.slice(-500) };
 }
 
-function checkExercise(id: string, ex: Exercise) {
+async function checkExercise(id: string, ex: Exercise) {
+  if (isWebLang(ex.lang)) return checkWebExercise(id, ex);
   if (ex.lang === "c") return checkCExercise(id, ex);
   const t0 = Date.now();
   const good = runPython(printLastExpression(buildGradeProgram(ex.solution, ex.tests)), 60_000);
@@ -199,7 +285,7 @@ function checkExercise(id: string, ex: Exercise) {
   else {
     const bad = report.tests.filter((t) => !t.ok);
     if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
-    const shown = pythonTestNames(ex.tests);
+    const shown = labTestNames(ex);
     if (shown.join("\n") !== report.tests.map((t) => t.name).join("\n")) fail(`${id}: 화면에 보이는 통과 조건이 실제 채점 항목과 다름 — ${JSON.stringify(shown)}`);
   }
   const goodSecs = (Date.now() - t0) / 1000;
@@ -231,20 +317,21 @@ for __i, __src in enumerate(${JSON.stringify(sources)}):
 exec(compile(${JSON.stringify(program)}, "<자동 테스트>", "exec"), __ns)
 `;
 
-for (const mod of MODULES) {
+async function checkModule(mod: Module) {
   const whole = only.length === 0 || only.includes(mod.slug);
   const lessons = whole ? mod.lessons : mod.lessons.filter((l) => only.includes(l.id));
   const spec = whole || only.includes(mod.assignment?.key ?? "") ? mod.assignment : undefined;
-  if (lessons.length === 0 && !spec) continue;
+  if (lessons.length === 0 && !spec) return;
   console.log(`\n── ${mod.code} ${mod.slug}`);
 
   for (const lesson of lessons) {
     checkLessonCells(lesson);
     checkCCells(lesson);
-    for (const ex of lesson.exercises ?? []) checkExercise(itemId(lesson.id, ex.key), ex);
+    await checkWebCells(lesson);
+    for (const ex of lesson.exercises ?? []) await checkExercise(itemId(lesson.id, ex.key), ex);
     for (const item of lesson.predicts ?? []) {
       const id = itemId(lesson.id, item.key);
-      const res = predictOutput(item);
+      const res = await predictOutput(item);
       const got = normalizeOutput(res.stdout);
       const accepted = [item.expected, ...(item.alternatives ?? [])].map(normalizeOutput);
       if (res.error) fail(`${id}: 코드 실행 오류\n${res.error}`);
@@ -253,9 +340,9 @@ for (const mod of MODULES) {
     }
   }
 
-  if (!spec) continue;
-  for (const ch of spec.challenges) checkExercise(itemId(spec.key, ch.key), ch);
-  if (spec.autoTests.length === 0) continue;
+  if (!spec) return;
+  for (const ch of spec.challenges) await checkExercise(itemId(spec.key, ch.key), ch);
+  if (spec.autoTests.length === 0) return;
   const fixture = ASSIGNMENT_FIXTURES[spec.key] ?? {};
   for (const cellId of Object.keys(fixture)) {
     if (!spec.tasks.some((t) => t.cells.some((c) => c.id === cellId))) fail(`${spec.key} 참조 노트북: 과제에 없는 셀 "${cellId}"`);
@@ -272,6 +359,7 @@ for (const mod of MODULES) {
       }
       return src;
     });
+  if (cells.some((c) => c.kind === "code" && isWebLang(c.lang))) return checkWebProject(spec, notebook);
   const program = printLastExpression(buildAutoTestProgram(spec.autoTests));
   const t0 = Date.now();
   const good = runPython(notebookScript(notebook(true), program), 900_000);
@@ -291,6 +379,30 @@ for (const mod of MODULES) {
   else console.log(`  ✓ 시작 코드는 자동 테스트 ${sResults.filter((r) => !r.ok).length}/${sResults.length}개 미통과`);
 }
 
-fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`\n검사 완료: 실패 ${failures}건`);
-if (failures > 0) process.exit(1);
+/** 임시 폴더를 지운다. 브라우저가 끝난 뒤에도 딸린 프로세스가 잠깐 파일을 쓸 수 있어, 지우지 못하면 다시 시도한다. */
+async function removeTemp() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return fs.rmSync(tmp, { recursive: true, force: true });
+    } catch (error) {
+      if (attempt === 30) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
+async function main() {
+  try {
+    for (const mod of MODULES) await checkModule(mod);
+  } finally {
+    await webLabs.close();
+    await removeTemp();
+  }
+  console.log(`\n검사 완료: 실패 ${failures}건`);
+  if (failures > 0) process.exitCode = 1;
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

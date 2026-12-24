@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연습 화면</title>
+<script>
+// 화면 실습(HTML·CSS·DOM)을 실행하는 빈 페이지. 실습 화면이 sandbox="allow-scripts allow-forms"인 iframe으로 연다.
+// 출처가 없는 문서(opaque origin)라서 이 사이트의 쿠키·저장소·화면에 닿지 못하고,
+// 응답 헤더의 Content-Security-Policy(next.config.ts)가 네트워크 연결과 바깥 파일을 모두 막는다.
+// 실행과 채점은 부모가 메시지로 보내는 코드(src/lib/jsHarness.ts)가 맡는다.
+(() => {
+  "use strict";
+  const owner = window.parent;
+  if (owner === window) return;
+  window.addEventListener("message", function start(event) {
+    if (event.source !== owner || event.ports.length !== 1) return;
+    window.removeEventListener("message", start);
+    const port = event.ports[0];
+    let resized = null;
+    const host = {
+      post: (message) => port.postMessage(message),
+      resize: (width) => new Promise((resolve) => {
+        resized = resolve;
+        port.postMessage({ type: "resize", width });
+      }),
+    };
+    const harness = (0, eval)(event.data.harness)(host);
+    port.onmessage = ({ data }) => {
+      if (data.type === "resized" && resized) resized();
+      if (data.type === "restyle") harness.restyle(data.css);
+    };
+    harness[event.data.job.mode](event.data.job);
+  });
+  owner.postMessage({ type: "web-sandbox-ready" }, "*");
+})();
+</script>
+</head>
+<body></body>
+</html>

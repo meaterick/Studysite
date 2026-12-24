@@ -8,6 +8,23 @@ import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { average, diskOrder, faultCount, headMovement, scheduleMetrics, simulateRace, simulateReplacement, simulateSchedule, type DiskAlgo, type Job, type ReplaceAlgo } from "../../src/components/diagrams/osSimulations";
+import {
+  LOOP_PROGRAMS,
+  boxSize,
+  bubblePath,
+  closestNode,
+  cookieSent,
+  corsVerdict,
+  diffByIndex,
+  diffByKey,
+  eventLoopSteps,
+  flexWidths,
+  pageLoad,
+  referenceSteps,
+  requestTimeline,
+  COOKIE_REQUESTS,
+  type CorsCase,
+} from "../../src/components/diagrams/webSimulations";
 import { emptyRecord, readLessonState } from "../../src/lib/learningStore";
 import { MODULE_FIELD_MAP } from "../../src/lib/routes";
 import { canOpenLesson, moduleStatus } from "../../src/lib/study";
@@ -44,7 +61,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "web"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -221,6 +238,110 @@ test("os experiments reproduce the textbook results quoted in the lessons", () =
   assert.deepEqual([moved("FCFS", false), moved("SSTF", false), moved("SCAN", false), moved("SCAN", true), moved("C-LOOK", true)], [640, 236, 236, 331, 322]);
 });
 
+test("web has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  assert.equal(learningField("web").standalone, true);
+  const modules = modulesOfTrack("web");
+  assert.deepEqual(
+    modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
+    [
+      ["web-page-basics", ["browser-request-render", "html-structure-semantics", "css-selectors-cascade", "css-box-model", "css-flex-grid"]],
+      ["javascript-basics", ["js-values-variables", "js-control-flow", "js-functions-scope", "js-arrays", "js-objects-references", "js-errors-debugging"]],
+      ["dom-events", ["dom-select-update", "events-listeners", "list-rendering-delegation", "forms-validation"]],
+      ["async-network", ["event-loop-timers", "promises-async-await", "http-json-api", "fetch-loading-errors"]],
+      ["web-app-structure", ["state-driven-render", "pure-functions-modules", "ui-components", "web-unit-tests"]],
+      ["web-security", ["xss-escaping", "cookies-sessions", "same-origin-cors", "csrf-safe-requests"]],
+    ],
+  );
+  const learned = new Set<string>();
+  for (const lesson of modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"))) {
+    const needed = prerequisites(lesson.id);
+    assert.equal(needed.length === 0, learned.size === 0, `${lesson.id}: only the first lesson has no prerequisite`);
+    for (const id of needed) assert.ok(learned.has(id), `${lesson.id} -> ${id}`);
+    learned.add(lesson.id);
+  }
+
+  const record = emptyRecord();
+  for (const id of learned) record.lessons[id] = { ...readLessonState(record, id), completedAt: "2026-12-24T00:00:00Z" };
+  for (const courseModule of modules) {
+    assert.ok(courseModule.checkpoint, courseModule.slug);
+    assert.ok(courseModule.lessons.some((lesson) => lesson.experiment), courseModule.slug);
+    assert.equal(moduleStatus(courseModule, record, "lock").coreDone, true, courseModule.slug);
+    for (const lesson of courseModule.lessons) assert.ok(lesson.exercises?.length, `${lesson.id}: every web lesson has a lab`);
+  }
+  assert.equal(modules.at(-1)?.assignment?.key, "web-todo-app");
+});
+
+test("core lessons never require an optional lesson", () => {
+  for (const mod of MODULES) {
+    for (const lesson of mod.lessons) if (lesson.tier === "core") for (const p of prerequisitesOf(lesson)) assert.equal(p.tier, "core", `${lesson.id} -> ${p.id}`);
+  }
+});
+
+test("web experiments follow the rules quoted in the lessons", () => {
+  // <head>의 스크립트는 첫 화면을 막고, defer는 막지 않는다. 살아 있는 연결은 왕복 두 번과 DNS를 아낀다.
+  const load = { rtt: 50, script: 300, defer: false, connected: false };
+  const blocked = pageLoad(load);
+  const deferred = pageLoad({ ...load, defer: true });
+  assert.equal(blocked.firstPaint, blocked.ready);
+  assert.equal(deferred.ready, blocked.ready);
+  assert.ok(deferred.firstPaint <= blocked.firstPaint - load.script);
+  assert.equal(blocked.html - pageLoad({ ...load, connected: true }).html, 20 + 2 * load.rtt);
+
+  assert.deepEqual(boxSize({ width: 200, padding: 20, border: 5, sizing: "content-box" }), { content: 200, box: 250 });
+  assert.deepEqual(boxSize({ width: 200, padding: 20, border: 5, sizing: "border-box" }), { content: 150, box: 200 });
+
+  const items = (grow: number[], shrink = [1, 1, 1]) => [80, 120, 160].map((basis, i) => ({ basis, grow: grow[i], shrink: shrink[i] }));
+  assert.deepEqual(flexWidths(480, 0, items([0, 0, 0])), [80, 120, 160]);
+  assert.deepEqual(flexWidths(480, 0, items([1, 1, 1])), [120, 160, 200]);
+  assert.deepEqual(flexWidths(480, 0, items([1, 0, 2])), [120, 120, 240]);
+  assert.deepEqual(flexWidths(270, 0, items([1, 1, 1])), [60, 90, 120], "줄어드는 너비는 기준 너비에 비례한다");
+  assert.deepEqual(flexWidths(300, 0, items([0, 0, 0], [0, 1, 0])), [80, 60, 160]);
+
+  assert.equal(referenceSteps("assign").result, 'a.name은 "준호", a.tags는 ["웹", "CSS"]');
+  assert.equal(referenceSteps("spread").result, 'a.name은 "민지", a.tags는 ["웹", "CSS"]');
+  assert.equal(referenceSteps("deep").result, 'a.name은 "민지", a.tags는 ["웹"]');
+
+  assert.deepEqual(bubblePath("button", null), ["button", "li", "ul", "body"]);
+  assert.deepEqual(bubblePath("button", "li"), ["button", "li"]);
+  assert.equal(closestNode("span", "button"), null);
+  assert.equal(closestNode("button", "li"), "li");
+
+  const total = (limit: number) => Math.max(...requestTimeline([300, 200, 400], limit).map((r) => r.end));
+  assert.deepEqual([total(1), total(2), total(3)], [900, 600, 400]);
+
+  const foods = ["우유", "빵", "달걀"];
+  assert.deepEqual(diffByIndex(foods, ["버터", ...foods]), { created: 1, removed: 0, updated: 3, moved: 0 });
+  assert.deepEqual(diffByKey(foods, ["버터", ...foods]), { created: 1, removed: 0, updated: 0, moved: 0 });
+  assert.deepEqual(diffByKey(foods, ["달걀", "우유", "빵"]), { created: 0, removed: 0, updated: 0, moved: 1 });
+
+  const sent = (sameSite: "Strict" | "Lax" | "None", secure = true) => COOKIE_REQUESTS.map((r) => cookieSent({ sameSite, secure }, r));
+  assert.deepEqual(sent("Strict"), [true, false, false, false]);
+  assert.deepEqual(sent("Lax"), [true, true, false, false]);
+  assert.deepEqual(sent("None"), [true, true, true, true]);
+  assert.deepEqual(sent("None", false), [false, false, false, false], "Secure가 없으면 저장되지 않는다");
+
+  const cors = (changes: Partial<CorsCase>) => {
+    const v = corsVerdict({ sameOrigin: false, method: "GET", json: false, credentials: false, allowOrigin: "없음", allowCredentials: false, allowRest: false, ...changes });
+    return [v.preflight, v.sent, v.readable];
+  };
+  assert.deepEqual(cors({}), [false, true, false], "허락이 없어도 단순한 요청은 서버에 도착한다");
+  assert.deepEqual(cors({ allowOrigin: "*" }), [false, true, true]);
+  assert.deepEqual(cors({ method: "DELETE", allowOrigin: "*" }), [true, false, false]);
+  assert.deepEqual(cors({ method: "POST", json: true, allowOrigin: "*", allowRest: true }), [true, true, true]);
+  assert.deepEqual(cors({ credentials: true, allowOrigin: "*", allowCredentials: true }), [false, true, false]);
+  assert.deepEqual(cors({ credentials: true, allowOrigin: "이 페이지의 출처", allowCredentials: true }), [false, true, true]);
+  assert.deepEqual(cors({ sameOrigin: true, method: "DELETE" }), [false, true, true]);
+});
+
+test("the event loop experiment prints in the order the code really runs", async () => {
+  for (const [name, { code, ops }] of Object.entries(LOOP_PROGRAMS)) {
+    const printed: string[] = [];
+    new Function("console", code)({ log: (text: string) => printed.push(text) });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual(eventLoopSteps(ops).at(-1)!.output, printed, name);
+  }
+});
+
 test("nested lists stay under their item and the outer numbering continues", () => {
   assert.deepEqual(parseMarkdownUncached("1. a\n   - a1\n   - a2\n2. b\n3. c"), [
     { type: "list", ordered: true, items: ["a"] },
@@ -311,8 +432,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 10-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 10);
+test("equal 11-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 11);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {
@@ -338,5 +459,8 @@ test("catalog search finds Korean and English topics across all fields", () => {
   assert.ok(ohm.some((hit) => hit.fieldSlug === "electromagnetism"), "finds electromagnetism Ohm's law");
   for (const query of ["교착 상태", "TLB", "inode"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "os"), `finds an OS lesson for ${query}`);
+  }
+  for (const query of ["flexbox", "비동기", "XSS", "CORS"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "web"), `finds a web lesson for ${query}`);
   }
 });

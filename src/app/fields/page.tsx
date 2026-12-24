@@ -10,7 +10,7 @@ import { fieldHref } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "학습 분야",
-  description: "Python, 수학 기초, 개발 도구, 데이터 처리, 머신러닝, 딥러닝, 생성형 AI·LLM, 전자기학, 임베디드 시스템, 운영체제를 원하는 순서로 자유롭게 학습합니다.",
+  description: "Python, 수학 기초, 개발 도구, 데이터 처리, 머신러닝, 딥러닝, 생성형 AI·LLM, 전자기학, 임베디드 시스템, 운영체제, 웹 개발을 원하는 순서로 자유롭게 학습합니다.",
 };
 
 export default async function FieldsCatalogPage() {

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CodeLang } from "@/content/types";
 import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
-import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
+import { useNearScreen } from "@/lib/useNearScreen";
+import { useSavedCode } from "@/lib/useSavedCode";
 import CellOutputs from "./assignment/CellOutputs";
 import CodeEditor from "./editor/CodeEditor";
 import { useUserScope } from "./UserScope";
@@ -29,75 +30,24 @@ export default function CodeCell({
   maxHeight?: number;
 }) {
   const uid = useUserScope();
-  const cellId = `${uid}::${rawCellId}`;
   const runtime = CODE_RUNTIMES[lang];
   const { status, outputs, setOutputs, run } = useCodeRun(runtime);
-  const [code, setCode] = useState(starterCode);
-  const codeRef = useRef(starterCode);
-  const [loaded, setLoaded] = useState(false);
+  const { code, codeRef, loaded, edit, reset } = useSavedCode(`${uid}::${rawCellId}`, starterCode);
   const [running, setRunning] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dirtyRef = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const near = useNearScreen(containerRef, "200px");
 
   useEffect(() => {
-    let cancelled = false;
-    loadCellCode(cellId).then((saved) => {
-      if (cancelled) return;
-      const initial = saved ?? starterCode;
-      codeRef.current = initial;
-      setCode(initial);
-      setLoaded(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [cellId, starterCode]);
-
-  // 언마운트 시 대기 중인 디바운스 저장이 유실되지 않게 즉시 플러시한다.
-  useEffect(() => {
-    return () => {
-      if (saveTimer.current) {
-        clearTimeout(saveTimer.current);
-        saveTimer.current = null;
-      }
-      if (dirtyRef.current) {
-        dirtyRef.current = false;
-        void saveCellCode(cellId, codeRef.current);
-      }
-    };
-  }, [cellId]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || !runtime.prepareNear) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          runtime.prepareNear?.();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [runtime]);
+    if (near) runtime.prepareNear?.();
+  }, [near, runtime]);
 
   const onChange = useCallback(
     (next: string) => {
       if (next === codeRef.current) return;
-      codeRef.current = next;
-      dirtyRef.current = true;
-      setCode(next);
+      edit(next);
       runtime.prepareOnEdit?.();
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        dirtyRef.current = false;
-        void saveCellCode(cellId, next);
-      }, 400);
     },
-    [cellId, runtime]
+    [codeRef, edit, runtime]
   );
 
   const handleRun = useCallback(async () => {
@@ -105,7 +55,7 @@ export default function CodeCell({
     setRunning(true);
     await run(codeRef.current, { ns: ns ?? `cell:${rawCellId.split(":")[0]}` });
     setRunning(false);
-  }, [ns, rawCellId, run, running]);
+  }, [codeRef, ns, rawCellId, run, running]);
 
   const autoRan = useRef(false);
   useEffect(() => {
@@ -115,17 +65,10 @@ export default function CodeCell({
     }
   }, [autoRun, loaded, handleRun]);
 
-  const handleReset = useCallback(async () => {
-    if (saveTimer.current) {
-      clearTimeout(saveTimer.current);
-      saveTimer.current = null;
-    }
-    dirtyRef.current = false;
-    await resetCellCode(cellId);
-    codeRef.current = starterCode;
-    setCode(starterCode);
+  const handleReset = async () => {
+    await reset();
     setOutputs([]);
-  }, [cellId, starterCode, setOutputs]);
+  };
 
   const lineCount = Math.max(code.split("\n").length, 3);
   const minHeight = Math.min(Math.max(lineCount * 21 + 20, minEditorHeight), 420);

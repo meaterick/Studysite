@@ -21,7 +21,7 @@ export function workspaceTasks(spec: AssignmentSpec): WorkspaceTaskView[] {
     intro: <Intro md={task.instructions} />,
     cells: task.cells.map((c) =>
       c.kind === "code"
-        ? { id: c.id, kind: "code" as const, label: c.label, starter: c.starter }
+        ? { id: c.id, kind: "code" as const, lang: c.lang, label: c.label, starter: c.starter }
         : {
             id: c.id,
             kind: "text" as const,
