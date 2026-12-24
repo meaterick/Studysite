@@ -583,4 +583,105 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ],
     ],
   },
+  "web-todo-app": {
+    "markup-html": [
+      ["  <!-- TODO: 제목을 h1로 바꿉니다. -->\n  <div>할 일</div>", "  <h1>할 일</h1>"],
+      [`  <!-- TODO: form으로 바꾸고, 입력 칸에 보이는 이름표를 붙이고, 버튼을 만듭니다. -->
+  <div id="add-form" class="row">
+    <input id="new-todo" type="text" maxlength="100" autocomplete="off">
+    <div>추가</div>
+  </div>`, `  <form id="add-form" class="row">
+    <label for="new-todo">새 할 일</label>
+    <input id="new-todo" type="text" maxlength="100" autocomplete="off">
+    <button type="submit">추가</button>
+  </form>`],
+      ['  <!-- TODO: 묶음의 역할과 이름을 적습니다. -->\n  <div id="filters" class="row">', '  <div id="filters" class="row" role="group" aria-label="보기">'],
+      ['  <!-- TODO: 바뀔 때마다 낭독기가 읽도록 역할을 적습니다. -->\n  <p id="summary"></p>', '  <p id="summary" role="status"></p>'],
+    ],
+    "markup-css": [
+      ["/* TODO: .row의 요소를 한 줄에 놓고 8px씩 띄웁니다. 좁으면 다음 줄로 넘깁니다. */", ".row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }\n#add-form label { flex-basis: 100%; }"],
+      ["/* TODO: 입력 칸이 남는 너비를 차지하게 합니다. */", "#new-todo { flex: 1; min-width: 0; padding: 0 12px; }"],
+      ["/* TODO: 버튼의 높이를 44px 이상으로 합니다. */", 'button { min-height: 44px; padding: 0 16px; }\n[aria-pressed="true"] { font-weight: 700; }'],
+      ["/* TODO: 목록의 줄을 배치하고, 긴 글의 줄을 바꾸고, 끝낸 일에 취소선을 긋습니다. */", `#todos li { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
+#todos label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#todos button { flex: none; }
+#todos .done span { text-decoration: line-through; }`],
+    ],
+    "state-code": [
+      ["  // TODO: 액션의 종류마다 다음 상태를 만듭니다.\n  return state;", `  const { todos } = state;
+  switch (action.type) {
+    case "added": {
+      const text = action.text.trim();
+      return text === "" ? state : { ...state, todos: [...todos, { id: action.id, text, done: false }] };
+    }
+    case "toggled":
+      return { ...state, todos: todos.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t)) };
+    case "removed":
+      return { ...state, todos: todos.filter((t) => t.id !== action.id) };
+    case "filterChanged":
+      return { ...state, filter: action.filter };
+    case "loaded":
+      return { ...state, todos: action.todos };
+    default:
+      throw new Error(\`모르는 동작: \${action.type}\`);
+  }`],
+      ["  // TODO: 보기에 맞는 것만 고릅니다.\n  return state.todos;", `  if (state.filter === "all") return state.todos;
+  return state.todos.filter((t) => t.done === (state.filter === "done"));`],
+      ['  // TODO: 남은 수를 셉니다.\n  return "";', `  const total = state.todos.length;
+  const left = state.todos.filter((t) => !t.done).length;
+  if (total === 0) return "";
+  return left === 0 ? "모두 끝냈습니다." : \`전체 \${total}개 가운데 \${left}개 남았습니다.\`;`],
+    ],
+    "view-code": [
+      ["  // TODO: 체크 상자, 글, 삭제 버튼을 만들어 넣습니다.", `  const label = document.createElement("label");
+  const check = document.createElement("input");
+  const span = document.createElement("span");
+  const button = document.createElement("button");
+  check.type = "checkbox";
+  check.checked = todo.done;
+  check.addEventListener("change", () => dispatch({ type: "toggled", id: todo.id }));
+  span.textContent = todo.text;
+  label.append(check, " ", span);
+  button.type = "button";
+  button.textContent = "삭제";
+  button.setAttribute("aria-label", \`\${todo.text} 삭제\`);
+  button.addEventListener("click", () => {
+    dispatch({ type: "removed", id: todo.id });
+    input.focus();
+  });
+  li.classList.toggle("done", todo.done);
+  li.append(label, button);`],
+      ["  // TODO: 목록, 요약, 빈 안내, 보기 버튼을 상태에 맞춥니다.", `  const shown = visibleTodos(state);
+  document.querySelector("#todos").replaceChildren(...shown.map(TodoItem));
+  document.querySelector("#summary").textContent = summaryText(state);
+  document.querySelector("#empty").hidden = shown.length > 0;
+  for (const button of document.querySelectorAll("#filters button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.filter === state.filter));
+  }`],
+      ["// TODO: 폼, 목록, 보기 버튼의 이벤트를 등록합니다.", `const input = document.querySelector("#new-todo");
+const newId = () => Math.max(0, ...state.todos.map((t) => t.id)) + 1;
+
+document.querySelector("#add-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  dispatch({ type: "added", id: newId(), text: input.value });
+  input.value = "";
+  input.focus();
+});
+document.querySelector("#filters").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) dispatch({ type: "filterChanged", filter: button.dataset.filter });
+});`],
+    ],
+    "storage-code": [
+      ["  // TODO: 저장된 것을 읽고 모양을 확인합니다.\n  return [];", `  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved?.version !== 1 || !Array.isArray(saved.todos)) return [];
+    return saved.todos.filter((t) => t?.id !== undefined && typeof t.text === "string" && typeof t.done === "boolean");
+  } catch {
+    return [];
+  }`],
+      ["  // TODO: 버전과 함께 저장합니다.", "  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, todos }));"],
+      ["// TODO: 저장된 할 일을 불러오고, 바뀔 때마다 저장합니다.", 'dispatch({ type: "loaded", todos: load() });\nlisteners.push(save);'],
+    ],
+  },
 };

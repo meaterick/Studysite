@@ -4,6 +4,7 @@ import cookiesSessions from "./cookies-sessions";
 import sameOriginCors from "./same-origin-cors";
 import csrfSafeRequests from "./csrf-safe-requests";
 import contentSecurityPolicy from "./content-security-policy";
+import assignment from "./assignment";
 
 export default defineModule({
   slug: "web-security",
@@ -29,4 +30,5 @@ export default defineModule({
     { prompt: "허락하는 헤더가 없는 다른 출처에 GET과 DELETE를 보냈을 때 서버에 도착하는 것이 무엇인지 쓰라." },
     { prompt: "인증과 인가의 차이를 쓰고, 주문 조회 API에서 남의 주문이 보이지 않게 하는 방법을 쓰라." },
   ],
+  assignment,
 });
