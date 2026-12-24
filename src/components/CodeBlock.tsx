@@ -34,6 +34,7 @@ const LANG_LABEL: Record<string, string> = {
   text: "Text",
   // 본문에서 바로 위 코드 셀을 실행했을 때 나오는 출력을 보여 준다(실행되지 않는 블록).
   output: "실행 결과",
+  stdin: "입력",
 };
 
 export default function CodeBlock({
@@ -41,6 +42,7 @@ export default function CodeBlock({
   code,
   action,
   label,
+  footer,
   bare = false,
 }: {
   lang?: string;
@@ -48,6 +50,8 @@ export default function CodeBlock({
   action?: ReactNode;
   /** 머리글의 언어 표시 대신 쓸 문구 */
   label?: string;
+  /** 코드 아래, 같은 테두리 안에 넣을 것 */
+  footer?: ReactNode;
   /** 테두리·머리글 없이 코드만(다른 코드 상자 안에 넣을 때) */
   bare?: boolean;
 }) {
@@ -89,6 +93,7 @@ export default function CodeBlock({
         </div>
       </div>
       {body}
+      {footer}
     </div>
   );
 }

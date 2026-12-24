@@ -141,6 +141,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "c",
+    number: -1,
+    code: "C",
+    title: "C 언어",
+    summary: "컴파일과 자료형, 배열과 문자열, 포인터, 구조체와 동적 메모리, 자료구조와 알고리즘, 여러 파일로 만드는 프로그램.",
+    why: "운영체제, 데이터베이스, 파이썬 실행기와 펌웨어는 대부분 C로 쓰여 있다. 값이 메모리의 어디에 얼마만큼 놓이고 언제 사라지는지 알면, 느리거나 멈추는 프로그램의 원인을 언어와 관계없이 설명할 수 있다.",
+    color: "var(--track-c)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));

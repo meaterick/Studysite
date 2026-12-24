@@ -5,7 +5,7 @@ import CellOutputs from "@/components/assignment/CellOutputs";
 import type { CodeLang, PageParts } from "@/content/types";
 import { composePage, type PageSource } from "@/lib/jsJob";
 import type { OpenPage } from "@/lib/jsRunner";
-import type { NotebookOutput } from "@/lib/notebook";
+import { appendOutput, type NotebookOutput } from "@/lib/notebook";
 
 const MIN_HEIGHT = 72;
 const MAX_HEIGHT = 420;
@@ -35,14 +35,6 @@ export function useLivePage(lang: CodeLang, code: string, given: PageParts | und
     return () => clearTimeout(timer);
   }, [lang, code, given, ready]);
   return page;
-}
-
-function append(outputs: NotebookOutput[], added: NotebookOutput): NotebookOutput[] {
-  const last = outputs.at(-1);
-  if (last?.type === "stream" && added.type === "stream" && last.name === added.name) {
-    return [...outputs.slice(0, -1), { ...last, text: `${last.text}\n${added.text}` }];
-  }
-  return [...outputs, added];
 }
 
 const sameButCss = (a: PageSource, b: PageSource) => a.html === b.html && JSON.stringify(a.scripts) === JSON.stringify(b.scripts);
@@ -91,7 +83,7 @@ export default function PagePreview({
       let tall = MIN_HEIGHT;
       let visible = false;
       const add = (output: NotebookOutput) => {
-        collected = append(collected, output);
+        collected = appendOutput(collected, output);
         if (visible) setOutputs(collected);
       };
       const open = openPage(hostRef.current, page, {

@@ -6,6 +6,7 @@ import type { CodeLang } from "@/content/types";
 import Icon from "./Icon";
 import { CODE_RUNTIMES } from "@/lib/codeRuntime";
 import { loadCellCode } from "@/lib/codeStore";
+import { StaticProgramInput } from "./ProgramInput";
 import { useUserScope } from "./UserScope";
 
 // 편집기와 실행 환경 연동 로직은 별도 청크로 분리해, 학습자가 편집·실행을
@@ -22,7 +23,7 @@ const CodeCell = lazy(loadCodeCell);
  * 깜빡이기 때문이다. 화면 근처에 오면 편집기 청크만 미리 받아 두어 전환을 빠르게 하고,
  * 전환하는 동안에도 같은 정적 블록을 대체 화면으로 써서 모양이 바뀌지 않게 한다.
  */
-export default function LazyCodeCell({ cellId, starterCode, lang = "python" }: { cellId: string; starterCode: string; lang?: CodeLang }) {
+export default function LazyCodeCell({ cellId, starterCode, stdin, lang = "python" }: { cellId: string; starterCode: string; stdin?: string; lang?: CodeLang }) {
   const uid = useUserScope();
   const [active, setActive] = useState(false);
   const [autoRun, setAutoRun] = useState(false);
@@ -66,6 +67,7 @@ export default function LazyCodeCell({ cellId, starterCode, lang = "python" }: {
       lang={lang}
       label={`${CODE_RUNTIMES[lang].label} · ${saved ? "내가 수정한 코드" : "편집·실행 가능"}`}
       code={saved ?? starterCode}
+      footer={stdin !== undefined && <StaticProgramInput text={stdin} />}
       action={
         <>
           <button type="button" onClick={() => open(false)} disabled={active} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
@@ -83,7 +85,7 @@ export default function LazyCodeCell({ cellId, starterCode, lang = "python" }: {
   if (active) {
     return (
       <Suspense fallback={staticBlock}>
-        <CodeCell cellId={cellId} starterCode={starterCode} lang={lang} autoRun={autoRun} />
+        <CodeCell cellId={cellId} starterCode={starterCode} stdin={stdin} lang={lang} autoRun={autoRun} />
       </Suspense>
     );
   }

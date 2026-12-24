@@ -1,4 +1,4 @@
-import { css, defineExercises, html, js, md } from "../../../kit";
+import { css, defineExercises, js, md } from "../../../kit";
 
 export default defineExercises([
   {

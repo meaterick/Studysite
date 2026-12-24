@@ -49,6 +49,8 @@ const MAX_CORE_MINUTES_BY_TRACK: Partial<Record<TrackId, number>> = { programmin
 // ─── 글 검사 ────────────────────────────────────────────────────────────────
 
 function checkTex(tex: string, context: string) {
+  // 줄을 바꾸는 \\ 뒤에 글자가 바로 붙으면, md 템플릿에 역슬래시를 두 번 적어 명령이 글자로 보이는 실수다.
+  if (/\\\\[A-Za-z,]/.test(tex) && !tex.includes("\\begin{")) fail(`${context}: 역슬래시가 두 겹인 수식 "${tex.slice(0, 60)}" — md 템플릿 안에서는 하나만 적습니다`);
   try {
     katex.renderToString(tex, { throwOnError: true, strict: "ignore" });
   } catch (e) {
@@ -92,6 +94,9 @@ function checkInline(text: string, context: string) {
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
   const withoutCode = text.replace(INLINE_CODE, "");
+  // 표의 칸에 적은 \| 는 | 로 바뀐다. 코드 조각에 역슬래시가 남아 있으면 두 번 적은 것이다.
+  const slash = text.match(/`[^`\n]*\\\|[^`\n]*`/);
+  if (slash && !slash[0].includes("$")) fail(`${context}: 코드 조각에 남은 역슬래시 "${slash[0].slice(0, 60)}"`);
   while ((m = mathRe.exec(withoutCode))) checkTex(m[1], context);
   // 넓이·부피 단위(m², cm³ 등)는 수식이 아니다.
   const stripped = withoutCode.replace(/\$[^$\n]+\$/g, "").replace(/(?:k|c|m)?m[²³]/g, "");
@@ -293,8 +298,9 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       cellIds.add(cell.id);
       if (cell.kind === "code") {
         if (!cell.starter.trim()) fail(`${tctx} ${cell.id}: 시작 코드가 비어 있음`);
-        // 웹 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
+        // 웹과 C 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
         if (isWebLang(cell.lang) && !/^[\w-]+\.(html|css|js)$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: 웹 셀의 label은 파일 이름(예: app.js)이어야 함`);
+        if (cell.lang === "c" && !/^[\w-]+\.[ch]$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: C 셀의 label은 파일 이름(예: ledger.c)이어야 함`);
       } else {
         if (!cell.prompt.trim()) fail(`${tctx} ${cell.id}: 답안 안내(prompt)가 비어 있음`);
         checkInline(cell.prompt, `${tctx} ${cell.id}`);
@@ -304,8 +310,10 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       }
     }
   }
-  const langs = new Set(spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [isWebLang(c.lang)] : [])));
-  if (langs.size > 1) fail(`${ctx}: 웹 셀과 Python 셀을 한 과제에 섞을 수 없음`);
+  const codeCells = spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [c] : []));
+  if (new Set(codeCells.map((c) => (isWebLang(c.lang) ? "web" : (c.lang ?? "python")))).size > 1) fail(`${ctx}: 웹 셀, C 셀, Python 셀을 한 과제에 섞을 수 없음`);
+  const names = codeCells.flatMap((c) => (c.lang === "c" ? [c.label] : []));
+  if (new Set(names).size !== names.length) fail(`${ctx}: C 셀의 파일 이름이 중복`);
   const rubricIds = new Set<string>();
   let sum = 0;
   for (const c of spec.rubric) {

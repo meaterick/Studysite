@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { linear, mono } from "./chart";
-import { ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider } from "./controls";
+import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
 import {
   BUBBLE_PARENT,
   COOKIE_REQUESTS,
@@ -32,41 +32,6 @@ import {
 } from "./webSimulations";
 
 const fmt = (value: number, digits = 0) => new Intl.NumberFormat("ko-KR", { maximumFractionDigits: digits }).format(value);
-
-const thClass = "px-1 py-1.5 font-sans font-medium text-ink-muted [overflow-wrap:normal] sm:px-2";
-const rowClass = "border-b border-[var(--border-hairline)] last:border-0";
-
-/** 한 걸음씩 진행하는 실험의 단추 */
-function StepButtons({ onNext, onReset, done }: { onNext: () => void; onReset: () => void; done: boolean }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={done}
-        className="rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45"
-      >
-        다음 단계
-      </button>
-      <button type="button" onClick={onReset} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">
-        처음부터
-      </button>
-    </div>
-  );
-}
-
-/** 지금 실행한 줄을 표시하는 코드 */
-function CodeLines({ lines, active, label }: { lines: string[]; active: number | null; label: string }) {
-  return (
-    <ol aria-label={label} className="overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card-2)] py-2 font-mono text-xs leading-6 text-ink">
-      {lines.map((line, i) => (
-        <li key={i} aria-current={i === active ? "step" : undefined} className="min-w-max whitespace-pre border-l-[3px] px-3" style={i === active ? { borderColor: colors.orange, background: cardBg } : { borderColor: "transparent" }}>
-          {line || " "}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 // ─── 1. 첫 화면이 나오기까지 ─────────────────────────────────────────────
 

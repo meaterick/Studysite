@@ -22,7 +22,7 @@ export type CalloutTone = "info" | "warn" | "example" | "quote" | "tip" | "task"
 
 // ─── 커리큘럼 계층: 트랙 → 모듈 → 레슨 ────────────────────────────────────────
 
-export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded" | "os" | "web";
+export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded" | "os" | "web" | "c";
 
 export interface Reference {
   title: string;
@@ -77,6 +77,12 @@ export interface Exercise {
    * 이 값이 있거나 lang이 html·css면 편집기 아래에 화면을 함께 보여 주고, 없는 JavaScript 실습은 출력만 확인한다.
    */
   page?: PageParts;
+  /** 입력을 읽는 C 프로그램을 실행할 때 입력 칸에 미리 적어 둘 글. 채점에는 쓰지 않는다. */
+  stdin?: string;
+  /** main이 인자를 받는 C 프로그램을 실행할 때 실행 인자 칸에 미리 적어 둘 글(빈칸으로 나눈다). 채점에는 쓰지 않는다. */
+  args?: string;
+  /** 시작 코드에 오류나 경고를 일부러 넣었는지(찾아 고치는 실습). 컴파일되지 않아도 된다. 콘텐츠 검사에만 쓴다. */
+  faulty?: boolean;
   /** 단계별 힌트(2개 이상, 앞에서부터 하나씩 공개) */
   hints: string[];
   /** 모범 답안. 모든 항목을 통과했거나 힌트를 모두 본 뒤 한 번 이상 채점했을 때만 공개한다. */
@@ -253,6 +259,8 @@ export interface AssignmentSource {
   challenges: Exercise[];
   /** 코드 셀에서 /course/<모듈 slug>.md 경로로 이 사이트의 학습 자료를 읽을 수 있게 한다(RAG 과제) */
   provideCourseDocs?: boolean;
+  /** C 프로젝트의 입력 칸에 처음 적어 두는 글 */
+  stdin?: string;
   /** 채점 참고(운영자 채점 화면에만 보인다): 기대하는 수치, 우수 답안의 조건, 감점 기준 */
   gradingNotes?: string;
 }

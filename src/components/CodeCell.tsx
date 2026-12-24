@@ -7,12 +7,14 @@ import { useNearScreen } from "@/lib/useNearScreen";
 import { useSavedCode } from "@/lib/useSavedCode";
 import CellOutputs from "./assignment/CellOutputs";
 import CodeEditor from "./editor/CodeEditor";
+import ProgramInput, { useProgramInput } from "./ProgramInput";
 import { useUserScope } from "./UserScope";
 import Icon from "./Icon";
 
 export default function CodeCell({
   cellId: rawCellId,
   starterCode,
+  stdin,
   lang = "python",
   ns,
   autoRun = false,
@@ -21,6 +23,8 @@ export default function CodeCell({
 }: {
   cellId: string;
   starterCode: string;
+  /** 입력을 읽는 프로그램의 입력 칸에 미리 적어 둘 글 */
+  stdin?: string;
   lang?: CodeLang;
   /** 같은 ns의 Python 셀끼리 변수를 공유한다. 생략하면 본문의 셀이 함께 쓰는 이름공간 */
   ns?: string;
@@ -31,8 +35,10 @@ export default function CodeCell({
 }) {
   const uid = useUserScope();
   const runtime = CODE_RUNTIMES[lang];
-  const { status, outputs, setOutputs, run } = useCodeRun(runtime);
+  const { status, outputs, setOutputs, run } = useCodeRun(runtime.run);
   const { code, codeRef, loaded, edit, reset } = useSavedCode(`${uid}::${rawCellId}`, starterCode);
+  const program = useProgramInput(lang, code, stdin);
+  const programInput = program.options;
   const [running, setRunning] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const near = useNearScreen(containerRef, "200px");
@@ -53,9 +59,9 @@ export default function CodeCell({
   const handleRun = useCallback(async () => {
     if (running) return;
     setRunning(true);
-    await run(codeRef.current, { ns: ns ?? `cell:${rawCellId.split(":")[0]}` });
+    await run(codeRef.current, { ns: ns ?? `cell:${rawCellId.split(":")[0]}`, ...programInput });
     setRunning(false);
-  }, [codeRef, ns, rawCellId, run, running]);
+  }, [codeRef, ns, programInput, rawCellId, run, running]);
 
   const autoRan = useRef(false);
   useEffect(() => {
@@ -104,6 +110,7 @@ export default function CodeCell({
           {code}
         </pre>
       )}
+      {loaded && <ProgramInput program={program} onRun={() => void handleRun()} />}
       <CellOutputs outputs={outputs} status={status} />
     </div>
   );

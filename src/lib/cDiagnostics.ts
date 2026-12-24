@@ -34,6 +34,7 @@ type Explain = (m: RegExpMatchArray, d: CDiagnostic) => string;
 
 /** 앞에서부터 처음 맞는 규칙을 쓴다. */
 const RULES: [RegExp, Explain][] = [
+  [/^expected ';' in 'for' statement/, () => "for의 괄호 안은 쉼표가 아니라 세미콜론(;) 두 개로 나눕니다."],
   [/^expected ';'/, () => "문장 끝에 세미콜론(;)이 빠졌습니다."],
   [
     /^expected '\}'/,
@@ -42,7 +43,10 @@ const RULES: [RegExp, Explain][] = [
       return open ? `${open.line}번째 줄에서 연 중괄호 {를 닫지 않았습니다.` : "닫는 중괄호 }가 빠졌습니다.";
     },
   ],
-  [/^expected '\)'/, () => "닫는 괄호 )가 빠졌습니다."],
+  [
+    /^expected '\)'/,
+    (_, d) => (/\b(?:and|or|not)\b/.test(d.source.replace(/"[^"]*"/g, "")) ? "C에서는 and, or, not 대신 &&, ||, !를 씁니다." : "닫는 괄호 )가 빠졌습니다."),
+  ],
   [/^expected '\]'/, () => "닫는 대괄호 ]가 빠졌습니다."],
   [/^extraneous closing brace/, () => "짝이 없는 닫는 중괄호 }가 있습니다."],
   [/^function definition is not allowed here/, () => "함수 안에서 다른 함수를 정의했습니다. 앞 함수를 닫는 }가 빠지지 않았는지 확인하십시오."],
@@ -59,7 +63,9 @@ const RULES: [RegExp, Explain][] = [
       return header ? needsHeader(m[1], header) : `'${m[1]}'에 필요한 헤더를 #include 하지 않았습니다.`;
     },
   ],
+  [/^call to undeclared function 'gets'/, () => "gets는 배열의 크기를 알 수 없어 C 표준에서 빠졌습니다. fgets를 씁니다."],
   [/^call to undeclared function '(.+?)'/, (m) => `함수 '${m[1]}'의 선언이 없습니다. 철자가 맞는지, 부르는 곳보다 앞에 있는지 확인하십시오.`],
+  [/^(?:use of undeclared identifier|unknown type name) 'string'/, () => "C에는 string이라는 자료형이 없습니다. char 배열이나 char *를 씁니다."],
   [
     /^(use of undeclared identifier|unknown type name) '(.+?)'/,
     (m) => {
@@ -73,6 +79,7 @@ const RULES: [RegExp, Explain][] = [
   [/^too (few|many) arguments to function call, expected (\d+), have (\d+)/, (m) => `함수가 받는 값은 ${m[2]}개인데 ${m[3]}개를 넘겼습니다.`],
   [/^too few arguments to function call/, () => "함수에 넘긴 값이 모자랍니다."],
   [/^too many arguments to function call/, () => "함수에 넘긴 값이 너무 많습니다."],
+  [/^incompatible pointer to integer conversion .* 'char' with an expression of type 'char\[\d+\]'/, () => "글자 하나는 큰따옴표가 아니라 작은따옴표로 감쌉니다."],
   [/^incompatible (integer to pointer|pointer to integer) conversion/, () => "정수와 포인터를 섞어 썼습니다. 주소가 필요하면 &를, 가리키는 값이 필요하면 *를 붙입니다."],
   [/^incompatible function pointer types/, () => "함수 포인터와 함수의 인자나 반환형이 다릅니다."],
   [/^incompatible pointer types/, () => "가리키는 자료형이 서로 다른 포인터입니다."],
@@ -81,6 +88,8 @@ const RULES: [RegExp, Explain][] = [
   [/^member reference type '.+?' is not a pointer/, () => "포인터가 아니므로 -> 대신 .을 써야 합니다."],
   [/^member reference base type/, () => "구조체가 아닌 값에서 멤버를 찾았습니다."],
   [/^no member named '(.+?)' in '(.+?)'/, (m) => `'${m[2]}'에 없는 멤버 '${m[1]}'입니다.`],
+  [/^redefinition of parameter '(.+?)'/, (m) => `매개변수 '${m[1]}'의 이름이 두 번 나옵니다.`],
+  [/^typedef redefinition/, () => "같은 이름의 typedef가 두 번 나옵니다. 헤더가 두 번 들어왔다면 헤더에 #ifndef 가드를 적으십시오."],
   [/^redefinition of '(.+?)'/, (m) => `'${m[1]}'의 정의가 두 번 나옵니다.`],
   [/^conflicting types for '(.+?)'/, (m) => `'${m[1]}'의 자료형이 앞에서 선언한 것과 다릅니다.`],
   [/const-qualified type|^read-only variable is not assignable/, () => "const로 선언한 값은 바꿀 수 없습니다."],
@@ -93,25 +102,82 @@ const RULES: [RegExp, Explain][] = [
   [/^non-void function does not return a value/, () => "값을 돌려주어야 하는 함수가 return 없이 끝날 수 있습니다."],
   [/^(?:assigning to|initializing|passing|returning) '.+?' (?:from|with|to|from a).*incompatible/, () => "자료형이 서로 맞지 않습니다."],
   [/^variable '(.+?)' is (?:used )?uninitialized/, (m) => `변수 '${m[1]}'에 값을 넣기 전에 읽었습니다.`],
+  [/^chained comparison '(.+?)'/, () => "비교를 두 번 이어 적을 수 없습니다. 0 < x < 10은 0 < x && x < 10으로 나누어 적습니다."],
   [/^using the result of an assignment as a condition/, () => "조건에 =를 썼습니다. 같은지 비교하려면 ==를 씁니다."],
   [/^(?:operator )?'?(\S+?)'? has lower precedence than '?(\S+?)'?;/, (m) => `${m[2]} 연산을 ${m[1]} 연산보다 먼저 계산합니다. 원하는 순서대로 괄호를 치십시오.`],
   [/^(?:while loop|for loop|if statement) has empty body/, () => "조건 바로 뒤에 세미콜론(;)이 있어 본문이 비었습니다."],
   [/^(?:equality|relational) comparison result unused/, () => "비교한 결과를 쓰지 않습니다. 값을 넣으려면 ==가 아니라 =를 씁니다."],
-  [/^expression result unused/, () => "계산한 결과를 어디에도 넣지 않았습니다."],
-  [/^format specifies type '(.+?)' but the argument has type '(.+?)'/, (m) => `printf의 서식과 넘긴 값의 자료형이 다릅니다(서식 ${m[1]}, 넘긴 값 ${m[2]}).`],
-  [/^more '%' conversions than data arguments/, () => "printf의 서식보다 넘긴 값이 적습니다."],
-  [/^data argument not used by format string/, () => "printf에 넘긴 값이 서식보다 많습니다."],
+  [
+    /^expression result unused/,
+    (_, d) => (/^\s*[A-Za-z_]\w*\s*;/.test(d.source) ? "이름만 적으면 아무 일도 하지 않습니다. 함수를 부르려면 이름 뒤에 ()를 적습니다." : "계산한 결과를 어디에도 넣지 않았습니다."),
+  ],
+  [
+    /^format specifies type '(.+?)' but the argument has type '(.+?)'/,
+    (m) => {
+      const [wanted, given] = [m[1], m[2]].map((type) => type.replace("__size_t", "size_t"));
+      if (wanted.endsWith("*") && wanted !== "char *") return `scanf의 서식과 넘긴 주소가 맞지 않습니다(서식 ${wanted}, 넘긴 값 ${given}). 변수 이름 앞에 &를 붙였는지, 서식과 변수의 자료형이 같은지 확인하십시오.`;
+      const more = given === "size_t" ? " size_t는 %zu로 출력합니다." : given.includes("(*)[") ? " 배열 이름은 그대로 주소가 되므로 &를 붙이지 않습니다." : "";
+      return `서식과 넘긴 값의 자료형이 다릅니다(서식 ${wanted}, 넘긴 값 ${given}).${more}`;
+    },
+  ],
+  [/^(?:incomplete format specifier|invalid conversion specifier)/, () => "서식의 % 뒤에 쓸 수 없는 글자가 있습니다. %를 그대로 출력하려면 %%로 적습니다."],
+  [/^format string is not a string literal/, () => "서식 자리에 변수를 넘겼습니다. 서식은 따옴표로 적어 printf(\"%s\", 변수)처럼 씁니다."],
+  [/^more '%' conversions than data arguments/, () => "서식의 %보다 넘긴 값이 적습니다."],
+  [/^data argument not used by format string/, () => "넘긴 값이 서식의 %보다 많습니다."],
+  [/^'(\w+)' will always overflow; destination buffer has size (\d+), but the source string has length (\d+)/, (m) => `${m[1]}로 옮길 문자열은 끝의 '\\0'까지 ${m[3]}바이트인데 받을 배열은 ${m[2]}바이트입니다.`],
+  [/^'(\w+)' will always overflow; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}로 ${m[3]}바이트를 옮기는데 받을 곳은 ${m[2]}바이트입니다.`],
+  [/^'(\w+)' size argument is too large; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}에 넘긴 크기는 ${m[3]}인데 받을 배열은 ${m[2]}바이트입니다.`],
+  [/^attempt to call free on non-heap object '(.+?)'/, (m) => `'${m[1]}'은 malloc으로 받은 메모리가 아니므로 free에 넘길 수 없습니다.`],
   [/^array index (\S+) is (?:past the end|before the beginning) of/, (m) => `배열 범위를 벗어난 번호(${m[1]})입니다.`],
   [/^implicit conversion from '(.+?)' to '(.+?)' changes value from (\S+) to (\S+)/, (m) => `${m[2]}에 들어가지 않는 값이라 바뀌어 저장됩니다(${m[3]} → ${m[4]}).`],
   [/^shift count (?:>=|is negative)/, () => "시프트하는 칸 수가 자료형의 비트 수를 벗어났습니다."],
   [/^all paths through this function will call itself/, () => "이 함수는 어떤 경우에도 자기 자신을 다시 부릅니다. 끝나는 조건이 필요합니다."],
+  [/^result of comparison against a string literal/, () => "문자열의 내용은 ==로 비교할 수 없습니다. strcmp(a, b) == 0으로 비교합니다."],
+  [/^array comparison always evaluates to/, () => "배열끼리 비교하면 내용이 아니라 놓인 자리를 비교합니다. 원소마다 비교하십시오."],
+  [/^sizeof on array function parameter/, () => "매개변수로 받은 배열의 sizeof는 포인터 하나의 크기입니다. 원소의 개수를 따로 넘겨받으십시오."],
+  [/^adding '.+?' to a string does not append/, () => "문자열에 +를 쓰면 이어 붙지 않고 시작하는 자리만 옮겨집니다. 이어 붙이려면 snprintf를 씁니다."],
+  [/^left operand of comma operator has no effect/, () => "쉼표 왼쪽의 값은 버려집니다. 2차원 배열은 grid[1][2]처럼 대괄호를 따로 적습니다."],
+  [/^multi-character character constant/, () => "작은따옴표 안에는 글자 하나만 적습니다. 문자열은 큰따옴표로 감쌉니다."],
+  [/^character too large for enclosing character literal/, () => "char 하나에 담을 수 없는 글자입니다. 한글은 3바이트이므로 큰따옴표로 감싸 문자열로 적습니다."],
+  [/^excess elements in array initializer/, () => "배열의 크기보다 많은 값을 적었습니다."],
+  [/^initializer-string for char array is too long/, () => "문자열이 배열보다 깁니다. 끝의 '\\0'까지 담을 크기가 필요합니다."],
+  [/^variable-sized object may not be initialized/, () => "크기를 변수로 정한 배열에는 처음 값을 적을 수 없습니다. 반복문으로 넣거나 크기를 숫자로 적습니다."],
+  [/^address of stack memory associated with (?:local variable|parameter) '(.+?)' returned/, (m) => `함수가 끝나면 사라지는 변수 '${m[1]}'의 주소를 돌려줍니다.`],
+  [/^(?:multiple unsequenced modifications to|unsequenced modification and access to) '(.+?)'/, (m) => `한 식에서 '${m[1]}'의 값을 바꾸면서 또 바꾸거나 읽습니다. 계산 순서가 정해져 있지 않으므로 문장을 나누십시오.`],
+  [/^duplicate case value/, () => "값이 같은 case가 두 번 나옵니다."],
+  [/^expression is not an integer constant expression/, () => "이 자리에는 변수를 쓸 수 없습니다. 숫자나 #define, enum으로 만든 상수를 적습니다."],
+  [/^'(break|continue)' statement not in/, (m) => (m[1] === "break" ? "break는 반복문이나 switch 안에서만 쓸 수 있습니다." : "continue는 반복문 안에서만 쓸 수 있습니다.")],
+  [/^(?:division|remainder) by zero is undefined/, () => "0으로 나눕니다."],
+  [/^type specifier missing/, () => "이름 앞에 자료형이 없습니다."],
+  [/^cannot take the address of an rvalue/, () => "변수가 아닌 값에는 &를 붙일 수 없습니다."],
+  [/^called object type '.+?' is not a function/, () => "함수가 아닌 값 뒤에 괄호를 적었습니다. 곱하기라면 *를 적습니다."],
+  [/^(?:variable has incomplete type|incomplete definition of type) '(.+?)'/, (m) => `'${m[1]}'의 멤버를 알 수 없습니다. 구조체의 정의를 먼저 적거나 정의가 있는 헤더를 #include 하십시오.`],
+  [/discards qualifiers$/, () => "const로 보호한 값의 주소를 const가 없는 포인터에 넣습니다. 포인터에도 const를 붙이십시오."],
+  [/^ISO C does not allow indirection on operand of type 'void \*'|^argument type 'void' is incomplete/, () => "void *가 가리키는 값은 바로 읽을 수 없습니다. 자료형이 있는 포인터에 먼저 넣으십시오."],
+  [/^(?:\d+ )?enumeration values? .*not handled in switch/, () => "열거형의 값 가운데 case가 없는 것이 있습니다."],
+  [/^unterminated conditional directive/, () => "#if, #ifdef, #ifndef를 닫는 #endif가 없습니다."],
+  [/^'(.+?)' macro redefined/, (m) => `매크로 '${m[1]}'의 정의가 두 번 나옵니다.`],
+  [/^unexpected ';' before/, () => "식 가운데에 세미콜론(;)이 있습니다. #define의 끝에 세미콜론을 적지 않았는지 확인하십시오."],
+  [/^'size' argument to memset is '0'/, () => "memset에는 배열, 채울 값, 바이트 수를 차례로 넘깁니다. 뒤의 두 값이 바뀌었습니다."],
+  [/^logical not is only applied to the left hand side/, () => "비교보다 !를 먼저 계산합니다. !=를 쓰거나 !(a == b)처럼 괄호를 치십시오."],
+  [/^result of comparison of constant .+? is always (true|false)/, (m) => `이 비교는 언제나 ${m[1] === "true" ? "참" : "거짓"}입니다.`],
+  [
+    /^use of logical '(.+?)' with constant operand/,
+    (m) => `${m[1]}의 한쪽이 숫자 하나입니다. ${m[1] === "||" ? "a == 1 || a == 2" : "a > 1 && a < 9"}처럼 양쪽에 비교를 적고, 비트를 확인하는 것이라면 ${m[1][0]} 하나를 씁니다.`,
+  ],
+  [/^(?:unexpected )?character <U\+/, () => "코드에 쓸 수 없는 글자가 있습니다. 둥근 따옴표(“ ”)나 전각 기호라면 키보드로 다시 적으십시오."],
+  [/^return type of 'main' is not 'int'/, () => "main의 반환형은 int여야 합니다."],
+  [/^overflow in expression; result is \S+ with type '(.+?)'/, (m) => `계산한 결과가 ${m[1]}의 범위를 벗어납니다. 숫자 뒤에 LL을 붙이면 long long으로 계산합니다.`],
+  [/^invalid suffix '(.+?)' on integer constant/, (m) => `숫자 뒤에 쓸 수 없는 글자(${m[1]})가 있습니다. 이름은 숫자로 시작할 수 없습니다.`],
+  [/^omitting the parameter name/, () => "함수를 정의할 때는 매개변수의 이름도 적습니다."],
   [/^static assertion failed/, () => "_Static_assert의 조건이 거짓입니다."],
+  [/^duplicate symbol: (\S+)/, (m) => `'${m[1]}'의 정의가 두 파일에 있습니다. 정의는 .c 파일 하나에만 두고 헤더에는 선언만 적으십시오.`],
   [
     /undefined symbol: (\S+)/,
     (m) =>
       /^(?:main|__main_void|__original_main|__main_argc_argv)$/.test(m[1])
         ? "main 함수가 없습니다. 프로그램은 int main(void)에서 시작합니다."
-        : `함수 '${m[1]}'의 본문이 없습니다. 선언만 하지 않았는지, 이름이 같은지 확인하십시오.`,
+        : `'${m[1]}'의 정의가 없습니다. 선언만 하지 않았는지, 이름이 같은지, 다른 파일에서 static으로 감추지 않았는지 확인하십시오.`,
   ],
 ];
 
@@ -167,9 +233,12 @@ function trimSource(source: string): string {
   return `    ${code.slice(indent)}\n    ${marker.slice(indent)}`;
 }
 
+/** 학습자가 쓴 파일(sources) 안의 자리. 파일이 하나면 줄 번호만 적는다. */
+export const cPlace = (file: string, line: number, sources: string[]) => `${sources.length > 1 ? `${file} ` : ""}${line}번째 줄`;
+
 /** 화면에 보일 글: 줄 번호와 우리말 설명, 문제가 난 자리, clang 원문. 줄 번호는 학습자의 코드일 때만 적는다. */
-export function formatCDiagnostic(d: CDiagnostic, answerFile: string): string {
-  const where = d.file === answerFile ? `${d.line}번째 줄` : d.file ? "채점 코드" : "연결 단계";
+export function formatCDiagnostic(d: CDiagnostic, sources: string[]): string {
+  const where = sources.includes(d.file) ? cPlace(d.file, d.line, sources) : d.file ? "채점 코드" : "연결 단계";
   const label = d.severity === "warning" ? `경고 · ${where}` : where;
   const explained = explainCDiagnostic(d);
   const source = trimSource(d.source);

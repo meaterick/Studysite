@@ -180,6 +180,7 @@ try {
   assert.ok(fieldsHtml.includes("전자기학"), "public /fields lists electromagnetism as 1st-class field");
   assert.ok(fieldsHtml.includes("운영체제"), "public /fields lists operating systems as 1st-class field");
   assert.ok(fieldsHtml.includes("웹 개발"), "public /fields lists web development as 1st-class field");
+  assert.ok(fieldsHtml.includes("C 언어"), "public /fields lists the C language as 1st-class field");
 
   const searchRes = await request("/api/search?q=UART");
   assert.equal(searchRes.status, 200);
@@ -189,6 +190,8 @@ try {
   assert.ok(osSearch.results.some((r) => r.href.includes("/learn/os/")), "search API returns operating systems lesson");
   const webSearch = await (await request("/api/search?q=CORS")).json();
   assert.ok(webSearch.results.some((r) => r.href.includes("/learn/web/")), "search API returns web development lesson");
+  const cSearch = await (await request("/api/search?q=malloc")).json();
+  assert.ok(cSearch.results.some((r) => r.href.includes("/learn/c/")), "search API returns C language lesson");
 
   // Unauthenticated access to private learning lessons and non-whitelisted images is blocked.
   assert.equal((await request("/learn/data/numpy/numpy-arrays")).status, 307);
@@ -276,6 +279,10 @@ try {
   assert.ok(webLesson.includes("통과 조건"), "a web lesson renders its labs with their pass conditions");
   const webProject = await (await request("/learn/web/web-security/project", { cookie: cookies.member, ip: memberIp })).text();
   assert.ok(webProject.includes("index.html") && webProject.includes("app.js"), "the web project shows its files by name");
+  const cLesson = await (await request("/learn/c/c-pointers/c-address-pointer", { cookie: cookies.member, ip: memberIp })).text();
+  assert.ok(cLesson.includes("통과 조건"), "a C lesson renders its labs with their pass conditions");
+  const cProject = await (await request("/learn/c/c-programs/project", { cookie: cookies.member, ip: memberIp })).text();
+  assert.ok(cProject.includes("ledger.h") && cProject.includes("storage.c"), "the C project shows its files by name");
 
   // 모든 화면(이전 주소 포함): 관리자만 열 수 있다.
   const views = ["overview", "incidents", "rules", "events", "events&source=nginx", "events&source=ssh", "posture", "automation", "blocked", "alerts", "host", "edge", "ssh"];

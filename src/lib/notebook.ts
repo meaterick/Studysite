@@ -7,11 +7,22 @@ export type AssignmentSpec = Pick<AssignmentSource, "tasks">;
 // 검증)가 같은 규칙을 쓰도록 이 파일은 React·Node 의존성 없이 순수 함수만 둔다.
 
 export type NotebookOutput =
-  | { type: "stream"; name: "stdout" | "stderr"; text: string }
+  /** stdin은 프로그램이 읽어 간 입력이다. 출력 사이에 이어서 보여 준다. */
+  | { type: "stream"; name: "stdout" | "stderr" | "stdin"; text: string }
   | { type: "result"; text: string }
   | { type: "error"; text: string }
   /** base64로 인코딩한 PNG (matplotlib 그림) */
-  | { type: "image"; data: string };
+  | { type: "image"; data: string }
+  /** 프로그램이 만들거나 고친 파일 */
+  | { type: "file"; name: string; text: string };
+
+/** 실행 결과에 새 조각을 더한다. 같은 곳으로 잇달아 나온 글은 한 덩어리로 합친다. 줄바꿈은 글에 들어 있다. */
+export function appendOutput(outputs: NotebookOutput[], added: NotebookOutput): NotebookOutput[] {
+  const last = outputs.at(-1);
+  return last?.type === "stream" && added.type === "stream" && last.name === added.name
+    ? [...outputs.slice(0, -1), { ...last, text: last.text + added.text }]
+    : [...outputs, added];
+}
 
 export interface NotebookCell {
   id: string;
@@ -118,7 +129,8 @@ function sanitizeOutputs(raw: unknown): NotebookOutput[] | undefined {
     if (textBudget <= 0) continue;
     const text = clampText(item.text, textBudget);
     textBudget -= text.length;
-    if (item.type === "stream") out.push({ type: "stream", name: item.name === "stderr" ? "stderr" : "stdout", text });
+    if (item.type === "stream") out.push({ type: "stream", name: item.name === "stderr" || item.name === "stdin" ? item.name : "stdout", text });
+    else if (item.type === "file") out.push({ type: "file", name: clampText(item.name, 100), text });
     else if (item.type === "result") out.push({ type: "result", text });
     else if (item.type === "error") out.push({ type: "error", text });
   }

@@ -63,7 +63,7 @@ export default function PredictItem({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
-  const { status, outputs, run } = useCodeRun(CODE_RUNTIMES[lang]);
+  const { status, outputs, run } = useCodeRun(CODE_RUNTIMES[lang].run);
   const solved = !!state?.correct && !retrying;
   const revealed = !retrying && (solved || !!state?.revealed);
 

@@ -60,9 +60,10 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
 
   const lineCount = Math.max(cell.source.split("\n").length, 3);
   const minHeight = Math.min(Math.max(lineCount * 21 + 20, 96), 400);
-  const web = isWebLang(lang);
+  // 웹과 C 프로젝트의 칸은 파일 하나다. 모든 칸을 함께 실행하므로 셀 번호가 없고, C는 실행 단추도 과제마다 하나다(ProjectProgram).
+  const file = lang !== "python";
   // HTML과 CSS는 입력하는 대로 화면에 반영되므로 실행 단추도 실행 상태도 없다.
-  const live = web && lang !== "javascript";
+  const live = isWebLang(lang) && lang !== "javascript";
   const state = !cell.executedAt
     ? { text: "실행 전", cls: "text-ink-muted" }
     : cell.stale
@@ -75,8 +76,8 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
     <div ref={ref} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
-          {!web && <span className="font-mono text-ink-muted">[{execCount ?? " "}]</span>}
-          <span className={`truncate font-medium text-ink-secondary ${web ? "font-mono" : ""}`}>{label ?? (cell.custom ? "추가한 코드 셀" : "코드")}</span>
+          {!file && <span className="font-mono text-ink-muted">[{execCount ?? " "}]</span>}
+          <span className={`truncate font-medium text-ink-secondary ${file ? "font-mono" : ""}`}>{label ?? (cell.custom ? "추가한 코드 셀" : "코드")}</span>
           {live ? <span className="text-ink-muted">· 고치면 화면이 바로 바뀜</span> : <span className={state.cls}>· {state.text}</span>}
         </div>
         <div className="flex items-center gap-1.5">
@@ -95,7 +96,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
               삭제
             </button>
           )}
-          {!live && (
+          {!live && lang !== "c" && (
             <button
               type="button"
               onClick={onRun}

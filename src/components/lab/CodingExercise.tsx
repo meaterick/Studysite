@@ -17,6 +17,7 @@ import { countTodos, type LabGradeReport, type LabTestResult } from "@/lib/labHa
 import type { NotebookOutput } from "@/lib/notebook";
 import { getExerciseSolution, recordExerciseGrade, recordExerciseHint } from "@/lib/labActions";
 import Icon from "@/components/Icon";
+import ProgramInput, { useProgramInput } from "@/components/ProgramInput";
 import PagePreview, { useLivePage } from "./PagePreview";
 
 const LabEditor = dynamic(() => import("./LabEditor"), {
@@ -39,6 +40,10 @@ export interface ExerciseView {
   tests: string;
   /** 화면을 만드는 실습에서 미리 완성해 둔 나머지 부분 */
   page?: PageParts;
+  /** 입력을 읽는 프로그램의 입력 칸에 미리 적어 둘 글 */
+  stdin?: string;
+  /** 실행 인자 칸에 미리 적어 둘 글 */
+  args?: string;
   /** 서버에서 렌더링한 단계별 힌트. 정답 코드가 든 힌트에는 코드의 뼈대만 남긴 outline이 있다. */
   hints: { full: ReactNode; outline?: ReactNode }[];
   state: { attempts: number; bestPassed: number; hintsUsed: number; passed: boolean };
@@ -125,7 +130,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const runtime = CODE_RUNTIMES[view.lang];
   const testNames = useMemo(() => runtime.testNames(view.tests), [runtime, view.tests]);
   const total = testNames.length;
-  const { status, setStatus, outputs, setOutputs, run } = useCodeRun(runtime);
+  const { status, setStatus, outputs, setOutputs, run } = useCodeRun(runtime.run);
   const compilerReady = useSyncExternalStore(subscribeCCompilerReady, isCCompilerReady, () => true);
   const [progressEntry, updateProgress] = useProgressItem(exerciseKey(view.id), {
     done: view.state.passed,
@@ -133,6 +138,8 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     view: { passed: view.state.passed },
   });
   const { code, codeRef, loaded, edit, reset } = useSavedCode(storeKey, view.starter);
+  const program = useProgramInput(view.lang, code, view.stdin, view.args);
+  const programInput = program.options;
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearScreen(ref);
   const active = near && !view.locked;
@@ -183,9 +190,9 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
       return;
     }
     setBusy("run");
-    await run(codeRef.current, { ns: `lab-run:${view.id}`, fresh: true });
+    await run(codeRef.current, { ns: `lab-run:${view.id}`, fresh: true, ...programInput });
     setBusy(null);
-  }, [busy, codeRef, openPage, run, view.id, withPage]);
+  }, [busy, codeRef, openPage, programInput, run, view.id, withPage]);
 
   const handleGrade = useCallback(async () => {
     if (busy) return;
@@ -206,9 +213,11 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     // 화면이 있는 실습의 출력은 화면 아래에 따로 나온다.
     if (rep.stdout && !withPage) out.push({ type: "stream", name: "stdout", text: rep.stdout.replace(/\n$/, "") });
     for (const img of images ?? []) out.push({ type: "image", data: img });
-    setOutputs(out);
     const good = rep.tests.filter((t) => t.ok).length;
     const solved = good > 0 && good === rep.tests.length;
+    // 통과하지 못했으면 컴파일러의 경고가 까닭을 알려 줄 때가 많다.
+    if (rep.warnings && !solved) out.push({ type: "stream", name: "stderr", text: rep.warnings });
+    setOutputs(out);
     // 조건은 다 맞았지만 코드가 도중에 멈춘 경우는 통과가 아니다.
     const ok = solved ? total : Math.min(good, total - 1);
     setAttempts((n) => n + 1);
@@ -385,6 +394,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                   <CodeBlock lang={view.lang} code={code} bare />
                 )}
               </div>
+              {active && loaded && <ProgramInput program={program} onRun={() => void handleRun()} />}
               {withPage && <PagePreview page={live ? livePage : opened} learner={learner} />}
               <CellOutputs outputs={outputs} status={status} />
             </div>

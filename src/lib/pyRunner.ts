@@ -10,6 +10,7 @@ export type RunStatus = "loading-runtime" | "loading-packages" | "running";
 
 export interface RunHandlers {
   onStatus?: (status: RunStatus) => void;
+  /** 글은 줄바꿈까지 들어 있어 앞의 것에 그대로 이어 붙인다. */
   onStream?: (stream: "stdout" | "stderr", text: string) => void;
 }
 
@@ -83,7 +84,7 @@ function getWorker(): Worker {
 
     if (data.type === "stream") {
       const entry = typeof data.id === "number" ? pending.get(data.id) : undefined;
-      entry?.handlers?.onStream?.(data.stream, data.stream === "stderr" ? plainFileNames(data.text) : data.text);
+      entry?.handlers?.onStream?.(data.stream, `${data.stream === "stderr" ? plainFileNames(data.text) : data.text}\n`);
       return;
     }
 

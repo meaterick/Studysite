@@ -6,6 +6,7 @@ export default function DiagramFrame({
   children,
   viewBox,
   minWidth = 480,
+  maxWidth,
   controls,
   interactive = false,
 }: {
@@ -14,6 +15,8 @@ export default function DiagramFrame({
   children: ReactNode;
   viewBox: string;
   minWidth?: number;
+  /** 휴대폰에 맞춰 좁게 그린 그림이 넓은 화면에서 지나치게 커지지 않게 한다. 그림은 가운데에 놓인다. */
+  maxWidth?: number;
   /** 슬라이더·버튼 등 SVG 밖에 놓이는 조작 UI. 있으면 헤더 아래에 렌더링됩니다. */
   controls?: ReactNode;
   /** true면 헤더에 "직접 조작해 보십시오" 배지를 붙여 인터랙티브 다이어그램임을 알립니다. */
@@ -45,8 +48,8 @@ export default function DiagramFrame({
       <div className="overflow-x-auto p-4">
         <svg
           viewBox={viewBox}
-          style={{ minWidth }}
-          className="w-full"
+          style={{ minWidth, maxWidth }}
+          className={maxWidth ? "mx-auto block w-full" : "w-full"}
           role="img"
           aria-label={title}
         >

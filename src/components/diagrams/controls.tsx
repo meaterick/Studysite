@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cardBg, colors } from "./DiagramFrame";
 
 export function Slider({
   label,
@@ -111,5 +112,41 @@ export function Measurements({ values }: { values: [label: string, value: string
         </div>
       ))}
     </dl>
+  );
+}
+
+/** 실험의 표에서 머리칸과 줄. 본문에서 물려받는 overflow-wrap: anywhere를 되돌려, 좁은 화면에서 낱말 가운데가 끊기지 않게 한다. */
+export const thClass = "px-1 py-1.5 font-sans font-medium text-ink-muted [overflow-wrap:normal] sm:px-2";
+export const rowClass = "border-b border-[var(--border-hairline)] last:border-0";
+
+/** 한 걸음씩 진행하는 실험의 단추 */
+export function StepButtons({ onNext, onReset, done }: { onNext: () => void; onReset: () => void; done: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={done}
+        className="rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45"
+      >
+        다음 단계
+      </button>
+      <button type="button" onClick={onReset} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">
+        처음부터
+      </button>
+    </div>
+  );
+}
+
+/** 지금 실행한 줄을 표시하는 코드 */
+export function CodeLines({ lines, active, label }: { lines: string[]; active: number | null; label: string }) {
+  return (
+    <ol aria-label={label} className="overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-card-2)] py-2 font-mono text-xs leading-6 text-ink">
+      {lines.map((line, i) => (
+        <li key={i} aria-current={i === active ? "step" : undefined} className="min-w-max whitespace-pre border-l-[3px] px-3" style={i === active ? { borderColor: colors.orange, background: cardBg } : { borderColor: "transparent" }}>
+          {line || " "}
+        </li>
+      ))}
+    </ol>
   );
 }
