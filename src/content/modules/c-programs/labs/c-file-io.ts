@@ -187,6 +187,11 @@ TEST("count_visit: 숫자가 아니면 0에서 시작한다") {
     CHECK_EQ(count_visit("v.txt"), 1, "hello가 적혀 있을 때");
 }
 
+TEST("저장할 수 없으면 알린다") {
+    CHECK_EQ(count_visit("no-folder/v.txt"), -1, "없는 폴더에 횟수를 저장할 때");
+    CHECK_EQ(append_log("no-folder/log.txt", "first"), false, "없는 폴더에 기록할 때");
+}
+
 TEST("두 함수 모두 파일을 닫는다") {
     WRITE_FILE("v.txt", "hello\n");
     count_visit("v.txt");

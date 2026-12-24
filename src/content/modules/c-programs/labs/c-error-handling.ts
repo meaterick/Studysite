@@ -69,6 +69,20 @@ TEST("파일의 수를 모두 읽는다") {
     free(numbers.data);
 }
 
+TEST("1000개까지 읽는다") {
+    static char text[4096];
+    int used = snprintf(text, sizeof(text), "1000\n");
+    for (int i = 0; i < 1000; i++) {
+        used += snprintf(text + used, sizeof(text) - used, "%d ", i % 10);
+    }
+    WRITE_FILE("big.txt", text);
+    Numbers numbers = {NULL, 0};
+    CHECK_EQ(load_numbers("big.txt", &numbers), LOAD_OK, "수가 1000개인 파일");
+    CHECK_EQ(numbers.count, 1000, "개수");
+    CHECK_EQ(numbers.data[999], 9, "data[999]");
+    free(numbers.data);
+}
+
 TEST("없는 파일은 LOAD_NO_FILE") {
     Numbers numbers = {NULL, -7};
     CHECK_EQ(load_numbers("missing.txt", &numbers), LOAD_NO_FILE, "없는 파일");

@@ -173,7 +173,7 @@ export function CallStackExperiment() {
       <p aria-live="polite" className="min-h-10 text-sm text-ink-secondary">
         <span className="font-mono text-xs text-ink-muted">{at + 1}/{CALL_STEPS.length}</span> {now.note}
       </p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <CodeLines lines={CALL_CODE} active={now.line} label="실행하는 코드" />
         <div>
           <p className="text-xs font-semibold text-ink">스택 (위쪽이 지금 실행 중인 함수)</p>
@@ -262,10 +262,13 @@ export function StringBufferExperiment() {
 
 // ─── 5. 주소와 포인터 ─────────────────────────────────────────────────
 
+/** SVG 그림은 휴대폰에서도 옆으로 밀지 않고 보이도록 폭 330 안팎으로 그린다. */
+const NARROW = { minWidth: 240, maxWidth: 460 };
+
 const POINTER_CELLS = [
-  { name: "a", x: 60 },
-  { name: "b", x: 230 },
-  { name: "p", x: 400 },
+  { name: "a", x: 20 },
+  { name: "b", x: 128 },
+  { name: "p", x: 236 },
 ] as const;
 
 export function PointerBoxesExperiment() {
@@ -276,8 +279,8 @@ export function PointerBoxesExperiment() {
   return (
     <DiagramFrame
       title="변수의 주소와 포인터"
-      viewBox="0 0 560 176"
-      minWidth={420}
+      viewBox="0 0 328 172"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -315,15 +318,15 @@ export function PointerBoxesExperiment() {
         const value = name === "p" ? (state.p ? hex(POINTER_ADDRESS[state.p]) : "NULL") : state[name];
         return (
           <g key={name}>
-            <text x={x + 50} y="24" textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>{hex(POINTER_ADDRESS[name])}</text>
-            <rect x={x} y="32" width="100" height="56" rx="8" fill={card2Bg} stroke={name === "p" ? colors.orange : colors.blue} strokeWidth={pointed ? 3 : 1.5} />
-            <text x={x + 50} y="66" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily={mono} fill={name === "p" && state.crashed ? colors.red : ink}>{value}</text>
-            <text x={x - 10} y="65" textAnchor="end" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
+            <text x={x + 42} y="24" textAnchor="middle" fontSize="11.5" fontFamily={mono} fill={inkMuted}>{hex(POINTER_ADDRESS[name])}</text>
+            <rect x={x} y="32" width="84" height="56" rx="8" fill={card2Bg} stroke={name === "p" ? colors.orange : colors.blue} strokeWidth={pointed ? 3 : 1.5} />
+            <text x={x + 42} y="66" textAnchor="middle" fontSize="16" fontWeight="700" fontFamily={mono} fill={name === "p" && state.crashed ? colors.red : ink}>{value}</text>
+            <text x={x - 6} y="65" textAnchor="end" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
           </g>
         );
       })}
-      {target && <path d={`M450,90 C450,160 ${target.x + 50},160 ${target.x + 50},94`} fill="none" stroke={colors.orange} strokeWidth="2.2" markerEnd="url(#c-ptr-arr)" />}
-      <text x="280" y="166" textAnchor="middle" fontSize="11.5" fill={inkSecondary}>{target ? `p가 ${target.name}를 가리킨다` : "p가 가리키는 변수가 없다"}</text>
+      {target && <path d={`M278,90 C278,156 ${target.x + 42},156 ${target.x + 42},94`} fill="none" stroke={colors.orange} strokeWidth="2.2" markerEnd="url(#c-ptr-arr)" />}
+      <text x="164" y="164" textAnchor="middle" fontSize="12" fill={inkSecondary}>{target ? `p가 ${target.name}를 가리킨다` : "p가 가리키는 변수가 없다"}</text>
     </DiagramFrame>
   );
 }
@@ -337,14 +340,14 @@ export function PointerArithmeticExperiment() {
   const [index, setIndex] = useState(2);
   const bytes = ELEMENT_BYTES[kind];
   const now = pointerAt(kind, index);
-  const slotW = 68;
-  const x = (i: number) => 14 + (i + 1) * slotW;
+  const slotW = 40;
+  const x = (i: number) => 6 + (i + 1) * slotW;
 
   return (
     <DiagramFrame
       title="p + i가 가리키는 칸"
-      viewBox="0 0 572 150"
-      minWidth={440}
+      viewBox="0 0 332 146"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -381,9 +384,9 @@ export function PointerArithmeticExperiment() {
         return (
           <g key={i}>
             <rect x={x(i)} y="58" width={slotW} height="44" fill={on ? card2Bg : cardBg} stroke={inside ? colors.blue : inkMuted} strokeWidth={inside ? 1.5 : 1} strokeDasharray={inside ? undefined : "4 3"} />
-            <text x={x(i) + slotW / 2} y="86" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily={mono} fill={inside ? ink : inkMuted}>{cell.value ?? "?"}</text>
-            <text x={x(i) + slotW / 2} y="119" textAnchor="middle" fontSize="10.5" fontFamily={mono} fill={on ? ink : inkMuted} fontWeight={on ? 700 : 400}>{cell.address}</text>
-            <text x={x(i) + slotW / 2} y="136" textAnchor="middle" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{inside ? `p[${i}]` : ""}</text>
+            <text x={x(i) + slotW / 2} y="85" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily={mono} fill={inside ? ink : inkMuted}>{cell.value ?? "?"}</text>
+            <text x={x(i) + slotW / 2} y="119" textAnchor="middle" fontSize="11" fontFamily={mono} fill={on ? ink : inkMuted} fontWeight={on ? 700 : 400}>{cell.address}</text>
+            <text x={x(i) + slotW / 2} y="136" textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>{inside ? `p[${i}]` : ""}</text>
           </g>
         );
       })}
@@ -408,16 +411,16 @@ export function StructPaddingExperiment() {
   const [name, setName] = useState(STRUCT_NAMES[0]);
   const members = STRUCT_ORDERS[name];
   const { slots, size, padding } = structLayout(members);
-  const cell = 46;
+  const cell = 37;
   const rowH = 40;
-  const left = 46;
+  const left = 28;
   const ownerOf = (at: number) => slots.find((s) => at >= s.offset && at < s.offset + s.bytes);
 
   return (
     <DiagramFrame
       title="구조체 멤버가 놓이는 자리"
-      viewBox={`0 0 430 ${30 + 3 * rowH}`}
-      minWidth={360}
+      viewBox={`0 0 330 ${24 + 3 * rowH}`}
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -438,7 +441,7 @@ export function StructPaddingExperiment() {
       caption="한 줄이 8바이트다. double은 8의 배수, int는 4의 배수인 자리에서 시작하므로 그 앞이 비기도 한다. 전체 크기는 가장 큰 멤버의 배수로 맞춘다."
     >
       {Array.from({ length: 8 }, (_, i) => (
-        <text key={i} x={left + i * cell + cell / 2} y="16" textAnchor="middle" fontSize="10" fontFamily={mono} fill={inkMuted}>+{i}</text>
+        <text key={i} x={left + i * cell + cell / 2} y="16" textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>+{i}</text>
       ))}
       {Array.from({ length: size }, (_, at) => {
         const row = Math.floor(at / 8);
@@ -447,13 +450,22 @@ export function StructPaddingExperiment() {
         const owner = ownerOf(at);
         return (
           <g key={at}>
-            {at % 8 === 0 && <text x={left - 8} y={y + rowH / 2 + 4} textAnchor="end" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{at}</text>}
-            <rect x={x} y={y} width={cell} height={rowH - 4} fill={owner ? MEMBER_COLORS[owner.name] : cardBg} stroke={owner ? cardBg : inkMuted} strokeDasharray={owner ? undefined : "3 3"} />
+            {at % 8 === 0 && <text x={left - 8} y={y + rowH / 2 + 4} textAnchor="end" fontSize="11" fontFamily={mono} fill={inkMuted}>{at}</text>}
+            {owner ? (
+              <rect x={x} y={y} width={cell} height={rowH - 4} fill={MEMBER_COLORS[owner.name]} />
+            ) : (
+              <rect x={x} y={y} width={cell} height={rowH - 4} fill={cardBg} stroke={inkMuted} strokeDasharray="3 3" />
+            )}
+            {/* 바이트의 경계. 멤버의 이름을 지나지 않도록 아래쪽에만 긋는다. */}
+            {owner && at > owner.offset && <line x1={x} y1={y + rowH - 12} x2={x} y2={y + rowH - 4} stroke={cardBg} />}
           </g>
         );
       })}
       {slots.map((s) => (
-        <text key={s.name} x={left + ((s.offset % 8) + s.bytes / 2) * cell} y={24 + Math.floor(s.offset / 8) * rowH + 22} textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily={mono} fill="#ffffff">{s.name}</text>
+        <rect key={`${s.name}-edge`} x={left + (s.offset % 8) * cell} y={24 + Math.floor(s.offset / 8) * rowH} width={s.bytes * cell} height={rowH - 4} fill="none" stroke={cardBg} strokeWidth="2" />
+      ))}
+      {slots.map((s) => (
+        <text key={s.name} x={left + ((s.offset % 8) + s.bytes / 2) * cell} y={24 + Math.floor(s.offset / 8) * rowH + 22} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily={mono} fill="#ffffff">{s.name}</text>
       ))}
     </DiagramFrame>
   );
@@ -471,14 +483,14 @@ export function ArrayGrowthExperiment() {
   return (
     <ExperimentPanel title="배열을 늘리는 방법과 옮긴 값의 수" controls={<Slider label="넣은 값의 수" min={10} max={1000} step={10} value={n} onChange={setN} format={(v) => `${fmt(v)}개`} />}>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-right text-sm tabular-nums">
+        <table className="w-full text-right text-sm tabular-nums">
           <caption className="sr-only">늘리는 방법마다 다시 할당한 횟수와 옮긴 값의 수</caption>
           <thead>
             <tr className={`${rowClass} text-xs`}>
-              <th scope="col" className={`${thClass} text-left`}>용량을 늘리는 방법</th>
+              <th scope="col" className={`${thClass} text-left`}>방법</th>
               <th scope="col" className={thClass}>할당한 횟수</th>
               <th scope="col" className={thClass}>옮긴 값</th>
-              <th scope="col" className={`${thClass} w-1/4`}><span className="sr-only">막대</span></th>
+              <th scope="col" className={`${thClass} hidden w-1/4 sm:table-cell`}><span className="sr-only">막대</span></th>
               <th scope="col" className={thClass}>남는 칸</th>
             </tr>
           </thead>
@@ -488,7 +500,7 @@ export function ArrayGrowthExperiment() {
                 <th scope="row" className="px-1 py-2 text-left font-semibold text-ink sm:px-2">{r.name}</th>
                 <td className="px-1 py-2 font-mono text-ink sm:px-2">{fmt(r.allocations)}</td>
                 <td className="px-1 py-2 font-mono font-semibold text-ink sm:px-2">{fmt(r.copies)}</td>
-                <td className="px-1 py-2 sm:px-2"><Bar value={r.copies} max={max} color={r.name === "두 배씩" ? colors.blue : colors.orange} /></td>
+                <td className="hidden px-1 py-2 sm:table-cell sm:px-2"><Bar value={r.copies} max={max} color={r.name === "두 배씩" ? colors.blue : colors.orange} /></td>
                 <td className="px-1 py-2 font-mono text-ink sm:px-2">{fmt(r.unused)}</td>
               </tr>
             ))}
@@ -502,10 +514,13 @@ export function ArrayGrowthExperiment() {
 
 // ─── 9. 연결 리스트 ───────────────────────────────────────────────────
 
-const NODE_X: Record<number, number> = { 4: 16, 1: 160, 2: 304, 3: 448 };
+const NODE_STEP = 86;
+const NODE_X: Record<number, number> = { 4: 4, 1: 90, 2: 176, 3: 262 };
 const NODE_Y = 104;
-const NODE_W = 104;
-const VAR_X: Record<string, number> = { fresh: 56, prev: 176, head: 226, target: 354 };
+const NODE_W = 70;
+const NEXT_W = 32;
+const VAR_X: Record<string, number> = { fresh: 39, prev: 103, head: 149, target: 211 };
+const varW = (name: string) => name.length * 6.7 + 12;
 
 export function LinkedListExperiment() {
   const [task, setTask] = useState<ListTask>(LIST_TASKS[0]);
@@ -524,8 +539,8 @@ export function LinkedListExperiment() {
   return (
     <DiagramFrame
       title="노드를 잇는 순서"
-      viewBox="0 0 572 206"
-      minWidth={460}
+      viewBox="0 0 336 200"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -561,8 +576,8 @@ export function LinkedListExperiment() {
       </defs>
       {Object.entries(now.vars).map(([name, id]) => (
         <g key={name}>
-          <rect x={VAR_X[name] - 25} y="10" width="50" height="24" rx="6" fill={cardBg} stroke={colors.orange} strokeWidth="1.5" />
-          <text x={VAR_X[name]} y="26" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
+          <rect x={VAR_X[name] - varW(name) / 2} y="10" width={varW(name)} height="24" rx="6" fill={cardBg} stroke={colors.orange} strokeWidth="1.5" />
+          <text x={VAR_X[name]} y="26" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
           {id !== null && <line x1={VAR_X[name]} y1="35" x2={Math.min(NODE_X[id] + NODE_W - 14, Math.max(NODE_X[id] + 14, VAR_X[name]))} y2={NODE_Y - 4} stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#c-list-var)" />}
         </g>
       ))}
@@ -570,16 +585,16 @@ export function LinkedListExperiment() {
         const id = Number(key);
         const x = NODE_X[id];
         const lost = !reachable.has(id);
-        const from = x + NODE_W - 24;
+        const from = x + NODE_W - NEXT_W / 2;
         const next = node.next;
         const stroke = node.freed || lost ? colors.red : colors.blue;
         return (
           <g key={id}>
             <rect x={x} y={NODE_Y} width={NODE_W} height="40" rx="6" fill={card2Bg} stroke={stroke} strokeWidth="1.5" strokeDasharray={node.freed || lost ? "5 3" : undefined} />
-            <line x1={x + NODE_W - 48} y1={NODE_Y} x2={x + NODE_W - 48} y2={NODE_Y + 40} stroke={stroke} strokeWidth="1" />
-            <text x={x + (NODE_W - 48) / 2} y={NODE_Y + 25} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{node.value ?? "?"}</text>
+            <line x1={x + NODE_W - NEXT_W} y1={NODE_Y} x2={x + NODE_W - NEXT_W} y2={NODE_Y + 40} stroke={stroke} strokeWidth="1" />
+            <text x={x + (NODE_W - NEXT_W) / 2} y={NODE_Y + 25} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{node.value ?? "?"}</text>
             {next === null || next === undefined ? (
-              <text x={from} y={NODE_Y + 24} textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>{next === null ? "NULL" : "?"}</text>
+              <text x={from} y={NODE_Y + 24} textAnchor="middle" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{next === null ? "NULL" : "?"}</text>
             ) : (
               <>
                 <circle cx={from} cy={NODE_Y + 20} r="3.5" fill={inkSecondary} />
@@ -587,9 +602,9 @@ export function LinkedListExperiment() {
                   d={
                     next === id
                       ? `M${from},${NODE_Y + 20} C${from + 8},${NODE_Y + 84} ${x + 14},${NODE_Y + 84} ${x + 22},${NODE_Y + 44}`
-                      : NODE_X[next] - x === 144
+                      : NODE_X[next] - x === NODE_STEP
                         ? `M${from},${NODE_Y + 20} L${NODE_X[next] - 3},${NODE_Y + 20}`
-                        : `M${from},${NODE_Y + 20} C${from + 10},${NODE_Y + 96} ${NODE_X[next] - 40},${NODE_Y + 96} ${NODE_X[next] + 18},${NODE_Y + 44}`
+                        : `M${from},${NODE_Y + 20} C${from + 10},${NODE_Y + 96} ${NODE_X[next] - 28},${NODE_Y + 96} ${NODE_X[next] + 14},${NODE_Y + 44}`
                   }
                   fill="none"
                   stroke={inkSecondary}
@@ -598,7 +613,7 @@ export function LinkedListExperiment() {
                 />
               </>
             )}
-            {(node.freed || lost) && <text x={x + 4} y={NODE_Y - 8} fontSize="10.5" fontWeight="700" fill={colors.red}>{node.freed ? "해제됨" : "닿을 수 없음"}</text>}
+            {(node.freed || lost) && <text x={x + 2} y={NODE_Y - 8} fontSize="10.5" fontWeight="700" fill={colors.red}>{node.freed ? "해제됨" : "닿을 수 없음"}</text>}
           </g>
         );
       })}
@@ -686,15 +701,15 @@ export function BinarySearchExperiment() {
         </>
       }
     >
-      <ol className="flex flex-wrap gap-1" aria-label="정렬된 배열">
+      <ol className="grid gap-0.5 sm:gap-1" style={{ gridTemplateColumns: `repeat(${SEARCH_VALUES.length}, minmax(0, 1fr))` }} aria-label="정렬된 배열">
         {SEARCH_VALUES.map((v, i) => {
           const inside = i >= now.lo && i < now.hi;
           const mid = i === now.mid;
           return (
-            <li key={v} className="w-9 text-center">
+            <li key={v} className="text-center">
               <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
               <p
-                className="flex h-9 items-center justify-center rounded border font-mono text-sm font-semibold"
+                className="flex h-9 items-center justify-center rounded border font-mono text-[11px] font-semibold sm:text-[13px]"
                 style={mid ? { background: colors.orange, borderColor: colors.orange, color: "#ffffff" } : inside ? { background: card2Bg, borderColor: colors.blue, color: ink } : { borderColor: gridline, color: inkMuted, opacity: 0.6 }}
               >
                 {v}
@@ -777,13 +792,13 @@ export function CacheOrderExperiment() {
   const [order, setOrder] = useState<Traversal>("행을 따라");
   const [lines, setLines] = useState<(typeof LINE_COUNTS)[number]>(4);
   const { hit, misses, accesses } = cacheHits(n, order, lines);
-  const side = 208 / n;
+  const side = 168 / n;
 
   return (
     <DiagramFrame
       title="배열을 훑는 순서와 캐시"
-      viewBox="0 0 420 236"
-      minWidth={340}
+      viewBox="0 0 334 188"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -805,21 +820,21 @@ export function CacheOrderExperiment() {
       caption={`메모리에서 가져올 때는 이웃한 int ${CACHE_LINE_INTS}개(한 줄)를 함께 가져온다. 캐시가 가득 차면 가장 오래 쓰지 않은 줄을 버린다. 실제 CPU의 줄은 보통 64바이트이고 캐시는 훨씬 크다.`}
     >
       {hit.map((row, i) =>
-        row.map((ok, j) => <rect key={`${i}-${j}`} x={14 + j * side} y={14 + i * side} width={side - 1.5} height={side - 1.5} rx="2" fill={ok ? colors.blue : colors.orange} opacity={ok ? 0.35 : 1} />),
+        row.map((ok, j) => <rect key={`${i}-${j}`} x={10 + j * side} y={10 + i * side} width={side - 1.5} height={side - 1.5} rx="2" fill={ok ? colors.blue : colors.orange} opacity={ok ? 0.35 : 1} />),
       )}
-      <g fontSize="12" fill={ink}>
-        <rect x="250" y="40" width="14" height="14" rx="2" fill={colors.orange} />
-        <text x="272" y="52">메모리에서 가져온 칸</text>
-        <rect x="250" y="68" width="14" height="14" rx="2" fill={colors.blue} opacity="0.35" />
-        <text x="272" y="80">캐시에 있던 칸</text>
-        <text x="250" y="118" fill={inkSecondary}>훑는 방향</text>
+      <g fontSize="11.5" fill={ink}>
+        <rect x="194" y="20" width="12" height="12" rx="2" fill={colors.orange} />
+        <text x="211" y="30">메모리에서 가져온 칸</text>
+        <rect x="194" y="44" width="12" height="12" rx="2" fill={colors.blue} opacity="0.35" />
+        <text x="211" y="54">캐시에 있던 칸</text>
+        <text x="194" y="86" fill={inkSecondary}>훑는 방향</text>
       </g>
       <defs>
         <marker id="c-cache-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M0,1 L9,5 L0,9 z" fill={inkSecondary} />
         </marker>
       </defs>
-      <line x1="254" y1="134" x2={order === "행을 따라" ? 330 : 254} y2={order === "행을 따라" ? 134 : 204} stroke={inkSecondary} strokeWidth="2.2" markerEnd="url(#c-cache-arr)" />
+      <line x1="198" y1="101" x2={order === "행을 따라" ? 268 : 198} y2={order === "행을 따라" ? 101 : 168} stroke={inkSecondary} strokeWidth="2.2" markerEnd="url(#c-cache-arr)" />
     </DiagramFrame>
   );
 }

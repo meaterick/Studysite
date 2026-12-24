@@ -49,6 +49,8 @@ const MAX_CORE_MINUTES_BY_TRACK: Partial<Record<TrackId, number>> = { programmin
 // ─── 글 검사 ────────────────────────────────────────────────────────────────
 
 function checkTex(tex: string, context: string) {
+  // 줄을 바꾸는 \\ 뒤에 글자가 바로 붙으면, md 템플릿에 역슬래시를 두 번 적어 명령이 글자로 보이는 실수다.
+  if (/\\\\[A-Za-z,]/.test(tex) && !tex.includes("\\begin{")) fail(`${context}: 역슬래시가 두 겹인 수식 "${tex.slice(0, 60)}" — md 템플릿 안에서는 하나만 적습니다`);
   try {
     katex.renderToString(tex, { throwOnError: true, strict: "ignore" });
   } catch (e) {
@@ -92,6 +94,9 @@ function checkInline(text: string, context: string) {
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
   const withoutCode = text.replace(INLINE_CODE, "");
+  // 표의 칸에 적은 \| 는 | 로 바뀐다. 코드 조각에 역슬래시가 남아 있으면 두 번 적은 것이다.
+  const slash = text.match(/`[^`\n]*\\\|[^`\n]*`/);
+  if (slash && !slash[0].includes("$")) fail(`${context}: 코드 조각에 남은 역슬래시 "${slash[0].slice(0, 60)}"`);
   while ((m = mathRe.exec(withoutCode))) checkTex(m[1], context);
   // 넓이·부피 단위(m², cm³ 등)는 수식이 아니다.
   const stripped = withoutCode.replace(/\$[^$\n]+\$/g, "").replace(/(?:k|c|m)?m[²³]/g, "");

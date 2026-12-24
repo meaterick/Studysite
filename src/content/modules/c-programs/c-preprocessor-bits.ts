@@ -53,7 +53,7 @@ int main(void) {
 
 | 하려는 일 | 적는 법 |
 | --- | --- |
-| 켜기 | \`mode \\|= WRITE;\` |
+| 켜기 | \`mode \|= WRITE;\` |
 | 끄기 | \`mode &= ~WRITE;\` |
 | 뒤집기 | \`mode ^= WRITE;\` |
 | 켜져 있는지 확인 | \`(mode & WRITE) != 0\` |

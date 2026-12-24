@@ -160,10 +160,12 @@ TEST("limit 이상인 값만 순서대로 담는다") {
 }
 
 TEST("고른 개수에 꼭 맞게 받는다") {
-    int a[] = {1, 200, 3, 400, 5};
+    int a[] = {200, 1, 3, 400, 5};
     int count = -1;
     int *p = pick_large(a, 5, 100, &count);
     CHECK_EQ(LIVE_BYTES(), 2 * sizeof(int), "받은 바이트 수");
+    CHECK_EQ(count, 2, "고른 개수");
+    CHECK_EQ(p[0], 200, "맨 앞의 값도 고를 때의 0번 칸");
     free(p);
     CHECK_NO_LEAK("해제한 뒤");
 }

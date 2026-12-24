@@ -354,6 +354,7 @@ CHECK_STR(r.memo, "준과 점심", "메모");
 CHECK_EQ(parse_record("2026-01-31 book 1", &r), PARSE_OK, "메모와 줄바꿈이 없는 줄의 결과");
 CHECK_STR(r.memo, "", "적지 않은 메모");
 CHECK_EQ(r.amount, 1, "금액");
+CHECK_EQ(parse_record("2026-01-31 x 1", &r), PARSE_OK, "종류가 한 글자인 줄의 결과");
 CHECK_EQ(parse_record("2026-01-01 가나다라마 1000000000 0123456789012345678901234567890123456789012345678901234567890ab\n", &r), PARSE_OK, "종류 15바이트, 금액 10억, 메모 63바이트인 줄의 결과");
 CHECK_STR(r.category, "가나다라마", "15바이트인 종류");
 CHECK_EQ(strlen(r.memo), 63, "메모의 길이");
@@ -374,6 +375,7 @@ struct { const char *line; ParseResult expected; } cases[] = {
     {"2026-12-32 식비 100", PARSE_BAD_DATE},
     {"2026-12-24가 식비 100", PARSE_BAD_DATE},
     {"2026-1a-24 식비 100", PARSE_BAD_DATE},
+    {"x026-12-24 식비 100", PARSE_BAD_DATE},
     {"2026-12-24", PARSE_BAD_CATEGORY},
     {"2026-12-24 abcdefghijklmnop 100", PARSE_BAD_CATEGORY},
     {"2026-12-24 aaaaaaaaaabbbbbbbbbbccccccccccdddddddddd 100", PARSE_BAD_CATEGORY},

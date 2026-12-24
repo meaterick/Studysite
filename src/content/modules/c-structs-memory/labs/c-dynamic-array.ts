@@ -250,6 +250,8 @@ TEST("list_remove: 뒤의 값을 당긴다") {
     CHECK_EQ(list.data[2], 40, "2번 칸");
     CHECK_EQ(list_remove(&list, 2), true, "마지막을 뺀 결과");
     CHECK_EQ(list.length, 2, "마지막을 뺀 뒤의 길이");
+    CHECK_EQ(list_remove(&list, 0), true, "맨 앞을 뺀 결과");
+    CHECK_EQ(list.data[0], 30, "맨 앞을 뺀 뒤의 0번 칸");
     free(list.data);
 }
 

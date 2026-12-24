@@ -210,6 +210,7 @@ TEST("밝기는 10과 100 사이다") {
     CHECK_EQ(brighter(30, 20), 50, "30에서 20 밝게");
     CHECK_EQ(brighter(30, -50), 10, "30에서 50 어둡게");
     CHECK_EQ(brighter(90, 50), 100, "90에서 50 밝게");
+    CHECK_EQ(brighter(100, 1), 100, "100에서 1 밝게");
 }
 
 TEST("다른 파일이 clamp라는 이름을 써도 된다") {

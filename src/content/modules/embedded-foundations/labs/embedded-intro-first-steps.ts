@@ -10,7 +10,7 @@ export default defineExercises([
 1. \`decide_fan_outputs(temp_c, button_pressed)\`: 현재 온도 \`temp_c\`(실수 또는 정수)와 강제 작동 버튼 상태 \`button_pressed\`(\`bool\`)를 입력받습니다. 아래 규칙에 따라 \`(fan_on, warn_led)\` 불리언 튜플을 돌려줍니다.
    - \`button_pressed\`가 \`True\`이거나 \`temp_c >= 28\`이면 \`fan_on\`은 \`True\`, 아니면 \`False\`입니다.
    - \`temp_c >= 35\`이면 \`warn_led\`는 \`True\`, 아니면 \`False\`입니다.
-2. \`clock_period_ns(freq_mhz)\`: MCU 클록 주파수 \`freq_mhz\`(MHz 단위)가 주어졌을 때, 클록 1회 진동에 걸리는 시간(나노초, ns)을 실수로 돌려줍니다. (힌트: $1\\,\\mathrm{MHz}$의 1주기는 $1000\\,\\mathrm{ns}$입니다.)
+2. \`clock_period_ns(freq_mhz)\`: MCU 클록 주파수 \`freq_mhz\`(MHz 단위)가 주어졌을 때, 클록 1회 진동에 걸리는 시간(나노초, ns)을 실수로 돌려줍니다. (힌트: $1\,\mathrm{MHz}$의 1주기는 $1000\,\mathrm{ns}$입니다.)
 `,
     starter: py`
 def decide_fan_outputs(temp_c, button_pressed):

@@ -48,7 +48,7 @@ int main(void) {
 \`\`\`c
 int is_last(int x) {
     int next = x + 1;
-    return next < x;        // 넘치면 음수가 되니 참이겠지?
+    return next < x;        // 넘치면 음수가 된다고 기대한 비교
 }
 \`\`\`
 

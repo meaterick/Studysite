@@ -173,6 +173,7 @@ TEST("find_runner: 배열 안의 구조체를 가리킨다") {
     Runner list[] = {{"mina", 312, true}, {"jun", 250, false}, {"sora", 298, true}};
     char name[] = "jun";
     CHECK(find_runner(list, 3, name) == &list[1], "jun은 1번 칸에 있습니다");
+    CHECK(find_runner(list, 3, "mina") == &list[0], "mina는 0번 칸에 있습니다");
     CHECK(find_runner(list, 3, "hana") == NULL, "없는 이름이면 NULL입니다");
 }
 
@@ -184,6 +185,7 @@ TEST("fastest: 완주한 사람만 비교한다") {
 TEST("fastest: 기록이 같으면 앞의 사람") {
     Runner list[] = {{"a", 400, true}, {"b", 300, true}, {"c", 300, true}};
     CHECK(fastest(list, 3) == &list[1], "300초가 두 명이면 앞의 b입니다");
+    CHECK(fastest(&list[1], 2) == &list[1], "b부터 두 명만 넘기면 맨 앞의 b입니다");
 }
 
 TEST("fastest: 완주한 사람이 없으면 NULL") {

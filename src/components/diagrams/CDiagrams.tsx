@@ -87,7 +87,7 @@ export function CBuildFilesDiagram() {
           <line x1="477" y1={y} x2="534" y2={y < 100 ? 98 : 116} stroke={inkSecondary} strokeWidth="1.8" markerEnd="url(#c-files-arr)" />
         </g>
       ))}
-      <text x="150" y="60" textAnchor="middle" fontSize="11" fontFamily={mono} fill={colors.violet}>#include</text>
+      <text x="138" y="58" textAnchor="middle" fontSize="11" fontFamily={mono} fill={colors.violet}>#include</text>
       <text x="345" y="28" textAnchor="middle" fontSize="11" fill={inkSecondary}>컴파일</text>
       <text x="345" y="168" textAnchor="middle" fontSize="11" fill={inkSecondary}>컴파일</text>
       <text x="520" y="62" textAnchor="middle" fontSize="11" fill={inkSecondary}>링크</text>

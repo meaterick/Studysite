@@ -126,6 +126,7 @@ TEST("옳은 줄을 더한다") {
 TEST("틀린 줄은 번호를 알리고 건너뛴다") {
     CHECK_OUTPUT(RUN_MAIN("milk 2\nbread\npear 3\n"), "2번째 줄을 읽을 수 없습니다\n품목 2개, 수량 5", "가운데 줄에 개수가 없을 때");
     CHECK_OUTPUT(RUN_MAIN("egg twelve\n"), "1번째 줄을 읽을 수 없습니다\n품목 0개, 수량 0", "개수가 숫자가 아닐 때");
+    CHECK_OUTPUT(RUN_MAIN("x\n"), "1번째 줄을 읽을 수 없습니다\n품목 0개, 수량 0", "한 글자만 있을 때");
 }
 
 TEST("개수 뒤에 다른 글이 있거나 1보다 작으면 틀린 줄이다") {
