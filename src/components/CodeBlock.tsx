@@ -37,6 +37,9 @@ const LANG_LABEL: Record<string, string> = {
   stdin: "입력",
 };
 
+/** 여러 칸을 띄워 줄을 맞춘 글(표, 배열)인지 본다. */
+const ALIGNED = /\S {2,}\S/;
+
 export default function CodeBlock({
   lang,
   code,
@@ -57,6 +60,8 @@ export default function CodeBlock({
 }) {
   const lines = highlightCode(code, lang);
   const showLineNumbers = lines.length > 3;
+  // 문장으로 된 출력은 폭에 맞춰 줄을 바꾼다. 줄을 맞춘 출력은 모양이 무너지므로 코드처럼 옆으로 넘겨 본다.
+  const wrap = lang === "output" && !ALIGNED.test(code);
   const body = (
     <pre className="overflow-x-auto py-4 text-[13px] leading-[1.7]">
       <code className="block font-mono text-ink">
@@ -67,7 +72,7 @@ export default function CodeBlock({
                 {i + 1}
               </span>
             )}
-            <span className="whitespace-pre">
+            <span className={wrap ? "min-w-0 whitespace-pre-wrap break-keep break-words" : "whitespace-pre"}>
               {tokens.length === 0
                 ? "\u200b"
                 : tokens.map((t, j) => (

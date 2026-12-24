@@ -127,6 +127,7 @@ const RULES: [RegExp, Explain][] = [
   [/^'(\w+)' will always overflow; destination buffer has size (\d+), but the source string has length (\d+)/, (m) => `${m[1]}로 옮길 문자열은 끝의 '\\0'까지 ${m[3]}바이트인데 받을 배열은 ${m[2]}바이트입니다.`],
   [/^'(\w+)' will always overflow; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}로 ${m[3]}바이트를 옮기는데 받을 곳은 ${m[2]}바이트입니다.`],
   [/^'(\w+)' size argument is too large; destination buffer has size (\d+), but size argument is (\d+)/, (m) => `${m[1]}에 넘긴 크기는 ${m[3]}인데 받을 배열은 ${m[2]}바이트입니다.`],
+  [/^allocation of insufficient size '(\d+)' for type '(.+?)' with size '(\d+)'/, (m) => `${m[1]}바이트를 받는데 '${m[2]}' 하나의 크기가 ${m[3]}바이트입니다. malloc에는 개수가 아니라 바이트 수를 넘깁니다: 개수 * sizeof(${m[2]})`],
   [/^attempt to call free on non-heap object '(.+?)'/, (m) => `'${m[1]}'은 malloc으로 받은 메모리가 아니므로 free에 넘길 수 없습니다.`],
   [/^array index (\S+) is (?:past the end|before the beginning) of/, (m) => `배열 범위를 벗어난 번호(${m[1]})입니다.`],
   [/^implicit conversion from '(.+?)' to '(.+?)' changes value from (\S+) to (\S+)/, (m) => `${m[2]}에 들어가지 않는 값이라 바뀌어 저장됩니다(${m[3]} → ${m[4]}).`],

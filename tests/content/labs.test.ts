@@ -177,6 +177,11 @@ test("mistakes that appear with several files are explained in Korean", () => {
   ]) assert.ok(explained(message).includes(word), message);
 });
 
+test("asking malloc for a count instead of bytes is explained", () => {
+  const note = explainCDiagnostic({ severity: "warning", file: "", line: 0, message: "allocation of insufficient size '3' for type 'int' with size '4'", source: "", notes: [] }) ?? "";
+  assert.match(note, /^3바이트를 받는데 'int' 하나의 크기가 4바이트입니다\..*sizeof\(int\)$/);
+});
+
 test("every cell of a C project is a file, and its tests see the project's headers", () => {
   const files = cProjectFiles([{ name: "twice.h", code: "int twice(int x);" }, { name: "twice.c", code: "int twice(int x) { return x * 2; }" }]);
   const tests = cAutoTests(files, [{ title: "두 배", code: 'CHECK_EQ(twice(3), 6, "twice(3)");' }]);

@@ -412,7 +412,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               {report?.error ? (
                 <>
                   <p className="font-medium text-[var(--status-critical)]">{view.lang === "c" ? "컴파일" : "문법"} 오류가 있어 채점하지 못했습니다.</p>
-                  <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
+                  <pre className="mt-1 whitespace-pre-wrap break-keep break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
                 </>
               ) : (
                 <Criteria names={testNames} results={report?.tests ?? null} />
