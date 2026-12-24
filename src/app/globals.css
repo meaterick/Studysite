@@ -1058,11 +1058,11 @@ html[data-motion="full"] body:has(.journey) header {
 
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 텅 빈 들판에서 콩이 혼자 시작해,
-   학습자가 문제를 맞혀 생긴 자원으로 무엇이든 골라 원하는 곳에 놓으면 콩이와 친구들이 뚝딱뚝딱 짓는다.
+   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 야생 숲 빈터에서 콩이 혼자 시작해,
+   숲에서 모은 재료로 무엇이든 골라 원하는 곳에 놓으면 콩이와 친구들이 뚝딱뚝딱 짓는다.
    모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
-   겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순(앉은 새 47 · 철길·기차 79 · 주민 80 · 토끼 86 · 나비·반딧불 98~99)
-   · 나는 새 130 · 놓을 자리 그림자 200 · 부스러기 340 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
+   겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순(철길·기차 79 · 주민 80)
+   · 놓을 자리 그림자 200 · 부스러기 340 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
    띠 아래(상자 윗변 밑)는 잘려 보이지 않는다. 콩이가 상자 뒤로 숨을 때 이 경계로 쏙 내려간다.
    ────────────────────────────────────────────────────────────── */
 .town {
@@ -1198,26 +1198,6 @@ html[data-motion="full"] body:has(.journey) header {
 .town-s[data-crumble="true"],
 .town-s[data-picked="true"] {
   opacity: 0;
-}
-/* 들판의 동물: 토끼·새·나비는 그림 시트(줄마다 색), 반딧불은 빛나는 점 */
-.town-critter {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: block;
-  background-repeat: no-repeat;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-}
-.town-critter[data-kind="firefly"] {
-  width: 4px;
-  height: 4px;
-  border-radius: 1px;
-  background: #fff3a0;
-  box-shadow: 0 0 6px 2px rgb(255 232 110 / 0.6);
 }
 /* 철길: 마을 끝에서 끝까지(지나가는 기차는 마을 밖으로 넘치지 않게 잘린다) */
 .town-railway {
@@ -1392,6 +1372,38 @@ html[data-motion="full"] body:has(.journey) header {
   opacity: 0.3;
 }
 /* 짓기 목록의 칸: 작은 그림 · 이름 · 드는 자원. 아직 열리지 않은 것은 그림자만, 자원이 모자란 것은 흐리게 */
+/* 시대 과제: 지은 것은 점선에 체크, 아직이면 눌러서 놓을 곳을 고른다 */
+.town-quest {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.town-quest:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.town-quest:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.town-quest[data-state="done"] {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.town-quest[data-state="done"]:hover {
+  border-color: var(--border-hairline);
+  transform: none;
+}
 .town-card {
   display: flex;
   width: 100%;
@@ -1653,12 +1665,6 @@ html[data-motion="full"] body:has(.journey) header {
   .town-wallet-fresh {
     animation: town-fresh 6s ease-out forwards;
   }
-  .town-critter[data-kind="firefly"] {
-    animation: town-firefly 2.4s ease-in-out infinite;
-  }
-  .town-critter[data-kind="firefly"]:nth-of-type(2n) {
-    animation-delay: -1.1s;
-  }
   .town-s[data-launch="fly"] {
     animation: town-launch 4.2s cubic-bezier(0.6, 0, 0.9, 0.5) forwards;
   }
@@ -1808,15 +1814,6 @@ html[data-motion="full"] body:has(.journey) header {
   }
   100% {
     scale: 1 1;
-  }
-}
-@keyframes town-firefly {
-  0%,
-  100% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 1;
   }
 }
 @keyframes town-launch {

@@ -39,9 +39,10 @@ import {
   checkGather,
   fitProblem,
   itemDef,
-  nextTierOf,
   placeProblem,
   planTown,
+  questDone,
+  questsOf,
   recipeParts,
   recipeText,
   recipeTotal,
@@ -104,16 +105,12 @@ const without = (busy: Busy, id: string): Busy => {
   return rest;
 };
 
-/** 다음에 지어 볼 만한 것: 처음엔 모닥불과 천막, 그다음엔 이번 시대에 열린 집·마을 건물 가운데 가장 작은 것 */
-function goalOf(town: TownState): TownItemDef | undefined {
-  const built = new Set(town.items.map((it) => it.kind));
-  const open = BUILD_ITEMS.filter((d) => d.era <= town.era && !built.has(d.kind) && (d.group === "home" || d.group === "village"));
-  for (const kind of ["campfire", "tent"]) {
-    const d = open.find((x) => x.kind === kind);
-    if (d) return d;
-  }
-  const smallest = (list: TownItemDef[]) => [...list].sort((a, b) => recipeTotal(a) - recipeTotal(b))[0];
-  return smallest(open.filter((d) => d.era === town.era)) ?? smallest(open);
+/** 다음에 지어 볼 과제: 지금 재료로 지을 수 있는 남은 과제가 있으면 그것, 없으면 재료가 가장 적게 드는 것 */
+function goalOf(state: TownState, era: number): TownItemDef | undefined {
+  const left = questsOf(era)
+    .filter((q) => !questDone(state.items, q))
+    .map((q) => itemDef(q.kinds[0])!);
+  return left.find((d) => !shortText(shortOf(state, d))) ?? [...left].sort((a, b) => recipeTotal(a) - recipeTotal(b))[0];
 }
 
 /** 재료 셋을 읽기 좋게: "나무 12 · 돌 3 · 열매 9" */
@@ -137,7 +134,7 @@ function RecipeLine({ def, short }: { def: TownItemDef; short: Recipe }) {
 type Ui =
   | { kind: "idle" }
   | { kind: "list" }
-  | { kind: "place"; item: string }
+  | { kind: "place"; item: string; quest?: boolean }
   | { kind: "edit"; selected: number | null; confirm: boolean }
   | { kind: "move"; id: number };
 
@@ -158,9 +155,6 @@ function GuideStep({ n, title, children }: { n: number; title: string; children:
     </li>
   );
 }
-
-/** 시대 진행 막대 색(나뭇결빛) */
-const ERA_COLOR = "#ec8a5d";
 
 /** "지어요" → "지어", "심어요" → "심어"(뒤에 "볼게요"·"볼까요"를 붙인다) */
 const stemOf = (def: TownItemDef) => wordsOf(def).verb.replace(/요$/, "");
@@ -206,10 +200,11 @@ const wallClock = () => Date.now();
 
 /**
  * 로그인 홈("내 학습 허브")의 콩 마을. 정보는 상자 하나에 모으고, 도트 마을은 배경 없이 그 상자 윗변에 선다.
- * 처음엔 야생 숲 한가운데 큰 나무에 콩이 혼자 산다. 문제를 맞히면 기운이 생기고, 숲의 나무·바위·덤불을 누르면
+ * 처음엔 야생 숲 빈터에 맨몸의 콩이 혼자다. 문제를 맞히면 기운이 생기고, 숲의 나무·바위·덤불을 누르면
  * 콩이(친구가 생기면 친구들도)가 기운 1을 써서 나무·돌·열매를 3개씩 모아 온다. 모은 재료로 짓기 목록에서 무엇이든 골라
  * 아무 데나 놓으면 뚝딱뚝딱 짓는다. 놓은 것은 언제든 옮기거나 허물 수 있고, 허물면 재료가 그대로 돌아온다.
- * 벤 나무·캔 바위·딴 덤불은 시간이 지나면 다시 자란다. 많이 지을수록 새 시대가 열려 지을 수 있는 것이 늘어난다.
+ * 벤 나무·캔 바위·딴 덤불은 시간이 지나면 다시 자란다. 시대의 과제를 모두 지으면 다음 시대가 열려 콩이의 옷차림이 바뀌고
+ * 지을 수 있는 것이 늘어난다.
  * 무엇을 배우는지(분야)와는 상관없이, 맞힌 문제만큼 기운이 생길 뿐이다.
  */
 export default function PixelStage(props: PixelStageProps) {
@@ -335,10 +330,13 @@ export default function PixelStage(props: PixelStageProps) {
     for (const id of Object.keys(busy)) delete t[id];
     return t;
   }, [town.taken, busy]);
+  // 화면에 보이는 시대(옷차림·과제 목록). 과제를 짓는 동안에는 그대로 두었다가 다 지으면 올린다
+  const [shownEra, setShownEra] = useState(props.town.era);
   const plan = useMemo(
-    () => planTown({ items: town.items, building, era: town.era, now, seed: townSeed, heroName, taken }),
-    [town.items, building, town.era, now, townSeed, heroName, taken]
+    () => planTown({ items: town.items, building, era: shownEra, now, seed: townSeed, heroName, taken }),
+    [town.items, building, shownEra, now, townSeed, heroName, taken]
   );
+  if (plan.sites.length === 0 && shownEra !== town.era) setShownEra(town.era);
   const shown = useMemo(() => displayOf(town, busy), [town, busy]);
 
   const updateBusy = (fn: (b: Busy) => Busy) => {
@@ -404,13 +402,12 @@ export default function PixelStage(props: PixelStageProps) {
   /** 이름표에 덧붙일 말: 모을 수 있으면 "베면 나무 +3", 다시 자라는 중이면 "2시간쯤 뒤 다시 자라요" */
   const sourceTag = useCallback((src: TownSource) => sourceTagText(src, wallClock()), []);
   const talk: TownTalkContext = useMemo(() => ({ plan, villageName, heroName }), [plan, villageName, heroName]);
-  const next = nextTierOf(town.peak);
   const people = plan.population === 1 ? `${heroName} 혼자 지내요` : `주민 ${plan.population}명`;
 
   // ─── 짓기 ───
   /** 짓기 목록에서 고를 수 없는 까닭(짧게). 고를 수 있으면 null */
   const listProblem = (def: TownItemDef): string | null => {
-    if (def.era > town.era) return `${TOWN_TIERS[def.era - 1].name}에 열려요`;
+    if (def.era > shownEra) return `${TOWN_TIERS[def.era - 1].name}에 열려요`;
     if (def.unique && town.items.some((it) => it.kind === def.kind)) return "이미 지었어요";
     if (town.items.length >= MAX_ITEMS) return "자리가 꽉 찼어요";
     const short = shortText(shortOf(shown, def));
@@ -497,6 +494,11 @@ export default function PixelStage(props: PixelStageProps) {
       if (id !== null) setBuilding((b) => ({ ...b, [id]: 0 }));
       speak(`좋아요! ${josa(def.name, "을/를")} ${stemOf(def)} 볼게요!`);
       const after = displayOf(res.town, busyRef.current);
+      // 과제를 눌러 놓았으면 그걸로 끝이다: 목록을 펴지 않고 과제 화면으로 돌아간다
+      if (ui.kind === "place" && ui.quest) {
+        closeAll();
+        return;
+      }
       if (!def.unique && !shortText(shortOf(after, def)) && after.items.length < MAX_ITEMS) {
         // 하나 더 놓을 수 있으면 계속 놓는다(그림자는 방금 놓은 것 옆 빈자리로)
         const nx = snapX(after.items, def.kind, x);
@@ -548,19 +550,43 @@ export default function PixelStage(props: PixelStageProps) {
   };
 
   /** 짓기 목록에서 하나를 골랐다: 놓을 자리 고르기로 */
-  const startPlace = (def: TownItemDef) => {
+  const startPlace = (def: TownItemDef, quest = false) => {
     const why = listProblem(def);
     if (why) {
-      setNotice(def.era > town.era ? `${def.name}: ${why}. 많이 지을수록 새 시대가 열려요.` : `${def.name}: ${why}. 숲에서 모아 와요!`);
+      setNotice(def.era > shownEra ? `${def.name}: ${why}. 시대 과제를 모두 지으면 새 시대가 열려요.` : `${def.name}: ${why}. 숲에서 모아 와요!`);
       return;
     }
-    setUi({ kind: "place", item: def.kind });
-    setNotice(null);
+    // 보는 곳 가까이에 빈자리가 없으면 가장 가까운 빈자리로 데려간다
     const center = townApi.current?.viewCenter() ?? 0;
-    const raw = leftOf(def, center);
-    const x = snapX(town.items, def.kind, raw) ?? raw;
+    const x = snapX(town.items, def.kind, leftOf(def, center), undefined, Infinity);
+    if (x === null) {
+      const text = `${def.name} 놓을 빈자리가 없어요. ‘옮기기·허물기’로 자리를 만들어 주세요(재료는 그대로 돌아와요).`;
+      if (ui.kind === "list") setNotice(text);
+      else {
+        setRecall((r) => r + 1);
+        speak(text);
+      }
+      return;
+    }
+    setUi({ kind: "place", item: def.kind, quest });
+    setNotice(null);
+    townApi.current?.follow();
     setGhost({ kind: def.kind, x, ok: !placeProblem(shown, def.kind, x) });
     townApi.current?.focus();
+  };
+
+  /** 과제를 눌렀다: 지을 수 있으면 놓을 자리를 고르고, 아직이면 콩이가 무엇이 모자란지 말한다 */
+  const pickQuest = (def: TownItemDef) => {
+    if (!listProblem(def)) {
+      startPlace(def, true);
+      return;
+    }
+    setRecall((r) => r + 1);
+    const short = shortOf(shown, def);
+    const need = shortText(short);
+    if (!need) speak(listProblem(def)!);
+    else if (shown.energy > 0) speak(`${josa(def.name, "을/를")} ${stemOf(def)} 보려면 ${josa(need, "이/가")} 더 필요해요. 숲에서 ${whereText(short)}!`);
+    else speak(out);
   };
 
   const startMove = (id: number) => {
@@ -594,7 +620,7 @@ export default function PixelStage(props: PixelStageProps) {
 
   /** Esc·취소: 한 단계 뒤로 */
   const onCancel = () => {
-    if (ui.kind === "place") openList();
+    if (ui.kind === "place" && !ui.quest) openList();
     else if (ui.kind === "move") {
       setUi({ kind: "edit", selected: ui.id, confirm: false });
       setGhost(null);
@@ -640,20 +666,23 @@ export default function PixelStage(props: PixelStageProps) {
   // ─── 상자에 보이는 글 ───
   const firstSite = plan.sites[0];
   const firstSiteDef = firstSite ? itemDef(town.items.find((it) => it.id === firstSite.item)?.kind ?? "") : undefined;
-  const goal = goalOf(town);
+  const goal = goalOf(shown, shownEra);
   const out = town.income > STARTER_ENERGY ? "기운을 다 썼어요. 문제를 맞히면 기운이 또 생겨요!" : "문제를 맞히면 기운이 생겨요!";
+  const quests = questsOf(shownEra);
+  const questsLeft = quests.filter((q) => !questDone(town.items, q)).length;
+  const nextEra = TOWN_TIERS[shownEra];
   let step: string;
   if (sleepy) step = `${josa(heroName, "이/가")} 낮잠 자요. ${josa(heroName, "을/를")} 눌러 깨워 주세요!`;
   else if (firstSite && firstSiteDef) step = `${josa(firstSite.name, "을/를")} ${wordsOf(firstSiteDef).doing} 중이에요. 뚝딱뚝딱!`;
+  else if (plan.civDone) step = shown.energy > 0 ? "문명을 다 이뤘어요! 남은 기운으로 마을을 더 꾸며 보세요." : "문명을 다 이뤘어요! 정말 대단해요.";
   else if (goal) {
     const short = shortOf(shown, goal);
     const need = shortText(short);
-    if (!need) step = `${josa(goal.name, "을/를")} ${stemOf(goal)} 볼 재료가 다 모였어요! 짓기를 눌러 원하는 곳에 놓아요.`;
+    if (!need) step = `${josa(goal.name, "을/를")} ${stemOf(goal)} 볼 재료가 다 모였어요! 과제를 눌러 원하는 곳에 놓아요.`;
     else if (shown.energy > 0) step = `${josa(goal.name, "을/를")} ${stemOf(goal)} 보려면 ${josa(need, "이/가")} 더 필요해요. 숲에서 ${whereText(short)}!`;
     else step = out;
   } else step = shown.energy > 0 ? `기운이 ${shown.energy} 남았어요. 숲에서 재료를 모아 마을을 꾸며요!` : out;
   const cta = props.village.xp === 0 ? "첫 문제 풀러 가기" : "문제 풀러 가기";
-  const eraPct = next ? Math.round(((town.peak - (TOWN_TIERS[next.tier.tier - 2]?.at ?? 0)) / Math.max(1, next.tier.at - (TOWN_TIERS[next.tier.tier - 2]?.at ?? 0))) * 100) : 100;
 
   const mode: TownMode = ui.kind === "place" || ui.kind === "move" ? "place" : ui.kind === "edit" ? "edit" : "play";
   const selectedItem = ui.kind === "edit" && ui.selected !== null ? town.items.find((it) => it.id === ui.selected) : undefined;
@@ -702,7 +731,7 @@ export default function PixelStage(props: PixelStageProps) {
       />
 
       <div data-kong-perch="home" className="glass-card relative px-4 py-3.5 sm:px-5">
-        <KongPet api={townApi} heroName={heroName} onPoke={onPetPoke} recall={recall} />
+        <KongPet api={townApi} heroName={heroName} era={shownEra} onPoke={onPetPoke} recall={recall} />
 
         {editing ? (
           <form onSubmit={submitRename} className="flex flex-col gap-1.5">
@@ -795,29 +824,50 @@ export default function PixelStage(props: PixelStageProps) {
               </div>
             </div>
 
-            {/* 다음 시대: 지은 것에 든 재료(마을 규모)가 늘면 열린다. 허물어도 열린 시대는 그대로다 */}
+            {/* 다음 시대의 과제: 모두 지으면 열리고, 열린 시대는 허물어도 그대로다. 누르면 놓을 자리를 고른다 */}
             <div className="mt-3">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs">
-                <span className="text-ink-secondary">{next ? `다음 시대 · ${next.tier.name}` : "모든 시대를 열었어요!"}</span>
-                {next && <span className="text-ink-muted">재료 {next.left}개어치 더 지으면 열려요</span>}
+                <span className="text-ink-secondary">{plan.civDone ? "문명 완성" : nextEra ? `다음 시대 · ${nextEra.name}` : "마지막 과제"}</span>
+                <span className="text-ink-muted">{plan.civDone ? `${TOWN_TIERS.length}개 시대를 모두 지났어요` : `과제 ${quests.length - questsLeft}/${quests.length}`}</span>
               </div>
-              <div
-                className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] p-[2px]"
-                role="progressbar"
-                aria-valuenow={Math.max(0, Math.min(100, eraPct))}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="다음 시대까지"
-                aria-valuetext={next ? `${next.tier.name}까지 재료 ${next.left}개어치 더 지으면 열려요` : "모든 시대를 열었어요"}
-              >
-                <div
-                  className="h-full rounded-full transition-[width] duration-700"
-                  style={{
-                    width: eraPct > 0 ? `${Math.max(4, Math.min(100, eraPct))}%` : "0%",
-                    background: `repeating-linear-gradient(90deg, ${ERA_COLOR} 0 6px, color-mix(in srgb, ${ERA_COLOR} 72%, white) 6px 8px)`,
-                  }}
-                />
-              </div>
+              {!plan.civDone && (
+                <ul className="flex flex-wrap gap-2" aria-label={`${nextEra ? `${nextEra.name}를 여는` : "마지막"} 과제`}>
+                  {quests.map((q) => {
+                    const def = itemDef(q.kinds[0])!;
+                    const done = questDone(town.items, q);
+                    const short = shortOf(shown, def);
+                    return (
+                      <li key={q.name}>
+                        <button
+                          type="button"
+                          onClick={() => pickQuest(def)}
+                          disabled={done}
+                          aria-label={done ? `${q.name}, 지었어요` : `${q.name}, ${recipeText(def)}${shortText(short) ? `, ${shortText(short)} 더 필요해요` : ", 지을 수 있어요"}`}
+                          data-state={done ? "done" : "open"}
+                          className="town-quest"
+                        >
+                          <span className="town-card-art town-card-art-sm">
+                            <ItemThumb def={def} box={28} />
+                          </span>
+                          <span className="flex flex-col items-start gap-0.5 leading-tight">
+                            <span className="text-xs font-semibold text-ink">{q.name}</span>
+                            {done ? (
+                              <span className="flex items-center gap-0.5 text-[10px] text-ink-muted">
+                                <Icon name="check" size={11} />
+                                지었어요
+                              </span>
+                            ) : (
+                              <span className="text-[10px]">
+                                <RecipeLine def={def} short={short} />
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
 
             <div id={panelId} className="mt-3 border-t border-[var(--border-hairline)] pt-3">
@@ -927,7 +977,7 @@ export default function PixelStage(props: PixelStageProps) {
                   </span>
                   <div className="ml-auto flex items-center gap-2">
                     <button type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary btn-sm">
-                      {ui.kind === "place" ? "다 놓았어요" : "취소"}
+                      {ui.kind === "place" && !ui.quest ? "다 놓았어요" : "취소"}
                     </button>
                   </div>
                 </div>
@@ -1008,8 +1058,8 @@ export default function PixelStage(props: PixelStageProps) {
                   <GuideStep n={2} title="숲에서 재료를 모아요">
                     나무·바위·덤불을 누르면 {josa(heroName, "이/가")} 기운 1로 나무·돌·열매를 {GATHER_YIELD}개씩 모아 와요
                   </GuideStep>
-                  <GuideStep n={3} title="짓기에서 골라 원하는 곳에 놓아요">
-                    집을 지으면 친구가 이사 와서 같이 모으고, 많이 지을수록 새 시대가 열려요
+                  <GuideStep n={3} title="시대 과제를 지어요">
+                    모두 지으면 새 시대가 열리고 {josa(heroName, "이/가")} 옷을 갈아입어요. 첫 집 다음부터는 친구가 이사 와요
                   </GuideStep>
                   <GuideStep n={4} title="숲은 다시 자라요">
                     벤 나무는 그루터기가 됐다가 몇 시간 뒤 다시 자라요. 숲은 줄어들지 않아요
@@ -1021,7 +1071,7 @@ export default function PixelStage(props: PixelStageProps) {
                     <span className="font-semibold text-ink">옮기기·허물기</span> · 짓기에서 골라요. 허물면 재료가 그대로 돌아와요
                   </li>
                   <li>
-                    <span className="font-semibold text-ink">눌러 보기</span> · {heroName}·동물·집을 콕 눌러요
+                    <span className="font-semibold text-ink">눌러 보기</span> · {heroName}·나무·집을 콕 눌러요
                   </li>
                   <li>
                     <span className="font-semibold text-ink">들어 올리기</span> · {plan.population === 1 ? josa(heroName, "을/를") : "주민을"} 꾹 누른 채 끌어요

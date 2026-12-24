@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
+import { heroRow } from "@/lib/companion/town";
 import type { TownStripApi } from "./TownStrip";
 
 // 놀러 다니는 콩이: 평소에는 마을(정보 상자 윗변의 도트 마을)에서 지내다가, 한가할 때 가끔 마을에서 쏙 숨어
@@ -94,13 +95,15 @@ export interface KongPetProps {
   /** 마을 안의 콩이를 다루는 손잡이 */
   api: RefObject<TownStripApi | null>;
   heroName: string;
+  /** 지금 시대(콩이의 옷차림) */
+  era: number;
   /** 놀러 나간 콩이를 눌렀다(마을로 돌아온 뒤에 부른다) */
   onPoke: () => void;
   /** 바뀔 때마다 놀러 나간 콩이가 곧바로 마을로 돌아온다(짓기를 열었을 때) */
   recall?: number;
 }
 
-export default function KongPet({ api, heroName, onPoke, recall = 0 }: KongPetProps) {
+export default function KongPet({ api, heroName, era, onPoke, recall = 0 }: KongPetProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const riseRef = useRef<HTMLSpanElement>(null);
   const puffRef = useRef<HTMLSpanElement>(null);
@@ -541,7 +544,7 @@ export default function KongPet({ api, heroName, onPoke, recall = 0 }: KongPetPr
         <span ref={riseRef} className="kong-pet-rise">
           <span className="kong-pet-step">
             <span className="kong-pet-face">
-              <VillagerSprite mood={activity} scale={2} />
+              <VillagerSprite mood={activity} row={heroRow(era)} scale={2} />
             </span>
           </span>
         </span>

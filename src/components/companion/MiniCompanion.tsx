@@ -5,7 +5,7 @@ import Link from "next/link";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import { EnergyIcon } from "./PixelIcons";
 import { REWARD_XP, XP_PER_UNIT, josa, pokeLine, resourceToast, type VillageView } from "@/lib/companion/rules";
-import { tierOf } from "@/lib/companion/town";
+import { heroRow, tierAt } from "@/lib/companion/town";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
@@ -25,7 +25,7 @@ const HIDE_KEY = "meatericked:mini-companion-hidden";
  * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 "기운 +N"이 톡 튀어나오고,
  * 허브에 가면 그 기운으로 숲에서 나무·돌·열매를 모아 무엇이든 지을 수 있다. 무엇을 배우는지(분야)는 마을과 상관없다.
  */
-export default function MiniCompanion({ initial, energy: initialEnergy, peak }: { initial: VillageView; energy: number; peak: number }) {
+export default function MiniCompanion({ initial, energy: initialEnergy, era }: { initial: VillageView; energy: number; era: number }) {
   const [energy, setEnergy] = useState(initialEnergy);
   const [mood, setMood] = useState<VillagerMood>("idle");
   const [toast, setToast] = useState<GainToast | null>(null);
@@ -35,7 +35,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, peak }: 
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const timers = useRef({ mood: 0, toast: 0 });
-  const era = tierOf(peak);
+  const tier = tierAt(era);
   const checkUnits = Math.floor(REWARD_XP.check_pass / XP_PER_UNIT);
 
   useEffect(() => {
@@ -143,7 +143,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, peak }: 
         aria-label={`${initial.name}: 기운 ${energy}`}
         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
       >
-        <VillagerSprite mood={mood} scale={2} />
+        <VillagerSprite mood={mood} row={heroRow(era)} scale={2} />
         <span className="hidden items-center gap-1.5 leading-none sm:flex">
           <EnergyIcon size={13} />
           <span className="text-[11px] text-ink-secondary">기운</span>
@@ -182,12 +182,12 @@ export default function MiniCompanion({ initial, energy: initialEnergy, peak }: 
                 aria-label={`${initial.heroName} 쓰다듬기`}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
               >
-                <VillagerSprite mood={mood} scale={3} />
+                <VillagerSprite mood={mood} row={heroRow(era)} scale={3} />
               </button>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-secondary">
-                  {era.name} ·
+                  {tier.name} ·
                   <EnergyIcon size={13} />
                   기운 <span className="font-mono font-bold tabular-nums text-ink">{energy}</span>
                 </p>

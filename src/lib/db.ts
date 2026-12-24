@@ -462,7 +462,7 @@ MIGRATIONS.push({ version: 14, name: "town-items", sql: `
 // 기운 = 받은 기운 − 쓴 기운, 재료 = 모은 재료 − 서 있는 것들에 든 재료). town_sources는 모은 곳과 그 시각으로,
 // 다시 자라는 동안(그루터기·돌 부스러기) 또 모으지 못하게 한다.
 // town_legacy = 1인 사용자(v14에서 이미 지은 마을)는 처음 열 때 한 번 옮긴다(companion/engine.ts convertLegacyTown):
-// 지은 것은 그대로 두고(콩이의 큰 나무 자리에 선 집·나무만 곁으로 비켜 둔다), 남은 자원은 기운이 되고, 가장 크게 지었던 규모는 새 단위(×3)로 바꾼다.
+// 지은 것은 그대로 두고, 남은 자원은 기운이 되고, 가장 크게 지었던 규모는 새 단위(×3)로 바꾼다.
 // 새 표·새 열만 더하므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
 MIGRATIONS.push({ version: 15, name: "town-wild", sql: `
   CREATE TABLE IF NOT EXISTS town_sources (
@@ -480,6 +480,12 @@ MIGRATIONS.push({ version: 15, name: "town-wild", sql: `
 
   UPDATE character_state SET town_legacy = 1
    WHERE town_peak > 0 OR user_id IN (SELECT DISTINCT user_id FROM town_items);` });
+
+// v16: 시대를 과제로 연다. town_era는 지금까지 다다른 시대(허물어도 내려가지 않는다)다. 0은 아직 정하지 않은 것으로,
+// 처음 열 때 예전 기준(가장 크게 지었던 규모 town_peak)으로 연 시대를 이어 받는다(companion/town.ts legacyEraOf).
+// 새 열만 더하므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
+MIGRATIONS.push({ version: 16, name: "town-era", sql: `
+  ALTER TABLE character_state ADD COLUMN town_era INTEGER NOT NULL DEFAULT 0;` });
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 

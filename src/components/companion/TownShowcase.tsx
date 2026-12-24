@@ -16,7 +16,7 @@ const DEMO_STEPS = buildSteps(itemDef("bakery")!);
 const GATHER_EVERY = 6500;
 const REGROW_AFTER = 6;
 
-/** 숲 한가운데 큰 나무 둘레에 학습자가 지어 놓은 것 같은 작은 읍내(왼쪽 끝 x, 그림 픽셀) */
+/** 숲 빈터에 학습자가 지어 놓은 것 같은 작은 읍내(왼쪽 끝 x, 그림 픽셀) */
 const DEMO_ITEMS: TownItem[] = [
   { id: 1, kind: "hut-a", x: -128 },
   { id: 2, kind: "tent", x: -102 },
@@ -26,8 +26,8 @@ const DEMO_ITEMS: TownItem[] = [
   { id: 6, kind: "stall-a", x: 36 },
   { id: 7, kind: "house-b", x: 62 },
   { id: 8, kind: "windmill", x: 92 },
-  { id: 9, kind: "campfire", x: -90 },
-  { id: 10, kind: "log", x: -76 },
+  { id: 9, kind: "campfire", x: -66 },
+  { id: 10, kind: "log", x: -52 },
   { id: 11, kind: "deco-flowers", x: -30 },
   { id: 12, kind: "deco-lamp", x: 30 },
   { id: 13, kind: "beanfield", x: 120 },
@@ -39,7 +39,7 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 
 /**
  * 첫 화면(로그인 전)에 보여 주는 소개 마을. 서버와 브라우저가 같은 입력으로 같은 마을을 그린다.
- * 야생 숲 한가운데 콩이의 큰 나무 둘레에 작은 읍내가 있고, 주민들이 콩빵집을 뚝딱뚝딱 짓는 사이
+ * 야생 숲 빈터에 콩이가 일으킨 작은 읍내가 있고(콩이는 읍내 시대의 모자를 썼다), 주민들이 콩빵집을 뚝딱뚝딱 짓는 사이
  * 손이 빈 주민이 가까운 숲으로 달려가 나무를 베고 바위를 캐고 열매를 딴다(그루터기가 쌓이면 숲이 다시 자란다).
  */
 export default function TownShowcase() {

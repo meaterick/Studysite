@@ -42,7 +42,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * 콩 주민 한 명(9×12 도트)을 정수 배율로 선명하게 그린다. 기본은 주인공 콩이(빨간 목도리).
+ * 콩 주민 한 명(9×12 도트)을 정수 배율로 선명하게 그린다. 기본은 야생의 콩이(맨몸). 시대별 옷차림은 row={heroRow(era)}.
  * label을 비우면 장식으로 보고 보조 기술에서 숨긴다.
  */
 export default function VillagerSprite({
@@ -53,7 +53,7 @@ export default function VillagerSprite({
   className = "",
 }: {
   mood?: VillagerMood;
-  /** 그림 시트의 줄(콩 종류). 기본은 콩이 */
+  /** 그림 시트의 줄(콩 종류나 콩이의 옷차림). 기본은 야생의 콩이 */
   row?: number;
   scale?: number;
   label?: string;
