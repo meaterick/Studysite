@@ -100,7 +100,8 @@ JS("stop") _Noreturn void aegis_js_stop(const char *file, uint32_t line, const c
 JS("report") void aegis_js_report(int kind, const char *text);
 JS("site") void aegis_js_site(uint32_t id);               /* 지금 실행 중인 줄을 id로 기억해 둔다. */
 JS("leak") void aegis_js_leak(uint32_t id, uint32_t size);
-JS("spawn") int aegis_js_spawn(const char *input, const char *const *args);
+JS("spawn") int aegis_js_spawn(const char *input, const char *const *args, int fail_nth);
+JS("failing") int aegis_js_failing(void);
 JS("capture") void aegis_js_capture(void);
 JS("text") uint32_t aegis_js_text(int which, char *out, uint32_t size);
 JS("input") void aegis_js_input(const char *text);
@@ -1008,9 +1009,10 @@ static const char *aegis_take(int which) {
   text[size] = '\0';
   return text;
 }
-/** 학습자의 프로그램을 처음부터 따로 실행하고 화면에 출력한 글을 돌려준다. */
+/** 학습자의 프로그램을 처음부터 따로 실행하고 화면에 출력한 글을 돌려준다. 앞에서 부른 FAIL_MALLOC은 그 프로그램에서 센다. */
 const char *aegis_run_main(const char *input, const char *const *args) {
-  aegis_exit = aegis_js_spawn(input ? input : "", args);
+  aegis_exit = aegis_js_spawn(input ? input : "", args, aegis_fail_nth);
+  aegis_fail_nth = 0;
   return aegis_take(TEXT_STDOUT);
 }
 int aegis_exit_code(void) { return aegis_exit; }
@@ -1115,7 +1117,10 @@ __attribute__((weak)) clock_t clock(void) {
 __attribute__((export_name("_start"))) void _start(void) {
   __wasm_call_ctors();
   int test = aegis_js_mode();
-  if (test < 0) exit(__main_void());
+  if (test < 0) {
+    aegis_fail_nth = aegis_js_failing();
+    exit(__main_void());
+  }
   if (test >= aegis_count) _Exit(2);
   aegis_tests[test].run();
   fflush(stdout);

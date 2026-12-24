@@ -205,8 +205,8 @@ async function checkCProject(spec: AssignmentSource, notebook: (patched: boolean
   for (const [label, patched] of [["참조 답안", true], ["시작 코드", false]] as const) {
     const sources = notebook(patched);
     const files = cProjectFiles(codeCells(spec).map((c, i) => ({ name: c.label, code: sources[i] })));
-    const run = await runCProgram(files);
-    if (run.error || run.stderr.replace(/^입력 칸이 비어 있어.*\n/, "")) fail(`${spec.key}: ${label}를 실행하면 안내나 오류 — ${run.stderr}${run.error ?? ""}`);
+    const run = await runCProgram(files, { input: spec.stdin });
+    if (run.error || run.stderr) fail(`${spec.key}: ${label}를 실행하면 안내나 오류 — ${run.stderr}${run.error ?? ""}`);
     const { tests, error } = await gradeCProgram(files, cAutoTests(files, spec.autoTests));
     const passed = tests?.filter((t) => t.ok).length ?? 0;
     if (!tests) fail(`${spec.key}: ${label} 자동 테스트를 실행하지 못함 — ${error}`);

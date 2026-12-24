@@ -11,9 +11,9 @@ import type { ProjectFile } from "./ProjectPage";
  * C 프로젝트의 모든 칸(파일)을 함께 컴파일한 프로그램. 프로그램이 저장한 파일은 다음 실행 때도 남아 있다.
  * onRan은 실행에 쓴 칸들과, 오류가 났으면 그 칸을 알려 준다.
  */
-export function useProjectProgram(files: ProjectFile[], read: () => ProjectFile[], onRan: (files: ProjectFile[], failed: ProjectFile | null) => void) {
+export function useProjectProgram(files: ProjectFile[], read: () => ProjectFile[], onRan: (files: ProjectFile[], failed: ProjectFile | null) => void, stdin?: string) {
   const { status, outputs, run: start } = useCodeRun(runCProject);
-  const input = useProgramInput("c", files.map((f) => f.code).join("\n"));
+  const input = useProgramInput("c", files.map((f) => f.code).join("\n"), stdin);
   const { options } = input;
   const [running, setRunning] = useState(false);
   const [disk, setDisk] = useState<Record<string, string>>({});

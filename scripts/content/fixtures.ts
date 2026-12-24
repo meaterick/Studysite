@@ -684,4 +684,218 @@ document.querySelector("#filters").addEventListener("click", (event) => {
       ["// TODO: 저장된 할 일을 불러오고, 바뀔 때마다 저장합니다.", 'dispatch({ type: "loaded", todos: load() });\nlisteners.push(save);'],
     ],
   },
+  "c-ledger": {
+    "record-c": [
+      [`ParseResult parse_record(const char *line, Record *out) {
+    // TODO: 네 부분으로 나누어 차례로 검사하고, 모두 맞으면 out을 채웁니다.
+    return PARSE_BAD_DATE;
+}`, `static bool is_date(const char *s) {
+    if (strlen(s) != 10) {
+        return false;
+    }
+    for (int i = 0; i < 10; i++) {
+        bool dash = i == 4 || i == 7;
+        if (dash ? s[i] != '-' : !isdigit((unsigned char)s[i])) {
+            return false;
+        }
+    }
+    int month = atoi(s + 5), day = atoi(s + 8);
+    return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+}
+
+ParseResult parse_record(const char *line, Record *out) {
+    char date[32] = "", category[32] = "", amount[32] = "";
+    int used = 0;
+    sscanf(line, "%31s %31s %31s %n", date, category, amount, &used);
+    if (!is_date(date)) {
+        return PARSE_BAD_DATE;
+    }
+    if (category[0] == '\\0' || strlen(category) >= sizeof(out->category)) {
+        return PARSE_BAD_CATEGORY;
+    }
+    char *end;
+    long value = strtol(amount, &end, 10);
+    if (end == amount || *end != '\\0' || value < 1 || value > 1000000000) {
+        return PARSE_BAD_AMOUNT;
+    }
+    const char *memo = line + used;
+    int memo_length = strcspn(memo, "\\n");
+    if (memo_length >= (int)sizeof(out->memo)) {
+        return PARSE_LONG_MEMO;
+    }
+    strcpy(out->date, date);
+    strcpy(out->category, category);
+    out->amount = value;
+    snprintf(out->memo, sizeof(out->memo), "%.*s", memo_length, memo);
+    return PARSE_OK;
+}`],
+      [`    // TODO: 종류, 금액, 메모도 씁니다.
+    fprintf(out, "%s\\n", record->date);`, `    fprintf(out, "%s %s %d", record->date, record->category, record->amount);
+    if (record->memo[0] != '\\0') {
+        fprintf(out, " %s", record->memo);
+    }
+    fprintf(out, "\\n");`],
+    ],
+    "ledger-c": [
+      [`    // TODO: 자리가 없으면 늘리고 끝에 넣습니다.
+    return false;`, `    if (ledger->length == ledger->capacity) {
+        int capacity = ledger->capacity == 0 ? 8 : ledger->capacity * 2;
+        Record *bigger = realloc(ledger->records, capacity * sizeof(*bigger));
+        if (bigger == NULL) {
+            return false;
+        }
+        ledger->records = bigger;
+        ledger->capacity = capacity;
+    }
+    ledger->records[ledger->length++] = *record;
+    return true;`],
+      [`    // TODO: 뒤의 것을 한 칸씩 당깁니다.
+    return false;
+}`, `    if (number < 1 || number > ledger->length) {
+        return false;
+    }
+    for (int i = number; i < ledger->length; i++) {
+        ledger->records[i - 1] = ledger->records[i];
+    }
+    ledger->length--;
+    return true;
+}
+
+static int by_amount(const void *a, const void *b) {
+    const Total *x = a, *y = b;
+    if (x->amount != y->amount) {
+        return x->amount < y->amount ? 1 : -1;
+    }
+    return strcmp(x->category, y->category);
+}`],
+      [`    // TODO: 종류마다 더한 뒤 정렬합니다.
+    *count = 0;
+    return NULL;
+}`, `    *count = 0;
+    if (ledger->length == 0) {
+        return NULL;
+    }
+    Total *totals = malloc(ledger->length * sizeof(*totals));
+    if (totals == NULL) {
+        return NULL;
+    }
+    int n = 0;
+    for (int i = 0; i < ledger->length; i++) {
+        const Record *record = &ledger->records[i];
+        int at = 0;
+        while (at < n && strcmp(totals[at].category, record->category) != 0) {
+            at++;
+        }
+        if (at == n) {
+            strcpy(totals[n].category, record->category);
+            totals[n].amount = 0;
+            n++;
+        }
+        totals[at].amount += record->amount;
+    }
+    qsort(totals, n, sizeof(*totals), by_amount);
+    *count = n;
+    return totals;
+}`],
+      [`    // TODO: 배열을 해제하고 빈 장부로 만듭니다.`, `    free(ledger->records);
+    *ledger = (Ledger){0};`],
+    ],
+    "storage-c": [
+      [`    // TODO: 파일을 열어 한 건에 한 줄씩 쓰고 닫습니다.
+    return STORE_FAILED;
+}`, `    FILE *out = fopen(file_name, "w");
+    if (out == NULL) {
+        return STORE_FAILED;
+    }
+    for (int i = 0; i < ledger->length; i++) {
+        print_record(out, &ledger->records[i]);
+    }
+    return fclose(out) == 0 ? STORE_OK : STORE_FAILED;
+}`],
+      [`    // TODO: 새 장부에 읽어 들인 뒤, 끝까지 성공했을 때만 바꿉니다.
+    return STORE_NO_FILE;
+}`, `    FILE *in = fopen(file_name, "r");
+    if (in == NULL) {
+        return STORE_NO_FILE;
+    }
+    Ledger loaded = {0};
+    StoreResult result = STORE_OK;
+    char line[200];
+    for (int number = 1; result == STORE_OK && fgets(line, sizeof(line), in) != NULL; number++) {
+        if (line[strspn(line, " \\n")] == '\\0') {
+            continue;
+        }
+        Record record;
+        if (parse_record(line, &record) != PARSE_OK) {
+            *bad_line = number;
+            result = STORE_BAD_LINE;
+        } else if (!ledger_add(&loaded, &record)) {
+            result = STORE_FAILED;
+        }
+    }
+    fclose(in);
+    if (result == STORE_OK) {
+        ledger_free(ledger);
+        *ledger = loaded;
+    } else {
+        ledger_free(&loaded);
+    }
+    return result;
+}`],
+    ],
+    "main-c": [
+      [`int main(int argc, char *argv[]) {
+`, `static void remove_command(Ledger *ledger, const char *text) {
+    int number = atoi(text);
+    if (ledger_remove(ledger, number)) {
+        printf("%d번을 지웠습니다\\n", number);
+    } else {
+        printf("그런 번호가 없습니다: %s\\n", text);
+    }
+}
+
+static void month_command(const Ledger *ledger, const char *month) {
+    long long all = 0;
+    for (int i = 0; i < ledger->length; i++) {
+        const Record *record = &ledger->records[i];
+        if (strlen(month) == 7 && strncmp(record->date, month, 7) == 0) {
+            printf("%d. ", i + 1);
+            print_record(stdout, record);
+            all += record->amount;
+        }
+    }
+    printf("%s 합계 %lld원\\n", month, all);
+}
+
+int main(int argc, char *argv[]) {
+`],
+      [`    ledger_load(&ledger, file_name, &bad_line);     // TODO: 결과에 따라 알리고 끝냅니다.
+`, `    StoreResult loaded = ledger_load(&ledger, file_name, &bad_line);
+    if (loaded == STORE_BAD_LINE) {
+        fprintf(stderr, "%s의 %d번째 줄이 잘못되었습니다\\n", file_name, bad_line);
+        return 1;
+    }
+    if (loaded == STORE_FAILED) {
+        fprintf(stderr, "%s를 읽지 못했습니다\\n", file_name);
+        return 1;
+    }
+`],
+      [`        } else {                                    // TODO: remove와 month를 더합니다.
+`, `        } else if (strncmp(line, "remove ", 7) == 0) {
+            remove_command(&ledger, line + 7);
+        } else if (strncmp(line, "month ", 6) == 0) {
+            month_command(&ledger, line + 6);
+        } else {
+`],
+      [`    ledger_save(&ledger, file_name);                // TODO: 결과에 따라 알리고 끝냅니다.
+    ledger_free(&ledger);
+`, `    StoreResult saved = ledger_save(&ledger, file_name);
+    ledger_free(&ledger);
+    if (saved != STORE_OK) {
+        fprintf(stderr, "%s에 저장하지 못했습니다\\n", file_name);
+        return 1;
+    }
+`],
+    ],
+  },
 };

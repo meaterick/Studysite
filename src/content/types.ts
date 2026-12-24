@@ -259,6 +259,8 @@ export interface AssignmentSource {
   challenges: Exercise[];
   /** 코드 셀에서 /course/<모듈 slug>.md 경로로 이 사이트의 학습 자료를 읽을 수 있게 한다(RAG 과제) */
   provideCourseDocs?: boolean;
+  /** C 프로젝트의 입력 칸에 처음 적어 두는 글 */
+  stdin?: string;
   /** 채점 참고(운영자 채점 화면에만 보인다): 기대하는 수치, 우수 답안의 조건, 감점 기준 */
   gradingNotes?: string;
 }

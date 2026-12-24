@@ -114,6 +114,7 @@ export default function Workspace({
   courseDocs,
   selfCheck,
   autoTests,
+  stdin,
 }: {
   assignmentKey: string;
   /** 과제 단계 목록을 받는다. */
@@ -125,6 +126,8 @@ export default function Workspace({
   selfCheck: ReactNode;
   /** 작업 공간 이름공간에서 실행하는 자동 테스트(src/content/labs) */
   autoTests?: AutoTestView[];
+  /** C 프로그램의 입력 칸에 처음 적어 두는 글 */
+  stdin?: string;
 }) {
   const ns = `assignment:${assignmentKey}`;
   const [draft, setDraft] = useState<AssignmentDraft>(initialDraft);
@@ -297,7 +300,7 @@ export default function Workspace({
     [commit]
   );
   const page = useProjectPage(projectFiles(tasks, initialDraft), readFiles, markFiles);
-  const program = useProjectProgram(projectFiles(tasks, draft), readFiles, markFiles);
+  const program = useProjectProgram(projectFiles(tasks, draft), readFiles, markFiles, stdin);
   const runProject = () => void (inC ? program.run() : page.open(true));
 
   // ── 실행 ──────────────────────────────────────────────────────────────

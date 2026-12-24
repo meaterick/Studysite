@@ -495,7 +495,7 @@ function createWasi({ args, disk, write, read, onOpen, onClose }) {
  * 프로그램 하나를 처음부터 끝까지 실행한다. 실행마다 메모리를 새로 만들므로 앞 실행의 전역 변수가 남지 않는다.
  * test가 0 이상이면 그 번호의 채점 항목을, 아니면 main을 실행한다. 채점 항목은 다시 이 함수로 학습자의 main을 실행할 수 있다.
  */
-function execute(program, { locate, placeText, test = -1, args = [], input = "", disk, emit, echo }) {
+function execute(program, { locate, placeText, test = -1, args = [], input = "", disk, failing = 0, emit, echo }) {
   let memory = null;
   let rest = encoder.encode(input);
   let captured = null;
@@ -546,6 +546,7 @@ function execute(program, { locate, placeText, test = -1, args = [], input = "",
 
   const host = {
     mode: () => test,
+    failing: () => failing,
     stop(filePtr, line, textPtr) {
       const file = textAt(filePtr);
       const { stack } = new Error();
@@ -557,13 +558,13 @@ function execute(program, { locate, placeText, test = -1, args = [], input = "",
       if (++allocations < 20000) sites.set(id, new Error());
     },
     leak: (id, size) => void leaks.push({ id, size }),
-    spawn(inputPtr, argsPtr) {
+    spawn(inputPtr, argsPtr, failing) {
       const list = [];
       for (let at = argsPtr; argsPtr && wordAt(at) !== 0; at += 4) list.push(textAt(wordAt(at)));
       const decoders = { 1: new TextDecoder(), 2: new TextDecoder() };
       texts[1] = "";
       texts[2] = "";
-      child = execute(program, { locate, placeText, args: list, input: textAt(inputPtr), disk, emit: (fd, bytes) => void (texts[fd] += decoders[fd].decode(bytes, { stream: true })) });
+      child = execute(program, { locate, placeText, args: list, input: textAt(inputPtr), disk, failing, emit: (fd, bytes) => void (texts[fd] += decoders[fd].decode(bytes, { stream: true })) });
       if (child.problem || child.trap || child.outputLimit) throw new ChildFailed(child);
       return child.exitCode;
     },

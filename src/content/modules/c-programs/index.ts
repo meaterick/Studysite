@@ -1,4 +1,5 @@
 import { defineModule, md } from "../../kit";
+import assignment from "./assignment";
 import cachePerformance from "./c-cache-performance";
 import debuggingTests from "./c-debugging-tests";
 import errorHandling from "./c-error-handling";
@@ -27,6 +28,7 @@ export default defineModule({
   ],
   checkpoint: "한 파일로 된 프로그램을 헤더와 소스로 나누고, 파일 읽기의 실패를 네 가지로 구분하며, 경계값 테스트를 만들 수 있다.",
   lessons: [headersFiles, fileIo, errorHandling, debuggingTests, preprocessorBits, undefinedBehavior, cachePerformance],
+  assignment,
   recall: [
     { prompt: "헤더에 적어도 되는 것과 적으면 안 되는 것을 두 가지씩 쓰고, 정의를 헤더에 두면 어느 단계에서 무슨 오류가 나는지 쓰라." },
     { prompt: "`\"r\"`, `\"w\"`, `\"a\"` 모드가 파일이 있을 때와 없을 때 각각 어떻게 동작하는지 쓰라." },

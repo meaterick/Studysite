@@ -107,9 +107,11 @@ export function cProgramNeeds(code: string): { input: boolean; args: boolean } {
 export const cProjectFiles = (cells: { name?: string; code: string }[]): CFile[] =>
   cells.map(({ name = C_ANSWER_FILE, code }) => ({ name, text: code, shown: name, line: 1 }));
 
-/** 프로젝트의 자동 테스트를 실습과 같은 모양의 채점 코드로 바꾼다. 테스트는 프로젝트의 헤더를 모두 쓸 수 있다. */
+/** 프로젝트의 자동 테스트를 실습과 같은 모양의 채점 코드로 바꾼다. 테스트는 프로젝트의 헤더와 stdlib.h, string.h를 쓸 수 있다. */
 export const cAutoTests = (files: CFile[], tests: { title: string; code: string }[]): string =>
   [
+    "#include <stdlib.h>",
+    "#include <string.h>",
     ...files.filter(({ name }) => name.endsWith(".h")).map(({ name }) => `#include "${name}"`),
     ...tests.map(({ title, code }) => `TEST(${JSON.stringify(title)}) {\n${code.trim()}\n}`),
   ].join("\n");

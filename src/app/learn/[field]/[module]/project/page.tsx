@@ -140,6 +140,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
               ) : undefined
             }
             autoTests={autoTestViews(spec)}
+            stdin={spec.stdin}
           />
         </section>
 
