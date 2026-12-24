@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import CodeCell from "@/components/CodeCell";
 import PageCell from "@/components/PageCell";
@@ -84,6 +84,7 @@ int main(void) {
 
 /**
  * 데스크톱 2단 분할(좌측 개념 본문 / 우측 고정 워크벤치) + 모바일 상하 전환 통합 레슨 컨테이너.
+ * 데스크톱에서 본문은 페이지와 함께 넘어가고, 워크벤치는 상단 바 아래에 붙은 채 안에서 따로 넘어간다.
  * 모바일 탭 전환 및 접힘 시 DOM을 언마운트하지 않고 hidden 토글해 편집 중인 코드·출력을 그대로 보존한다.
  */
 export default function SplitLessonWorkspace({
@@ -153,6 +154,8 @@ export default function SplitLessonWorkspace({
   const workbenchCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const draggingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const benchRef = useRef<HTMLDivElement>(null);
+  const benchScroll = useRef<Partial<Record<WorkbenchTabId, number>>>({});
   const statuses = useProgressStatuses();
 
   const toggleWorkbench = useCallback(() => {
@@ -195,6 +198,15 @@ export default function SplitLessonWorkspace({
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
   };
+
+  // 워크벤치는 탭마다 읽던 위치가 다르다. 떠날 때 적어 두었다가 돌아오면 그 자리에서 이어 본다.
+  const openTab = (next: WorkbenchTabId) => {
+    benchScroll.current[tab] = benchRef.current?.scrollTop ?? 0;
+    setTab(next);
+  };
+  useLayoutEffect(() => {
+    if (benchRef.current) benchRef.current.scrollTop = benchScroll.current[tab] ?? 0;
+  }, [tab]);
 
   const countDone = (ids: string[]) => (statuses ? ids.filter((id) => statuses[id]?.done).length : 0);
   const exercisesDone = countDone(exerciseIds);
@@ -415,13 +427,13 @@ export default function SplitLessonWorkspace({
       {/* 데스크톱 2단 분할 / 모바일 전환 본체 */}
       <div
         ref={containerRef}
-        className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:h-[calc(100vh-6.75rem-2px)] lg:flex-row lg:overflow-hidden"
+        className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:flex-row"
       >
         {/* 좌측: 개념 본문 패널 */}
         <section
           aria-label="개념 본문"
           style={workbenchCollapsed ? undefined : { flexBasis: `${splitPct}%` }}
-          className={`min-w-0 lg:block lg:h-full lg:overflow-y-auto ${
+          className={`min-w-0 lg:block ${
             workbenchCollapsed ? "lg:flex-1" : "lg:shrink-0 lg:border-r lg:border-[var(--border-hairline)]"
           } ${mobileView === "reading" ? "block" : "hidden"}`}
         >
@@ -505,7 +517,7 @@ export default function SplitLessonWorkspace({
         <section
           id="lesson-workbench-pane"
           aria-label="실습 및 자동 채점 워크벤치"
-          className={`min-w-0 flex-1 flex-col bg-[var(--surface-page)] lg:h-full lg:overflow-hidden ${
+          className={`min-w-0 flex-1 flex-col bg-[var(--surface-page)] lg:sticky lg:top-[calc(6.75rem+2px)] lg:h-[calc(100dvh-6.75rem-2px)] lg:self-start ${
             workbenchCollapsed ? "lg:hidden" : "lg:flex"
           } ${mobileView === "workbench" ? "flex" : "hidden"}`}
         >
@@ -521,7 +533,7 @@ export default function SplitLessonWorkspace({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setTab(t.id)}
+                    onClick={() => openTab(t.id)}
                     className={`relative inline-flex h-full shrink-0 items-center gap-1.5 text-[13px] transition ${
                       active ? "font-semibold text-ink" : "font-medium text-ink-muted hover:text-ink"
                     }`}
@@ -546,7 +558,7 @@ export default function SplitLessonWorkspace({
           </div>
 
           {/* 워크벤치 본체(각 탭을 DOM에 유지해 편집 코드와 출력을 보존) */}
-          <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
+          <div ref={benchRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
             <div className="mx-auto max-w-2xl">
               {exercisesPane && (
                 <div className={tab === "exercises" ? "block" : "hidden"}>

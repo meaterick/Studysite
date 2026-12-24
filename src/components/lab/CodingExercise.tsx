@@ -8,6 +8,7 @@ import { useUserScope } from "@/components/UserScope";
 import { useProgressItem } from "@/components/progress/ProgressStore";
 import { exerciseKey } from "@/lib/progressIds";
 import { useNearScreen } from "@/lib/useNearScreen";
+import { revealBelow, useRevealWhenDone } from "@/lib/useRevealWhenDone";
 import { useSavedCode } from "@/lib/useSavedCode";
 import type { CodeLang, PageParts } from "@/content/types";
 import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
@@ -144,6 +145,9 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const near = useNearScreen(ref);
   const active = near && !view.locked;
   const [busy, setBusy] = useState<"run" | "grade" | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const outputRef = useRevealWhenDone<HTMLDivElement>(busy === "run", ref);
+  const reportRef = useRevealWhenDone<HTMLDivElement>(busy === "grade", ref);
   const [report, setReport] = useState<LabGradeReport | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(view.state.attempts);
@@ -187,6 +191,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     setNotice(null);
     if (withPage) {
       openPage();
+      revealBelow(pageRef.current, ref.current);
       return;
     }
     setBusy("run");
@@ -395,8 +400,14 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                 )}
               </div>
               {active && loaded && <ProgramInput program={program} onRun={() => void handleRun()} />}
-              {withPage && <PagePreview page={live ? livePage : opened} learner={learner} />}
-              <CellOutputs outputs={outputs} status={status} />
+              {withPage && (
+                <div ref={pageRef}>
+                  <PagePreview page={live ? livePage : opened} learner={learner} />
+                </div>
+              )}
+              <div ref={outputRef}>
+                <CellOutputs outputs={outputs} status={status} />
+              </div>
             </div>
             {view.lang === "c" && !compilerReady && (
               <p className="mt-2 text-xs text-ink-muted">처음 실행할 때 C 컴파일러(약 22MB)를 한 번 내려받습니다.</p>
@@ -408,7 +419,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               </p>
             )}
 
-            <div className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
+            <div ref={reportRef} className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
               {report?.error ? (
                 <>
                   <p className="font-medium text-[var(--status-critical)]">{view.lang === "c" ? "컴파일" : "문법"} 오류가 있어 채점하지 못했습니다.</p>
