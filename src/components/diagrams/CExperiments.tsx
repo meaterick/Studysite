@@ -1,0 +1,825 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
+import { mono } from "./chart";
+import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
+import {
+  ARITHMETIC_BASE,
+  BUILD_CASES,
+  BUILD_STAGES,
+  CACHE_LINE_INTS,
+  CALL_CODE,
+  ELEMENT_BYTES,
+  GROWTHS,
+  HASHES,
+  HASH_WORDS,
+  INT_KINDS,
+  LIST_TASKS,
+  POINTER_ADDRESS,
+  POINTER_START,
+  POINTER_STATEMENTS,
+  SEARCH_VALUES,
+  SORT_ALGOS,
+  SORT_INPUTS,
+  cacheHits,
+  callSteps,
+  convertInt,
+  copyToBuffer,
+  growthCost,
+  hashBuckets,
+  listSteps,
+  pointerAt,
+  runPointerStatement,
+  searchSteps,
+  sortComparisons,
+  sortValues,
+  structLayout,
+  type CopyMethod,
+  type ElementKind,
+  type Growth,
+  type HashKind,
+  type IntKind,
+  type ListTask,
+  type Member,
+  type PointerStatement,
+  type SortInput,
+  type Traversal,
+} from "./cSimulations";
+
+const fmt = (value: number, digits = 0) => new Intl.NumberFormat("ko-KR", { maximumFractionDigits: digits }).format(value);
+const hex = (value: number) => `0x${value.toString(16).toUpperCase()}`;
+
+const actionClass = "rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45";
+const codeBoxClass = "overflow-x-auto whitespace-pre rounded-lg bg-[var(--surface-card-2)] px-3 py-2 font-mono text-xs leading-6 text-ink";
+
+/** 표 안에서 크기를 견주는 가로 막대 */
+function Bar({ value, max, color }: { value: number; max: number; color: string }) {
+  return (
+    <span className="block h-2.5 min-w-16 rounded-sm bg-[var(--surface-card-2)]">
+      <span className="block h-full rounded-sm" style={{ width: `${max === 0 ? 0 : Math.max(value > 0 ? 1 : 0, (value / max) * 100)}%`, background: color }} />
+    </span>
+  );
+}
+
+// ─── 1. 빌드 단계와 오류 ─────────────────────────────────────────────
+
+const BUILD_NAMES = Object.keys(BUILD_CASES);
+
+export function BuildStagesExperiment() {
+  const [name, setName] = useState(BUILD_NAMES[0]);
+  const now = BUILD_CASES[name];
+  const last = BUILD_STAGES.length - 1;
+
+  return (
+    <ExperimentPanel title="문제를 알아차리는 단계" controls={<PresetButtons label="코드에 넣은 문제" options={BUILD_NAMES} value={name} onChange={setName} />}>
+      <CodeLines lines={now.lines} active={now.line ?? null} label="빌드하는 코드" />
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {BUILD_STAGES.map((stage, i) => {
+          const state = now.stage === undefined || i < now.stage ? "ok" : i === now.stage ? "stop" : "skip";
+          const color = { ok: colors.green, stop: colors.red, skip: inkMuted }[state];
+          const text = { ok: i === last ? "맞음" : "통과", stop: i === last ? "틀림" : "멈춤", skip: "하지 않음" }[state];
+          return (
+            <li key={stage} className="rounded-lg border border-[var(--border-hairline)] p-2.5" style={{ borderTop: `3px solid ${color}` }}>
+              <p className="text-xs text-ink-secondary">{i + 1}. {stage}</p>
+              <p className="mt-0.5 text-sm font-semibold" style={{ color }}>{text}</p>
+            </li>
+          );
+        })}
+      </ol>
+      <div aria-live="polite" className="space-y-2">
+        <p className={codeBoxClass}>{now.message}</p>
+        <p className="text-sm text-ink-secondary">{now.reason}</p>
+      </div>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 2. 정수의 형 변환 ───────────────────────────────────────────────
+
+const CONVERT_VALUES = [65, 200, 300, -1, 70000] as const;
+const CONVERT_KINDS = Object.keys(INT_KINDS) as IntKind[];
+
+export function IntConversionExperiment() {
+  const [value, setValue] = useState<(typeof CONVERT_VALUES)[number]>(300);
+  const [kind, setKind] = useState<IntKind>("unsigned char");
+  const { bits, signed } = INT_KINDS[kind];
+  const { pattern, kept, result } = convertInt(value, kind);
+  const unsigned = parseInt(kept, 2);
+  const range = 2 ** bits;
+
+  return (
+    <ExperimentPanel
+      title="int의 값을 다른 정수형에 넣기"
+      controls={
+        <>
+          <PresetButtons label="int에 든 값" options={CONVERT_VALUES} value={value} onChange={setValue} />
+          <PresetButtons label="넣을 변수의 자료형" options={CONVERT_KINDS} value={kind} onChange={setKind} />
+        </>
+      }
+    >
+      <p className={codeBoxClass}>{`${kind} x = ${value};`}</p>
+      <div>
+        <p className="mb-1.5 text-xs text-ink-secondary">int의 32비트. 색이 있는 자리만 {kind}에 들어간다.</p>
+        <div className="flex flex-wrap gap-x-3 gap-y-2" aria-label={`비트 ${pattern}, 남는 비트 ${kept}`}>
+          {[0, 8, 16, 24].map((start) => (
+            <span key={start} aria-hidden="true" className="flex">
+              {[...pattern.slice(start, start + 8)].map((bit, i) => {
+                const at = start + i;
+                const inside = at >= 32 - bits;
+                const sign = signed && at === 32 - bits;
+                return (
+                  <span
+                    key={at}
+                    className="flex h-7 w-[17px] items-center justify-center border border-[var(--border-hairline)] font-mono text-xs font-semibold"
+                    style={inside ? { background: sign ? colors.orange : colors.blue, color: "#ffffff" } : { color: inkMuted }}
+                  >
+                    {bit}
+                  </span>
+                );
+              })}
+            </span>
+          ))}
+        </div>
+      </div>
+      <Measurements
+        values={[
+          ["int에 든 값", String(value)],
+          ["남는 비트", `${bits}개`],
+          ["x의 값", String(result)],
+        ]}
+      />
+      <p aria-live="polite" className="text-sm text-ink-secondary">
+        {result === value
+          ? "이 자료형이 담을 수 있는 값이므로 그대로 들어간다."
+          : result === unsigned
+            ? `담을 수 있는 범위(0~${range - 1})를 벗어나 아래쪽 ${bits}비트만 남는다. ${range}의 배수를 더하거나 빼어 범위 안으로 옮긴 값이 ${result}이다.`
+            : `아래쪽 ${bits}비트를 그대로 읽으면 ${unsigned}이지만, 부호 비트(주황색)가 1이면 ${range}을 뺀 값으로 읽는다. ${unsigned} − ${range} = ${result}`}
+      </p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 3. 콜 스택 ───────────────────────────────────────────────────────
+
+const CALL_STEPS = callSteps();
+
+export function CallStackExperiment() {
+  const [at, setAt] = useState(0);
+  const now = CALL_STEPS[at];
+
+  return (
+    <ExperimentPanel title="함수를 부를 때 생기고 사라지는 변수" controls={<StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === CALL_STEPS.length - 1} />}>
+      <p aria-live="polite" className="min-h-10 text-sm text-ink-secondary">
+        <span className="font-mono text-xs text-ink-muted">{at + 1}/{CALL_STEPS.length}</span> {now.note}
+      </p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <CodeLines lines={CALL_CODE} active={now.line} label="실행하는 코드" />
+        <div>
+          <p className="text-xs font-semibold text-ink">스택 (위쪽이 지금 실행 중인 함수)</p>
+          <ol className="mt-2 flex min-h-52 flex-col justify-end gap-2">
+            {[...now.frames].reverse().map((frame, i) => (
+              <li key={`${frame.name}-${now.frames.length - i}`} className="rounded-lg border p-2.5" style={{ borderColor: i === 0 ? colors.orange : gridline, background: i === 0 ? card2Bg : cardBg }}>
+                <p className="font-mono text-xs font-semibold text-ink">{frame.name}</p>
+                <p className="mt-1.5 flex flex-wrap gap-1.5">
+                  {frame.vars.map((v) => (
+                    <span key={v.name} className="rounded border border-[var(--border-hairline)] bg-card px-2 py-0.5 font-mono text-xs text-ink">
+                      {v.name} = {v.value ?? "?"}
+                    </span>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-xs text-ink-secondary">
+            출력: <span className="font-mono text-ink">{now.output || "없음"}</span>
+          </p>
+        </div>
+      </div>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 4. 문자열과 버퍼 ─────────────────────────────────────────────────
+
+const BUFFER_TEXTS = ["C", "hello", "apple pie", "안녕"] as const;
+const COPY_METHODS: CopyMethod[] = ["strcpy", "snprintf"];
+
+export function StringBufferExperiment() {
+  const [text, setText] = useState<(typeof BUFFER_TEXTS)[number]>("hello");
+  const [size, setSize] = useState(6);
+  const [method, setMethod] = useState<CopyMethod>("strcpy");
+  const copy = copyToBuffer(text, size, method);
+
+  return (
+    <ExperimentPanel
+      title="배열에 문자열을 복사한 뒤의 칸"
+      controls={
+        <>
+          <PresetButtons label="복사할 문자열" options={BUFFER_TEXTS} value={text} onChange={setText} formatLabel={(v) => `"${v}"`} />
+          <Slider label="배열의 크기" min={2} max={12} step={1} value={size} onChange={setSize} format={(v) => `${v}칸`} />
+          <PresetButtons label="복사하는 함수" options={COPY_METHODS} value={method} onChange={setMethod} />
+        </>
+      }
+    >
+      <p className={codeBoxClass}>{`char name[${size}];\n${method === "strcpy" ? `strcpy(name, "${text}");` : `snprintf(name, sizeof name, "%s", "${text}");`}`}</p>
+      <ol className="flex flex-wrap gap-1.5" aria-label="배열의 칸과 그 뒤의 메모리">
+        {copy.cells.map((cell, i) => (
+          <li key={i} className="w-11 text-center">
+            <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
+            <p
+              className="flex h-10 items-center justify-center rounded border-[1.5px] font-mono text-sm font-semibold"
+              style={{
+                borderColor: cell.inside ? (cell.written ? colors.blue : gridline) : colors.red,
+                borderStyle: cell.inside ? "solid" : "dashed",
+                color: cell.inside ? (cell.written ? ink : inkMuted) : colors.red,
+                background: cell.byte === 0 ? card2Bg : cardBg,
+              }}
+            >
+              {cell.shown === " " ? "␣" : cell.shown}
+            </p>
+            <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{cell.byte ?? "-"}</p>
+          </li>
+        ))}
+      </ol>
+      <Measurements
+        values={[
+          ["필요한 칸 (끝의 \\0 포함)", `${copy.needed}칸`],
+          ["배열의 크기", `${size}칸`],
+          ["배열 밖에 쓴 칸", `${copy.overflow}칸`],
+        ]}
+      />
+      <p aria-live="polite" className="text-sm" style={{ color: copy.overflow > 0 ? colors.red : "var(--text-secondary)" }}>
+        {copy.overflow > 0
+          ? "strcpy는 배열의 크기를 모르므로 끝을 지나 계속 쓴다. 점선 칸에는 다른 변수의 값이 있을 수 있다."
+          : copy.truncated
+            ? "snprintf는 배열의 크기를 넘기지 않고 뒷부분을 버린다. 마지막 칸에는 언제나 \\0을 넣는다."
+            : `모두 들어갔다. strlen(name)은 \\0 앞까지 센 ${copy.length}이다. ?인 칸에는 아무것도 쓰지 않았다.`}
+      </p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 5. 주소와 포인터 ─────────────────────────────────────────────────
+
+const POINTER_CELLS = [
+  { name: "a", x: 60 },
+  { name: "b", x: 230 },
+  { name: "p", x: 400 },
+] as const;
+
+export function PointerBoxesExperiment() {
+  const [log, setLog] = useState<PointerStatement[]>([]);
+  const state = log.reduce(runPointerStatement, POINTER_START);
+  const target = POINTER_CELLS.find((c) => c.name === state.p);
+
+  return (
+    <DiagramFrame
+      title="변수의 주소와 포인터"
+      viewBox="0 0 560 176"
+      minWidth={420}
+      interactive
+      controls={
+        <div className="space-y-3">
+          <div className="space-y-1.5 text-xs">
+            <p className="font-semibold text-ink">실행할 문장</p>
+            <div className="flex flex-wrap gap-1.5">
+              {POINTER_STATEMENTS.map((s) => (
+                <button key={s} type="button" disabled={state.crashed} onClick={() => setLog([...log, s])} className={`${actionClass} font-mono`}>{s}</button>
+              ))}
+              <button type="button" onClick={() => setLog([])} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">처음부터</button>
+            </div>
+          </div>
+          <CodeLines lines={["int a = 5, b = 9;", "int *p = NULL;", ...log]} active={log.length + 1} label="지금까지 실행한 코드" />
+          <Measurements
+            values={[
+              ["p의 값", state.p ? hex(POINTER_ADDRESS[state.p]) : "NULL"],
+              ["*p의 값", state.p ? String(state[state.p]) : "읽을 수 없음"],
+              ["a, b의 값", `${state.a}, ${state.b}`],
+            ]}
+          />
+          <p aria-live="polite" className="text-xs" style={{ color: state.crashed ? colors.red : "var(--text-secondary)" }}>
+            {state.crashed ? "p가 NULL이라 읽거나 쓸 곳이 없다. 프로그램이 이 줄에서 멈춘다. ‘처음부터’를 누르면 다시 시작한다." : state.p ? `p에는 ${state.p}의 주소가 들어 있다. *p는 ${state.p}와 같은 칸을 읽고 쓴다.` : "p는 아직 어떤 변수도 가리키지 않는다."}
+          </p>
+        </div>
+      }
+      caption="상자 위의 수는 그 변수가 놓인 주소다. 실제 주소는 실행할 때마다 달라질 수 있어 간단한 값으로 적었다."
+    >
+      <defs>
+        <marker id="c-ptr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill={colors.orange} />
+        </marker>
+      </defs>
+      {POINTER_CELLS.map(({ name, x }) => {
+        const pointed = state.p === name;
+        const value = name === "p" ? (state.p ? hex(POINTER_ADDRESS[state.p]) : "NULL") : state[name];
+        return (
+          <g key={name}>
+            <text x={x + 50} y="24" textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>{hex(POINTER_ADDRESS[name])}</text>
+            <rect x={x} y="32" width="100" height="56" rx="8" fill={card2Bg} stroke={name === "p" ? colors.orange : colors.blue} strokeWidth={pointed ? 3 : 1.5} />
+            <text x={x + 50} y="66" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily={mono} fill={name === "p" && state.crashed ? colors.red : ink}>{value}</text>
+            <text x={x - 10} y="65" textAnchor="end" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
+          </g>
+        );
+      })}
+      {target && <path d={`M450,90 C450,160 ${target.x + 50},160 ${target.x + 50},94`} fill="none" stroke={colors.orange} strokeWidth="2.2" markerEnd="url(#c-ptr-arr)" />}
+      <text x="280" y="166" textAnchor="middle" fontSize="11.5" fill={inkSecondary}>{target ? `p가 ${target.name}를 가리킨다` : "p가 가리키는 변수가 없다"}</text>
+    </DiagramFrame>
+  );
+}
+
+// ─── 6. 포인터 연산 ───────────────────────────────────────────────────
+
+const ELEMENT_KINDS = Object.keys(ELEMENT_BYTES) as ElementKind[];
+
+export function PointerArithmeticExperiment() {
+  const [kind, setKind] = useState<ElementKind>("int");
+  const [index, setIndex] = useState(2);
+  const bytes = ELEMENT_BYTES[kind];
+  const now = pointerAt(kind, index);
+  const slotW = 68;
+  const x = (i: number) => 14 + (i + 1) * slotW;
+
+  return (
+    <DiagramFrame
+      title="p + i가 가리키는 칸"
+      viewBox="0 0 572 150"
+      minWidth={440}
+      interactive
+      controls={
+        <div className="space-y-3">
+          <ControlRow>
+            <PresetButtons label="배열의 자료형" options={ELEMENT_KINDS} value={kind} onChange={setKind} />
+            <Slider label="i" min={-1} max={6} step={1} value={index} onChange={setIndex} />
+          </ControlRow>
+          <Measurements
+            values={[
+              ["p + i의 주소", `${ARITHMETIC_BASE} ${index < 0 ? "−" : "+"} ${Math.abs(index)} × ${bytes} = ${now.address}`],
+              ["*(p + i), p[i]", now.value === null ? "읽을 수 없음" : String(now.value)],
+            ]}
+          />
+          <p aria-live="polite" className="text-xs" style={{ color: now.value === null && !now.end ? colors.red : "var(--text-secondary)" }}>
+            {now.value !== null
+              ? `주소는 i × ${bytes}바이트만큼 옮겨 간다. 1을 더하면 1번지가 아니라 한 칸을 옮긴다.`
+              : now.end
+                ? "마지막 칸의 바로 다음 주소다. 반복을 끝낼 조건으로 비교할 수 있지만 그 자리를 읽을 수는 없다."
+                : "배열의 범위를 벗어난 주소다. 읽거나 쓰지 않더라도 이런 주소를 만드는 것부터 정의되지 않은 동작이다."}
+          </p>
+        </div>
+      }
+      caption={`${kind} 배열의 첫 칸이 1000번지에 있고 p가 그 칸을 가리킨다고 가정했다. 점선은 배열에 속하지 않는 자리다.`}
+    >
+      <defs>
+        <marker id="c-arith-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill={colors.orange} />
+        </marker>
+      </defs>
+      {Array.from({ length: 8 }, (_, k) => k - 1).map((i) => {
+        const cell = pointerAt(kind, i);
+        const on = i === index;
+        const inside = cell.value !== null;
+        return (
+          <g key={i}>
+            <rect x={x(i)} y="58" width={slotW} height="44" fill={on ? card2Bg : cardBg} stroke={inside ? colors.blue : inkMuted} strokeWidth={inside ? 1.5 : 1} strokeDasharray={inside ? undefined : "4 3"} />
+            <text x={x(i) + slotW / 2} y="86" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily={mono} fill={inside ? ink : inkMuted}>{cell.value ?? "?"}</text>
+            <text x={x(i) + slotW / 2} y="119" textAnchor="middle" fontSize="10.5" fontFamily={mono} fill={on ? ink : inkMuted} fontWeight={on ? 700 : 400}>{cell.address}</text>
+            <text x={x(i) + slotW / 2} y="136" textAnchor="middle" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{inside ? `p[${i}]` : ""}</text>
+          </g>
+        );
+      })}
+      <line x1={x(index) + slotW / 2} y1="26" x2={x(index) + slotW / 2} y2="55" stroke={colors.orange} strokeWidth="2.2" markerEnd="url(#c-arith-arr)" />
+      <text x={x(index) + slotW / 2} y="19" textAnchor="middle" fontSize="12.5" fontWeight="700" fontFamily={mono} fill={colors.orange}>{index < 0 ? `p − ${-index}` : `p + ${index}`}</text>
+    </DiagramFrame>
+  );
+}
+
+// ─── 7. 구조체의 배치 ─────────────────────────────────────────────────
+
+const member = (kind: Member["kind"], name: string): Member => ({ kind, name });
+const STRUCT_ORDERS: Record<string, Member[]> = {
+  "뒤섞인 순서": [member("char", "kind"), member("double", "price"), member("int", "count"), member("char", "used")],
+  "큰 것부터": [member("double", "price"), member("int", "count"), member("char", "kind"), member("char", "used")],
+  "char 둘을 앞에": [member("char", "kind"), member("char", "used"), member("int", "count"), member("double", "price")],
+};
+const STRUCT_NAMES = Object.keys(STRUCT_ORDERS);
+const MEMBER_COLORS: Record<string, string> = { kind: colors.aqua, price: colors.blue, count: colors.violet, used: colors.magenta };
+
+export function StructPaddingExperiment() {
+  const [name, setName] = useState(STRUCT_NAMES[0]);
+  const members = STRUCT_ORDERS[name];
+  const { slots, size, padding } = structLayout(members);
+  const cell = 46;
+  const rowH = 40;
+  const left = 46;
+  const ownerOf = (at: number) => slots.find((s) => at >= s.offset && at < s.offset + s.bytes);
+
+  return (
+    <DiagramFrame
+      title="구조체 멤버가 놓이는 자리"
+      viewBox={`0 0 430 ${30 + 3 * rowH}`}
+      minWidth={360}
+      interactive
+      controls={
+        <div className="space-y-3">
+          <ControlRow>
+            <PresetButtons label="멤버를 적은 순서" options={STRUCT_NAMES} value={name} onChange={setName} />
+          </ControlRow>
+          <CodeLines lines={["struct item {", ...members.map((m) => `    ${m.kind} ${m.name};`), "};"]} active={null} label="구조체의 정의" />
+          <Measurements
+            values={[
+              ["sizeof(struct item)", `${size}바이트`],
+              ["멤버 크기의 합", `${size - padding}바이트`],
+              ["빈 칸(패딩)", `${padding}바이트`],
+              ["1,000개의 배열", `${fmt(size * 1000)}바이트`],
+            ]}
+          />
+        </div>
+      }
+      caption="한 줄이 8바이트다. double은 8의 배수, int는 4의 배수인 자리에서 시작하므로 그 앞이 비기도 한다. 전체 크기는 가장 큰 멤버의 배수로 맞춘다."
+    >
+      {Array.from({ length: 8 }, (_, i) => (
+        <text key={i} x={left + i * cell + cell / 2} y="16" textAnchor="middle" fontSize="10" fontFamily={mono} fill={inkMuted}>+{i}</text>
+      ))}
+      {Array.from({ length: size }, (_, at) => {
+        const row = Math.floor(at / 8);
+        const x = left + (at % 8) * cell;
+        const y = 24 + row * rowH;
+        const owner = ownerOf(at);
+        return (
+          <g key={at}>
+            {at % 8 === 0 && <text x={left - 8} y={y + rowH / 2 + 4} textAnchor="end" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{at}</text>}
+            <rect x={x} y={y} width={cell} height={rowH - 4} fill={owner ? MEMBER_COLORS[owner.name] : cardBg} stroke={owner ? cardBg : inkMuted} strokeDasharray={owner ? undefined : "3 3"} />
+          </g>
+        );
+      })}
+      {slots.map((s) => (
+        <text key={s.name} x={left + ((s.offset % 8) + s.bytes / 2) * cell} y={24 + Math.floor(s.offset / 8) * rowH + 22} textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily={mono} fill="#ffffff">{s.name}</text>
+      ))}
+    </DiagramFrame>
+  );
+}
+
+// ─── 8. 늘어나는 배열 ─────────────────────────────────────────────────
+
+const GROWTH_NAMES = Object.keys(GROWTHS) as Growth[];
+
+export function ArrayGrowthExperiment() {
+  const [n, setN] = useState(200);
+  const rows = GROWTH_NAMES.map((name) => ({ name, ...growthCost(n, name) }));
+  const max = Math.max(...rows.map((r) => r.copies));
+
+  return (
+    <ExperimentPanel title="배열을 늘리는 방법과 옮긴 값의 수" controls={<Slider label="넣은 값의 수" min={10} max={1000} step={10} value={n} onChange={setN} format={(v) => `${fmt(v)}개`} />}>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] text-right text-sm tabular-nums">
+          <caption className="sr-only">늘리는 방법마다 다시 할당한 횟수와 옮긴 값의 수</caption>
+          <thead>
+            <tr className={`${rowClass} text-xs`}>
+              <th scope="col" className={`${thClass} text-left`}>용량을 늘리는 방법</th>
+              <th scope="col" className={thClass}>할당한 횟수</th>
+              <th scope="col" className={thClass}>옮긴 값</th>
+              <th scope="col" className={`${thClass} w-1/4`}><span className="sr-only">막대</span></th>
+              <th scope="col" className={thClass}>남는 칸</th>
+            </tr>
+          </thead>
+          <tbody aria-live="polite">
+            {rows.map((r) => (
+              <tr key={r.name} className={rowClass}>
+                <th scope="row" className="px-1 py-2 text-left font-semibold text-ink sm:px-2">{r.name}</th>
+                <td className="px-1 py-2 font-mono text-ink sm:px-2">{fmt(r.allocations)}</td>
+                <td className="px-1 py-2 font-mono font-semibold text-ink sm:px-2">{fmt(r.copies)}</td>
+                <td className="px-1 py-2 sm:px-2"><Bar value={r.copies} max={max} color={r.name === "두 배씩" ? colors.blue : colors.orange} /></td>
+                <td className="px-1 py-2 font-mono text-ink sm:px-2">{fmt(r.unused)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-ink-muted">용량이 모자랄 때마다 더 큰 배열을 할당하고 지금까지의 값을 모두 옮긴다고 가정했다. 실제 realloc은 뒤쪽에 빈자리가 있으면 옮기지 않고 늘리기도 한다.</p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 9. 연결 리스트 ───────────────────────────────────────────────────
+
+const NODE_X: Record<number, number> = { 4: 16, 1: 160, 2: 304, 3: 448 };
+const NODE_Y = 104;
+const NODE_W = 104;
+const VAR_X: Record<string, number> = { fresh: 56, prev: 176, head: 226, target: 354 };
+
+export function LinkedListExperiment() {
+  const [task, setTask] = useState<ListTask>(LIST_TASKS[0]);
+  const [at, setAt] = useState(0);
+  const steps = listSteps(task);
+  const now = steps[at];
+
+  const reachable = new Set<number>();
+  for (const start of Object.values(now.vars)) {
+    for (let id = start; id !== null && id !== undefined && !reachable.has(id); id = now.nodes[id].next ?? null) {
+      reachable.add(id);
+      if (now.nodes[id].freed) break;
+    }
+  }
+
+  return (
+    <DiagramFrame
+      title="노드를 잇는 순서"
+      viewBox="0 0 572 206"
+      minWidth={460}
+      interactive
+      controls={
+        <div className="space-y-3">
+          <ControlRow>
+            <PresetButtons
+              label="할 일"
+              options={LIST_TASKS}
+              value={task}
+              onChange={(v) => {
+                setTask(v);
+                setAt(0);
+              }}
+            />
+            <StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === steps.length - 1} />
+          </ControlRow>
+          <CodeLines lines={steps.slice(1).map((s) => s.code)} active={at === 0 ? null : at - 1} label="실행하는 코드" />
+          <p aria-live="polite" className="min-h-8 text-xs text-ink-secondary">
+            {now.note} {now.error && <span className="font-semibold" style={{ color: colors.red }}>{now.error}</span>}
+          </p>
+        </div>
+      }
+      caption="노드의 왼쪽은 값, 오른쪽은 다음 노드를 가리키는 next다. 위쪽은 프로그램의 포인터 변수다."
+    >
+      <defs>
+        {[
+          ["c-list-arr", inkSecondary],
+          ["c-list-var", colors.orange],
+        ].map(([id, color]) => (
+          <marker key={id} id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill={color} />
+          </marker>
+        ))}
+      </defs>
+      {Object.entries(now.vars).map(([name, id]) => (
+        <g key={name}>
+          <rect x={VAR_X[name] - 25} y="10" width="50" height="24" rx="6" fill={cardBg} stroke={colors.orange} strokeWidth="1.5" />
+          <text x={VAR_X[name]} y="26" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily={mono} fill={ink}>{name}</text>
+          {id !== null && <line x1={VAR_X[name]} y1="35" x2={Math.min(NODE_X[id] + NODE_W - 14, Math.max(NODE_X[id] + 14, VAR_X[name]))} y2={NODE_Y - 4} stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#c-list-var)" />}
+        </g>
+      ))}
+      {Object.entries(now.nodes).map(([key, node]) => {
+        const id = Number(key);
+        const x = NODE_X[id];
+        const lost = !reachable.has(id);
+        const from = x + NODE_W - 24;
+        const next = node.next;
+        const stroke = node.freed || lost ? colors.red : colors.blue;
+        return (
+          <g key={id}>
+            <rect x={x} y={NODE_Y} width={NODE_W} height="40" rx="6" fill={card2Bg} stroke={stroke} strokeWidth="1.5" strokeDasharray={node.freed || lost ? "5 3" : undefined} />
+            <line x1={x + NODE_W - 48} y1={NODE_Y} x2={x + NODE_W - 48} y2={NODE_Y + 40} stroke={stroke} strokeWidth="1" />
+            <text x={x + (NODE_W - 48) / 2} y={NODE_Y + 25} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily={mono} fill={ink}>{node.value ?? "?"}</text>
+            {next === null || next === undefined ? (
+              <text x={from} y={NODE_Y + 24} textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>{next === null ? "NULL" : "?"}</text>
+            ) : (
+              <>
+                <circle cx={from} cy={NODE_Y + 20} r="3.5" fill={inkSecondary} />
+                <path
+                  d={
+                    next === id
+                      ? `M${from},${NODE_Y + 20} C${from + 8},${NODE_Y + 84} ${x + 14},${NODE_Y + 84} ${x + 22},${NODE_Y + 44}`
+                      : NODE_X[next] - x === 144
+                        ? `M${from},${NODE_Y + 20} L${NODE_X[next] - 3},${NODE_Y + 20}`
+                        : `M${from},${NODE_Y + 20} C${from + 10},${NODE_Y + 96} ${NODE_X[next] - 40},${NODE_Y + 96} ${NODE_X[next] + 18},${NODE_Y + 44}`
+                  }
+                  fill="none"
+                  stroke={inkSecondary}
+                  strokeWidth="1.8"
+                  markerEnd="url(#c-list-arr)"
+                />
+              </>
+            )}
+            {(node.freed || lost) && <text x={x + 4} y={NODE_Y - 8} fontSize="10.5" fontWeight="700" fill={colors.red}>{node.freed ? "해제됨" : "닿을 수 없음"}</text>}
+          </g>
+        );
+      })}
+    </DiagramFrame>
+  );
+}
+
+// ─── 10. 정렬의 비교 횟수 ─────────────────────────────────────────────
+
+const SORT_SIZES = [10, 100, 1000] as const;
+
+export function SortingExperiment() {
+  const [n, setN] = useState<(typeof SORT_SIZES)[number]>(100);
+  const [input, setInput] = useState<SortInput>("무작위");
+  const values = sortValues(input, n);
+  const rows = SORT_ALGOS.map((algo) => ({ algo, count: sortComparisons(algo, values).comparisons }));
+  const max = Math.max(...rows.map((r) => r.count));
+  const least = Math.min(...rows.map((r) => r.count));
+
+  return (
+    <ExperimentPanel
+      title="정렬하면서 두 값을 비교한 횟수"
+      controls={
+        <>
+          <PresetButtons label="값의 수" options={SORT_SIZES} value={n} onChange={setN} formatLabel={(v) => `${fmt(v)}개`} />
+          <PresetButtons label="처음의 순서" options={SORT_INPUTS} value={input} onChange={setInput} />
+        </>
+      }
+    >
+      <p className="text-xs text-ink-secondary">
+        앞의 여섯 값: <span className="font-mono text-ink">{values.slice(0, 6).join(", ")}, …</span>
+      </p>
+      <table className="w-full text-right text-sm tabular-nums">
+        <caption className="sr-only">정렬 방법마다 비교한 횟수</caption>
+        <thead>
+          <tr className={`${rowClass} text-xs`}>
+            <th scope="col" className={`${thClass} text-left`}>방법</th>
+            <th scope="col" className={thClass}>비교 횟수</th>
+            <th scope="col" className={`${thClass} w-1/2`}><span className="sr-only">막대</span></th>
+          </tr>
+        </thead>
+        <tbody aria-live="polite">
+          {rows.map((r) => (
+            <tr key={r.algo} className={rowClass}>
+              <th scope="row" className="px-1 py-2 text-left font-semibold text-ink sm:px-2">{r.algo}</th>
+              <td className="px-1 py-2 font-mono font-semibold text-ink sm:px-2">{fmt(r.count)}</td>
+              <td className="px-1 py-2 sm:px-2"><Bar value={r.count} max={max} color={r.count === least ? colors.blue : colors.orange} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-ink-muted">퀵 정렬은 마지막 값을 기준으로 나눈다. 파란 막대가 가장 적게 비교한 방법이다.</p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 11. 이분 탐색 ─────────────────────────────────────────────────────
+
+const SEARCH_TARGETS = [35, 3, 59, 77, 40] as const;
+
+export function BinarySearchExperiment() {
+  const [target, setTarget] = useState<(typeof SEARCH_TARGETS)[number]>(59);
+  const [at, setAt] = useState(0);
+  const { steps, index } = searchSteps(SEARCH_VALUES, target);
+  const now = steps[at];
+  const done = at === steps.length - 1;
+  const linear = index >= 0 ? index + 1 : SEARCH_VALUES.length;
+
+  return (
+    <ExperimentPanel
+      title="남은 범위의 가운데와 비교하기"
+      controls={
+        <>
+          <PresetButtons
+            label="찾는 값"
+            options={SEARCH_TARGETS}
+            value={target}
+            onChange={(v) => {
+              setTarget(v);
+              setAt(0);
+            }}
+            formatLabel={(v) => (v === 40 ? "40 (없는 값)" : String(v))}
+          />
+          <StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={done} />
+        </>
+      }
+    >
+      <ol className="flex flex-wrap gap-1" aria-label="정렬된 배열">
+        {SEARCH_VALUES.map((v, i) => {
+          const inside = i >= now.lo && i < now.hi;
+          const mid = i === now.mid;
+          return (
+            <li key={v} className="w-9 text-center">
+              <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
+              <p
+                className="flex h-9 items-center justify-center rounded border font-mono text-sm font-semibold"
+                style={mid ? { background: colors.orange, borderColor: colors.orange, color: "#ffffff" } : inside ? { background: card2Bg, borderColor: colors.blue, color: ink } : { borderColor: gridline, color: inkMuted, opacity: 0.6 }}
+              >
+                {v}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+      <Measurements
+        values={[
+          ["남은 범위", `lo = ${now.lo}, hi = ${now.hi}`],
+          ["가운데", `${now.mid}번 칸의 ${SEARCH_VALUES[now.mid]}`],
+          ["비교한 횟수", `${at + 1}번`],
+          ["앞에서부터 찾으면", `${linear}번`],
+        ]}
+      />
+      <p aria-live="polite" className="text-sm text-ink-secondary">
+        {now.result === "찾음"
+          ? `가운데 칸의 값이 찾는 값과 같다. ${now.mid}번 칸에서 찾았다.`
+          : `${now.result === "오른쪽으로" ? `${SEARCH_VALUES[now.mid]} < ${target}이므로 ${now.mid}번 칸까지 버린다: lo = ${now.mid + 1}` : `${SEARCH_VALUES[now.mid]} > ${target}이므로 ${now.mid}번 칸부터 버린다: hi = ${now.mid}`}.${done ? " 남은 칸이 없다. 찾는 값은 이 배열에 없다." : ""}`}
+      </p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 12. 해시 테이블 ───────────────────────────────────────────────────
+
+export function HashBucketsExperiment() {
+  const [count, setCount] = useState(8);
+  const [kind, setKind] = useState<HashKind>(HASHES[0]);
+  const { buckets, longest, average } = hashBuckets(HASH_WORDS, count, kind);
+
+  return (
+    <ExperimentPanel
+      title="단어 12개를 버킷에 나누어 담기"
+      controls={
+        <>
+          <PresetButtons label="해시 함수" options={HASHES} value={kind} onChange={setKind} />
+          <Slider label="버킷의 수" min={4} max={16} step={1} value={count} onChange={setCount} format={(v) => `${v}개`} />
+        </>
+      }
+    >
+      <Measurements
+        values={[
+          ["가장 긴 버킷", `${longest}개`],
+          ["빈 버킷", `${buckets.filter((b) => b.length === 0).length}개`],
+          ["단어 하나를 찾을 때 비교 (평균)", `${fmt(average, 2)}번`],
+        ]}
+      />
+      <ol className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2" aria-label="버킷마다 들어 있는 단어">
+        {buckets.map((words, i) => (
+          <li key={i} className="flex min-h-8 items-center gap-2 border-b border-[var(--border-hairline)] py-1 text-xs">
+            <span className="w-6 shrink-0 text-right font-mono text-ink-muted">{i}</span>
+            <span className="flex flex-wrap gap-1">
+              {words.map((w, k) => (
+                <span key={w} className="rounded px-1.5 py-0.5 font-mono font-semibold" style={k === 0 ? { background: colors.blue, color: "#ffffff" } : { background: colors.orange, color: "#ffffff" }}>{w}</span>
+              ))}
+              {words.length === 0 && <span className="text-ink-muted">비어 있음</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-ink-muted">버킷 번호는 해시 값을 버킷의 수로 나눈 나머지다. 주황색 단어는 같은 버킷의 앞 단어를 지나야 찾을 수 있다.</p>
+    </ExperimentPanel>
+  );
+}
+
+// ─── 13. 캐시와 배열을 훑는 순서 ──────────────────────────────────────
+
+const GRID_SIZES = [4, 8, 16] as const;
+const LINE_COUNTS = [2, 4, 8, 16] as const;
+const TRAVERSALS: Record<Traversal, ReactNode> = {
+  "행을 따라": "for (i) for (j) sum += a[i][j];",
+  "열을 따라": "for (j) for (i) sum += a[i][j];",
+};
+const TRAVERSAL_NAMES = Object.keys(TRAVERSALS) as Traversal[];
+
+export function CacheOrderExperiment() {
+  const [n, setN] = useState<(typeof GRID_SIZES)[number]>(8);
+  const [order, setOrder] = useState<Traversal>("행을 따라");
+  const [lines, setLines] = useState<(typeof LINE_COUNTS)[number]>(4);
+  const { hit, misses, accesses } = cacheHits(n, order, lines);
+  const side = 208 / n;
+
+  return (
+    <DiagramFrame
+      title="배열을 훑는 순서와 캐시"
+      viewBox="0 0 420 236"
+      minWidth={340}
+      interactive
+      controls={
+        <div className="space-y-3">
+          <ControlRow>
+            <PresetButtons label="훑는 순서" options={TRAVERSAL_NAMES} value={order} onChange={setOrder} />
+            <PresetButtons label="배열의 크기" options={GRID_SIZES} value={n} onChange={setN} formatLabel={(v) => `${v}×${v}`} />
+            <PresetButtons label="캐시에 담기는 줄" options={LINE_COUNTS} value={lines} onChange={setLines} formatLabel={(v) => `${v}줄`} />
+          </ControlRow>
+          <p className={codeBoxClass}>{TRAVERSALS[order]}</p>
+          <Measurements
+            values={[
+              ["읽은 칸", `${accesses}칸`],
+              ["메모리에서 가져온 횟수", `${misses}번`],
+              ["캐시에서 바로 읽은 비율", `${fmt((1 - misses / accesses) * 100)}%`],
+            ]}
+          />
+        </div>
+      }
+      caption={`메모리에서 가져올 때는 이웃한 int ${CACHE_LINE_INTS}개(한 줄)를 함께 가져온다. 캐시가 가득 차면 가장 오래 쓰지 않은 줄을 버린다. 실제 CPU의 줄은 보통 64바이트이고 캐시는 훨씬 크다.`}
+    >
+      {hit.map((row, i) =>
+        row.map((ok, j) => <rect key={`${i}-${j}`} x={14 + j * side} y={14 + i * side} width={side - 1.5} height={side - 1.5} rx="2" fill={ok ? colors.blue : colors.orange} opacity={ok ? 0.35 : 1} />),
+      )}
+      <g fontSize="12" fill={ink}>
+        <rect x="250" y="40" width="14" height="14" rx="2" fill={colors.orange} />
+        <text x="272" y="52">메모리에서 가져온 칸</text>
+        <rect x="250" y="68" width="14" height="14" rx="2" fill={colors.blue} opacity="0.35" />
+        <text x="272" y="80">캐시에 있던 칸</text>
+        <text x="250" y="118" fill={inkSecondary}>훑는 방향</text>
+      </g>
+      <defs>
+        <marker id="c-cache-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill={inkSecondary} />
+        </marker>
+      </defs>
+      <line x1="254" y1="134" x2={order === "행을 따라" ? 330 : 254} y2={order === "행을 따라" ? 134 : 204} stroke={inkSecondary} strokeWidth="2.2" markerEnd="url(#c-cache-arr)" />
+    </DiagramFrame>
+  );
+}

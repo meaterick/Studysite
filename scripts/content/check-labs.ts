@@ -183,11 +183,11 @@ async function checkCExercise(id: string, ex: Exercise) {
   const good = await gradeCProgram(ex.solution, ex.tests);
   const starter = await gradeCProgram(ex.starter, ex.tests);
   for (const [label, res, code] of [["모범 답안", good, ex.solution], ["시작 코드", starter, ex.starter]] as const) {
+    if (res === starter && ex.faulty) continue;
     if (!res.tests) fail(`${id}: ${label} 컴파일 오류\n${res.error}`);
-    if (res.warnings && !(ex.faulty && res === starter)) fail(`${id}: ${label} 컴파일 경고\n${res.warnings}`);
+    if (res.warnings) fail(`${id}: ${label} 컴파일 경고\n${res.warnings}`);
     // 채점과 별도로 "실행" 단추를 눌렀을 때도 확인한다.
     const run = await runCProgram(code, { input: ex.stdin && `${ex.stdin}\n` });
-    if (res === starter && ex.faulty) continue;
     if (run.error) fail(`${id}: ${label}를 실행하면 오류 — ${run.error}`);
     else if (!run.stdout.trim()) fail(`${id}: ${label}의 main이 아무것도 출력하지 않음`);
     if (res === good && run.stderr) fail(`${id}: 모범 답안을 실행하면 안내가 나옴 — ${run.stderr}`);
@@ -197,7 +197,7 @@ async function checkCExercise(id: string, ex: Exercise) {
   if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
   const passed = starter.tests?.filter((t) => t.ok).length ?? 0;
   if (starter.tests && passed === names.length) fail(`${id}: 시작 코드가 모든 채점 항목을 통과함(TODO 없이도 통과)`);
-  console.log(`  ${good.tests && !bad.length ? "✓" : "✗"} ${id} (C, ${names.length}항목, 시작 코드 ${passed}개 통과)`);
+  console.log(`  ${good.tests && !bad.length ? "✓" : "✗"} ${id} (C, ${names.length}항목, 시작 코드 ${starter.tests ? `${passed}개 통과` : "는 일부러 컴파일되지 않음"})`);
 }
 
 const codeCells = (spec: AssignmentSource) => spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [c] : []));

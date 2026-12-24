@@ -124,7 +124,11 @@ export const C_SUPPORT: CStep = {
   output: RUNTIME_OBJECT,
 };
 
-const located = (file: CFile) => `#line ${file.line} "${file.shown}"\n${file.text}\n`;
+/**
+ * 오류의 줄 번호를 편집기와 맞춘다. clang은 실제 줄과 #line이 정한 줄이 다르면 "본문이 빈 반복문" 경고를 내지 않으므로,
+ * 앞을 빈 줄로 채워 둘을 같게 둔다. #line은 파일 이름이 다를 때만 쓴다(한 칸에 여러 파일을 적으면 첫 줄은 언제나 파일 표시다).
+ */
+const located = (file: CFile) => `${file.name === file.shown ? "" : `#line 2 "${file.shown}"`}${"\n".repeat(file.line - 1)}${file.text}\n`;
 
 function build(files: CFile[], tests?: string): CBuild {
   const code = files.filter(isCode);

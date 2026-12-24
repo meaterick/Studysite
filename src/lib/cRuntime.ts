@@ -36,6 +36,7 @@ int aegis_exit_code(void);
 const char *aegis_error_output(void);
 void aegis_capture(void);
 const char *aegis_captured(void);
+const char *aegis_line_of(const char *text, int nth);
 void aegis_set_input(const char *input);
 void aegis_write_file(const char *name, const char *text);
 const char *aegis_read_file(const char *name);
@@ -70,6 +71,7 @@ unsigned aegis_live_bytes(void);
 #define EXIT_CODE() aegis_exit_code()
 #define ERROR_OUTPUT() aegis_error_output()
 #define OUTPUT_OF(...) ({ aegis_capture(); __VA_ARGS__; aegis_captured(); })
+#define LINE_OF(text, nth) aegis_line_of(text, nth)
 #define SET_INPUT(input) aegis_set_input(input)
 #define WRITE_FILE(name, text) aegis_write_file(name, text)
 #define READ_FILE(name) aegis_read_file(name)
@@ -88,6 +90,7 @@ export const C_RUNTIME = String.raw`
 #include <stdio_ext.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wasi/api.h>
 
 /* ─── 워커와 주고받는 함수 ─────────────────────────────────────────── */
 #define JS(name) __attribute__((import_module("aegis"), import_name(name)))
@@ -1013,6 +1016,24 @@ int aegis_exit_code(void) { return aegis_exit; }
 const char *aegis_error_output(void) { return aegis_take(TEXT_STDERR); }
 void aegis_capture(void) { fflush(stdout); aegis_js_capture(); }
 const char *aegis_captured(void) { fflush(stdout); return aegis_take(TEXT_CAPTURED); }
+/** 출력한 글의 nth번째 줄(1부터). 줄 끝의 공백은 빼고, 없는 줄은 빈 글이다. */
+const char *aegis_line_of(const char *text, int nth) {
+  static char lines[4][256];
+  static unsigned turn;
+  char *line = lines[turn++ % 4];
+  const char *next = text;
+  size_t length = 0;
+  while (nth-- > 0) {
+    text = next;
+    length = 0;
+    if (*text == '\0') break;
+    next = aegis_line(text, &length);
+  }
+  if (length > sizeof lines[0] - 1) length = sizeof lines[0] - 1;
+  memcpy(line, text, length);
+  line[length] = '\0';
+  return line;
+}
 void aegis_set_input(const char *input) {
   __fpurge(stdin);
   clearerr(stdin);
@@ -1061,13 +1082,24 @@ void aegis_check_no_leak(const char *format, ...) {
 
 /* ─── 시작 ─────────────────────────────────────────────────────────── */
 void __wasm_call_ctors(void);
-/* 학습자의 main. 인자를 받는 main은 C 라이브러리의 __main_void가 부른다. main이 없으면 아래의 약한 정의가 남는다. */
-int __main_void(void);
-__attribute__((weak)) int aegis_no_main(int count, char **args) __asm__("__main_argc_argv");
-int aegis_no_main(int count, char **args) {
+/* 학습자의 main은 컴파일러가 이름을 바꾼다. int main(void)는 __main_void, 인자를 받는 main은 __main_argc_argv가 된다. */
+__attribute__((weak)) int aegis_main_args(int count, char **args) __asm__("__main_argc_argv");
+/* main이 없을 때 남는 약한 정의 */
+int aegis_main_args(int count, char **args) {
   (void)count;
   (void)args;
   STOP("main 함수가 없습니다. 프로그램은 int main(void)에서 시작합니다.");
+}
+/* C 라이브러리의 같은 함수는 인자를 담을 메모리를 malloc으로 받아, 학습자가 해제하지 않은 것처럼 보인다. */
+__attribute__((weak)) int __main_void(void) {
+  __wasi_size_t count = 0, size = 0;
+  if (__wasi_args_sizes_get(&count, &size) != 0) _Exit(71);
+  aegis_internal++;
+  char *text = __wrap_malloc(size + 1);
+  char **args = __wrap_calloc(count + 1, sizeof *args);
+  aegis_internal--;
+  if (__wasi_args_get((uint8_t **)args, (uint8_t *)text) != 0) _Exit(71);
+  return aegis_main_args((int)count, args);
 }
 
 __attribute__((export_name("_start"))) void _start(void) {

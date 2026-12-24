@@ -3,7 +3,7 @@
 import { useState } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { linear, mono } from "./chart";
-import { ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider } from "./controls";
+import { ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, rowClass, thClass } from "./controls";
 import {
   RACE_ORDERS,
   average,
@@ -30,10 +30,6 @@ function fmtNs(ns: number): string {
   if (ns >= 1e3) return `${fmt(ns / 1e3)} µs`;
   return `${fmt(ns)} ns`;
 }
-
-// 본문에서 물려받는 overflow-wrap: anywhere를 되돌린다. 좁은 화면에서 낱말 가운데가 끊기지 않게 한다.
-const thClass = "px-1 py-1.5 font-sans font-medium text-ink-muted [overflow-wrap:normal] sm:px-2";
-const rowClass = "border-b border-[var(--border-hairline)] last:border-0";
 
 // ─── 1. 버퍼 크기와 시스템 콜 비용 ──────────────────────────────────────────
 

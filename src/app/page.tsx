@@ -282,7 +282,7 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">마을을 지으며</span> 배우세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제, 웹 개발까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 콩이의 기운이 생기고, 그 기운으로 야생 숲에서 재료를 모아 나만의 마을을 마음대로 지어 갑니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제, 웹 개발, C 언어까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 콩이의 기운이 생기고, 그 기운으로 야생 숲에서 재료를 모아 나만의 마을을 마음대로 지어 갑니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
@@ -341,7 +341,7 @@ function PublicLanding() {
         {[
           {
             title: `${FIELDS.length}개 분야 완전 동등`,
-            body: "필수/선택 계층이나 잠금 벽 없이 Python부터 운영체제·웹 개발까지 원하는 분야를 자유롭게 선택해 시작합니다.",
+            body: "필수/선택 계층이나 잠금 벽 없이 Python부터 웹 개발·C 언어까지 원하는 분야를 자유롭게 선택해 시작합니다.",
           },
           {
             title: "2단 분할 통합 워크벤치",

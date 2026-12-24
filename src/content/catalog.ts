@@ -16,7 +16,8 @@ export type FieldSlug =
   | "electromagnetism"
   | "embedded"
   | "os"
-  | "web";
+  | "web"
+  | "c";
 
 export interface FieldSpec {
   slug: FieldSlug;
@@ -175,6 +176,18 @@ const FIELD_SPECS: FieldSpec[] = [
     studyGuide: "프로그래밍이 처음이어도 WEB-1의 HTML부터 순서대로 따라갈 수 있습니다. 편집기의 코드를 고치면 미리보기가 바로 바뀌므로, 고치기 전에 결과를 먼저 예상하십시오. Python을 배운 분은 WEB-2에서 두 언어의 다른 점을 비교하며 빠르게 지나갈 수 있습니다. 실습 코드는 브라우저 안의 격리된 화면에서 실행되고, 통신 실습은 연습용 서버가 답합니다. 마지막 모듈에서 할 일 앱을 처음부터 끝까지 만들어 마무리합니다.",
     moduleSlugs: FIELD_MODULE_SLUGS.web,
   },
+  {
+    slug: "c",
+    code: "C",
+    title: "C 언어",
+    summary: "첫 프로그램을 컴파일하는 것부터 배열과 문자열, 포인터, 동적 메모리까지 익힌 뒤, 자료구조를 직접 만들고 여러 파일로 된 프로그램을 완성합니다. 잘못 쓴 메모리는 줄 번호와 함께 바로 알려 줍니다.",
+    description: "프로그래밍이 처음이어도 첫 프로그램을 컴파일하는 것부터 시작할 수 있습니다. 자료형과 함수, 배열과 문자열을 익히고, 포인터와 구조체로 메모리를 직접 다룹니다. 이어서 늘어나는 배열·연결 리스트·해시 테이블을 만들고 정렬과 탐색의 비용을 재 봅니다. 마지막에는 헤더와 파일 입출력, 오류 처리와 테스트를 갖춘 명령줄 프로그램을 완성합니다.",
+    topics: ["컴파일 · 자료형 · 함수", "배열 · 문자열 · 포인터", "구조체 · malloc · 연결 리스트", "정렬 · 해시 테이블 · 파일"],
+    color: "var(--track-c)",
+    recommendedPrerequisites: [],
+    studyGuide: "프로그래밍이 처음이어도 C-1부터 순서대로 따라갈 수 있습니다. 실행하기 전에 출력을 먼저 예상하고, 오류가 나면 첫 번째 오류의 줄 번호부터 확인하십시오. 컴파일러(약 22MB)는 처음 한 번만 내려받고 브라우저 안에서 실행됩니다. 배열의 범위를 벗어나거나 메모리를 해제하지 않으면 실행 환경이 그 줄을 알려 줍니다. 포인터가 어려우면 C-3의 실험에서 문장을 하나씩 실행하며 주소와 값을 확인하십시오. 마지막 모듈에서 기록을 파일에 저장하는 가계부 프로그램을 만들어 마무리합니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS.c,
+  },
 ];
 
 function buildFields(): Field[] {
@@ -244,6 +257,7 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   embedded: "embedded",
   os: "os",
   web: "web",
+  c: "c",
 };
 
 /** 모듈이 분야 안에서 갖는 표시 번호 (예: "PY-1", "ES-3") */

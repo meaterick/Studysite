@@ -372,10 +372,11 @@ export async function gradeC(files: CFile[], tests: string, handlers: Pick<CHand
   if (job.compiled && !job.compiled.ok) {
     const own = await submit(buildCSyntaxCheck(files), [], C_TEST_LIMIT_MS, handlers);
     if (own.end !== "done") return { report: null, error: failureText(own) };
+    if (!own.compiled?.ok) return { report: { stdout: "", error: diagnosticsText(own.compiled?.diagnostics ?? "", "error", build.sources), tests: [] } };
     const errors = diagnosticsText(job.compiled.diagnostics, "error", build.sources);
-    const error = own.compiled?.ok
-      ? `채점 코드가 부르는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${errors}`
-      : diagnosticsText(own.compiled?.diagnostics ?? "", "error", build.sources);
+    // 연결 단계에서만 실패했다면 이름이나 자료형이 다른 것이 아니라 함수의 본문을 아직 쓰지 않은 것이다.
+    const unfinished = parseCDiagnostics(job.compiled.diagnostics).every((d) => d.severity === "warning" || d.file === "");
+    const error = unfinished ? errors : `채점 코드가 부르는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${errors}`;
     return { report: { stdout: "", error, tests: [] } };
   }
   if (job.end === "done" || job.end === "timeout") {
