@@ -4,8 +4,8 @@ import jsControlFlow from "./js-control-flow";
 import jsFunctionsScope from "./js-functions-scope";
 import jsArrays from "./js-arrays";
 import jsObjectsReferences from "./js-objects-references";
-import jsClosuresThis from "./js-closures-this";
 import jsErrorsDebugging from "./js-errors-debugging";
+import jsClosuresThis from "./js-closures-this";
 import jsClassesPrototypes from "./js-classes-prototypes";
 
 export default defineModule({
@@ -13,7 +13,7 @@ export default defineModule({
   track: "web",
   order: 2,
   title: "JavaScript 기초",
-  summary: "값과 자료형, 조건과 반복, 함수, 배열과 객체를 익혀 화면 없이도 데이터를 원하는 모양으로 바꾼다.",
+  summary: "값과 자료형, 조건과 반복, 함수, 배열과 객체, 오류를 읽는 법을 익혀 데이터를 원하는 모양으로 바꾼다.",
   anchor: md`
 장바구니 화면을 열면 합계가 240003000원으로 나온다. 정렬 단추를 누르면 다른 화면의 순서까지 바뀌고, 편집을 취소해도 이름이 고쳐져 있다. 문자열과 수, 원본을 바꾸는 메서드, 참조의 세 가지 규칙으로 이 문제들의 원인을 찾아 고친다.
 `,
@@ -25,7 +25,7 @@ export default defineModule({
     "참조와 복사를 구분하고, 원본을 바꾸지 않는 새 배열과 객체를 만든다.",
   ],
   checkpoint: "상품 목록을 거르고 정렬해 이름만 꺼내고, 원본을 바꾸지 않고 장바구니의 수량을 고치는 함수를 작성해 실습 항목을 모두 통과했다.",
-  lessons: [jsValuesVariables, jsControlFlow, jsFunctionsScope, jsArrays, jsObjectsReferences, jsClosuresThis, jsErrorsDebugging, jsClassesPrototypes],
+  lessons: [jsValuesVariables, jsControlFlow, jsFunctionsScope, jsArrays, jsObjectsReferences, jsErrorsDebugging, jsClosuresThis, jsClassesPrototypes],
   recall: [
     { prompt: "`\"5\" + 1`, `\"5\" - 1`, `Number(\"\")`, `0 || 7`, `0 ?? 7`의 결과를 쓰고 까닭을 한 줄씩 설명하라." },
     { prompt: "`addEventListener(\"click\", save)`와 `addEventListener(\"click\", save())`의 차이를 쓰라." },

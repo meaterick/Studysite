@@ -202,7 +202,12 @@ function checkLesson(lesson: Lesson, mod: Module) {
   for (const c of lesson.concepts ?? []) if (!getConcept(c)) fail(`${ctx}: 없는 개념 id "${c}"`);
   if (lesson.tier === "core" && !lesson.concepts?.length && !mod.trackInfo.standalone && mod.track !== "intro" && mod.track !== "capstone") warn(`${ctx}: 핵심 레슨인데 다루는 개념(concepts)이 없음`);
   if (lesson.tier !== "core" && lesson.concepts?.length) fail(`${ctx}: 개념(concepts)은 핵심 레슨에만 연결합니다(보충·심화는 requires로 선수 레슨을 적습니다)`);
-  for (const r of lesson.requires ?? []) if (!getLesson(r)) fail(`${ctx}: requires의 레슨 "${r}"이(가) 없음`);
+  for (const r of lesson.requires ?? []) {
+    const required = getLesson(r);
+    if (!required) fail(`${ctx}: requires의 레슨 "${r}"이(가) 없음`);
+    // 핵심만 따라가는 학습자가 배우지 않은 것을 먼저 요구하지 않는다.
+    else if (lesson.tier === "core" && required.tier !== "core") fail(`${ctx}: 핵심 레슨이 ${required.tier === "supplement" ? "보충" : "심화"} 레슨 "${r}"을(를) 요구함`);
+  }
 
   const minChecks = lesson.tier === "core" ? 4 : 2;
   if (lesson.checks.length < minChecks) fail(`${ctx}: 확인 문제 ${lesson.checks.length}개 — ${lesson.tier === "core" ? "핵심" : "보충·심화"} 레슨은 ${minChecks}개 이상`);

@@ -199,7 +199,7 @@ console.log(closest(item, "li") === item, closest(item, "body").tag, closest(ite
     },
   ],
   references: [
-    { title: "MDN · DOM 스크립팅 소개", url: "https://developer.mozilla.org/ko/docs/Learn_web_development/Core/Scripting/DOM_scripting", note: "요소를 찾고 만들고 바꾸는 입문 글" },
+    { title: "MDN · DOM 스크립팅 소개 (영문)", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/DOM_scripting", note: "요소를 찾고 만들고 바꾸는 입문 글(영문)" },
     { title: "MDN · Document: querySelector()", url: "https://developer.mozilla.org/ko/docs/Web/API/Document/querySelector", note: "찾는 순서와 결과" },
     { title: "MDN · Element: closest()", url: "https://developer.mozilla.org/ko/docs/Web/API/Element/closest", note: "부모 쪽으로 찾기" },
   ],

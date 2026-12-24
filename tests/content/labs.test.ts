@@ -2,13 +2,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { Worker } from "node:worker_threads";
 import { MODULES, getLesson, prerequisitesOf } from "../../src/content/course";
 import { FIELDS } from "../../src/content/catalog";
 import type { Exercise, Lesson } from "../../src/content/types";
+import { renderInline } from "../../src/content/markdown";
 import { explainCDiagnostic, formatCDiagnostic, parseCDiagnostics } from "../../src/lib/cDiagnostics";
 import { C_ANSWER_FILE, C_TESTS_FILE, buildCGrade, buildCRun, cTestNames, parseCReport } from "../../src/lib/cHarness";
 import { hintOutline } from "../../src/lib/hintOutline";
+import { cssProblems, explainJsError, findBracketProblem, htmlProblems } from "../../src/lib/jsDiagnostics";
+import { JS_HARNESS } from "../../src/lib/jsHarness";
+import { composePage, isWebLang, jsTestNames, showsPage, type JsJob, type JsMessage } from "../../src/lib/jsJob";
+import { guardLoops, prepareJsTests } from "../../src/lib/jsTools";
 import { buildGradeProgram, parseGradeReport, pythonTestNames } from "../../src/lib/labHarness";
+import { labTestNames } from "../../src/lib/labTests";
 import { explainPythonError, readableTraceback } from "../../src/lib/pyDiagnostics";
 
 const LESSONS = MODULES.flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m })));
@@ -45,18 +52,19 @@ test("every lab shows named pass conditions that differ from each other", () => 
   ];
   assert.ok(labs.length > 300);
   for (const { id, e } of labs) {
-    const names = e.lang === "c" ? cTestNames(e.tests) : pythonTestNames(e.tests);
-    const written = e.tests.match(e.lang === "c" ? /^TEST\(/gm : /^@test\(/gm)?.length ?? 0;
+    const names = labTestNames(e);
+    const written = e.tests.match(e.lang === "c" ? /^TEST\(/gm : isWebLang(e.lang) ? /^\s*test\(/gm : /^@test\(/gm)?.length ?? 0;
     assert.equal(names.length, written, `${id}: every test name is readable before grading`);
     assert.ok(names.length > 0, id);
     assert.equal(new Set(names).size, names.length, id);
-    for (const name of names) assert.ok(name.trim() && !name.includes("\\"), `${id}: ${name}`);
+    for (const name of names) assert.ok(name.trim() && (isWebLang(e.lang) || !name.includes("\\")), `${id}: ${name}`);
   }
 });
 
 test("test names keep escaped quotes", () => {
   assert.deepEqual(pythonTestNames(`@test("값은 [\\"1,234\\"]")\ndef _(): pass\n@test('따옴표 \\'x\\'')\ndef _(): pass`), ['값은 ["1,234"]', "따옴표 'x'"]);
   assert.deepEqual(cTestNames(`TEST("문자열 \\"AB\\"") {\n}\n  TEST("들여 쓴 것은 항목이 아니다") {}\nTEST("둘") {\n}`), ['문자열 "AB"', "둘"]);
+  assert.deepEqual(jsTestNames(`test("글은 \\"가\\"", () => {});\ntest('하나', async () => {\n  test("안쪽은 항목이 아니다");\n});`), ['글은 "가"', "하나"]);
 });
 
 test("hints that contain the answer show its outline first", () => {
@@ -141,6 +149,122 @@ test("C programs are built from the learner's file, and each test reports one re
   assert.deepEqual(parseCReport("Ftwice(3) = 9 (기대한 값 6)\n"), { kind: "fail", message: "twice(3) = 9 (기대한 값 6)" });
   assert.deepEqual(parseCReport(`E${C_ANSWER_FILE}:7:배열의 범위를 벗어났습니다.`), { kind: "error", file: C_ANSWER_FILE, line: 7, message: "배열의 범위를 벗어났습니다." });
   assert.equal(parseCReport(""), null);
+});
+
+test("inline code can contain backticks when it is written with two", () => {
+  assert.deepEqual(renderInline("`a`와 `` `${n}개` ``, `b`"), [{ code: "a" }, "와 ", { code: "`${n}개`" }, ", ", { code: "b" }]);
+});
+
+// ── 웹 실습 ───────────────────────────────────────────────────────────
+test("learner loops call the stop check without moving any line", () => {
+  const code = "for (const x of xs) total += x;\nwhile (go) {\n  step();\n}\ndo { n++; } while (n < 3);\n";
+  const guarded = guardLoops(code);
+  assert.equal(guarded.match(/__tick\(\);/g)?.length, 3);
+  assert.equal(guarded.split("\n").length, code.split("\n").length);
+  assert.equal(guarded.split("\n")[0], "for (const x of xs) {__tick();total += x;}");
+  assert.equal(guardLoops("while (true {\n"), "while (true {\n", "code with a syntax error stays as written");
+});
+
+test("JavaScript errors and unmatched brackets are explained in Korean", () => {
+  for (const [message, word] of [
+    ["ReferenceError: totl is not defined", "totl"],
+    ["ReferenceError: Can't find variable: totl", "totl"],
+    ["TypeError: Cannot read properties of undefined (reading 'name')", "name"],
+    ["TypeError: Assignment to constant variable.", "const"],
+    ["TypeError: save is not a function", "save"],
+    ["SyntaxError: missing ) after argument list", "쉼표"],
+  ]) assert.ok(explainJsError(message).includes(word), `${message} → ${explainJsError(message)}`);
+  assert.equal(explainJsError("MyError: 처음 보는 오류"), "");
+
+  assert.deepEqual(findBracketProblem('function f() {\n  g("(");  // )\n'), { line: 1, message: findBracketProblem("{")!.message }, "brackets in strings and comments do not count");
+  assert.equal(findBracketProblem("const a = [1, 2);")?.line, 1);
+  assert.equal(findBracketProblem("const s = `${f({ a: 1 })}`; const r = /[(]/;"), null);
+});
+
+test("HTML and CSS mistakes that browsers skip silently are reported", () => {
+  assert.deepEqual(htmlProblems("<main>\n  <p>안녕</p>\n</main>\n"), []);
+  assert.equal(htmlProblems("<main>\n  <p>안녕</b>\n</main>\n").length > 0, true);
+  const supports = (property: string, value: string) => property === "color" && value !== "bleu";
+  assert.deepEqual(cssProblems("p { color: blue; }", supports), []);
+  assert.match(cssProblems("p { color: bleu; }", supports)[0], /bleu/);
+  assert.match(cssProblems("p { colr: blue; }", supports)[0], /colr/);
+});
+
+/** 콘솔 실습을 사이트의 실행 코드로 Node에서 돌린다. 워커의 껍데기(public/js-worker.js)만 다르다. */
+const NODE_SHELL = `
+const { parentPort, workerData } = require("node:worker_threads");
+globalThis.self = globalThis;
+globalThis.addEventListener ??= () => {};
+globalThis.removeEventListener ??= () => {};
+(0, eval)(workerData.harness)({ post: (message) => parentPort.postMessage(message) })[workerData.job.mode](workerData.job);
+`;
+
+function runJob(job: JsJob): Promise<JsMessage[]> {
+  return new Promise((resolve, reject) => {
+    const messages: JsMessage[] = [];
+    const worker = new Worker(NODE_SHELL, { eval: true, workerData: { harness: JS_HARNESS, job } });
+    const finish = (error?: unknown) => {
+      clearTimeout(timer);
+      void worker.terminate();
+      if (error) reject(error);
+      else resolve(messages);
+    };
+    const timer = setTimeout(() => finish(new Error("시간 초과")), 20_000);
+    worker.on("error", finish);
+    worker.on("message", (message: JsMessage) => {
+      messages.push(message);
+      if (message.type === "done") finish();
+    });
+  });
+}
+
+/** 항목마다 [통과했는가, 안내]. 문법 오류면 빈 배열이다. */
+async function gradeConsole(code: string, tests: string): Promise<[boolean, string][]> {
+  const messages = await runJob({ mode: "grade", scripts: [{ code }], tests: prepareJsTests(tests), total: jsTestNames(tests).length });
+  return messages.flatMap((m) => (m.type === "test" ? [[m.ok, m.message ?? m.error?.message ?? ""] as [boolean, string]] : []));
+}
+
+test("a failed web check tells what came out, and each check starts from fresh code", async () => {
+  const tests = `test("합계", () => { equal(total([1, 2]), 3); });
+test("여러 번 불러도 같다", () => { total([5]); equal(total([1]), 1); });
+test("기다린 뒤", async () => { clock.start(); let done = false; setTimeout(() => { done = true; }, 1000); await clock.tick(999); equal(done, false); await clock.tick(1); equal(done, true); });
+test("서버", async () => { equal((await (await fetch("/api/users/1")).json()).name, "민지"); equal(server.requests.length, 1); });`;
+  const right = "const total = (xs) => xs.reduce((sum, x) => sum + x, 0);";
+  assert.deepEqual((await gradeConsole(right, tests)).map(([ok]) => ok), [true, true, true, true]);
+  const kept = await gradeConsole("let sum = 0;\nconst total = (xs) => { for (const x of xs) sum += x; return sum; };", tests);
+  assert.deepEqual(kept.map(([ok]) => ok), [true, false, true, true], "the second check does not see the first one's sum");
+  assert.equal(kept[1][1], "total([1]) = 6 (기대한 값 1)");
+  const [[ok, message]] = await gradeConsole("const total = (xs) => xs.length;", tests);
+  assert.deepEqual([ok, message], [false, "total([1, 2]) = 2 (기대한 값 3)"]);
+  const broken = await runJob({ mode: "grade", scripts: [{ code: "const total = (;" }], tests: prepareJsTests(tests), total: 4 });
+  assert.ok(broken.some((m) => m.type === "syntax"), "a syntax error is reported once instead of failing every check");
+});
+
+test("every console web lab passes with the model answer and not with the starter code", async () => {
+  const labs = [
+    ...LESSONS.flatMap(({ lesson }) => (lesson.exercises ?? []).map((e) => ({ id: `${lesson.id}/${e.key}`, e }))),
+    ...MODULES.flatMap((m) => (m.assignment?.challenges ?? []).map((e) => ({ id: `${m.assignment!.key}/${e.key}`, e }))),
+  ].filter(({ e }) => isWebLang(e.lang));
+  const consoles = labs.filter(({ e }) => !showsPage(e.lang!, e.page));
+  assert.ok(consoles.length >= 30 && labs.length - consoles.length >= 30, `${consoles.length} console labs, ${labs.length} web labs`);
+  const waiting = [...consoles];
+  const grade = async () => {
+    for (let lab = waiting.pop(); lab; lab = waiting.pop()) {
+      const { id, e } = lab;
+      const names = labTestNames(e);
+      const good = await gradeConsole(e.solution, e.tests);
+      assert.equal(good.length, names.length, id);
+      good.forEach(([ok, message], i) => assert.ok(ok, `${id} · ${names[i]}: ${message}`));
+      const start = await gradeConsole(e.starter, e.tests);
+      assert.ok(start.length < names.length || start.some(([ok]) => !ok), `${id}: the starter code already passes`);
+    }
+  };
+  await Promise.all([grade(), grade(), grade(), grade()]);
+});
+
+test("a page lab joins the learner's part with the parts that are given", () => {
+  assert.deepEqual(composePage("css", "p {}", { html: "<p>글</p>" }), { html: "<p>글</p>", css: "p {}", scripts: [] });
+  assert.deepEqual(composePage("javascript", "run();", { html: "<p>글</p>", js: "const run = () => {};" }).scripts, [{ code: "const run = () => {};", given: true }, { code: "run();" }]);
 });
 
 // ── Python 채점 코드는 실제로 실행해 본다 ────────────────────────────────

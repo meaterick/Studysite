@@ -183,7 +183,7 @@ console.log(total, more, Boolean(data.coupon), Boolean(data.gift));
     },
   ],
   references: [
-    { title: "MDN · 클라이언트 쪽 폼 유효성 검사", url: "https://developer.mozilla.org/ko/docs/Learn_web_development/Extensions/Forms/Form_validation", note: "브라우저의 검사와 직접 만드는 검사" },
+    { title: "MDN · 클라이언트 쪽 폼 유효성 검사 (영문)", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation", note: "브라우저의 검사와 직접 만드는 검사(영문)" },
     { title: "MDN · FormData 객체 사용하기 (영문)", url: "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects", note: "폼의 값을 모으고 읽기(영문)" },
     { title: "W3C WAI · Validating Input (영문)", url: "https://www.w3.org/WAI/tutorials/forms/validation/", note: "누구나 알아볼 수 있는 안내의 조건(영문)" },
   ],

@@ -192,6 +192,6 @@ console.log(path.trim());
   ],
   references: [
     { title: "MDN · 이벤트 버블링", url: "https://developer.mozilla.org/ko/docs/Learn_web_development/Core/Scripting/Event_bubbling", note: "버블링과 이벤트 위임" },
-    { title: "MDN · Element: replaceChildren()", url: "https://developer.mozilla.org/ko/docs/Web/API/Element/replaceChildren", note: "자식을 한꺼번에 바꾸기" },
+    { title: "MDN · Element: replaceChildren() (영문)", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceChildren", note: "자식을 한꺼번에 바꾸기(영문)" },
   ],
 });

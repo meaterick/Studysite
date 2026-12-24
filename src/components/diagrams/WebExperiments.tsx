@@ -567,8 +567,12 @@ export function ListDiffExperiment() {
   const next = LIST_CHANGES[change];
   const byKey = mode === "key가 같은 것끼리";
   const count = byKey ? diffByKey(BEFORE, next) : diffByIndex(BEFORE, next);
-  const memoOf = (item: string, i: number) => (byKey ? (MEMO[item] ?? "") : i < BEFORE.length ? MEMO[BEFORE[i]] : "");
-  const wrong = next.filter((item, i) => memoOf(item, i) !== (MEMO[item] ?? "")).length;
+  const after = next.map((item, i) => {
+    const own = MEMO[item] ?? "";
+    const memo = byKey ? own : (MEMO[BEFORE[i]] ?? "");
+    return { item, memo, problem: memo === own ? "" : memo ? "다른 항목의 메모" : "제 메모가 없음" };
+  });
+  const misplaced = after.filter((r) => r.problem && r.memo).length;
 
   return (
     <ExperimentPanel
@@ -590,8 +594,8 @@ export function ListDiffExperiment() {
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
-          { title: "바뀌기 전", rows: BEFORE.map((item) => ({ item, memo: MEMO[item], bad: false })) },
-          { title: "바뀐 뒤", rows: next.map((item, i) => ({ item, memo: memoOf(item, i), bad: memoOf(item, i) !== (MEMO[item] ?? "") })) },
+          { title: "바뀌기 전", rows: BEFORE.map((item) => ({ item, memo: MEMO[item], problem: "" })) },
+          { title: "바뀐 뒤", rows: after },
         ].map(({ title, rows }) => (
           <table key={title} className="w-full text-left text-sm">
             <caption className="pb-1 text-left text-xs font-semibold text-ink">{title}</caption>
@@ -606,8 +610,8 @@ export function ListDiffExperiment() {
                 <tr key={r.item} className={rowClass}>
                   <th scope="row" className="px-1 py-1.5 font-semibold text-ink sm:px-2">{r.item}</th>
                   <td className="px-1 py-1.5 sm:px-2">
-                    <span className="inline-block min-w-16 rounded border border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-2 py-0.5 font-mono text-xs text-ink">{r.memo || " "}</span>
-                    {r.bad && <span className="ml-2 text-xs font-semibold" style={{ color: colors.red }}>다른 항목의 메모</span>}
+                    <span className="inline-block min-w-16 rounded border border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-2 py-0.5 font-mono text-xs text-ink">{r.memo || "\u00a0"}</span>
+                    {r.problem && <span className="ml-2 text-xs font-semibold" style={{ color: colors.red }}>{r.problem}</span>}
                   </td>
                 </tr>
               ))}
@@ -616,8 +620,8 @@ export function ListDiffExperiment() {
         ))}
       </div>
       <p aria-live="polite" className="text-xs text-ink-muted">
-        {wrong > 0
-          ? `항목의 이름만 고쳐 쓰고 입력 칸은 그 자리에 남기므로, 메모 ${wrong}개가 다른 항목 옆에 남았다.`
+        {misplaced > 0
+          ? `항목의 이름만 고쳐 쓰고 입력 칸은 그 자리에 남기므로, 메모 ${misplaced}개가 다른 항목 옆에 남았다.`
           : "입력 칸이 제 항목을 따라갔다."}
       </p>
     </ExperimentPanel>

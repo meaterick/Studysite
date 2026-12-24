@@ -4,7 +4,7 @@ import exercises from "./labs/js-errors-debugging";
 export default defineLesson({
   id: "js-errors-debugging",
   title: "오류 처리와 디버깅",
-  tier: "supplement",
+  tier: "core",
   requires: ["js-objects-references"],
   goal: "오류 문장에서 이름·까닭·위치를 읽어 원인을 좁히고, 처리할 수 있는 오류만 try/catch로 잡아 알맞은 값이나 안내로 바꾼다.",
   why: "화면이 하얗게 멈췄을 때 콘솔에는 거의 언제나 한 줄의 답이 있다. 그 줄을 읽는 사람은 1분 만에 고치고, 읽지 않는 사람은 코드를 처음부터 다시 쓴다.",
@@ -185,6 +185,18 @@ console.log(log);
       ],
       answer: 3,
       explanation: "가운데에서 확인하면 살펴볼 범위가 절반으로 준다. 네다섯 번이면 한 줄까지 좁혀진다. 여러 곳을 한꺼번에 고치면 무엇이 원인이었는지 알 수 없다.",
+    },
+    {
+      key: "c5",
+      question: "할인율로 `-10`이 들어왔을 때 `throw new Error(…)`로 멈추는 함수와, 그대로 계산하는 함수를 비교한 것으로 맞는 것은?",
+      choices: [
+        "그대로 계산하면 브라우저가 대신 오류를 내므로 결과는 같다.",
+        "throw는 프로그램 전체를 끝내므로 쓰지 않는 편이 낫다.",
+        "멈추는 쪽이 틀린 값이 처음 들어온 자리를 알려 주어 원인을 찾기 쉽다.",
+        "throw는 try 안에서만 쓸 수 있어 함수 안에는 적을 수 없다.",
+      ],
+      answer: 2,
+      explanation: "음수로 계산해도 오류는 나지 않고 틀린 금액이 화면까지 간다. 그 자리에서 던지면 어떤 값이 어디로 들어왔는지 바로 보인다. 던진 오류는 부른 쪽에서 잡을 수 있으므로 프로그램이 반드시 끝나는 것은 아니다.",
     },
   ],
   references: [

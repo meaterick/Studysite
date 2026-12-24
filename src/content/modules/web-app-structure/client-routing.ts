@@ -160,6 +160,6 @@ console.log(id === 7, Number(id) === 7, path.split("/").length);
   ],
   references: [
     { title: "MDN · History API로 작업하기", url: "https://developer.mozilla.org/ko/docs/Web/API/History_API/Working_with_the_History_API", note: "pushState와 popstate" },
-    { title: "MDN · Window: hashchange 이벤트", url: "https://developer.mozilla.org/ko/docs/Web/API/Window/hashchange_event", note: "해시가 바뀔 때의 이벤트" },
+    { title: "MDN · Window: hashchange 이벤트 (영문)", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/hashchange_event", note: "해시가 바뀔 때의 이벤트(영문)" },
   ],
 });
