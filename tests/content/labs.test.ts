@@ -181,7 +181,7 @@ test("every cell of a C project is a file, and its tests see the project's heade
   const files = cProjectFiles([{ name: "twice.h", code: "int twice(int x);" }, { name: "twice.c", code: "int twice(int x) { return x * 2; }" }]);
   const tests = cAutoTests(files, [{ title: "두 배", code: 'CHECK_EQ(twice(3), 6, "twice(3)");' }]);
   assert.deepEqual(cTestNames(tests), ["두 배"]);
-  assert.ok(tests.startsWith('#include "twice.h"\n'));
+  assert.match(tests.split("TEST(")[0], /^#include "twice\.h"$/m);
   assert.deepEqual(buildCGrade(files, tests).sources, ["twice.h", "twice.c"]);
 });
 

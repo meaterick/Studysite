@@ -127,8 +127,6 @@ int main(void) {
 \`\`\`
 
 \`\`\`output
--489934592
-0
 경고 · 7번째 줄: 서식과 넘긴 값의 자료형이 다릅니다(서식 int, 넘긴 값 double).
     printf("%d\n", ratio);
             ~~     ^~~~~
@@ -137,6 +135,8 @@ int main(void) {
     int people = 8100000000;
         ~~~~~~   ^~~~~~~~~~
     implicit conversion from 'long long' to 'int' changes value from 8100000000 to -489934592
+-489934592
+0
 \`\`\`
 
 첫 경고는 서식을 \`%f\`로, 둘째 경고는 자료형을 \`long long\`으로 고치라는 뜻이다.

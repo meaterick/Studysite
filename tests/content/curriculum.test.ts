@@ -1,12 +1,36 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
+import type { TrackId } from "../../src/content/types";
 import { FIELDS, fieldOfModule, unmappedModules } from "../../src/content/catalog";
 import { parseMarkdownUncached } from "../../src/content/markdown";
 import { searchCatalog } from "../../src/content/searchIndex";
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
+import {
+  BUILD_CASES,
+  BUILD_STAGES,
+  POINTER_START,
+  SEARCH_VALUES,
+  cacheHits,
+  callSteps,
+  convertInt,
+  copyToBuffer,
+  growthCost,
+  hashBuckets,
+  listSteps,
+  pointerAt,
+  runPointerStatement,
+  searchSteps,
+  sortComparisons,
+  sortValues,
+  structLayout,
+  type MemberKind,
+  type PointerStatement,
+  type SortAlgo,
+  type SortInput,
+} from "../../src/components/diagrams/cSimulations";
 import { average, diskOrder, faultCount, headMovement, scheduleMetrics, simulateRace, simulateReplacement, simulateSchedule, type DiskAlgo, type Job, type ReplaceAlgo } from "../../src/components/diagrams/osSimulations";
 import {
   LOOP_PROGRAMS,
@@ -61,7 +85,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "web"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "web", "c"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -238,19 +262,13 @@ test("os experiments reproduce the textbook results quoted in the lessons", () =
   assert.deepEqual([moved("FCFS", false), moved("SSTF", false), moved("SCAN", false), moved("SCAN", true), moved("C-LOOK", true)], [640, 236, 236, 331, 322]);
 });
 
-test("web has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
-  assert.equal(learningField("web").standalone, true);
-  const modules = modulesOfTrack("web");
+/** 프로그래밍을 처음 배우는 사람도 시작할 수 있는 분야: 핵심 레슨은 앞의 핵심 레슨만 딛고, 모든 레슨에 실습이 있고, 프로젝트로 끝난다. */
+function checkBeginnerField(track: TrackId, core: [string, string[]][], project: string) {
+  assert.equal(learningField(track).standalone, true);
+  const modules = modulesOfTrack(track);
   assert.deepEqual(
     modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
-    [
-      ["web-page-basics", ["browser-request-render", "html-structure-semantics", "css-selectors-cascade", "css-box-model", "css-flex-grid"]],
-      ["javascript-basics", ["js-values-variables", "js-control-flow", "js-functions-scope", "js-arrays", "js-objects-references", "js-errors-debugging"]],
-      ["dom-events", ["dom-select-update", "events-listeners", "list-rendering-delegation", "forms-validation"]],
-      ["async-network", ["event-loop-timers", "promises-async-await", "http-json-api", "fetch-loading-errors"]],
-      ["web-app-structure", ["state-driven-render", "pure-functions-modules", "ui-components", "web-unit-tests"]],
-      ["web-security", ["xss-escaping", "cookies-sessions", "same-origin-cors", "csrf-safe-requests"]],
-    ],
+    core,
   );
   const learned = new Set<string>();
   for (const lesson of modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"))) {
@@ -266,9 +284,39 @@ test("web has a beginner entry point, core lessons that build only on earlier co
     assert.ok(courseModule.checkpoint, courseModule.slug);
     assert.ok(courseModule.lessons.some((lesson) => lesson.experiment), courseModule.slug);
     assert.equal(moduleStatus(courseModule, record, "lock").coreDone, true, courseModule.slug);
-    for (const lesson of courseModule.lessons) assert.ok(lesson.exercises?.length, `${lesson.id}: every web lesson has a lab`);
+    for (const lesson of courseModule.lessons) assert.ok(lesson.exercises?.length, `${lesson.id}: every lesson has a lab`);
   }
-  assert.equal(modules.at(-1)?.assignment?.key, "web-todo-app");
+  assert.equal(modules.at(-1)?.assignment?.key, project);
+}
+
+test("web has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  checkBeginnerField(
+    "web",
+    [
+      ["web-page-basics", ["browser-request-render", "html-structure-semantics", "css-selectors-cascade", "css-box-model", "css-flex-grid"]],
+      ["javascript-basics", ["js-values-variables", "js-control-flow", "js-functions-scope", "js-arrays", "js-objects-references", "js-errors-debugging"]],
+      ["dom-events", ["dom-select-update", "events-listeners", "list-rendering-delegation", "forms-validation"]],
+      ["async-network", ["event-loop-timers", "promises-async-await", "http-json-api", "fetch-loading-errors"]],
+      ["web-app-structure", ["state-driven-render", "pure-functions-modules", "ui-components", "web-unit-tests"]],
+      ["web-security", ["xss-escaping", "cookies-sessions", "same-origin-cors", "csrf-safe-requests"]],
+    ],
+    "web-todo-app"
+  );
+});
+
+test("C has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  checkBeginnerField(
+    "c",
+    [
+      ["c-first-steps", ["c-compile-run", "c-variables-types", "c-operators-conversions", "c-control-flow", "c-functions-scope", "c-scanf-input"]],
+      ["c-arrays-strings", ["c-arrays", "c-strings", "c-string-functions", "c-line-input"]],
+      ["c-pointers", ["c-address-pointer", "c-pointer-array", "c-out-parameters"]],
+      ["c-structs-memory", ["c-structs", "c-malloc-free", "c-dynamic-array", "c-linked-list", "c-memory-errors"]],
+      ["c-data-structures", ["c-stack-queue", "c-recursion", "c-sorting", "c-binary-search", "c-hash-table"]],
+      ["c-programs", ["c-headers-files", "c-file-io", "c-error-handling", "c-debugging-tests"]],
+    ],
+    "c-ledger"
+  );
 });
 
 test("core lessons never require an optional lesson", () => {
@@ -331,6 +379,73 @@ test("web experiments follow the rules quoted in the lessons", () => {
   assert.deepEqual(cors({ credentials: true, allowOrigin: "*", allowCredentials: true }), [false, true, false]);
   assert.deepEqual(cors({ credentials: true, allowOrigin: "이 페이지의 출처", allowCredentials: true }), [false, true, true]);
   assert.deepEqual(cors({ sameOrigin: true, method: "DELETE" }), [false, true, true]);
+});
+
+test("C experiments follow the rules quoted in the lessons", () => {
+  const stage = (name: string) => BUILD_STAGES[BUILD_CASES[name].stage ?? -1];
+  assert.deepEqual(["이름 오타", "함수의 본문이 없음", "틀린 계산식"].map(stage), ["컴파일", "링크", "결과 확인"]);
+
+  assert.equal(convertInt(300, "unsigned char").result, 44);
+  assert.deepEqual([convertInt(200, "unsigned char").result, convertInt(200, "signed char").result], [200, -56]);
+  assert.equal(convertInt(-1, "unsigned int").result, 4294967295);
+
+  const steps = callSteps();
+  assert.deepEqual(steps.filter((s) => s.line === 0).map((s) => s.frames.at(-1)!.vars[0].value), [3, 4], "square를 부를 때마다 n이 새로 만들어진다");
+  assert.equal(steps.at(-1)!.output, "25");
+
+  const copied = (text: string, size: number, method: "strcpy" | "snprintf") => copyToBuffer(text, size, method);
+  assert.deepEqual([copied("hello", 5, "strcpy").overflow, copied("hello", 6, "strcpy").overflow], [1, 0]);
+  assert.equal(copied("hello", 5, "snprintf").cells.map((c) => c.shown).join(""), "hell\\0");
+  assert.equal(copied("안녕", 7, "strcpy").needed, 7);
+
+  const pointer = (...statements: PointerStatement[]) => statements.reduce(runPointerStatement, POINTER_START);
+  assert.deepEqual(pointer("p = &a;", "p = &b;", "*p = 7;"), { a: 5, b: 7, p: "b", crashed: false });
+  assert.equal(pointer("p = NULL;", "*p = 7;").crashed, true);
+  assert.deepEqual((["char", "int", "double"] as const).map((kind) => pointerAt(kind, 3).address - pointerAt(kind, 2).address), [1, 4, 8]);
+  assert.deepEqual([5, 6, -1].map((i) => [pointerAt("int", i).value, pointerAt("int", i).end]), [[null, true], [null, false], [null, false]]);
+
+  const layout = (...kinds: MemberKind[]) => {
+    const { size, padding } = structLayout(kinds.map((kind) => ({ kind, name: kind })));
+    return [size, padding];
+  };
+  assert.deepEqual([layout("char", "double", "char", "int"), layout("double", "int", "char", "char")], [[24, 10], [16, 2]]);
+
+  const copies = (n: number) => (["한 칸씩", "100칸씩", "두 배씩"] as const).map((growth) => growthCost(n, growth).copies);
+  assert.deepEqual([copies(500), copies(1000)], [[124_750, 1_000, 511], [499_500, 4_500, 1_023]]);
+  assert.equal(growthCost(520, "두 배씩").unused, 504);
+
+  assert.deepEqual(
+    (["맨 앞에 넣기", "맨 앞에 넣기(순서가 틀림)", "가운데 지우기", "가운데 지우기(순서가 틀림)"] as const).map((task) => listSteps(task).findIndex((s) => s.error)),
+    [-1, 4, -1, 3]
+  );
+
+  const sorted = (algo: SortAlgo, input: SortInput, n: number) => {
+    const values = sortValues(input, n);
+    const result = sortComparisons(algo, values);
+    assert.deepEqual(result.sorted, [...values].sort((a, b) => a - b), `${algo}, ${input}`);
+    return result.comparisons;
+  };
+  assert.deepEqual([sorted("선택 정렬", "무작위", 100), sorted("선택 정렬", "무작위", 1000)], [4_950, 499_500]);
+  assert.deepEqual([sorted("병합 정렬", "무작위", 100), sorted("병합 정렬", "무작위", 1000)], [541, 8_707]);
+  assert.deepEqual([sorted("삽입 정렬", "이미 정렬됨", 1000), sorted("퀵 정렬", "이미 정렬됨", 1000)], [999, 499_500]);
+  assert.equal(new Set((["무작위", "이미 정렬됨", "거꾸로"] as const).map((input) => sorted("선택 정렬", input, 1000))).size, 1);
+
+  const search = (target: number) => searchSteps(SEARCH_VALUES, target);
+  assert.equal(Math.max(...SEARCH_VALUES.map((v) => search(v).steps.length)), 4);
+  assert.deepEqual([search(3).steps.length, search(77).steps.length, SEARCH_VALUES.length], [4, 4, 15]);
+  assert.equal(SEARCH_VALUES.findIndex((v) => v > 40), 8);
+
+  const words = ["stop", "pots", "spot", "tops", "listen", "silent", "apple", "pear", "grape", "melon", "peach", "plum"];
+  const buckets = (count: number, kind: "글자 코드의 합" | "31을 곱하며 더하기") => {
+    const { longest, average: mean } = hashBuckets(words, count, kind);
+    return [longest, mean.toFixed(2)];
+  };
+  assert.deepEqual([buckets(8, "글자 코드의 합"), buckets(8, "31을 곱하며 더하기")], [[5, "2.08"], [3, "1.58"]]);
+  assert.deepEqual([4, 16].map((count) => buckets(count, "31을 곱하며 더하기")[1]), ["2.58", "1.17"]);
+
+  const misses = (n: number, order: "행을 따라" | "열을 따라", lines: number) => cacheHits(n, order, lines).misses;
+  assert.deepEqual([misses(8, "행을 따라", 4), misses(8, "열을 따라", 4), misses(8, "열을 따라", 8)], [16, 64, 16]);
+  assert.deepEqual([misses(16, "열을 따라", 8), misses(16, "열을 따라", 16)], [256, 64]);
 });
 
 test("the event loop experiment prints in the order the code really runs", async () => {
@@ -432,8 +547,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 11-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 11);
+test("equal 12-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 12);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {
@@ -462,5 +577,8 @@ test("catalog search finds Korean and English topics across all fields", () => {
   }
   for (const query of ["flexbox", "비동기", "XSS", "CORS"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "web"), `finds a web lesson for ${query}`);
+  }
+  for (const query of ["포인터", "malloc", "연결 리스트", "해시 테이블"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "c"), `finds a C lesson for ${query}`);
   }
 });

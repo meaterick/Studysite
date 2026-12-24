@@ -67,11 +67,11 @@ int main(void) {
 \`\`\`
 
 \`\`\`output
-?
 경고 · 6번째 줄: 열거형의 값 가운데 case가 없는 것이 있습니다.
     switch (command) {
             ^~~~~~~
     enumeration value 'REMOVE' not handled in switch
+?
 \`\`\`
 
 ### 여러 자료형 가운데 하나를 담는다
