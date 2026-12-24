@@ -2,14 +2,16 @@
 
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
+import type { CodeLang } from "@/content/types";
 import Icon from "./Icon";
 import { loadCellCode } from "@/lib/codeStore";
 import { useUserScope } from "./UserScope";
 
-// Monaco Editor(수 MB)와 Pyodide 연동 로직은 별도 청크로 분리해, 학습자가 편집·실행을
+// 편집기와 실행 환경 연동 로직은 별도 청크로 분리해, 학습자가 편집·실행을
 // 누른 셀에서만 불러온다.
 const loadCodeCell = () => import("./CodeCell");
 const CodeCell = lazy(loadCodeCell);
+const LANG_NAME: Record<CodeLang, string> = { python: "Python", c: "C" };
 
 /**
  * 학습 자료의 실행 가능한 코드 블록.
@@ -20,15 +22,7 @@ const CodeCell = lazy(loadCodeCell);
  * 깜빡이기 때문이다. 화면 근처에 오면 편집기 청크만 미리 받아 두어 전환을 빠르게 하고,
  * 전환하는 동안에도 같은 정적 블록을 대체 화면으로 써서 모양이 바뀌지 않게 한다.
  */
-export default function LazyCodeCell({
-  cellId,
-  starterCode,
-  onComplete,
-}: {
-  cellId: string;
-  starterCode: string;
-  onComplete?: () => void;
-}) {
+export default function LazyCodeCell({ cellId, starterCode, lang = "python" }: { cellId: string; starterCode: string; lang?: CodeLang }) {
   const uid = useUserScope();
   const [active, setActive] = useState(false);
   const [autoRun, setAutoRun] = useState(false);
@@ -69,8 +63,8 @@ export default function LazyCodeCell({
 
   const staticBlock = (
     <CodeBlock
-      lang="python"
-      label={saved ? "Python · 내가 수정한 코드" : "Python · 편집·실행 가능"}
+      lang={lang}
+      label={`${LANG_NAME[lang]} · ${saved ? "내가 수정한 코드" : "편집·실행 가능"}`}
       code={saved ?? starterCode}
       action={
         <>
@@ -89,7 +83,7 @@ export default function LazyCodeCell({
   if (active) {
     return (
       <Suspense fallback={staticBlock}>
-        <CodeCell cellId={cellId} starterCode={starterCode} onComplete={onComplete} autoRun={autoRun} />
+        <CodeCell cellId={cellId} starterCode={starterCode} lang={lang} autoRun={autoRun} />
       </Suspense>
     );
   }

@@ -58,6 +58,12 @@ def _():
     W0 = np.random.default_rng(0).normal(0, 0.01, (64, 10))
     assert abs(cross_entropy(softmax(X @ W0), y) - np.log(10)) < 0.05
 
+@test("한 번 갱신: 특성이 모두 0이면 편향만 배우고, 손실은 약 0.633")
+def _():
+    # 정답이 7:3이면 편향의 기울기는 ±0.2이고, 학습률 1로 한 번 갱신한 뒤의 손실은 0.633이다.
+    acc, loss = overfit_batch(np.zeros((10, 4)), np.array([0] * 7 + [1] * 3), n_classes=2, steps=1, lr=1.0)
+    assert abs(loss - 0.633) < 0.02, f"손실 {loss:.3f} (기대한 값 약 0.633). 편향도 갱신하는지, 기울기를 샘플 수로 나누는지 확인하십시오."
+
 @test("샘플 10개 배치에서 정확도 1.0, 손실 0.1 미만")
 def _():
     acc, loss = overfit_batch(X[:10], y[:10])

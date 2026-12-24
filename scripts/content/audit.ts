@@ -179,7 +179,7 @@ export interface LessonSignals {
   longSentences: string[];
   longParagraphs: number;
   headings: number;
-  pythonCells: number;
+  codeCells: number;
   outputBlocks: number;
   tables: number;
   mathBlocks: number;
@@ -299,7 +299,7 @@ function analyseLesson(lesson: Lesson, mod: Module): LessonSignals {
     longSentences: long.slice(0, 5),
     longParagraphs: prose.paragraphs.filter((p) => p.length > LONG_PARAGRAPH).length,
     headings: countBlocks(lesson.learn, (b) => b.type === "heading"),
-    pythonCells: countBlocks(lesson.learn, (b) => b.type === "code" && (b.lang === "python" || b.lang === "py")),
+    codeCells: countBlocks(lesson.learn, (b) => b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run")),
     outputBlocks: countBlocks(lesson.learn, (b) => b.type === "code" && b.lang === "output"),
     tables: countBlocks(lesson.learn, (b) => b.type === "table"),
     mathBlocks: countBlocks(lesson.learn, (b) => b.type === "math" || b.type === "formula"),
@@ -347,7 +347,7 @@ function flagsOf(s: LessonSignals): string[] {
   if (s.longParagraphs > 0) f.push(`긴 문단 ${s.longParagraphs}`);
   if (s.overclaims.length >= 3) f.push(`과잉 일반화 후보 ${s.overclaims.length}`);
   if (s.warnCallouts === 0 && s.misconceptionCues + s.contrasts < 2) f.push("오개념 대응 신호 약함");
-  if (s.pythonCells + s.tables + s.mathBlocks + s.figures === 0) f.push("예시 블록 없음");
+  if (s.codeCells + s.tables + s.mathBlocks + s.figures === 0) f.push("예시 블록 없음");
   if (s.politeSentences.length > 0) f.push(`높임체 ${s.politeSentences.length}`);
   if (s.translationese.length >= 3) f.push(`번역투 ${s.translationese.length}`);
   const longest = s.checks.filter((c) => c.correctLongest).length;
@@ -409,7 +409,7 @@ function main() {
     for (const s of rows) {
       const goal = s.goalLevels.length ? BLOOM_LABELS[Math.max(...s.goalLevels)] : "-";
       out.push(
-        `| ${s.id} | ${s.tier} | ${s.minutes}${s.maxMinutes ? `/${s.maxMinutes}` : ""} | ${s.proseChars} | ${s.avgSentence}/${s.p90Sentence} | ${s.pythonCells}·${s.outputBlocks}·${s.tables}·${s.figures} | ${s.warnCallouts}·${s.misconceptionCues}·${s.contrasts} | ${goal} | ${bloomSummary(s.itemLevels)} | ${s.flags.join(", ") || "-"} |`,
+        `| ${s.id} | ${s.tier} | ${s.minutes}${s.maxMinutes ? `/${s.maxMinutes}` : ""} | ${s.proseChars} | ${s.avgSentence}/${s.p90Sentence} | ${s.codeCells}·${s.outputBlocks}·${s.tables}·${s.figures} | ${s.warnCallouts}·${s.misconceptionCues}·${s.contrasts} | ${goal} | ${bloomSummary(s.itemLevels)} | ${s.flags.join(", ") || "-"} |`,
       );
     }
     out.push("");

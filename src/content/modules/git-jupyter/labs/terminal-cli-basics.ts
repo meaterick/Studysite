@@ -151,6 +151,11 @@ def _():
     got = parse_env(text)
     assert got == {"API_TOKEN": "abc=123=xyz", "GREETING": "hello world"}, f"결과: {got}"
 
+@test("parse_env: 빈 따옴표는 빈 문자열이고, 짝이 맞지 않는 따옴표는 그대로 둔다")
+def _():
+    got = parse_env('EMPTY=""\nBROKEN="abc\n  # 주석\nMIXED="x\'\n')
+    assert got == {"EMPTY": "", "BROKEN": '"abc', "MIXED": '"x\''}, f"결과: {got}"
+
 @test("which_command: PATH 앞쪽 폴더가 우선한다")
 def _():
     bins = {"/proj/.venv/bin": ["python"], "/usr/bin": ["python", "git"]}

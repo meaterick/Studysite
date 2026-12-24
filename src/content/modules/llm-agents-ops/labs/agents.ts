@@ -80,7 +80,8 @@ def _():
         '{"tool": "search", "args": "과제 마감", "final": null}',
         '{"tool": null, "args": null, "final": "일요일 23:59까지입니다."}'))
     assert ans == "일요일 23:59까지입니다.", ans
-    assert len(hist) == 4 and hist[1].startswith("오류: JSON") and "browse" in hist[2] and "23:59" in hist[3], hist
+    assert len(hist) == 4 and hist[1].startswith("오류: JSON") and "23:59" in hist[3], hist
+    assert "browse" in hist[2] and "도구는 없음" in hist[2], f"없는 도구를 부른 뒤의 관찰: {hist[2]}"
 
 @test("도구 예외는 '실행 실패 (ZeroDivisionError)' 관찰이 되고, final = 0도 답으로 받는다")
 def _():
@@ -97,6 +98,14 @@ def _():
         '{"tool": "search", "args": "세션", "final": null}',
         '{"tool": null, "args": null, "final": "토요일"}'))
     assert "토요일 오후 2시" in hist[1] and "같은 호출 반복" in hist[2] and ans == "토요일", hist
+
+@test("인자가 다르면 같은 도구를 연속으로 불러도 실행한다")
+def _():
+    _ans, hist = robust_agent("검색", scripted(
+        '{"tool": "search", "args": "세션", "final": null}',
+        '{"tool": "search", "args": "과제", "final": null}',
+        '{"tool": null, "args": null, "final": "끝"}'))
+    assert "일요일 23:59" in hist[2], f"두 번째 관찰: {hist[2]}"
 
 @test("final을 내지 않으면 max_steps번만 호출하고 중단")
 def _():

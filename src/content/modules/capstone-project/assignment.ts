@@ -299,6 +299,20 @@ Xtr, ytr, Xte, yte = X[idx[:250]], y[idx[:250]], X[idx[250:]], y[idx[250:]]
 sig = lambda z: 1 / (1 + np.exp(-z))
 acc = lambda w, b, X, y: float(np.mean((sig(X @ w + b) >= 0.5) == y))
 
+@test("fgsm: 손실이 커지는 방향으로 ε만큼 움직이고 0~1로 자른다")
+def _():
+    X2 = np.array([[0.5, 0.5, 0.95], [0.5, 0.5, 0.95]])
+    got = fgsm(np.array([1.0, -1.0, 1.0]), 0.0, X2, np.array([1.0, 0.0]), 0.1)
+    assert approx(got, [[0.4, 0.6, 0.85], [0.6, 0.4, 1.0]])
+
+@test("train: 편향까지 갱신하고, l2를 키우면 가중치가 작아진다")
+def _():
+    # 특성이 모두 0이면 편향만 배운다. 정답이 3:1이면 한 번 갱신한 b는 lr·(3/4 - 1/2)
+    w, b = train(np.zeros((4, 2)), np.array([1.0, 1.0, 1.0, 0.0]), epochs=1, lr=0.5)
+    assert approx(b, 0.125) and approx(w, [0.0, 0.0]), f"w = {w}, b = {b}"
+    small, large = (np.abs(train(Xtr, ytr, l2=l2)[0]).sum() for l2 in (1e-3, 1.0))
+    assert large < 0.5 * small, f"l2 = 0.001일 때 ‖w‖₁ = {small:.2f}, l2 = 1일 때 {large:.2f}"
+
 @test("일반 학습: 깨끗한 정확도 0.97 이상, ε = 0.1 FGSM에서는 0.8 미만")
 def _():
     w, b = train(Xtr, ytr)
@@ -402,6 +416,19 @@ def _():
     big = np.tile(v1, 100)
     lo, hi = bootstrap_ci(big)
     assert lo < 0.75 < hi and hi - lo < 0.06, (lo, hi)
+    # 이론값: 0.75 ± 1.96·√(0.75·0.25/2000)
+    half = 1.96 * np.sqrt(0.75 * 0.25 / 2000)
+    assert abs(lo - (0.75 - half)) < 0.003 and abs(hi - (0.75 + half)) < 0.003, f"구간 [{lo:.4f}, {hi:.4f}], 이론값 [{0.75 - half:.4f}, {0.75 + half:.4f}]"
+
+@test("alpha를 키우면(신뢰수준을 낮추면) 구간이 좁아진다")
+def _():
+    big = np.tile(v1, 100)
+    lo, hi = bootstrap_ci(big, alpha=0.32)
+    half = 0.9945 * np.sqrt(0.75 * 0.25 / 2000)
+    assert abs((hi - lo) / 2 - half) < 0.002, f"68% 구간의 반폭 {(hi - lo) / 2:.4f} (이론값 {half:.4f})"
+    _, lo95, hi95 = paired_bootstrap_diff(v1, v2)
+    _, lo68, hi68 = paired_bootstrap_diff(v1, v2, alpha=0.32)
+    assert hi68 - lo68 < 0.7 * (hi95 - lo95), "paired_bootstrap_diff도 alpha를 써야 합니다."
 
 @test("같은 시드면 같은 구간(재현성)")
 def _():

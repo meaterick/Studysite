@@ -1,4 +1,4 @@
-import { defineExercises, md, py } from "../../../kit";
+import { c, defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
@@ -192,6 +192,154 @@ bitmap = [1, 0, 0, 1, 0, 0, 0, 1, 0]
 print(find_run(bitmap, 3))
 blocks, after = allocate(bitmap, 5)
 print(blocks, to_extents(blocks))
+`,
+  },
+  {
+    key: "ex3",
+    lang: "c",
+    optional: true,
+    title: "C로 블록 비트맵 다루기",
+    prompt: md`
+디스크에 저장되는 비트맵은 블록 하나에 **1비트**만 씁니다. 바이트 하나에 블록 8개가 들어가므로 \`n\`번 블록은 \`n / 8\`번 바이트의 \`n % 8\`번 비트입니다. 1이면 쓰는 블록, 0이면 빈 블록입니다. C가 처음이면 [[lesson:c-language-basics]]부터 보십시오.
+
+1. \`is_used(map, n)\`: \`n\`번 블록이 쓰이고 있으면 \`true\`를 돌려줍니다.
+2. \`set_used(map, n, used)\`: \`n\`번 비트만 바꾸고 나머지 비트는 그대로 둡니다.
+3. \`alloc_block(map, count)\`: 가장 앞의 빈 블록을 쓰는 것으로 표시하고 번호를 돌려줍니다. 빈 블록이 없으면 -1입니다.
+4. \`count_free(map, count)\`: 빈 블록의 수를 돌려줍니다.
+
+\`count\`는 전체 블록 수입니다. 8의 배수가 아닐 수 있으므로 마지막 바이트에는 블록이 없는 비트가 남을 수 있습니다.
+`,
+    starter: c`
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+
+bool is_used(const uint8_t *map, int n) {
+    // TODO: n번 블록이 들어 있는 바이트에서 비트를 확인합니다.
+    return false;
+}
+
+void set_used(uint8_t *map, int n, bool used) {
+    // TODO: used에 따라 비트 하나를 켜거나 끕니다.
+}
+
+int alloc_block(uint8_t *map, int count) {
+    // TODO: 가장 앞의 빈 블록을 찾아 표시합니다.
+    return -1;
+}
+
+int count_free(const uint8_t *map, int count) {
+    // TODO: 0인 비트를 셉니다.
+    return 0;
+}
+
+int main(void) {
+    uint8_t map[2] = {0x07, 0x00};                          // 0, 1, 2번을 쓰는 12블록 디스크
+    printf("빈 블록 %d (9)\n", count_free(map, 12));
+    int first = alloc_block(map, 12);
+    printf("할당한 블록 %d (3), 비트맵 %02X (0F)\n", first, map[0]);
+    set_used(map, 1, false);
+    printf("1번을 돌려준 뒤 %02X (0D), ", map[0]);
+    printf("다음 할당 %d (1)\n", alloc_block(map, 12));
+    return 0;
+}
+`,
+    tests: c`
+TEST("is_used: 9번 블록은 1번 바이트의 1번 비트") {
+    uint8_t map[2] = {0x00, 0x02};
+    CHECK(is_used(map, 9), "비트맵이 00 02이면 9번 블록은 쓰이고 있습니다.");
+    CHECK(!is_used(map, 1), "비트맵이 00 02이면 1번 블록은 비어 있습니다.");
+    CHECK(!is_used(map, 8), "비트맵이 00 02이면 8번 블록은 비어 있습니다.");
+}
+
+TEST("set_used: 비트 하나만 켜고 끈다") {
+    uint8_t map[2] = {0x81, 0xC3};
+    set_used(map, 3, true);
+    CHECK_HEX(map[0], 0x89, "81에서 3번을 켠 뒤의 0번 바이트");
+    set_used(map, 3, true);
+    CHECK_HEX(map[0], 0x89, "이미 켜진 3번을 다시 켠 뒤의 0번 바이트");
+    set_used(map, 8, false);
+    CHECK_HEX(map[1], 0xC2, "C3에서 8번을 끈 뒤의 1번 바이트");
+    set_used(map, 8, false);
+    CHECK_HEX(map[1], 0xC2, "이미 꺼진 8번을 다시 끈 뒤의 1번 바이트");
+}
+
+TEST("alloc_block: 가장 앞의 빈 블록을 표시하고 돌려준다") {
+    uint8_t map[2] = {0xFB, 0x00};
+    CHECK_EQ(alloc_block(map, 16), 2, "비트맵 FB 00에서 첫 할당");
+    CHECK_HEX(map[0], 0xFF, "2번을 할당한 뒤의 0번 바이트");
+    CHECK_EQ(alloc_block(map, 16), 8, "0번 바이트가 모두 찬 뒤의 할당");
+    CHECK_HEX(map[1], 0x01, "8번을 할당한 뒤의 1번 바이트");
+    uint8_t empty[1] = {0};
+    CHECK_EQ(alloc_block(empty, 8), 0, "모두 빈 디스크에서 첫 할당");
+}
+
+TEST("alloc_block: 모두 찼으면 -1") {
+    uint8_t map[2] = {0xFF, 0x0F};
+    CHECK_EQ(alloc_block(map, 12), -1, "12블록 디스크가 모두 찼을 때(12번 비트부터는 없는 블록)");
+    CHECK_HEX(map[1], 0x0F, "실패한 뒤의 1번 바이트");
+}
+
+TEST("count_free: 12블록 가운데 0인 비트만 센다") {
+    uint8_t map[2] = {0x07, 0x00}, full[2] = {0xFF, 0x0F}, empty[1] = {0};
+    CHECK_EQ(count_free(map, 12), 9, "비트맵 07 00, 블록 12개");
+    CHECK_EQ(count_free(full, 12), 0, "비트맵 FF 0F, 블록 12개");
+    CHECK_EQ(count_free(empty, 5), 5, "비트맵 00, 블록 5개");
+}
+`,
+    hints: [
+      "마스크 `1u << (n % 8)`을 먼저 만들면 세 가지 일이 모두 간단해집니다. 확인은 AND, 켜기는 OR, 끄기는 뒤집은 마스크와의 AND입니다.",
+      "`alloc_block`과 `count_free`는 `is_used`와 `set_used`를 불러 만듭니다. 반복 조건을 바이트 수가 아니라 `n < count`로 두면 없는 블록을 건드리지 않습니다.",
+      "`set_used`는 `if (used) map[n / 8] |= mask;`와 `else map[n / 8] &= ~mask;`로 나눕니다.",
+    ],
+    solution: c`
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+
+bool is_used(const uint8_t *map, int n) {
+    return (map[n / 8] >> (n % 8)) & 1u;
+}
+
+void set_used(uint8_t *map, int n, bool used) {
+    uint8_t mask = (uint8_t)(1u << (n % 8));
+    if (used) {
+        map[n / 8] |= mask;
+    } else {
+        map[n / 8] &= (uint8_t)~mask;
+    }
+}
+
+int alloc_block(uint8_t *map, int count) {
+    for (int n = 0; n < count; n++) {
+        if (!is_used(map, n)) {
+            set_used(map, n, true);
+            return n;
+        }
+    }
+    return -1;
+}
+
+int count_free(const uint8_t *map, int count) {
+    int total = 0;
+    for (int n = 0; n < count; n++) {
+        if (!is_used(map, n)) {
+            total++;
+        }
+    }
+    return total;
+}
+
+int main(void) {
+    uint8_t map[2] = {0x07, 0x00};                          // 0, 1, 2번을 쓰는 12블록 디스크
+    printf("빈 블록 %d (9)\n", count_free(map, 12));
+    int first = alloc_block(map, 12);
+    printf("할당한 블록 %d (3), 비트맵 %02X (0F)\n", first, map[0]);
+    set_used(map, 1, false);
+    printf("1번을 돌려준 뒤 %02X (0D), ", map[0]);
+    printf("다음 할당 %d (1)\n", alloc_block(map, 12));
+    return 0;
+}
 `,
   },
 ]);

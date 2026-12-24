@@ -43,10 +43,22 @@ def _():
     assert abs(vd - 6.0 * math.exp(-1)) < 1e-9
     assert abs((vc + vd) - 6.0) < 1e-9
 
+@test("시정수 2 ms인 회로: 1 ms 뒤 충전 39.3%, 방전 60.7%")
+def _():
+    # τ = 1 kΩ · 2 µF = 2 ms, t/τ = 0.5
+    assert abs(rc_charge_voltage(5.0, 1e3, 2e-6, 1e-3) - 5.0 * (1 - math.exp(-0.5))) < 1e-9
+    assert abs(rc_discharge_voltage(5.0, 1e3, 2e-6, 1e-3) - 5.0 * math.exp(-0.5)) < 1e-9
+
+@test("t = 0에서 충전은 0 V, 방전은 처음 전압에서 시작한다")
+def _():
+    assert abs(rc_charge_voltage(5.0, 1e3, 2e-6, 0.0)) < 1e-12
+    assert abs(rc_discharge_voltage(5.0, 1e3, 2e-6, 0.0) - 5.0) < 1e-12
+
 @test("10 kΩ, 100 nF 저역통과 필터 차단 주파수는 약 159.15 Hz")
 def _():
     fc = rc_cutoff_hz(10e3, 100e-9)
     assert abs(fc - (1.0 / (2.0 * math.pi * 1e-3))) < 1e-9
+    assert abs(rc_cutoff_hz(1e3, 2e-6) - 79.577) < 1e-3, "1 kΩ, 2 µF이면 약 79.58 Hz입니다."
 `,
     hints: [
       "`tau = r_ohm * c_farad`로 시정수를 먼저 구하면 충전은 `v_supply * (1.0 - math.exp(-t_sec / tau))`, 방전은 `v_init * math.exp(-t_sec / tau)`입니다.",

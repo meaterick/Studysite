@@ -1,4 +1,4 @@
-import { defineExercises, md, py } from "../../../kit";
+import { c, defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
@@ -164,6 +164,175 @@ def schedule(jobs, aging):
 jobs = [("L", 10, 0, 1)] + [(f"S{t}", 5, t, 1) for t in range(8)]
 print(schedule(jobs, 0))
 print(schedule(jobs, 1))
+`,
+  },
+  {
+    key: "ex3",
+    lang: "c",
+    optional: true,
+    title: "C의 연결 리스트로 준비 큐 만들기",
+    prompt: md`
+커널의 준비 큐는 프로세스 정보를 옮기지 않고 **PCB끼리 포인터로 이어** 만듭니다. \`head\`는 다음에 실행할 PCB, \`tail\`은 맨 뒤의 PCB이고, 맨 뒤 PCB의 \`next\`는 \`NULL\`입니다. C가 처음이면 [[lesson:c-language-basics]]와 [[lesson:embedded-c-pointers-structs]]부터 보십시오.
+
+1. \`enqueue(q, p)\`: \`p\`를 맨 뒤에 세웁니다. 큐가 비어 있었으면 \`p\`가 \`head\`이기도 합니다.
+2. \`dequeue(q)\`: 맨 앞의 PCB를 빼서 돌려줍니다. 비어 있으면 \`NULL\`입니다. 마지막 하나를 뺐으면 \`tail\`도 \`NULL\`로 되돌립니다.
+3. \`run_rr(q, quantum)\`: 시각 0부터 큐가 빌 때까지 라운드 로빈으로 실행합니다. 맨 앞 PCB를 많아야 \`quantum\`초 실행하고, 남은 시간이 있으면 다시 맨 뒤에 세웁니다. 끝났으면 \`finish\`에 끝난 시각을 적습니다.
+`,
+    starter: c`
+#include <stdio.h>
+
+typedef struct pcb {
+    const char *name;
+    int left;               // 남은 실행 시간
+    int finish;             // 끝난 시각
+    struct pcb *next;       // 큐에서 바로 뒤의 PCB, 없으면 NULL
+} pcb_t;
+
+typedef struct {
+    pcb_t *head, *tail;     // 비어 있으면 둘 다 NULL
+} queue_t;
+
+void enqueue(queue_t *q, pcb_t *p) {
+    // TODO: p를 맨 뒤에 잇고 tail을 옮깁니다.
+}
+
+pcb_t *dequeue(queue_t *q) {
+    // TODO: 맨 앞을 빼고 head를 다음 PCB로 옮깁니다.
+    return NULL;
+}
+
+void run_rr(queue_t *q, int quantum) {
+    // TODO: 큐에서 하나씩 꺼내 실행하고, 남은 시간이 있으면 다시 세웁니다.
+}
+
+int main(void) {
+    pcb_t p[] = {{"P1", 24}, {"P2", 3}, {"P3", 3}};
+    queue_t ready = {0};
+    for (int i = 0; i < 3; i++) enqueue(&ready, &p[i]);
+    run_rr(&ready, 4);
+    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);   // 30, 7, 10
+    return 0;
+}
+`,
+    tests: c`
+TEST("enqueue, dequeue: 넣은 순서대로 꺼낸다") {
+    pcb_t a = {"A"}, b = {"B"}, c = {"C"};
+    queue_t q = {0};
+    enqueue(&q, &a);
+    enqueue(&q, &b);
+    enqueue(&q, &c);
+    CHECK(dequeue(&q) == &a, "A, B, C를 넣었으므로 첫 번째로 A가 나와야 합니다.");
+    CHECK(dequeue(&q) == &b, "두 번째로 B가 나와야 합니다.");
+    CHECK(dequeue(&q) == &c, "세 번째로 C가 나와야 합니다.");
+}
+
+TEST("dequeue: 비었으면 NULL이고, 빈 뒤에도 다시 쓸 수 있다") {
+    pcb_t a = {"A"}, b = {"B"};
+    queue_t q = {0};
+    CHECK(dequeue(&q) == NULL, "빈 큐에서는 NULL을 돌려주어야 합니다.");
+    enqueue(&q, &a);
+    CHECK(dequeue(&q) == &a, "하나뿐인 A가 나와야 합니다.");
+    CHECK(q.head == NULL && q.tail == NULL, "마지막 하나를 뺀 뒤에는 head와 tail이 모두 NULL이어야 합니다.");
+    enqueue(&q, &b);
+    CHECK(q.head == &b && q.tail == &b, "빈 큐에 B를 넣으면 head와 tail이 모두 B여야 합니다.");
+}
+
+TEST("enqueue: 꺼낸 PCB를 다시 세워도 고리가 생기지 않는다") {
+    pcb_t a = {"A"}, b = {"B"};
+    queue_t q = {0};
+    enqueue(&q, &a);
+    enqueue(&q, &b);
+    enqueue(&q, dequeue(&q));
+    CHECK(q.tail == &a && a.next == NULL, "맨 뒤로 간 A의 next는 NULL이어야 합니다. 예전에 가리키던 B가 남으면 A와 B가 서로를 가리키는 고리가 됩니다.");
+    CHECK(dequeue(&q) == &b, "A를 뒤로 보냈으므로 B가 먼저 나와야 합니다.");
+    CHECK(dequeue(&q) == &a, "그다음에 A가 나와야 합니다.");
+}
+
+TEST("run_rr: 24, 3, 3초를 4초씩 실행하면 30, 7, 10초에 끝난다") {
+    pcb_t p[] = {{"P1", 24}, {"P2", 3}, {"P3", 3}};
+    queue_t q = {0};
+    for (int i = 0; i < 3; i++) enqueue(&q, &p[i]);
+    run_rr(&q, 4);
+    CHECK_EQ(p[0].finish, 30, "P1(24초)의 finish");
+    CHECK_EQ(p[1].finish, 7, "P2(3초)의 finish");
+    CHECK_EQ(p[2].finish, 10, "P3(3초)의 finish");
+    CHECK(q.head == NULL, "모두 끝났으므로 큐가 비어 있어야 합니다.");
+}
+
+TEST("run_rr: 할당 시간에 딱 맞게 끝나면 다시 세우지 않는다") {
+    pcb_t p[] = {{"P1", 4}, {"P2", 5}};
+    queue_t q = {0};
+    enqueue(&q, &p[0]);
+    enqueue(&q, &p[1]);
+    run_rr(&q, 4);
+    CHECK_EQ(p[0].finish, 4, "P1(4초)의 finish");
+    CHECK_EQ(p[1].finish, 9, "P2(5초)의 finish");
+    CHECK_EQ(p[1].left, 0, "P2가 끝난 뒤의 left");
+}
+`,
+    hints: [
+      "`enqueue`는 큐가 비어 있을 때와 아닐 때로 나뉩니다. 비어 있으면 `head`에, 아니면 지금 `tail`이 가리키는 PCB의 `next`에 `p`를 적습니다. 그 전에 `p->next`를 `NULL`로 정리합니다.",
+      "`dequeue`는 돌려줄 PCB를 지역 변수에 담아 둔 다음 `head`를 옮깁니다. 옮긴 `head`가 `NULL`이면 `tail`도 `NULL`로 만듭니다.",
+      "`run_rr`의 반복은 `for (pcb_t *p = dequeue(q); p != NULL; p = dequeue(q))`로 쓰고, 실행한 시간은 `int slice = p->left < quantum ? p->left : quantum;`으로 구합니다.",
+    ],
+    solution: c`
+#include <stdio.h>
+
+typedef struct pcb {
+    const char *name;
+    int left;               // 남은 실행 시간
+    int finish;             // 끝난 시각
+    struct pcb *next;       // 큐에서 바로 뒤의 PCB, 없으면 NULL
+} pcb_t;
+
+typedef struct {
+    pcb_t *head, *tail;     // 비어 있으면 둘 다 NULL
+} queue_t;
+
+void enqueue(queue_t *q, pcb_t *p) {
+    p->next = NULL;
+    if (q->head == NULL) {
+        q->head = p;
+    } else {
+        q->tail->next = p;
+    }
+    q->tail = p;
+}
+
+pcb_t *dequeue(queue_t *q) {
+    pcb_t *p = q->head;
+    if (p == NULL) {
+        return NULL;
+    }
+    q->head = p->next;
+    if (q->head == NULL) {
+        q->tail = NULL;
+    }
+    return p;
+}
+
+void run_rr(queue_t *q, int quantum) {
+    int now = 0;
+    for (pcb_t *p = dequeue(q); p != NULL; p = dequeue(q)) {
+        int slice = p->left < quantum ? p->left : quantum;
+        now += slice;
+        p->left -= slice;
+        if (p->left > 0) {
+            enqueue(q, p);
+        } else {
+            p->finish = now;
+        }
+    }
+}
+
+int main(void) {
+    pcb_t p[] = {{"P1", 24}, {"P2", 3}, {"P3", 3}};
+    queue_t ready = {0};
+    for (int i = 0; i < 3; i++) enqueue(&ready, &p[i]);
+    run_rr(&ready, 4);
+    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);   // 30, 7, 10
+    return 0;
+}
 `,
   },
 ]);

@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/uart-async-serial";
 
 export default defineLesson({
@@ -97,6 +97,25 @@ print("링 버퍼 출력:", popped)
 `,
   },
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "칸이 8개인 링 버퍼에서 `head`가 1번으로 돌아왔다. 두 값을 예측해 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint8_t head = 1, tail = 6;
+    printf("%d %d\n", head - tail, (head + 8 - tail) % 8);
+    return 0;
+}
+`,
+      expected: "-5 3",
+      explanation: "`uint8_t`끼리의 뺄셈은 `int`로 넓어져 계산되므로 -5가 된다. 칸 수 8을 더한 뒤 나머지를 구하면 6, 7, 0번 칸에 들어 있는 3바이트가 나온다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

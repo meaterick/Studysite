@@ -65,6 +65,12 @@ def _():
     v = rng.normal(size=8)
     assert approx(np.linalg.norm(rope(v, 17)), np.linalg.norm(v)) and approx(rope(v, 0), v)
 
+@test("RoPE: 두 성분씩 묶어 pos·theta / 10000^(i/d)만큼 회전한다")
+def _():
+    # 위치 2, theta 0.5, 길이 4: 첫 쌍의 각도는 1, 둘째 쌍은 1 / 10000^(2/4) = 0.01
+    got = rope(np.array([1.0, 0.0, 1.0, 0.0]), 2, theta=0.5)
+    assert approx(got, [np.cos(1), np.sin(1), np.cos(0.01), np.sin(0.01)])
+
 @test("회전한 q·k는 위치 차이(m − n)에만 의존한다")
 def _():
     q, k = rng.normal(size=16), rng.normal(size=16)

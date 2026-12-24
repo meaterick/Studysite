@@ -68,6 +68,12 @@ def _():
         assert gaussian_nll(w_ls + d, Xg, yg, 0.09) > base
     assert approx(gaussian_nll(np.zeros(2), np.zeros((1, 2)), np.zeros(1), 1.0), 0.5 * np.log(2 * np.pi))
 
+@test("gaussian_nll: 잔차가 1, 3이고 σ² = 4일 때의 값")
+def _():
+    # 0.5·log(2π·4) + (1² + 3²)/2 / (2·4)
+    got = gaussian_nll(np.array([2.0]), np.array([[1.0], [1.0]]), np.array([3.0, 5.0]), 4.0)
+    assert approx(got, 0.5 * np.log(8 * np.pi) + 5 / 8)
+
 @test("map_lambda = σ²/τ²")
 def _():
     assert approx(map_lambda(0.25, 0.05), 5.0) and approx(map_lambda(1.0, 4.0), 0.25)

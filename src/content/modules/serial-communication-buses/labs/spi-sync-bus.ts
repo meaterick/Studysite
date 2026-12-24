@@ -1,4 +1,4 @@
-import { defineExercises, md, py } from "../../../kit";
+import { c, defineExercises, md, py } from "../../../kit";
 
 export default defineExercises([
   {
@@ -66,6 +66,156 @@ def spi_mode_number(idle_high, sample_on_second_edge):
 
 print(spi_exchange_byte(0xA5, 0x3C))
 print(spi_mode_number(True, True))
+`,
+  },
+  {
+    key: "ex2",
+    lang: "c",
+    title: "GPIO로 SPI 신호를 만들어 센서 레지스터 읽기",
+    prompt: md`
+SPI 주변장치 없이 GPIO 핀을 직접 움직여 Mode 0 통신을 합니다. 가상 센서는 \`SCK\`의 **상승 에지**에서 \`MOSI\`를 읽고, **하강 에지**에서 다음 \`MISO\` 비트를 내보냅니다.
+
+1. \`spi_transfer(out)\`: 1바이트를 최상위 비트(MSB)부터 보내면서 동시에 1바이트를 받아 돌려줍니다. 비트마다 다음 순서를 지킵니다.
+   - \`MOSI\`에 보낼 비트를 올립니다.
+   - \`SCK\`를 HIGH로 올립니다.
+   - \`MISO\`를 읽어 받은 값에 붙입니다.
+   - \`SCK\`를 LOW로 내립니다.
+2. \`sensor_read(reg)\`: \`CS\`를 LOW로 내리고, 읽기 표시 \`0x80\`을 더한 레지스터 번호를 보낸 다음, 더미 바이트 \`0x00\`을 보내면서 값을 받습니다. 끝나면 \`CS\`를 HIGH로 올립니다.
+
+핀은 \`mosi_write(level)\`, \`sck_write(level)\`, \`cs_write(level)\`, \`miso_read()\`로 다룹니다.
+`,
+    starter: c`
+#include <stdint.h>
+#include <stdio.h>
+
+// ── 가상 센서: 고치지 않습니다 ──────────────────────────────
+static uint8_t sensor_regs[128] = {[0x0F] = 0x33, [0x28] = 0x9A};
+static int cs = 1, sck, mosi, bits, received, sending;
+
+void mosi_write(int level) { mosi = level != 0; }
+int miso_read(void) { return sending >> 7 & 1; }
+void cs_write(int level) {
+    if (cs && !level) bits = received = sending = 0;
+    cs = level != 0;
+}
+void sck_write(int level) {
+    int rising = !sck && level, falling = sck && !level;
+    sck = level != 0;
+    if (cs) return;                                            // 선택되지 않은 센서는 반응하지 않습니다.
+    if (rising) {
+        received = (received << 1 | mosi) & 0xFF;
+        bits++;
+    } else if (falling) {
+        sending = sending << 1 & 0xFF;
+        if (bits == 8 && received & 0x80) sending = sensor_regs[received & 0x7F];
+    }
+}
+// ────────────────────────────────────────────────────────────
+
+uint8_t spi_transfer(uint8_t out) {
+    // TODO: 최상위 비트부터 8번 반복해 보내고 받습니다.
+    return 0;
+}
+
+uint8_t sensor_read(uint8_t reg) {
+    // TODO: CS를 내리고 레지스터 번호와 더미 바이트를 차례로 보냅니다.
+    return 0;
+}
+
+int main(void) {
+    printf("WHO_AM_I = 0x%02X (33)\n", sensor_read(0x0F));
+    printf("OUT_X    = 0x%02X (9A)\n", sensor_read(0x28));
+    return 0;
+}
+`,
+    tests: c`
+TEST("spi_transfer: 클록을 8번 보내고 SCK를 LOW로 끝낸다") {
+    cs_write(0);
+    spi_transfer(0x00);
+    CHECK_EQ(bits, 8, "spi_transfer 한 번에 생긴 SCK 상승 에지 수");
+    CHECK_EQ(sck, 0, "spi_transfer가 끝난 뒤의 SCK");
+}
+
+TEST("spi_transfer: 최상위 비트부터 보낸다") {
+    cs_write(0);
+    spi_transfer(0x2D);
+    CHECK_HEX(received, 0x2D, "0x2D를 보냈을 때 센서가 받은 값(거꾸로 보내면 0xB4)");
+}
+
+TEST("spi_transfer: 보내는 동안 받은 바이트를 돌려준다") {
+    cs_write(0);
+    spi_transfer(0x80 | 0x28);
+    CHECK_HEX(spi_transfer(0x00), 0x9A, "0x28번 레지스터를 고른 뒤 더미 바이트를 보내며 받은 값");
+}
+
+TEST("sensor_read: 0x0F번은 0x33, 0x28번은 0x9A") {
+    CHECK_HEX(sensor_read(0x0F), 0x33, "sensor_read(0x0F)");
+    CHECK_HEX(sensor_read(0x28), 0x9A, "sensor_read(0x28)");
+}
+
+TEST("sensor_read: 끝나면 CS를 HIGH로 돌려놓는다") {
+    sensor_read(0x0F);
+    CHECK_EQ(bits, 16, "한 번 읽는 동안 생긴 SCK 상승 에지 수(2바이트)");
+    CHECK_EQ(cs, 1, "sensor_read가 끝난 뒤의 CS");
+}
+`,
+    hints: [
+      "반복문을 `for (int i = 7; i >= 0; i--)`로 쓰면 `(out >> i) & 1`이 7번 비트부터 0번 비트까지 차례로 나옵니다.",
+      "받은 값은 왼쪽으로 한 칸 밀고 빈자리에 새 비트를 넣어 만듭니다. `MISO`는 `SCK`를 내리기 전에 읽어야 합니다. 내리는 순간 센서가 다음 비트로 바꿉니다.",
+      "비트를 붙이는 식은 `in = (uint8_t)(in << 1 | miso_read());`입니다. `sensor_read`는 `spi_transfer(0x80 | reg);`의 반환값을 버리고 `uint8_t value = spi_transfer(0x00);`을 씁니다.",
+    ],
+    solution: c`
+#include <stdint.h>
+#include <stdio.h>
+
+// ── 가상 센서: 고치지 않습니다 ──────────────────────────────
+static uint8_t sensor_regs[128] = {[0x0F] = 0x33, [0x28] = 0x9A};
+static int cs = 1, sck, mosi, bits, received, sending;
+
+void mosi_write(int level) { mosi = level != 0; }
+int miso_read(void) { return sending >> 7 & 1; }
+void cs_write(int level) {
+    if (cs && !level) bits = received = sending = 0;
+    cs = level != 0;
+}
+void sck_write(int level) {
+    int rising = !sck && level, falling = sck && !level;
+    sck = level != 0;
+    if (cs) return;                                            // 선택되지 않은 센서는 반응하지 않습니다.
+    if (rising) {
+        received = (received << 1 | mosi) & 0xFF;
+        bits++;
+    } else if (falling) {
+        sending = sending << 1 & 0xFF;
+        if (bits == 8 && received & 0x80) sending = sensor_regs[received & 0x7F];
+    }
+}
+// ────────────────────────────────────────────────────────────
+
+uint8_t spi_transfer(uint8_t out) {
+    uint8_t in = 0;
+    for (int i = 7; i >= 0; i--) {
+        mosi_write((out >> i) & 1);
+        sck_write(1);
+        in = (uint8_t)(in << 1 | miso_read());
+        sck_write(0);
+    }
+    return in;
+}
+
+uint8_t sensor_read(uint8_t reg) {
+    cs_write(0);
+    spi_transfer(0x80 | reg);
+    uint8_t value = spi_transfer(0x00);
+    cs_write(1);
+    return value;
+}
+
+int main(void) {
+    printf("WHO_AM_I = 0x%02X (33)\n", sensor_read(0x0F));
+    printf("OUT_X    = 0x%02X (9A)\n", sensor_read(0x28));
+    return 0;
+}
 `,
   },
 ]);

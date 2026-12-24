@@ -138,6 +138,7 @@ def _():
 def _():
     got = log_likelihood([0.5] * 1100)
     assert approx(got, 1100 * math.log(0.5), tol=1e-9), f"결과: {got}"
+    assert approx(log_likelihood([1.0, 0.5]), math.log(0.5)), "확률 1은 쓸 수 있는 값입니다(log 1 = 0)."
 
 @test("log_likelihood: 범위 밖의 확률은 ValueError")
 def _():

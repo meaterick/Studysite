@@ -1,5 +1,7 @@
 "use client";
 
+import { plainFileNames, readableTraceback } from "./pyDiagnostics";
+
 // Pyodide Web Worker를 감싸는 싱글턴 클라이언트.
 // 페이지 안의 모든 CodeCell이 이 하나의 워커(=하나의 Pyodide 런타임)를
 // 공유한다 — 코드 셀마다 워커를 새로 만들면 Pyodide(수 MB의 wasm)를
@@ -81,7 +83,7 @@ function getWorker(): Worker {
 
     if (data.type === "stream") {
       const entry = typeof data.id === "number" ? pending.get(data.id) : undefined;
-      entry?.handlers?.onStream?.(data.stream, data.text);
+      entry?.handlers?.onStream?.(data.stream, data.stream === "stderr" ? plainFileNames(data.text) : data.text);
       return;
     }
 
@@ -107,7 +109,7 @@ function getWorker(): Worker {
     if (data.type === "error") {
       clearEntryTimer(entry);
       pending.delete(data.id);
-      entry.resolve({ ok: false, error: data.message, images: data.images });
+      entry.resolve({ ok: false, error: readableTraceback(data.message), images: data.images });
       return;
     }
   };

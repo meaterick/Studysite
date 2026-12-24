@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/response-time-analysis-edf";
 
 export default defineLesson({
@@ -84,6 +84,24 @@ print("2태스크 (U=0.97):", rta(case_edf_only))
 두 번째 사례에서 $U = 2/5 + 4/7 \approx 0.971 \le 1$이므로 EDF로는 스케줄링이 가능하다. 그러나 고정 우선순위 RMS에서는 $R_2$가 $4 \to 6 \to 8$이 되어 마감 시한 7을 1 ms 초과한다.
 `,
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "응답 시간 식의 올림 $\\lceil R/T \\rceil$를 정수만으로 계산한다. 두 값을 예측해 적으십시오.",
+      code: c`
+#include <stdio.h>
+
+int main(void) {
+    int r = 7, t = 4;
+    printf("%d %d\n", r / t, (r + t - 1) / t);
+    return 0;
+}
+`,
+      expected: "1 2",
+      explanation: "C의 정수 나눗셈은 소수점 아래를 버리므로 `7 / 4`는 1이다. 나누기 전에 `t - 1`을 더하면 올림한 값 2가 된다. 버린 값을 쓰면 상위 태스크가 끼어드는 횟수를 적게 세어 응답 시간이 실제보다 짧게 나온다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

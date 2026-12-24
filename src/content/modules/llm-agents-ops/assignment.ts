@@ -357,6 +357,13 @@ def _():
     assert ok1 is True and "[EMAIL]" in t1, (ok1, t1)
     assert ok2 is True and ok3 is False and t3 == "RATE_LIMITED" and ok4 is True, (ok2, ok3, t3, ok4)
 
+@test("지난 시간만큼만 채우고 capacity를 넘겨 모으지 않는다")
+def _():
+    gw = RateLimitedGateway(rate=0.5, capacity=1)
+    got = [gw.handle("k", t, "ok")[0] for t in (0.0, 1.0, 1.5, 2.0, 100.0, 100.0)]
+    # 초당 0.5개: 1초에 0.5개, 1.5초에 0.75개, 2초에 1개. 98초를 쉬어도 1개까지만 모인다.
+    assert got == [True, False, False, True, True, False], f"결과: {got}"
+
 @test("키마다 독립적인 버킷을 유지")
 def _():
     gw = RateLimitedGateway(rate=0.5, capacity=1)

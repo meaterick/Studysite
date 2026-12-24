@@ -22,13 +22,20 @@ is_missing = False  # TODO: note가 None인지 is None으로 검사합니다.
 print(grade, is_missing)
 `,
     tests: py`
-@test("score=84의 등급은 B")
+@test("score가 84일 때의 grade")
 def _():
     assert grade == "B", f"grade={grade!r}"
 
-@test("note가 None이므로 is_missing은 True")
+@test("score를 100, 90, 89, 80, 79로 바꾸어도 맞다")
+def _():
+    for value, want in ((100, "A"), (90, "A"), (89, "B"), (80, "B"), (79, "C")):
+        assert rerun(score=value)["grade"] == want
+
+@test("is_missing은 note가 None일 때만 True")
 def _():
     assert is_missing is True, f"is_missing={is_missing!r}"
+    assert rerun(note="메모")["is_missing"] is False
+    assert rerun(note="")["is_missing"] is False
 `,
     hints: [
       "`if score >= 90:` 다음에 `elif score >= 80:`과 `else:`를 차례로 씁니다.",

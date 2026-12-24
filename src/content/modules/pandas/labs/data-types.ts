@@ -24,22 +24,30 @@ print(kinds)
 print(prices.tolist() if prices is not None else None, n_missing)
 `,
     tests: py`
-@test("열의 유형")
+import pandas as pd
+
+@test("kinds: 열마다 알맞은 유형")
 def _():
     want = {"price": "연속형", "zip": "명목형", "size": "순서형", "signup": "시계열", "visits": "이산형"}
     wrong = [k for k in want if kinds.get(k) != want[k]]
     assert not wrong, f"다시 판단할 열: {wrong}"
 
-@test("쉼표를 지우고 숫자로")
+@test("prices: 쉼표를 지운 숫자, 바꿀 수 없는 값은 결측")
 def _():
     assert prices is not None, "prices를 계산하십시오."
     got = prices.tolist()
     assert got[0] == 1200 and got[2] == 300 and got[3] == 1050, f"결과: {got}"
     assert pd.isna(got[1]), "N/A는 결측값이어야 합니다."
 
-@test("결측값 1개")
+@test("n_missing: prices의 결측값 개수")
 def _():
     assert n_missing == 1, f"결과: {n_missing}"
+
+@test("raw_price를 [\"12,345,678\", \"-\", \"\", \"90\"]으로 바꾸어도 맞다")
+def _():
+    r = rerun(raw_price=pd.Series(["12,345,678", "-", "", "90"]))
+    assert r["prices"].dropna().tolist() == [12345678, 90]
+    assert r["n_missing"] == 2
 `,
     hints: [
       "우편번호는 숫자로 적혀 있어도 크기나 평균에 뜻이 없으니 명목형입니다. 방문 횟수는 정수 값만 가지는 수치입니다.",

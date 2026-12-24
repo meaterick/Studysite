@@ -56,6 +56,12 @@ def _():
     prices = np.array([12000, 8000, 15000, 3000])
     assert count_vec(prices, 10000) == 2, f"결과: {count_vec(prices, 10000)}"
     assert count_vec(prices, 20000) == 0
+
+@test("경계값: 정확히 10000원이면 할인하고, 기준과 같은 값도 센다")
+def _():
+    prices = np.array([9999, 10000, 10001])
+    assert np.allclose(discount_vec(prices), [9999, 9000, 9000.9])
+    assert count_vec(prices, 10000) == 2
 `,
     hints: [
       "`np.where(prices >= 10000, prices * 0.9, prices)`는 원소마다 조건이 참이면 둘째 값을, 거짓이면 셋째 값을 고릅니다.",

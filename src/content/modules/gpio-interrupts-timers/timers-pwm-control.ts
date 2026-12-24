@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/timers-pwm-control";
 
 export default defineLesson({
@@ -91,6 +91,26 @@ now=0x00000004, 안전한 경과=10 ms, 잘못된 비교(start 시점 now>=deadl
 `,
   },
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "카운터가 0으로 되돌아간 직후의 뺄셈 결과를 예측해 십진수로 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint32_t start = 0xFFFFFFF0u;
+    uint32_t now = 0x00000010u;
+    printf("%u\n", now - start);
+    return 0;
+}
+`,
+      expected: "32",
+      explanation: "`start`에서 0으로 되돌아가기까지 16, 거기서 `now`까지 16이 더 지났으므로 32다. 부호 없는 뺄셈은 $2^{32}$로 나눈 나머지를 남기므로 되돌아간 경계를 넘어도 지난 시간이 그대로 나온다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

@@ -34,6 +34,13 @@ def _():
     assert sram_free == -688
     assert fits is False
 
+@test("꼭 맞으면 들어가고, 1바이트라도 넘으면 들어가지 않는다")
+def _():
+    # Flash 64 KB = 65536바이트, SRAM 8 KB = 8192바이트
+    assert check_memory_budget(64, 8, 60000, 5024, 512, 6656, 1024) == (65536, 8192, 0, True)
+    assert check_memory_budget(64, 8, 60001, 5024, 512, 6656, 1024)[3] is False, "Flash를 1바이트 넘었습니다."
+    assert check_memory_budget(64, 8, 60000, 5024, 512, 6657, 1024)[2:] == (-1, False), "SRAM을 1바이트 넘었습니다."
+
 @test("const 조회표를 .rodata로 옮기면 SRAM이 절약됨")
 def _():
     # .data 8192 -> .rodata 8192로 이동한 경우

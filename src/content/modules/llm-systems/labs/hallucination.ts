@@ -43,6 +43,13 @@ def _():
 def _():
     assert approx(ece([1.0, 1.0], [1, 0], n_bins=5), 0.5)
 
+@test("구간의 경계에 있는 값은 오른쪽 구간에 넣고, 빈 구간은 건너뛴다")
+def _():
+    # 구간 [0.5, 0.75)에 0.5, [0.75, 1.0]에 0.75와 1.0
+    got = ece([0.5, 0.75, 1.0], [1, 0, 1], n_bins=2)
+    assert approx(got, 1 / 3 * abs(0.5 - 1) + 2 / 3 * abs(0.875 - 0.5))
+    assert approx(ece([0.95, 0.95], [1, 1], n_bins=5), 0.05)
+
 @test("보정된 모델은 ECE < 0.03, 과신하는 모델은 > 0.1")
 def _():
     rng = np.random.default_rng(1)
@@ -56,6 +63,7 @@ def _():
     facts = {"서울 은 한국 의 수도 이다", "도쿄 는 일본 의 수도 이다"}
     samples = ["서울 은 한국 의 수도 이다", "서울 은 일본 의 수도 이다", "도쿄 는 일본 의 수도 이다", "도쿄 는 한국 의 수도 이다"]
     assert approx(novel_rate(samples, facts), 0.5)
+    assert approx(novel_rate(samples[:3], facts), 1 / 3)
 `,
     hints: ["`m = (conf >= a) & ((conf < b) if i < n_bins - 1 else (conf <= b))`", "`if m.any(): total += m.mean() * abs(conf[m].mean() - correct[m].mean())`", "`sum(s not in facts for s in samples) / len(samples)`"],
     solution: py`

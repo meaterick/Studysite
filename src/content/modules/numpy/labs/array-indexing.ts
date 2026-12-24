@@ -33,22 +33,30 @@ print(evens)
     tests: py`
 import numpy as np
 
-@test("원소 하나와 행 하나")
+@test("corner는 원소 하나, middle_row는 가운데 행")
 def _():
     assert corner == 11, f"corner: {corner}"
     assert middle_row is not None and np.array_equal(middle_row, [4, 5, 6, 7]), f"middle_row: {middle_row}"
 
-@test("마지막 열 [3, 7, 11]")
+@test("last_col은 마지막 열 전체")
 def _():
     assert last_col is not None and np.array_equal(last_col, [3, 7, 11]), f"last_col: {last_col}"
 
-@test("왼쪽 위 2×2 부분")
+@test("top_left는 왼쪽 위 2×2 부분")
 def _():
     assert top_left is not None and np.array_equal(top_left, [[0, 1], [4, 5]]), f"top_left: {top_left}"
 
-@test("짝수만 고르기")
+@test("evens는 짝수만 모은 1차원 배열")
 def _():
     assert evens is not None and np.array_equal(evens, [0, 2, 4, 6, 8, 10]), f"evens: {evens}"
+
+@test("x를 1~15로 채운 3행 5열 배열로 바꾸어도 맞다")
+def _():
+    r = rerun(x=np.arange(1, 16).reshape(3, 5))
+    assert r["corner"] == 15
+    assert np.array_equal(r["middle_row"], [6, 7, 8, 9, 10])
+    assert np.array_equal(r["last_col"], [5, 10, 15])
+    assert np.array_equal(r["evens"], [2, 4, 6, 8, 10, 12, 14])
 `,
     hints: [
       "`x[2, 3]`이나 `x[-1, -1]`이 마지막 원소입니다. 가운데 행은 `x[1]`, 마지막 열은 `x[:, -1]`입니다.",

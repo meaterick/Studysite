@@ -33,22 +33,31 @@ print(shape_M, a23, row3, col2, flat_len)
     tests: py`
 import numpy as np
 
-@test("모양 (3, 4)")
+@test("shape_M은 행 수와 열 수의 튜플")
 def _():
     assert shape_M is not None and tuple(shape_M) == (3, 4), f"결과: {shape_M}"
 
-@test("2행 3열의 값은 M[1, 2]")
+@test("a23은 2행 3열의 값")
 def _():
     assert a23 is not None and a23 == 2, f"결과: {a23} — 2행 3열은 M[1, 2]입니다."
 
-@test("3행과 2열")
+@test("row3은 3행, col2는 2열 전체")
 def _():
     assert row3 is not None and np.array_equal(row3, [5, 3, 5, 8]), f"3행: {row3}"
     assert col2 is not None and np.array_equal(col2, [1, 9, 3]), f"2열: {col2}"
 
-@test("펼친 길이 12")
+@test("flat_len은 펼친 배열의 길이")
 def _():
     assert flat_len == 12, f"결과: {flat_len}"
+
+@test("M을 4행 5열 행렬로 바꾸어도 맞다")
+def _():
+    r = rerun(M=np.arange(10, 30).reshape(4, 5))
+    assert tuple(r["shape_M"]) == (4, 5)
+    assert r["a23"] == 17
+    assert np.array_equal(r["row3"], [20, 21, 22, 23, 24])
+    assert np.array_equal(r["col2"], [11, 16, 21, 26])
+    assert r["flat_len"] == 20
 `,
     hints: [
       "모양은 `M.shape`로도 얻을 수 있지만, 먼저 행 수와 열 수를 세어 `(3, 4)`처럼 직접 써 보십시오. 2행 3열은 0부터 세면 `M[1, 2]`입니다.",

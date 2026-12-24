@@ -239,6 +239,24 @@ try {
   assert.equal(fresh.headers.get("content-security-policy").includes("nonce-attacker"), false);
   assert.ok(html.includes("보안 센터") && html.includes("확인이 필요한 일"), "overview shows what needs a human");
 
+  // 학습자 코드를 돌리는 워커는 고정된 버전의 실행기를 받는 주소 말고는 어디에도 연결하지 못한다.
+  // 워커가 받는 버전과 정책이 여는 버전이 어긋나면 실습이 모두 멈추므로 함께 확인한다.
+  for (const [file, version, sourceOf] of [
+    ["/pyodide-worker.js", /PYODIDE_VERSION = "([^"]+)"/, (v) => `https://cdn.jsdelivr.net/pyodide/${v}/full/`],
+    ["/c-worker.js", /CLANG_VERSION = "([^"]+)"/, (v) => `https://cdn.jsdelivr.net/npm/@yowasp/clang@${v}/gen/`],
+  ]) {
+    const worker = await request(file);
+    assert.equal(worker.status, 200, `${file} is served without login`);
+    const policy = Object.fromEntries((worker.headers.get("content-security-policy") ?? "").split(";").map((p) => p.trim().split(/ (.*)/)));
+    const pinned = (await worker.text()).match(version)?.[1];
+    assert.ok(pinned, `${file} pins the runtime version`);
+    const source = sourceOf(pinned);
+    assert.deepEqual([policy["default-src"], policy["connect-src"], policy["worker-src"]], ["'none'", source, "'none'"], `${file} reaches only its pinned runtime`);
+    assert.ok(policy["script-src"]?.startsWith(`${source} `) && !policy["script-src"].includes("'self'"), `${file} loads scripts only from its pinned runtime`);
+  }
+  const lessonWithC = await (await request("/learn/embedded/embedded-architecture/c-language-basics", { cookie: cookies.member, ip: memberIp })).text();
+  assert.ok(lessonWithC.includes("C 언어 첫걸음") && lessonWithC.includes("통과 조건"), "the first C lesson renders its labs with their pass conditions");
+
   // 모든 화면(이전 주소 포함): 관리자만 열 수 있다.
   const views = ["overview", "incidents", "rules", "events", "events&source=nginx", "events&source=ssh", "posture", "automation", "blocked", "alerts", "host", "edge", "ssh"];
   for (const view of views) {

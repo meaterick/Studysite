@@ -40,6 +40,8 @@ import numpy as np
 def _():
     assert approx([max_advantage(e) for e in (0.1, 1.0, 8.0)], [0.04996, 0.46212, 0.99933], 1e-4), [max_advantage(e) for e in (0.1, 1.0, 8.0)]
     assert approx(max_advantage(0.0), 0.0) and approx(max_advantage(1.0, 1e-5), 0.462123, 1e-5) and approx(max_advantage(0.0, 0.1), 0.1)
+    # ε = log 3이면 (3 - 1)/(3 + 1) = 0.5이므로 0.5·(1 - 0.2) + 0.2
+    assert approx(max_advantage(np.log(3), 0.2), 0.6)
 
 @test("공격 이득: 가장 좋은 문턱값에서 TPR - FPR")
 def _():
@@ -50,6 +52,7 @@ def _():
 def _():
     out = clip_rows([[3, 4], [0.3, 0.4]], 1.0)
     assert approx(out, [[0.6, 0.8], [0.3, 0.4]]), out
+    assert approx(clip_rows([[6, 8], [0, 3]], 5.0), [[3, 4], [0, 3]]), "C = 5이면 길이 10인 행은 길이 5로 줄고, 길이 3인 행은 그대로입니다."
     G = np.random.default_rng(0).normal(size=(50, 7)) * 3
     assert np.linalg.norm(clip_rows(G, 2.0), axis=1).max() <= 2.0 + 1e-9
 
@@ -60,7 +63,14 @@ def _():
     assert approx(dp_step(G, 1.0, 0.0, rng), clip_rows(G, 1.0).mean(axis=0)), "σ = 0이면 잡음이 없어야 합니다."
     noise10 = np.std([dp_step(G[:10], 1.0, 1.0, rng) - clip_rows(G[:10], 1.0).mean(axis=0) for _ in range(2000)])
     noise200 = np.std([dp_step(G, 1.0, 1.0, rng) - clip_rows(G, 1.0).mean(axis=0) for _ in range(2000)])
-    assert approx(noise10, 1 / 10, 0.01) and approx(noise200, 1 / 200, 0.001), (noise10, noise200)
+    assert abs(noise10 - 1 / 10) < 0.01 and abs(noise200 - 1 / 200) < 0.001, f"배치 10개의 잡음 {noise10:.4f}(기대 0.1), 200개의 잡음 {noise200:.5f}(기대 0.005)"
+
+@test("DP-SGD: 잡음의 표준편차는 σ·C에 비례한다")
+def _():
+    rng = np.random.default_rng(1)
+    G = np.zeros((10, 5))
+    noise = np.std([dp_step(G, 4.0, 0.5, rng) for _ in range(2000)])
+    assert abs(noise - 0.5 * 4.0 / 10) < 0.01, f"C = 4, σ = 0.5, 배치 10개의 잡음 {noise:.3f}(기대 0.2)"
 `,
     hints: ["`(exp(eps) - 1) * (1 - delta) / (exp(eps) + 1) + delta`. $\\text{TPR} = e^\\varepsilon\\text{FPR} + \\delta$와 $1 - \\text{FPR} = e^\\varepsilon(1 - \\text{TPR}) + \\delta$를 함께 풀면 이 값이 나옵니다.", "`cm, cn = np.asarray(...)` 다음 `max(np.mean(cm >= t) - np.mean(cn >= t) for t in np.concatenate([cm, cn]))`. 관측값 사이의 문턱값은 결과가 같으므로 관측값만 시도하면 충분합니다.", "자르기는 `n = np.linalg.norm(G, axis=1, keepdims=True)`, `G / np.maximum(1, n / C)`. 한 걸음은 `(clip_rows(G, C).sum(axis=0) + rng.normal(0, sigma * C, size=G.shape[1])) / len(G)`."],
     solution: py`

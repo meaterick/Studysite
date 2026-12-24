@@ -27,18 +27,27 @@ print(onehot)
 print(size_codes, ones_per_row)
 `,
     tests: py`
-@test("원-핫 열: 대구, 부산, 서울")
+import pandas as pd
+
+@test("onehot: 도시마다 열 하나, 해당하는 열만 1")
 def _():
     assert onehot is not None and list(onehot.columns) == ["대구", "부산", "서울"], f"열: {None if onehot is None else list(onehot.columns)}"
     assert onehot.values.tolist() == [[0, 1, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]], f"값: {onehot.values.tolist()}"
 
-@test("순서 인코딩 [1, 0, 2, 1]")
+@test("size_codes: S < M < L의 순서를 지킨 정수")
 def _():
     assert size_codes == [1, 0, 2, 1], f"결과: {size_codes}"
 
-@test("행마다 1이 하나")
+@test("ones_per_row: 행마다 1의 개수")
 def _():
     assert ones_per_row == [1, 1, 1, 1], f"결과: {ones_per_row}"
+
+@test("도시와 크기가 다른 표로 바꾸어도 맞다")
+def _():
+    r = rerun(df=pd.DataFrame({"city": ["제주", "서울"], "size": ["L", "S"]}))
+    assert list(r["onehot"].columns) == ["서울", "제주"]
+    assert r["size_codes"] == [2, 0]
+    assert r["ones_per_row"] == [1, 1]
 `,
     hints: [
       "`pd.get_dummies(df[\"city\"], dtype=int)`의 열은 범주 이름의 정렬 순서로 만들어집니다.",

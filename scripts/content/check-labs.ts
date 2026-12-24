@@ -1,15 +1,19 @@
 /**
- * 코딩 실습·출력 예측·과제 자동 테스트를 로컬 CPython으로 실제 실행해 검증한다(브라우저 Pyodide와 같은 채점 프로그램 사용).
+ * 코딩 실습·출력 예측·과제 자동 테스트를 이 컴퓨터의 CPython과 C 컴파일러로 실제 실행해 검증한다(브라우저와 같은 채점 프로그램 사용).
  *   0. 레슨 본문의 실행 가능한 코드 셀(\`\`\`python)을 레슨마다 새 이름공간에서 위에서부터 차례로 실행해 오류가 없어야 한다.
  *      브라우저에서 학습자가 셀을 순서대로 실행하는 것과 같다. Colab 전용 셀(\`\`\`python-colab)은 건너뛴다.
+ *      C 셀(\`\`\`c-run)은 셀마다 따로 컴파일해 실행하며 경고도 없어야 한다.
  *      셀 바로 아래에 실행 결과 블록(\`\`\`output)이 있으면 그 셀의 실제 출력과 같아야 한다(줄 끝 공백만 무시).
  *   1. 레슨 실습·과제 심화 문제: 모범 답안은 모든 채점 항목을 통과하고, 시작 코드는 통과하지 못해야 한다.
+ *      화면에 미리 보여 주는 통과 조건(채점 코드에서 읽은 항목 이름)이 실제 채점 항목과 같아야 한다.
+ *      C 실습은 시작 코드도 경고 없이 컴파일되어야 한다.
  *   2. 출력 예측 문제: 코드를 실행한 출력이 정답(expected)과 같아야 한다.
  *   3. 과제 자동 테스트: 시작 코드의 TODO를 채운 참조 노트북(scripts/content/fixtures.ts)은 통과하고,
  *      채우지 않은 시작 코드는 하나 이상 실패해야 한다.
  *
- * 사용법: npm run check:labs [-- <모듈 slug>]
+ * 사용법: npm run check:labs [-- <모듈 slug | 레슨 id | 과제 key> ...]
  *   Python과 numpy·pandas·scikit-learn·matplotlib가 필요하다(scripts/content/requirements.txt). PYTHON으로 실행 파일을 지정할 수 있다.
+ *   C 실습에는 clang이나 gcc가 필요하다. CC로 실행 파일을 지정할 수 있다.
  * 빌드에는 필요하지 않은 개발용 검사다. 콘텐츠 구조 검사는 npm run validate:content가 한다.
  */
 import { spawnSync } from "child_process";
@@ -17,19 +21,22 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { MODULES, courseDocuments, itemId } from "../../src/content/course";
-import type { Block, Exercise, Lesson } from "../../src/content/types";
-import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport } from "../../src/lib/labHarness";
+import type { Block, Exercise, Lesson, Predict } from "../../src/content/types";
+import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport, pythonTestNames } from "../../src/lib/labHarness";
 import { ASSIGNMENT_FIXTURES } from "./fixtures";
+import { NativeC } from "./native-c";
 
-const only = process.argv[2];
-if (only && !MODULES.some((m) => m.slug === only)) {
-  console.error(`모듈 "${only}"이(가) 없습니다. 모듈 slug: ${MODULES.map((m) => m.slug).join(", ")}`);
+const only = process.argv.slice(2);
+const unknown = only.filter((name) => !MODULES.some((m) => m.slug === name || m.assignment?.key === name || m.lessons.some((l) => l.id === name)));
+if (unknown.length) {
+  console.error(`모듈·레슨·과제가 없습니다: ${unknown.join(", ")}\n모듈 slug: ${MODULES.map((m) => m.slug).join(", ")}`);
   process.exit(2);
 }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-labs-"));
 const courseDir = path.join(tmp, "course");
 fs.mkdirSync(courseDir);
 for (const doc of courseDocuments()) fs.writeFileSync(path.join(courseDir, path.basename(doc.path)), doc.content);
+const nativeC = new NativeC(tmp);
 
 let failures = 0;
 let checks = 0;
@@ -70,13 +77,13 @@ interface LessonCell {
 }
 
 /** 본문(콜아웃 안 포함)의 실행 가능한 코드 셀, 화면에 나오는 순서대로 */
-function runnableCells(blocks: Block[]): LessonCell[] {
+function runnableCells(blocks: Block[], langs: string[]): LessonCell[] {
   return blocks.flatMap((b, i): LessonCell[] => {
-    if (b.type === "code" && (b.lang === "python" || b.lang === "py")) {
+    if (b.type === "code" && b.lang && langs.includes(b.lang)) {
       const next = blocks[i + 1];
       return [{ code: b.code, expected: next?.type === "code" && next.lang === "output" ? next.code : undefined }];
     }
-    return b.type === "callout" ? runnableCells(b.blocks) : [];
+    return b.type === "callout" ? runnableCells(b.blocks, langs) : [];
   });
 }
 
@@ -87,7 +94,7 @@ const outputLines = (text: string) => text.replace(/\r\n?/g, "\n").split("\n").m
 const SLOW_CELL_SECS = 5;
 
 function checkLessonCells(lesson: Lesson) {
-  const cells = runnableCells(lesson.learn);
+  const cells = runnableCells(lesson.learn, ["python", "py"]);
   if (cells.length === 0) return;
   const script = `
 import contextlib, io, time, json
@@ -135,7 +142,54 @@ print("@@REPORT@@" + json.dumps(__report, ensure_ascii=False))
   console.log(`  ${ok ? "✓" : "✗"} ${lesson.id} 본문 코드 셀 ${cells.length}개${outputs ? `(실행 결과 블록 ${outputs}개)` : ""}`);
 }
 
+function checkCCells(lesson: Lesson) {
+  const cells = runnableCells(lesson.learn, ["c-run"]);
+  if (cells.length === 0) return;
+  let ok = true;
+  const bad = (cell: number, msg: string) => {
+    ok = false;
+    fail(`${lesson.id}: 본문 C 셀 ${cell} ${msg}`);
+  };
+  cells.forEach(({ code, expected }, i) => {
+    const res = nativeC.run(code);
+    if (res.diagnostics) bad(i + 1, `${res.compiled ? "컴파일 경고" : "컴파일 오류"}\n${res.diagnostics}`);
+    if (res.error) bad(i + 1, `실행 오류 — ${res.error}`);
+    if (res.compiled && !res.error && expected !== undefined && outputLines(res.stdout) !== outputLines(expected))
+      bad(i + 1, `의 실행 결과 블록이 실제 출력과 다름\n  실제: ${JSON.stringify(outputLines(res.stdout))}\n  블록: ${JSON.stringify(outputLines(expected))}`);
+  });
+  console.log(`  ${ok ? "✓" : "✗"} ${lesson.id} 본문 C 셀 ${cells.length}개`);
+}
+
+function checkCExercise(id: string, ex: Exercise) {
+  const good = nativeC.grade(ex.solution, ex.tests);
+  const starter = nativeC.grade(ex.starter, ex.tests);
+  for (const [label, res, code] of [["모범 답안", good, ex.solution], ["시작 코드", starter, ex.starter]] as const) {
+    if (res.diagnostics) fail(`${id}: ${label} ${res.tests ? "컴파일 경고" : "컴파일 오류"}\n${res.diagnostics}`);
+    // 채점할 때는 main을 실행하지 않으므로 "실행" 단추로 하는 실행도 확인한다.
+    const run = nativeC.run(code);
+    if (run.error) fail(`${id}: ${label}를 실행하면 오류 — ${run.error}`);
+    else if (run.compiled && !run.stdout.trim()) fail(`${id}: ${label}의 main이 아무것도 출력하지 않음`);
+  }
+  const bad = good.tests?.filter((t) => !t.ok) ?? [];
+  if (good.tests?.length === 0) fail(`${id}: 채점 항목이 없음`);
+  if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+  const passed = starter.tests?.filter((t) => t.ok).length ?? 0;
+  if (starter.tests?.length && passed === starter.tests.length) fail(`${id}: 시작 코드가 모든 채점 항목을 통과함(TODO 없이도 통과)`);
+  console.log(`  ${good.tests && !bad.length ? "✓" : "✗"} ${id} (C, ${good.tests?.length ?? 0}항목, 시작 코드 ${passed}개 통과)`);
+}
+
+/** 출력 예측 문제의 코드를 실행한 출력. 실행하지 못하면 오류를 돌려준다. */
+function predictOutput(item: Predict): { stdout: string; error?: string } {
+  if (item.lang === "c") {
+    const res = nativeC.run(item.code);
+    return { stdout: res.stdout, error: res.diagnostics || res.error || undefined };
+  }
+  const res = runPython(item.code);
+  return { stdout: res.stdout, error: res.status === 0 ? undefined : res.stderr.slice(-500) };
+}
+
 function checkExercise(id: string, ex: Exercise) {
+  if (ex.lang === "c") return checkCExercise(id, ex);
   const t0 = Date.now();
   const good = runPython(printLastExpression(buildGradeProgram(ex.solution, ex.tests)), 60_000);
   const report = parseGradeReport(lastLine(good.stdout));
@@ -145,6 +199,8 @@ function checkExercise(id: string, ex: Exercise) {
   else {
     const bad = report.tests.filter((t) => !t.ok);
     if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+    const shown = pythonTestNames(ex.tests);
+    if (shown.join("\n") !== report.tests.map((t) => t.name).join("\n")) fail(`${id}: 화면에 보이는 통과 조건이 실제 채점 항목과 다름 — ${JSON.stringify(shown)}`);
   }
   const goodSecs = (Date.now() - t0) / 1000;
   const t1 = Date.now();
@@ -157,7 +213,8 @@ function checkExercise(id: string, ex: Exercise) {
   if (!sReport) fail(`${id}: 시작 코드 채점 결과를 읽지 못함\n${starter.stderr.slice(-800)}`);
   else if (!sReport.error && sReport.tests.every((t) => t.ok)) fail(`${id}: 시작 코드가 모든 채점 항목을 통과함(TODO 없이도 통과)`);
   const ok = report && !report.error && report.tests.every((t) => t.ok);
-  console.log(`  ${ok ? "✓" : "✗"} ${id} (${report?.tests.length ?? 0}항목, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  const passed = sReport?.error ? "실행 오류" : `${sReport?.tests.filter((t) => t.ok).length ?? 0}개 통과`;
+  console.log(`  ${ok ? "✓" : "✗"} ${id} (${report?.tests.length ?? 0}항목, 시작 코드 ${passed}, ${((Date.now() - t0) / 1000).toFixed(1)}s)`);
 }
 
 const notebookScript = (sources: string[], program: string) => `
@@ -175,24 +232,27 @@ exec(compile(${JSON.stringify(program)}, "<자동 테스트>", "exec"), __ns)
 `;
 
 for (const mod of MODULES) {
-  if (only && mod.slug !== only) continue;
+  const whole = only.length === 0 || only.includes(mod.slug);
+  const lessons = whole ? mod.lessons : mod.lessons.filter((l) => only.includes(l.id));
+  const spec = whole || only.includes(mod.assignment?.key ?? "") ? mod.assignment : undefined;
+  if (lessons.length === 0 && !spec) continue;
   console.log(`\n── ${mod.code} ${mod.slug}`);
 
-  for (const lesson of mod.lessons) {
+  for (const lesson of lessons) {
     checkLessonCells(lesson);
+    checkCCells(lesson);
     for (const ex of lesson.exercises ?? []) checkExercise(itemId(lesson.id, ex.key), ex);
     for (const item of lesson.predicts ?? []) {
       const id = itemId(lesson.id, item.key);
-      const res = runPython(item.code);
+      const res = predictOutput(item);
       const got = normalizeOutput(res.stdout);
       const accepted = [item.expected, ...(item.alternatives ?? [])].map(normalizeOutput);
-      if (res.status !== 0) fail(`${id}: 코드 실행 오류\n${res.stderr.slice(-500)}`);
+      if (res.error) fail(`${id}: 코드 실행 오류\n${res.error}`);
       else if (!accepted.includes(got)) fail(`${id}: 출력이 정답과 다름\n  실제: ${JSON.stringify(got)}\n  정답: ${JSON.stringify(accepted[0])}`);
       else console.log(`  ✓ ${id}`);
     }
   }
 
-  const spec = mod.assignment;
   if (!spec) continue;
   for (const ch of spec.challenges) checkExercise(itemId(spec.key, ch.key), ch);
   if (spec.autoTests.length === 0) continue;

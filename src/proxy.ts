@@ -10,7 +10,7 @@ import { recordSecurityEvent } from "@/lib/security/signals";
 import { decryptSession, encryptSession, SESSION_COOKIE, sessionCookieOptions, type SessionPayload } from "@/lib/session";
 
 const PUBLIC_IMAGE_PATHS = new Set(["/images/aegis-mark.svg", "/images/aegis-oauth-logo.png"]);
-const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/api/health"]);
+const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/c-worker.js", "/api/health"]);
 const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 균형 정책에서는 단독으로 차단하지 않음";
 
 type Auth = { payload: SessionPayload | null; check: SessionCheck | null };

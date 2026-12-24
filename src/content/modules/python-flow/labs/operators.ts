@@ -24,7 +24,7 @@ print(boxes, leftover)
 print(summary)
 `,
     tests: py`
-@test("boxes는 정수 3, leftover는 정수 2")
+@test("boxes는 몫, leftover는 나머지(둘 다 정수)")
 def _():
     assert type(boxes) is int and boxes == 3, f"boxes={boxes!r}"
     assert type(leftover) is int and leftover == 2, f"leftover={leftover!r}"
@@ -32,6 +32,12 @@ def _():
 @test("summary가 서식에 맞는다")
 def _():
     assert summary == "상자 3개, 남음 2개, 정확도 84.5%", f"summary={summary!r}"
+
+@test("쿠키 45개를 7개씩 담고, 정확도가 0.9여도 맞다")
+def _():
+    assert rerun(cookies=45, per_box=7)["boxes"] == 6
+    assert rerun(cookies=45, per_box=7)["leftover"] == 3
+    assert rerun(acc=0.9)["summary"] == "상자 3개, 남음 2개, 정확도 90.0%"
 `,
     hints: [
       "`boxes = cookies // per_box`, `leftover = cookies % per_box`로 몫과 나머지를 구합니다.",
@@ -96,6 +102,8 @@ def _():
 def _():
     assert split_seconds(59) == (0, 0, 59), f"59초: {split_seconds(59)}"
     assert split_seconds(86399) == (23, 59, 59), f"86399초: {split_seconds(86399)}"
+    assert split_seconds(3600) == (1, 0, 0), f"3600초: {split_seconds(3600)}"
+    assert split_seconds(60) == (0, 1, 0), f"60초: {split_seconds(60)}"
 
 @test("batch_count: 1000개를 32개씩 → 32묶음")
 def _():

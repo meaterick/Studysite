@@ -88,8 +88,9 @@ export default function PrivacyPage() {
           <p>
             서비스는 개인정보를 판매하거나 광고 목적으로 제3자에게 제공하지 않습니다. 이용자가 Google 로그인을
             선택하면 인증을 위해 Google OAuth 서비스를 이용하며, Google이 제공하는 이름·이메일·고유 식별자를
-            수신합니다. 코드 편집기(CodeMirror 6)와 글꼴은 서비스에서 자체 호스팅하며, Python 실행 환경(Pyodide)은
-            외부 콘텐츠 전송망(jsDelivr)에서 내려받아 이용자의 브라우저 안에서만 코드를 실행합니다.
+            수신합니다. 코드 편집기(CodeMirror 6)와 글꼴은 서비스에서 자체 호스팅하며, Python 실행 환경(Pyodide)과
+            C 컴파일러(Clang)는 외부 콘텐츠 전송망(jsDelivr)에서 내려받아 이용자의 브라우저 안에서만 코드를
+            실행합니다.
           </p>
         </Section>
 

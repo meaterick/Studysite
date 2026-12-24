@@ -1,40 +1,41 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CodeLang } from "@/content/types";
+import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
 import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
-import { forceStop, preloadPyodide, runPython, type RunStatus } from "@/lib/pyRunner";
-import PythonEditor from "./editor/PythonEditor";
+import CellOutputs from "./assignment/CellOutputs";
+import CodeEditor from "./editor/CodeEditor";
 import { useUserScope } from "./UserScope";
 import Icon from "./Icon";
-
-const STATUS_LABEL: Record<RunStatus, string> = {
-  "loading-runtime": "Python 실행 환경을 준비하고 있습니다. 최초 실행 시 준비 시간이 필요합니다.",
-  "loading-packages": "필요한 패키지를 불러오고 있습니다…",
-  running: "실행 중…",
-};
 
 export default function CodeCell({
   cellId: rawCellId,
   starterCode,
-  onComplete,
+  lang = "python",
+  ns,
   autoRun = false,
+  minHeight: minEditorHeight = 96,
+  maxHeight = 440,
 }: {
   cellId: string;
   starterCode: string;
-  /** 성공적으로 한 번 실행되었을 때 호출된다 */
-  onComplete?: () => void;
+  lang?: CodeLang;
+  /** 같은 ns의 Python 셀끼리 변수를 공유한다. 생략하면 본문의 셀이 함께 쓰는 이름공간 */
+  ns?: string;
   /** 편집기를 연 직후 바로 한 번 실행한다(정적 코드 블록의 ▶ 실행 버튼에서 넘어온 경우) */
   autoRun?: boolean;
+  minHeight?: number;
+  maxHeight?: number;
 }) {
   const uid = useUserScope();
   const cellId = `${uid}::${rawCellId}`;
+  const runtime = CODE_RUNTIMES[lang];
+  const { status, outputs, setOutputs, run } = useCodeRun(runtime);
   const [code, setCode] = useState(starterCode);
   const codeRef = useRef(starterCode);
   const [loaded, setLoaded] = useState(false);
   const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState<RunStatus | null>(null);
-  const [output, setOutput] = useState<{ stream: "stdout" | "stderr" | "image"; text: string }[]>([]);
-  const [errored, setErrored] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyRef = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -69,11 +70,11 @@ export default function CodeCell({
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || !runtime.prepareNear) return;
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          preloadPyodide();
+          runtime.prepareNear?.();
           io.disconnect();
         }
       },
@@ -81,56 +82,30 @@ export default function CodeCell({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [runtime]);
 
   const onChange = useCallback(
     (next: string) => {
+      if (next === codeRef.current) return;
       codeRef.current = next;
       dirtyRef.current = true;
       setCode(next);
+      runtime.prepareOnEdit?.();
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         dirtyRef.current = false;
         void saveCellCode(cellId, next);
       }, 400);
     },
-    [cellId]
+    [cellId, runtime]
   );
 
   const handleRun = useCallback(async () => {
+    if (running) return;
     setRunning(true);
-    setErrored(false);
-    setOutput([]);
-    setStatus("loading-runtime");
-    const result = await runPython(
-      codeRef.current,
-      {
-        onStatus: setStatus,
-        onStream: (stream, text) =>
-          setOutput((prev) => {
-            const last = prev[prev.length - 1];
-            if (last && last.stream === stream) {
-              return [...prev.slice(0, -1), { stream, text: `${last.text}\n${text}` }];
-            }
-            return [...prev, { stream, text }];
-          }),
-      },
-      { ns: `cell:${rawCellId.split(":")[0] || rawCellId}`, timeoutMs: 30_000 }
-    );
-    setStatus(null);
+    await run(codeRef.current, { ns: ns ?? `cell:${rawCellId.split(":")[0]}` });
     setRunning(false);
-    const images = (result.images ?? []).map((png) => ({ stream: "image" as const, text: png }));
-    if (!result.ok) {
-      setErrored(true);
-      setOutput((prev) => [...prev, ...images, { stream: "stderr", text: result.error ?? "알 수 없는 오류" }]);
-    } else {
-      if (images.length > 0) setOutput((prev) => [...prev, ...images]);
-      if (result.result !== undefined) {
-        setOutput((prev) => [...prev, { stream: "stdout", text: result.result! }]);
-      }
-      onComplete?.();
-    }
-  }, [rawCellId, onComplete]);
+  }, [ns, rawCellId, run, running]);
 
   const autoRan = useRef(false);
   useEffect(() => {
@@ -139,13 +114,6 @@ export default function CodeCell({
       void handleRun();
     }
   }, [autoRun, loaded, handleRun]);
-
-  const handleStop = useCallback(() => {
-    forceStop();
-    setRunning(false);
-    setStatus(null);
-    setOutput((prev) => [...prev, { stream: "stderr", text: "(실행을 중단했습니다)" }]);
-  }, []);
 
   const handleReset = useCallback(async () => {
     if (saveTimer.current) {
@@ -156,23 +124,22 @@ export default function CodeCell({
     await resetCellCode(cellId);
     codeRef.current = starterCode;
     setCode(starterCode);
-    setOutput([]);
-    setErrored(false);
-  }, [cellId, starterCode]);
+    setOutputs([]);
+  }, [cellId, starterCode, setOutputs]);
 
   const lineCount = Math.max(code.split("\n").length, 3);
-  const minHeight = Math.min(Math.max(lineCount * 21 + 20, 96), 420);
+  const minHeight = Math.min(Math.max(lineCount * 21 + 20, minEditorHeight), 420);
 
   return (
     <div ref={containerRef} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-        <span className="font-mono text-[11px] text-ink-muted">Python · 편집·실행 가능</span>
+        <span className="font-mono text-[11px] text-ink-muted">{runtime.label} · 편집·실행 가능</span>
         <div className="flex items-center gap-1">
           <button type="button" onClick={handleReset} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
             초기화
           </button>
           {running ? (
-            <button type="button" onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={runtime.stop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
               중단
             </button>
           ) : (
@@ -184,7 +151,7 @@ export default function CodeCell({
         </div>
       </div>
       {loaded ? (
-        <PythonEditor value={code} onChange={onChange} onRun={handleRun} readOnly={running} minHeight={minHeight} maxHeight={440} />
+        <CodeEditor lang={lang} value={code} onChange={onChange} onRun={handleRun} readOnly={running} minHeight={minHeight} maxHeight={maxHeight} />
       ) : (
         <pre
           aria-busy="true"
@@ -194,22 +161,7 @@ export default function CodeCell({
           {code}
         </pre>
       )}
-      {(status || output.length > 0) && (
-        <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 font-mono text-[12.5px] leading-relaxed">
-          {status && <p className="text-ink-muted">{STATUS_LABEL[status]}</p>}
-          {output.map((line, i) =>
-            line.stream === "image" ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 실행 결과로 만든 data: URL 그림이라 next/image로 최적화할 수 없다.
-              <img key={i} src={`data:image/png;base64,${line.text}`} alt={`실행 결과 그림 ${i + 1}`} className="my-2 h-auto max-w-full rounded-lg bg-white" />
-            ) : (
-              <pre key={i} className={`whitespace-pre-wrap break-words ${line.stream === "stderr" ? "text-[var(--status-critical)]" : "text-ink-body"}`}>
-                {line.text}
-              </pre>
-            )
-          )}
-          {errored && output.length === 0 && <p className="text-[var(--status-critical)]">실행 중에 오류가 발생했습니다.</p>}
-        </div>
-      )}
+      <CellOutputs outputs={outputs} status={status} />
     </div>
   );
 }

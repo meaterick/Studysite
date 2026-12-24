@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/i2c-open-drain-bus";
 
 export default defineLesson({
@@ -81,6 +81,26 @@ Rp=10000 ohm -> tr=847.3 ns (규격 초과)
 $C_b = 100\,\mathrm{pF}$ 조건에서 100 kHz Standard-mode에서는 흔히 쓰는 $4.7\,\mathrm{k}\Omega$이 충분하지만($398.2 < 1000\,\mathrm{ns}$), 400 kHz Fast-mode에서는 $2.2\,\mathrm{k}\Omega$처럼 더 작은 풀업 저항이 필요하다. 다음 모듈의 [[lesson:superloop-fsm-rtos]]에서는 이런 여러 센서·통신 드라이버를 하나의 MCU 안에서 충돌 없이 실행하는 펌웨어 아키텍처로 넘어간다.
 `,
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "같은 16비트 `0xE700`을 부호 없이 읽을 때와 부호 있게 읽을 때, 오른쪽으로 4칸 시프트한 값을 예측해 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint16_t bytes = 0xE700;
+    int16_t temperature = (int16_t)bytes;
+    printf("%d %d\n", bytes >> 4, temperature >> 4);
+    return 0;
+}
+`,
+      expected: "3696 -400",
+      explanation: "`0xE700`은 부호 없이 읽으면 59136이고 16으로 나누면 3696이다. `int16_t`로 읽으면 최상위 비트가 1이라 -6400이고, 부호를 유지한 채 16으로 나누면 -400이다. 센서 값이 음수가 될 수 있으면 시프트하기 전에 부호 있는 자료형으로 바꾸어야 한다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

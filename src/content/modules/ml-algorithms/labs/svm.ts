@@ -50,6 +50,12 @@ def _():
     assert approx(soft_margin_objective([0.5, -0.5], 0.0, X, [1, -1, 1], 1.0), 1.25)
     assert approx(soft_margin_objective([0.5, -0.5], 0.0, X, [1, -1, 1], 10.0), 10.25)
 
+@test("soft_margin_objective: 편향 b를 더한 점수로 벌점을 구한다")
+def _():
+    # 점수 = 0 + 0.5이므로 정답이 +1이면 벌점 0.5, -1이면 벌점 1.5
+    assert approx(soft_margin_objective([0.5, -0.5], 0.5, [[2, 2]], [1], 1.0), 0.75)
+    assert approx(soft_margin_objective([0.5, -0.5], 0.5, [[2, 2]], [-1], 1.0), 1.75)
+
 @test("rbf_kernel: scikit-learn과 같고, 자기 자신과는 1")
 def _():
     rng = np.random.default_rng(0)

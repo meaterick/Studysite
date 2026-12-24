@@ -44,6 +44,14 @@ def _():
     pe = sinusoidal_pe(3, 8)
     assert approx(pe[1, :2], [np.sin(1), np.cos(1)]) and approx(pe[2, 2], np.sin(2 / 10000 ** (2 / 8)))
 
+@test("self_attention: 점수를 √d로 나누고 행마다 소프트맥스를 적용한다")
+def _():
+    X = np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0]])
+    I = np.eye(4)
+    # QKᵀ/√4 = [[0.5, 0], [0, 2]]
+    a, b = 1 / (1 + np.exp(-0.5)), 1 / (1 + np.exp(-2.0))
+    assert approx(self_attention(X, I, I, I), [[a, 2 * (1 - a), 0, 0], [1 - b, 2 * b, 0, 0]])
+
 @test("위치 정보 없는 self-attention은 순열 등변")
 def _():
     rng = np.random.default_rng(1)

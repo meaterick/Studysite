@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
-import PythonEditor from "@/components/editor/PythonEditor";
+import CodeEditor from "@/components/editor/CodeEditor";
 import type { NotebookCell } from "@/lib/notebook";
 import CellOutputs from "./CellOutputs";
 
@@ -100,7 +100,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
         </div>
       </div>
       {active ? (
-        <PythonEditor
+        <CodeEditor
           value={cell.source}
           onChange={onChange}
           onRun={onRun}

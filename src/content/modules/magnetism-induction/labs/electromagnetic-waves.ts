@@ -44,6 +44,14 @@ def _():
     assert classify_band(1e13) == "infrared"
     assert classify_band(5.5e14) == "visible"
     assert classify_band(1e16) == "uv/x/gamma"
+
+@test("대역의 경계: 3e11과 4.3e14는 위쪽 대역, 7.5e14는 가시광선")
+def _():
+    assert classify_band(2.99e11) == "radio/microwave"
+    assert classify_band(3e11) == "infrared"
+    assert classify_band(4.3e14) == "visible"
+    assert classify_band(7.5e14) == "visible"
+    assert classify_band(7.6e14) == "uv/x/gamma"
 `,
     hints: [
       "`lam = C / freq_hz`이고 튜플 `(lam, lam / 4.0)`을 돌려줍니다.",

@@ -653,6 +653,15 @@ def _():
     g = (np.ones_like(z) / z.size) * (z > 0) @ Ws[-1].T
     assert approx(n[-1], np.linalg.norm(g)), f"{n[-1]} vs {np.linalg.norm(g)}"
 
+@test("tanh의 미분은 1 - tanh²(z)다: 한 층짜리 망에서 직접 계산한 값과 같다")
+def _():
+    rng = np.random.default_rng(0)
+    W = rng.normal(0, 1.0, (64, 64))
+    z = rng.normal(size=(64, 64)) @ W
+    want = np.linalg.norm(np.ones_like(z) / z.size * (1 - np.tanh(z) ** 2) @ W.T)
+    got = layer_grad_norms(depth=1, act="tanh", std=1.0)
+    assert approx(got, [want]), f"결과: {got}, 기대한 값: {want}"
+
 @test("tanh + 작은 초기화: 첫 층 기울기가 마지막 층의 1/100 미만(소실)")
 def _():
     n = layer_grad_norms(act="tanh", std=0.1)

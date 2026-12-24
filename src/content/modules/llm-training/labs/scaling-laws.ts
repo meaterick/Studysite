@@ -46,7 +46,8 @@ def _():
 
 @test("7B × 1.4조 토큰 학습 컴퓨트 = 5.88e22")
 def _():
-    assert approx(compute(7e9, 1.4e12), 5.88e22, tol=1e-9 * 5.88e22)
+    got = compute(7e9, 1.4e12)
+    assert approx(got / 5.88e22, 1.0), f"결과: {got:.3g}"
 
 @test("C = 1e23의 손실 최소 N ≈ 29B (25~33B)")
 def _():
@@ -56,7 +57,10 @@ def _():
 @test("규칙 D = 20N: C = 1e23 → N ≈ 28.9B, D = 20N")
 def _():
     N, D = rule_of_thumb(1e23)
-    assert approx(N, np.sqrt(1e23 / 120), tol=1e3) and approx(D, 20 * N)
+    assert approx(N / np.sqrt(1e23 / 120), 1.0), f"N = {N:.3g}"
+    assert approx(D / N, 20.0), f"D / N = {D / N:.3g}"
+    N10, D10 = rule_of_thumb(1e23, ratio=10)
+    assert approx(D10 / N10, 10.0) and approx(compute(N10, D10) / 1e23, 1.0), "ratio를 바꾸어도 6·N·D = C를 지켜야 합니다."
 
 @test("컴퓨트가 100배면 최적 N은 약 10배")
 def _():

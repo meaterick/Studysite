@@ -25,6 +25,19 @@ res = capacitor_metrics(0.01, 1e-3, 4.0, 12.0)
 print({k: f"{v:.3e}" for k, v in res.items()})
 `,
     tests: py`
+@test("100 cm², 1 mm, 공기, 10 V: C = 88.54 pF, Q = 885.4 pC, U = 4.427 nJ")
+def _():
+    r = capacitor_metrics(0.01, 1e-3, 1.0, 10.0)
+    assert abs(r["C"] / 1e-12 - 88.54) < 1e-6
+    assert abs(r["Q"] / 1e-12 - 885.4) < 1e-6
+    assert abs(r["U"] / 1e-9 - 4.427) < 1e-6
+
+@test("전기용량은 면적에 비례하고 간격에 반비례한다")
+def _():
+    base = capacitor_metrics(0.01, 1e-3, 1.0, 10.0)["C"]
+    assert abs(capacitor_metrics(0.03, 1e-3, 1.0, 10.0)["C"] / base - 3) < 1e-9
+    assert abs(capacitor_metrics(0.01, 2e-3, 1.0, 10.0)["C"] / base - 0.5) < 1e-9
+
 @test("유전체 삽입과 전압 2배 변화 시 에너지 4배 검증")
 def _():
     r1 = capacitor_metrics(0.01, 1e-3, 1.0, 10.0)

@@ -30,20 +30,28 @@ plt.show()
 print(hist_counts, plan_counts)
 `,
     tests: py`
-@test("히스토그램 막대 높이 [4, 4, 2]")
+import numpy as np
+import pandas as pd
+
+@test("hist_counts: 구간마다 센 막대 높이")
 def _():
     assert hist_counts is not None and list(hist_counts) == [4, 4, 2], f"결과: {hist_counts}"
 
-@test("요금제별 사용자 수")
+@test("plan_counts: 요금제별 사용자 수")
 def _():
     assert plan_counts == {"free": 3, "pro": 2, "basic": 1}, f"결과: {plan_counts}"
 
-@test("막대 3개와 세로축 이름")
+@test("fig: 요금제마다 막대 하나, 세로축 이름은 users")
 def _():
     ax = fig.axes[0]
     assert len(ax.patches) == 3, f"막대 수: {len(ax.patches)}"
     assert sorted(round(p.get_height()) for p in ax.patches) == [1, 2, 3], "막대 높이가 사용자 수와 다릅니다."
     assert ax.get_ylabel() == "users", f"세로축 이름: {ax.get_ylabel()!r}"
+
+@test("구간의 경계값 0, 10, 20, 30도 알맞은 막대에 들어간다")
+def _():
+    assert rerun(minutes=np.array([0, 10, 20, 30]))["hist_counts"] == [1, 1, 2]
+    assert rerun(plans=pd.Series(["pro", "pro", "team"]))["plan_counts"] == {"pro": 2, "team": 1}
 `,
     hints: [
       "`counts, edges = np.histogram(minutes, bins=[0, 10, 20, 30])`이고 `hist_counts = counts.tolist()`입니다. 구간은 $[0, 10)$, $[10, 20)$, $[20, 30]$입니다.",
@@ -143,12 +151,31 @@ def _():
     assert ax.get_ylabel() == "y", f"세로축 이름: {ax.get_ylabel()}"
     plt.close("all")
 
+@test("group_boxplot: 상자의 가운데 선이 범주별 중앙값과 같다")
+def _():
+    fig = group_boxplot(D, "y", "group", ["c", "a", "b"])
+    lines = [line.get_ydata() for line in fig.axes[0].lines]
+    for name in ["c", "a", "b"]:
+        median = D.loc[D["group"] == name, "y"].median()
+        assert any(len(y) == 2 and np.allclose(y, median) for y in lines), f"{name}의 중앙값 {median:.3f}에 그린 가운데 선이 없습니다. order의 순서대로 범주별 값을 넘겼는지 확인하십시오."
+    plt.close("all")
+
 @test("corr_heatmap: 상관행렬 값과 색 범위 −1~1")
 def _():
     fig, corr = corr_heatmap(D, ["x", "y"])
     assert approx(corr.loc["x", "y"], D["x"].corr(D["y"])), f"상관계수: {corr}"
     images = fig.axes[0].images
     assert len(images) == 1 and tuple(images[0].get_clim()) == (-1, 1), f"색 범위: {images[0].get_clim() if images else None}"
+    plt.close("all")
+
+@test("corr_heatmap: 두 축의 눈금은 열 이름이고 색 막대가 있다")
+def _():
+    fig, _corr = corr_heatmap(D, ["x", "y"])
+    ax = fig.axes[0]
+    for name, ticks in (("가로축", ax.get_xticklabels()), ("세로축", ax.get_yticklabels())):
+        got = [t.get_text() for t in ticks]
+        assert got == ["x", "y"], f"{name} 눈금 글자: {got}"
+    assert len(fig.axes) == 2, "색 막대가 없습니다. fig.colorbar(im)을 호출하십시오."
     plt.close("all")
 `,
     hints: [

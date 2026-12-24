@@ -43,16 +43,26 @@ export interface Check {
   explanation: string;
 }
 
-/** TODO를 채우는 코딩 실습. 학습자 코드는 브라우저(Pyodide)에서만 실행·채점한다. */
+/** 브라우저에서 실행하는 언어 */
+export type CodeLang = "python" | "c";
+
+/** TODO를 채우는 코딩 실습. 학습자 코드는 브라우저에서만 실행·채점한다. */
 export interface Exercise {
   /** 레슨(또는 과제) 안에서 고유한 키(예: "ex1"). 전역 id는 `레슨id/키`다. */
   key: string;
+  /** 생략하면 Python */
+  lang?: CodeLang;
+  /** 분야가 요구하지 않는 언어로 푸는 실습처럼 건너뛰어도 되는 실습. "선택"으로 표시하고 예상 시간에 넣지 않는다. */
+  optional?: boolean;
   title: string;
   /** 문제 설명(마크다운) */
   prompt: string;
   /** `TODO`가 들어 있는 시작 코드 */
   starter: string;
-  /** 채점 코드: `@test("항목")` 함수들. 학습자 코드를 실행한 이름공간에서 이어서 실행한다. */
+  /**
+   * 채점 코드. Python은 `@test("항목")` 함수들로, 학습자 코드를 실행한 이름공간에서 이어서 실행한다.
+   * C는 줄 머리에 쓴 `TEST("항목") { … }`로, 항목마다 프로그램을 새로 시작한다(lib/cHarness.ts).
+   */
   tests: string;
   /** 단계별 힌트(2개 이상, 앞에서부터 하나씩 공개) */
   hints: string[];
@@ -63,6 +73,8 @@ export interface Exercise {
 /** 코드 출력 예측 문제(선택). 공백 차이는 무시하고 비교한다. */
 export interface Predict {
   key: string;
+  /** 생략하면 Python */
+  lang?: CodeLang;
   /** 생략하면 "출력 결과를 예측해 적으십시오." */
   question?: string;
   code: string;

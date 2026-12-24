@@ -1,0 +1,133 @@
+"use client";
+
+// 언어마다 다른 실행 환경(Python은 Pyodide, C는 Clang)을 코드 셀·실습·자유 실행 화면이 같은 방법으로 쓰도록 감싼다.
+import { useCallback, useState } from "react";
+import type { CodeLang } from "@/content/types";
+import { cTestNames } from "./cHarness";
+import { forceStopC, gradeC, isCCompilerReady, preloadCCompiler, runC, type CStatus } from "./cRunner";
+import { buildGradeProgram, parseGradeReport, pythonTestNames, type LabGradeReport } from "./labHarness";
+import type { NotebookOutput } from "./notebook";
+import { forceStop, preloadPyodide, resetNamespace, runPython, type RunStatus } from "./pyRunner";
+
+interface RunResult {
+  ok: boolean;
+  /** 마지막 식의 값(Python) 또는 종료 코드 안내(C) */
+  result?: string;
+  error?: string;
+  /** 그린 그림(PNG, base64) */
+  images?: string[];
+}
+
+interface GradeResult {
+  /** 채점을 끝내지 못했으면 null이고, 까닭은 error에 있다. */
+  report: LabGradeReport | null;
+  error?: string;
+  images?: string[];
+}
+
+interface RunHandlers {
+  onStatus: (text: string) => void;
+  onStream: (name: "stdout" | "stderr", text: string) => void;
+}
+
+interface RunOptions {
+  /** 같은 id로 실행한 Python 코드끼리 변수를 공유한다. C는 실행할 때마다 새 프로그램이다. */
+  ns: string;
+  /** 앞서 만든 변수를 지우고 실행한다. */
+  fresh?: boolean;
+}
+
+interface CodeRuntime {
+  label: string;
+  /** 채점 항목의 이름. 채점하기 전에도 통과 조건으로 보여 준다. */
+  testNames: (tests: string) => string[];
+  /** 편집기가 화면 근처에 오면 부른다. */
+  prepareNear?: () => void;
+  /** 학습자가 코드를 고치기 시작하면 부른다. */
+  prepareOnEdit?: () => void;
+  run: (code: string, handlers: RunHandlers, options: RunOptions) => Promise<RunResult>;
+  grade: (code: string, tests: string, onStatus: RunHandlers["onStatus"]) => Promise<GradeResult>;
+  stop: () => void;
+}
+
+const PYTHON_STATUS: Record<RunStatus, string> = {
+  "loading-runtime": "Python 실행 환경을 준비하고 있습니다…",
+  "loading-packages": "필요한 패키지를 불러오고 있습니다…",
+  running: "실행 중…",
+};
+const GRADE_NS = "lab-grade";
+
+const python: CodeRuntime = {
+  label: "Python",
+  testNames: pythonTestNames,
+  prepareNear: preloadPyodide,
+  async run(code, { onStatus, onStream }, { ns, fresh }) {
+    if (fresh) await resetNamespace(ns);
+    return runPython(code, { onStatus: (status) => onStatus(PYTHON_STATUS[status]), onStream }, { ns });
+  },
+  async grade(code, tests, onStatus) {
+    await resetNamespace(GRADE_NS);
+    const res = await runPython(buildGradeProgram(code, tests), { onStatus: (status) => onStatus(PYTHON_STATUS[status]) }, { ns: GRADE_NS });
+    return { report: res.ok ? parseGradeReport(res.result) : null, error: res.error, images: res.images };
+  },
+  stop: forceStop,
+};
+
+function cStatus(status: CStatus, percent?: number): string {
+  if (status === "compiling") return "컴파일하고 있습니다…";
+  if (status === "running") return "실행 중…";
+  const progress = percent === undefined ? "" : ` ${percent}%`;
+  return isCCompilerReady() ? `C 컴파일러를 준비하고 있습니다…${progress}` : `C 컴파일러를 내려받고 있습니다(처음 한 번, 약 22MB)…${progress}`;
+}
+
+const c: CodeRuntime = {
+  label: "C",
+  testNames: cTestNames,
+  prepareOnEdit: preloadCCompiler,
+  run: (code, { onStatus, onStream }) => runC(code, { onStatus: (status, percent) => onStatus(cStatus(status, percent)), onStream }),
+  grade: (code, tests, onStatus) => gradeC(code, tests, { onStatus: (status, percent) => onStatus(cStatus(status, percent)) }),
+  stop: forceStopC,
+};
+
+export const CODE_RUNTIMES: Record<CodeLang, CodeRuntime> = { python, c };
+
+/** 코드를 실행하면서 상태 문구와 출력을 모은다. */
+export function useCodeRun(runtime: CodeRuntime) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [outputs, setOutputs] = useState<NotebookOutput[]>([]);
+
+  const run = useCallback(
+    async (code: string, options: RunOptions) => {
+      const collected: NotebookOutput[] = [];
+      const show = (...added: NotebookOutput[]) => {
+        collected.push(...added);
+        setOutputs([...collected]);
+      };
+      show();
+      const res = await runtime.run(
+        code,
+        {
+          onStatus: setStatus,
+          onStream: (name, text) => {
+            const last = collected[collected.length - 1];
+            if (last?.type === "stream" && last.name === name) {
+              last.text += `\n${text}`;
+              show();
+            } else {
+              show({ type: "stream", name, text });
+            }
+          },
+        },
+        options
+      );
+      setStatus(null);
+      show(
+        ...(res.images ?? []).map((data) => ({ type: "image" as const, data })),
+        ...(res.ok ? (res.result === undefined ? [] : [{ type: "result" as const, text: res.result }]) : [{ type: "error" as const, text: res.error ?? "알 수 없는 오류가 발생했습니다." }])
+      );
+    },
+    [runtime]
+  );
+
+  return { status, setStatus, outputs, setOutputs, run };
+}

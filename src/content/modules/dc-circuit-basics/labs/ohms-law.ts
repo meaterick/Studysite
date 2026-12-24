@@ -40,6 +40,13 @@ def _():
 def _():
     assert check_resistor(5.0, 200.0, 0.25)["safe"] is True   # 0.125 W == 0.25 * 0.5
     assert check_resistor(5.0, 100.0, 0.25)["safe"] is False  # 0.25 W > 0.125 W
+
+@test("정격이 1 W이면 0.5 W까지 안전하고, 정격을 생략하면 0.25 W로 본다")
+def _():
+    assert check_resistor(10.0, 200.0, 1.0)["safe"] is True    # 0.5 W
+    assert check_resistor(10.0, 180.0, 1.0)["safe"] is False   # 약 0.556 W
+    assert check_resistor(10.0, 1000.0)["safe"] is True        # 0.1 W
+    assert check_resistor(10.0, 500.0)["safe"] is False        # 0.2 W
 `,
     hints: [
       "`current = voltage / resistance`, `power = voltage * current`로 전류와 소비 전력을 구합니다.",

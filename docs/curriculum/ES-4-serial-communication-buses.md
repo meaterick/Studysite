@@ -24,10 +24,10 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [UART 비동기 직렬 통신](#lesson-uart-async-serial) | 핵심 | 25분 | — |
-| 2 | [SPI 고속 동기 직렬 통신](#lesson-spi-sync-bus) | 핵심 | 20분 | — |
-| 3 | [I2C 공유 버스와 오픈드레인](#lesson-i2c-open-drain-bus) | 핵심 | 25분 | — |
-| 4 | [통신 버스 선정과 CRC 오류 검출](#lesson-protocol-selection-checksum) | 보충 | 15분 | — |
+| 1 | [UART 비동기 직렬 통신](#lesson-uart-async-serial) | 핵심 | 35분 | — |
+| 2 | [SPI 고속 동기 직렬 통신](#lesson-spi-sync-bus) | 핵심 | 30분 | — |
+| 3 | [I2C 공유 버스와 오픈드레인](#lesson-i2c-open-drain-bus) | 핵심 | 35분 | — |
+| 4 | [통신 버스 선정과 CRC 오류 검출](#lesson-protocol-selection-checksum) | 보충 | 25분 | — |
 
 ## 핵심 레슨
 
@@ -35,7 +35,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 ### 1. UART 비동기 직렬 통신
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/serial-communication-buses/uart-async-serial.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/uart-async-serial.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/serial-communication-buses/uart-async-serial.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/uart-async-serial.ts)
 
 **학습 목표:** UART 8N1 프레임의 비트 순서와 실효 전송률, 클록 오차 허용 범위를 계산하고 ISR 기반 원형 링 버퍼를 구현한다.
 
@@ -43,11 +43,12 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **본문 절:** 직렬 통신과 클록 선이 없는 UART 8N1 프레임 · 16배 오버샘플링과 보드레이트 오차 한계
 
-**구성:** 확인 문제 4 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` UART 수신용 고정 크기 원형 링 버퍼(RingBuffer)
+- `ex2` C로 UART 수신 링 버퍼 만들기 (C)
 
 **브라우저 실험 · UART 프레임 파형과 클록 오차에 따른 프레이밍 오류**
 
@@ -63,7 +64,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 ### 2. SPI 고속 동기 직렬 통신
 
-핵심 · 20분 · [본문 원본](../../src/content/modules/serial-communication-buses/spi-sync-bus.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/spi-sync-bus.ts)
+핵심 · 30분 · [본문 원본](../../src/content/modules/serial-communication-buses/spi-sync-bus.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/spi-sync-bus.ts)
 
 **학습 목표:** SPI 4선 전이중 시프트 레지스터 교환을 추적하고, CPOL·CPHA 조합에 따른 4가지 클록 모드를 판별한다.
 
@@ -71,11 +72,12 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **본문 절:** SPI 4선 구조와 전이중 교환 원리 · CPOL과 CPHA: 4가지 SPI 클록 모드 · 8클록 시프트 레지스터 교환 추적하기
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` SPI 전이중 1바이트 교환과 클록 모드 판별
+- `ex2` GPIO로 SPI 신호를 만들어 센서 레지스터 읽기 (C)
 
 **참고 자료**
 
@@ -85,7 +87,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 ### 3. I2C 공유 버스와 오픈드레인
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/serial-communication-buses/i2c-open-drain-bus.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/i2c-open-drain-bus.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/serial-communication-buses/i2c-open-drain-bus.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/i2c-open-drain-bus.ts)
 
 **학습 목표:** I2C 오픈드레인 풀업 회로의 상승 시간 제약을 계산하고, 7비트 주소 패킹과 START·ACK·STOP 프레임 흐름을 해석한다.
 
@@ -93,11 +95,12 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **본문 절:** 단 2선으로 여러 장치를 묶는 오픈드레인 버스 · START·STOP, 7비트 주소와 ACK/NACK · 풀업 저항과 상승 시간 제약 (NXP UM10204)
 
-**구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` I2C 주소 바이트 패킹과 UM10204 풀업 저항 검증기
+- `ex2` I2C 온도 센서에서 음수 온도까지 읽기 (C)
 
 **서술형**
 
@@ -114,7 +117,7 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 ### 4. 통신 버스 선정과 CRC 오류 검출
 
-보충 · 15분 · [본문 원본](../../src/content/modules/serial-communication-buses/protocol-selection-checksum.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/protocol-selection-checksum.ts)
+보충 · 25분 · [본문 원본](../../src/content/modules/serial-communication-buses/protocol-selection-checksum.ts) · [실습 원본](../../src/content/modules/serial-communication-buses/labs/protocol-selection-checksum.ts)
 
 **학습 목표:** 요구 사항에 맞게 UART·SPI·I2C·CAN 버스를 선정하고, 단순 체크섬의 한계와 CRC-8 오류 검출 알고리즘을 구현한다.
 
@@ -122,11 +125,12 @@ MCU 하나에 PC 디버그 콘솔(UART), 고속 관성 센서와 외부 플래�
 
 **본문 절:** 요구 사항에 따른 임베디드 버스 비교 · 단순 체크섬의 한계와 CRC(순환 중복 검사)
 
-**구성:** 확인 문제 3 · 실습 1 · 코드 셀 1
+**구성:** 확인 문제 3 · 출력 예측 1 · 실습 2 · 코드 셀 1
 
 **실습**
 
 - `ex1` CRC-8 계산기와 프레임 무결성 검증
+- `ex2` C로 CRC-8과 프레임 검사 만들기 (C)
 
 **참고 자료**
 

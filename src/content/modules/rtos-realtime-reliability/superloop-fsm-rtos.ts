@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/superloop-fsm-rtos";
 
 export default defineLesson({
@@ -86,6 +86,35 @@ print(" | ".join(log))
 각 10 ms 스텝마다 함수가 즉시 반환되므로 같은 루프 안에서 통신 수신이나 버튼 검사도 막히지 않고 동시에 실행된다. 다음 레슨인 [[lesson:realtime-scheduling-sync]]에서는 RTOS가 여러 태스크의 마감 시한을 지키는 선점 스케줄링과 우선순위 역전 문제를 정량적으로 분석한다.
 `,
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "`case IDLE`에 `break`가 없다. 출력을 예측해 적으십시오.",
+      code: c`
+#include <stdio.h>
+
+enum { IDLE, RUNNING, DONE };
+
+int main(void) {
+    int state = IDLE, steps = 0;
+    switch (state) {
+    case IDLE:
+        steps++;
+    case RUNNING:
+        steps++;
+        break;
+    case DONE:
+        steps++;
+    }
+    printf("%d\n", steps);
+    return 0;
+}
+`,
+      expected: "2",
+      explanation: "`switch`는 맞는 `case`부터 `break`를 만날 때까지 이어서 실행한다. `case IDLE`에 `break`가 없어 `case RUNNING`의 문장까지 실행되므로 2가 된다. 상태 머신에서 `break`를 빠뜨리면 한 번의 호출에서 두 상태의 일을 하게 된다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

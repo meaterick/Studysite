@@ -136,6 +136,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   const exercisesCount = lesson.exercises?.length ?? 0;
   const predictsCount = lesson.predicts?.length ?? 0;
   const checksCount = lesson.checks.length;
+  const usesC = lesson.exercises?.some((ex) => ex.lang === "c") || lesson.learn.some((b) => b.type === "code" && b.lang === "c-run");
   const defaultTab: WorkbenchTabId = exercisesCount > 0 ? "exercises" : predictsCount > 0 ? "predicts" : "checks";
 
   const readingPane = (
@@ -334,6 +335,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               key={p.key}
               lessonId={lesson.id}
               itemKey={p.key}
+              lang={p.lang}
               label={`예측 ${i + 1}`}
               question={<Inline text={p.question ?? "출력 결과를 예측해 보세요."} />}
               code={p.code}
@@ -443,6 +445,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         checksCount={checksCount}
         checkIds={checkIds}
         defaultTab={defaultTab}
+        scratchLangs={usesC ? ["python", "c"] : ["python"]}
         topRightActions={
           <MiniCompanion initial={companion.village} energy={companion.town.energy} era={companion.town.era} />
         }

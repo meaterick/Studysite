@@ -1,15 +1,18 @@
 "use client";
 
-import PythonEditor from "@/components/editor/PythonEditor";
+import CodeEditor from "@/components/editor/CodeEditor";
+import type { CodeLang } from "@/content/types";
 
-/** TODO 실습용 Python 편집기. Shift+Enter로 실행, Ctrl(⌘)+Enter로 채점한다. */
+/** TODO 실습용 편집기. Shift+Enter로 실행, Ctrl(⌘)+Enter로 채점한다. */
 export default function LabEditor({
+  lang,
   value,
   onChange,
   onRun,
   onGrade,
   readOnly,
 }: {
+  lang: CodeLang;
   value: string;
   onChange: (value: string) => void;
   onRun: () => void;
@@ -20,7 +23,8 @@ export default function LabEditor({
   const minHeight = Math.min(Math.max(lineCount * 21 + 24, 130), 420);
 
   return (
-    <PythonEditor
+    <CodeEditor
+      lang={lang}
       value={value}
       onChange={onChange}
       onRun={onRun}

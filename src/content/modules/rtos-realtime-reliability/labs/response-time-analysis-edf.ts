@@ -50,6 +50,18 @@ def _():
     assert got["responses"][-1] == ("t2", 8, False), f"결과: {got}"
     assert got["rms_schedulable"] is False
     assert got["edf_schedulable"] is True
+
+@test("경계: 응답 시간이 마감과 같으면 통과, 이용률이 정확히 1.0이면 EDF 가능")
+def _():
+    got = analyze_rta_and_edf([("t1", 4, 2, 4, 0), ("t2", 8, 4, 8, 0)])
+    assert got == {"responses": [("t1", 2, True), ("t2", 8, True)], "rms_schedulable": True, "edf_schedulable": True}, f"결과: {got}"
+
+@test("이용률이 1을 넘으면 EDF도 불가능하고, 블로킹만으로 마감을 넘을 수 있다")
+def _():
+    got = analyze_rta_and_edf([("t1", 4, 3, 4, 0), ("t2", 8, 3, 8, 0)])
+    assert got["edf_schedulable"] is False, f"결과: {got}"
+    got = analyze_rta_and_edf([("t1", 10, 3, 5, 4)])
+    assert got["responses"] == [("t1", 7, False)] and got["rms_schedulable"] is False, f"결과: {got}"
 `,
     hints: [
       "`for i, (name, t, c, d, b) in enumerate(tasks):` 안에서 `r = c + b`로 시작하고, `if r > d:`인 경우부터 먼저 검사하면 안전합니다.",

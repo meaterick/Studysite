@@ -349,6 +349,8 @@ print(median([88, 95, 72]), median([88, 95, 72, 81]), mode([3, 1, 3, 1, 2]))
 @test("홀수 개의 중앙값")
 def _():
     assert median([88, 95, 72]) == 88
+    assert median([5, 1, 4, 2, 3]) == 3
+    assert median([7]) == 7
 
 @test("짝수 개의 중앙값은 가운데 두 값의 평균")
 def _():

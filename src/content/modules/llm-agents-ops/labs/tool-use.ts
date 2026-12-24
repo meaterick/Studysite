@@ -199,6 +199,8 @@ def _():
     else:
         raise AssertionError("'2 +'가 계산되어 버렸습니다.")
     assert raises_value_error("2 ** 1000"), "'2 ** 1000'을 거부하지 않았습니다."
+    assert raises_value_error("1 ** 101"), "'1 ** 101'을 거부하지 않았습니다."
+    assert safe_calc("1 ** 100") == 1, "지수 100은 계산해야 합니다."
 
 @test("허용 목록과 사람 승인 없이는 메일이 나가지 않는다")
 def _():

@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import PythonEditor from "@/components/editor/PythonEditor";
-import { forceStop, runPython, type RunStatus } from "@/lib/pyRunner";
-import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
-import { useUserScope } from "@/components/UserScope";
+import CodeCell from "@/components/CodeCell";
+import type { CodeLang } from "@/content/types";
+import { CODE_RUNTIMES } from "@/lib/codeRuntime";
 import { useProgressStatuses } from "@/components/progress/ProgressStore";
 import Icon from "@/components/Icon";
 
@@ -54,12 +53,20 @@ export interface SplitLessonNavItem {
   active: boolean;
 }
 
-const SCRATCHPAD_DEFAULT = "# 본문의 코드나 수식을 자유롭게 실행해 보세요.\n";
+const SCRATCHPAD: Record<CodeLang, { key: string; code: string }> = {
+  python: { key: "scratchpad", code: "# 본문의 코드나 수식을 자유롭게 실행해 보세요.\n" },
+  c: {
+    key: "scratchpad-c",
+    code: `// 본문의 코드를 자유롭게 실행해 보세요.
+#include <stdint.h>
+#include <stdio.h>
 
-const STATUS_TEXT: Record<RunStatus, string> = {
-  "loading-runtime": "Python 실행 환경을 준비하고 있습니다…",
-  "loading-packages": "패키지를 불러오고 있습니다…",
-  running: "실행 중…",
+int main(void) {
+    printf("%d\\n", 1 + 2);
+    return 0;
+}
+`,
+  },
 };
 
 /**
@@ -93,6 +100,7 @@ export default function SplitLessonWorkspace({
   checksCount,
   checkIds = [],
   defaultTab,
+  scratchLangs,
   topRightActions,
 }: {
   lessonId: string;
@@ -121,6 +129,8 @@ export default function SplitLessonWorkspace({
   checksCount: number;
   checkIds?: string[];
   defaultTab: WorkbenchTabId;
+  /** 자유 실행에서 고를 수 있는 언어(첫 항목이 기본값) */
+  scratchLangs: CodeLang[];
   topRightActions?: ReactNode;
 }) {
   const [splitPct, setSplitPct] = useState(48);
@@ -539,7 +549,7 @@ export default function SplitLessonWorkspace({
                 {checksPane}
               </div>
               <div className={tab === "scratchpad" ? "block" : "hidden"}>
-                <LessonScratchpad lessonId={lessonId} />
+                <LessonScratchpad lessonId={lessonId} langs={scratchLangs} />
               </div>
             </div>
           </div>
@@ -549,119 +559,29 @@ export default function SplitLessonWorkspace({
   );
 }
 
-function LessonScratchpad({ lessonId }: { lessonId: string }) {
-  const uid = useUserScope();
-  const key = `${uid}::scratchpad:${lessonId}`;
-  const [code, setCode] = useState(SCRATCHPAD_DEFAULT);
-  const codeRef = useRef(SCRATCHPAD_DEFAULT);
-  const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState<RunStatus | null>(null);
-  const [outputs, setOutputs] = useState<{ stream: "stdout" | "stderr" | "image"; text: string }[]>([]);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadCellCode(key).then((saved) => {
-      if (!cancelled && saved !== undefined) {
-        codeRef.current = saved;
-        setCode(saved);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [key]);
-
-  const onChange = useCallback(
-    (next: string) => {
-      codeRef.current = next;
-      setCode(next);
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => void saveCellCode(key, next), 400);
-    },
-    [key]
-  );
-
-  const run = useCallback(async () => {
-    setRunning(true);
-    setOutputs([]);
-    setStatus("loading-runtime");
-    const res = await runPython(
-      codeRef.current,
-      {
-        onStatus: setStatus,
-        onStream: (stream, text) =>
-          setOutputs((prev) => {
-            const last = prev[prev.length - 1];
-            if (last && last.stream === stream) return [...prev.slice(0, -1), { stream, text: `${last.text}\n${text}` }];
-            return [...prev, { stream, text }];
-          }),
-      },
-      { ns: `scratch:${lessonId}`, timeoutMs: 30_000 }
-    );
-    setStatus(null);
-    setRunning(false);
-    const imgs = (res.images ?? []).map((text) => ({ stream: "image" as const, text }));
-    if (!res.ok) {
-      setOutputs((prev) => [...prev, ...imgs, { stream: "stderr", text: res.error ?? "오류가 발생했습니다." }]);
-    } else {
-      if (imgs.length > 0) setOutputs((prev) => [...prev, ...imgs]);
-      if (res.result !== undefined) setOutputs((prev) => [...prev, { stream: "stdout", text: res.result! }]);
-    }
-  }, [lessonId]);
-
-  const reset = async () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    await resetCellCode(key);
-    codeRef.current = SCRATCHPAD_DEFAULT;
-    setCode(SCRATCHPAD_DEFAULT);
-    setOutputs([]);
-  };
-
+/** 레슨마다 따로 저장되는 자유 실행 칸. C를 쓰는 레슨에서는 언어를 고를 수 있다. */
+function LessonScratchpad({ lessonId, langs }: { lessonId: string; langs: CodeLang[] }) {
+  const [lang, setLang] = useState(langs[0]);
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-2">
-        <span className="font-mono text-[11px] text-ink-muted">Python 3 · Shift+Enter 실행</span>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => void reset()} className="btn btn-ghost btn-sm min-h-7 px-2.5 text-xs">
-            초기화
-          </button>
-          {running ? (
-            <button
-              type="button"
-              onClick={() => {
-                forceStop();
-                setRunning(false);
-                setStatus(null);
-              }}
-              className="btn btn-danger btn-sm min-h-7 px-3 text-xs"
-            >
-              중단
+    <>
+      {langs.length > 1 && (
+        <div role="radiogroup" aria-label="자유 실행 언어" className="mb-3 flex gap-1.5">
+          {langs.map((l) => (
+            <button key={l} type="button" role="radio" aria-checked={l === lang} onClick={() => setLang(l)} className={`btn btn-sm ${l === lang ? "btn-primary" : "btn-secondary"}`}>
+              {CODE_RUNTIMES[l].label}
             </button>
-          ) : (
-            <button type="button" onClick={() => void run()} className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
-              <Icon name="play" size={11} />
-              실행
-            </button>
-          )}
-        </div>
-      </div>
-      <PythonEditor value={code} onChange={onChange} onRun={() => void run()} readOnly={running} minHeight={260} maxHeight={520} ariaLabel="자유 실행 편집기" />
-      {(status || outputs.length > 0) && (
-        <div className="border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-3 font-mono text-xs leading-relaxed">
-          {status && <p className="text-ink-muted">{STATUS_TEXT[status]}</p>}
-          {outputs.map((o, i) =>
-            o.stream === "image" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={`data:image/png;base64,${o.text}`} alt={`실행 그래프 ${i + 1}`} className="my-2 max-w-full rounded-lg bg-white" />
-            ) : (
-              <pre key={i} className={`whitespace-pre-wrap break-words ${o.stream === "stderr" ? "text-[var(--status-critical)]" : "text-ink-body"}`}>
-                {o.text}
-              </pre>
-            )
-          )}
+          ))}
         </div>
       )}
-    </div>
+      <CodeCell
+        key={lang}
+        cellId={`${SCRATCHPAD[lang].key}:${lessonId}`}
+        starterCode={SCRATCHPAD[lang].code}
+        lang={lang}
+        ns={`scratch:${lessonId}`}
+        minHeight={260}
+        maxHeight={520}
+      />
+    </>
   );
 }

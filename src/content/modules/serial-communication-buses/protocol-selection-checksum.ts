@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/protocol-selection-checksum";
 
 export default defineLesson({
@@ -61,6 +61,27 @@ CRC-8 비교:  원본=0x7C, 손상=0x7F (검출)
 \`\`\`
 `,
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "8비트 값을 왼쪽으로 한 칸 민 결과를 어디에 담느냐에 따라 달라진다. 두 값을 예측해 십진수로 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint8_t crc = 0x80;
+    int wide = crc << 1;
+    uint8_t narrow = (uint8_t)(crc << 1);
+    printf("%d %d\n", wide, narrow);
+    return 0;
+}
+`,
+      expected: "256 0",
+      explanation: "C는 `uint8_t`를 `int`로 넓힌 뒤에 시프트하므로 `int`에 담으면 256이 남는다. `uint8_t`에 담으면 아래쪽 8비트만 남아 0이 된다. CRC 계산에서 최상위 비트를 시프트하기 전에 확인하는 까닭이 여기에 있다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

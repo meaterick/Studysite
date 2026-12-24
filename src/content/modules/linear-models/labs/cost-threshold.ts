@@ -56,6 +56,7 @@ def _():
 def _():
     assert approx(expected_cost(y, p, 0.5, 1, 10), 2.0), f"t=0.5: {expected_cost(y, p, 0.5, 1, 10)}"
     assert approx(expected_cost(y, p, 1 / 11, 1, 10), 0.4), f"t=1/11: {expected_cost(y, p, 1 / 11, 1, 10)}"
+    assert approx(expected_cost([0, 1], [0.5, 0.5], 0.5, 1, 10), 0.5), "확률이 임계값과 같으면 양성으로 판정합니다."
 
 @test("Brier 점수 = 0.127")
 def _():
@@ -68,6 +69,7 @@ def _():
     assert rows[1][0] == 2 and approx(rows[1][2], 0.5), f"둘째 구간: {rows[1]}"
     assert rows[3] == (0, None, None), f"빈 구간: {rows[3]}"
     assert reliability_table([1], [1.0], [0, 0.5, 1.0])[1][0] == 1, "마지막 구간은 1.0을 포함해야 합니다."
+    assert [r[0] for r in reliability_table([0, 1], [0.5, 0.5], [0, 0.5, 1.0])] == [0, 2], "경계에 있는 값은 오른쪽 구간에만 넣습니다."
 
 @test("보정된 모델에서 t*가 0.5보다 비용이 작고, 신뢰도 표가 대각선에 가깝다")
 def _():

@@ -64,6 +64,8 @@ def _():
 def _():
     a = np.arange(1, 10).reshape(3, 3)
     assert shift(a, -1, 0).tolist() == [[4, 5, 6], [7, 8, 9], [0, 0, 0]] and shift(a, 0, 0).tolist() == a.tolist()
+    assert shift(a, 0, -1).tolist() == [[2, 3, 0], [5, 6, 0], [8, 9, 0]], f"왼쪽으로 한 칸: {shift(a, 0, -1).tolist()}"
+    assert shift(a, 2, -1).tolist() == [[0, 0, 0], [0, 0, 0], [2, 3, 0]], f"아래로 두 칸, 왼쪽으로 한 칸: {shift(a, 2, -1).tolist()}"
 `,
     hints: [
       "`mu = x.mean(axis=(0, 2, 3), keepdims=True)`, `var = x.var(axis=(0, 2, 3), keepdims=True)`처럼 채널 축(1)을 뺀 축으로 계산합니다.",

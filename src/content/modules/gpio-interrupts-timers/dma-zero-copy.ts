@@ -1,4 +1,5 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
+import exercises from "./labs/dma-zero-copy";
 
 export default defineLesson({
   id: "dma-zero-copy",
@@ -58,6 +59,26 @@ DMA HT/TC 점유율:  0.2441%
 
 DMA를 적용하면 인터럽트 빈도가 128분의 1로 줄어 CPU 점유율이 $25\%$에서 약 $0.24\%$로 내려간다. 한편 캐시가 있는 고성능 MCU(Cortex-M7 등)에서는 DMA가 SRAM을 직접 갱신할 때 CPU 데이터 캐시와 불일치가 생길 수 있다. 이런 칩에서는 비캐시 영역(MPU 설정)이나 캐시 무효화(invalidate) 관리가 추가로 필요하다.
 `,
+  exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "DMA에는 바이트 수가 아니라 옮길 **항목의 개수**를 넣는다. `buffer`의 바이트 수와 항목 수를 예측해 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint16_t buffer[8];
+    printf("%zu %zu\n", sizeof buffer, sizeof buffer / sizeof buffer[0]);
+    return 0;
+}
+`,
+      expected: "16 8",
+      explanation: "`uint16_t` 한 칸은 2바이트이므로 8칸은 16바이트다. 데이터 폭을 16비트로 정한 DMA에 전송 횟수로 16을 넣으면 배열 뒤의 8칸, 곧 16바이트를 더 덮어쓴다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

@@ -22,13 +22,19 @@ for s in scores:
 print(total, high_count)
 `,
     tests: py`
-@test("total은 395")
+@test("total은 모든 점수의 합계")
 def _():
     assert total == 395, f"total={total!r}"
 
-@test("80점 이상 개수 high_count는 2")
+@test("high_count는 80점 이상인 점수의 개수")
 def _():
     assert high_count == 2, f"high_count={high_count!r}"
+
+@test("scores를 [80, 79, 100]이나 빈 리스트로 바꾸어도 맞다")
+def _():
+    assert rerun(scores=[80, 79, 100])["total"] == 259
+    assert rerun(scores=[80, 79, 100])["high_count"] == 2
+    assert rerun(scores=[])["total"] == 0
 `,
     hints: [
       "반복문 블록 안에서 `total += s`로 점수를 누적합니다.",

@@ -105,6 +105,7 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
     "gpio-electrical-io",
     "binary-fixed-width-bits",
     "embedded-systems-mcu",
+    "c-language-basics",
     "embedded-c-pointers-structs",
     "mmio-registers-volatile",
     "interrupts-nvic-concurrency",
