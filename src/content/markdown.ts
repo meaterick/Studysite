@@ -1,4 +1,4 @@
-import type { Block, CalloutTone } from "./types";
+import type { Block, CalloutTone, CodeLang } from "./types";
 
 // A small, purpose-built markdown parser for this site's content files.
 // It supports exactly the subset the content authors use: headings (## and ###),
@@ -18,6 +18,12 @@ export function parseMarkdown(source: string): Block[] {
   parseCache.set(source, blocks);
   return blocks;
 }
+
+/**
+ * 본문에서 편집·실행할 수 있는 코드 블록의 언어 표시. ```c는 하드웨어나 커널이 있어야 도는 참고 코드라 실행하지 않고,
+ * ```html·```css·```js도 읽기만 하는 조각이다. html-run은 HTML 조각 하나를 화면과 함께 보여 준다.
+ */
+export const RUNNABLE_CELLS: Record<string, CodeLang | undefined> = { python: "python", py: "python", "c-run": "c", "js-run": "javascript", "html-run": "html" };
 
 const isIndented = (line: string) => /^(?: {2,}|\t)/.test(line);
 

@@ -11,7 +11,7 @@
  *      [[lesson:id]] 참조 대상, "N주차" 같은 예전 일정 번호, 비유·구어체 표현(경고)
  *   5. 과제: 키·과제 단계·셀 id, 핵심 → 보충 → 심화 순서, 채점 기준 배점 합 = 만점, 자동 테스트·심화 문제
  *
- * 코드가 실제로 채점을 통과하는지는 npm run check:labs가 Python으로 실행해 확인한다.
+ * 코드가 실제로 채점을 통과하는지는 npm run check:labs가 실행해 확인한다.
  */
 import fs from "fs";
 import path from "path";
@@ -22,8 +22,8 @@ import { LEGACY_STAGE_LESSON, LEGACY_WEEK_ASSIGNMENT_MODULE } from "../../src/co
 import { parseMarkdown } from "../../src/content/markdown";
 import { TIER_ORDER } from "../../src/content/tiers";
 import { DIAGRAMS } from "../../src/components/diagrams";
-import { cTestNames } from "../../src/lib/cHarness";
-import { pythonTestNames } from "../../src/lib/labHarness";
+import { isWebLang, showsPage } from "../../src/lib/jsJob";
+import { labTestMark, labTestNames } from "../../src/lib/labTests";
 import type { AssignmentSource, Block, Exercise, Lesson, Module, TrackId } from "../../src/content/types";
 
 const ROOT = path.join(__dirname, "../..");
@@ -157,10 +157,15 @@ function checkExercise(e: Exercise, context: string) {
   if (!e.title.trim()) fail(`${context}: title이 비어 있음`);
   checkMarkdown(e.prompt, `${context} 문제`);
   if (!e.starter.includes("TODO")) fail(`${context}: 시작 코드에 TODO 표시가 없음`);
-  const names = e.lang === "c" ? cTestNames(e.tests) : pythonTestNames(e.tests);
-  if (names.length === 0) fail(`${context}: 채점 코드에 ${e.lang === "c" ? 'TEST("이름")' : "@test"} 항목이 없음`);
+  const names = labTestNames(e);
+  if (names.length === 0) fail(`${context}: 채점 코드에 ${labTestMark(e.lang)}"이름") 항목이 없음`);
   if (new Set(names).size !== names.length) fail(`${context}: 채점 항목 이름 중복`);
   if (!e.solution.trim()) fail(`${context}: 모범 답안이 비어 있음`);
+  if (e.page) {
+    if (!showsPage(e.lang ?? "python", e.page)) fail(`${context}: page는 HTML·CSS·JavaScript 실습에만 적습니다`);
+    const own = e.lang === "javascript" ? null : (e.lang as "html" | "css");
+    if (own && e.page[own] !== undefined) fail(`${context}: 학습자가 고치는 ${own}을 page에도 적었습니다`);
+  }
   if (e.hints.length < 2) fail(`${context}: 힌트가 2개 미만`);
   e.hints.forEach((h) => checkInline(h, `${context} 힌트`));
 }
@@ -282,6 +287,8 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       cellIds.add(cell.id);
       if (cell.kind === "code") {
         if (!cell.starter.trim()) fail(`${tctx} ${cell.id}: 시작 코드가 비어 있음`);
+        // 웹 칸의 이름은 파일 이름으로 쓰고, 오류가 난 파일을 알리는 데도 쓴다.
+        if (isWebLang(cell.lang) && !/^[\w-]+\.(html|css|js)$/.test(cell.label ?? "")) fail(`${tctx} ${cell.id}: 웹 셀의 label은 파일 이름(예: app.js)이어야 함`);
       } else {
         if (!cell.prompt.trim()) fail(`${tctx} ${cell.id}: 답안 안내(prompt)가 비어 있음`);
         checkInline(cell.prompt, `${tctx} ${cell.id}`);
@@ -291,6 +298,8 @@ function checkAssignment(spec: AssignmentSource, mod: Module) {
       }
     }
   }
+  const langs = new Set(spec.tasks.flatMap((t) => t.cells).flatMap((c) => (c.kind === "code" ? [isWebLang(c.lang)] : [])));
+  if (langs.size > 1) fail(`${ctx}: 웹 셀과 Python 셀을 한 과제에 섞을 수 없음`);
   const rubricIds = new Set<string>();
   let sum = 0;
   for (const c of spec.rubric) {

@@ -10,7 +10,7 @@ import { recordSecurityEvent } from "@/lib/security/signals";
 import { decryptSession, encryptSession, SESSION_COOKIE, sessionCookieOptions, type SessionPayload } from "@/lib/session";
 
 const PUBLIC_IMAGE_PATHS = new Set(["/images/aegis-mark.svg", "/images/aegis-oauth-logo.png"]);
-const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/c-worker.js", "/api/health"]);
+const PUBLIC_STATIC_PATHS = new Set(["/favicon.ico", "/apple-icon.png", "/icon.svg", "/pyodide-worker.js", "/c-worker.js", "/js-worker.js", "/web-sandbox.html", "/api/health"]);
 const INDUCED_NOTE = "다른 사이트가 유도한 요청 · 균형 정책에서는 단독으로 차단하지 않음";
 
 type Auth = { payload: SessionPayload | null; check: SessionCheck | null };
@@ -151,7 +151,7 @@ export async function proxy(req: NextRequest) {
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
     `connect-src 'self'${process.env.NODE_ENV === "production" ? "" : " ws: wss:"}`, "worker-src 'self' blob:",
-    "frame-src 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
+    "frame-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join("; ");
   // 이번 요청을 그리는 페이지도 바꾼(또는 지운) 세션 쿠키를 보게 한다.
   if (renewed) req.cookies.set(SESSION_COOKIE, renewed);

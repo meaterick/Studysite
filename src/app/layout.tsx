@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | meaterickedu",
   },
   description:
-    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meaterickedu입니다.",
+    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제, 웹 개발까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meaterickedu입니다.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

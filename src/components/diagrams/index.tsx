@@ -390,6 +390,19 @@ import {
   RaceInterleavingExperiment,
   SyscallBufferExperiment,
 } from "./OsExperiments";
+import { WebDomTreeDiagram, WebStateFlowDiagram } from "./WebDiagrams";
+import {
+  BoxModelExperiment,
+  CookieExperiment,
+  CorsExperiment,
+  EventBubblingExperiment,
+  EventLoopExperiment,
+  FlexboxExperiment,
+  ListDiffExperiment,
+  PageLoadExperiment,
+  ReferenceCopyExperiment,
+  RequestTimelineExperiment,
+} from "./WebExperiments";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
@@ -442,6 +455,18 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "os-address-translation": PagingTranslationExperiment,
   "os-page-replacement": PageReplacementExperiment,
   "os-disk-scheduling": DiskSchedulingExperiment,
+  "web-dom-tree": WebDomTreeDiagram,
+  "web-state-flow": WebStateFlowDiagram,
+  "web-page-load": PageLoadExperiment,
+  "web-box-model": BoxModelExperiment,
+  "web-flexbox": FlexboxExperiment,
+  "web-reference-copy": ReferenceCopyExperiment,
+  "web-event-bubbling": EventBubblingExperiment,
+  "web-event-loop": EventLoopExperiment,
+  "web-request-timeline": RequestTimelineExperiment,
+  "web-list-diff": ListDiffExperiment,
+  "web-cookie-samesite": CookieExperiment,
+  "web-cors": CorsExperiment,
   "class-objects": ClassObjects,
   "running-mean-trace": RunningMeanTrace,
   "venv-isolation": VenvIsolation,

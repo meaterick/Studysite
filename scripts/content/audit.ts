@@ -17,6 +17,7 @@
  */
 import fs from "fs";
 import { MODULES } from "../../src/content/course";
+import { RUNNABLE_CELLS } from "../../src/content/markdown";
 import { MODULE_SOURCES } from "../../src/content/modules";
 import type { Block, Check, Lesson, Module, TrackId } from "../../src/content/types";
 
@@ -299,7 +300,7 @@ function analyseLesson(lesson: Lesson, mod: Module): LessonSignals {
     longSentences: long.slice(0, 5),
     longParagraphs: prose.paragraphs.filter((p) => p.length > LONG_PARAGRAPH).length,
     headings: countBlocks(lesson.learn, (b) => b.type === "heading"),
-    codeCells: countBlocks(lesson.learn, (b) => b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run")),
+    codeCells: countBlocks(lesson.learn, (b) => b.type === "code" && !!RUNNABLE_CELLS[b.lang ?? ""]),
     outputBlocks: countBlocks(lesson.learn, (b) => b.type === "code" && b.lang === "output"),
     tables: countBlocks(lesson.learn, (b) => b.type === "table"),
     mathBlocks: countBlocks(lesson.learn, (b) => b.type === "math" || b.type === "formula"),

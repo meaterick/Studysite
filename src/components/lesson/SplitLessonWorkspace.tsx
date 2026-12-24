@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import CodeCell from "@/components/CodeCell";
+import PageCell from "@/components/PageCell";
 import type { CodeLang } from "@/content/types";
 import { CODE_RUNTIMES } from "@/lib/codeRuntime";
 import { useProgressStatuses } from "@/components/progress/ProgressStore";
@@ -53,8 +54,20 @@ export interface SplitLessonNavItem {
   active: boolean;
 }
 
-const SCRATCHPAD: Record<CodeLang, { key: string; code: string }> = {
+/** 자유 실행 칸의 첫 코드. CSS는 HTML 칸의 <style>에 적으므로 따로 두지 않는다. */
+export type ScratchLang = Exclude<CodeLang, "css">;
+const SCRATCHPAD: Record<ScratchLang, { key: string; code: string }> = {
   python: { key: "scratchpad", code: "# 본문의 코드나 수식을 자유롭게 실행해 보세요.\n" },
+  javascript: { key: "scratchpad-js", code: `// 본문의 코드를 자유롭게 실행해 보세요.
+console.log(1 + 2);
+` },
+  html: { key: "scratchpad-html", code: `<!-- 본문의 코드를 자유롭게 고쳐 보세요. -->
+<style>
+  h1 { color: teal; }
+</style>
+
+<h1>안녕하세요</h1>
+` },
   c: {
     key: "scratchpad-c",
     code: `// 본문의 코드를 자유롭게 실행해 보세요.
@@ -130,7 +143,7 @@ export default function SplitLessonWorkspace({
   checkIds?: string[];
   defaultTab: WorkbenchTabId;
   /** 자유 실행에서 고를 수 있는 언어(첫 항목이 기본값) */
-  scratchLangs: CodeLang[];
+  scratchLangs: ScratchLang[];
   topRightActions?: ReactNode;
 }) {
   const [splitPct, setSplitPct] = useState(48);
@@ -559,8 +572,8 @@ export default function SplitLessonWorkspace({
   );
 }
 
-/** 레슨마다 따로 저장되는 자유 실행 칸. C를 쓰는 레슨에서는 언어를 고를 수 있다. */
-function LessonScratchpad({ lessonId, langs }: { lessonId: string; langs: CodeLang[] }) {
+/** 레슨마다 따로 저장되는 자유 실행 칸. 여러 언어를 쓰는 레슨에서는 언어를 고를 수 있다. */
+function LessonScratchpad({ lessonId, langs }: { lessonId: string; langs: ScratchLang[] }) {
   const [lang, setLang] = useState(langs[0]);
   return (
     <>
@@ -573,15 +586,19 @@ function LessonScratchpad({ lessonId, langs }: { lessonId: string; langs: CodeLa
           ))}
         </div>
       )}
-      <CodeCell
-        key={lang}
-        cellId={`${SCRATCHPAD[lang].key}:${lessonId}`}
-        starterCode={SCRATCHPAD[lang].code}
-        lang={lang}
-        ns={`scratch:${lessonId}`}
-        minHeight={260}
-        maxHeight={520}
-      />
+      {lang === "html" ? (
+        <PageCell key={lang} cellId={`${SCRATCHPAD[lang].key}:${lessonId}`} starterCode={SCRATCHPAD[lang].code} editing minHeight={220} />
+      ) : (
+        <CodeCell
+          key={lang}
+          cellId={`${SCRATCHPAD[lang].key}:${lessonId}`}
+          starterCode={SCRATCHPAD[lang].code}
+          lang={lang}
+          ns={`scratch:${lessonId}`}
+          minHeight={260}
+          maxHeight={520}
+        />
+      )}
     </>
   );
 }

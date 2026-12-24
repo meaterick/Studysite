@@ -5,15 +5,17 @@ import { getField, fieldModuleCode, fieldOfModule } from "@/content/catalog";
 import { dependentsOf, directPrerequisitesOf, getLesson, getModuleLesson, itemId } from "@/content/course";
 import { parseMarkdown } from "@/content/markdown";
 import { TIER_INFO } from "@/content/tiers";
+import type { Lesson, TrackId } from "@/content/types";
 import { requireUser } from "@/lib/dal";
 import { getLearningRecord, readLessonState } from "@/lib/learningStore";
 import { lessonAutoProgress } from "@/lib/study";
+import { showsPage } from "@/lib/jsJob";
 import { exerciseView } from "@/lib/labView";
 import { checkKey, descKey, exerciseKey, predictKey } from "@/lib/progressIds";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
 import { BlocksRenderer, Inline, RichText } from "@/components/MarkdownBlocks";
 import { ProgressProvider, type ProgressStatus } from "@/components/progress/ProgressStore";
-import SplitLessonWorkspace, { type SplitLessonNavItem, type WorkbenchTabId } from "@/components/lesson/SplitLessonWorkspace";
+import SplitLessonWorkspace, { type ScratchLang, type SplitLessonNavItem, type WorkbenchTabId } from "@/components/lesson/SplitLessonWorkspace";
 import CheckSequence from "@/components/lesson/CheckSequence";
 import PredictItem from "@/components/lesson/PredictItem";
 import CodingExercise from "@/components/lab/CodingExercise";
@@ -28,6 +30,17 @@ export async function generateMetadata({ params }: PageProps<"/learn/[field]/[mo
   const { module: moduleSlug, lesson: lessonId } = await params;
   const found = getModuleLesson(moduleSlug, lessonId);
   return found ? { title: `${found.lesson.title} · ${found.module.title}` } : {};
+}
+
+/** 자유 실행 칸에서 고를 수 있는 언어. 웹 분야가 아니면 Python이 언제나 있고, 레슨에서 쓰는 다른 언어를 더한다. */
+function scratchLanguages(lesson: Lesson, track: TrackId): ScratchLang[] {
+  const cells = lesson.learn.flatMap((b) => (b.type === "code" ? [b.lang] : []));
+  const labs = lesson.exercises ?? [];
+  const page = cells.includes("html-run") || labs.some((ex) => showsPage(ex.lang ?? "python", ex.page));
+  const script = cells.includes("js-run") || lesson.predicts?.some((p) => p.lang === "javascript") || labs.some((ex) => ex.lang === "javascript" && !ex.page);
+  const web: ScratchLang[] = [...(script ? ["javascript" as const] : []), ...(page ? ["html" as const] : [])];
+  if (track === "web") return web.length > 0 ? web : ["javascript"];
+  return cells.includes("c-run") || labs.some((ex) => ex.lang === "c") ? ["python", "c"] : ["python"];
 }
 
 export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[field]/[module]/[lesson]">) {
@@ -136,7 +149,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   const exercisesCount = lesson.exercises?.length ?? 0;
   const predictsCount = lesson.predicts?.length ?? 0;
   const checksCount = lesson.checks.length;
-  const usesC = lesson.exercises?.some((ex) => ex.lang === "c") || lesson.learn.some((b) => b.type === "code" && b.lang === "c-run");
+  const scratchLangs = scratchLanguages(lesson, mod.track);
   const defaultTab: WorkbenchTabId = exercisesCount > 0 ? "exercises" : predictsCount > 0 ? "predicts" : "checks";
 
   const readingPane = (
@@ -445,7 +458,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         checksCount={checksCount}
         checkIds={checkIds}
         defaultTab={defaultTab}
-        scratchLangs={usesC ? ["python", "c"] : ["python"]}
+        scratchLangs={scratchLangs}
         topRightActions={
           <MiniCompanion initial={companion.village} energy={companion.town.energy} era={companion.town.era} />
         }

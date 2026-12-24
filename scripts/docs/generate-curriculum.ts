@@ -9,10 +9,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONCEPTS, COURSE, LESSON_REF, MODULES, TRACKS, lessonsOfConcept, modulesOfTrack } from "../../src/content/course";
+import { RUNNABLE_CELLS } from "../../src/content/markdown";
 import { MODULE_SOURCES } from "../../src/content/modules";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { TIER_INFO, TIER_ORDER } from "../../src/content/tiers";
-import type { Block, Exercise, Lesson, Module, ModuleSource } from "../../src/content/types";
+import type { Block, CodeLang, Exercise, Lesson, Module, ModuleSource } from "../../src/content/types";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "docs/curriculum");
@@ -66,16 +67,18 @@ function lessonCounts(l: Lesson) {
     predicts: l.predicts?.length ?? 0,
     descriptive: l.descriptive?.length ?? 0,
     exercises: l.exercises?.length ?? 0,
-    code: blocks.filter((b) => b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run")).length,
+    code: blocks.filter((b) => b.type === "code" && !!RUNNABLE_CELLS[b.lang ?? ""]).length,
     colab: blocks.filter((b) => b.type === "code" && b.lang === "python-colab").length,
     diagrams: blocks.filter((b) => b.type === "diagram").length + (l.experiment ? 1 : 0),
     images: blocks.filter((b) => b.type === "image").length,
   };
 }
 
-/** 실습 제목 뒤에 붙이는 표시: C로 푸는 실습, 건너뛰어도 되는 실습 */
+const LANG_LABELS: Record<CodeLang, string> = { python: "Python", c: "C", javascript: "JavaScript", html: "HTML", css: "CSS" };
+
+/** 실습 제목 뒤에 붙이는 표시: Python이 아닌 언어로 푸는 실습, 건너뛰어도 되는 실습 */
 function exerciseNote(e: Exercise): string {
-  const notes = [e.lang === "c" && "C", e.optional && "선택"].filter(Boolean);
+  const notes = [e.lang && LANG_LABELS[e.lang], e.optional && "선택"].filter(Boolean);
   return notes.length ? ` (${notes.join(" · ")})` : "";
 }
 

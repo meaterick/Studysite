@@ -13,7 +13,7 @@ const SITE_CSP = [
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
-  "frame-src 'none'",
+  "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -89,6 +89,30 @@ const nextConfig: NextConfig = {
               "connect-src https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20695-13/gen/; worker-src 'none'; frame-ancestors 'none'",
           },
           { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
+      {
+        // JavaScript 실행 워커: 받을 것이 없으므로 모든 연결을 막고, 학습자의 코드를 실행할 eval만 연다.
+        // 실행할 때마다 워커를, 채점할 때 항목마다 프레임을 새로 열므로 두 파일은 하루 동안 서버에 다시 묻지 않게 한다(버전은 lib/jsRunner.ts).
+        source: "/js-worker.js",
+        headers: [
+          { key: "Content-Security-Policy", value: "default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'; worker-src 'none'; frame-ancestors 'none'" },
+          { key: "Cache-Control", value: "public, max-age=86400" },
+        ],
+      },
+      {
+        // 화면 실습(HTML·CSS·DOM)을 여는 빈 페이지. 주소창에 직접 열어도 sandbox 지시어 때문에 출처 없는 문서가 되어
+        // 이 사이트의 쿠키와 저장소에 닿지 못한다. 네트워크 연결, 바깥 파일, 폼 전송, 다른 창 열기도 모두 막는다.
+        source: "/web-sandbox.html",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; " +
+              "img-src data: blob:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'",
+          },
+          { key: "Cache-Control", value: "public, max-age=86400" },
         ],
       },
     ];

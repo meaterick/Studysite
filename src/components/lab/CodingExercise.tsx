@@ -7,14 +7,17 @@ import CellOutputs from "@/components/assignment/CellOutputs";
 import { useUserScope } from "@/components/UserScope";
 import { useProgressItem } from "@/components/progress/ProgressStore";
 import { exerciseKey } from "@/lib/progressIds";
-import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
-import type { CodeLang } from "@/content/types";
+import { useNearScreen } from "@/lib/useNearScreen";
+import { useSavedCode } from "@/lib/useSavedCode";
+import type { CodeLang, PageParts } from "@/content/types";
 import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
 import { isCCompilerReady, subscribeCCompilerReady } from "@/lib/cRunner";
+import { composePage, showsPage, type PageSource } from "@/lib/jsJob";
 import { countTodos, type LabGradeReport, type LabTestResult } from "@/lib/labHarness";
 import type { NotebookOutput } from "@/lib/notebook";
 import { getExerciseSolution, recordExerciseGrade, recordExerciseHint } from "@/lib/labActions";
 import Icon from "@/components/Icon";
+import PagePreview, { useLivePage } from "./PagePreview";
 
 const LabEditor = dynamic(() => import("./LabEditor"), {
   ssr: false,
@@ -34,6 +37,8 @@ export interface ExerciseView {
   prompt: ReactNode;
   starter: string;
   tests: string;
+  /** 화면을 만드는 실습에서 미리 완성해 둔 나머지 부분 */
+  page?: PageParts;
   /** 서버에서 렌더링한 단계별 힌트. 정답 코드가 든 힌트에는 코드의 뼈대만 남긴 outline이 있다. */
   hints: { full: ReactNode; outline?: ReactNode }[];
   state: { attempts: number; bestPassed: number; hintsUsed: number; passed: boolean };
@@ -90,6 +95,26 @@ function Criteria({ names, results }: { names: string[]; results: LabTestResult[
   );
 }
 
+const PART_NAMES: { part: keyof PageParts; lang: CodeLang; label: string }[] = [
+  { part: "html", lang: "html", label: "HTML" },
+  { part: "css", lang: "css", label: "CSS" },
+  { part: "js", lang: "javascript", label: "JavaScript" },
+];
+
+/** 실행이 길어질 때만 참이 된다. 금세 끝나는 실행에서 단추가 깜빡이지 않게 한다. */
+function useSlow(busy: boolean): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => setSlow(true), 200);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [busy]);
+  return slow;
+}
+
 /**
  * 학습자가 TODO를 직접 채우는 실습 문제. 코드는 브라우저에서만 실행된다.
  * 실행: 내 코드만 실행해 출력 확인 / 채점: 내 코드를 새로 실행한 뒤 채점 코드로 검사.
@@ -107,15 +132,10 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     weak: false,
     view: { passed: view.state.passed },
   });
-  const [code, setCodeState] = useState(view.starter);
-  // 실행·채점은 렌더를 기다리지 않고 편집기의 최신 내용을 읽는다(마지막 입력 직후 Ctrl+Enter를 눌러도 이전 코드로 채점하지 않도록).
-  const codeRef = useRef(view.starter);
-  const setCode = useCallback((next: string) => {
-    codeRef.current = next;
-    setCodeState(next);
-  }, []);
-  const [loaded, setLoaded] = useState(false);
-  const [active, setActive] = useState(false);
+  const { code, codeRef, loaded, edit, reset } = useSavedCode(storeKey, view.starter);
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useNearScreen(ref);
+  const active = near && !view.locked;
   const [busy, setBusy] = useState<"run" | "grade" | null>(null);
   const [report, setReport] = useState<LabGradeReport | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -126,77 +146,46 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const [solution, setSolution] = useState<string | null>(null);
   const [solutionError, setSolutionError] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    loadCellCode(storeKey).then((saved) => {
-      if (cancelled) return;
-      setCode(saved ?? view.starter);
-      setLoaded(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [storeKey, view.starter, setCode]);
+    if (active) runtime.prepareNear?.();
+  }, [active, runtime]);
 
-  // 화면 근처에 오면 편집기를 활성화하고 실행 환경을 미리 준비한다.
-  useEffect(() => {
-    if (active || view.locked) return;
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setActive(true);
-          runtime.prepareNear?.();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "400px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [active, runtime, view.locked]);
-
-  const dirtyRef = useRef(false);
   const onChange = useCallback(
     (next: string) => {
       if (next === codeRef.current) return;
-      setCode(next);
-      dirtyRef.current = true;
+      edit(next);
       runtime.prepareOnEdit?.();
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        dirtyRef.current = false;
-        void saveCellCode(storeKey, next);
-      }, 400);
     },
-    [runtime, storeKey, setCode]
+    [codeRef, edit, runtime]
   );
 
+  // 화면이 있는 실습. HTML과 CSS는 고치는 대로 화면을 바꾸고, JavaScript는 실행하거나 채점할 때 새로 연다.
+  const withPage = showsPage(view.lang, view.page);
+  const live = withPage && view.lang !== "javascript";
+  const livePage = useLivePage(view.lang, code, view.page, live && active && loaded);
+  const [opened, setOpened] = useState<PageSource | null>(null);
+  const openPage = useCallback(() => setOpened(composePage(view.lang, codeRef.current, view.page)), [codeRef, view.lang, view.page]);
   useEffect(() => {
-    return () => {
-      if (saveTimer.current) {
-        clearTimeout(saveTimer.current);
-        saveTimer.current = null;
-      }
-      if (dirtyRef.current) {
-        dirtyRef.current = false;
-        void saveCellCode(storeKey, codeRef.current);
-      }
-    };
-  }, [storeKey]);
+    // 저장해 둔 코드를 불러온 뒤 화면을 처음 한 번 연다.
+    if (withPage && !live && active && loaded) openPage();
+  }, [withPage, live, active, loaded, openPage]);
+  const learner = useMemo(() => (view.lang === "html" ? { html: code } : view.lang === "css" ? { css: code } : undefined), [view.lang, code]);
+  const given = PART_NAMES.filter(({ part, lang }) => view.page?.[part] && lang !== view.lang);
+  const [part, setPart] = useState<keyof PageParts | null>(null);
 
   const handleRun = useCallback(async () => {
     if (busy) return;
-    setBusy("run");
     setReport(null);
     setNotice(null);
+    if (withPage) {
+      openPage();
+      return;
+    }
+    setBusy("run");
     await run(codeRef.current, { ns: `lab-run:${view.id}`, fresh: true });
     setBusy(null);
-  }, [busy, run, view.id]);
+  }, [busy, codeRef, openPage, run, view.id, withPage]);
 
   const handleGrade = useCallback(async () => {
     if (busy) return;
@@ -204,7 +193,8 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     setNotice(null);
     setOutputs([]);
     setReport(null);
-    const { report: rep, error, images } = await runtime.grade(codeRef.current, view.tests, setStatus);
+    if (withPage && !live) openPage();
+    const { report: rep, error, images } = await runtime.grade(codeRef.current, view.tests, setStatus, view.page);
     setStatus(null);
     setBusy(null);
     if (!rep) {
@@ -213,7 +203,8 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     }
     setReport(rep);
     const out: NotebookOutput[] = [];
-    if (rep.stdout) out.push({ type: "stream", name: "stdout", text: rep.stdout.replace(/\n$/, "") });
+    // 화면이 있는 실습의 출력은 화면 아래에 따로 나온다.
+    if (rep.stdout && !withPage) out.push({ type: "stream", name: "stdout", text: rep.stdout.replace(/\n$/, "") });
     for (const img of images ?? []) out.push({ type: "image", data: img });
     setOutputs(out);
     const good = rep.tests.filter((t) => t.ok).length;
@@ -236,16 +227,12 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     } catch {
       setNotice("채점 결과를 서버에 기록하지 못했습니다. 결과는 이 화면에서만 보입니다.");
     }
-  }, [busy, runtime, setOutputs, setStatus, total, updateProgress, view.id, view.tests]);
+  }, [busy, codeRef, live, openPage, runtime, setOutputs, setStatus, total, updateProgress, view.id, view.page, view.tests, withPage]);
 
   const handleReset = async () => {
     if (!confirm("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다.")) return;
-    if (saveTimer.current) {
-      clearTimeout(saveTimer.current);
-      saveTimer.current = null;
-    }
-    await resetCellCode(storeKey);
-    setCode(view.starter);
+    await reset();
+    if (withPage && !live) openPage();
     setOutputs([]);
     setReport(null);
     setNotice(null);
@@ -270,6 +257,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   };
 
   const todos = countTodos(code);
+  const slow = useSlow(!!busy);
 
   return (
     <article
@@ -322,12 +310,28 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
           <>
             <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
-                <span className="font-mono text-[11px] text-ink-muted">
-                  {runtime.label}
-                  {todos > 0 && (
-                    <span className="ml-2 text-[var(--tier-advanced)]">· TODO {todos}</span>
+                <div className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+                  {given.length > 0 ? (
+                    <div role="tablist" aria-label="파일" className="-ml-1.5 flex">
+                      {[{ part: null, label: runtime.label }, ...given].map((p) => (
+                        <button
+                          key={p.label}
+                          type="button"
+                          role="tab"
+                          aria-selected={part === p.part}
+                          title={p.part ? "읽기 전용" : undefined}
+                          onClick={() => setPart(p.part)}
+                          className={`rounded-md px-1.5 py-1 transition ${part === p.part ? "bg-[var(--surface-card-2)] font-semibold text-ink" : "hover:text-ink"}`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <span>{runtime.label}</span>
                   )}
-                </span>
+                  {todos > 0 && <span className="text-[var(--tier-advanced)]">· TODO {todos}</span>}
+                </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -337,26 +341,28 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                   >
                     초기화
                   </button>
-                  {busy ? (
+                  {slow ? (
                     <button type="button" onClick={runtime.stop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
                       중단
                     </button>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => void handleRun()}
-                        disabled={!loaded}
-                        title="코드 실행 (Shift+Enter)"
-                        className="btn btn-secondary btn-sm min-h-7 px-3 text-xs"
-                      >
-                        <Icon name="play" size={11} />
-                        실행
-                      </button>
+                      {!live && (
+                        <button
+                          type="button"
+                          onClick={() => void handleRun()}
+                          disabled={!loaded || !!busy}
+                          title="코드 실행 (Shift+Enter)"
+                          className="btn btn-secondary btn-sm min-h-7 px-3 text-xs"
+                        >
+                          <Icon name="play" size={11} />
+                          실행
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => void handleGrade()}
-                        disabled={!loaded}
+                        disabled={!loaded || !!busy}
                         title="자동 채점 (Ctrl+Enter)"
                         className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
                       >
@@ -367,13 +373,19 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                   )}
                 </div>
               </div>
-              {active && loaded ? (
-                <LabEditor lang={view.lang} value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
-              ) : (
-                <div onClick={() => setActive(true)} className="cursor-text">
-                  <CodeBlock lang={view.lang} code={code} bare />
+              {given.map((p) => (
+                <div key={p.part} className={part === p.part ? "max-h-[420px] overflow-y-auto" : "hidden"}>
+                  <CodeBlock lang={p.lang} code={view.page?.[p.part] ?? ""} bare />
                 </div>
-              )}
+              ))}
+              <div className={part ? "hidden" : ""}>
+                {active && loaded ? (
+                  <LabEditor lang={view.lang} value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
+                ) : (
+                  <CodeBlock lang={view.lang} code={code} bare />
+                )}
+              </div>
+              {withPage && <PagePreview page={live ? livePage : opened} learner={learner} />}
               <CellOutputs outputs={outputs} status={status} />
             </div>
             {view.lang === "c" && !compilerReady && (

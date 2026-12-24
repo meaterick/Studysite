@@ -4,6 +4,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import type { CodeLang } from "@/content/types";
 import Icon from "./Icon";
+import { CODE_RUNTIMES } from "@/lib/codeRuntime";
 import { loadCellCode } from "@/lib/codeStore";
 import { useUserScope } from "./UserScope";
 
@@ -11,7 +12,6 @@ import { useUserScope } from "./UserScope";
 // 누른 셀에서만 불러온다.
 const loadCodeCell = () => import("./CodeCell");
 const CodeCell = lazy(loadCodeCell);
-const LANG_NAME: Record<CodeLang, string> = { python: "Python", c: "C" };
 
 /**
  * 학습 자료의 실행 가능한 코드 블록.
@@ -64,7 +64,7 @@ export default function LazyCodeCell({ cellId, starterCode, lang = "python" }: {
   const staticBlock = (
     <CodeBlock
       lang={lang}
-      label={`${LANG_NAME[lang]} · ${saved ? "내가 수정한 코드" : "편집·실행 가능"}`}
+      label={`${CODE_RUNTIMES[lang].label} · ${saved ? "내가 수정한 코드" : "편집·실행 가능"}`}
       code={saved ?? starterCode}
       action={
         <>

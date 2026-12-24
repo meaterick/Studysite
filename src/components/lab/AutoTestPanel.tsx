@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { resetNamespace, runPython, type RunStatus } from "@/lib/pyRunner";
-import { buildAutoTestProgram, parseAutoTestResults, type AutoTestResult } from "@/lib/labHarness";
+import type { AutoTestOutcome } from "@/lib/autoTests";
+import type { AutoTestResult } from "@/lib/labHarness";
 import Icon from "@/components/Icon";
 
 export interface AutoTestView {
@@ -14,32 +14,24 @@ export interface AutoTestView {
   hint?: ReactNode;
 }
 
-const STATUS_TEXT: Record<RunStatus, string> = {
-  "loading-runtime": "Python 실행 환경을 준비하고 있습니다…",
-  "loading-packages": "필요한 패키지를 불러오고 있습니다…",
-  running: "자동 테스트를 실행하고 있습니다…",
-};
+export interface AutoTestRun {
+  label: string;
+  run: (onStatus: (text: string) => void) => Promise<AutoTestOutcome>;
+}
 
-/**
- * 과제 자동 테스트. 학습자가 실행한 코드 셀의 변수가 들어 있는 이름공간(ns)에서, 브라우저 Pyodide로 실행한다.
- * 결과는 서버에 저장하지 않는다. 운영자 화면에서는 제출본을 다시 실행한 이름공간에 같은 테스트를 돌린다.
- */
+/** 프로젝트 자동 테스트. 학습자의 브라우저에서 실행하고, 통과한 개수만 서버에 알린다. */
 export default function AutoTestPanel({
-  ns,
   tests,
-  beforeRun,
-  beforeRunLabel = "전체 실행 후 테스트",
+  runs,
   disabled,
   note,
   onResult,
 }: {
-  ns: string;
   tests: AutoTestView[];
-  /** 테스트 전에 셀을 모두 실행한다. false를 돌려주면 테스트를 하지 않는다. */
-  beforeRun?: () => Promise<boolean>;
-  beforeRunLabel?: string;
+  /** 실행 단추. 첫째가 권하는 방법이다. */
+  runs: AutoTestRun[];
   disabled?: boolean;
-  note?: string;
+  note: string;
   onResult?: (passed: number, total: number) => void;
 }) {
   const [results, setResults] = useState<Record<string, AutoTestResult> | null>(null);
@@ -48,27 +40,14 @@ export default function AutoTestPanel({
   const [running, setRunning] = useState(false);
   const headingId = useId();
 
-  const run = async (withCells: boolean) => {
+  const start = async (run: AutoTestRun["run"]) => {
     setRunning(true);
     setError(null);
     try {
-      if (withCells && beforeRun) {
-        setStatus("실행 환경을 초기화하고 코드 셀을 순서대로 실행하고 있습니다…");
-        await resetNamespace(ns);
-        const ok = await beforeRun();
-        if (!ok) {
-          setStatus(null);
-          setError("코드 셀 실행 중 오류가 발생해 자동 테스트를 실행하지 않았습니다. 해당 셀을 수정한 뒤 다시 실행하십시오.");
-          return;
-        }
-      }
-      const res = await runPython(buildAutoTestProgram(tests), { onStatus: (s) => setStatus(STATUS_TEXT[s]) }, { ns, timeoutMs: 30_000 });
-      const parsed = res.ok ? parseAutoTestResults(res.result) : null;
-      if (!parsed) {
-        setError(`자동 테스트를 실행하지 못했습니다. ${res.error ?? ""}`);
-        return;
-      }
-      const map = Object.fromEntries(parsed.map((r) => [r.id, r]));
+      const outcome = await run(setStatus);
+      setError(outcome.error ?? null);
+      if (!outcome.results) return;
+      const map = Object.fromEntries(outcome.results.map((r) => [r.id, r]));
       setResults(map);
       const passedCount = tests.filter((t) => map[t.id]?.ok).length;
       onResult?.(passedCount, tests.length);
@@ -92,32 +71,16 @@ export default function AutoTestPanel({
           )}
         </h3>
         <div className="flex flex-wrap gap-1.5">
-          {beforeRun && (
-            <button
-              type="button"
-              onClick={() => void run(true)}
-              disabled={running || disabled}
-              className="btn btn-primary btn-sm"
-            >
-              {beforeRunLabel}
+          {runs.map(({ label, run }, i) => (
+            <button key={label} type="button" onClick={() => void start(run)} disabled={running || disabled} className={`btn btn-sm ${i === 0 ? "btn-primary" : "btn-secondary"}`}>
+              {label}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => void run(false)}
-            disabled={running || disabled}
-            className="btn btn-secondary btn-sm"
-          >
-            테스트만 실행
-          </button>
+          ))}
         </div>
       </div>
-      <p className="mt-1 text-sm text-ink-muted">
-        {note ??
-          "실행한 코드의 변수와 함수를 검사합니다. 해석과 설명은 과제의 자기 점검 기준과 비교하십시오."}
-      </p>
+      <p className="mt-1 text-sm text-ink-muted">{note}</p>
       {status && <p className="mt-2 text-xs text-ink-muted">{status}</p>}
-      {error && <p className="mt-2 text-sm text-[var(--status-critical)]">{error}</p>}
+      {error && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--status-critical)]">{error}</p>}
       <ul className="mt-3 space-y-1.5 text-sm">
         {tests.map((t) => {
           const r = results?.[t.id];

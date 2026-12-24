@@ -1,10 +1,11 @@
 "use client";
 
-// 언어마다 다른 실행 환경(Python은 Pyodide, C는 Clang)을 코드 셀·실습·자유 실행 화면이 같은 방법으로 쓰도록 감싼다.
+// 언어마다 다른 실행 환경(Python은 Pyodide, C는 Clang, 웹 언어는 브라우저 자신)을 코드 셀·실습·자유 실행 화면이 같은 방법으로 쓰도록 감싼다.
 import { useCallback, useState } from "react";
-import type { CodeLang } from "@/content/types";
+import type { CodeLang, PageParts } from "@/content/types";
 import { cTestNames } from "./cHarness";
 import { forceStopC, gradeC, isCCompilerReady, preloadCCompiler, runC, type CStatus } from "./cRunner";
+import { composePage, jsTestNames, showsPage } from "./jsJob";
 import { buildGradeProgram, parseGradeReport, pythonTestNames, type LabGradeReport } from "./labHarness";
 import type { NotebookOutput } from "./notebook";
 import { forceStop, preloadPyodide, resetNamespace, runPython, type RunStatus } from "./pyRunner";
@@ -46,7 +47,8 @@ interface CodeRuntime {
   /** 학습자가 코드를 고치기 시작하면 부른다. */
   prepareOnEdit?: () => void;
   run: (code: string, handlers: RunHandlers, options: RunOptions) => Promise<RunResult>;
-  grade: (code: string, tests: string, onStatus: RunHandlers["onStatus"]) => Promise<GradeResult>;
+  /** page는 화면을 만드는 웹 실습에서 미리 완성해 둔 나머지 부분이다. */
+  grade: (code: string, tests: string, onStatus: RunHandlers["onStatus"], page?: PageParts) => Promise<GradeResult>;
   stop: () => void;
 }
 
@@ -89,7 +91,39 @@ const c: CodeRuntime = {
   stop: forceStopC,
 };
 
-export const CODE_RUNTIMES: Record<CodeLang, CodeRuntime> = { python, c };
+// 웹 실행기는 코드 분석기까지 딸려 있어, 웹 실습이 화면 근처에 왔을 때 불러온다.
+const loadWebRunner = () => import("./jsRunner");
+
+/** run은 출력만 있는 JavaScript에 쓴다. 화면이 있는 실습은 PagePreview가 연다. */
+const web = (lang: "javascript" | "html" | "css", label: string): CodeRuntime => ({
+  label,
+  testNames: jsTestNames,
+  prepareNear: () => void loadWebRunner(),
+  async run(code, { onStream }) {
+    const { runJs } = await loadWebRunner();
+    let printed = false;
+    const res = await runJs(code, {
+      onStream: (name, text) => {
+        printed = true;
+        onStream(name, text);
+      },
+    });
+    return res.ok && !printed ? { ok: true, result: "출력이 없습니다. 값을 보려면 console.log(값)을 넣으십시오." } : res;
+  },
+  async grade(code, tests, _onStatus, page) {
+    const { gradeJs, gradePage } = await loadWebRunner();
+    return showsPage(lang, page) ? gradePage(composePage(lang, code, page), tests, code) : gradeJs(code, tests);
+  },
+  stop: () => void loadWebRunner().then(({ forceStopJs }) => forceStopJs()),
+});
+
+export const CODE_RUNTIMES: Record<CodeLang, CodeRuntime> = {
+  python,
+  c,
+  javascript: web("javascript", "JavaScript"),
+  html: web("html", "HTML"),
+  css: web("css", "CSS"),
+};
 
 /** 코드를 실행하면서 상태 문구와 출력을 모은다. */
 export function useCodeRun(runtime: CodeRuntime) {

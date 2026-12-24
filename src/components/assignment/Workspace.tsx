@@ -15,12 +15,16 @@ import {
 import { saveAssignmentDraft, saveAssignmentDraftPatch, type ActionResult } from "@/lib/assignmentActions";
 import { recordProjectAutoTests } from "@/lib/studyActions";
 import { forceStop, onRuntimeReset, preloadPyodide, resetNamespace, runPython, writeRuntimeFiles, type RunStatus } from "@/lib/pyRunner";
+import { runPageAutoTests, runPythonAutoTests, type AutoTestOutcome } from "@/lib/autoTests";
+import { composeProject, isWebLang } from "@/lib/jsJob";
 import AnswerCell from "./AnswerCell";
+import { ProjectPreview, useProjectPage, type ProjectFile } from "./ProjectPage";
 import AutoTestPanel, { type AutoTestView } from "@/components/lab/AutoTestPanel";
 import TierBadge from "@/components/TierBadge";
 import StepMarker from "@/components/StepMarker";
 import Icon from "@/components/Icon";
 import { TIER_INFO, type Tier } from "@/content/tiers";
+import type { CodeLang } from "@/content/types";
 import { formatTime } from "@/lib/datetime";
 
 // Monaco 편집기는 무겁기 때문에 작업 공간이 열릴 때 별도 청크로 불러온다.
@@ -36,6 +40,7 @@ const NotebookCodeCell = dynamic(() => import("./NotebookCodeCell"), {
 export interface WorkspaceCellView {
   id: string;
   kind: "code" | "text";
+  lang?: CodeLang;
   label?: string;
   prompt?: ReactNode;
   placeholder?: string;
@@ -86,6 +91,15 @@ function clampOutputs(outputs: NotebookOutput[]): NotebookOutput[] {
   return out.slice(0, NOTEBOOK_LIMITS.outputsPerCell);
 }
 
+/** 웹 프로젝트의 칸들. 화면에 나오는 순서대로 이어 한 화면이 된다. */
+function projectFiles(tasks: WorkspaceTaskView[], draft: AssignmentDraft): ProjectFile[] {
+  return tasks.flatMap((task) =>
+    task.cells
+      .filter((cell) => isWebLang(cell.lang))
+      .map((cell) => ({ id: cell.id, lang: cell.lang, name: cell.label, code: draft.tasks[task.id]?.cells.find((c) => c.id === cell.id)?.source ?? "" }))
+  );
+}
+
 export default function Workspace({
   assignmentKey,
   spec,
@@ -134,6 +148,8 @@ export default function Workspace({
     return map;
   }, [tasks]);
   const checks = useMemo(() => checkTasks(spec, draft), [spec, draft]);
+  /** 웹 프로젝트는 모든 칸이 한 화면이 되므로 셀마다 실행하지 않는다. */
+  const web = useMemo(() => tasks.some((t) => t.cells.some((c) => isWebLang(c.lang))), [tasks]);
 
   // ── 저장 ──────────────────────────────────────────────────────────────
   const saveNow = useCallback(async (): Promise<boolean> => {
@@ -256,15 +272,36 @@ export default function Workspace({
     });
   };
 
+  // ── 웹 프로젝트의 화면 ────────────────────────────────────────────────
+  const readFiles = useCallback(() => projectFiles(tasks, draftRef.current), [tasks]);
+  const markFiles = useCallback(
+    (files: ProjectFile[], failed: ProjectFile | null) => {
+      const executedAt = new Date().toISOString();
+      commit((prev) => {
+        const next = { ...prev, tasks: { ...prev.tasks } };
+        for (const [taskId, { cells }] of Object.entries(prev.tasks)) {
+          next.tasks[taskId] = {
+            // 화면을 여는 동안 더 고친 칸은 아직 반영되지 않은 것이다.
+            cells: cells.map((c) => (files.some((f) => f.id === c.id && f.code === c.source) ? { ...c, executedAt, runOk: c.id !== failed?.id, stale: false } : c)),
+          };
+        }
+        return next;
+      });
+    },
+    [commit]
+  );
+  const project = useProjectPage(projectFiles(tasks, initialDraft), readFiles, markFiles);
+
   // ── 실행 ──────────────────────────────────────────────────────────────
   useEffect(() => {
+    if (web) return;
     preloadPyodide();
     return onRuntimeReset(() => {
       filesReady.current = null;
       setExecCounts({});
       setNotice("실행을 중단해 Python 실행 환경을 새로 시작했습니다. 필요한 셀을 위에서부터 다시 실행해 주십시오.");
     });
-  }, []);
+  }, [web]);
 
   const ensureFiles = useCallback(async () => {
     if (!courseDocs || courseDocs.length === 0) return;
@@ -362,6 +399,13 @@ export default function Workspace({
     }
   };
 
+  const runAllThenTest = async (onStatus: (text: string) => void): Promise<AutoTestOutcome> => {
+    onStatus("실행 환경을 초기화하고 코드 셀을 순서대로 실행하고 있습니다…");
+    await resetNamespace(ns);
+    if (!(await runAll())) return { results: null, error: "코드 셀 실행 중 오류가 발생해 자동 테스트를 실행하지 않았습니다. 해당 셀을 수정한 뒤 다시 실행하십시오." };
+    return runPythonAutoTests(autoTests ?? [], ns, onStatus);
+  };
+
   const restartRuntime = async () => {
     if (!confirm("실행 환경을 초기화하면 지금까지 만든 변수가 모두 사라집니다. 셀의 코드와 출력은 그대로 남습니다. 계속하시겠습니까?")) return;
     await resetNamespace(ns);
@@ -442,14 +486,16 @@ export default function Workspace({
             >
               저장
             </button>
-            <button
-              type="button"
-              onClick={() => void restartRuntime()}
-              disabled={busy}
-              className="btn btn-ghost btn-sm text-xs"
-            >
-              초기화
-            </button>
+            {!web && (
+              <button
+                type="button"
+                onClick={() => void restartRuntime()}
+                disabled={busy}
+                className="btn btn-ghost btn-sm text-xs"
+              >
+                초기화
+              </button>
+            )}
             {busy ? (
               <button
                 type="button"
@@ -461,11 +507,11 @@ export default function Workspace({
             ) : (
               <button
                 type="button"
-                onClick={() => void runAll()}
+                onClick={() => void (web ? project.open(true) : runAll())}
                 className="btn btn-primary btn-sm text-xs"
               >
                 <Icon name="play" size={11} />
-                전체 실행
+                {web ? "실행" : "전체 실행"}
               </button>
             )}
           </div>
@@ -523,22 +569,28 @@ export default function Workspace({
                 {cells.map((cell) => {
                   const view = specCells.get(cell.id);
                   if (cell.kind === "code") {
+                    const live = isWebLang(view?.lang) && view?.lang !== "javascript";
                     return (
                       <NotebookCodeCell
                         key={cell.id}
                         cell={cell}
+                        lang={view?.lang}
                         label={view?.label}
                         execCount={execCounts[cell.id]}
                         running={runningCell === cell.id}
                         status={runningCell === cell.id ? runStatus : null}
                         disabled={busy && runningCell !== cell.id}
-                        onChange={(source) => updateCell(task.id, cell.id, { source, stale: !!cell.executedAt })}
-                        onRun={() => void runCell(task.id, cell.id)}
+                        onChange={(source) => {
+                          updateCell(task.id, cell.id, { source, stale: !!cell.executedAt });
+                          if (live) project.openSoon();
+                        }}
+                        onRun={() => void (web ? project.open(true) : runCell(task.id, cell.id))}
                         onReset={
                           view?.starter !== undefined
                             ? () => {
                                 if (confirm("이 셀을 시작 코드로 되돌리시겠습니까? 수정한 코드와 출력은 사라집니다."))
                                   updateCell(task.id, cell.id, { source: view.starter ?? "", outputs: [], executedAt: undefined, runOk: undefined, stale: false });
+                                if (live) project.openSoon();
                               }
                             : undefined
                         }
@@ -560,11 +612,14 @@ export default function Workspace({
                     />
                   );
                 })}
+                {task.cells.some((c) => isWebLang(c.lang)) && <ProjectPreview page={project.page} />}
               </div>
-              <div className="mt-3 flex flex-wrap gap-1">
-                <button type="button" onClick={() => addCell(task.id, "code")} className="btn btn-ghost btn-sm -ml-3 text-xs">
-                  + 코드 셀
-                </button>
+              <div className="-ml-3 mt-3 flex flex-wrap gap-1">
+                {!web && (
+                  <button type="button" onClick={() => addCell(task.id, "code")} className="btn btn-ghost btn-sm text-xs">
+                    + 코드 셀
+                  </button>
+                )}
                 <button type="button" onClick={() => addCell(task.id, "text")} className="btn btn-ghost btn-sm text-xs">
                   + 메모
                 </button>
@@ -576,9 +631,20 @@ export default function Workspace({
         {autoTests && autoTests.length > 0 && (
           <div id="autotests" className="scroll-mt-32">
             <AutoTestPanel
-              ns={ns}
               tests={autoTests}
-              beforeRun={runAll}
+              runs={
+                web
+                  ? [{ label: "테스트 실행", run: (onStatus) => runPageAutoTests(autoTests, composeProject(readFiles()), onStatus) }]
+                  : [
+                      { label: "전체 실행 후 테스트", run: runAllThenTest },
+                      { label: "테스트만 실행", run: (onStatus) => runPythonAutoTests(autoTests, ns, onStatus) },
+                    ]
+              }
+              note={
+                web
+                  ? "테스트마다 화면을 새로 열어 직접 누르고 입력해 봅니다. 설명하는 글은 자기 점검 기준과 비교하십시오."
+                  : "실행한 코드의 변수와 함수를 검사합니다. 해석과 설명은 과제의 자기 점검 기준과 비교하십시오."
+              }
               disabled={busy}
               onResult={(passedCount, totalCount) => {
                 void recordProjectAutoTests(assignmentKey, passedCount, totalCount).then((res) => {

@@ -130,6 +130,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "web",
+    number: -1,
+    code: "WEB",
+    title: "웹 개발",
+    summary: "HTML과 CSS, JavaScript, 화면과 이벤트, 비동기 통신, 앱 구조와 테스트, 웹 보안.",
+    why: "데이터를 다루는 프로그램도 사람이 쓰려면 화면이 필요하다. 브라우저가 문서를 그리고 이벤트를 처리하며 서버와 통신하는 방식을 알면, 화면이 느리거나 데이터가 어긋나거나 외부 스크립트에 뚫리는 원인을 찾아 고칠 수 있다.",
+    color: "var(--track-web)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));
