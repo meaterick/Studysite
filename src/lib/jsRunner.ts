@@ -334,6 +334,8 @@ export async function gradePage(page: PageSource, tests: string, source: string)
           frame.style.cssText = HIDDEN_STYLE;
           frame.setAttribute("aria-hidden", "true");
           frame.tabIndex = -1;
+          // 다른 출처의 프레임은 누르기 전에는 초점을 옮길 수 없다. 초점을 확인하는 항목이 있어 채점할 때만 허락한다.
+          frame.allow = "focus-without-user-activation";
           const link = connectFrame(frame, { ...job, only }, receive, fail);
           document.body.append(frame);
           return link.close;
