@@ -12,7 +12,7 @@ import { CONCEPTS, COURSE, LESSON_REF, MODULES, TRACKS, lessonsOfConcept, module
 import { MODULE_SOURCES } from "../../src/content/modules";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { TIER_INFO, TIER_ORDER } from "../../src/content/tiers";
-import type { Block, Lesson, Module, ModuleSource } from "../../src/content/types";
+import type { Block, Exercise, Lesson, Module, ModuleSource } from "../../src/content/types";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "docs/curriculum");
@@ -66,11 +66,17 @@ function lessonCounts(l: Lesson) {
     predicts: l.predicts?.length ?? 0,
     descriptive: l.descriptive?.length ?? 0,
     exercises: l.exercises?.length ?? 0,
-    code: blocks.filter((b) => b.type === "code" && (b.lang === "python" || b.lang === "py")).length,
+    code: blocks.filter((b) => b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run")).length,
     colab: blocks.filter((b) => b.type === "code" && b.lang === "python-colab").length,
     diagrams: blocks.filter((b) => b.type === "diagram").length + (l.experiment ? 1 : 0),
     images: blocks.filter((b) => b.type === "image").length,
   };
+}
+
+/** 실습 제목 뒤에 붙이는 표시: C로 푸는 실습, 건너뛰어도 되는 실습 */
+function exerciseNote(e: Exercise): string {
+  const notes = [e.lang === "c" && "C", e.optional && "선택"].filter(Boolean);
+  return notes.length ? ` (${notes.join(" · ")})` : "";
 }
 
 const conceptLabel = (id: string) => {
@@ -141,7 +147,7 @@ for (const m of MODULES) {
         n.images && `이미지 ${n.images}`,
       ].filter(Boolean);
       lines.push(`**구성:** ${parts.join(" · ")}`, "");
-      if (raw.exercises?.length) lines.push("**실습**", "", ...raw.exercises.map((e) => `- \`${e.key}\` ${oneLine(e.title)}`), "");
+      if (raw.exercises?.length) lines.push("**실습**", "", ...raw.exercises.map((e) => `- \`${e.key}\` ${oneLine(e.title)}${exerciseNote(e)}`), "");
       if (raw.experiment) lines.push(`**브라우저 실험 · ${oneLine(raw.experiment.title)}**`, "", docText(raw.experiment.instructions, m), "");
       if (raw.descriptive?.length) lines.push("**서술형**", "", ...raw.descriptive.map((d) => `- \`${d.key}\` ${oneLine(docText(d.question, m))}`), "");
       if (raw.references?.length) lines.push("**참고 자료**", "", ...raw.references.map((r) => `- [${oneLine(r.title).replace(/[[\]]/g, "")}](${r.url})${r.note ? ` — ${oneLine(r.note)}` : ""}`), "");

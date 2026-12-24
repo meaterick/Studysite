@@ -8,6 +8,10 @@ import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighl
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { python } from "@codemirror/lang-python";
 import { tags as t } from "@lezer/highlight";
+import type { CodeLang } from "@/content/types";
+import { cSupport } from "./cLanguage";
+
+const LANGUAGE = { python, c: () => cSupport };
 
 // CSS 변수 기반 문법 강조와 에디터 테마: 다크/라이트 전환 시 React 리렌더링이나 깜빡임 없이 즉시 반영된다.
 const syntaxStyle = HighlightStyle.define([
@@ -70,7 +74,8 @@ const editorTheme = EditorView.theme({
   },
 });
 
-export interface PythonEditorProps {
+export interface CodeEditorProps {
+  lang?: CodeLang;
   value: string;
   onChange: (value: string) => void;
   onRun?: () => void;
@@ -82,10 +87,11 @@ export interface PythonEditorProps {
 }
 
 /**
- * CodeMirror 6 기반 경량 Python 편집기.
+ * CodeMirror 6 기반 경량 코드 편집기(Python, C).
  * Monaco(25 MB)를 대체하며 키 입력 시 React 옵션 재할당이 없고 모바일 터치 편집에도 안정적이다.
  */
-export default function PythonEditor({
+export default function CodeEditor({
+  lang = "python",
   value,
   onChange,
   onRun,
@@ -93,8 +99,8 @@ export default function PythonEditor({
   readOnly = false,
   minHeight = 100,
   maxHeight = 520,
-  ariaLabel = "Python 코드 편집기",
-}: PythonEditorProps) {
+  ariaLabel = "코드 편집기",
+}: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyComp = useRef(new Compartment());
@@ -159,7 +165,7 @@ export default function PythonEditor({
         closeBrackets(),
         indentUnit.of("    "),
         EditorState.tabSize.of(4),
-        python(),
+        LANGUAGE[lang](),
         syntaxHighlighting(syntaxStyle),
         editorTheme,
         EditorView.contentAttributes.of({ "aria-label": ariaLabel }),
@@ -179,7 +185,7 @@ export default function PythonEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [ariaLabel]);
+  }, [ariaLabel, lang]);
 
   // 외부 상태 변경(초기화 버튼·비동기 저장 복원 등)만 에디터 문서에 반영한다.
   useEffect(() => {
@@ -205,7 +211,7 @@ export default function PythonEditor({
     <div
       ref={hostRef}
       style={{ minHeight, maxHeight }}
-      className="cm-python-host overflow-auto [&_.cm-editor]:min-h-[inherit] [&_.cm-scroller]:max-h-[inherit]"
+      className="cm-code-host overflow-auto [&_.cm-editor]:min-h-[inherit] [&_.cm-scroller]:max-h-[inherit]"
     />
   );
 }

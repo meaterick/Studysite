@@ -293,7 +293,7 @@ function PublicLanding() {
             </Link>
           </div>
           <p className="mt-4 text-xs text-ink-muted">
-            설치 없이 브라우저에서 즉시 Python 실행 · 자동 채점 문항 {totalAuto.toLocaleString()}개 · 카탈로그 전체 공개
+            설치 없이 브라우저에서 바로 Python·C 실행 · 자동 채점 문항 {totalAuto.toLocaleString()}개 · 카탈로그 전체 공개
           </p>
         </div>
 
@@ -345,7 +345,7 @@ function PublicLanding() {
           },
           {
             title: "2단 분할 통합 워크벤치",
-            body: "왼쪽 본문과 오른쪽 CodeMirror 6 + Pyodide 실습창을 한 화면에 두고, 페이지 이동 없이 읽고 바로 실행·채점합니다.",
+            body: "왼쪽 본문과 오른쪽 Python·C 실습창을 한 화면에 두고, 페이지 이동 없이 읽고 바로 실행·채점합니다.",
           },
           {
             title: "재도전과 즉각 피드백",

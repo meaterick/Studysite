@@ -78,6 +78,19 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-cache" },
         ],
       },
+      {
+        // C 실행 워커도 같은 방식으로 격리한다. 고정 버전 컴파일러를 받는 주소만 열고, JavaScript의 eval은 막는다.
+        source: "/c-worker.js",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20695-13/gen/ 'wasm-unsafe-eval'; " +
+              "connect-src https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20695-13/gen/; worker-src 'none'; frame-ancestors 'none'",
+          },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
     ];
   },
   images: {

@@ -21,6 +21,6 @@ npm run dev
 
 ## 구성
 
-Next.js App Router, TypeScript, Tailwind CSS, SQLite, Pyodide 워커, Monaco, KaTeX를 사용합니다. 저장소 구조와 변경 후 검증 명령은 [개발 안내](docs/development/architecture.md)를 참고하세요.
+Next.js App Router, TypeScript, Tailwind CSS, SQLite, Pyodide(Python)와 Clang(C) 워커, CodeMirror, KaTeX를 사용합니다. 저장소 구조와 변경 후 검증 명령은 [개발 안내](docs/development/architecture.md)를 참고하세요.
 
 `main`에 병합하면 GitHub Actions가 OCI 배포를 시작합니다. 환경 변수와 배포 절차는 [배포 안내](docs/operations/deployment.md)를 먼저 확인하세요.

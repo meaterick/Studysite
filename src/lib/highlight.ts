@@ -1,4 +1,4 @@
-// 이 사이트 실습 코드(주로 Python, 가끔 bash/JS)만 예쁘게 칠하면 되는
+// 이 사이트 실습 코드(주로 Python과 C, 가끔 bash/JS)만 예쁘게 칠하면 되는
 // 아주 작은 구문 강조기입니다. shiki 같은 완전한 라이브러리를 쓰는 대신
 // markdown.ts와 같은 방식으로 필요한 만큼만 손으로 짰습니다 — 배포 서버가
 // RAM 1GB짜리 OCI 인스턴스라 무거운 문법 데이터베이스를 올리지 않기 위함.
@@ -18,6 +18,11 @@ export interface Token {
   text: string;
 }
 
+export const C_KEYWORDS = new Set(
+  "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool true false NULL".split(" ")
+);
+export const C_TYPE_NAMES = new Set("uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t size_t bool uintptr_t".split(" "));
+
 const KEYWORDS: Record<string, Set<string>> = {
   python: new Set(
     "def return import from as if elif else for while in is not and or class try except finally with lambda True False None break continue pass yield raise global nonlocal assert del async await".split(" ")
@@ -26,9 +31,7 @@ const KEYWORDS: Record<string, Set<string>> = {
   javascript: new Set(
     "const let var function return if else for while in of import from export default class new this async await true false null undefined typeof instanceof try catch finally throw break continue switch case yield".split(" ")
   ),
-  c: new Set(
-    "auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Bool true false NULL".split(" ")
-  ),
+  c: C_KEYWORDS,
 };
 KEYWORDS.py = KEYWORDS.python;
 // 브라우저(Pyodide)에 없는 패키지(torch·transformers 등)를 쓰는 코드는 실행
@@ -40,12 +43,15 @@ KEYWORDS.typescript = KEYWORDS.javascript;
 KEYWORDS.sh = KEYWORDS.bash;
 KEYWORDS.shell = KEYWORDS.bash;
 KEYWORDS.cpp = KEYWORDS.c;
+KEYWORDS["c-run"] = KEYWORDS.c;
 
-const BUILTINS = new Set(
-  "self print len range np numpy pd torch nn F plt enumerate zip map filter sum max min abs int float str list dict tuple set super uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t size_t bool uintptr_t".split(
-    " "
-  )
-);
+const BUILTINS = new Set([
+  ..."self print len range np numpy pd torch nn F plt enumerate zip map filter sum max min abs int float str list dict tuple set super".split(" "),
+  ...C_TYPE_NAMES,
+]);
+
+/** C 전처리기 줄(#include, #define). 줄 끝의 주석은 빼고 읽는다. */
+export const C_DIRECTIVE = /^#(?:(?!\/\/|\/\*).)*/;
 
 const COMMENT_CHAR: Record<string, string> = {
   python: "#",
@@ -58,7 +64,7 @@ const COMMENT_CHAR: Record<string, string> = {
 
 function lineCommentChar(lang: string): string | undefined {
   if (lang in COMMENT_CHAR) return COMMENT_CHAR[lang];
-  if (["javascript", "js", "typescript", "ts", "c", "cpp"].includes(lang)) return "//";
+  if (["javascript", "js", "typescript", "ts", "c", "c-run", "cpp"].includes(lang)) return "//";
   return undefined;
 }
 
@@ -106,8 +112,12 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
       ] = match;
       if (hashComment !== undefined) {
         if (commentChar === "#") tokens.push({ kind: "comment", text: hashComment });
-        else if (language === "c" || language === "cpp") tokens.push({ kind: "decorator", text: hashComment });
-        else tokens.push({ kind: "plain", text: hashComment });
+        else if (keywords === C_KEYWORDS) {
+          // #define 줄 끝의 주석은 주석으로 보이게 거기까지만 읽는다.
+          const directive = hashComment.match(C_DIRECTIVE)![0];
+          tokens.push({ kind: "decorator", text: directive });
+          TOKEN_RE.lastIndex = match.index + directive.length;
+        } else tokens.push({ kind: "plain", text: hashComment });
       } else if (slashComment !== undefined) {
         if (commentChar === "//") tokens.push({ kind: "comment", text: slashComment });
         else tokens.push({ kind: "plain", text: slashComment });

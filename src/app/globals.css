@@ -292,6 +292,11 @@ code {
   background: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 
+/* 코드 글꼴이 <=, !=, ++를 한 글자로 합치지 않게 한다. 학습자가 입력할 글자가 그대로 보여야 한다. */
+:where(code, pre, .font-mono, .cm-editor) {
+  font-variant-ligatures: none;
+}
+
 /* 문장 속 코드만(코드 블록의 pre > code는 제외) */
 .prose-week :where(:not(pre) > code) {
   background: var(--surface-card-2);

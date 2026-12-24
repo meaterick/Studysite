@@ -240,7 +240,9 @@ async function handleTask(data) {
       }
       postMessage({ id, type: "status", status: "running" });
       const globals = getNamespace(pyodide, ns);
-      const result = await pyodide.runPythonAsync(code, globals ? { globals } : undefined);
+      // 실행마다 파일 이름을 달리 주면, 오류가 났을 때 그 줄의 코드와 틀린 자리(~~^~~)가 트레이스백에 함께 나온다.
+      // 앞 셀에서 만든 함수가 틀려도 그 셀의 코드가 보인다. 화면에는 main.py로 적는다(src/lib/pyDiagnostics.ts).
+      const result = await pyodide.runPythonAsync(code, { ...(globals && { globals }), filename: `main-${id}.py` });
       let repr;
       if (result !== undefined && result !== null) {
         repr = String(result);

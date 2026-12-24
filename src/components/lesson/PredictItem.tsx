@@ -3,8 +3,8 @@
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import CellOutputs from "@/components/assignment/CellOutputs";
-import type { NotebookOutput } from "@/lib/notebook";
-import { resetNamespace, runPython } from "@/lib/pyRunner";
+import type { CodeLang } from "@/content/types";
+import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
 import { answerPredict, revealPredict, type PredictResult } from "@/lib/studyActions";
 import { predictKey } from "@/lib/progressIds";
 import { useProgressItem } from "@/components/progress/ProgressStore";
@@ -27,6 +27,7 @@ export interface PredictState {
 export default function PredictItem({
   lessonId,
   itemKey,
+  lang = "python",
   label,
   question,
   code,
@@ -38,6 +39,7 @@ export default function PredictItem({
 }: {
   lessonId: string;
   itemKey: string;
+  lang?: CodeLang;
   label: string;
   question: ReactNode;
   code: string;
@@ -61,7 +63,7 @@ export default function PredictItem({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
-  const [outputs, setOutputs] = useState<NotebookOutput[]>([]);
+  const { status, outputs, run } = useCodeRun(CODE_RUNTIMES[lang]);
   const solved = !!state?.correct && !retrying;
   const revealed = !retrying && (solved || !!state?.revealed);
 
@@ -150,24 +152,7 @@ export default function PredictItem({
 
   const runCode = async () => {
     setRunning(true);
-    const collected: NotebookOutput[] = [];
-    setOutputs([]);
-    const ns = `predict:${lessonId}/${itemKey}`;
-    await resetNamespace(ns);
-    const res = await runPython(
-      code,
-      {
-        onStream: (name, text) => {
-          const last = collected[collected.length - 1];
-          if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
-          else collected.push({ type: "stream", name, text });
-          setOutputs([...collected]);
-        },
-      },
-      { ns, timeoutMs: 20_000 }
-    );
-    if (!res.ok) collected.push({ type: "error", text: res.error ?? "오류" });
-    setOutputs([...collected]);
+    await run(code, { ns: `predict:${lessonId}/${itemKey}`, fresh: true });
     setRunning(false);
   };
 
@@ -216,7 +201,7 @@ export default function PredictItem({
         )}
       </div>
 
-      <CodeBlock lang="python" code={code} />
+      <CodeBlock lang={lang} label={CODE_RUNTIMES[lang].label} code={code} />
 
       <label htmlFor={`predict-${lessonId}-${itemKey}`} className="mt-3.5 block text-xs font-medium text-ink-muted">
         예상 출력
@@ -286,7 +271,7 @@ export default function PredictItem({
                 {running ? "실행 중…" : "실행"}
               </button>
             </div>
-            <CellOutputs outputs={outputs} status={running && outputs.length === 0 ? "실행 중…" : null} />
+            <CellOutputs outputs={outputs} status={status} />
           </div>
         </div>
       )}

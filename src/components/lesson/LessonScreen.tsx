@@ -239,6 +239,7 @@ export default async function LessonScreen({
                             key={p.key}
                             lessonId={lesson.id}
                             itemKey={p.key}
+                            lang={p.lang}
                             label={`예측 ${i + 1}`}
                             question={<Inline text={p.question ?? "출력 결과를 예측해 적으십시오."} />}
                             code={p.code}

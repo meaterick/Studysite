@@ -2,6 +2,8 @@
 // 만든 프로그램은 기존 Pyodide 워커(public/pyodide-worker.js)에서 runPython으로 실행하므로
 // 학습자 코드는 브라우저 밖으로 나가지 않는다. 이 파일은 React·Node 의존성이 없어
 // 화면 컴포넌트와 로컬 검증 스크립트(scripts/content/check-labs.ts)가 함께 쓴다.
+import { LAB_FEEDBACK_PY } from "./labFeedback";
+import { explainPythonError } from "./pyDiagnostics";
 
 export interface LabTestResult {
   name: string;
@@ -12,8 +14,9 @@ export interface LabTestResult {
 export interface LabGradeReport {
   /** 학습자 코드가 출력한 내용 */
   stdout: string;
-  /** 학습자 코드 실행 중 오류(문법 오류 포함). 있으면 채점 항목을 실행하지 않는다. */
+  /** 코드를 시작하지도 못한 오류(Python 문법 오류, C 컴파일 오류). 있으면 채점 항목을 실행하지 않는다. */
   error: string | null;
+  /** 코드가 실행 도중에 멈췄으면 그 오류가 첫 항목으로 들어간다. */
   tests: LabTestResult[];
 }
 
@@ -102,18 +105,29 @@ def __aegis_lab_grade(src, tests):
     except SyntaxError as e:
         report["error"] = f"SyntaxError: {e.msg} ({e.lineno}번째 줄)"
         return json.dumps(report, ensure_ascii=False)
+
+    def where_in(e):
+        """오류가 난 학습자 코드의 줄 번호"""
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<내 코드>"]
+        return f" ({frames[-1].lineno}번째 줄)" if frames else ""
+
+    results = report["tests"]
     try:
         with contextlib.redirect_stdout(out):
             exec(code, ns)
     except BaseException as e:
-        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<내 코드>"]
-        where = f" ({frames[-1].lineno}번째 줄)" if frames else ""
-        report["error"] = f"{type(e).__name__}: {e}{where}"
+        # 도중에 멈춰도 그때까지 만든 함수와 변수는 채점한다. TODO를 일부만 채운 사람도 어디까지 맞았는지 볼 수 있다.
+        results.append({"name": "코드가 끝까지 실행된다", "ok": False, "message": f"{type(e).__name__}: {e}{where_in(e)}"})
+    stopped = bool(results)
     report["stdout"] = out.getvalue()[-6000:]
-    if report["error"]:
-        return json.dumps(report, ensure_ascii=False)
+    prepare = __aegis_feedback(ns)
 
-    results = report["tests"]
+    def checking(e):
+        """학습자 코드 밖에서 난 오류면 그때 확인하던 채점 코드 한 줄"""
+        frames = traceback.extract_tb(e.__traceback__)
+        mine = [f for f in frames if f.filename == "<내 코드>"]
+        lines = [f.lineno for f in frames if f.filename == "<채점 코드>"]
+        return tests.split("\\n")[lines[-1] - 1].strip() if lines and not mine else None
 
     def test(name):
         def run(fn):
@@ -124,7 +138,10 @@ def __aegis_lab_grade(src, tests):
             except AssertionError as e:
                 results.append({"name": name, "ok": False, "message": str(e) or "기대한 결과와 다릅니다."})
             except BaseException as e:
-                results.append({"name": name, "ok": False, "message": f"{type(e).__name__}: {e}"})
+                if stopped and isinstance(e, NameError) and not where_in(e):
+                    results.append({"name": name, "ok": False, "message": "코드가 앞에서 멈춰 확인하지 못했습니다."})
+                else:
+                    results.append({"name": name, "ok": False, "message": f"{type(e).__name__}: {e}{where_in(e)}", "check": checking(e)})
             return fn
         return run
 
@@ -136,28 +153,58 @@ def __aegis_lab_grade(src, tests):
             return len(a) == len(b) and all(approx(x, y, tol) for x, y in zip(a, b))
         return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
 
+    def rerun(**given):
+        """주어진 값만 바꾸어 학습자 코드를 처음부터 다시 실행하고 그때의 변수들을 돌려준다. 값을 그냥 적어 넣은 답을 걸러 낸다."""
+        import ast
+        tree, left = ast.parse(src), dict(given)
+        again = {"__name__": "__main__"}
+        for node in tree.body:
+            name = node.targets[0].id if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) else None
+            if name in left:
+                again[f"__given_{name}__"] = left.pop(name)
+                node.value = ast.copy_location(ast.Name(f"__given_{name}__", ast.Load()), node.value)
+        if left:
+            raise AssertionError(f"{', '.join(left)}에 값을 넣는 줄을 찾을 수 없습니다. 시작 코드에 있던 그 줄은 지우지 마십시오.")
+        with contextlib.redirect_stdout(_BoundedOut(4096)):
+            exec(compile(tree, "<내 코드>", "exec"), again)
+        return again
+
     scope = dict(ns)
-    scope.update(test=test, approx=approx, output=report["stdout"])
+    scope.update(test=test, approx=approx, rerun=rerun, output=report["stdout"])
     try:
-        exec(compile(tests, "<채점 코드>", "exec"), scope)
+        exec(prepare(tests, "<채점 코드>", scope), scope)
     except BaseException as e:
-        results.append({"name": "채점 코드 실행", "ok": False, "message": f"{type(e).__name__}: {e}"})
+        results.append({"name": "채점 코드 실행", "ok": False, "message": f"{type(e).__name__}: {e}{where_in(e)}"})
     return json.dumps(report, ensure_ascii=False)
 `;
 
+/** 채점 코드의 @test("이름")을 순서대로 읽는다. 채점하기 전에 통과 조건으로 보여 준다. */
+export function pythonTestNames(tests: string): string[] {
+  return [...tests.matchAll(/@test\(\s*(["'])((?:\\.|(?!\1).)*)\1\s*\)/g)].map((m) => m[2].replace(/\\(["'\\])/g, "$1"));
+}
+
 /** 학습자 코드를 빈 이름공간에서 실행한 뒤 채점 코드를 이어서 실행하고, 결과를 JSON 문자열로 돌려주는 프로그램 */
 export function buildGradeProgram(userCode: string, tests: string): string {
-  return `${importHints(userCode, tests)}${GRADE_HARNESS}
+  return `${importHints(userCode, tests)}${LAB_FEEDBACK_PY}${GRADE_HARNESS}
 __aegis_lab_grade(${pyString(userCode)}, ${pyString(tests)})
 `;
+}
+
+/** 오류 문장 아래에 그때 확인하던 채점 코드와 우리말 설명을 붙인다. */
+function withHelp(message: string, check?: string | null): string {
+  return [message, check && `확인하던 코드: ${check.length > 100 ? `${check.slice(0, 99)}…` : check}`, explainPythonError(message)].filter(Boolean).join("\n");
 }
 
 export function parseGradeReport(raw: string | undefined): LabGradeReport | null {
   if (!raw) return null;
   try {
-    const data = JSON.parse(raw) as LabGradeReport;
+    const data = JSON.parse(raw) as Omit<LabGradeReport, "tests"> & { tests: (LabTestResult & { check?: string | null })[] };
     if (!data || !Array.isArray(data.tests)) return null;
-    return { stdout: String(data.stdout ?? ""), error: data.error ? String(data.error) : null, tests: data.tests };
+    return {
+      stdout: String(data.stdout ?? ""),
+      error: data.error ? withHelp(String(data.error)) : null,
+      tests: data.tests.map(({ name, ok, message, check }) => ({ name, ok, ...(message && { message: withHelp(message, check) }) })),
+    };
   } catch {
     return null;
   }
@@ -169,12 +216,13 @@ def __aegis_assignment_tests(payload):
     tests = json.loads(payload)
     g = globals()
     g.pop("__aegis_assignment_tests", None)
+    prepare = g.pop("__aegis_feedback")(g)
     results = []
     for t in tests:
         scope = dict(g)
         try:
             with contextlib.redirect_stdout(io.StringIO()):
-                exec(compile(t["code"], "<자동 테스트>", "exec"), scope)
+                exec(prepare(t["code"], "<자동 테스트>", scope), scope)
             results.append({"id": t["id"], "ok": True})
         except AssertionError as e:
             results.append({"id": t["id"], "ok": False, "message": str(e) or "조건을 만족하지 않습니다."})
@@ -191,7 +239,7 @@ def __aegis_assignment_tests(payload):
  */
 export function buildAutoTestProgram(tests: { id: string; code: string }[]): string {
   const payload = JSON.stringify(tests.map((t) => ({ id: t.id, code: t.code })));
-  return `${importHints(...tests.map((t) => t.code))}${AUTOTEST_HARNESS}
+  return `${importHints(...tests.map((t) => t.code))}${LAB_FEEDBACK_PY}${AUTOTEST_HARNESS}
 __aegis_assignment_tests(${pyString(payload)})
 `;
 }
@@ -200,7 +248,8 @@ export function parseAutoTestResults(raw: string | undefined): AutoTestResult[] 
   if (!raw) return null;
   try {
     const data = JSON.parse(raw);
-    return Array.isArray(data) ? (data as AutoTestResult[]) : null;
+    if (!Array.isArray(data)) return null;
+    return (data as AutoTestResult[]).map((t) => (t.message ? { ...t, message: withHelp(t.message) } : t));
   } catch {
     return null;
   }

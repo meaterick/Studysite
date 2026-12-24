@@ -6,7 +6,7 @@
  *   2. 개념: 모든 개념이 각각 핵심 레슨 하나 이상에 연결되어 있는가, 선수 그래프에 순환이 없는가,
  *      기본 경로에서 선수 개념(과 requires로 적은 레슨)이 먼저 나오는가
  *   3. 레슨: 목표·쓰이는 곳·본문이 채워져 있는가, 확인 문제 수(핵심 4개 이상, 그 밖 2개 이상)와 선택지·정답·해설,
- *      코딩 실습(TODO·@test·모범 답안·힌트 2개 이상), 출력 예측, 서술형(모범답안·핵심 요소 2개 이상), 참고 자료 https
+ *      코딩 실습(TODO·채점 항목·모범 답안·힌트 2개 이상), 출력 예측, 서술형(모범답안·핵심 요소 2개 이상), 참고 자료 https
  *   4. 본문: 수식(LaTeX)이 유효한가, $...$ 밖의 날것 수식, 이미지 파일·종횡비, 다이어그램 id,
  *      [[lesson:id]] 참조 대상, "N주차" 같은 예전 일정 번호, 비유·구어체 표현(경고)
  *   5. 과제: 키·과제 단계·셀 id, 핵심 → 보충 → 심화 순서, 채점 기준 배점 합 = 만점, 자동 테스트·심화 문제
@@ -22,6 +22,8 @@ import { LEGACY_STAGE_LESSON, LEGACY_WEEK_ASSIGNMENT_MODULE } from "../../src/co
 import { parseMarkdown } from "../../src/content/markdown";
 import { TIER_ORDER } from "../../src/content/tiers";
 import { DIAGRAMS } from "../../src/components/diagrams";
+import { cTestNames } from "../../src/lib/cHarness";
+import { pythonTestNames } from "../../src/lib/labHarness";
 import type { AssignmentSource, Block, Exercise, Lesson, Module, TrackId } from "../../src/content/types";
 
 const ROOT = path.join(__dirname, "../..");
@@ -155,7 +157,9 @@ function checkExercise(e: Exercise, context: string) {
   if (!e.title.trim()) fail(`${context}: title이 비어 있음`);
   checkMarkdown(e.prompt, `${context} 문제`);
   if (!e.starter.includes("TODO")) fail(`${context}: 시작 코드에 TODO 표시가 없음`);
-  if (!/@test\(/.test(e.tests)) fail(`${context}: 채점 코드에 @test 항목이 없음`);
+  const names = e.lang === "c" ? cTestNames(e.tests) : pythonTestNames(e.tests);
+  if (names.length === 0) fail(`${context}: 채점 코드에 ${e.lang === "c" ? 'TEST("이름")' : "@test"} 항목이 없음`);
+  if (new Set(names).size !== names.length) fail(`${context}: 채점 항목 이름 중복`);
   if (!e.solution.trim()) fail(`${context}: 모범 답안이 비어 있음`);
   if (e.hints.length < 2) fail(`${context}: 힌트가 2개 미만`);
   e.hints.forEach((h) => checkInline(h, `${context} 힌트`));

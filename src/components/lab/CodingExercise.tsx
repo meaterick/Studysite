@@ -1,15 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import CellOutputs from "@/components/assignment/CellOutputs";
 import { useUserScope } from "@/components/UserScope";
 import { useProgressItem } from "@/components/progress/ProgressStore";
 import { exerciseKey } from "@/lib/progressIds";
 import { loadCellCode, resetCellCode, saveCellCode } from "@/lib/codeStore";
-import { forceStop, preloadPyodide, resetNamespace, runPython, type RunHandlers, type RunStatus } from "@/lib/pyRunner";
-import { buildGradeProgram, countTodos, parseGradeReport, type LabGradeReport } from "@/lib/labHarness";
+import type { CodeLang } from "@/content/types";
+import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
+import { isCCompilerReady, subscribeCCompilerReady } from "@/lib/cRunner";
+import { countTodos, type LabGradeReport, type LabTestResult } from "@/lib/labHarness";
 import type { NotebookOutput } from "@/lib/notebook";
 import { getExerciseSolution, recordExerciseGrade, recordExerciseHint } from "@/lib/labActions";
 import Icon from "@/components/Icon";
@@ -22,6 +24,9 @@ const LabEditor = dynamic(() => import("./LabEditor"), {
 export interface ExerciseView {
   /** 실습 전역 id("레슨id/키" 또는 "과제키/키") */
   id: string;
+  lang: CodeLang;
+  /** 건너뛰어도 되는 실습 */
+  optional?: boolean;
   title: string;
   /** 제목 위의 작은 표시(예: "실습 1", "심화 문제 2") */
   label?: string;
@@ -29,34 +34,74 @@ export interface ExerciseView {
   prompt: ReactNode;
   starter: string;
   tests: string;
-  /** 서버에서 렌더링한 단계별 힌트 */
-  hints: ReactNode[];
+  /** 서버에서 렌더링한 단계별 힌트. 정답 코드가 든 힌트에는 코드의 뼈대만 남긴 outline이 있다. */
+  hints: { full: ReactNode; outline?: ReactNode }[];
   state: { attempts: number; bestPassed: number; hintsUsed: number; passed: boolean };
   /** 잠겨 있으면 그 이유 */
   locked?: string;
 }
 
-const STATUS_TEXT: Record<RunStatus, string> = {
-  "loading-runtime": "Python 실행 환경을 준비하고 있습니다…",
-  "loading-packages": "패키지를 불러오고 있습니다…",
-  running: "실행 중…",
-};
+/** 정답 코드가 든 힌트는 뼈대를 먼저 보여 주고, 스스로 채워 본 뒤에 코드를 열게 한다. */
+function Hint({ order, hint, open }: { order: number; hint: ExerciseView["hints"][number]; open: boolean }) {
+  const [opened, setOpened] = useState(false);
+  const full = open || opened || !hint.outline;
+  return (
+    <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-body">
+      <p className="mb-1 text-[11px] font-semibold text-ink-muted">힌트 {order}</p>
+      <div>{full ? hint.full : hint.outline}</div>
+      {!full && (
+        <button type="button" onClick={() => setOpened(true)} className="btn btn-ghost btn-sm -ml-2.5 mt-1 text-xs">
+          코드까지 보기
+        </button>
+      )}
+    </div>
+  );
+}
 
-/** 실행이 이 시간을 넘기면 무한 루프로 보고 실행 환경을 다시 시작한다(패키지 로딩 시간은 제외). */
-const TIME_LIMIT_MS = 30_000;
-
-function countTests(tests: string): number {
-  return (tests.match(/@test\(/g) ?? []).length;
+/** 통과 조건. 채점하면 같은 자리에서 항목마다 결과로 바뀐다. */
+function Criteria({ names, results }: { names: string[]; results: LabTestResult[] | null }) {
+  const passed = results?.filter((t) => t.ok).length ?? 0;
+  // 틀린 항목이 여럿이면 앞에서부터 하나씩 고치도록 첫 항목만 눈에 띄게 한다.
+  const firstFailed = results?.findIndex((t) => !t.ok) ?? -1;
+  return (
+    <>
+      <p className={`text-xs font-semibold tabular-nums ${results && passed === results.length ? "text-[var(--status-good)]" : "text-ink"}`}>
+        {results ? `${passed}/${results.length} 통과` : "통과 조건"}
+      </p>
+      <ul className="mt-2 space-y-2 text-[13px]">
+        {(results ?? names.map((name): Partial<LabTestResult> & { name: string } => ({ name }))).map((t, i) => (
+          <li key={i} className={`flex items-start gap-2 ${t.ok ? "text-[var(--status-good)]" : i === firstFailed ? "text-ink" : "text-ink-secondary"}`}>
+            {t.ok === undefined ? (
+              <span aria-hidden className="mx-[4.5px] mt-[8px] h-1 w-1 shrink-0 rounded-full bg-[var(--text-muted)]" />
+            ) : (
+              <Icon name={t.ok ? "check" : "close"} size={13} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
+            )}
+            <div className="min-w-0">
+              {t.name}
+              {t.ok !== undefined && <span className="sr-only">{t.ok ? " (통과)" : " (미통과)"}</span>}
+              {t.message && (
+                <p className={`mt-0.5 whitespace-pre-wrap break-words font-mono text-xs ${i === firstFailed ? "text-[var(--status-critical)]" : "text-ink-muted"}`}>{t.message}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
 
 /**
- * 학습자가 TODO를 직접 채우는 실습 문제. 코드는 브라우저의 Pyodide에서만 실행된다.
- * 실행: 내 코드만 실행해 출력 확인 / 채점: 빈 이름공간에서 내 코드를 실행한 뒤 채점 코드로 검사.
+ * 학습자가 TODO를 직접 채우는 실습 문제. 코드는 브라우저에서만 실행된다.
+ * 실행: 내 코드만 실행해 출력 확인 / 채점: 내 코드를 새로 실행한 뒤 채점 코드로 검사.
  */
 export default function CodingExercise({ view }: { view: ExerciseView }) {
   const uid = useUserScope();
   const storeKey = `${uid}::lab:${view.id}`;
-  const total = countTests(view.tests);
+  const runtime = CODE_RUNTIMES[view.lang];
+  const testNames = useMemo(() => runtime.testNames(view.tests), [runtime, view.tests]);
+  const total = testNames.length;
+  const { status, setStatus, outputs, setOutputs, run } = useCodeRun(runtime);
+  const compilerReady = useSyncExternalStore(subscribeCCompilerReady, isCCompilerReady, () => true);
   const [progressEntry, updateProgress] = useProgressItem(exerciseKey(view.id), {
     done: view.state.passed,
     weak: false,
@@ -72,8 +117,6 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState<"run" | "grade" | null>(null);
-  const [status, setStatus] = useState<RunStatus | null>(null);
-  const [outputs, setOutputs] = useState<NotebookOutput[]>([]);
   const [report, setReport] = useState<LabGradeReport | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(view.state.attempts);
@@ -98,7 +141,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     };
   }, [storeKey, view.starter, setCode]);
 
-  // 화면 근처에 오면 편집기를 활성화하고 Pyodide를 미리 준비한다.
+  // 화면 근처에 오면 편집기를 활성화하고 실행 환경을 미리 준비한다.
   useEffect(() => {
     if (active || view.locked) return;
     const el = ref.current;
@@ -107,7 +150,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           setActive(true);
-          preloadPyodide();
+          runtime.prepareNear?.();
           io.disconnect();
         }
       },
@@ -115,20 +158,22 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [active, view.locked]);
+  }, [active, runtime, view.locked]);
 
   const dirtyRef = useRef(false);
   const onChange = useCallback(
     (next: string) => {
+      if (next === codeRef.current) return;
       setCode(next);
       dirtyRef.current = true;
+      runtime.prepareOnEdit?.();
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         dirtyRef.current = false;
         void saveCellCode(storeKey, next);
       }, 400);
     },
-    [storeKey, setCode]
+    [runtime, storeKey, setCode]
   );
 
   useEffect(() => {
@@ -144,51 +189,14 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     };
   }, [storeKey]);
 
-  const execute = useCallback(async (program: string, ns: string, onStream?: RunHandlers["onStream"]) => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let timedOut = false;
-    await resetNamespace(ns);
-    const res = await runPython(
-      program,
-      {
-        onStatus: (s) => {
-          setStatus(s);
-          if (s === "running" && !timer) {
-            timer = setTimeout(() => {
-              timedOut = true;
-              forceStop();
-            }, TIME_LIMIT_MS);
-          }
-        },
-        onStream,
-      },
-      { ns }
-    );
-    if (timer) clearTimeout(timer);
-    setStatus(null);
-    return { res, timedOut };
-  }, []);
-
   const handleRun = useCallback(async () => {
     if (busy) return;
     setBusy("run");
     setReport(null);
     setNotice(null);
-    const collected: NotebookOutput[] = [];
-    setOutputs([]);
-    const { res, timedOut } = await execute(codeRef.current, `lab-run:${view.id}`, (name, text) => {
-      const last = collected[collected.length - 1];
-      if (last && last.type === "stream" && last.name === name) last.text += `\n${text}`;
-      else collected.push({ type: "stream", name, text });
-      setOutputs([...collected]);
-    });
-    if (res.ok && res.result !== undefined) collected.push({ type: "result", text: res.result });
-    if (!res.ok) collected.push({ type: "error", text: res.error ?? "알 수 없는 오류가 발생했습니다." });
-    for (const img of res.images ?? []) collected.push({ type: "image", data: img });
-    setOutputs([...collected]);
-    if (timedOut) setNotice(`실행 시간이 ${TIME_LIMIT_MS / 1000}초를 넘어 중단했습니다. 반복문의 종료 조건을 확인하십시오.`);
+    await run(codeRef.current, { ns: `lab-run:${view.id}`, fresh: true });
     setBusy(null);
-  }, [busy, execute, view.id]);
+  }, [busy, run, view.id]);
 
   const handleGrade = useCallback(async () => {
     if (busy) return;
@@ -196,24 +204,22 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     setNotice(null);
     setOutputs([]);
     setReport(null);
-    const { res, timedOut } = await execute(buildGradeProgram(codeRef.current, view.tests), `lab-grade:${view.id}`);
-    const rep = res.ok ? parseGradeReport(res.result) : null;
+    const { report: rep, error, images } = await runtime.grade(codeRef.current, view.tests, setStatus);
+    setStatus(null);
     setBusy(null);
     if (!rep) {
-      setNotice(
-        timedOut
-          ? `채점 시간이 ${TIME_LIMIT_MS / 1000}초를 넘어 중단했습니다. 반복문의 종료 조건을 확인하십시오.`
-          : `채점을 마치지 못했습니다. ${res.error ?? ""}`
-      );
+      setNotice(error ?? "채점을 마치지 못했습니다. 다시 시도하십시오.");
       return;
     }
     setReport(rep);
     const out: NotebookOutput[] = [];
     if (rep.stdout) out.push({ type: "stream", name: "stdout", text: rep.stdout.replace(/\n$/, "") });
-    for (const img of res.images ?? []) out.push({ type: "image", data: img });
+    for (const img of images ?? []) out.push({ type: "image", data: img });
     setOutputs(out);
-    const ok = rep.error ? 0 : rep.tests.filter((t) => t.ok).length;
-    const solved = !rep.error && rep.tests.length > 0 && ok === rep.tests.length;
+    const good = rep.tests.filter((t) => t.ok).length;
+    const solved = good > 0 && good === rep.tests.length;
+    // 조건은 다 맞았지만 코드가 도중에 멈춘 경우는 통과가 아니다.
+    const ok = solved ? total : Math.min(good, total - 1);
     setAttempts((n) => n + 1);
     setBest((b) => Math.max(b, ok));
     if (solved) {
@@ -221,7 +227,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
       updateProgress({ done: true, weak: false, view: { passed: true } });
     }
     try {
-      const r = await recordExerciseGrade(view.id, ok, rep.tests.length || total);
+      const r = await recordExerciseGrade(view.id, ok, total);
       if (r && !r.ok) {
         setNotice(r.error);
       } else if (r?.ok && (r.firstPass || (r as { reward?: unknown }).reward) && typeof window !== "undefined") {
@@ -230,14 +236,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     } catch {
       setNotice("채점 결과를 서버에 기록하지 못했습니다. 결과는 이 화면에서만 보입니다.");
     }
-  }, [busy, execute, total, updateProgress, view.id, view.tests]);
-
-  const handleStop = () => {
-    forceStop();
-    setBusy(null);
-    setStatus(null);
-    setNotice("실행을 중단했습니다.");
-  };
+  }, [busy, runtime, setOutputs, setStatus, total, updateProgress, view.id, view.tests]);
 
   const handleReset = async () => {
     if (!confirm("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다.")) return;
@@ -271,7 +270,6 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   };
 
   const todos = countTodos(code);
-  const passedNow = report && !report.error ? report.tests.filter((t) => t.ok).length : 0;
 
   return (
     <article
@@ -287,6 +285,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {view.label && <span className="font-mono text-[11px] font-medium text-ink-muted">{view.label}</span>}
+            {view.optional && <span className="text-[11px] font-medium text-ink-muted">선택</span>}
             {passed ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-good)]" aria-live="polite">
                 <Icon name="check" size={13} strokeWidth={2.2} />
@@ -324,7 +323,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
             <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
                 <span className="font-mono text-[11px] text-ink-muted">
-                  Python
+                  {runtime.label}
                   {todos > 0 && (
                     <span className="ml-2 text-[var(--tier-advanced)]">· TODO {todos}</span>
                   )}
@@ -339,7 +338,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                     초기화
                   </button>
                   {busy ? (
-                    <button type="button" onClick={handleStop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
+                    <button type="button" onClick={runtime.stop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
                       중단
                     </button>
                   ) : (
@@ -369,14 +368,17 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                 </div>
               </div>
               {active && loaded ? (
-                <LabEditor value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
+                <LabEditor lang={view.lang} value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
               ) : (
                 <div onClick={() => setActive(true)} className="cursor-text">
-                  <CodeBlock lang="python" code={code} bare />
+                  <CodeBlock lang={view.lang} code={code} bare />
                 </div>
               )}
-              <CellOutputs outputs={outputs} status={status ? STATUS_TEXT[status] : null} />
+              <CellOutputs outputs={outputs} status={status} />
             </div>
+            {view.lang === "c" && !compilerReady && (
+              <p className="mt-2 text-xs text-ink-muted">처음 실행할 때 C 컴파일러(약 22MB)를 한 번 내려받습니다.</p>
+            )}
 
             {notice && (
               <p className="callout callout-warn mt-3.5" role="status">
@@ -384,46 +386,25 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               </p>
             )}
 
-            {report && (
-              <div className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
-                {report.error ? (
-                  <>
-                    <p className="font-medium text-[var(--status-critical)]">실행 오류로 채점을 마치지 못했습니다.</p>
-                    <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
-                  </>
-                ) : (
-                  <>
-                    <p className={`text-xs font-semibold tabular-nums ${passedNow === report.tests.length ? "text-[var(--status-good)]" : "text-ink"}`}>
-                      {passedNow}/{report.tests.length} 통과
-                    </p>
-                    <ul className="mt-2 space-y-1.5 text-[13px]">
-                      {report.tests.map((t, i) => (
-                        <li key={i} className={`flex items-start gap-2 ${t.ok ? "text-[var(--status-good)]" : "text-ink-secondary"}`}>
-                          <Icon name={t.ok ? "check" : "close"} size={13} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
-                          <span className="min-w-0">
-                            {t.name}
-                            <span className="sr-only">{t.ok ? " (통과)" : " (미통과)"}</span>
-                            {!t.ok && t.message && <span className="ml-1 font-mono text-xs text-[var(--status-critical)]"> — {t.message}</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-            )}
+            <div className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
+              {report?.error ? (
+                <>
+                  <p className="font-medium text-[var(--status-critical)]">{view.lang === "c" ? "컴파일" : "문법"} 오류가 있어 채점하지 못했습니다.</p>
+                  <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
+                </>
+              ) : (
+                <Criteria names={testNames} results={report?.tests ?? null} />
+              )}
+            </div>
 
             {(view.hints.length > 0 || canSeeSolution || solution !== null) && (
               <div className="mt-3.5 space-y-2.5">
                 {view.hints.slice(0, hintsShown).map((hint, i) => (
-                  <div key={i} className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-body">
-                    <p className="mb-1 text-[11px] font-semibold text-ink-muted">힌트 {i + 1}</p>
-                    <div>{hint}</div>
-                  </div>
+                  <Hint key={i} order={i + 1} hint={hint} open={passed} />
                 ))}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {hintsShown < view.hints.length && (
-                    <button type="button" onClick={showHint} className="btn btn-ghost btn-sm -ml-2 text-xs">
+                    <button type="button" onClick={showHint} className={`btn btn-sm text-xs ${report && !passed ? "btn-secondary" : "btn-ghost -ml-2"}`}>
                       {hintsShown === 0 ? "힌트 보기" : "다음 힌트"}
                       <span className="tabular-nums text-ink-muted">
                         {hintsShown + 1}/{view.hints.length}
@@ -443,7 +424,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                 {solution !== null && (
                   <div className="pt-1">
                     <p className="mb-1.5 text-xs font-medium text-ink-muted">모범 답안</p>
-                    <CodeBlock lang="python" code={solution} />
+                    <CodeBlock lang={view.lang} label={runtime.label} code={solution} />
                   </div>
                 )}
               </div>

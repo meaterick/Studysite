@@ -55,7 +55,7 @@ export function codeCellMinutes(code: string): number {
 /** 본문 분량·코드 셀·그림·문항 수로 예상 학습 시간을 계산한다(5분 단위, 최소 10분). */
 function estimateMinutes(blocks: Block[], lesson: LessonSource): number {
   const chars = blocks.reduce((sum, b) => sum + blockTextLength(b), 0);
-  const codeMinutes = blocks.reduce((sum, b) => sum + (b.type === "code" && (b.lang === "python" || b.lang === "py") ? codeCellMinutes(b.code) : 0), 0);
+  const codeMinutes = blocks.reduce((sum, b) => sum + (b.type === "code" && (b.lang === "python" || b.lang === "py" || b.lang === "c-run") ? codeCellMinutes(b.code) : 0), 0);
   const figures = blocks.filter((b) => b.type === "diagram" || b.type === "image").length;
   const raw =
     chars / READ_CHARS_PER_MINUTE +
@@ -63,7 +63,7 @@ function estimateMinutes(blocks: Block[], lesson: LessonSource): number {
     figures * 1.5 +
     lesson.checks.length +
     (lesson.experiment ? 5 : 0) +
-    (lesson.exercises?.length ?? 0) * 8 +
+    (lesson.exercises?.filter((e) => !e.optional).length ?? 0) * 8 +
     (lesson.predicts?.length ?? 0) * 2 +
     (lesson.descriptive?.length ?? 0) * 4;
   return Math.max(10, Math.round(raw / 5) * 5);

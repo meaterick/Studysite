@@ -4,6 +4,7 @@ import { parseMarkdown } from "@/content/markdown";
 import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
 import type { ExerciseView } from "@/components/lab/CodingExercise";
 import type { AutoTestView } from "@/components/lab/AutoTestPanel";
+import { hintOutline } from "./hintOutline";
 import type { LearningRecord } from "./learningStore";
 
 // 코딩 실습 콘텐츠를 화면용 데이터로 바꾼다. 문제 설명과 힌트는 신뢰할 수 있는 콘텐츠 문자열이라 서버에서
@@ -13,12 +14,17 @@ export function exerciseView(id: string, exercise: Exercise, record: LearningRec
   const state = record.exercises[id];
   return {
     id,
+    lang: exercise.lang ?? "python",
+    optional: exercise.optional,
     title: exercise.title,
     label,
     prompt: <BlocksRenderer blocks={parseMarkdown(exercise.prompt)} />,
     starter: exercise.starter,
     tests: exercise.tests,
-    hints: exercise.hints.map((h, i) => <Inline key={i} text={h} />),
+    hints: exercise.hints.map((hint) => {
+      const outline = hintOutline(hint, exercise.solution, exercise.starter);
+      return { full: <Inline text={hint} />, outline: outline === null ? undefined : <Inline text={outline} /> };
+    }),
     state: {
       attempts: state?.attempts ?? 0,
       bestPassed: state?.bestPassed ?? 0,
