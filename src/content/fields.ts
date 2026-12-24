@@ -34,6 +34,11 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyG
     topics: ["입문·2진수·16진수·GPIO", "비트 제어·MCU 메모리·C 포인터·MMIO", "인터럽트·타이머·PWM·ADC", "UART·SPI·I2C·RTOS·신뢰성"],
     studyGuide: "ES-1의 디지털 신호·LED·버튼 입문부터 위에서 차례대로 공부하십시오. 인터랙티브 실험에서 먼저 결과를 예상해 보고, 우측 확인 문제·출력 예측·Python 코딩 실습과 모듈 백지 복습으로 이해를 점검하십시오.",
   },
+  os: {
+    description: "프로그램 하나가 실행되는 과정에서 출발해, 운영체제가 CPU·메모리·저장 장치를 여러 프로그램에 나누어 주는 원리를 배웁니다. 각 알고리즘을 작은 숫자로 계산하고 Python으로 시뮬레이션합니다.",
+    topics: ["커널 모드·시스템 콜·인터럽트", "프로세스·스레드·CPU 스케줄링", "잠금·세마포어·교착 상태", "페이징·페이지 교체·파일 시스템"],
+    studyGuide: "OS-1의 시스템 콜과 인터럽트부터 순서대로 공부하십시오. 본문의 단계표를 손으로 따라 계산한 뒤 Python 코드로 검산하고, 브라우저 실험에서 값을 바꿔 결과가 달라지는 이유를 확인하십시오. C 언어나 리눅스를 써 본 적이 없어도 따라갈 수 있습니다.",
+  },
 };
 
 export function learningField(id: TrackId) {

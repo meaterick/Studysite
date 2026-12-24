@@ -1,40 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import DiagramFrame, { cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { Axes, linear, linePath } from "./chart";
-import { ControlRow, PresetButtons, Slider } from "./controls";
+import { ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider } from "./controls";
 
 const numFmt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
 const fmt = (value: number) => numFmt.format(value);
 const qty = (value: number, unit: string) => `${fmt(value)} ${unit}`;
 const toHex8 = (n: number) => "0x" + (n & 0xff).toString(16).toUpperCase().padStart(2, "0");
 const toBin8 = (n: number) => "0b" + (n & 0xff).toString(2).padStart(8, "0");
-
-function ExperimentPanel({ title, controls, children }: { title: string; controls: ReactNode; children: ReactNode }) {
-  return (
-    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
-      <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
-      <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
-        <ControlRow>{controls}</ControlRow>
-      </div>
-      <div className="space-y-4 px-4 py-4">{children}</div>
-    </figure>
-  );
-}
-
-function Measurements({ values }: { values: [label: string, value: string][] }) {
-  return (
-    <dl aria-live="polite" className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
-      {values.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-xs text-ink-muted">{label}</dt>
-          <dd className="mt-0.5 font-mono font-semibold tabular-nums text-ink">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 // ─── 0. 8비트 LED 이진수·16진수 전압 실험 ───────────────────────────────────
 

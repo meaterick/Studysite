@@ -460,4 +460,127 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ],
     ],
   },
+  "mini-os-simulator": {
+    "cpu-code": [
+      [
+        "    # TODO: 도착한 작업을 줄 세우고, 맨 앞 작업을 많아야 q만큼 실행하는 일을 되풀이합니다.",
+        `    while incoming or queue:
+        if not queue:
+            now = max(now, jobs[incoming[0]][0])
+        while incoming and jobs[incoming[0]][0] <= now:
+            queue.append(incoming.popleft())
+        name = queue.popleft()
+        if last not in (None, name):
+            now += switch
+        run = min(q, left[name])
+        slices.append((name, now, now + run))
+        now, left[name], last = now + run, left[name] - run, name
+        while incoming and jobs[incoming[0]][0] <= now:
+            queue.append(incoming.popleft())
+        if left[name]:
+            queue.append(name)`,
+      ],
+      [
+        '    # TODO: 작업마다 처음 시작한 시각과 마지막으로 끝난 시각을 구해 평균합니다.\n    return {"turnaround": 0.0, "response": 0.0, "cpu": 0.0}',
+        `    first, last = {}, {}
+    for name, start, end in slices:
+        first.setdefault(name, start)
+        last[name] = end
+    return {
+        "turnaround": sum(last[n] - jobs[n][0] for n in jobs) / len(jobs),
+        "response": sum(first[n] - jobs[n][0] for n in jobs) / len(jobs),
+        "cpu": sum(burst for _arrival, burst in jobs.values()) / slices[-1][2],
+    }`,
+      ],
+    ],
+    "memory-code": [
+      [
+        "        # TODO: 적중과 폴트를 처리해 프레임 번호를 구하고, 페이지를 맨 뒤로 옮깁니다.\n        frame = 0",
+        `        key = (pid, page)
+        if key in self.table:
+            frame = self.table.pop(key)
+        else:
+            self.faults += 1
+            if self.free:
+                frame = self.free.pop(0)
+            else:
+                victim = next(iter(self.table))
+                frame = self.table.pop(victim)
+                if victim in self.dirty:
+                    self.dirty.discard(victim)
+                    self.writebacks += 1
+        self.table[key] = frame
+        if write:
+            self.dirty.add(key)`,
+      ],
+      [
+        "        # TODO: 이 프로세스의 페이지를 표에서 지우고 프레임을 돌려줍니다.\n        pass",
+        `        for key in [k for k in self.table if k[0] == pid]:
+            self.free.append(self.table.pop(key))
+            self.dirty.discard(key)`,
+      ],
+    ],
+    "fs-code": [
+      [
+        "        # TODO: 빈 블록을 확인하고, 새 블록에 쓴 뒤 inode를 만들거나 고칩니다.\n        pass",
+        `        pieces = [text[i:i + self.block_size] for i in range(0, len(text), self.block_size)]
+        if len(pieces) > self.free():
+            raise OSError("빈 블록이 모자랍니다")
+        blocks = [i for i, content in enumerate(self.data) if content is None][:len(pieces)]
+        for block, piece in zip(blocks, pieces):
+            self.data[block] = piece
+        if name in self.names:
+            node = self.inodes[self.names[name]]
+            for block in node["blocks"]:
+                self.data[block] = None
+            node["size"], node["blocks"] = len(text), blocks
+        else:
+            self.names[name] = self.next_inode
+            self.inodes[self.next_inode] = {"size": len(text), "links": 1, "blocks": blocks}
+            self.next_inode += 1`,
+      ],
+      [
+        '        # TODO: 읽을 범위가 걸친 블록만 읽어 이어 붙인 뒤 잘라 냅니다.\n        return ""',
+        `        node = self.inodes[self.names[name]]
+        end = node["size"] if length is None else min(node["size"], offset + length)
+        if offset >= end:
+            return ""
+        first, last = offset // self.block_size, (end - 1) // self.block_size
+        blocks = node["blocks"][first:last + 1]
+        self.reads += len(blocks)
+        start = offset % self.block_size
+        return "".join(self.data[b] for b in blocks)[start:start + end - offset]`,
+      ],
+      [
+        "        # TODO: 같은 inode를 가리키는 이름을 만듭니다.\n        pass",
+        `        self.names[new] = self.names[old]
+        self.inodes[self.names[old]]["links"] += 1`,
+      ],
+      [
+        "        # TODO: 이름을 지우고, 링크 수가 0이면 블록과 inode를 비웁니다.\n        pass",
+        `        number = self.names.pop(name)
+        node = self.inodes[number]
+        node["links"] -= 1
+        if node["links"] == 0:
+            for block in node["blocks"]:
+                self.data[block] = None
+            del self.inodes[number]`,
+      ],
+    ],
+    "system-code": [
+      [
+        "    # TODO: 실행 구간마다 주소에 접근하고, 끝난 프로그램의 메모리를 돌려받고 기록을 남깁니다.",
+        `    jobs = {name: (arrival, len(refs)) for name, (arrival, refs) in programs.items()}
+    for name, start, end in round_robin(jobs, q):
+        refs, before = programs[name][1], memory.faults
+        for address in refs[done[name]: done[name] + end - start]:
+            memory.access(name, address)
+        done[name] += end - start
+        faults[name] += memory.faults - before
+        if done[name] == len(refs):
+            memory.release(name)
+            files.write(name + ".log", f"faults={faults[name]}")`,
+      ],
+    ],
+  },
 };

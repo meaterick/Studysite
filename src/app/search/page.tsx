@@ -17,7 +17,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
-      <PageHeader title="전체 검색" description="9개 분야의 모듈, 레슨, 핵심 개념과 용어를 한 번에 찾습니다." />
+      <PageHeader title="전체 검색" description={`${FIELDS.length}개 분야의 모듈, 레슨, 핵심 개념과 용어를 한 번에 찾습니다.`} />
 
       <form action="/search" method="get" className="mb-10 flex gap-2">
         <label htmlFor="catalog-search-input" className="sr-only">

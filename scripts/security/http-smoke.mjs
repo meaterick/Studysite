@@ -178,11 +178,14 @@ try {
   const fieldsHtml = await fieldsRes.text();
   assert.ok(fieldsHtml.includes("임베디드"), "public /fields lists embedded as 1st-class field");
   assert.ok(fieldsHtml.includes("전자기학"), "public /fields lists electromagnetism as 1st-class field");
+  assert.ok(fieldsHtml.includes("운영체제"), "public /fields lists operating systems as 1st-class field");
 
   const searchRes = await request("/api/search?q=UART");
   assert.equal(searchRes.status, 200);
   const searchJson = await searchRes.json();
   assert.ok(Array.isArray(searchJson.results) && searchJson.results.some((r) => r.href.includes("/learn/embedded/")), "search API returns embedded lesson");
+  const osSearch = await (await request(`/api/search?q=${encodeURIComponent("교착 상태")}`)).json();
+  assert.ok(osSearch.results.some((r) => r.href.includes("/learn/os/")), "search API returns operating systems lesson");
 
   // Unauthenticated access to private learning lessons and non-whitelisted images is blocked.
   assert.equal((await request("/learn/data/numpy/numpy-arrays")).status, 307);

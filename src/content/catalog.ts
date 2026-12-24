@@ -3,7 +3,7 @@ import { FIELD_MODULE_SLUGS } from "../lib/routes";
 import type { Lesson, Module, TrackId } from "./types";
 
 // 동등한 1급 평탄 학습 분야(Field) 카탈로그.
-// 기존 16주 부트캠프·optional/standalone 구분을 해체하고 모든 36개 모듈을 9개 동등 분야에 배치한다.
+// 기존 16주 부트캠프·optional/standalone 구분을 해체하고 모든 모듈을 동등한 분야에 하나씩 배치한다.
 
 export type FieldSlug =
   | "python"
@@ -14,7 +14,8 @@ export type FieldSlug =
   | "dl"
   | "llm"
   | "electromagnetism"
-  | "embedded";
+  | "embedded"
+  | "os";
 
 export interface FieldSpec {
   slug: FieldSlug;
@@ -149,6 +150,18 @@ const FIELD_SPECS: FieldSpec[] = [
     studyGuide: "전자회로나 C 경험이 없어도 ES-1의 디지털 신호·LED·버튼 입문부터 순서대로 따라갈 수 있습니다. 인터랙티브 실험에서 먼저 결과를 예상해 보고, 우측 확인 문제·출력 예측·Python 자동 채점 실습과 마지막 센서 노드 프로젝트로 마무리하십시오.",
     moduleSlugs: FIELD_MODULE_SLUGS.embedded,
   },
+  {
+    slug: "os",
+    code: "OS",
+    title: "운영체제",
+    summary: "시스템 콜·인터럽트에서 출발해 프로세스와 스레드, CPU 스케줄링, 동기화와 교착 상태, 페이징과 가상 메모리, 파일 시스템을 손계산과 시뮬레이션으로 배웁니다.",
+    description: "프로그램 하나가 실행되는 과정에서 출발해, 운영체제가 CPU·메모리·저장 장치를 여러 프로그램에 나누어 주는 방법을 익힙니다. 커널 모드와 시스템 콜, 프로세스와 스레드, 스케줄링 알고리즘, 경쟁 상태와 잠금, 페이징과 페이지 교체, 파일 시스템과 저널링을 작은 숫자로 계산하고 Python으로 직접 시뮬레이션합니다.",
+    topics: ["커널 · 시스템 콜 · 인터럽트", "프로세스 · 스레드 · 스케줄링", "동기화 · 교착 상태", "가상 메모리 · 파일 시스템"],
+    color: "var(--track-os)",
+    recommendedPrerequisites: ["python"],
+    studyGuide: "C 언어나 리눅스를 써 본 적이 없어도 OS-1의 시스템 콜·인터럽트부터 순서대로 따라갈 수 있습니다. 본문의 단계표를 손으로 계산한 뒤 Python 코드로 검산하고, 브라우저 실험에서 값을 바꿔 결과가 달라지는 이유를 확인하십시오. 마지막 모듈의 미니 운영체제 시뮬레이터에서 스케줄러·페이지 교체·파일 시스템을 하나로 묶어 마무리합니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS.os,
+  },
 ];
 
 function buildFields(): Field[] {
@@ -216,6 +229,7 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   extension: "dl",
   electromagnetism: "electromagnetism",
   embedded: "embedded",
+  os: "os",
 };
 
 /** 모듈이 분야 안에서 갖는 표시 번호 (예: "PY-1", "ES-3") */
