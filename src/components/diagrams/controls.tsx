@@ -86,3 +86,30 @@ export function PresetButtons<T extends string | number>({
 export function ControlRow({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-end gap-4">{children}</div>;
 }
+
+/** 조작 도구와 표·수치를 담는 실험 상자(SVG 그림이 없는 실험에 쓴다). */
+export function ExperimentPanel({ title, controls, children }: { title: string; controls: ReactNode; children: ReactNode }) {
+  return (
+    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+      <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
+      <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
+        <ControlRow>{controls}</ControlRow>
+      </div>
+      <div className="space-y-4 px-4 py-4">{children}</div>
+    </figure>
+  );
+}
+
+/** 실험의 측정값 목록. 값이 바뀌면 화면 낭독기가 읽는다. */
+export function Measurements({ values }: { values: [label: string, value: string][] }) {
+  return (
+    <dl aria-live="polite" className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+      {values.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-xs text-ink-muted">{label}</dt>
+          <dd className="mt-0.5 font-mono font-semibold tabular-nums text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

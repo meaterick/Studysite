@@ -104,7 +104,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
             주제 검색
           </Link>
           <Link href="/fields" className="btn btn-secondary btn-sm">
-            전체 9개 분야
+            전체 {FIELDS.length}개 분야
           </Link>
         </div>
       </div>
@@ -142,7 +142,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
           <div data-kong-perch="field" className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-card)] px-6 py-10 text-center">
             <p className="text-sm font-medium text-ink">아직 담아 둔 학습 분야가 없습니다.</p>
             <p className="mt-1.5 text-xs text-ink-muted">
-              아래 9개 분야 중 관심 있는 분야를 담거나 바로 첫 레슨을 열어 보세요. 모든 분야는 잠금 없이 동등하게 열려 있습니다.
+              아래 {FIELDS.length}개 분야 중 관심 있는 분야를 담거나 바로 첫 레슨을 열어 보세요. 모든 분야는 잠금 없이 동등하게 열려 있습니다.
             </p>
           </div>
         ) : (
@@ -282,14 +282,14 @@ function PublicLanding() {
             <span className="text-[var(--accent)]">마을을 지으며</span> 배우세요
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
-            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 콩이의 기운이 생기고, 그 기운으로 야생 숲에서 재료를 모아 나만의 마을을 마음대로 지어 갑니다.
+            Python, 수학, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제까지 {FIELDS.length}개 분야·{totalLessons}개 레슨이 잠금 없이 동등하게 열려 있습니다. 왼쪽에서 개념을 읽고 오른쪽에서 코드를 실행·채점할 때마다 콩이의 기운이 생기고, 그 기운으로 야생 숲에서 재료를 모아 나만의 마을을 마음대로 지어 갑니다.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/login" className="btn btn-primary btn-lg">
               Google로 시작하기
             </Link>
             <Link href="/fields" className="btn btn-secondary btn-lg">
-              9개 분야 둘러보기
+              {FIELDS.length}개 분야 둘러보기
             </Link>
           </div>
           <p className="mt-4 text-xs text-ink-muted">
@@ -340,8 +340,8 @@ function PublicLanding() {
       <section aria-label="핵심 학습 구조" className="mt-16 grid gap-4 sm:grid-cols-3">
         {[
           {
-            title: "9개 분야 완전 동등",
-            body: "필수/선택 계층이나 잠금 벽 없이 Python부터 전자기학·임베디드까지 원하는 분야를 자유롭게 선택해 시작합니다.",
+            title: `${FIELDS.length}개 분야 완전 동등`,
+            body: "필수/선택 계층이나 잠금 벽 없이 Python부터 임베디드·운영체제까지 원하는 분야를 자유롭게 선택해 시작합니다.",
           },
           {
             title: "2단 분할 통합 워크벤치",
@@ -359,7 +359,7 @@ function PublicLanding() {
         ))}
       </section>
 
-      {/* 9개 분야 공개 카탈로그 그리드 */}
+      {/* 전체 분야 공개 카탈로그 그리드 */}
       <section aria-labelledby="landing-fields-heading" className="mt-20">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
           <div>

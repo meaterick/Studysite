@@ -119,6 +119,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "os",
+    number: -1,
+    code: "OS",
+    title: "운영체제",
+    summary: "커널과 시스템 콜, 프로세스와 스레드, CPU 스케줄링, 동기화와 교착 상태, 가상 메모리, 파일 시스템.",
+    why: "모든 프로그램은 운영체제가 나누어 주는 CPU 시간과 메모리, 파일로 실행된다. 프로그램이 느려지거나 멈추고 데이터가 깨지는 원인을 찾으려면 스케줄링·동기화·페이징·파일 시스템의 동작을 알아야 한다.",
+    color: "var(--track-os)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));

@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
 import { FIELDS, fieldOfModule, unmappedModules } from "../../src/content/catalog";
+import { parseMarkdownUncached } from "../../src/content/markdown";
 import { searchCatalog } from "../../src/content/searchIndex";
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
+import { average, diskOrder, faultCount, headMovement, scheduleMetrics, simulateRace, simulateReplacement, simulateSchedule, type DiskAlgo, type Job, type ReplaceAlgo } from "../../src/components/diagrams/osSimulations";
 import { emptyRecord, readLessonState } from "../../src/lib/learningStore";
 import { MODULE_FIELD_MAP } from "../../src/lib/routes";
 import { canOpenLesson, moduleStatus } from "../../src/lib/study";
@@ -42,7 +44,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -139,6 +141,98 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   assert.deepEqual(prerequisites("response-time-analysis-edf"), ["realtime-scheduling-sync"]);
 });
 
+test("os has a beginner entry point, prerequisites that follow each module, and a hands-on experiment per module", () => {
+  assert.equal(learningField("os").standalone, true);
+  const modules = modulesOfTrack("os");
+  assert.deepEqual(
+    modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
+    [
+      ["os-foundations", ["os-role-resources", "kernel-mode-system-calls", "interrupts-timer-preemption"]],
+      ["processes-threads", ["process-states-context-switch", "process-creation-fork-exec", "threads-parallel-speedup"]],
+      ["cpu-scheduling", ["scheduling-metrics-sjf", "round-robin-priority", "mlfq-scheduler"]],
+      ["synchronization-deadlock", ["race-conditions-critical-section", "locks-mutex-spinlock", "semaphores-condition-variables", "deadlock-bankers"]],
+      ["memory-management", ["address-translation-fragmentation", "paging-tlb", "demand-paging-faults", "page-replacement-thrashing"]],
+      ["storage-file-systems", ["storage-io-disk-scheduling", "files-directories-inodes", "file-allocation-blocks", "crash-consistency-journaling"]],
+    ],
+  );
+  // 모듈 안에서는 바로 앞 핵심 레슨이 선수 레슨이다. 모듈의 첫 레슨은 바로 앞 모듈이 아니라 내용상 필요한 레슨을 가리킨다.
+  const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
+  for (const courseModule of modules) {
+    const core = courseModule.lessons.filter((l) => l.tier === "core");
+    for (const [index, lesson] of core.slice(1).entries()) assert.deepEqual(prerequisites(lesson.id), [core[index].id], lesson.id);
+  }
+  assert.deepEqual(modules.map((m) => prerequisites(m.lessons[0].id)), [
+    [],
+    ["interrupts-timer-preemption"],
+    ["process-states-context-switch"],
+    ["threads-parallel-speedup"],
+    ["process-creation-fork-exec"],
+    ["process-creation-fork-exec"],
+  ]);
+
+  const start = moduleStatus(modules[0], emptyRecord(), "lock");
+  assert.equal(start.currentLesson?.id, "os-role-resources");
+  assert.equal(canOpenLesson(start, "os-role-resources", false), true);
+
+  const record = emptyRecord();
+  for (const lesson of lessons) {
+    record.lessons[lesson.id] = { ...readLessonState(record, lesson.id), completedAt: "2026-12-24T00:00:00Z" };
+  }
+  for (const courseModule of modules) {
+    assert.ok(courseModule.checkpoint, courseModule.slug);
+    assert.ok(courseModule.lessons.some((lesson) => lesson.experiment), courseModule.slug);
+    assert.equal(moduleStatus(courseModule, record, "lock").coreDone, true, courseModule.slug);
+  }
+  assert.equal(modules.at(-1)?.assignment?.key, "mini-os-simulator");
+  assert.deepEqual(prerequisites("linux-process-observation"), ["threads-parallel-speedup"]);
+  assert.deepEqual(prerequisites("linux-fair-scheduling"), ["mlfq-scheduler"]);
+  assert.deepEqual(prerequisites("readers-writers-lock"), ["deadlock-bankers"]);
+  assert.deepEqual(prerequisites("multilevel-page-tables"), ["paging-tlb"]);
+  assert.deepEqual(prerequisites("virtualization-containers"), ["demand-paging-faults", "files-directories-inodes"]);
+});
+
+test("os experiments reproduce the textbook results quoted in the lessons", () => {
+  const wait = (jobs: Job[], algo: Parameters<typeof simulateSchedule>[1], quantum = 4) =>
+    average(scheduleMetrics(jobs, simulateSchedule(jobs, algo, quantum)).map((m) => m.waiting));
+  const convoy: Job[] = [{ id: "P1", arrival: 0, burst: 24 }, { id: "P2", arrival: 0, burst: 3 }, { id: "P3", arrival: 0, burst: 3 }];
+  assert.equal(wait(convoy, "FCFS"), 17);
+  assert.equal(wait(convoy, "SJF"), 3);
+  assert.ok(Math.abs(wait(convoy, "RR", 4) - 17 / 3) < 1e-9);
+  const arrivals: Job[] = [{ id: "P1", arrival: 0, burst: 8 }, { id: "P2", arrival: 1, burst: 4 }, { id: "P3", arrival: 2, burst: 9 }, { id: "P4", arrival: 3, burst: 5 }];
+  assert.equal(wait(arrivals, "SRTF"), 6.5);
+  assert.equal(wait(arrivals, "SJF"), 7.75);
+
+  const counter = (...args: Parameters<typeof simulateRace>) => simulateRace(...args).at(-1)?.counter;
+  assert.equal(counter("A가 끝난 뒤 B", false), 2);
+  assert.equal(counter("A가 읽은 직후 B로 전환", false), 1);
+  assert.equal(counter("한 단계씩 번갈아", false), 1);
+  for (const order of ["A가 끝난 뒤 B", "A가 읽은 직후 B로 전환", "한 단계씩 번갈아"] as const) assert.equal(counter(order, true), 2, order);
+
+  const faults = (refs: number[], frames: number) =>
+    (["FIFO", "LRU", "Clock", "OPT"] as ReplaceAlgo[]).map((algo) => faultCount(simulateReplacement(refs, frames, algo)));
+  const belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5];
+  assert.deepEqual(faults(belady, 3), [9, 10, 9, 7]);
+  assert.deepEqual(faults(belady, 4), [10, 8, 10, 6]);
+  assert.deepEqual(faults([7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1], 3), [15, 12, 14, 9]);
+
+  const requests = [98, 183, 37, 122, 14, 124, 65, 67];
+  const moved = (algo: DiskAlgo, upward: boolean) => headMovement(53, diskOrder(requests, 53, algo, upward));
+  assert.deepEqual([moved("FCFS", false), moved("SSTF", false), moved("SCAN", false), moved("SCAN", true), moved("C-LOOK", true)], [640, 236, 236, 331, 322]);
+});
+
+test("nested lists stay under their item and the outer numbering continues", () => {
+  assert.deepEqual(parseMarkdownUncached("1. a\n   - a1\n   - a2\n2. b\n3. c"), [
+    { type: "list", ordered: true, items: ["a"] },
+    { type: "list", ordered: false, items: ["a1", "a2"], nested: true },
+    { type: "list", ordered: true, items: ["b", "c"], start: 2 },
+  ]);
+  assert.deepEqual(parseMarkdownUncached("- a\n  - a1\n- b"), [
+    { type: "list", ordered: false, items: ["a"] },
+    { type: "list", ordered: false, items: ["a1"], nested: true },
+    { type: "list", ordered: false, items: ["b"] },
+  ]);
+});
+
 test("the Python track keeps only Python lessons; Git and Jupyter live in the standalone devtools track", () => {
   assert.equal(getModule("python-objects-tools")!.trackInfo.title, "Python");
   assert.equal(learningField("devtools").standalone, true);
@@ -216,8 +310,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 9-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 9);
+test("equal 10-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 10);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {
@@ -241,4 +335,7 @@ test("catalog search finds Korean and English topics across all fields", () => {
   assert.ok(backprop.some((hit) => hit.fieldSlug === "dl"), "finds DL backprop");
   const ohm = searchCatalog("옴의 법칙");
   assert.ok(ohm.some((hit) => hit.fieldSlug === "electromagnetism"), "finds electromagnetism Ohm's law");
+  for (const query of ["교착 상태", "TLB", "inode"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "os"), `finds an OS lesson for ${query}`);
+  }
 });

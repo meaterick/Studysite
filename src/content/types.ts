@@ -7,7 +7,8 @@ export type { Tier };
 export type Block =
   | { type: "heading"; level: 2 | 3; text: string; id?: string }
   | { type: "paragraph"; text: string }
-  | { type: "list"; ordered: boolean; items: string[] }
+  /** start: 1이 아닌 번호로 시작하는 목록(하위 목록 때문에 끊긴 뒤 이어질 때). nested: 앞 항목에 딸린 하위 목록 */
+  | { type: "list"; ordered: boolean; items: string[]; start?: number; nested?: boolean }
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "code"; lang?: string; code: string }
   | { type: "formula"; code: string }
@@ -21,7 +22,7 @@ export type CalloutTone = "info" | "warn" | "example" | "quote" | "tip" | "task"
 
 // ─── 커리큘럼 계층: 트랙 → 모듈 → 레슨 ────────────────────────────────────────
 
-export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded";
+export type TrackId = "intro" | "programming" | "math" | "data" | "ml" | "dl" | "genai" | "capstone" | "devtools" | "extension" | "electromagnetism" | "embedded" | "os";
 
 export interface Reference {
   title: string;

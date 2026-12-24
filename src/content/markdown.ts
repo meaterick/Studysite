@@ -19,6 +19,8 @@ export function parseMarkdown(source: string): Block[] {
   return blocks;
 }
 
+const isIndented = (line: string) => /^(?: {2,}|\t)/.test(line);
+
 export function parseMarkdownUncached(source: string): Block[] {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: Block[] = [];
@@ -176,13 +178,15 @@ export function parseMarkdownUncached(source: string): Block[] {
       continue;
     }
 
-    // Lists: unordered "- " or ordered "1. "
+    // Lists: unordered "- " or ordered "1. ". 두 칸 이상 들여 쓴 항목은 하위 목록으로 따로 묶는다.
     const isUnordered = /^-\s+/.test(trimmed);
     const isOrdered = /^\d+\.\s+/.test(trimmed);
     if (isUnordered || isOrdered) {
       flushParagraph();
+      const nested = isIndented(line);
+      const start = isOrdered ? parseInt(trimmed, 10) : 1;
       const items: string[] = [];
-      while (i < lines.length) {
+      while (i < lines.length && isIndented(lines[i]) === nested) {
         const t = lines[i].trim();
         if (isUnordered && /^-\s+/.test(t)) {
           items.push(t.replace(/^-\s+/, ""));
@@ -194,7 +198,7 @@ export function parseMarkdownUncached(source: string): Block[] {
           break;
         }
       }
-      blocks.push({ type: "list", ordered: isOrdered, items });
+      blocks.push({ type: "list", ordered: isOrdered, items, ...(start !== 1 && { start }), ...(nested && { nested }) });
       continue;
     }
 
