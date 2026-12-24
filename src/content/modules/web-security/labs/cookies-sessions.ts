@@ -162,7 +162,7 @@ console.log(sid, auth.user(sid));
     tests: js`
 const HOUR = 60 * MINUTE;
 const setup = () => {
-  let time = 1000;
+  let time = 1_750_000_000_000;      // 실제 Date.now()처럼 큰 수
   let n = 0;
   const auth = createAuth({ check: (name, password) => ({ minji: "1234", junho: "abcd" })[name] === password, now: () => time, newId: () => "id" + ++n });
   return { auth, pass: (ms) => { time += ms; } };

@@ -207,7 +207,7 @@ test("Cart: 합계와 비었을 때", () => {
   const full = Cart({ items: [{ product: { price: 9000 }, count: 1 }, { product: { price: 12000 }, count: 2 }] });
   equal(find(full, ".total")?.textContent, "합계 33,000원", "9,000원짜리 하나와 12,000원짜리 둘을 담았을 때 .total의 글입니다.");
   const empty = Cart({ items: [] });
-  ok(find(empty, ".empty"), "비었을 때 .empty가 없습니다.");
+  equal(find(empty, ".empty")?.textContent, "장바구니가 비었습니다", "비었을 때 .empty의 글입니다.");
   ok(!find(empty, ".total"), "비었을 때 .total이 남아 있습니다.");
 });
 

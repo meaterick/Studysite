@@ -49,6 +49,7 @@ const items = (selector) => $$(selector).map(text);
 test("header: 사이트 이름과 메뉴 목록이 있다", () => {
   ok(text("header").includes("부엌 노트"), "header 안에 사이트 이름이 없습니다.");
   equal(items("header nav ul > li a"), ["홈", "요리법"], "메뉴는 nav 안의 ul과 li로 만듭니다.");
+  equal($$("header nav a").map((a) => a.getAttribute("href")), ["/", "/recipes"], "메뉴의 링크가 가리키는 주소입니다.");
 });
 
 test("main: 하나만 쓰고 그 안에 article이 있다", () => {

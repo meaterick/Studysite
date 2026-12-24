@@ -30,7 +30,7 @@ for (const card of cards) {
 `,
     page: {
       html: `<p id="summary"></p>
-<div class="card" data-stock="12"><strong>머그컵</strong> <span class="stock"></span> <button>담기</button></div>
+<div class="card" data-stock="4"><strong>머그컵</strong> <span class="stock"></span> <button>담기</button></div>
 <div class="card" data-stock="2"><strong>접시</strong> <span class="stock"></span> <button>담기</button></div>
 <div class="card" data-stock="0"><strong>주전자</strong> <span class="stock"></span> <button>담기</button></div>
 <div class="card" data-stock="3"><strong>숟가락</strong> <span class="stock"></span> <button>담기</button></div>
@@ -122,7 +122,7 @@ document.querySelector("#summary").textContent = \`상품 \${cards.length}개 �
 `,
     starter: js`
 const reviews = [
-  { name: "민지", stars: 5, body: "손잡이가 편합니다." },
+  { name: "민지", stars: 3, body: "손잡이가 편합니다." },
   { name: "준호", stars: 2, body: "생각보다 작아요." },
   { name: "서연", stars: 4, body: "<b>강력</b> 추천" },
 ];
@@ -167,7 +167,7 @@ test("후기의 글이 적은 그대로 보인다", () => {
 });
 
 test("별점이 2 이하이면 low가 붙는다", () => {
-  equal($$("#reviews > li").map((li) => li.classList.contains("low")), [false, true, false], "위에서부터 low 클래스가 있는지 적은 값입니다.");
+  equal($$("#reviews > li").map((li) => li.classList.contains("low")), [false, true, false], "위에서부터 low 클래스가 있는지 적은 값입니다. 별점은 4, 2, 3입니다.");
 });
 `,
     hints: [
@@ -177,7 +177,7 @@ test("별점이 2 이하이면 low가 붙는다", () => {
     ],
     solution: js`
 const reviews = [
-  { name: "민지", stars: 5, body: "손잡이가 편합니다." },
+  { name: "민지", stars: 3, body: "손잡이가 편합니다." },
   { name: "준호", stars: 2, body: "생각보다 작아요." },
   { name: "서연", stars: 4, body: "<b>강력</b> 추천" },
 ];

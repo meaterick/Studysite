@@ -66,6 +66,7 @@ test("처음 화면: 할 일마다 li를 하나씩 그린다", () => {
   equal(texts(), ["장보기", "운동하기", "책 읽기"]);
   equal($$("#todos > li").map((li) => li.dataset.id), ["1", "2", "3"], "li의 data-id를 차례로 적은 값입니다.");
   equal($$("#todos > li").map((li) => li.classList.contains("done")), [false, true, false], "li에 done이 있는지 차례로 적은 값입니다.");
+  equal($$(row(1) + " button").map(text), ["완료", "삭제"], "첫 할 일에 있는 버튼의 글입니다.");
   equal(text("#left"), "2개 남음");
 });
 

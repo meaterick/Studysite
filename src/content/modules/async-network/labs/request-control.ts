@@ -6,7 +6,7 @@ export default defineExercises([
     lang: "javascript",
     title: "마지막 검색어의 결과만 남기기",
     prompt: md`
-입력하는 동안 결과를 보여 주는 검색을 완성합니다. 주소는 \`GET /api/search?q=검색어\`이고, 답은 낱말의 배열입니다.
+입력하는 동안 결과를 보여 주는 검색을 완성합니다. 주소는 \`GET /api/search?q=검색어\`이고, 답은 낱말의 배열입니다. 검색어에 \`&\`나 \`#\`이 있어도 그대로 전해져야 합니다.
 
 - 입력이 멈추고 **200밀리초가 지나면** 한 번만 보냅니다.
 - 결과는 \`#results\`에 낱말마다 \`<li>\` 하나로, 수는 \`#status\`에 \`2개\`처럼 씁니다.
@@ -56,6 +56,13 @@ test("멈추고 200밀리초 뒤에 한 번만 보낸다", async () => {
   equal(sent(), [], "마지막 글자를 치고 199밀리초까지 보낸 검색어입니다.");
   await clock.tick(1);
   equal(sent(), ["가위바"], "200밀리초가 지난 뒤 보낸 검색어입니다.");
+});
+
+test("검색어의 &와 #도 그대로 전한다", async () => {
+  clock.start();
+  await type("#q", "C# & 웹");
+  await clock.tick(1000);
+  equal(sent(), ["C# & 웹"], "서버가 받은 검색어입니다.");
 });
 
 test("결과와 수를 보여 준다", async () => {
@@ -113,7 +120,7 @@ test("비우면 기다리던 검색과 보낸 요청도 나타나지 않는다",
 
 test("실패하면 알린다", async () => {
   clock.start();
-  server.on("GET /api/search", { status: 500, json: { error: "점검 중" } });
+  server.on("GET /api/search", { status: 500, json: [] });
   await type("#q", "가위");
   await clock.tick(1000);
   equal(text("#status"), "검색하지 못했습니다", "서버가 500으로 답한 경우입니다.");

@@ -167,6 +167,7 @@ test("입력한 글이 들어 있는 항목만 보인다", async () => {
 test("영문은 대소문자를 구분하지 않는다", async () => {
   await type("#q", "KIM");
   equal(shown(), ["Kim Minho"], "'KIM'을 입력한 뒤 보이는 항목입니다.");
+  equal(text("#result"), "1명", "'KIM'을 입력한 뒤입니다.");
 });
 
 test("앞뒤의 빈칸은 무시한다", async () => {

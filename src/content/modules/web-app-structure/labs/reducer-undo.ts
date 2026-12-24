@@ -47,9 +47,11 @@ test("added: 없으면 넣고 있으면 늘린다", () => {
   equal(counts(cartReducer(start(), { type: "added", product: { id: 1, name: "머그컵", price: 9000 } })), [[1, 3], [2, 1]], "있던 상품을 넣은 뒤의 [id, 수량]입니다.");
 });
 
-test("countChanged: 수량을 바꾸고 0이면 뺀다", () => {
+test("countChanged: 수량을 바꾸고 0 이하이면 뺀다", () => {
   equal(counts(cartReducer(start(), { type: "countChanged", id: 2, count: 5 })), [[1, 2], [2, 5]]);
+  equal(counts(cartReducer(start(), { type: "countChanged", id: 1, count: 1 })), [[1, 1], [2, 1]], "수량을 1로 바꾼 뒤입니다.");
   equal(counts(cartReducer(start(), { type: "countChanged", id: 1, count: 0 })), [[2, 1]], "수량을 0으로 바꾼 뒤입니다.");
+  equal(counts(cartReducer(start(), { type: "countChanged", id: 1, count: -1 })), [[2, 1]], "수량을 -1로 바꾼 뒤입니다.");
 });
 
 test("removed와 cleared", () => {

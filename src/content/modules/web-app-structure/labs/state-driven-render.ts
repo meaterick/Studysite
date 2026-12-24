@@ -75,6 +75,7 @@ test("필터: 맞는 할 일만 보이고 남은 수는 그대로다", async () 
   equal(items(), ["장보기", "책 읽기"], "남은 일을 고른 뒤입니다.");
   await filter("done");
   equal(items(), ["운동하기"], "끝낸 일을 고른 뒤입니다.");
+  ok(!visible("#empty"), "할 일이 하나 보이는데 안내도 보입니다.");
   equal(text("#left"), "2개 남음", "끝낸 일을 보고 있을 때의 #left입니다.");
   equal(pressed(), ["false", "false", "true"], "끝낸 일을 고른 뒤 필터 버튼의 aria-pressed입니다.");
 });

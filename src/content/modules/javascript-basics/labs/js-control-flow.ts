@@ -30,6 +30,7 @@ console.log(shippingFee(50000, "제주"));
     tests: js`
 test("shippingFee: 기본 배송비는 3,000원", () => {
   equal(shippingFee(12000, "서울"), 3000);
+  equal(shippingFee(1, "서울"), 3000, "1원어치 주문입니다.");
 });
 
 test("shippingFee: 50,000원부터 무료", () => {

@@ -12,7 +12,7 @@ export default defineExercises([
 
 - \`text\`는 \`'{"theme":"dark","fontSize":18}'\` 같은 JSON 글입니다. 저장한 적이 없으면 \`null\`입니다.
 - 기본값은 \`{ theme: "light", fontSize: 16 }\`입니다. 저장된 값에 없는 속성은 기본값으로 채웁니다.
-- JSON으로 읽을 수 없거나, 읽은 결과가 객체가 아니면(\`5\`, \`null\`, \`[1]\`) 기본값을 그대로 돌려줍니다.
+- JSON으로 읽을 수 없거나, 읽은 결과가 객체가 아니면(\`5\`, \`"dark"\`, \`null\`, \`[1]\`) 기본값을 그대로 돌려줍니다.
 - 이 함수는 **어떤 글을 받아도 오류를 던지지 않습니다.**
 `,
     starter: js`
@@ -47,6 +47,7 @@ test("readSettings: 저장한 적이 없으면 기본값", () => {
 
 test("readSettings: 객체가 아닌 JSON이면 기본값", () => {
   equal(readSettings("5"), { theme: "light", fontSize: 16 }, "글이 5입니다.");
+  equal(readSettings('"dark"'), { theme: "light", fontSize: 16 }, '글이 "dark"입니다.');
   equal(readSettings("null"), { theme: "light", fontSize: 16 }, "글이 null입니다.");
   equal(readSettings("[1]"), { theme: "light", fontSize: 16 }, "글이 [1]입니다.");
 });

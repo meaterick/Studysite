@@ -406,12 +406,15 @@ export const JS_HARNESS = String.raw`
     G.addEventListener("unhandledrejection", (event) => { event.preventDefault(); uncaught(event.reason); });
     if (!PAGE) return;
     // 연습 화면은 다른 주소로 이동하지 않는다. 이동하려 했다는 사실만 알린다.
-    G.addEventListener("submit", (event) => {
+    const submitted = (event) => {
       if (event.defaultPrevented) return;
       event.preventDefault();
       left = true;
       if (!grading) out("[폼 제출] 실제 페이지였다면 새 주소로 이동하면서 화면이 새로 열립니다. 이동을 막으려면 event.preventDefault()를 부릅니다.");
-    });
+    };
+    G.addEventListener("submit", submitted);
+    // stopPropagation()을 부르면 위의 함수까지 오지 않지만 제출이 막힌 것은 아니다. 이벤트가 모두 끝난 뒤에 확인한다.
+    G.addEventListener("submit", (event) => native.setTimeout(submitted, 0, event), true);
     G.addEventListener("click", (event) => {
       const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
       const href = link ? link.getAttribute("href").trim() : "";

@@ -33,7 +33,7 @@ export default defineExercises([
 `,
     page: {
       html: `<header class="bar">
-  <strong class="name">예제 상점</strong>
+  <strong class="name" style="font-size: 28px">예제 상점</strong>
   <ul class="menu">
     <li>새 상품</li>
     <li>할인</li>
@@ -43,7 +43,8 @@ export default defineExercises([
 </header>`,
     },
     tests: js`
-const middle = (selector) => { const b = box(selector); return (b.top + b.bottom) / 2; };
+// 요소가 막대의 높이만큼 늘어나도 글의 위치로 확인한다.
+const middle = (selector) => { const range = document.createRange(); range.selectNodeContents($(selector)); const b = range.getBoundingClientRect(); return (b.top + b.bottom) / 2; };
 
 test("한 줄에 놓이고 세로로 가운데가 맞는다", async () => {
   await resize(700);
