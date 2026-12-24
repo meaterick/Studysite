@@ -22,6 +22,8 @@ import { explainPythonError, readableTraceback } from "../../src/lib/pyDiagnosti
 const LESSONS = MODULES.flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m })));
 const labsOf = (lesson: Lesson, lang: "c" | "python") => (lesson.exercises ?? []).filter((e) => (e.lang ?? "python") === lang);
 const FIRST_C_LESSON = "c-language-basics";
+/** C 언어 분야는 다른 분야를 거치지 않고 시작한다. */
+const firstCLesson = (track: string) => (track === "c" ? "c-compile-run" : FIRST_C_LESSON);
 
 /** 선수 레슨을 끝까지 따라가 모은 id */
 function allPrerequisites(id: string, seen = new Set<string>()): Set<string> {
@@ -39,7 +41,7 @@ test("required C labs come after the first C lesson, and fields that promise no 
   for (const { lesson, module } of withC) {
     const required = labsOf(lesson, "c").filter((e) => !e.optional);
     if (module.track === "os") assert.equal(required.length, 0, `${lesson.id}: the OS field does not require C`);
-    else if (required.length && lesson.id !== FIRST_C_LESSON) assert.ok(allPrerequisites(lesson.id).has(FIRST_C_LESSON) || lesson.tier !== "core", lesson.id);
+    else if (required.length && lesson.id !== firstCLesson(module.track)) assert.ok(allPrerequisites(lesson.id).has(firstCLesson(module.track)) || lesson.tier !== "core", lesson.id);
     // C를 처음 보는 사람이 어디서 배우는지 알 수 있어야 한다.
     if (module.track === "os") for (const e of labsOf(lesson, "c")) assert.match(e.prompt, new RegExp(`\\(/learn/embedded/[\\w-]+/${FIRST_C_LESSON}\\)`), `${lesson.id}/${e.key}`);
   }
@@ -131,7 +133,7 @@ test("clang diagnostics are placed in the learner's file and explained in Korean
   assert.deepEqual(found.map((d) => [d.severity, d.file, d.line]), [["error", C_ANSWER_FILE, 4], ["warning", C_ANSWER_FILE, 9], ["error", "", 0]]);
   assert.equal(explainCDiagnostic(found[0]), "문장 끝에 세미콜론(;)이 빠졌습니다.");
   assert.ok(explainCDiagnostic(found[1])!.includes("300 → 44"));
-  assert.ok(explainCDiagnostic(found[2])!.includes("'blink'의 본문이 없습니다"));
+  assert.ok(explainCDiagnostic(found[2])!.includes("'blink'의 정의가 없습니다"));
   const shown = formatCDiagnostic(found[0], [C_ANSWER_FILE]).split("\n");
   assert.equal(shown[0], "4번째 줄: 문장 끝에 세미콜론(;)이 빠졌습니다.");
   assert.equal(shown[1], '    printf("LED 준비 완료\\n")');
@@ -141,7 +143,7 @@ test("clang diagnostics are placed in the learner's file and explained in Korean
 test("a C program is built from the learner's file, with line numbers that match the editor", () => {
   const code = "int twice(int x) { return x * 2; }\nint main(void) { return 0; }\n";
   const files = splitCFiles(code);
-  assert.ok(buildCRun(files).files[C_ANSWER_FILE].startsWith(`#line 1 "${C_ANSWER_FILE}"\n${code}`));
+  assert.ok(buildCRun(files).files[C_ANSWER_FILE].startsWith(code));
   // 파일이 하나면 채점 코드를 그 뒤에 붙여, 채점 코드가 학습자의 자료형도 쓸 수 있다.
   const graded = buildCGrade(files, 'TEST("두 배") {\n    CHECK_EQ(twice(3), 6, "twice(3)");\n}\n');
   assert.deepEqual(Object.keys(graded.files), [C_ANSWER_FILE]);
@@ -154,8 +156,25 @@ test("one editor can hold several C files and a data file", () => {
   assert.deepEqual(files.map((f) => [f.name, f.line]), [["twice.h", 2], ["main.c", 4], ["scores.txt", 7]]);
   assert.deepEqual(cDataFiles(files), { "scores.txt": "3\n5\n" });
   const graded = buildCGrade(files, 'TEST("하나") {\n}\n');
-  assert.ok(graded.files["main.c"].startsWith(`#line 4 "${C_ANSWER_FILE}"\n#include "twice.h"`), "errors point at the line in the editor");
+  // clang이 세는 줄과 #line이 정한 줄이 같아야 "본문이 빈 반복문" 경고가 나온다. 그래서 앞을 빈 줄로 채운다.
+  assert.ok(graded.files["main.c"].startsWith(`#line 2 "${C_ANSWER_FILE}"\n`));
+  assert.equal(graded.files["main.c"].split("\n").indexOf('#include "twice.h"') + 1, 4, "errors point at the line in the editor");
   assert.ok(graded.args.includes("main.c") && !graded.args.includes("twice.h") && !("scores.txt" in graded.files));
+});
+
+test("code written before the first file mark is a file of its own, comments alone are not", () => {
+  assert.deepEqual(splitCFiles("int main(void) { return 0; }\n// ===== scores.txt =====\n3\n").map((f) => [f.name, f.line]), [[C_ANSWER_FILE, 1], ["scores.txt", 3]]);
+  assert.deepEqual(splitCFiles("// 파일 둘\n/* 설명 */\n// ===== a.c =====\nint a;\n").map((f) => f.name), ["a.c"]);
+});
+
+test("mistakes that appear with several files are explained in Korean", () => {
+  const explained = (message: string) => explainCDiagnostic({ severity: "error", file: "", line: 0, message, source: "", notes: [] }) ?? "";
+  for (const [message, word] of [
+    ["typedef redefinition with different types ('struct Point' vs 'struct Point')", "#ifndef"],
+    ["duplicate symbol: twice", "정의가 두 파일"],
+    ["undefined symbol: total", "static"],
+    ["undefined symbol: main", "main 함수가 없습니다"],
+  ]) assert.ok(explained(message).includes(word), message);
 });
 
 test("every cell of a C project is a file, and its tests see the project's headers", () => {

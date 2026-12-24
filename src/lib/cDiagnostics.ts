@@ -89,6 +89,7 @@ const RULES: [RegExp, Explain][] = [
   [/^member reference base type/, () => "구조체가 아닌 값에서 멤버를 찾았습니다."],
   [/^no member named '(.+?)' in '(.+?)'/, (m) => `'${m[2]}'에 없는 멤버 '${m[1]}'입니다.`],
   [/^redefinition of parameter '(.+?)'/, (m) => `매개변수 '${m[1]}'의 이름이 두 번 나옵니다.`],
+  [/^typedef redefinition/, () => "같은 이름의 typedef가 두 번 나옵니다. 헤더가 두 번 들어왔다면 헤더에 #ifndef 가드를 적으십시오."],
   [/^redefinition of '(.+?)'/, (m) => `'${m[1]}'의 정의가 두 번 나옵니다.`],
   [/^conflicting types for '(.+?)'/, (m) => `'${m[1]}'의 자료형이 앞에서 선언한 것과 다릅니다.`],
   [/const-qualified type|^read-only variable is not assignable/, () => "const로 선언한 값은 바꿀 수 없습니다."],
@@ -176,7 +177,7 @@ const RULES: [RegExp, Explain][] = [
     (m) =>
       /^(?:main|__main_void|__original_main|__main_argc_argv)$/.test(m[1])
         ? "main 함수가 없습니다. 프로그램은 int main(void)에서 시작합니다."
-        : `함수 '${m[1]}'의 본문이 없습니다. 선언만 하지 않았는지, 이름이 같은지 확인하십시오.`,
+        : `'${m[1]}'의 정의가 없습니다. 선언만 하지 않았는지, 이름이 같은지, 다른 파일에서 static으로 감추지 않았는지 확인하십시오.`,
   ],
 ];
 

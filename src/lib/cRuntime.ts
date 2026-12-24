@@ -90,6 +90,7 @@ export const C_RUNTIME = String.raw`
 #include <stdio_ext.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <wasi/api.h>
 
 /* ─── 워커와 주고받는 함수 ─────────────────────────────────────────── */
@@ -1100,6 +1101,15 @@ __attribute__((weak)) int __main_void(void) {
   aegis_internal--;
   if (__wasi_args_get((uint8_t **)args, (uint8_t *)text) != 0) _Exit(71);
   return aegis_main_args((int)count, args);
+}
+
+/* 이 환경에는 CPU 시간을 재는 기능이 없어 clock이 빠져 있다. 처음 부른 뒤 흐른 시간으로 대신한다. */
+__attribute__((weak)) clock_t clock(void) {
+  static __wasi_timestamp_t begin;
+  __wasi_timestamp_t now = 0;
+  if (__wasi_clock_time_get(__WASI_CLOCKID_MONOTONIC, 1, &now) != 0) return (clock_t)-1;
+  if (begin == 0) begin = now;
+  return (clock_t)(now - begin);
 }
 
 __attribute__((export_name("_start"))) void _start(void) {

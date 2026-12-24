@@ -27,8 +27,12 @@ const UNDEFINED = "alignment,bool,bounds,builtin,float-cast-overflow,integer-div
 /** 학습자 코드에 켜 두는 경고. 아직 쓰지 않은 변수·함수는 실습 도중에 늘 생기므로 알리지 않는다. */
 const WARNINGS = ["-Wall", "-Wno-unused-variable", "-Wno-unused-but-set-variable", "-Wno-unused-function", "-Wno-unused-parameter"];
 
+/** <time.h>에 clock이 나타나게 한다. 구현은 cRuntime.ts에 있다. */
+const CLOCK = "-D_WASI_EMULATED_PROCESS_CLOCKS";
+
 const CODE_ARGS = [
   "-std=gnu17",
+  CLOCK,
   ...WARNINGS,
   "-fno-color-diagnostics",
   `-fsanitize=${UNDEFINED}`,
@@ -65,6 +69,8 @@ export interface CFile {
 /** 여러 파일을 한 칸에 적을 때 파일의 시작을 나타내는 줄: // ===== counter.h ===== */
 const FILE_MARK = /^\/\/ =+ ([\w.-]+) =+\s*$/;
 
+const withoutComments = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+
 export function splitCFiles(code: string): CFile[] {
   const lines = code.split("\n");
   const marks = lines.flatMap((text, i) => {
@@ -72,12 +78,16 @@ export function splitCFiles(code: string): CFile[] {
     return name ? [{ name, at: i + 1 }] : [];
   });
   if (marks.length === 0) return [{ name: C_ANSWER_FILE, text: code, shown: C_ANSWER_FILE, line: 1 }];
-  return marks.map(({ name, at }, i) => ({
+  const files = marks.map(({ name, at }, i) => ({
     name,
     text: lines.slice(at, marks[i + 1] ? marks[i + 1].at - 1 : undefined).join("\n"),
     shown: C_ANSWER_FILE,
     line: at + 1,
   }));
+  // 첫 표시보다 앞에 적은 코드도 파일 하나로 다룬다. 주석만 있으면 넘어간다.
+  const lead = lines.slice(0, marks[0].at - 1).join("\n");
+  if (withoutComments(lead).trim()) files.unshift({ name: C_ANSWER_FILE, text: lead, shown: C_ANSWER_FILE, line: 1 });
+  return files;
 }
 
 const isCode = (file: CFile) => /\.[ch]$/.test(file.name);
@@ -89,7 +99,7 @@ export function cDataFiles(files: CFile[]): Record<string, string> {
 
 /** 프로그램이 키보드 입력이나 실행 인자를 쓰는지. 쓸 때만 적는 칸을 보인다. */
 export function cProgramNeeds(code: string): { input: boolean; args: boolean } {
-  const text = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+  const text = withoutComments(code);
   return { input: /\b(?:scanf|getchar|getline)\s*\(|\bstdin\b/.test(text), args: /\bmain\s*\(\s*int\s+\w+\s*,/.test(text) };
 }
 
@@ -120,7 +130,7 @@ export interface CBuild extends CStep {
 
 export const C_SUPPORT: CStep = {
   files: { [RUNTIME_FILE]: C_RUNTIME },
-  args: ["clang", "-c", RUNTIME_FILE, "-o", RUNTIME_OBJECT, "-std=gnu17", "-O1", "-fno-builtin"],
+  args: ["clang", "-c", RUNTIME_FILE, "-o", RUNTIME_OBJECT, "-std=gnu17", CLOCK, "-O1", "-fno-builtin"],
   output: RUNTIME_OBJECT,
 };
 
