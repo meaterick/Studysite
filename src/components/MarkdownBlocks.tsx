@@ -112,7 +112,7 @@ export function BlocksRenderer({
             );
           case "list":
             return b.ordered ? (
-              <ol key={i} className="list-decimal space-y-2 pl-5 text-base leading-[1.8] marker:text-ink-muted">
+              <ol key={i} start={b.start} className={`list-decimal space-y-2 pl-5 text-base leading-[1.8] marker:text-ink-muted ${b.nested ? "ml-5" : ""}`}>
                 {b.items.map((it, j) => (
                   <li key={j}>
                     <Inline text={it} />
@@ -120,7 +120,7 @@ export function BlocksRenderer({
                 ))}
               </ol>
             ) : (
-              <ul key={i} className="list-disc space-y-2 pl-5 text-base leading-[1.8] marker:text-ink-muted">
+              <ul key={i} className={`list-disc space-y-2 pl-5 text-base leading-[1.8] marker:text-ink-muted ${b.nested ? "ml-5" : ""}`}>
                 {b.items.map((it, j) => (
                   <li key={j}>
                     <Inline text={it} />

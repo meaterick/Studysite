@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
 import { FIELDS, fieldOfModule, unmappedModules } from "../../src/content/catalog";
+import { parseMarkdownUncached } from "../../src/content/markdown";
 import { searchCatalog } from "../../src/content/searchIndex";
 import { learningField } from "../../src/content/fields";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
@@ -137,6 +138,19 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
   assert.deepEqual(prerequisites("dma-zero-copy"), ["adc-sampling-sensors", "interrupts-nvic-concurrency"]);
   assert.deepEqual(prerequisites("protocol-selection-checksum"), ["i2c-open-drain-bus"]);
   assert.deepEqual(prerequisites("response-time-analysis-edf"), ["realtime-scheduling-sync"]);
+});
+
+test("nested lists stay under their item and the outer numbering continues", () => {
+  assert.deepEqual(parseMarkdownUncached("1. a\n   - a1\n   - a2\n2. b\n3. c"), [
+    { type: "list", ordered: true, items: ["a"] },
+    { type: "list", ordered: false, items: ["a1", "a2"], nested: true },
+    { type: "list", ordered: true, items: ["b", "c"], start: 2 },
+  ]);
+  assert.deepEqual(parseMarkdownUncached("- a\n  - a1\n- b"), [
+    { type: "list", ordered: false, items: ["a"] },
+    { type: "list", ordered: false, items: ["a1"], nested: true },
+    { type: "list", ordered: false, items: ["b"] },
+  ]);
 });
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the standalone devtools track", () => {

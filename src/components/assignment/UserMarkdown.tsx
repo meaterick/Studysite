@@ -63,7 +63,7 @@ function renderBlock(b: Block, i: number) {
     case "list": {
       const Tag = b.ordered ? "ol" : "ul";
       return (
-        <Tag key={i} className={`${b.ordered ? "list-decimal" : "list-disc"} space-y-1 pl-5`}>
+        <Tag key={i} start={b.start} className={`${b.ordered ? "list-decimal" : "list-disc"} space-y-1 pl-5 ${b.nested ? "ml-5" : ""}`}>
           {b.items.map((it, j) => (
             <li key={j}>
               <UserInline text={it} />

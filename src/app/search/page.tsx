@@ -30,7 +30,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           defaultValue={q}
           autoFocus
           placeholder="예: 역전파, UART, 옴의 법칙, 리스트 컴프리헨션, RTOS..."
-          className="flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 py-3 text-sm text-ink placeholder:text-ink-muted"
+          className="min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-4 py-3 text-sm text-ink placeholder:text-ink-muted"
         />
         <button type="submit" className="btn btn-primary">
           검색
