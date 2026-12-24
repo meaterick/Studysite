@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CodeLang } from "@/content/types";
 import { CODE_RUNTIMES, useCodeRun } from "@/lib/codeRuntime";
 import { useNearScreen } from "@/lib/useNearScreen";
+import { useRevealWhenDone } from "@/lib/useRevealWhenDone";
 import { useSavedCode } from "@/lib/useSavedCode";
 import CellOutputs from "./assignment/CellOutputs";
 import CodeEditor from "./editor/CodeEditor";
@@ -41,6 +42,7 @@ export default function CodeCell({
   const programInput = program.options;
   const [running, setRunning] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const outputRef = useRevealWhenDone<HTMLDivElement>(running, containerRef);
   const near = useNearScreen(containerRef, "200px");
 
   useEffect(() => {
@@ -111,7 +113,9 @@ export default function CodeCell({
         </pre>
       )}
       {loaded && <ProgramInput program={program} onRun={() => void handleRun()} />}
-      <CellOutputs outputs={outputs} status={status} />
+      <div ref={outputRef}>
+        <CellOutputs outputs={outputs} status={status} />
+      </div>
     </div>
   );
 }
