@@ -19,7 +19,7 @@ import katex from "katex";
 import { CONCEPTS, CORE_PATH, MODULES, TRACKS, getConcept, getLesson, getModule, moduleOfAssignment } from "../../src/content/course";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { LEGACY_STAGE_LESSON, LEGACY_WEEK_ASSIGNMENT_MODULE } from "../../src/content/curriculum/legacy";
-import { parseMarkdown } from "../../src/content/markdown";
+import { INLINE_CODE, parseMarkdown } from "../../src/content/markdown";
 import { TIER_ORDER } from "../../src/content/tiers";
 import { DIAGRAMS } from "../../src/components/diagrams";
 import { isWebLang, showsPage } from "../../src/lib/jsJob";
@@ -79,7 +79,7 @@ const STAGE_REF = /」\s*단계/;
 function checkProse(text: string, context: string) {
   if (/\[\[lesson:[^\]]*\]\]/.test(text)) fail(`${context}: 대상이 없는 레슨 참조 ${text.match(/\[\[lesson:[^\]]*\]\]/)![0]}`);
   if (PLACEHOLDER.test(text)) fail(`${context}: 작성 중 표시가 남아 있음`);
-  const prose = text.replace(/\$[^$\n]+\$/g, "").replace(/`[^`]+`/g, "").replace(/\]\([^)]*\)/g, "]");
+  const prose = text.replace(INLINE_CODE, "").replace(/\$[^$\n]+\$/g, "").replace(/\]\([^)]*\)/g, "]");
   if (WEEK_REF.test(prose)) fail(`${context}: 예전 일정 번호 "${prose.match(WEEK_REF)![0]}" — 다른 레슨은 [[lesson:id]]로 가리킵니다`);
   if (STAGE_REF.test(prose)) warn(`${context}: 예전 "「…」 단계" 표현 — [[lesson:id]] 참조로 바꾸십시오`);
   for (const [re, label] of STYLE_HINTS) {
@@ -91,9 +91,10 @@ function checkProse(text: string, context: string) {
 function checkInline(text: string, context: string) {
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
-  while ((m = mathRe.exec(text))) checkTex(m[1], context);
+  const withoutCode = text.replace(INLINE_CODE, "");
+  while ((m = mathRe.exec(withoutCode))) checkTex(m[1], context);
   // 넓이·부피 단위(m², cm³ 등)는 수식이 아니다.
-  const stripped = text.replace(/\$[^$\n]+\$/g, "").replace(/`[^`]+`/g, "").replace(/(?:k|c|m)?m[²³]/g, "");
+  const stripped = withoutCode.replace(/\$[^$\n]+\$/g, "").replace(/(?:k|c|m)?m[²³]/g, "");
   const raw = stripped.match(RAW_MATH_HINT);
   if (raw) warn(`${context}: $...$ 밖에 수식으로 보이는 표현 "${raw[0]}" — KaTeX로 렌더링되지 않습니다`);
   checkProse(text, context);

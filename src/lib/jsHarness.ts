@@ -451,12 +451,15 @@ export const JS_HARNESS = String.raw`
       if (value !== last) host.post({ type: "height", value });
       last = value;
     };
-    let height = G.innerHeight;
+    let height = G.innerHeight, echo = false;
     measure();
-    new ResizeObserver(() => {
-      if (G.innerHeight !== height) height = G.innerHeight;
-      else measure();
-    }).observe(document.body || root);
+    G.addEventListener("resize", () => {
+      if (G.innerHeight === height) return;
+      height = G.innerHeight;
+      echo = true;
+      native.raf(() => native.raf(() => { echo = false; }));
+    });
+    new ResizeObserver(() => { if (!echo) measure(); }).observe(document.body || root);
   }
   let alerts = [];
   if (PAGE) {
@@ -573,6 +576,11 @@ export const JS_HARNESS = String.raw`
     for (const [pattern, words] of LABELS) full = full.replace(pattern, words);
     return full.length <= 80 ? full : full.slice(0, 79) + "…";
   }
+  /** 식을 값으로 바꾸고 나면 이름과 값이 같아지는 수가 있다. 그때는 "3 = 3"이라고 쓰지 않는다. */
+  const nameOf = (meta, value) => {
+    const label = labelOf(meta);
+    return label === brief(value) ? "결과" : label;
+  };
   const SIDES = { width: "너비", height: "높이", left: "왼쪽 위치", right: "오른쪽 위치", top: "위쪽 위치", bottom: "아래쪽 위치" };
   const LABELS = [
     [/^css\("([^"]+)", "([^"]+)"\)$/, "$1의 $2"],
@@ -601,9 +609,9 @@ export const JS_HARNESS = String.raw`
     const tests = [];
     const tools = {
       test(name, fn) { tests.push({ name, fn }); },
-      equal(a, b, note, meta) { if (!same(a, b, 0)) throw new Failure(withNote(note, differ(labelOf(meta), a, b, 0))); },
+      equal(a, b, note, meta) { if (!same(a, b, 0)) throw new Failure(withNote(note, differ(nameOf(meta, a), a, b, 0))); },
       near(a, b, tolerance, note, meta) {
-        if (!(typeof a === "number" && Math.abs(a - b) <= (tolerance || 1e-6))) throw new Failure(withNote(note, labelOf(meta) + " = " + brief(a) + " (기대한 값 " + brief(b) + ")"));
+        if (!(typeof a === "number" && Math.abs(a - b) <= (tolerance || 1e-6))) throw new Failure(withNote(note, nameOf(meta, a) + " = " + brief(a) + " (기대한 값 " + brief(b) + ")"));
       },
       ok(value, note, meta) { if (!value) throw new Failure(note || "만족해야 하는 조건: " + labelOf(meta)); },
       /** fn이 오류를 던지는지. 바라는 글이 있으면 메시지에 들어 있어야 한다. */

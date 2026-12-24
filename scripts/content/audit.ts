@@ -17,7 +17,7 @@
  */
 import fs from "fs";
 import { MODULES } from "../../src/content/course";
-import { RUNNABLE_CELLS } from "../../src/content/markdown";
+import { INLINE_CODE, RUNNABLE_CELLS } from "../../src/content/markdown";
 import { MODULE_SOURCES } from "../../src/content/modules";
 import type { Block, Check, Lesson, Module, TrackId } from "../../src/content/types";
 
@@ -96,8 +96,8 @@ const ENGLISH_WORD = /\b[A-Za-z][A-Za-z-]{2,}\b/g;
 function plainInline(text: string): string {
   return text
     .replace(/\[\[lesson:[a-z0-9-]+(?:\|([^\]\n]+))?\]\]/g, (_, label: string | undefined) => label ?? "레슨")
+    .replace(INLINE_CODE, "C")
     .replace(/\$[^$\n]+\$/g, "X")
-    .replace(/`[^`]+`/g, "C")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/\*\*/g, "")
     .replace(/\s+/g, " ")

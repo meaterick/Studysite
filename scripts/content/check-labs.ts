@@ -379,12 +379,24 @@ async function checkModule(mod: Module) {
   else console.log(`  ✓ 시작 코드는 자동 테스트 ${sResults.filter((r) => !r.ok).length}/${sResults.length}개 미통과`);
 }
 
+/** 임시 폴더를 지운다. 브라우저가 끝난 뒤에도 딸린 프로세스가 잠깐 파일을 쓸 수 있어, 지우지 못하면 다시 시도한다. */
+async function removeTemp() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return fs.rmSync(tmp, { recursive: true, force: true });
+    } catch (error) {
+      if (attempt === 30) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
 async function main() {
   try {
     for (const mod of MODULES) await checkModule(mod);
   } finally {
     await webLabs.close();
-    fs.rmSync(tmp, { recursive: true, force: true });
+    await removeTemp();
   }
   console.log(`\n검사 완료: 실패 ${failures}건`);
   if (failures > 0) process.exitCode = 1;
