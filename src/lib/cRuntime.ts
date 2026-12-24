@@ -402,7 +402,8 @@ static _Noreturn void aegis_outside(uintptr_t address, size_t size, uintptr_t ba
   if (size <= 16 && bytes % size == 0 && offset % (long)size == 0 && bytes >= size)
     snprintf(detail, sizeof detail, " %u바이트씩 세면 0~%u번까지 있는데 %ld번에 접근했습니다.", (unsigned)size, (unsigned)(bytes / size - 1), offset / (long)size);
   else if (offset < 0) snprintf(detail, sizeof detail, " 시작보다 %ld바이트 앞입니다.", -offset);
-  else snprintf(detail, sizeof detail, " 시작에서 %ld바이트 떨어진 곳입니다.", offset);
+  else if (offset == 0) snprintf(detail, sizeof detail, " 맨 앞에서부터 %u바이트가 필요합니다.", (unsigned)size);
+  else snprintf(detail, sizeof detail, " 앞의 %ld바이트를 지난 곳에서부터 %u바이트가 필요합니다.", offset, (unsigned)size);
   STOP("%s(%u바이트)의 범위를 벗어나 %s 했습니다.%s", what, (unsigned)bytes, act, detail);
 }
 

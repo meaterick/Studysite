@@ -17,7 +17,7 @@ function joinTerminal(outputs: NotebookOutput[]): Part[] {
   return parts;
 }
 
-const TEXT = "whitespace-pre-wrap break-words";
+const TEXT = "whitespace-pre-wrap break-keep break-words";
 
 /** 코드 셀 실행 결과(표준 출력·입력·오류·그림·파일)를 보여 준다. 작업 공간과 운영자 화면이 함께 쓴다. */
 export default function CellOutputs({ outputs, status }: { outputs?: NotebookOutput[]; status?: string | null }) {
