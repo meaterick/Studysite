@@ -10,7 +10,7 @@ export default defineExercises([
 
 - \`make_item(name, price, count)\`는 멤버를 채운 구조체를 돌려줍니다. 긴 이름은 잘라 담습니다.
 - \`apply_discount(item, percent)\`는 가격을 \`percent\`%만큼 내립니다. 1원보다 작은 돈은 버립니다. 원래 구조체를 바꿉니다.
-- \`cart_total(cart, n)\`은 모든 상품의 가격 × 개수를 더해 돌려줍니다.
+- \`cart_total(cart, n)\`은 모든 상품의 가격에 개수를 곱해 더한 값을 돌려줍니다.
 `,
     starter: c`
 #include <stdio.h>

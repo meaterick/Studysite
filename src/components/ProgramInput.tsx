@@ -27,9 +27,9 @@ export function StaticProgramInput({ text }: { text: string }) {
 }
 
 /** 프로그램이 키보드에서 읽을 글과 실행 인자. 코드가 그것을 쓸 때만 칸이 나오고 실행에 넘어간다. */
-export function useProgramInput(lang: CodeLang, code: string, initial = "") {
-  const [input, setInput] = useState(initial);
-  const [args, setArgs] = useState("");
+export function useProgramInput(lang: CodeLang, code: string, initialInput = "", initialArgs = "") {
+  const [input, setInput] = useState(initialInput);
+  const [args, setArgs] = useState(initialArgs);
   const needs = lang === "c" ? cProgramNeeds(code) : { input: false, args: false };
   return { needs, input, setInput, args, setArgs, options: { input: needs.input ? input : "", args: needs.args ? args : "" } };
 }

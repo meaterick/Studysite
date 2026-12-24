@@ -30,7 +30,7 @@ import { composePage, composeProject, isWebLang, pageAutoTests, showsPage } from
 import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport, type LabGradeReport } from "../../src/lib/labHarness";
 import { labTestNames } from "../../src/lib/labTests";
 import { ASSIGNMENT_FIXTURES } from "./fixtures";
-import { closeC, gradeCProgram, runCProgram, type CProgramResult } from "./browser-c";
+import { closeC, gradeCProgram, runCProgram } from "./browser-c";
 import { WebLabs, type WebRun } from "./web-labs";
 
 const only = process.argv.slice(2);
@@ -154,9 +154,6 @@ print("@@REPORT@@" + json.dumps(__report, ensure_ascii=False))
   console.log(`  ${ok ? "✓" : "✗"} ${lesson.id} 본문 코드 셀 ${cells.length}개${outputs ? `(실행 결과 블록 ${outputs}개)` : ""}`);
 }
 
-/** 실행 단추를 눌렀을 때 화면에 보이는 글 전체 */
-const shownText = (res: CProgramResult) => [res.screen.trimEnd(), res.stderr.trimEnd(), res.error, res.result].filter(Boolean).join("\n");
-
 async function checkCCells(lesson: Lesson) {
   const cells = runnableCells(lesson.learn, ["c-run"]);
   if (cells.length === 0) return;
@@ -167,7 +164,7 @@ async function checkCCells(lesson: Lesson) {
   };
   for (const [i, { code, stdin, expected }] of cells.entries()) {
     const res = await runCProgram(code, { input: stdin && `${stdin}\n` });
-    const shown = shownText(res);
+    const { shown } = res;
     if (expected === undefined) {
       if (res.stderr || res.error) bad(i + 1, `경고나 오류\n${shown}`);
     } else if (outputLines(shown) !== outputLines(expected)) {
@@ -187,7 +184,7 @@ async function checkCExercise(id: string, ex: Exercise) {
     if (!res.tests) fail(`${id}: ${label} 컴파일 오류\n${res.error}`);
     if (res.warnings) fail(`${id}: ${label} 컴파일 경고\n${res.warnings}`);
     // 채점과 별도로 "실행" 단추를 눌렀을 때도 확인한다.
-    const run = await runCProgram(code, { input: ex.stdin && `${ex.stdin}\n` });
+    const run = await runCProgram(code, { input: ex.stdin && `${ex.stdin}\n`, args: ex.args?.split(/\s+/) });
     if (run.error) fail(`${id}: ${label}를 실행하면 오류 — ${run.error}`);
     else if (!run.stdout.trim()) fail(`${id}: ${label}의 main이 아무것도 출력하지 않음`);
     if (res === good && run.stderr) fail(`${id}: 모범 답안을 실행하면 안내가 나옴 — ${run.stderr}`);

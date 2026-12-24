@@ -537,6 +537,12 @@ function execute(program, { locate, placeText, test = -1, args = [], input = "",
     const list = [...places].slice(0, 4).map(([place, count]) => (places.size > 1 ? `${place} ${count}곳` : place));
     return `해제하지 않은 메모리가 ${leaks.length}곳(${bytes}바이트) 있습니다.${list.length ? ` 할당한 곳은 ${list.join(", ")}입니다.` : ""}`;
   };
+  const unclosedText = ({ name, stack }) => {
+    const place = placeText(locate(stack));
+    return `닫지 않은 파일이 있습니다: ${name}${place ? `(${place}에서 열었습니다)` : ""}.`;
+  };
+  /** 돌려주지 않은 메모리와 닫지 않은 파일 */
+  const leftoverText = () => [leakText(), ...[...openFiles.values()].map(unclosedText)].filter(Boolean).join(" ");
 
   const host = {
     mode: () => test,
@@ -564,7 +570,7 @@ function execute(program, { locate, placeText, test = -1, args = [], input = "",
     capture: () => void (captured = new TextDecoder()),
     text(which, ptr, size) {
       if (which === 3) captured = null;
-      const text = which === 4 ? [leakText(), child?.leaks ?? ""].filter(Boolean).join(" ") : texts[which];
+      const text = which === 4 ? [leftoverText(), child?.leaks ?? ""].filter(Boolean).join(" ") : texts[which];
       const bytes = encoder.encode(text);
       if (ptr) new Uint8Array(memory.buffer, ptr, size).set(bytes.subarray(0, size));
       if (ptr && which === 3) texts[3] = "";
@@ -609,11 +615,7 @@ function execute(program, { locate, placeText, test = -1, args = [], input = "",
       if (place) result.place = place;
     }
   }
-  const unclosed = [...openFiles.values()].map(({ name, stack }) => {
-    const place = placeText(locate(stack));
-    return `닫지 않은 파일이 있습니다: ${name}${place ? `(${place}에서 열었습니다)` : ""}.`;
-  });
-  return { ...result, reports, noInput, leaks: result.problem || result.trap ? "" : [leakText(), ...unclosed].filter(Boolean).join(" ") };
+  return { ...result, reports, noInput, leaks: result.problem || result.trap ? "" : leftoverText() };
 }
 
 // ─── 요청 처리 ────────────────────────────────────────────────────────

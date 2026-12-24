@@ -6,7 +6,7 @@ export default defineExercises([
     lang: "c",
     title: "실행 인자로 받은 수 더하기",
     prompt: md`
-실행할 때 적은 수를 모두 더해 출력하는 프로그램을 완성합니다. 실행 창의 **실행 인자** 칸에 \`3 -5 10\`처럼 적어 확인합니다.
+실행할 때 적은 수를 모두 더해 출력하는 프로그램을 완성합니다. 편집기 아래의 **실행 인자** 칸을 표처럼 바꾸어 가며 확인합니다.
 
 | 실행 인자 | 화면 출력 | 종료 코드 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ export default defineExercises([
 
 숫자가 아닌 글을 만나면 합계는 출력하지 않습니다.
 `,
+    args: "3 -5 10",
     starter: c`
 #include <stdio.h>
 #include <stdlib.h>

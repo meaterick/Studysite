@@ -72,6 +72,8 @@ export interface CProgramResult {
   error?: string;
   /** main이 0이 아닌 값을 돌려주었을 때의 안내 */
   result?: string;
+  /** 위의 글을 모두 화면에 나타나는 차례대로 이은 것 */
+  shown: string;
   files: Record<string, string>;
 }
 
@@ -80,6 +82,7 @@ const asFiles = (code: string | CFile[]) => (typeof code === "string" ? splitCFi
 /** 실행 단추를 누른 것과 같다. */
 export async function runCProgram(code: string | CFile[], options?: CRunOptions): Promise<CProgramResult> {
   const text = { screen: "", stdout: "", stderr: "" };
+  const blocks: { isError: boolean; text: string }[] = [];
   const res = await runC(
     asFiles(code),
     {
@@ -87,11 +90,15 @@ export async function runCProgram(code: string | CFile[], options?: CRunOptions)
         if (name === "stderr") text.stderr += added;
         else text.screen += added;
         if (name === "stdout") text.stdout += added;
+        const last = blocks.at(-1);
+        if (last && last.isError === (name === "stderr")) last.text += added;
+        else blocks.push({ isError: name === "stderr", text: added });
       },
     },
     options
   );
-  return { ...text, error: res.error, result: res.result, files: Object.fromEntries((res.files ?? []).map((file) => [file.name, file.text])) };
+  const shown = [...blocks.map((b) => b.text.replace(/\n$/, "")), res.error, res.result].filter(Boolean).join("\n");
+  return { ...text, shown, error: res.error, result: res.result, files: Object.fromEntries((res.files ?? []).map((file) => [file.name, file.text])) };
 }
 
 /** 채점 단추를 누른 것과 같다. 컴파일하지 못하면 tests가 null이다. */

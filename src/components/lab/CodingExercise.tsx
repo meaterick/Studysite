@@ -42,6 +42,8 @@ export interface ExerciseView {
   page?: PageParts;
   /** 입력을 읽는 프로그램의 입력 칸에 미리 적어 둘 글 */
   stdin?: string;
+  /** 실행 인자 칸에 미리 적어 둘 글 */
+  args?: string;
   /** 서버에서 렌더링한 단계별 힌트. 정답 코드가 든 힌트에는 코드의 뼈대만 남긴 outline이 있다. */
   hints: { full: ReactNode; outline?: ReactNode }[];
   state: { attempts: number; bestPassed: number; hintsUsed: number; passed: boolean };
@@ -136,7 +138,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     view: { passed: view.state.passed },
   });
   const { code, codeRef, loaded, edit, reset } = useSavedCode(storeKey, view.starter);
-  const program = useProgramInput(view.lang, code, view.stdin);
+  const program = useProgramInput(view.lang, code, view.stdin, view.args);
   const programInput = program.options;
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearScreen(ref);
