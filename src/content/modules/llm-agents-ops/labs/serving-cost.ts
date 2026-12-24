@@ -43,6 +43,11 @@ def _():
     W = rng.normal(0, 0.02, 5000)
     assert rel(W, quantize(W, 8)) < 0.02 and rel(W, quantize(W, 2)) > 0.3
 
+@test("INT4: 최댓값 7이 정수 7에 대응하고 나머지는 반올림된다")
+def _():
+    assert approx(quantize(np.array([7.0, 3.4, -7.0, 0.4, -2.6]), 4), [7, 3, -7, 0, -3])
+    assert approx(quantize(np.array([14.0, 3.4]), 4), [14, 4]), "최댓값이 14이면 한 칸은 14/7 = 2입니다."
+
 @test("INT4 복원값의 종류는 최대 15개(정수 −7~7)")
 def _():
     W = rng.normal(0, 1, 5000)

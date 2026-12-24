@@ -231,6 +231,9 @@ def _():
     clipped, norm = clip_grad_norm(grads, max_norm=1.0)
     assert approx(norm, 0.5, 1e-6)
     assert np.allclose(clipped[0], grads[0]) and np.allclose(clipped[1], grads[1])
+    near, norm = clip_grad_norm([np.array([0.54, 0.72])], max_norm=1.0)
+    assert approx(norm, 0.9, 1e-6)
+    assert np.allclose(near[0], [0.54, 0.72]), "노름 0.9는 한도 1.0보다 작으므로 기울기를 키우거나 줄이면 안 됩니다."
 
 @test("전역 L2 노름이 max_norm을 넘으면 크기가 max_norm 이하로 줄어든다")
 def _():

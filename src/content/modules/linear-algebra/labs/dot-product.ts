@@ -31,22 +31,30 @@ print(products, dot, orthogonal, length_a, distance)
     tests: py`
 import numpy as np
 
-@test("같은 위치끼리 곱하기: [2, -4, 2]")
+@test("products는 같은 위치끼리 곱한 배열")
 def _():
     assert products is not None and np.array_equal(products, [2, -4, 2]), f"결과: {products}"
 
-@test("내적 0, 직교")
+@test("dot은 내적, orthogonal은 직교하는지")
 def _():
     assert dot == 0, f"내적: {dot}"
-    assert orthogonal is True or orthogonal == True, f"orthogonal: {orthogonal}"
+    assert orthogonal is not None and bool(orthogonal) is True, f"orthogonal: {orthogonal}"
 
-@test("a의 길이 3")
+@test("length_a는 a의 길이")
 def _():
     assert length_a is not None and approx(length_a, 3.0), f"결과: {length_a}"
 
-@test("거리 |a - b| = √27")
+@test("distance는 두 점 사이의 거리")
 def _():
     assert distance is not None and approx(distance, 27 ** 0.5), f"결과: {distance}"
+
+@test("a = [3, 4, 0], b = [1, 0, 0]으로 바꾸어도 맞다")
+def _():
+    r = rerun(a=np.array([3, 4, 0]), b=np.array([1, 0, 0]))
+    assert r["dot"] == 3
+    assert bool(r["orthogonal"]) is False
+    assert approx(r["length_a"], 5.0)
+    assert approx(r["distance"], 20 ** 0.5)
 `,
     hints: [
       "`products = a * b`이고 `dot = products.sum()`입니다. 직교 여부는 `dot == 0`의 결과를 그대로 저장합니다.",

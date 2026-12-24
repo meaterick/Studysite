@@ -89,7 +89,7 @@ SRAM 사용:  11264 B / 32768 B (34.4%)
 SRAM 여유:  21504 B
 \`\`\`
 
-\`.data\` 섹션의 1,024바이트는 초기값을 보관하는 Flash와 실행 중 값을 바꾸는 SRAM에 모두 포함된다. 반면 \`.bss\`는 초기값이 0이라는 사실만 기록하므로 Flash를 차지하지 않는다. 다음 레슨인 [[lesson:embedded-c-pointers-structs]]에서는 파이썬만 알던 입문자도 이 메모리 주소와 주변장치 레지스터를 다루는 임베디드 C의 포인터·구조체 문법을 한 토큰씩 익힌다.
+\`.data\` 섹션의 1,024바이트는 초기값을 보관하는 Flash와 실행 중 값을 바꾸는 SRAM에 모두 포함된다. 반면 \`.bss\`는 초기값이 0이라는 사실만 기록하므로 Flash를 차지하지 않는다. 다음 레슨인 [[lesson:c-language-basics]]에서 C의 기본 문법을 익힌 뒤, [[lesson:embedded-c-pointers-structs]]에서 메모리 주소와 주변장치 레지스터를 다루는 포인터·구조체 문법을 한 토큰씩 익힌다.
 `,
   exercises,
   checks: [

@@ -45,6 +45,11 @@ def _():
     expect = 0.5 * (1 + 1 - 1 - 0) + 0.5 * (4 + 4 - 1 - np.log(4))
     assert approx(kl_gauss(mu, lv), expect)
 
+@test("재매개변수화: μ = 1, log σ² = log 4이면 z = 1 + 2ε")
+def _():
+    got = reparam(np.array([1.0, 1.0, 1.0]), np.log(4.0), np.array([-1.0, 0.0, 1.5]))
+    assert approx(got, [-1.0, 1.0, 4.0])
+
 @test("재매개변수화 샘플의 평균·표준편차가 μ, σ와 맞다")
 def _():
     eps = np.random.default_rng(0).normal(size=200_000)

@@ -1,4 +1,5 @@
 import { defineLesson, md, py } from "../../kit";
+import exercises from "./labs/mmio-registers-volatile";
 
 export default defineLesson({
   id: "mmio-registers-volatile",
@@ -93,6 +94,7 @@ ISR 종료 직후 ODR: 0x04 (00000100)
 - \`0xA0\`(\`0b10100000\`)에서 \`bit 5\`를 TOGGLE하면 \`0x80\`, \`bit 0\`을 TOGGLE하면 \`0xA1\`이 된다.
 `,
   },
+  exercises,
   predicts: [
     {
       key: "p1",

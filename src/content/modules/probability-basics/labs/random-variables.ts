@@ -23,17 +23,18 @@ print(outcomes)
 print(pmf, mean)
 `,
     tests: py`
-@test("결과 8가지")
+@test("outcomes에 서로 다른 결과가 빠짐없이 있다")
 def _():
     assert sorted(outcomes) == sorted(a + b + c for a in "앞뒤" for b in "앞뒤" for c in "앞뒤"), f"결과: {outcomes}"
 
-@test("분포: 1/8, 3/8, 3/8, 1/8")
+@test("pmf는 앞면의 개수마다 확률을 담고, 합이 1이다")
 def _():
     assert set(pmf) == {0, 1, 2, 3}, f"키: {sorted(pmf)}"
+    assert approx(sum(pmf.values()), 1.0)
     for y, want in ((0, 1 / 8), (1, 3 / 8), (2, 3 / 8), (3, 1 / 8)):
         assert approx(pmf[y], want), f"P(Y = {y}) = {pmf[y]}"
 
-@test("기댓값 1.5")
+@test("mean은 값과 확률을 곱해 더한 기댓값")
 def _():
     assert mean is not None and approx(mean, 1.5), f"결과: {mean}"
 `,

@@ -43,6 +43,11 @@ def _():
     v = np.random.default_rng(0).normal(size=16)
     assert approx(np.linalg.norm(rope(v, 37, rope_freqs(16))), np.linalg.norm(v))
 
+@test("rope: i번째 쌍을 pos·θ_i만큼 회전한다")
+def _():
+    got = rope([1.0, 0.0, 0.0, 1.0], 2, [0.5, 0.25])
+    assert approx(got, [np.cos(1), np.sin(1), -np.sin(0.5), np.cos(0.5)])
+
 @test("내적은 상대 거리에만 의존한다")
 def _():
     rng = np.random.default_rng(1)

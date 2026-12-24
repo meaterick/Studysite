@@ -44,6 +44,11 @@ def _():
     assert approx(mse(y_hat, y), 6.0), f"mse: {mse(y_hat, y)}"
     assert approx(mae(y_hat, y), 2.0), f"mae: {mae(y_hat, y)}"
 
+@test("mse와 mae: 정답이 0이 아닐 때, 오차 [0.5, 1, 0.5]")
+def _():
+    assert approx(mse([2.5, 5.0, 7.5], [2, 4, 7]), 0.5)
+    assert approx(mae([2.5, 5.0, 7.5], [2, 4, 7]), 2 / 3)
+
 @test("binary_cross_entropy: 정답 쪽 확률로 계산한다")
 def _():
     assert approx(binary_cross_entropy([0.9], [1]), -np.log(0.9))

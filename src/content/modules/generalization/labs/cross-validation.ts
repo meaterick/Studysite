@@ -162,12 +162,24 @@ def _():
     kf, gk = group_gap(KNeighborsClassifier(1), X, y, g)
     assert kf > 0.95 and gk < 0.75, f"KFold {kf:.3f}, GroupKFold {gk:.3f}"
 
+@test("group_gap: 정해진 분할로 구한 평균 점수와 같다")
+def _():
+    from sklearn.model_selection import KFold, GroupKFold, cross_val_score
+    rng = np.random.default_rng(5)
+    X, y, g = rng.normal(size=(120, 4)), rng.integers(0, 2, 120), np.repeat(np.arange(30), 4)
+    model = KNeighborsClassifier(3)
+    kf, gk = group_gap(model, X, y, g)
+    assert approx(kf, cross_val_score(model, X, y, cv=KFold(5, shuffle=True, random_state=0)).mean()), f"KFold 평균: {kf}"
+    assert approx(gk, cross_val_score(model, X, y, cv=GroupKFold(5), groups=g).mean()), f"GroupKFold 평균: {gk}"
+
 @test("tune: C = 1을 고르고 학습된 탐색 객체를 돌려준다")
 def _():
     X, y = load_breast_cancer(return_X_y=True)
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=0)
     s = tune(X_tr, y_tr)
     assert s is not None and hasattr(s, "best_params_"), "fit한 GridSearchCV를 돌려주십시오."
+    tried = sorted(float(p["logisticregression__C"]) for p in s.cv_results_["params"])
+    assert tried == [0.01, 0.1, 1.0, 10.0, 100.0], f"비교한 C: {tried}"
     assert s.best_params_ == {"logisticregression__C": 1}, f"선택: {s.best_params_}"
     assert abs(s.best_score_ - 0.978) < 0.002, f"best_score_ = {s.best_score_:.4f}"
     assert abs(s.score(X_te, y_te) - 0.982) < 0.002

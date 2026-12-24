@@ -126,6 +126,15 @@ def _():
 def _():
     assert linear_combination([1, 2], [[1, 1], [1, 3]]) == [3, 7]
 
+@test("linear_combination: 계수와 벡터의 개수가 다르면 ValueError")
+def _():
+    for coeffs, vectors in (([1, 2, 3], [[1, 1], [1, 3]]), ([1], [[1, 1], [1, 3]])):
+        try:
+            got = linear_combination(coeffs, vectors)
+        except ValueError:
+            continue
+        raise AssertionError(f"계수 {len(coeffs)}개, 벡터 {len(vectors)}개에서 ValueError가 나지 않고 {got}을(를) 돌려주었습니다.")
+
 @test("linear_combination: 갱신식 θ − η g")
 def _():
     got = linear_combination([1, -0.1], [[1.0, 2.0], [10.0, -4.0]])

@@ -454,6 +454,13 @@ def _():
     m = train_byte_bpe(text, 10)
     assert len(m) == 10 and sorted(m.values()) == list(range(256, 266)), f"번호: {sorted(m.values())}"
 
+@test("새 번호가 다시 병합된다: ab → 256, 256 256 → 257, 257 257 → 258")
+def _():
+    s = "abababab" + "c" + "abababab"
+    m = train_byte_bpe(s, 3)
+    assert m == {(97, 98): 256, (256, 256): 257, (257, 257): 258}, f"규칙: {m}"
+    assert encode(s, m) == [258, 99, 258], f"토큰: {encode(s, m)}"
+
 @test("병합 0개면 토큰 = UTF-8 바이트 (한글 1글자 = 3바이트)")
 def _():
     assert encode("학습", {}) == list("학습".encode("utf-8")) and len(encode("학습", {})) == 6

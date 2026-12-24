@@ -32,6 +32,7 @@ print(check_rms_ll(sample))
 def _():
     sample = [("log", 50, 10), ("sensor", 10, 2), ("ctrl", 20, 5)]
     assert rms_priority_order(sample) == ["sensor", "ctrl", "log"]
+    assert rms_priority_order([("b", 20, 1), ("a", 20, 5), ("c", 10, 9)]) == ["c", "b", "a"], "주기가 같으면 입력 순서를 유지합니다."
 
 @test("check_rms_ll: guaranteed (U <= bound)")
 def _():
@@ -47,6 +48,12 @@ def _():
     assert mid["status"] == "needs_rta", f"결과: {mid}"
     over = check_rms_ll([("a", 10, 6), ("b", 20, 9)])
     assert over["status"] == "unschedulable", f"결과: {over}"
+
+@test("check_rms_ll: 이용률이 정확히 1.0인 경우와 소수 넷째 자리 반올림")
+def _():
+    assert check_rms_ll([("a", 10, 5), ("b", 20, 10)])["status"] == "needs_rta"
+    assert check_rms_ll([("only", 8, 8)]) == {"utilization": 1.0, "bound": 1.0, "status": "guaranteed"}
+    assert check_rms_ll([("a", 7, 2), ("b", 30, 7)]) == {"utilization": 0.519, "bound": 0.8284, "status": "guaranteed"}
 `,
     hints: [
       "`sorted(tasks, key=lambda item: item[1])`은 Python의 안정 정렬을 쓰므로 주기가 같을 때 원래 순서를 유지합니다.",

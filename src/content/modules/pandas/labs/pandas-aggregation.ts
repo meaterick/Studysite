@@ -27,17 +27,26 @@ print(n_by_store)
 print(best_store)
 `,
     tests: py`
-@test("매장별 합계: A 600, B 400, C 50")
+import pandas as pd
+
+@test("by_store는 매장별 합계")
 def _():
     assert by_store is not None and by_store.to_dict() == {"A": 600, "B": 400, "C": 50}, f"결과: {None if by_store is None else by_store.to_dict()}"
 
-@test("매장별 거래 수: A 3, B 2, C 1")
+@test("n_by_store는 매장별 거래 수")
 def _():
     assert n_by_store is not None and n_by_store.to_dict() == {"A": 3, "B": 2, "C": 1}, f"결과: {None if n_by_store is None else n_by_store.to_dict()}"
 
-@test("합계가 가장 큰 매장")
+@test("best_store는 합계가 가장 큰 매장")
 def _():
     assert best_store == "A", f"결과: {best_store}"
+
+@test("거래 수가 적은 매장의 합계가 더 큰 표로 바꾸어도 맞다")
+def _():
+    r = rerun(sales=pd.DataFrame({"store": ["Y", "X", "Y"], "amount": [100, 500, 200]}))
+    assert r["by_store"].to_dict() == {"X": 500, "Y": 300}
+    assert r["n_by_store"].to_dict() == {"X": 1, "Y": 2}
+    assert r["best_store"] == "X"
 `,
     hints: [
       "`sales.groupby(\"store\")[\"amount\"].sum()`은 매장별 합계, `sales.groupby(\"store\").size()`는 매장별 행 수입니다.",

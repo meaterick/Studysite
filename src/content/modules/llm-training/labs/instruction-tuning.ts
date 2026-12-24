@@ -39,6 +39,10 @@ rng = np.random.default_rng(1)
 def _():
     assert lora_params(4096, 4096, 16) == 131072 and 4096 * 4096 // lora_params(4096, 4096, 16) == 128
 
+@test("입력과 출력의 차원이 다르면 d·r + r·k개다")
+def _():
+    assert lora_params(100, 50, 4) == 600, f"결과: {lora_params(100, 50, 4)}"
+
 @test("랭크 4인 변화량은 r=4 근사로 거의 완전히 복원되고, r=2로는 복원되지 않는다")
 def _():
     dW = rng.normal(size=(64, 4)) @ rng.normal(size=(4, 48))

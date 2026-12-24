@@ -33,24 +33,31 @@ print(grid)
     tests: py`
 import numpy as np
 
-@test("상품별 금액과 합계")
+@test("line_totals는 상품별 금액, grand_total은 합계")
 def _():
     assert line_totals is not None and np.array_equal(line_totals, [3600, 3400, 5600]), f"line_totals: {line_totals}"
     assert grand_total == 12600, f"grand_total: {grand_total}"
 
-@test("세금 포함 금액은 실수 배열")
+@test("with_tax는 세금을 더한 실수 배열")
 def _():
     assert with_tax is not None and np.allclose(with_tax, [3960, 3740, 6160]), f"with_tax: {with_tax}"
     assert with_tax.dtype == np.float64, f"자료형: {with_tax.dtype}"
 
-@test("비교 결과는 bool 배열")
+@test("expensive는 비교 결과를 담은 bool 배열")
 def _():
     assert expensive is not None and expensive.dtype == bool, "비교식의 결과를 그대로 저장하십시오."
     assert expensive.tolist() == [True, True, False], f"expensive: {expensive}"
 
-@test("0으로 채운 (2, 3) 배열")
+@test("grid는 0으로 채운 (2, 3) 배열")
 def _():
     assert grid is not None and grid.shape == (2, 3) and not grid.any(), f"grid: {grid}"
+
+@test("p = [1000, 1001], q = [2, 3]으로 바꾸어도 맞다")
+def _():
+    r = rerun(p=np.array([1000, 1001]), q=np.array([2, 3]))
+    assert r["line_totals"].tolist() == [2000, 3003]
+    assert r["grand_total"] == 5003
+    assert r["expensive"].tolist() == [False, True]
 `,
     hints: [
       "배열끼리의 `*`는 같은 자리끼리 곱합니다: `line_totals = p * q`, 합은 `line_totals.sum()`입니다.",

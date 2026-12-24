@@ -25,18 +25,26 @@ is_member = False  # TODO: 공백 제거·소문자 변환 뒤 "yes"와 비교�
 print(age, next_age, height, is_member)
 `,
     tests: py`
-@test("age는 정수 21, next_age는 22")
+@test("age와 next_age는 정수")
 def _():
     assert type(age) is int and age == 21, f"age={age!r} ({type(age).__name__})"
     assert type(next_age) is int and next_age == 22, f"next_age={next_age!r}"
 
-@test("height는 실수 168.5")
+@test("height는 실수")
 def _():
     assert type(height) is float and height == 168.5, f"height={height!r} ({type(height).__name__})"
 
-@test("is_member는 True (bool)")
+@test("is_member는 비교한 결과(bool)")
 def _():
     assert type(is_member) is bool and is_member is True, f"is_member={is_member!r}"
+
+@test("다른 문자열이 들어와도 알맞게 바뀐다")
+def _():
+    assert rerun(raw_age="30")["age"] == 30
+    assert rerun(raw_age="30")["next_age"] == 31
+    assert rerun(raw_height="155")["height"] == 155.0
+    assert rerun(raw_member="YES")["is_member"] is True
+    assert rerun(raw_member="no")["is_member"] is False
 `,
     hints: [
       "`age = int(raw_age)`와 `height = float(raw_height)`로 문자열을 숫자로 바꿉니다.",

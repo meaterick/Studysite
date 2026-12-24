@@ -5,7 +5,7 @@ export default defineLesson({
   id: "embedded-c-pointers-structs",
   title: "임베디드 C 기초: 포인터, 구조체와 레지스터 매크로",
   tier: "core",
-  requires: ["embedded-systems-mcu"],
+  requires: ["c-language-basics"],
   goal: "C의 고정 폭 타입, 주소·포인터 연산자(&, *), 구조체 오프셋(->)과 MMIO 캐스팅 매크로를 한 토큰씩 해석하고 W1C 레지스터 쓰기 규칙을 구분한다.",
   why: "파이썬만 다뤄 본 학습자가 임베디드 펌웨어 코드를 처음 열면 포인터 캐스팅과 화살표 연산자(->)가 가장 큰 장벽이 된다. 이 문법을 먼저 해체해 두면 이후 MMIO·GPIO·인터럽트·RTOS 코드를 막힘없이 읽을 수 있다.",
   body: md`
@@ -23,11 +23,25 @@ export default defineLesson({
 
 MCU 메모리는 1바이트마다 번호가 붙은 거대한 배열과 같다. C에서 변수 \`x\`의 **메모리 주소**를 꺼내는 연산자가 \`&\`이고, 주소가 가리키는 칸의 **실제 값을 읽고 쓰는(역참조)** 연산자가 \`*\`다.
 
-\`\`\`c
-uint32_t x = 10U;          // 예: 주소 0x20000000에 4바이트 정수 10 저장
-uint32_t *p = &x;          // p에는 값 10이 아니라 주소 0x20000000이 저장됨
-uint32_t v = *p;           // p가 가리키는 주소(0x20000000)에서 10을 읽음
-*p = 25U;                  // 주소 0x20000000의 값을 25로 변경 -> x가 25가 됨
+\`\`\`c-run
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint32_t x = 10U;          // 예: 주소 0x20000000에 4바이트 정수 10 저장
+    uint32_t *p = &x;          // p에는 값 10이 아니라 주소 0x20000000이 저장됨
+    uint32_t v = *p;           // p가 가리키는 주소에서 10을 읽음
+    *p = 25U;                  // 그 주소의 값을 25로 변경 -> x가 25가 됨
+
+    printf("v=%u x=%u\n", v, x);
+    printf("p == &x: %d\n", p == &x);
+    return 0;
+}
+\`\`\`
+
+\`\`\`output
+v=10 x=25
+p == &x: 1
 \`\`\`
 
 포인터 타입 \`uint32_t *\`는 "이 주소부터 **부호 없는 32비트(4바이트)** 단위로 읽고 쓰겠다"는 크기 약속이다.
@@ -70,6 +84,33 @@ GPIOA->ODR |= (1U << 5);        // (*(GPIOA)).ODR, 즉 주소 0x40020014에 접�
 \`\`\`
 
 \`p->field\`는 \`(*p).field\`의 축약 표기다. 컴파일러가 \`GPIOA\`의 기준 주소 \`0x40020000\`에 \`ODR\`의 오프셋 \`0x14\`를 자동 덧셈하므로 \`GPIOA->ODR\`과 \`GPIOA_ODR\`은 완전히 같은 주소에 접근한다.
+
+아래 셀은 평범한 메모리 28바이트를 같은 구조체로 바라본다. \`port->ODR\`에 쓴 값이 \`0x14\`바이트 떨어진 \`ram[5]\`에 나타난다.
+
+\`\`\`c-run
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+
+typedef struct {
+    volatile uint32_t MODER, OTYPER, OSPEEDR, PUPDR, IDR, ODR, BSRR;
+} GPIO_TypeDef;
+
+int main(void) {
+    uint32_t ram[7] = {0};
+    GPIO_TypeDef *port = (GPIO_TypeDef *)ram;   // 같은 메모리를 구조체로 본다
+    port->ODR |= (1U << 5);
+
+    printf("ODR 오프셋: 0x%02X\n", (unsigned)offsetof(GPIO_TypeDef, ODR));
+    printf("ram[5] = 0x%08X\n", ram[5]);
+    return 0;
+}
+\`\`\`
+
+\`\`\`output
+ODR 오프셋: 0x14
+ram[5] = 0x00000020
+\`\`\`
 
 ### 읽기-수정-쓰기(\`|=\`) vs 쓰기-1-해제(W1C) 미리보기
 

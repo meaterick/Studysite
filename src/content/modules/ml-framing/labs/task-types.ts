@@ -109,6 +109,14 @@ def _():
     got = np.asarray(multilabel_predict(np.array([[0.9, 0.2, 0.7], [0.1, 0.4, 0.3]])))
     assert got.tolist() == [[1, 0, 1], [0, 0, 0]], f"결과: {got.tolist()}"
 
+@test("robust_anomalies: 로버스트 z-점수가 k보다 클 때만 고른다")
+def _():
+    # 중앙값 0.5, MAD 1.5이므로 6의 z-점수는 5.5 / (1.4826 · 1.5) ≈ 2.473
+    x = [-2, -1, 0, 1, 2, 6]
+    assert list(robust_anomalies(x, k=2.4)) == [5], f"k = 2.4: {robust_anomalies(x, k=2.4)}"
+    assert list(robust_anomalies(x, k=2.5)) == [], f"k = 2.5: {robust_anomalies(x, k=2.5)}"
+    assert list(robust_anomalies([-6, -2, -1, 0, 1, 2], k=2.4)) == [0], "작은 쪽으로 동떨어진 값도 이상치입니다."
+
 @test("robust_anomalies: 동떨어진 값만 고른다")
 def _():
     assert list(robust_anomalies([10, 11, 9, 10, 12, 10, 50])) == [6]

@@ -56,6 +56,11 @@ def _():
     exact = math.sin(1) + math.cos(1) + math.exp(1)
     assert abs(got - exact) < 1e-12, f"{got} vs {exact}"
 
+@test("합성함수에도 연쇄법칙을 적용한다: sin(3x)와 e^(x²)")
+def _():
+    assert approx(derivative(lambda x: dsin(3 * x), 0.4), 3 * math.cos(1.2)), "sin(u)의 미분은 cos(u)에 u의 미분을 곱한 값입니다."
+    assert approx(derivative(lambda x: dexp(x * x), 0.5), math.exp(0.25)), "e^u의 미분은 e^u에 u의 미분을 곱한 값입니다."
+
 @test("값(val)도 함께 정확히 계산한다")
 def _():
     d = (lambda x: x * dsin(x) + dexp(x))(Dual(1.0, 1.0))

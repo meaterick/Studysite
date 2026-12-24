@@ -251,6 +251,12 @@ def _():
         w2, b2 = w2 - 0.1 * np.mean(2 * err * xx), b2 - 0.1 * np.mean(2 * err)
     assert approx(w, w2) and approx(b, b2), f"({w}, {b}) vs ({w2}, {b2})"
 
+@test("전체 배치로 한 번 갱신하면 기울기 2·err·x, 2·err의 평균만큼 움직인다")
+def _():
+    w, b, losses = minibatch_sgd(np.array([1.0, 2.0]), np.array([3.0, 5.0]), lr=0.1, batch_size=2, epochs=1)
+    # err = [-3, -5]이므로 dw = 2·(-3 - 10)/2 = -13, db = 2·(-8)/2 = -8
+    assert approx(w, 1.3) and approx(b, 0.8), f"w = {w}, b = {b}"
+
 @test("같은 seed면 같은 결과(재현성)")
 def _():
     assert minibatch_sgd(xx, yy, seed=3)[:2] == minibatch_sgd(xx, yy, seed=3)[:2]

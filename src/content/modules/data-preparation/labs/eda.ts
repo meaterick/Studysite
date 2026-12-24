@@ -33,18 +33,29 @@ bad_age = None    # TODO
 print(n_rows, missing, full_dup, key_dup, bad_age)
 `,
     tests: py`
-@test("행 수와 결측")
+import numpy as np
+import pandas as pd
+
+@test("n_rows는 행 수, missing은 열마다 결측 개수")
 def _():
     assert n_rows == 6, f"n_rows: {n_rows}"
     assert missing == {"user_id": 0, "age": 1, "plan": 1}, f"missing: {missing}"
 
-@test("중복: 행 전체 1개, user_id 1개")
+@test("full_dup은 행 전체, key_dup은 user_id 기준 중복")
 def _():
     assert full_dup == 1 and key_dup == 1, f"full_dup: {full_dup}, key_dup: {key_dup}"
 
-@test("범위를 벗어난 나이 2개")
+@test("bad_age는 범위를 벗어난 나이의 개수")
 def _():
     assert bad_age == 2, f"bad_age: {bad_age} — 0과 150입니다. 결측은 비교에서 False입니다."
+
+@test("경계의 나이(0, 1, 120, 121)와 user_id만 겹친 행도 맞게 센다")
+def _():
+    r = rerun(df=pd.DataFrame({"user_id": [7, 7, 8, 9, 10], "age": [0, 1, 120, 121, np.nan], "plan": ["pro"] * 5}))
+    assert r["n_rows"] == 5
+    assert r["full_dup"] == 0
+    assert r["key_dup"] == 1
+    assert r["bad_age"] == 2
 `,
     hints: [
       "`len(df)`, `df.isna().sum().to_dict()`, `df.duplicated().sum()`, `df[\"user_id\"].duplicated().sum()`을 씁니다.",
@@ -131,6 +142,12 @@ def _():
 @test("범위 밖: age 2개(0, 150), sessions 0개, 결측은 세지 않는다")
 def _():
     assert R["out_of_range"] == {"age": 2, "sessions": 0}, f"결과: {R['out_of_range']}"
+
+@test("범위의 양 끝 값(1과 120)은 범위 안이다")
+def _():
+    got = quality_report(pd.DataFrame({"id": [1, 2, 3, 4], "age": [1, 120, 0.5, 121]}), "id", {"age": (1, 120)})
+    assert got["out_of_range"] == {"age": 2}, f"결과: {got['out_of_range']}"
+    assert got["missing"] == {} and got["key_duplicates"] == 0, f"결과: {got}"
 
 @test("누수 후보: refund만 (sessions의 상관은 약 −0.51)")
 def _():

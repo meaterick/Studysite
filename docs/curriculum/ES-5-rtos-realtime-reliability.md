@@ -24,9 +24,9 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [슈퍼루프, 상태 머신과 RTOS 태스크](#lesson-superloop-fsm-rtos) | 핵심 | 25분 | — |
+| 1 | [슈퍼루프, 상태 머신과 RTOS 태스크](#lesson-superloop-fsm-rtos) | 핵심 | 35분 | — |
 | 2 | [실시간 스케줄링, 동기화와 우선순위 역전](#lesson-realtime-scheduling-sync) | 핵심 | 25분 | — |
-| 3 | [워치독, 저전력 모드와 펌웨어 신뢰성](#lesson-watchdog-power-reliability) | 핵심 | 25분 | — |
+| 3 | [워치독, 저전력 모드와 펌웨어 신뢰성](#lesson-watchdog-power-reliability) | 핵심 | 35분 | — |
 | 4 | [응답 시간 분석과 EDF 스케줄링](#lesson-response-time-analysis-edf) | 심화 | 25분 | — |
 
 ## 핵심 레슨
@@ -35,7 +35,7 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 ### 1. 슈퍼루프, 상태 머신과 RTOS 태스크
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/superloop-fsm-rtos.ts) · [실습 원본](../../src/content/modules/rtos-realtime-reliability/labs/superloop-fsm-rtos.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/superloop-fsm-rtos.ts) · [실습 원본](../../src/content/modules/rtos-realtime-reliability/labs/superloop-fsm-rtos.ts)
 
 **학습 목표:** 비블로킹 유한 상태 머신(FSM)의 동작을 추적하고, RTOS 태스크의 독립 스택·4가지 상태 전이와 주기 지연 함수의 차이를 구별한다.
 
@@ -43,11 +43,12 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 **본문 절:** 베어메탈 슈퍼루프와 비블로킹 상태 머신(FSM) · RTOS의 본질과 태스크 4가지 상태 · `vTaskDelay`와 `vTaskDelayUntil`의 차이
 
-**구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` 비블로킹 랩어라운드 안전 주기 실행기와 디바운스 FSM
+- `ex2` switch로 만드는 버튼 디바운스 상태 머신 (C)
 
 **서술형**
 
@@ -91,7 +92,7 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 ### 3. 워치독, 저전력 모드와 펌웨어 신뢰성
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/watchdog-power-reliability.ts) · [실습 원본](../../src/content/modules/rtos-realtime-reliability/labs/watchdog-power-reliability.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/rtos-realtime-reliability/watchdog-power-reliability.ts) · [실습 원본](../../src/content/modules/rtos-realtime-reliability/labs/watchdog-power-reliability.ts)
 
 **학습 목표:** 워치독 타이머의 올바른 갱신 위치를 판별하고, 듀티 사이클 기반 평균 소비 전류와 배터리 수명을 계산한다.
 
@@ -99,11 +100,12 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 **본문 절:** 워치독 타이머(WDT)로 시스템 멈춤 자동 복구하기 · 저전력 모드와 배터리 수명 계산 · 정적 메모리 할당과 브라운아웃 리셋(BOR) · 펌웨어 디버깅 기초: SWD/JTAG, 로직 애널라이저, HardFault
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1
 
 **실습**
 
 - `ex1` 워치독 체크인 감시와 슬립 배터리 수명 계산
+- `ex2` 모든 태스크가 살아 있을 때만 워치독 갱신하기 (C)
 
 **서술형**
 
@@ -128,7 +130,7 @@ MMIO·SHT3x CRC-8·업스케일 EMA·RTA·워치독을 통합한 센서 노드 �
 
 **본문 절:** Liu-Layland 상한의 한계와 정확한 응답 시간 분석(RTA) · 작은 숫자로 RTA 반복 계산 따라가기 · 동적 우선순위 EDF와 과부하 시 거동
 
-**구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1
 
 **실습**
 

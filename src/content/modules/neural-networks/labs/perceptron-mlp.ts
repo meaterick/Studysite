@@ -35,21 +35,28 @@ print(z1, h, y_hat, n_params)
     tests: py`
 import numpy as np
 
-@test("은닉층 점수 [-0.5, 0.5]")
+@test("z1은 은닉층의 점수")
 def _():
     assert z1 is not None and np.allclose(z1, [-0.5, 0.5]), f"z1: {z1}"
 
-@test("ReLU 뒤 [0, 0.5]")
+@test("h는 ReLU를 적용한 은닉층 출력")
 def _():
     assert h is not None and np.allclose(h, [0.0, 0.5]), f"h: {h}"
 
-@test("출력 -0.5")
+@test("y_hat은 출력")
 def _():
     assert y_hat is not None and np.allclose(np.ravel(y_hat), [-0.5]), f"y_hat: {y_hat}"
 
-@test("파라미터 수 9")
+@test("n_params는 가중치와 편향의 수")
 def _():
     assert n_params == 9, f"n_params: {n_params} — 은닉층 2×2 + 2, 출력층 1×2 + 1입니다."
+
+@test("입력을 x = (3, -1)로 바꾸어도 맞다")
+def _():
+    r = rerun(x=np.array([3.0, -1.0]))
+    assert np.allclose(r["z1"], [4.5, 0.0])
+    assert np.allclose(r["h"], [4.5, 0.0])
+    assert np.allclose(np.ravel(r["y_hat"]), [10.0])
 `,
     hints: [
       "`z1 = W1 @ x + b1`, `h = np.maximum(0, z1)`, `y_hat = W2 @ h + b2`입니다.",
@@ -121,6 +128,11 @@ def _():
 def _():
     out = layer(rng.normal(size=3), rng.normal(size=(4, 3)), rng.normal(size=4))
     assert np.shape(out) == (4,), f"shape: {np.shape(out)}"
+
+@test("layer는 활성화 없이 Wx + b를 계산한다")
+def _():
+    out = layer(np.array([1.0, 2.0]), np.array([[1.0, 0.0], [0.0, 1.0], [1.0, -1.0]]), np.array([0.5, -3.0, 2.0]))
+    assert approx(out, [1.5, -1.0, 1.0])
 
 @test("collapse한 한 층이 두 선형 층과 같은 값을 낸다")
 def _():

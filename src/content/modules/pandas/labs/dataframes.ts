@@ -28,21 +28,28 @@ print(in_stock)
 `,
     tests: py`
 import math
+import pandas as pd
 
-@test("stock - sold: note는 결측")
+@test("remaining: 판매 기록이 없는 note는 결측")
 def _():
     assert remaining is not None, "remaining을 계산하십시오."
     assert math.isnan(remaining["note"]), f"note: {remaining['note']}"
     assert remaining["pen"] == 3 and remaining["bag"] == 8, f"결과: {remaining.to_dict()}"
 
-@test("fill_value=0으로 계산한 남은 재고")
+@test("remaining_filled: 판매 기록이 없으면 0개 팔린 것으로 계산")
 def _():
     assert remaining_filled is not None, "remaining_filled를 계산하십시오."
     assert remaining_filled.to_dict() == {"bag": 8.0, "note": 0.0, "pen": 3.0}, f"결과: {remaining_filled.to_dict()}"
 
-@test("재고가 있는 상품")
+@test("in_stock: 재고가 0보다 큰 상품만 원래 순서대로")
 def _():
     assert in_stock == ["pen", "bag"], f"결과: {in_stock}"
+
+@test("cup 1개, pad 7개, ink 0개에서 pad만 7개 팔린 경우도 맞다")
+def _():
+    r = rerun(stock=pd.Series([1, 7, 0], index=["cup", "pad", "ink"]), sold=pd.Series({"pad": 7}))
+    assert r["remaining_filled"].to_dict() == {"cup": 1.0, "ink": 0.0, "pad": 0.0}
+    assert r["in_stock"] == ["cup", "pad"]
 `,
     hints: [
       "Series끼리의 `-`는 인덱스 이름이 같은 값끼리 계산합니다. `remaining = stock - sold`입니다.",

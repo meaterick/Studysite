@@ -483,6 +483,20 @@ def _():
     ranks, r1, r3, m = evaluate(hybrid(make_scorer("word", (1, 1)), make_scorer("char", (2, 3))))
     assert list(ranks) == [1, 2, 1, 1, 1, 1, 1, 2] and approx(r1, 0.75) and approx(r3, 1.0) and approx(m, 0.875000, 1e-3), (ranks, r1, r3, m)
 
+@test("evaluate: 정해진 순서를 주는 검색기로 확인한 R@1, R@3, MRR")
+def _():
+    # 모두 동점이면 앞 번호가 먼저 오므로 정답 조각의 순위는 번호 + 1이다.
+    ranks, r1, r3, m = evaluate(lambda q: np.zeros(len(chunks)))
+    assert list(ranks) == [1, 4, 2, 3, 5, 6, 4, 1], f"순위: {ranks}"
+    assert approx(r1, 2 / 8) and approx(r3, 4 / 8), f"R@1 {r1}, R@3 {r3} — 3위도 R@3에 넣습니다."
+    assert approx(m, (1 + 1 / 4 + 1 / 2 + 1 / 3 + 1 / 5 + 1 / 6 + 1 / 4 + 1) / 8), f"MRR {m}"
+
+@test("hybrid: 검색기마다 1/(k + 순위)를 더하고 0점인 조각은 더하지 않는다")
+def _():
+    a, b = (lambda q: np.array([3.0, 2, 1, 0, 0, 0])), (lambda q: np.array([0.0, 5, 0, 1, 0, 0]))
+    assert np.allclose(hybrid(a, b)("질문"), [1 / 61, 1 / 62 + 1 / 61, 1 / 63, 1 / 62, 0, 0], atol=1e-9), f"k = 60: {hybrid(a, b)('질문')}"
+    assert np.allclose(hybrid(a, k=1)("질문"), [1 / 2, 1 / 3, 1 / 4, 0, 0, 0]), f"k = 1: {hybrid(a, k=1)('질문')}"
+
 @test("하이브리드 점수: 두 검색기 모두 0점인 조각은 0")
 def _():
     q = "잠금 모드에서 학습 순서는?"
@@ -598,6 +612,11 @@ def _():
     b = np.array([0] * 30 + [1] * 8 + [1] * 150 + [0] * 12)
     g = deploy_gate(a, b, max_broken=100)
     assert g["p"] < 1e-3 and not g["significant"] and not g["deploy"], g
+
+@test("맞힌 수가 같으면 배포하지 않는다")
+def _():
+    g = deploy_gate([1, 0, 1, 0], [0, 1, 1, 0], max_broken=5)
+    assert not g["significant"] and not g["deploy"] and list(g["broken"]) == [0], g
 `,
       hints: ["`b = int(np.sum((v1 == 0) & (v2 == 1)))`, `c = int(np.sum((v1 == 1) & (v2 == 0)))`. 두 시스템이 모두 맞히거나 모두 틀린 문항은 차이에 대한 정보가 없어 쓰지 않습니다.", "`p = 2 * sum(comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n`을 1로 자릅니다. 20문항의 b = 4, c = 2는 $\text{Binomial}(6, 1/2)$에서 흔히 나오는 결과입니다.", "`improved = v2.sum() > v1.sum()`, `significant = bool(p < alpha and improved)`, `deploy = bool(improved and len(broken) <= max_broken)`"],
       solution: py`

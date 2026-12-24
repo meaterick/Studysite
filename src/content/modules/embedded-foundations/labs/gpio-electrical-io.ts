@@ -39,6 +39,16 @@ def _():
     noisy = [1, 0, 0, 1, 0, 1, 0, 0, 1]
     assert count_button_presses(noisy, threshold=3) == 0, f"결과: {count_button_presses(noisy, 3)}"
 
+@test("count_button_presses: 처음부터 눌려 있어도 1회로 센다")
+def _():
+    assert count_button_presses([0, 0, 0], threshold=3) == 1, f"결과: {count_button_presses([0, 0, 0], 3)}"
+
+@test("count_button_presses: threshold번 연속으로 바뀌지 않은 떼기는 떼기가 아니다")
+def _():
+    seq = [1, 0, 0, 0, 1, 1, 0, 0, 0]
+    assert count_button_presses(seq, threshold=3) == 1, f"결과: {count_button_presses(seq, 3)}"
+    assert count_button_presses(seq, threshold=2) == 2, f"threshold=2일 때: {count_button_presses(seq, 2)}"
+
 @test("count_button_presses: 계속 누르고 있으면 1회만 카운트")
 def _():
     held = [1, 0, 0, 0, 0, 0, 0]

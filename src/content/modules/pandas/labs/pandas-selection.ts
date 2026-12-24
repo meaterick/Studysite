@@ -30,19 +30,29 @@ seoul_ids = None     # TODO: 조건으로 고른 행의 index.tolist()
 print(busan_price, third_city, first_two, label_range, seoul_ids)
 `,
     tests: py`
-@test("이름과 위치로 값 하나 고르기")
+import pandas as pd
+
+@test("busan_price는 이름으로, third_city는 위치로 고른 값")
 def _():
     assert busan_price == 3000, f"busan_price: {busan_price}"
     assert third_city == "Daegu", f"third_city: {third_city}"
 
-@test("위치 슬라이스와 이름 슬라이스")
+@test("first_two는 위치 슬라이스, label_range는 이름 슬라이스")
 def _():
     assert first_two == [101, 102], f"first_two: {first_two}"
     assert label_range == [3000, 2500, 4000], f"label_range: {label_range} — loc의 슬라이스는 끝을 포함합니다."
 
-@test("조건으로 고른 행")
+@test("seoul_ids는 조건에 맞는 행의 주문 번호")
 def _():
     assert seoul_ids == [101, 104], f"seoul_ids: {seoul_ids}"
+
+@test("행의 순서와 값이 다른 표로 바꾸어도 맞다")
+def _():
+    r = rerun(d=pd.DataFrame({"city": ["Jeju", "Seoul", "Seoul", "Busan"], "price": [10, 20, 30, 40]}, index=[104, 102, 103, 101]))
+    assert r["busan_price"] == 20
+    assert r["third_city"] == "Seoul"
+    assert r["first_two"] == [104, 102]
+    assert r["seoul_ids"] == [102, 103]
 `,
     hints: [
       "`d.loc[102, \"price\"]`는 이름으로, `d.iloc[2, 0]`은 위치(셋째 행, 첫 열)로 고릅니다.",
@@ -135,6 +145,7 @@ def _():
     got = paid_in(load_orders(TEXT), ["Busan", "Incheon"])
     assert got["order_id"].tolist() == [1002, 1004, 1005], f"결과: {got['order_id'].tolist()}"
     assert got.index.tolist() == [0, 1, 2], f"인덱스: {got.index.tolist()}"
+    assert list(got.columns) == ["order_id", "city", "price", "qty", "status"], f"열: {list(got.columns)}"
 
 @test("paid_in: 취소·결측 상태는 빠진다")
 def _():
@@ -149,6 +160,11 @@ def _():
 def _():
     df = pd.DataFrame({"order_id": [3, 1, 2], "city": ["a"] * 3, "price": [100, 100, 50], "qty": [2, 2, 1], "status": ["paid"] * 3})
     assert top_revenue(df, 3) == [1, 3, 2], f"결과: {top_revenue(df, 3)}"
+
+@test("top_revenue: 수량이 결측인 주문은 매출 0으로 본다")
+def _():
+    df = pd.DataFrame({"order_id": [1, 2], "city": ["a"] * 2, "price": [90000, 100], "qty": [float("nan"), 1], "status": ["paid"] * 2})
+    assert top_revenue(df, 2) == [2, 1], f"결과: {top_revenue(df, 2)}"
 
 @test("fill_status: 결측 → unknown, 원래 df는 그대로")
 def _():

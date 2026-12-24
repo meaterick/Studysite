@@ -31,20 +31,25 @@ print(products, positive, cov)
     tests: py`
 import numpy as np
 
-@test("편차: [-3, -1, 1, 3]과 [-2, 0, -1, 3]")
+@test("dx와 dy는 평균을 뺀 편차")
 def _():
     assert dx is not None and np.allclose(dx, [-3, -1, 1, 3]), f"dx: {dx}"
     assert dy is not None and np.allclose(dy, [-2, 0, -1, 3]), f"dy: {dy}"
 
-@test("편차의 곱과 양수인 곱의 개수")
+@test("products는 편차의 곱, positive는 그중 양수의 개수")
 def _():
     assert products is not None and np.allclose(products, [6, 0, -1, 9]), f"products: {products}"
     assert positive == 2, f"positive: {positive}"
 
-@test("표본공분산 14/3")
+@test("cov는 np.cov가 구한 표본공분산과 같다")
 def _():
-    assert cov is not None and approx(cov, 14 / 3), f"cov: {cov}"
-    assert approx(cov, np.cov(x, y)[0, 1]), "np.cov의 결과와 다릅니다."
+    assert cov is not None and approx(cov, np.cov(x, y)[0, 1]), f"cov: {cov}"
+
+@test("한쪽이 커질 때 다른 쪽이 작아지는 데이터로 바꾸어도 맞다")
+def _():
+    r = rerun(x=np.array([1.0, 2, 3, 4, 5]), y=np.array([5.0, 3, 4, 1, 2]))
+    assert r["positive"] == 0
+    assert approx(r["cov"], -2.0)
 `,
     hints: [
       "`dx = x - x.mean()`, `dy = y - y.mean()`, `products = dx * dy`입니다.",

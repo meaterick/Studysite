@@ -35,6 +35,8 @@ def _():
     f2, kind2 = coulomb_force(10e-9, -10e-9, 0.02)
     assert abs(f1 - 8.99e-3) < 1e-6 and kind1 == "repel"
     assert abs(f2 - f1 / 4) < 1e-9 and kind2 == "attract"
+    f3, kind3 = coulomb_force(-3e-6, -2e-6, 0.3)
+    assert abs(f3 - 0.59933) < 1e-4 and kind3 == "repel", f"음전하끼리: {(f3, kind3)}"
 
 @test("electric_field_1d: 양전하·음전하 양쪽 위치의 부호와 크기")
 def _():
@@ -45,6 +47,12 @@ def _():
     assert abs(e_pos_r - expected) < 1e-3
     assert abs(e_pos_l + expected) < 1e-3
     assert abs(e_neg_r + expected) < 1e-3
+
+@test("electric_field_1d: 전하가 원점이 아닌 곳에 있어도 거리로 계산한다")
+def _():
+    expected = 8.99e9 * 2e-6 / 0.09
+    assert abs(electric_field_1d(2e-6, 0.5, 0.8) - expected) < 1e-3
+    assert abs(electric_field_1d(2e-6, 0.5, 0.2) + expected) < 1e-3
 `,
     hints: [
       "`coulomb_force`에서 같은 부호는 `q1 * q2 > 0`이면 `'repel'`, 반대 부호면 `'attract'`입니다.",

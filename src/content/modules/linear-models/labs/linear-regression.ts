@@ -37,6 +37,10 @@ def _():
 def _():
     assert approx(mse_score([3, 5, 8], [3, 5, 7]), 1 / 3)
 
+@test("mse_score는 오차를 제곱해 평균한다: 오차 [-2, 0, 1]이면 5/3")
+def _():
+    assert approx(mse_score([3, 5, 8], [5, 5, 7]), 5 / 3)
+
 @test("완벽히 맞히면 MSE는 0")
 def _():
     y_hat = predict_line([0, 4, 10], 1.5, -2.0)
@@ -106,7 +110,7 @@ def _():
     price = 600 * area - 4000 * dist + 5000 + rng.normal(0, 4000, n)
     w, b = fit_least_squares(np.column_stack([area, dist]), price)
     assert np.shape(w) == (2,), f"w의 모양: {np.shape(w)}"
-    assert approx(list(w) + [b], [598.6, -3689.2, 4754.3], tol=0.1), f"결과: {w}, {b}"
+    assert np.allclose([*w, b], [598.6, -3689.2, 4754.3], rtol=0, atol=0.1), f"결과: {w}, {b}"
 
 @test("정답이 정확히 선형이면 그대로 복원한다")
 def _():

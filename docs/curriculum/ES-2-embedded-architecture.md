@@ -3,7 +3,7 @@
 
 [전체 목차](README.md) · 트랙 ES 임베디드 · [모듈 원본](../../src/content/modules/embedded-architecture/index.ts)
 
-이진수·GPIO 기초 위에서 고정 폭 정수·비트 마스크, MCU 메모리 맵·부팅, 임베디드 C 포인터·구조체, volatile과 MMIO 레지스터 제어를 익힌다.
+이진수·GPIO 기초 위에서 고정 폭 정수·비트 마스크, MCU 메모리 맵·부팅, C 언어 기초와 포인터·구조체, volatile과 MMIO 레지스터 제어를 익힌다.
 
 ## 목표 문제
 
@@ -13,6 +13,7 @@
 
 - 2진·16진 변환, 고정 폭 정수, 2의 보수, 비트 마스크 연산과 엔디언 변환을 적용한다.
 - MCU 메모리 맵에서 Flash·SRAM·MMIO 영역과 링커 섹션(.text·.rodata·.data·.bss)의 부팅 배치를 구분한다.
+- C 프로그램을 컴파일해 실행하고, 자료형·함수·배열로 짧은 함수를 작성한다.
 - 임베디드 C의 주소(&)·포인터(*)·구조체(->)와 MMIO 매크로, W1C 레지스터 쓰기 규칙을 해석한다.
 - MMIO 레지스터 접근에서 volatile 키워드가 막는 최적화와 막지 못하는 Read-Modify-Write 동시성 문제를 판별한다.
 
@@ -26,9 +27,10 @@
 | ---: | --- | --- | ---: | --- |
 | 1 | [고정 폭 정수, 비트 마스크와 바이트 순서](#lesson-binary-fixed-width-bits) | 핵심 | 30분 | — |
 | 2 | [MCU 메모리 구조(Flash·SRAM)와 부팅 원리](#lesson-embedded-systems-mcu) | 핵심 | 25분 | — |
-| 3 | [임베디드 C 기초: 포인터, 구조체와 레지스터 매크로](#lesson-embedded-c-pointers-structs) | 핵심 | 35분 | — |
-| 4 | [하드웨어 레지스터(MMIO)와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 20분 | — |
-| 5 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 15분 | — |
+| 3 | [C 언어 첫걸음: 컴파일, 자료형과 배열](#lesson-c-language-basics) | 핵심 | 45분 | — |
+| 4 | [임베디드 C 기초: 포인터, 구조체와 레지스터 매크로](#lesson-embedded-c-pointers-structs) | 핵심 | 40분 | — |
+| 5 | [하드웨어 레지스터(MMIO)와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 30분 | — |
+| 6 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 25분 | — |
 
 ## 핵심 레슨
 
@@ -82,11 +84,39 @@
 - [Lee & Seshia · Introduction to Embedded Systems (2nd ed.)](https://ptolemy.berkeley.edu/books/leeseshia/) — 임베디드·사이버물리 시스템의 정의, 실시간성과 플랫폼 구조 개론 (영문)
 - [Arm Developer · ARMv7-M Architecture Reference Manual](https://developer.arm.com/documentation/ddi0403/latest/) — Cortex-M 시스템 주소 공간(Flash, SRAM, Peripheral, SCS) 공식 규격 (영문)
 
+<a id="lesson-c-language-basics"></a>
+
+### 3. C 언어 첫걸음: 컴파일, 자료형과 배열
+
+핵심 · 45분 · [본문 원본](../../src/content/modules/embedded-architecture/c-language-basics.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/c-language-basics.ts)
+
+**학습 목표:** C 프로그램을 컴파일해 실행하고, 자료형·함수·반복문·배열로 짧은 함수를 작성하며, 컴파일 오류의 줄 번호를 읽고 고친다.
+
+**쓰이는 곳:** 펌웨어는 대부분 C로 쓴다. 파이썬과 다른 문법 몇 가지를 익히면 다음 레슨부터 나오는 포인터와 레지스터 코드를 직접 고쳐 실행할 수 있다.
+
+**본문 절:** C 프로그램은 먼저 컴파일한다 · 변수는 자료형과 함께 선언한다 · 함수는 값의 복사본을 받는다 · 조건문과 반복문 · 배열은 자기 길이를 모른다 · 컴파일 오류 읽기
+
+**구성:** 확인 문제 4 · 출력 예측 2 · 서술형 1 · 실습 2 · 코드 셀 5
+
+**실습**
+
+- `ex1` 센서 값 배열에서 최댓값과 평균 구하기 (C)
+- `ex2` 바이트를 16진수 글자로 바꾸기 (C)
+
+**서술형**
+
+- `d1` 칸이 8개인 배열을 처리하는 함수에 실수로 `count`를 9로 넘겼다. 실제 MCU에서 어떤 일이 생길 수 있는지, 왜 오류 메시지가 나오지 않는지 설명하라.
+
+**참고 자료**
+
+- [Beej's Guide to C Programming](https://beej.us/guide/bgc/) — 다른 언어를 아는 사람을 위한 무료 C 교재 (영문)
+- [cppreference · C language](https://en.cppreference.com/w/c/language) — C 문법과 자료형의 정확한 정의를 찾는 참고서 (영문)
+
 <a id="lesson-embedded-c-pointers-structs"></a>
 
-### 3. 임베디드 C 기초: 포인터, 구조체와 레지스터 매크로
+### 4. 임베디드 C 기초: 포인터, 구조체와 레지스터 매크로
 
-핵심 · 35분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-c-pointers-structs.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/embedded-c-pointers-structs.ts)
+핵심 · 40분 · [본문 원본](../../src/content/modules/embedded-architecture/embedded-c-pointers-structs.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/embedded-c-pointers-structs.ts)
 
 **학습 목표:** C의 고정 폭 타입, 주소·포인터 연산자(&, *), 구조체 오프셋(->)과 MMIO 캐스팅 매크로를 한 토큰씩 해석하고 W1C 레지스터 쓰기 규칙을 구분한다.
 
@@ -94,12 +124,14 @@
 
 **본문 절:** 파이썬에서 임베디드 C로 넘어갈 때 달라지는 세 가지 · 주소(`&`)와 포인터(`*`)를 바이트 표로 이해하기 · 펌웨어 핵심 구문 한 토큰씩 해체하기 · 구조체(`struct`)와 화살표 연산자(`->`) · 읽기-수정-쓰기(`|=`) vs 쓰기-1-해제(W1C) 미리보기
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 4 · 코드 셀 3
 
 **실습**
 
-- `ex1` 구조체 레지스터 오프셋과 리틀 엔디언 포인터 접근
-- `ex2` 일반 제어 레지스터 RMW와 W1C(Write-1-to-Clear) 플래그 해제 비교
+- `ex3` 포인터로 호출한 쪽의 변수 바꾸기 (C)
+- `ex4` 구조체 포인터로 외부 인터럽트 레지스터 설정하기 (C)
+- `ex1` 구조체 레지스터 오프셋과 리틀 엔디언 포인터 접근 (선택)
+- `ex2` 일반 제어 레지스터 RMW와 W1C(Write-1-to-Clear) 플래그 해제 비교 (선택)
 
 **서술형**
 
@@ -112,9 +144,9 @@
 
 <a id="lesson-mmio-registers-volatile"></a>
 
-### 4. 하드웨어 레지스터(MMIO)와 volatile
+### 5. 하드웨어 레지스터(MMIO)와 volatile
 
-핵심 · 20분 · [본문 원본](../../src/content/modules/embedded-architecture/mmio-registers-volatile.ts)
+핵심 · 30분 · [본문 원본](../../src/content/modules/embedded-architecture/mmio-registers-volatile.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/mmio-registers-volatile.ts)
 
 **학습 목표:** MMIO 레지스터에 접근할 때 volatile이 컴파일러 최적화를 제어하는 원리를 설명하고, Read-Modify-Write 경쟁 상태를 진단한다.
 
@@ -122,7 +154,11 @@
 
 **본문 절:** 하드웨어를 주소로 다루는 MMIO · `volatile`이 막는 컴파일러 최적화 · Read-Modify-Write(RMW) 경쟁 상태와 BSRR
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+
+**실습**
+
+- `ex1` GPIO 드라이버: 모드 설정, 출력, 입력 (C)
 
 **브라우저 실험 · 8비트 MMIO 레지스터 비트 마스크 조작**
 
@@ -143,9 +179,9 @@
 
 <a id="lesson-fixed-point-arithmetic"></a>
 
-### 5. 고정소수점 연산과 FPU 없는 계산
+### 6. 고정소수점 연산과 FPU 없는 계산
 
-보충 · 15분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
+보충 · 25분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
 
 **학습 목표:** Q 형식 고정소수점 수의 해상도와 범위를 계산하고, 정수 연산과 비트 시프트만으로 덧셈·곱셈·포화 연산을 구현한다.
 
@@ -153,11 +189,12 @@
 
 **본문 절:** FPU가 없는 MCU에서 실수 계산의 비용 · $Q_{m.n}$ 형식의 정의 · 고정소수점 곱셈과 중간 폭 확장
 
-**구성:** 확인 문제 3 · 실습 1 · 코드 셀 1
+**구성:** 확인 문제 3 · 출력 예측 1 · 실습 2 · 코드 셀 1
 
 **실습**
 
 - `ex1` Q8.8 고정소수점 변환·곱셈·포화 연산
+- `ex2` C로 Q8.8 연산과 비례 제어기 만들기 (C)
 
 **참고 자료**
 

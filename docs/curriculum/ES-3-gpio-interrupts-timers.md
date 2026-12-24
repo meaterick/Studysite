@@ -23,10 +23,10 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [인터럽트, NVIC와 동시성 기초](#lesson-interrupts-nvic-concurrency) | 핵심 | 25분 | — |
-| 2 | [하드웨어 타이머와 PWM 제어](#lesson-timers-pwm-control) | 핵심 | 25분 | — |
-| 3 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 30분 | — |
-| 4 | [DMA와 CPU 부하 절감](#lesson-dma-zero-copy) | 보충 | 10분 | — |
+| 1 | [인터럽트, NVIC와 동시성 기초](#lesson-interrupts-nvic-concurrency) | 핵심 | 35분 | — |
+| 2 | [하드웨어 타이머와 PWM 제어](#lesson-timers-pwm-control) | 핵심 | 35분 | — |
+| 3 | [ADC와 아날로그 센서 계측](#lesson-adc-sampling-sensors) | 핵심 | 40분 | — |
+| 4 | [DMA와 CPU 부하 절감](#lesson-dma-zero-copy) | 보충 | 20분 | — |
 
 ## 핵심 레슨
 
@@ -34,7 +34,7 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 ### 1. 인터럽트, NVIC와 동시성 기초
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/interrupts-nvic-concurrency.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/interrupts-nvic-concurrency.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/interrupts-nvic-concurrency.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/interrupts-nvic-concurrency.ts)
 
 **학습 목표:** 폴링과 인터럽트의 동작 차이를 비교하고, NVIC 우선순위 규칙과 ISR 동시성 오류의 원인을 진단한다.
 
@@ -42,11 +42,12 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 **본문 절:** 폴링과 인터럽트: 계속 확인하기 vs 신호 올 때만 반응하기 · ISR 작성 원칙과 공유 데이터 보호 · 비원자적 공유 카운터의 경쟁 상태 확인하기
 
-**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` NVIC 우선순위 정렬과 안전한 ISR 이벤트 처리
+- `ex2` ISR과 메인 루프가 함께 쓰는 변수 지키기 (C)
 
 **서술형**
 
@@ -61,7 +62,7 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 ### 2. 하드웨어 타이머와 PWM 제어
 
-핵심 · 25분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/timers-pwm-control.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/timers-pwm-control.ts)
+핵심 · 35분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/timers-pwm-control.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/timers-pwm-control.ts)
 
 **학습 목표:** 프리스케일러(PSC)와 자동 재적재(ARR)로 타이머·PWM 주파수와 듀티비를 계산하고, 32비트 카운터 오버플로에 안전한 경과 시간을 구현한다.
 
@@ -69,11 +70,12 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 **본문 절:** 하드웨어 타이머의 3대 핵심 레지스터 · PWM(펄스 폭 변조)과 평균 전압 · 32비트 밀리초 카운터 랩어라운드와 안전한 타임아웃 · 주변장치 클록(RCC)과 고전류 부하 구동 주의
 
-**구성:** 확인 문제 4 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` PWM 레지스터 계산기와 32비트 랩어라운드 타임아웃
+- `ex2` C로 주기 작업과 PWM 듀티 만들기 (C)
 
 **브라우저 실험 · 타이머 분주비(PSC)·ARR·CCR에 따른 PWM 파형 변화**
 
@@ -90,7 +92,7 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 ### 3. ADC와 아날로그 센서 계측
 
-핵심 · 30분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/adc-sampling-sensors.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/adc-sampling-sensors.ts)
+핵심 · 40분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/adc-sampling-sensors.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/adc-sampling-sensors.ts)
 
 **학습 목표:** N비트 ADC의 1 LSB 크기와 양자화 오차를 계산하고, 나이퀴스트 표본화 조건과 디지털 필터로 센서 신호를 해석한다.
 
@@ -98,11 +100,12 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 **본문 절:** 연속 전압을 숫자로 바꾸는 표본화와 양자화 · 나이퀴스트 조건과 에일리어싱 · 센서 노이즈를 줄이는 지수 이동 평균(EMA) 필터
 
-**구성:** 확인 문제 4 · 서술형 1 · 실습 1 · 코드 셀 1 · 그림 1
+**구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
 - `ex1` ADC 전압·분압 센서 복원과 누산기 정수 EMA 필터
+- `ex2` C로 ADC 값을 평균 내고 거르기 (C)
 
 **브라우저 실험 · ADC 분해능(4~12비트)과 양자화 오차 측정**
 
@@ -125,7 +128,7 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 ### 4. DMA와 CPU 부하 절감
 
-보충 · 10분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/dma-zero-copy.ts)
+보충 · 20분 · [본문 원본](../../src/content/modules/gpio-interrupts-timers/dma-zero-copy.ts) · [실습 원본](../../src/content/modules/gpio-interrupts-timers/labs/dma-zero-copy.ts)
 
 **학습 목표:** 바이트 단위 ISR 전송과 DMA 블록 전송의 CPU 점유율을 계산해 비교하고, 더블 버퍼링의 역할을 설명한다.
 
@@ -133,7 +136,11 @@ ARM NVIC 우선순위 선점 규칙을 적용하고, 16 MHz 클록에서 1 kHz·
 
 **본문 절:** 바이트 단위 ISR의 병목 · DMA(Direct Memory Access) 컨트롤러 · 원형 DMA와 Half-Transfer 더블 버퍼링
 
-**구성:** 확인 문제 3 · 코드 셀 1
+**구성:** 확인 문제 3 · 출력 예측 1 · 실습 1 · 코드 셀 1
+
+**실습**
+
+- `ex1` DMA 버퍼를 절반씩 나누어 처리하기 (C)
 
 **참고 자료**
 

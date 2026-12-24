@@ -28,14 +28,21 @@ recall = None      # TODO
 print(tp, fp, fn, tn, precision, recall)
 `,
     tests: py`
-@test("네 칸: TP 3, FP 1, FN 2, TN 4")
+@test("tp, fp, fn, tn: 네 칸의 개수")
 def _():
-    assert (tp, fp, fn, tn) == (3, 1, 2, 4), f"결과: {(tp, fp, fn, tn)}"
+    assert (tp, fp, fn, tn) == (3, 1, 2, 4), f"(tp, fp, fn, tn) = {(tp, fp, fn, tn)}"
 
-@test("정밀도 0.75, 재현율 0.6")
+@test("precision과 recall")
 def _():
     assert precision is not None and approx(precision, 0.75), f"precision: {precision}"
     assert recall is not None and approx(recall, 0.6), f"recall: {recall}"
+
+@test("정답과 예측을 바꾸어도 맞다")
+def _():
+    r = rerun(y_true=[1, 1, 1, 0, 0, 0, 1], y_pred=[1, 0, 0, 1, 0, 0, 1])
+    assert (r["tp"], r["fp"], r["fn"], r["tn"]) == (2, 1, 2, 2)
+    assert approx(r["precision"], 2 / 3)
+    assert approx(r["recall"], 0.5)
 `,
     hints: [
       "`if t == 1 and p == 1: tp += 1`, `elif t == 0 and p == 1: fp += 1`처럼 네 경우를 나눕니다.",

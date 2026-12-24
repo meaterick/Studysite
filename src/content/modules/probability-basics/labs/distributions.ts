@@ -28,16 +28,16 @@ print(ways, one_order, prob)
 print(bern_mean, bern_var)
 `,
     tests: py`
-@test("경우의 수 45")
+@test("ways는 10곳 중 8곳을 고르는 경우의 수")
 def _():
     assert ways == 45, f"결과: {ways}"
 
-@test("순서 하나의 확률과 전체 확률")
+@test("one_order는 순서 하나의 확률, prob은 전체 확률")
 def _():
-    assert one_order is not None and approx(one_order, 0.8 ** 8 * 0.2 ** 2), f"one_order: {one_order}"
+    assert one_order is not None and approx(one_order, 0.8 ** 8 * 0.2 ** 2, tol=1e-9), f"one_order: {one_order}"
     assert prob is not None and approx(prob, 0.30199, tol=1e-4), f"prob: {prob}"
 
-@test("베르누이 분포: 평균 0.3, 분산 0.21")
+@test("성공 확률 0.3인 베르누이 분포의 평균과 분산")
 def _():
     assert bern_mean is not None and approx(bern_mean, 0.3), f"평균: {bern_mean}"
     assert bern_var is not None and approx(bern_var, 0.21), f"분산: {bern_var}"

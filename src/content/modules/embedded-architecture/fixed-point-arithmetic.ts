@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/fixed-point-arithmetic";
 
 export default defineLesson({
@@ -69,6 +69,26 @@ c=-2080 -> -8.1250 (참값 -8.1250)
 $3.25 \times (-2.5) = -8.125$는 2의 거듭제곱 분모로 정확히 표현되므로 Q8.8 오차가 0이다. 반면 $0.1$처럼 이진 소수로 무한 반복되는 값은 최대 $\pm \frac{1}{512}$의 양자화 오차를 가진다.
 `,
   exercises,
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "`int16_t`에 저장할 수 있는 가장 큰 값은 32767이다. 출력을 예측해 적으십시오.",
+      code: c`
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    int32_t wide = 30000 + 10000;
+    int16_t narrow = (int16_t)wide;
+    printf("%d %d\n", wide, narrow);
+    return 0;
+}
+`,
+      expected: "40000 -25536",
+      explanation: "32비트에는 40000이 그대로 들어간다. 16비트로 바꾸면 아래쪽 16비트만 남아 $40000 - 65536 = -25536$이 된다. 큰 양수가 음수로 뒤집히므로 바꾸기 전에 포화시켜야 한다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

@@ -42,10 +42,12 @@ def _():
     assert add_backward(5.0) == (5.0, 5.0), f"add_backward: {add_backward(5.0)}"
     assert mul_backward(2.0, 3.0, 1.5) == (4.5, 3.0), f"mul_backward: {mul_backward(2.0, 3.0, 1.5)}"
     assert square_backward(7.0, 1.0) == 14.0, f"square_backward: {square_backward(7.0, 1.0)}"
+    assert square_backward(3.0, 0.5) == 3.0, f"square_backward(3.0, 0.5): {square_backward(3.0, 0.5)} — 뒤에서 온 기울기 g를 곱해야 합니다."
 
 @test("ReLU 노드: 양수만 통과")
 def _():
     assert relu_backward(2.0, 3.0) == 3.0 and relu_backward(-1.0, 3.0) == 0, "음수 입력에서는 기울기가 0입니다."
+    assert relu_backward(0.0, 3.0) == 0, "입력이 0이면 기울기를 0으로 둡니다."
 
 @test("이어 붙인 결과 (42, 28, 14)")
 def _():

@@ -28,22 +28,32 @@ df = orders.copy()
 print(df)
 `,
     tests: py`
-@test("total과 month")
+import pandas as pd
+
+@test("total은 수량과 단가의 곱, month는 주문 월")
 def _():
     assert "total" in df and df["total"].tolist() == [1000, 7500, 2000, 3600], f"total: {df.get('total')}"
     assert "month" in df and df["month"].tolist() == [6, 6, 7, 7], f"month: {df.get('month')}"
 
-@test("주말 여부: 6월 1일과 7월 6일은 토요일")
+@test("is_weekend: 토·일요일이면 1, 아니면 0")
 def _():
     assert "is_weekend" in df and df["is_weekend"].tolist() == [1, 0, 1, 0], f"is_weekend: {df.get('is_weekend')}"
 
-@test("수량 구간: 경계 2와 5는 왼쪽 구간")
+@test("size_band: 경계 2와 5는 왼쪽 구간")
 def _():
     assert "size_band" in df and list(map(str, df["size_band"])) == ["small", "mid", "mid", "bulk"], f"size_band: {df.get('size_band')}"
 
 @test("원래 표는 그대로")
 def _():
     assert list(orders.columns) == ["qty", "unit_price", "ordered"], "orders에 열이 추가되었습니다. copy()한 df에 더하십시오."
+
+@test("금요일·일요일 주문과 수량 2, 6인 표로 바꾸어도 맞다")
+def _():
+    r = rerun(orders=pd.DataFrame({"qty": [2, 6], "unit_price": [10, 20], "ordered": pd.to_datetime(["2024-12-06", "2025-01-05"])}))
+    assert r["df"]["total"].tolist() == [20, 120]
+    assert r["df"]["month"].tolist() == [12, 1]
+    assert r["df"]["is_weekend"].tolist() == [0, 1]
+    assert list(map(str, r["df"]["size_band"])) == ["small", "bulk"]
 `,
     hints: [
       "`df[\"total\"] = df[\"qty\"] * df[\"unit_price\"]`, `df[\"month\"] = df[\"ordered\"].dt.month`입니다.",

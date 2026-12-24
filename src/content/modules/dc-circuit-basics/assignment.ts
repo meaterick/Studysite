@@ -212,7 +212,14 @@ def _():
 @test("10 nF, 500 Hz 목표 -> 이론값 약 31831 Ω, 표준 E6 33000 Ω")
 def _():
     ideal, std = pick_rc_resistor(10e-9, 500.0)
+    assert abs(ideal - 31830.989) < 0.01
     assert abs(std - 33000.0) < 1e-6
+
+@test("이론값이 9 kΩ이면 다음 자리의 10 kΩ이 6.8 kΩ보다 가깝다")
+def _():
+    ideal, std = pick_rc_resistor(10e-9, 1768.388)
+    assert abs(ideal - 9000.0) < 0.1
+    assert abs(std - 10000.0) < 1e-6
 `,
       hints: [
         "`ideal = 1.0 / (2.0 * math.pi * target_fc_hz * c_farad)`로 이론값을 구합니다.",

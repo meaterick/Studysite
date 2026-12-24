@@ -26,17 +26,20 @@ print(len(omega), high, p_high)
     tests: py`
 from fractions import Fraction
 
-@test("표본공간: 순서쌍 36개")
+@test("omega에 1~6의 모든 순서쌍이 한 번씩 있다")
 def _():
     assert len(omega) == 36, f"결과 수: {len(omega)}"
     assert set(omega) == {(a, b) for a in range(1, 7) for b in range(1, 7)}, "1~6의 모든 순서쌍이어야 합니다."
 
-@test("합이 10 이상인 결과 6개")
+@test("high는 두 눈의 합이 10 이상인 결과만 담는다")
 def _():
+    wrong = [o for o in high if sum(o) < 10]
+    assert not wrong, f"합이 10보다 작은 결과가 있습니다: {wrong}"
     assert sorted(high) == [(4, 6), (5, 5), (5, 6), (6, 4), (6, 5), (6, 6)], f"결과: {sorted(high)}"
 
-@test("확률 1/6")
+@test("p_high는 결과 수의 비를 약분한 분수(Fraction)")
 def _():
+    assert isinstance(p_high, Fraction), f"p_high의 자료형이 {type(p_high).__name__}입니다. Fraction(결과 수, 전체 결과 수)로 계산하십시오."
     assert p_high == Fraction(1, 6), f"결과: {p_high}"
 `,
     hints: [

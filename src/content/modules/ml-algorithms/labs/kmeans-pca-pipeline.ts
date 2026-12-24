@@ -170,6 +170,13 @@ def _():
     Z = m[:-1].transform(X)
     assert Z.shape == (300, 5), f"모양: {Z.shape}"
     assert approx(np.asarray(Z)[:, 0].mean(), 0.0, tol=1e-6), "숫자 열이 표준화되지 않았습니다."
+
+@test("결측 소득은 평균이 아니라 중앙값으로 채운다")
+def _():
+    X = pd.DataFrame({"나이": [20.0, 30.0, 40.0, 50.0], "소득": [100.0, 200.0, 900.0, np.nan], "도시": ["서울", "부산", "서울", "부산"]})
+    m = build_model(["나이", "소득"], ["도시"]).fit(X, np.array([0, 1, 0, 1]))
+    Z = np.asarray(m[:-1].transform(X))[:, 1]
+    assert approx(Z[3], Z[1]), "결측을 채운 값이 중앙값 200과 다릅니다."
 `,
     hints: [
       "`num = make_pipeline(SimpleImputer(strategy=\"median\"), StandardScaler())`로 숫자 열 처리를 먼저 만듭니다.",

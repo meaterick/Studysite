@@ -1,4 +1,4 @@
-import { defineLesson, md } from "../../kit";
+import { c, defineLesson, md } from "../../kit";
 import exercises from "./labs/adc-sampling-sensors";
 
 export default defineLesson({
@@ -92,6 +92,26 @@ EMA 결과:  [2048, 2050, 2048, 2049, 2048, 2049]
 - 12-bit로 올리면 4096단계, $1\,\mathrm{LSB} \approx 0.806\,\mathrm{mV}$가 되어 1.716 V에서 코드 2129, 양자화 오차는 0.8 mV 미만으로 크게 줄어든다.
 `,
   },
+  predicts: [
+    {
+      key: "p1",
+      lang: "c",
+      question: "같은 식을 순서만 바꾸어 계산한다. 두 값을 예측해 적으십시오.",
+      code: c`
+#include <stdio.h>
+
+int main(void) {
+    int code = 2048;
+    int first = code / 4096 * 3300;
+    int second = code * 3300 / 4096;
+    printf("%d %d\n", first, second);
+    return 0;
+}
+`,
+      expected: "0 1650",
+      explanation: "`code / 4096`은 정수 나눗셈이라 0이고, 0에 3300을 곱해도 0이다. 곱셈을 먼저 하면 $6758400 / 4096 = 1650$이 된다. 정수로 비율을 계산할 때는 곱한 뒤에 나눈다.",
+    },
+  ],
   checks: [
     {
       key: "c1",

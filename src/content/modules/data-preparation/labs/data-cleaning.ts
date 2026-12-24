@@ -29,18 +29,28 @@ print(age_missing.tolist() if age_missing is not None else None)
 print(ages_filled.tolist() if ages_filled is not None else None)
 `,
     tests: py`
-@test("표기 통일: 서울 3개, 부산 2개")
+import pandas as pd
+
+@test("clean_cities: 공백과 표기를 통일한 도시")
 def _():
     assert clean_cities is not None and clean_cities.tolist() == ["서울", "서울", "서울", "부산", "부산"], f"결과: {None if clean_cities is None else clean_cities.tolist()}"
     assert n_cities == 2, f"n_cities: {n_cities}"
 
-@test("결측 표시 [0, 1, 0, 0, 1]")
+@test("age_missing: 결측이면 1, 아니면 0")
 def _():
     assert age_missing is not None and age_missing.tolist() == [0, 1, 0, 0, 1], f"결과: {None if age_missing is None else age_missing.tolist()}"
 
-@test("중앙값 31로 채우기")
+@test("ages_filled: 결측을 중앙값으로 채운 나이")
 def _():
     assert ages_filled is not None and ages_filled.tolist() == [25.0, 31.0, 31.0, 47.0, 31.0], f"결과: {None if ages_filled is None else ages_filled.tolist()}"
+
+@test("다른 도시와 나이로 바꾸어도 맞다")
+def _():
+    r = rerun(cities=pd.Series([" Seoul ", "부산", "대구 "]), ages=pd.Series([10, None, 40, 20, 90]))
+    assert r["clean_cities"].tolist() == ["서울", "부산", "대구"]
+    assert r["n_cities"] == 3
+    assert r["age_missing"].tolist() == [0, 1, 0, 0, 0]
+    assert r["ages_filled"].tolist() == [10, 30, 40, 20, 90]
 `,
     hints: [
       "`cities.str.strip().replace({\"Seoul\": \"서울\"})`로 표기를 통일하고, `nunique()`로 서로 다른 값을 셉니다.",

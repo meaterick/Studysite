@@ -45,6 +45,10 @@ def _():
 def _():
     assert summarize([69]) == (69.0, 69, 0), f"결과: {summarize([69])}"
 
+@test("70점은 통과로 센다: summarize([70, 69.5]) == (69.75, 70, 1)")
+def _():
+    assert summarize([70, 69.5]) == (69.75, 70, 1), f"결과: {summarize([70, 69.5])}"
+
 @test("label_students가 70점(포함) 기준으로 나눈다")
 def _():
     got = label_students({"민수": 88, "지현": 95, "도윤": 67, "서연": 70})

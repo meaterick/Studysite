@@ -66,11 +66,17 @@ def _():
 def _():
     Xa = fgsm(X, y, 0.1)
     assert np.abs(Xa - X).max() <= 0.1 + 1e-12 and Xa.min() >= 0 and Xa.max() <= 1
+    # 잘리지 않는 픽셀은 정확히 ε만큼 움직인다(기울기의 크기가 아니라 부호를 쓴다).
+    inner = (X > 0.1) & (X < 0.9) & (np.abs(w) > 1e-6)
+    assert np.allclose(np.abs(Xa - X)[inner], 0.1), "sign을 적용했다면 가운데 값의 픽셀은 모두 정확히 0.1만큼 바뀌어야 합니다."
 
 @test("같은 크기의 무작위 잡음으로는 정확도가 0.95 이상 유지된다")
 def _():
     Xn = random_noise(X, 0.1)
-    assert np.abs(Xn - X).max() > 0.05, "잡음이 더해지지 않았습니다."
+    d = Xn - X
+    assert np.abs(d).max() > 0.05, "잡음이 더해지지 않았습니다."
+    assert (d > 0).any() and (d < 0).any(), "잡음의 방향은 픽셀마다 +와 - 가운데 무작위로 정합니다."
+    assert np.abs(d).max() <= 0.1 + 1e-12 and Xn.min() >= 0 and Xn.max() <= 1, "변화량은 ε 이하이고 0~1 범위를 지켜야 합니다."
     assert clf.score(Xn, y) >= 0.95, f"정확도 {clf.score(Xn, y):.3f}"
 `,
     hints: ["`p = clf.predict_proba(X)[:, 1]`, `return (p - y)[:, None] * w[None, :]`. 손실을 $w$가 아니라 $x$로 미분했으므로 기울기에 $w$가 곱해집니다.", "`np.clip(X + eps * np.sign(input_grad(X, y)), 0, 1)`", "무작위 잡음은 `np.clip(X + eps * rng.choice([-1, 1], size=X.shape), 0, 1)`. 무작위 방향의 변화는 서로 상쇄되지만, FGSM은 64개 픽셀 모두를 손실이 커지는 방향으로 밀어 logit이 $\\varepsilon\\,\\lVert w \\rVert_1$만큼 움직입니다."],

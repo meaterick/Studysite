@@ -53,7 +53,9 @@ def _():
     rng = np.random.default_rng(1)
     x0, e = rng.uniform(-1, 1, 50), rng.normal(size=50)
     for t in (0, 5, 9):
-        assert approx(predict_x0(q_sample(x0, t, ab, e), t, ab, e), x0)
+        xt = np.sqrt(ab[t]) * x0 + np.sqrt(1 - ab[t]) * e
+        assert approx(predict_x0(xt, t, ab, e), x0)
+    assert not np.allclose(ab, 1), "ᾱ가 모두 1이면 잡음이 섞이지 않습니다. alpha_bar부터 완성하십시오."
 
 @test("t가 커질수록 원본과의 상관이 줄어든다")
 def _():
@@ -61,7 +63,7 @@ def _():
     rng = np.random.default_rng(2)
     x0 = rng.uniform(-1, 1, 5000)
     c = [np.corrcoef(x0, q_sample(x0, t, ab, rng.normal(size=5000)))[0, 1] for t in (0, 5, 9)]
-    assert c[0] > c[1] > c[2], f"상관: {np.round(c, 3)}"
+    assert c[0] > c[1] + 0.05 and c[1] > c[2] + 0.05, f"t = 0, 5, 9에서 원본과의 상관: {np.round(c, 3)} — t가 커질수록 뚜렷하게 줄어야 합니다."
 `,
     hints: ["`np.cumprod(1 - betas)`", "`np.sqrt(ab[t]) * x0 + np.sqrt(1 - ab[t]) * eps`", "$x_0 = (x_t - \\sqrt{1 - \\bar\\alpha_t}\\,\\hat\\epsilon) / \\sqrt{\\bar\\alpha_t}$"],
     solution: py`

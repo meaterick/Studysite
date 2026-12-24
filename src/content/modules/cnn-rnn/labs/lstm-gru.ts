@@ -60,6 +60,7 @@ def _():
     for _ in range(20):
         h, c_out = lstm_step(rng.normal(size=3), h, c_out, P2)
     assert approx(c_out, c, 1e-6)
+    assert approx(h, 0.5 * np.tanh(c), 1e-6), "출력 게이트가 σ(0) = 0.5이므로 h는 0.5·tanh(c)여야 합니다."
 
 @test("출력 h의 각 성분은 (-1, 1) 범위")
 def _():
@@ -67,6 +68,7 @@ def _():
     for x in rng.normal(size=(10, 3)) * 5:
         h, c = lstm_step(x, h, c, P)
     assert np.all(np.abs(h) < 1)
+    assert np.abs(h).max() > 0, "h가 처음 값 0에서 바뀌지 않았습니다."
 `,
     hints: ["`f, i, o = sigmoid(gate(\"f\")), sigmoid(gate(\"i\")), sigmoid(gate(\"o\"))`, `g = np.tanh(gate(\"g\"))`", "`c_new = f * c + i * g`(원소별 곱), `h_new = o * np.tanh(c_new)`", "c 경로에는 행렬곱이 없고 f를 곱한 뒤 더하기만 합니다. f가 1에 가까우면 기울기의 크기도 거의 유지됩니다."],
     solution: py`
