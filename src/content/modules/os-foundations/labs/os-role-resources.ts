@@ -5,23 +5,23 @@ export default defineExercises([
     key: "ex1",
     title: "메모리 크기에 맞는 프로그램 수와 CPU 이용률",
     prompt: md`
-다중 프로그래밍의 효과를 계산하는 세 함수를 완성합니다. \`p\`는 프로그램 하나의 I/O 대기 비율(0 이상 1 미만)입니다.
+다중 프로그래밍을 사용할 때의 CPU 이용률을 계산하는 함수 세 개를 완성합니다. \`p\`는 프로그램 하나가 전체 시간 가운데 입출력을 기다리는 비율이며, 0 이상 1 미만의 수입니다.
 
-1. \`cpu_utilization(p, n)\`: 프로그램이 \`n\`개일 때의 CPU 이용률 \`1 - p ** n\`을 돌려줍니다.
-2. \`min_jobs(p, target)\`: 이용률이 \`target\` 이상이 되는 **가장 작은** 프로그램 수를 돌려줍니다. 1개부터 하나씩 늘려 가며 확인합니다.
-3. \`plan(memory_gib, kernel_gib, job_gib, p)\`: 커널이 쓰는 메모리를 뺀 나머지에 프로그램이 몇 개 들어가는지 구해 딕셔너리 \`{"jobs": 개수, "utilization": 이용률}\`을 돌려줍니다. 이용률은 소수 셋째 자리로 반올림합니다.
+1. \`cpu_utilization(p, n)\`은 프로그램이 \`n\`개일 때의 CPU 이용률을 반환합니다. 본문의 식 $U = 1 - p^n$을 그대로 계산합니다. 예를 들어 \`cpu_utilization(0.8, 4)\`는 약 0.5904입니다.
+2. \`min_jobs(p, target)\`은 이용률이 \`target\` 이상이 되는 **가장 작은** 프로그램 수를 반환합니다. 프로그램 수를 1개부터 하나씩 늘리면서 이용률을 확인합니다. 예를 들어 \`p\`가 0.8이면 10개일 때 0.893, 11개일 때 0.914이므로 \`min_jobs(0.8, 0.9)\`는 11입니다.
+3. \`plan(memory_gib, kernel_gib, job_gib, p)\`는 메모리에 올릴 수 있는 프로그램 수와 그때의 이용률을 구합니다. 전체 메모리 \`memory_gib\`에서 커널이 사용하는 \`kernel_gib\`를 뺀 뒤, 프로그램 하나가 사용하는 \`job_gib\`로 나눈 몫이 프로그램 수입니다. 단위는 모두 GiB(약 10억 바이트)입니다. 결과는 \`{"jobs": 프로그램 수, "utilization": 이용률}\` 모양의 딕셔너리로 반환하고, 이용률은 소수점 아래 셋째 자리로 반올림합니다.
 `,
     starter: py`
 def cpu_utilization(p, n):
-    # TODO: 1 - p의 n제곱을 돌려줍니다.
+    # TODO: 1에서 p의 n제곱을 뺀 값을 반환합니다.
     return 0.0
 
 def min_jobs(p, target):
-    # TODO: 이용률이 target 이상이 되는 가장 작은 n을 찾습니다.
+    # TODO: 이용률이 target 이상이 되는 가장 작은 n을 찾아 반환합니다.
     return 0
 
 def plan(memory_gib, kernel_gib, job_gib, p):
-    # TODO: 들어갈 수 있는 프로그램 수와 그때의 이용률을 구합니다.
+    # TODO: 메모리에 올릴 수 있는 프로그램 수와 그때의 이용률을 구합니다.
     return {"jobs": 0, "utilization": 0.0}
 
 print(cpu_utilization(0.8, 4))
@@ -33,7 +33,7 @@ print(plan(8, 2, 2, 0.8))
 def _():
     assert approx(cpu_utilization(0.8, 1), 0.2)
     assert approx(cpu_utilization(0.8, 4), 0.5904)
-    assert approx(cpu_utilization(0.0, 1), 1.0), "I/O를 하지 않는 프로그램은 하나만 있어도 이용률이 1입니다"
+    assert approx(cpu_utilization(0.0, 1), 1.0), "입출력을 하지 않는 프로그램은 하나만 실행해도 이용률이 1입니다"
 
 @test("min_jobs: 목표를 처음 넘는 프로그램 수")
 def _():
@@ -53,9 +53,9 @@ def _():
     assert plan(24, 2, 2, 0.8) == {"jobs": 11, "utilization": 0.914}
 `,
     hints: [
-      "`min_jobs`는 `n = 1`에서 시작해 `while cpu_utilization(p, n) < target:` 동안 `n += 1`을 반복하면 됩니다.",
-      "프로그램 수는 `(memory_gib - kernel_gib) // job_gib`입니다. `//`는 나눈 몫만 남깁니다.",
-      "`plan`에서는 앞에서 만든 `cpu_utilization`을 다시 부르고 `round(값, 3)`으로 반올림합니다.",
+      "`min_jobs`에서는 `n = 1`로 시작해 이용률이 `target`보다 작은 동안 `n`을 1씩 늘립니다. 조건이 참인 동안 반복하는 문장은 `while cpu_utilization(p, n) < target:`이고, 그 아래에 `n += 1`을 들여 씁니다.",
+      "`plan`의 프로그램 수는 `(memory_gib - kernel_gib) // job_gib`입니다. `//`는 나눗셈의 몫만 구하고 나머지를 버리는 연산자입니다.",
+      "`plan`의 이용률은 앞에서 만든 `cpu_utilization(p, jobs)`를 호출해 구하고, `round(값, 3)`으로 소수점 아래 셋째 자리까지 반올림합니다.",
     ],
     solution: py`
 def cpu_utilization(p, n):

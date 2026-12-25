@@ -6,23 +6,45 @@ export default defineLesson({
   title: "출처와 CORS",
   tier: "core",
   requires: ["http-json-api", "fetch-loading-errors"],
-  goal: "두 주소가 같은 출처인지 판정하고, 브라우저가 다른 출처의 응답을 막는 과정과 서버가 허락하는 방법을 설명한다.",
-  why: "주소창에 넣으면 보이는 자료가 fetch로는 \"blocked by CORS policy\"라며 막힌다. 서버는 답을 보냈는데 브라우저가 건네주지 않은 것이다.",
+  goal: "두 주소가 같은 출처인지 판정하고, 브라우저가 다른 출처의 응답을 제한하는 과정과 서버가 읽기를 허용하는 방법을 설명한다.",
+  why: "주소창에 입력하면 정상으로 표시되는 데이터를 JavaScript의 fetch로 요청하면 \"blocked by CORS policy\"라는 오류가 나기도 한다. 서버는 응답을 보냈지만 브라우저가 그 응답을 JavaScript 코드에 전달하지 않은 경우다. 이 규칙을 알아야 오류의 원인을 찾고, 서버를 안전하게 설정할 수 있다.",
   body: md`
-### 같은 출처 정책
+### 다른 사이트의 응답을 읽을 수 있을 때 생기는 문제
 
-**출처**는 주소에서 \`프로토콜 + 도메인 + 포트\` 세 가지다. 하나라도 다르면 다른 출처다.
+페이지에 포함된 JavaScript 코드를 **스크립트(script)**라 한다. 브라우저는 페이지를 열면 그 페이지의 스크립트를 실행한다. 사용자가 은행 사이트 \`https://bank.example\`에 로그인한 상태에서 다른 사이트 \`https://quiz.example\`을 열었고, 이 사이트의 스크립트가 다음 코드를 실행한다고 가정한다.
+
+\`\`\`js
+const response = await fetch("https://bank.example/accounts", { credentials: "include" });
+\`\`\`
+
+\`fetch\`는 주소로 요청을 보내고 응답을 받는 함수다([[lesson:http-json-api]]). \`credentials: "include"\`는 그 주소에 저장된 쿠키를 요청에 포함하라는 설정이다. 쿠키에 로그인한 사용자를 구분하는 값이 들어 있으면([[lesson:cookies-sessions]]), 은행 서버는 이 요청을 로그인한 사용자가 보낸 것으로 판단하고 계좌 목록을 응답할 수 있다. \`quiz.example\`의 스크립트가 이 응답을 읽을 수 있다면, 사이트를 만든 사람이 방문자의 계좌 목록을 수집할 수 있다.
+
+그래서 브라우저는 **스크립트가 다른 사이트의 응답을 읽지 못하게 제한한다.** 이 규칙을 **같은 출처 정책(same-origin policy)**이라 한다.
+
+### 출처: 프로토콜, 도메인, 포트
+
+브라우저는 두 주소가 같은 사이트인지를 **출처(origin)**로 판정한다. 출처는 주소에 있는 세 가지 정보를 합한 것이다.
+
+| 정보 | \`https://shop.example:8443/cart\`에서의 값 | 뜻 |
+| --- | --- | --- |
+| **프로토콜(protocol)** | \`https\` | 브라우저와 서버가 데이터를 주고받는 규칙 |
+| **도메인(domain)** | \`shop.example\` | 서버를 구분하는 이름 |
+| **포트(port)** | \`8443\` | 서버 컴퓨터 한 대에서 실행되는 여러 프로그램을 구분하는 번호. 생략하면 \`http\`는 80, \`https\`는 443이다 |
+
+세 가지가 모두 같으면 **같은 출처(same-origin)**, 하나라도 다르면 **다른 출처(cross-origin)**다. 도메인 뒤에 오는 경로(\`/cart\`)와 \`?page=2\` 같은 값은 출처에 포함되지 않는다.
+
+JavaScript에서 \`new URL(주소).origin\`은 주소에서 출처에 해당하는 부분만 문자열로 구한다. 다음 코드의 \`same(a, b)\`는 두 주소의 출처를 비교해 같으면 \`true\`, 다르면 \`false\`를 반환하는 함수다. \`https://shop.example/cart\`와 다섯 개 주소를 차례로 비교한다.
 
 \`\`\`js-run
 const page = "https://shop.example/cart";
 const same = (a, b) => new URL(a).origin === new URL(b).origin;
 
 for (const url of [
-  "https://shop.example/api/orders?page=2",   // 경로만 다르다
-  "http://shop.example/cart",                 // 프로토콜이 다르다
-  "https://api.shop.example/orders",          // 하위 도메인이 다르다
-  "https://shop.example:8443/cart",           // 포트가 다르다
-  "https://shop.example:443/",                // https의 기본 포트다
+  "https://shop.example/api/orders?page=2",
+  "http://shop.example/cart",
+  "https://api.shop.example/orders",
+  "https://shop.example:8443/cart",
+  "https://shop.example:443/",
 ]) {
   console.log(same(page, url), url);
 }
@@ -36,69 +58,110 @@ false https://shop.example:8443/cart
 true https://shop.example:443/
 \`\`\`
 
-브라우저는 스크립트가 **다른 출처의 응답을 읽지 못하게** 막는다. 이 규칙이 없으면, 아무 사이트나 열었을 때 그 사이트의 스크립트가 로그인된 메일이나 은행의 화면을 대신 불러와 읽을 수 있다.
+| 줄 | 결과 | 이유 |
+| ---: | --- | --- |
+| 1 | 같은 출처 | 경로와 \`?page=2\`만 다르다. 둘 다 출처에 포함되지 않는다 |
+| 2 | 다른 출처 | 프로토콜이 \`http\`다 |
+| 3 | 다른 출처 | 도메인이 \`api.shop.example\`이다. 뒷부분이 같아도 도메인 전체가 같아야 한다 |
+| 4 | 다른 출처 | 포트가 8443이다 |
+| 5 | 같은 출처 | 443은 \`https\`에서 생략했을 때의 포트이므로 생략한 주소와 같다 |
 
-막는 것은 **읽기**다. 그림을 보여 주고, 링크를 열고, 폼을 보내는 일은 다른 출처로도 된다. 그래서 요청을 **보내는 것** 자체를 이용한 공격은 따로 막아야 한다([[lesson:csrf-safe-requests]]).
+### 제한하는 동작과 제한하지 않는 동작
 
-### 서버가 허락하는 방법: CORS
+같은 출처 정책은 다른 출처와의 모든 통신을 금지하지 않는다.
 
-공개한 API처럼 다른 출처에 읽기를 허락할 때, 서버가 응답 헤더로 알린다.
+| 다른 출처를 대상으로 하는 동작 | 결과 |
+| --- | --- |
+| 스크립트가 \`fetch\`로 받은 응답의 내용을 읽는다 | 제한된다 |
+| \`<img>\` 태그로 이미지를 표시한다 | 가능하다 |
+| 링크를 눌러 이동한다 | 가능하다 |
+| \`<form>\` 태그의 폼을 제출한다 | 가능하다 |
+
+제한하는 것은 응답을 **읽는** 동작이고, 요청을 **보내는** 동작이 아니다. 응답을 읽지 않고 요청을 보내기만 해서 피해를 주는 공격이 따로 있으며, 방어하는 방법은 [[lesson:csrf-safe-requests]]에서 다룬다.
+
+### 서버가 읽기를 허용하는 방법: CORS
+
+날씨 정보처럼 누구나 사용하도록 공개한 데이터는 다른 출처의 스크립트도 읽을 수 있어야 한다. 서버가 이를 허용한다고 응답에 표시하는 규칙이 **CORS(cross-origin resource sharing, 교차 출처 리소스 공유)**다. 표시에는 **헤더(header)**를 사용한다. 헤더는 요청과 응답의 본문 앞에 붙는 \`이름: 값\` 형식의 정보다.
+
+\`https://shop.example\`의 스크립트가 \`https://api.example/weather\`를 \`fetch\`로 요청하는 과정은 다음과 같다.
+
+1. 브라우저가 요청에 \`Origin\` 헤더를 추가한다. 값은 요청을 보낸 페이지의 출처다.
+2. 서버가 응답에 \`Access-Control-Allow-Origin\` 헤더를 추가한다. 값은 읽기를 허용하는 출처다. \`*\`로 적으면 모든 출처에 허용한다는 뜻이다.
+3. 브라우저가 두 값을 비교한다. 허용된 출처이면 응답을 스크립트에 전달한다. 헤더가 없거나 값이 다르면 응답을 전달하지 않고, \`fetch\`는 \`TypeError\`라는 오류로 끝난다.
 
 \`\`\`text
 요청   GET https://api.example/weather
-       Origin: https://shop.example          ← 브라우저가 붙인다
+       Origin: https://shop.example
 
 응답   200 OK
        Access-Control-Allow-Origin: https://shop.example
 \`\`\`
 
-브라우저는 허락하는 헤더가 있으면 응답을 스크립트에 주고, 없으면 \`fetch\`가 \`TypeError\`로 실패한다. 상태 코드조차 알려 주지 않는다.
+3단계에서 오류가 나면 스크립트는 응답의 본문은 물론이고, 처리 결과를 나타내는 번호인 상태 코드(200, 404 등)도 알 수 없다. 자세한 이유는 개발자 도구의 콘솔에만 표시된다.
 
-### 사전 요청
+### 사전 요청: 서버의 허용 여부를 먼저 확인하는 요청
 
-폼으로도 보낼 수 있는 단순한 요청은 바로 보낸다. \`GET\`과 \`HEAD\`, 그리고 폼과 같은 형식의 \`POST\`다. 그 밖의 요청(\`PUT\`, \`PATCH\`, \`DELETE\`, JSON 본문, 직접 붙인 헤더)은 **먼저 물어본다.**
+데이터를 삭제하는 요청은 응답을 읽지 못하게 제한하는 것만으로 부족하다. 요청이 서버에 도착하면 데이터는 이미 삭제되기 때문이다. 그래서 브라우저는 일부 요청을 보내기 전에, 그 요청을 허용하는지 서버에 확인하는 요청을 먼저 보낸다. 이 요청을 **사전 요청(preflight request)**이라 한다. 브라우저가 자동으로 보내므로 스크립트에 작성하지 않는다.
+
+| 구분 | 해당하는 요청 | 사전 요청 |
+| --- | --- | --- |
+| **단순 요청(simple request)** | 메서드가 \`GET\`, \`HEAD\`, \`POST\`이고, 본문이 없거나 폼과 같은 형식인 요청 | 보내지 않는다 |
+| 그 밖의 요청 | 메서드가 \`PUT\`, \`PATCH\`, \`DELETE\`인 요청, 본문이 JSON인 요청, 별도의 헤더를 추가한 요청 | 먼저 보낸다 |
+
+**메서드(method)**는 \`GET\`(조회)이나 \`DELETE\`(삭제)처럼 요청의 종류를 나타내는 이름이다. \`https://shop.example\`의 스크립트가 주문 7번을 삭제하는 요청을 보내면 다음 순서로 진행된다.
 
 \`\`\`text
-① OPTIONS /orders/7                                 ← 브라우저가 스스로 보낸다
-   Origin: https://shop.example
-   Access-Control-Request-Method: DELETE
-② 204, Access-Control-Allow-Origin: https://shop.example
-        Access-Control-Allow-Methods: GET, POST, DELETE
-        Access-Control-Allow-Headers: Content-Type
-③ DELETE /orders/7                                  ← 허락했을 때만 보낸다
+① 사전 요청       OPTIONS /orders/7
+                  Origin: https://shop.example
+                  Access-Control-Request-Method: DELETE
+
+② 서버의 응답     204
+                  Access-Control-Allow-Origin: https://shop.example
+                  Access-Control-Allow-Methods: GET, POST, DELETE
+                  Access-Control-Allow-Headers: Content-Type
+
+③ 실제 요청       DELETE /orders/7
 \`\`\`
+
+①은 "\`https://shop.example\`에서 \`DELETE\` 요청을 보내도 되는가"를 확인하는 요청이고, \`OPTIONS\`는 확인에 사용하는 메서드다. ②에서 서버는 허용하는 출처, 메서드, 헤더를 응답한다. 상태 코드 204는 본문이 없는 성공 응답이다. 브라우저는 ②의 내용이 보내려는 요청을 허용할 때만 ③을 보낸다. 허용하지 않으면 ③은 서버로 전송되지 않는다.
 
 [[diagram:web-cors]]
 
-### 쿠키를 함께 보낼 때
+### 쿠키를 함께 보내는 요청
 
-다른 출처로 보내는 \`fetch\`에는 쿠키가 실리지 않는다. 실으려면 \`fetch(url, { credentials: "include" })\`로 부르고, 서버도 \`Access-Control-Allow-Credentials: true\`를 답해야 한다. 이때 \`Access-Control-Allow-Origin\`에 \`*\`를 쓸 수 없고 **정확한 출처**를 적어야 한다.
+다른 출처로 보내는 \`fetch\` 요청에는 쿠키가 포함되지 않는다. 쿠키를 포함하고 응답도 읽으려면 다음 세 조건을 모두 만족해야 한다.
 
-:::warn 흔한 오해: CORS는 서버를 지켜 준다
-CORS는 다른 사이트의 **스크립트가 응답을 읽는 것**을 정하는 규칙이고, 지키는 쪽은 브라우저다. \`curl\`이나 다른 서버는 CORS를 보지 않는다. 단순한 요청은 허락이 없어도 **서버에 도착해 실행된다.** 아무나 부르면 안 되는 API는 로그인과 권한을 확인해야 한다.
+1. 스크립트가 \`fetch(url, { credentials: "include" })\`로 요청한다.
+2. 서버가 \`Access-Control-Allow-Credentials: true\` 헤더를 응답한다.
+3. 서버가 \`Access-Control-Allow-Origin\`에 \`*\`가 아닌 **정확한 출처**를 적는다.
+
+세 번째 조건이 있는 이유는 쿠키를 포함한 요청의 응답에 로그인한 사용자의 개인 정보가 들어 있을 수 있기 때문이다. 모든 출처에 허용하는 \`*\`와 함께 사용하면 브라우저가 응답을 전달하지 않는다.
+
+:::warn 흔한 오해: CORS는 허가받지 않은 사람이 서버를 사용하지 못하게 한다
+CORS는 **다른 사이트의 스크립트가 응답을 읽을 수 있는지**를 정하는 규칙이고, 이 규칙을 적용하는 것은 브라우저다. 명령으로 요청을 보내는 프로그램인 \`curl\`이나 다른 서버는 CORS를 확인하지 않는다. 단순 요청은 허용하는 헤더가 없어도 서버에 도착해 처리된다. 정해진 사용자만 사용해야 하는 기능은 서버에서 로그인과 권한을 검사해야 한다.
 :::
 
-### 오류를 만났을 때
+### CORS 오류의 원인을 찾는 순서
 
-1. 콘솔의 글에서 어떤 헤더가 없다고 하는지 읽는다.
-2. Network 탭에서 \`OPTIONS\`가 있는지, 응답 헤더에 허락이 있는지 본다.
-3. **서버를 고친다.** 내 서버면 내 출처를 허락 목록에 넣는다. 남의 서버면 내 서버가 대신 받아 와 전한다. 서버끼리는 CORS가 없다.
+1. 개발자 도구(F12)의 콘솔 탭에서 오류 문장을 읽고, 어떤 헤더가 없거나 값이 다른지 확인한다.
+2. 네트워크(Network) 탭에서 \`OPTIONS\` 요청이 있는지, 그 응답에 허용하는 헤더가 있는지 확인한다.
+3. 서버의 설정을 수정한다. 직접 운영하는 서버이면 허용 목록에 페이지의 출처를 추가한다. 다른 회사의 서버이면, 직접 운영하는 서버가 데이터를 대신 요청해 받은 뒤 페이지에 전달하게 한다. 서버에서 다른 서버로 보내는 요청에는 CORS가 적용되지 않는다.
 
-\`mode: "no-cors"\`를 넣으면 오류는 사라지지만 응답이 비어 읽을 수 없다. 브라우저의 보안을 끄는 확장 기능은 내 컴퓨터에서만 되는 것처럼 보이게 할 뿐이다.
+\`fetch\`에 \`mode: "no-cors"\`를 지정하면 오류는 나지 않지만, 응답의 내용이 비어 있어 데이터를 읽을 수 없다. 브라우저의 보안 기능을 끄는 확장 프로그램은 그 프로그램을 설치한 컴퓨터에만 적용되므로 다른 사용자에게는 오류가 그대로 발생한다.
 `,
   experiment: {
-    title: "요청과 허락에 따른 브라우저의 판정",
+    title: "요청과 서버의 응답에 따른 브라우저의 판정",
     diagram: "web-cors",
     instructions: md`
-1. 처음 상태(다른 출처, GET, 허락 없음)에서 요청이 서버에 도착하는지 확인합니다.
-2. \`Access-Control-Allow-Origin\`을 \`*\`로 바꾸어 읽을 수 있게 만듭니다.
-3. 요청을 \`DELETE\`로 바꾸고, 사전 요청이 메서드를 허락하지 않으면 무엇이 달라지는지 봅니다.
-4. 쿠키를 함께 보내도록 바꾸고, 읽을 수 있을 때까지 서버의 헤더를 고칩니다.
+1. 처음 상태(다른 출처, GET, \`Access-Control-Allow-Origin\` 없음)에서 본 요청이 서버에 도착하는지, 스크립트가 응답을 읽을 수 있는지 각각 확인하십시오.
+2. \`Access-Control-Allow-Origin\`을 \`*\`로 변경하고, 읽기 결과가 어떻게 달라지는지 확인하십시오.
+3. 요청을 \`DELETE\`로 변경하고, 사전 요청이 메서드를 허용하지 않을 때 본 요청이 전송되는지 확인하십시오.
+4. ‘쿠키를 함께 보내는가’를 ‘예’로 변경한 뒤, 스크립트가 응답을 읽을 수 있을 때까지 서버의 헤더를 변경하십시오.
 `,
     expected: md`
-- 허락이 없는 GET도 서버에 도착한다. 스크립트가 응답을 읽지 못할 뿐이다.
-- DELETE는 사전 요청에서 거절되면 본 요청이 나가지 않는다.
-- 쿠키를 함께 보낼 때는 \`*\`로는 안 되고, 이 페이지의 출처와 \`Allow-Credentials: true\`가 모두 있어야 한다.
+- 허용하는 헤더가 없어도 GET 요청은 서버에 도착한다. 스크립트가 응답을 읽지 못할 뿐이다.
+- DELETE 요청은 사전 요청에서 허용되지 않으면 서버로 전송되지 않는다.
+- 쿠키를 함께 보낼 때는 \`*\`로 허용되지 않는다. 이 페이지의 출처와 \`Allow-Credentials: true\`가 모두 있어야 응답을 읽을 수 있다.
 `,
   },
   exercises,
@@ -106,7 +169,7 @@ CORS는 다른 사이트의 **스크립트가 응답을 읽는 것**을 정하�
     {
       key: "p1",
       lang: "javascript",
-      question: "출력되는 두 줄을 적으십시오.",
+      question: "서버가 요청의 출처를 허용할지 판정하는 함수 두 개입니다. `startsWith`는 문자열이 주어진 문자열로 시작하는지, 배열의 `includes`는 배열에 같은 값이 있는지 확인해 `true`나 `false`를 반환합니다. 출력되는 두 줄을 적으십시오.",
       code: js`
 const allowed = ["https://shop.example"];
 const loose = (origin) => origin.startsWith("https://shop.example");
@@ -117,23 +180,23 @@ console.log(loose(evil), strict(evil));
 console.log(loose("http://shop.example"), strict("https://shop.example"));
 `,
       expected: "true false\nfalse true",
-      explanation: "앞부분만 비교하면 `shop.example.evil.com`처럼 뒤에 이어 붙인 도메인을 허락한다. 허락 목록과 통째로 같은지 비교해야 한다.",
+      explanation: "`loose`는 앞부분만 비교하므로 `https://shop.example.evil.com`을 허용한다. 이 주소의 도메인은 `shop.example`이 아니라 `shop.example.evil.com`이고, 다른 사람이 운영하는 사이트일 수 있다. `strict`는 허용 목록에 전체가 똑같은 출처가 있는지 비교하므로 허용하지 않는다. `http://shop.example`은 프로토콜이 달라 앞부분도 일치하지 않는다.",
     },
   ],
   descriptive: [
     {
       key: "d1",
-      question: "동료가 \"CORS 오류가 나서 서버에 `Access-Control-Allow-Origin: *`를 넣어 고쳤다\"고 한다. 이 API가 (가) 공개 날씨 정보인 경우와 (나) 로그인한 사용자의 주문 내역인 경우로 나누어, 괜찮은지와 까닭을 쓰라.",
+      question: "CORS 오류를 해결하려고 서버의 응답에 `Access-Control-Allow-Origin: *`를 추가했다. 이 서버가 제공하는 데이터가 (가) 공개한 날씨 정보인 경우와 (나) 로그인한 사용자의 주문 내역인 경우로 나누어, 이 해결 방법이 적절한지와 그 이유를 쓰라.",
       answer: md`
-**(가) 괜찮다.** 누가 읽어도 되는 자료이고 쿠키로 사람을 구별하지 않는다. 어느 출처의 스크립트가 읽어도 피해가 없다.
+**(가) 적절하다.** 누구나 읽어도 되는 데이터이고, 쿠키로 사용자를 구분하지 않는다. 어느 출처의 스크립트가 읽어도 피해가 없다.
 
-**(나) 알맞지 않다.** 쿠키를 함께 보내는 요청에는 \`*\`가 통하지 않으므로 동작하지도 않는다. 받은 \`Origin\`을 그대로 돌려주고 \`Allow-Credentials: true\`를 붙이면 동작은 하지만, 아무 사이트나 로그인한 사람의 주문 내역을 읽을 수 있게 된다. 내 서비스의 출처만 적은 목록과 통째로 비교해, 있을 때만 그 출처를 답한다. 주문의 주인이 맞는지는 CORS와 별개로 서버가 확인한다.
+**(나) 적절하지 않다.** 로그인한 사용자를 구분하려면 요청에 쿠키를 포함해야 하는데, 쿠키를 포함한 요청에는 \`*\`를 사용할 수 없으므로 오류가 그대로 발생한다. 요청의 \`Origin\` 값을 확인하지 않고 그대로 응답에 적으면서 \`Allow-Credentials: true\`를 추가하면 오류는 없어진다. 그러나 모든 사이트의 스크립트가 로그인한 사용자의 주문 내역을 읽을 수 있게 된다. 서비스에 필요한 출처만 적은 허용 목록을 두고, 요청의 출처가 목록에 있는 값과 전체가 같을 때만 그 출처를 응답해야 한다. 요청한 사용자가 주문의 주인인지는 CORS와 별개로 서버가 검사한다.
 `,
       keyPoints: [
-        "공개 자료에는 `*`가 괜찮다고 썼다.",
-        "쿠키를 함께 보내면 `*`가 통하지 않는다고 썼다.",
-        "받은 Origin을 그대로 돌려주면 위험하다고 썼다.",
-        "허락 목록과 비교한다고 썼다.",
+        "공개한 데이터에는 `*`가 적절하다고 썼다.",
+        "쿠키를 포함한 요청에는 `*`를 사용할 수 없다고 썼다.",
+        "요청의 Origin을 확인하지 않고 그대로 응답하면 모든 사이트가 읽을 수 있다고 썼다.",
+        "허용 목록에 있는 출처와 전체가 같은지 비교한다고 썼다.",
       ],
     },
   ],
@@ -148,35 +211,35 @@ console.log(loose("http://shop.example"), strict("https://shop.example"));
         "`https://shop.example/admin/users`",
       ],
       answer: 3,
-      explanation: "경로는 출처에 들어가지 않는다. 프로토콜, 도메인(하위 도메인 포함), 포트 가운데 하나라도 다르면 다른 출처다.",
+      explanation: "경로는 출처에 포함되지 않으므로 넷째 주소는 같은 출처다. 첫째는 프로토콜이 `http`이고, 둘째는 도메인이 `www.shop.example`이며, 셋째는 포트가 8080이라 다른 출처다.",
     },
     {
       key: "c2",
-      question: "허락하는 헤더가 없는 다른 출처에 `fetch`로 GET을 보냈다. 일어나는 일은?",
+      question: "읽기를 허용하는 헤더를 응답하지 않는 다른 출처의 서버에 `fetch`로 GET 요청을 보냈다. 일어나는 일은?",
       choices: [
-        "서버는 요청을 받아 답하지만 스크립트가 응답을 읽지 못한다.",
+        "서버는 요청을 받아 응답하지만 스크립트가 응답을 읽지 못한다.",
         "브라우저가 요청을 아예 보내지 않는다.",
-        "서버가 403을 답하고 스크립트가 그것을 읽는다.",
+        "서버가 상태 코드 403을 응답하고 스크립트가 그 값을 읽는다.",
         "응답의 본문만 비어 있고 상태 코드는 읽을 수 있다.",
       ],
       answer: 0,
-      explanation: "단순한 요청은 먼저 묻지 않고 보낸다. 브라우저가 응답을 받은 뒤 허락이 없음을 보고 `fetch`를 실패시킨다. 상태 코드도 알려 주지 않는다. 보내지 않는 것은 사전 요청에서 거절된 경우다.",
+      explanation: "본문이 없는 GET은 단순 요청이므로 사전 요청 없이 바로 전송된다. 브라우저는 응답을 받은 뒤 허용하는 헤더가 없음을 확인하고 `fetch`를 오류로 끝낸다. 이때 상태 코드도 스크립트에 전달하지 않는다. 요청이 전송되지 않는 것은 사전 요청에서 허용되지 않은 경우다.",
     },
     {
       key: "c3",
-      question: "사전 요청(`OPTIONS`)이 먼저 나가는 것은?",
+      question: "브라우저가 사전 요청(`OPTIONS`)을 먼저 보내는 동작은?",
       choices: [
-        "다른 출처의 그림을 `img`로 보여 주기",
-        "다른 출처에 `fetch`로 GET 보내기",
-        "다른 출처에 `fetch`로 JSON을 POST하기",
-        "같은 출처에 `fetch`로 DELETE 보내기",
+        "다른 출처의 이미지를 `<img>`로 표시하기",
+        "다른 출처에 `fetch`로 GET 요청 보내기",
+        "다른 출처에 `fetch`로 JSON 본문의 POST 요청 보내기",
+        "같은 출처에 `fetch`로 DELETE 요청 보내기",
       ],
       answer: 2,
-      explanation: "JSON 본문은 폼으로 만들 수 없는 형식이라 먼저 묻는다. 단순한 GET과 그림은 묻지 않는다. 같은 출처에는 메서드와 관계없이 CORS가 적용되지 않는다.",
+      explanation: "JSON은 폼으로 보낼 수 없는 형식이므로 단순 요청이 아니다. 그래서 브라우저가 사전 요청을 먼저 보낸다. 본문이 없는 GET과 이미지 요청은 단순 요청이다. 같은 출처로 보내는 요청에는 메서드와 관계없이 CORS가 적용되지 않는다.",
     },
     {
       key: "c4",
-      question: "우리 화면(`https://app.example`)에서 우리 API(`https://api.example`)를 쿠키와 함께 부르려 한다. 서버가 답할 헤더는?",
+      question: "`https://app.example`의 페이지에서 `https://api.example`로 쿠키를 포함한 요청을 보내고 응답을 읽으려 한다. 서버가 응답해야 하는 헤더는? (보기에서는 앞의 `Access-Control-`을 생략했다.)",
       choices: [
         "`Allow-Origin: *` 하나",
         "`Allow-Origin: https://app.example`과 `Allow-Credentials: true`",
@@ -184,19 +247,19 @@ console.log(loose("http://shop.example"), strict("https://shop.example"));
         "`Allow-Credentials: true` 하나",
       ],
       answer: 1,
-      explanation: "쿠키를 함께 보낼 때는 정확한 출처와 `Allow-Credentials`가 모두 필요하다. `*`와 함께 쓰면 브라우저가 거절한다.",
+      explanation: "쿠키를 포함한 요청에는 정확한 출처를 적은 `Allow-Origin`과 `Allow-Credentials: true`가 모두 필요하다. `*`를 `Allow-Credentials: true`와 함께 사용하면 브라우저가 응답을 전달하지 않는다. 하나만 있어도 조건을 만족하지 못한다.",
     },
     {
       key: "c5",
-      question: "다른 회사의 API가 우리 출처를 허락하지 않는다. 알맞은 해결은?",
+      question: "다른 회사의 서버가 우리 페이지의 출처를 허용하지 않아 데이터를 읽을 수 없다. 적절한 해결 방법은?",
       choices: [
         "`fetch`에 `mode: \"no-cors\"`를 넣는다.",
-        "사용자에게 브라우저의 보안을 끄도록 안내한다.",
+        "사용자에게 브라우저의 보안 기능을 끄도록 안내한다.",
         "`fetch`에 Origin 헤더를 직접 적는다.",
-        "우리 서버가 대신 받아 와 화면에 전한다.",
+        "우리 서버가 데이터를 대신 요청해 받은 뒤 페이지에 전달한다.",
       ],
       answer: 3,
-      explanation: "서버끼리는 CORS가 없다. `no-cors`는 오류만 없앨 뿐 응답을 읽을 수 없고, Origin은 스크립트가 바꿀 수 없는 헤더다.",
+      explanation: "CORS는 브라우저가 적용하는 규칙이므로 서버에서 다른 서버로 보내는 요청에는 적용되지 않는다. `no-cors`를 지정하면 오류는 나지 않지만 응답의 내용을 읽을 수 없다. `Origin` 헤더는 브라우저가 정하며 스크립트가 변경할 수 없다. 보안 기능을 끄면 사용자가 다른 사이트의 공격에 노출된다.",
     },
   ],
   references: [

@@ -143,7 +143,7 @@
 
 | 모듈 | 핵심 | 보충 | 심화 | 핵심 레슨 시간 | 과제 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [OS-1 운영체제의 구조와 시스템 콜](OS-1-os-foundations.md) | 3 | 0 | 0 | 100분 | — |
+| [OS-1 운영체제의 구조와 시스템 콜](OS-1-os-foundations.md) | 3 | 0 | 0 | 105분 | — |
 | [OS-2 프로세스와 스레드](OS-2-processes-threads.md) | 3 | 1 | 0 | 95분 | — |
 | [OS-3 CPU 스케줄링](OS-3-cpu-scheduling.md) | 3 | 0 | 1 | 115분 | — |
 | [OS-4 동기화와 교착 상태](OS-4-synchronization-deadlock.md) | 4 | 1 | 0 | 135분 | — |
@@ -167,7 +167,7 @@ JavaScript는 모든 브라우저가 바로 실행하는 언어이고, 서버와
 
 | 모듈 | 핵심 | 보충 | 심화 | 핵심 레슨 시간 | 과제 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [JS-1 JavaScript 기초](JS-1-javascript-basics.md) | 6 | 1 | 1 | 230분 | — |
+| [JS-1 JavaScript 기초](JS-1-javascript-basics.md) | 6 | 1 | 1 | 240분 | — |
 | [JS-2 자료 다루기](JS-2-javascript-data.md) | 6 | 0 | 0 | 235분 | — |
 | [JS-3 함수와 알고리즘](JS-3-javascript-patterns.md) | 4 | 1 | 1 | 170분 | 마크다운 변환기 |
 
@@ -180,7 +180,7 @@ JavaScript는 모든 브라우저가 바로 실행하는 언어이고, 서버와
 | [WEB-1 화면 다루기](WEB-1-dom-events.md) | 4 | 2 | 0 | 145분 | — |
 | [WEB-2 비동기와 통신](WEB-2-async-network.md) | 4 | 1 | 0 | 145분 | — |
 | [WEB-3 앱 만들기](WEB-3-web-app-structure.md) | 4 | 2 | 1 | 130분 | — |
-| [WEB-4 웹 보안](WEB-4-web-security.md) | 4 | 1 | 0 | 145분 | 할 일 앱 |
+| [WEB-4 웹 보안](WEB-4-web-security.md) | 4 | 1 | 0 | 150분 | 할 일 앱 |
 
 ### 트랙 C. C 언어
 

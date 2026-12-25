@@ -25,7 +25,7 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [값과 변수](#lesson-js-values-variables) | 핵심 | 35분 | — |
+| 1 | [값과 변수](#lesson-js-values-variables) | 핵심 | 45분 | — |
 | 2 | [조건문과 반복문](#lesson-js-control-flow) | 핵심 | 40분 | — |
 | 3 | [함수와 스코프](#lesson-js-functions-scope) | 핵심 | 40분 | — |
 | 4 | [배열과 배열 메서드](#lesson-js-arrays) | 핵심 | 40분 | — |
@@ -40,29 +40,29 @@
 
 ### 1. 값과 변수
 
-핵심 · 35분 · [본문 원본](../../src/content/modules/javascript-basics/js-values-variables.ts) · [실습 원본](../../src/content/modules/javascript-basics/labs/js-values-variables.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/javascript-basics/js-values-variables.ts) · [실습 원본](../../src/content/modules/javascript-basics/labs/js-values-variables.ts)
 
-**학습 목표:** 값의 자료형을 구분해 알맞게 바꾸고, `const`와 `let`, `===`, 템플릿 문자열로 값을 계산해 글로 만든다.
+**학습 목표:** 값의 자료형을 구분해 필요한 자료형으로 변환하고, `const`와 `let`, `===`, 템플릿 문자열을 사용해 값을 계산하고 문자열로 출력한다.
 
-**쓰이는 곳:** 입력 칸에서 읽은 값은 숫자를 적었더라도 언제나 문자열이다. "3" + 1이 31이 되는 까닭을 알아야 장바구니의 합계가 맞는다.
+**쓰이는 곳:** 웹 페이지의 입력 칸에서 읽은 값은 숫자를 입력했더라도 항상 문자로 취급된다. 이 사실을 모르고 계산하면 3과 1을 더한 결과가 4가 아니라 31이 되어 결제 금액이 틀린다.
 
-**본문 절:** 브라우저 안의 언어 · 변수: const와 let · 자료형 · 글과 수가 만날 때 · 비교: `===` · 비어 있는 값 대신 쓸 값
+**본문 절:** 프로그램과 JavaScript · 변수: 값에 이름을 붙여 저장하기 · 자료형: 값의 종류 · 자료형이 다른 값을 계산할 때 · 두 값이 같은지 비교하기 · 값이 없을 때 사용할 기본값 정하기 · 실습 코드의 모양
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 4
 
 **실습**
 
-- `ex1` 주문 한 줄 만들기 (JavaScript)
-- `ex2` 입력 칸의 값으로 합계 구하기 (JavaScript)
+- `ex1` 주문 내용을 문자열로 만들기 (JavaScript)
+- `ex2` 입력 칸에서 읽은 문자열로 결제 금액 계산하기 (JavaScript)
 
 **서술형**
 
-- `d1` 수량 칸에 아무것도 적지 않으면 `Number("")`가 0이 되어 주문이 0개로 들어간다. 수량을 정하지 않은 경우 1개로 처리하려고 `Number(text) || 1`이라고 썼다. 어떤 입력에서 알맞고 어떤 입력에서 문제가 되는지 두 가지씩 쓰라.
+- `d1` 수량을 입력하는 칸에서 읽은 문자열이 `text`에 들어 있다. 칸을 비워 두면 `Number("")`가 0이 되어 0개를 주문하게 되므로, 비워 둔 경우 1개로 처리하려고 `Number(text) || 1`이라고 작성했다. 이 코드가 의도대로 동작하는 입력과 문제가 되는 입력을 두 가지씩 쓰라.
 
 **참고 자료**
 
-- [MDN · 필요한 정보를 저장하기 - 변수](https://developer.mozilla.org/ko/docs/Learn_web_development/Core/Scripting/Variables) — 변수와 자료형의 입문 글
-- [MDN · Number](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Number) — 수의 범위, 변환, 검사 함수
+- [MDN · 필요한 정보를 저장하기 - 변수](https://developer.mozilla.org/ko/docs/Learn_web_development/Core/Scripting/Variables) — 변수와 자료형을 처음 배우는 사람을 위한 설명
+- [MDN · Number](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Number) — 수로 나타낼 수 있는 범위와 변환·검사 함수
 - [MDN · 널 병합 연산자](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing) — ??와 ||의 차이
 
 <a id="lesson-js-control-flow"></a>
