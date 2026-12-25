@@ -206,3 +206,58 @@ export function compareDeclarations(a: Declaration, b: Declaration): { steps: Ca
     decidedBy: `${decided + 1}. ${rows[decided][0]}`,
   };
 }
+
+// ─── 쌓임 맥락 ─────────────────────────────────────────────────────────
+
+export interface StackingInput {
+  parentZ: number | "auto";
+  parentOpacity: number;
+  childZ: number;
+  siblingZ: number;
+}
+
+/** 부모와 그 자식, 부모의 형제를 아래에서 위의 순서로 늘어놓는다. 셋 다 position이 있다. */
+export function paintOrder({ parentZ, parentOpacity, childZ, siblingZ }: StackingInput): { order: ("부모" | "자식" | "옆 상자")[]; context: boolean } {
+  const context = parentZ !== "auto" || parentOpacity < 1;
+  const parentLevel = parentZ === "auto" ? 0 : parentZ;
+  // 부모가 묶음을 만들면 자식은 부모와 함께 움직이고, 아니면 자식이 옆 상자와 직접 비교된다.
+  const items = [
+    { name: "부모" as const, level: parentLevel },
+    { name: "자식" as const, level: context ? parentLevel : childZ },
+    { name: "옆 상자" as const, level: siblingZ },
+  ];
+  return { order: items.toSorted((a, b) => a.level - b.level).map((i) => i.name), context };
+}
+
+// ─── 격자의 열 ─────────────────────────────────────────────────────────
+
+/** repeat(auto-fill 또는 auto-fit, minmax(min, 1fr))이 만드는 열의 수와 너비 */
+export function gridTracks({ width, min, gap, items, fit }: { width: number; min: number; gap: number; items: number; fit: boolean }) {
+  const made = Math.max(1, Math.floor((width + gap) / (min + gap)));
+  const columns = fit ? Math.min(made, items) : made;
+  const track = Math.max(min, (width - (columns - 1) * gap) / columns);
+  return { made, columns, track, rows: Math.ceil(items / columns), overflow: Math.max(0, columns * track + (columns - 1) * gap - width) };
+}
+
+// ─── 시간 곡선 ─────────────────────────────────────────────────────────
+
+export const EASINGS = [
+  { name: "linear", points: [0, 0, 1, 1] },
+  { name: "ease", points: [0.25, 0.1, 0.25, 1] },
+  { name: "ease-in", points: [0.42, 0, 1, 1] },
+  { name: "ease-out", points: [0, 0, 0.58, 1] },
+  { name: "ease-in-out", points: [0.42, 0, 0.58, 1] },
+] as const;
+
+/** cubic-bezier(x1, y1, x2, y2)에서 지난 시간의 비율 t에 해당하는 진행 정도 */
+export function easingProgress([x1, y1, x2, y2]: readonly [number, number, number, number], t: number): number {
+  const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s ** 2 * (1 - s) + s ** 3;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 40; i++) {
+    const middle = (low + high) / 2;
+    if (at(x1, x2, middle) < t) low = middle;
+    else high = middle;
+  }
+  return at(y1, y2, (low + high) / 2);
+}

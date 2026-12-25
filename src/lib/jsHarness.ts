@@ -704,8 +704,10 @@ export const JS_HARNESS = String.raw`
         const media = state.startsWith("prefers-");
         const mark = (name) => "data-pretend" + name.replace(":", "-");
         const names = state === ":focus-visible" ? [":focus-visible", ":focus", ":focus-within"] : [state];
+        const [feature, wanted] = state.split(":").map((s) => s.trim());
         const swap = (text) => {
-          if (media) return text.replace(new RegExp("\\(\\s*" + state.replace(/\s*:\s*/, "\\s*:\\s*") + "\\s*\\)", "g"), "(min-width: 0px)");
+          // 같은 설정의 다른 값(no-preference, light)은 함께 틀린 조건이 되어야 한다.
+          if (media) return text.replace(new RegExp("\\(\\s*" + feature + "\\s*(?::\\s*([\\w-]+)\\s*)?\\)", "g"), (_, value) => (value === undefined || value === wanted ? "(min-width: 0px)" : "(max-width: 0px)"));
           if (state === ":hover") text = text.replace(/\((?:any-)?hover\s*:\s*hover\s*\)/g, "(min-width: 0px)");
           return names.reduce((t, name) => t.replace(new RegExp(name + "(?![\\w-])", "g"), "[" + mark(name) + "]"), text);
         };

@@ -108,7 +108,7 @@ input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
     lang: "css",
     title: "머리가 남는 긴 표",
     prompt: md`
-열두 달의 방문 기록입니다. 상자(\`.scroll\`)의 높이는 \`200px\`까지이고 넘치면 상자 안에서 스크롤합니다.
+여덟 달의 방문 기록입니다. 상자(\`.scroll\`)의 높이는 \`200px\`까지이고 넘치면 상자 안에서 스크롤합니다.
 
 - 스크롤해도 머리(\`thead th\`)가 상자의 위에 남습니다. 아래로 지나가는 글이 비치지 않습니다.
 - 머리 아래에 남는 선은 자리를 차지하지 않는 \`box-shadow\`로 그립니다.
