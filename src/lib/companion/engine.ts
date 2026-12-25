@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { all, get, run, tx } from "@/lib/db";
-import { getField, type FieldSlug } from "@/content/catalog";
+import { fieldOfLesson, getField, type FieldSlug } from "@/content/catalog";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, moduleAutoProgress } from "@/lib/study";
 import { REWARD_XP, isRewardKind, sanitizeHeroName, villageView, type Resource, type RewardSourceKind, type VillageView } from "./rules";
@@ -548,8 +548,16 @@ export function getUserFields(userId: string): UserFieldEntry[] {
     userId
   );
   const valid: UserFieldEntry[] = [];
+  const known = new Set(rows.map((r) => r.field_slug));
   for (const r of rows) {
     if (!getField(r.field_slug)) continue;
+    // 보던 레슨이 그 뒤 다른 분야로 옮겨졌으면, 옮겨 간 분야에서 이어서 배우게 한다.
+    // 그 분야를 직접 담거나 뺀 기록이 있으면 그 기록을 따른다.
+    const home = r.last_lesson ? fieldOfLesson(r.last_lesson)?.slug : undefined;
+    if (home && !known.has(home)) {
+      known.add(home);
+      valid.push({ fieldSlug: home, pinned: r.pinned === 1, lastLesson: r.last_lesson, updatedAt: r.updated_at });
+    }
     valid.push({
       fieldSlug: r.field_slug as FieldSlug,
       pinned: r.pinned === 1,

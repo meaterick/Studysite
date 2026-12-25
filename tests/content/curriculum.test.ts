@@ -31,6 +31,23 @@ import {
   type SortAlgo,
   type SortInput,
 } from "../../src/components/diagrams/cSimulations";
+import {
+  compareDeclarations,
+  contrastRatio,
+  easingProgress,
+  formBody,
+  formFields,
+  gridTracks,
+  hslToRgb,
+  paintOrder,
+  pickImage,
+  resolveSteps,
+  EASINGS,
+  type CascadeLayer,
+  type CascadeSelector,
+  type Declaration,
+} from "../../src/components/diagrams/htmlCssSimulations";
+import { TRIP, localDays, parseDateText, pipelineWork, recursionSteps, regexFinds, searchCosts, wallClock } from "../../src/components/diagrams/jsSimulations";
 import { average, diskOrder, faultCount, headMovement, scheduleMetrics, simulateRace, simulateReplacement, simulateSchedule, type DiskAlgo, type Job, type ReplaceAlgo } from "../../src/components/diagrams/osSimulations";
 import {
   LOOP_PROGRAMS,
@@ -85,7 +102,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "web", "c"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "html", "javascript", "web", "c"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -262,16 +279,21 @@ test("os experiments reproduce the textbook results quoted in the lessons", () =
   assert.deepEqual([moved("FCFS", false), moved("SSTF", false), moved("SCAN", false), moved("SCAN", true), moved("C-LOOK", true)], [640, 236, 236, 331, 322]);
 });
 
-/** 프로그래밍을 처음 배우는 사람도 시작할 수 있는 분야: 핵심 레슨은 앞의 핵심 레슨만 딛고, 모든 레슨에 실습이 있고, 프로젝트로 끝난다. */
-function checkBeginnerField(track: TrackId, core: [string, string[]][], project: string) {
+const coreLessons = (track: TrackId) => modulesOfTrack(track).flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
+
+/**
+ * 핵심 레슨은 앞의 핵심 레슨만 딛고, 모든 레슨에 실습이 있고, 프로젝트로 끝나는 분야.
+ * buildsOn이 없으면 프로그래밍을 처음 배우는 사람도 시작할 수 있고, 있으면 그 분야의 핵심 레슨도 딛는다.
+ */
+function checkField(track: TrackId, core: [string, string[]][], project: string, buildsOn: TrackId[] = []) {
   assert.equal(learningField(track).standalone, true);
   const modules = modulesOfTrack(track);
   assert.deepEqual(
     modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
     core,
   );
-  const learned = new Set<string>();
-  for (const lesson of modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"))) {
+  const learned = new Set(buildsOn.flatMap(coreLessons).map((l) => l.id));
+  for (const lesson of coreLessons(track)) {
     const needed = prerequisites(lesson.id);
     assert.equal(needed.length === 0, learned.size === 0, `${lesson.id}: only the first lesson has no prerequisite`);
     for (const id of needed) assert.ok(learned.has(id), `${lesson.id} -> ${id}`);
@@ -289,23 +311,52 @@ function checkBeginnerField(track: TrackId, core: [string, string[]][], project:
   assert.equal(modules.at(-1)?.assignment?.key, project);
 }
 
-test("web has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
-  checkBeginnerField(
-    "web",
+test("HTML and CSS have a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  checkField(
+    "html",
     [
       ["web-page-basics", ["browser-request-render", "html-structure-semantics", "css-selectors-cascade", "css-box-model", "css-flex-grid"]],
+      ["html-documents", ["html-text-content", "html-links-paths", "html-images-media", "html-tables", "html-form-inputs", "html-form-validation"]],
+      ["css-styling", ["css-colors-contrast", "css-text-fonts", "css-backgrounds-shadows", "css-states-pseudo", "css-variables-calc"]],
+      ["css-layout-motion", ["css-flow-sizing", "css-position-stacking", "css-flex-patterns", "css-grid-areas", "css-transitions-animations"]],
+    ],
+    "html-css-event-page"
+  );
+});
+
+test("JavaScript has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  checkField(
+    "javascript",
+    [
       ["javascript-basics", ["js-values-variables", "js-control-flow", "js-functions-scope", "js-arrays", "js-objects-references", "js-errors-debugging"]],
+      ["javascript-data", ["js-strings-unicode", "js-regex", "js-numbers-precision", "js-destructuring-spread", "js-map-set", "js-dates-intl"]],
+      ["javascript-patterns", ["js-recursion-trees", "js-higher-order", "js-iterators-generators", "js-search-sort-cost"]],
+    ],
+    "js-markdown-converter"
+  );
+});
+
+test("web builds only on the first modules of HTML·CSS and JavaScript, and ends with a project", () => {
+  checkField(
+    "web",
+    [
       ["dom-events", ["dom-select-update", "events-listeners", "list-rendering-delegation", "forms-validation"]],
       ["async-network", ["event-loop-timers", "promises-async-await", "http-json-api", "fetch-loading-errors"]],
       ["web-app-structure", ["state-driven-render", "pure-functions-modules", "ui-components", "web-unit-tests"]],
       ["web-security", ["xss-escaping", "cookies-sessions", "same-origin-cors", "csrf-safe-requests"]],
     ],
-    "web-todo-app"
+    "web-todo-app",
+    ["html", "javascript"]
   );
+  // 화면에 "두 분야의 1단계까지 마치면 시작할 수 있다"고 안내한다.
+  const first = new Set(["web-page-basics", "javascript-basics", ...modulesOfTrack("web").map((m) => m.slug)]);
+  for (const lesson of modulesOfTrack("web").flatMap((m) => m.lessons)) {
+    for (const p of prerequisitesOf(lesson)) assert.ok(first.has(p.module), `${lesson.id} -> ${p.id}`);
+  }
 });
 
 test("C has a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
-  checkBeginnerField(
+  checkField(
     "c",
     [
       ["c-first-steps", ["c-compile-run", "c-variables-types", "c-operators-conversions", "c-control-flow", "c-functions-scope", "c-scanf-input"]],
@@ -448,6 +499,98 @@ test("C experiments follow the rules quoted in the lessons", () => {
   assert.deepEqual([misses(16, "열을 따라", 8), misses(16, "열을 따라", 16)], [256, 64]);
 });
 
+test("HTML and CSS experiments follow the rules quoted in the lessons", () => {
+  // 상대 경로는 브라우저의 URL과 같은 주소가 된다.
+  const origin = "https://example.com";
+  for (const page of ["/shop/cups/list.html", "/shop/cups/", "/index.html", "/shop/list.html?sort=price"]) {
+    for (const href of ["red.html", "../about.html", "../../../top.html", "/img/a.png", "#reviews", "?sort=new", "./b/../c.html", "../"]) {
+      assert.equal(resolveSteps(origin, page, href).result, new URL(href, origin + page).href, `${page} + ${href}`);
+    }
+  }
+
+  // 필요한 픽셀을 채우는 가장 작은 파일. sizes가 없으면 화면의 폭만큼 필요하다고 본다.
+  const picked = (viewport: number, dpr: number, sizes: boolean) => pickImage({ viewport, dpr, sizes }).chosen.width;
+  assert.deepEqual([picked(1200, 1, true), picked(1200, 2, true), picked(1200, 1, false), picked(390, 1, true), picked(390, 3, true)], [400, 800, 1200, 400, 1200]);
+
+  const sent = (gift: boolean, giftValue: boolean, lock: "없음" | "readonly" | "disabled") => formBody(formFields({ user: "김 하나", gift, giftValue, lock }));
+  assert.equal(sent(true, false, "readonly"), "user=%EA%B9%80+%ED%95%98%EB%82%98&size=m&gift=on&member=silver&memo=");
+  assert.equal(sent(false, true, "disabled"), "user=%EA%B9%80+%ED%95%98%EB%82%98&size=m&memo=");
+
+  assert.equal(contrastRatio([255, 255, 255], [0, 0, 0]), 21);
+  assert.equal(contrastRatio([118, 118, 118], [255, 255, 255]).toFixed(2), "4.54");
+  assert.deepEqual([hslToRgb(0, 100, 50), hslToRgb(120, 100, 25), hslToRgb(220, 0, 50)], [[255, 0, 0], [0, 128, 0], [128, 128, 128]]);
+
+  // !important → style 속성 → 레이어 → 우선순위 → 적은 순서. !important끼리는 레이어의 순서가 거꾸로다.
+  const rule = (selector: CascadeSelector, layer: CascadeLayer = "밖", important = false): Declaration => ({ selector, layer, important });
+  const winner = (a: Declaration, b: Declaration) => {
+    const { winner: side, decidedBy } = compareDeclarations(a, b);
+    return `${side} ${decidedBy}`;
+  };
+  assert.equal(winner(rule("#main .title"), rule(".title")), "A 4. 우선순위");
+  assert.equal(winner(rule(":where(#main) .title"), rule(".title")), "B 5. 적은 순서");
+  assert.equal(winner(rule("h2"), rule("#main .title", "app")), "A 3. 레이어");
+  assert.equal(winner(rule("h2", "lib", true), rule("#main .title", "밖", true)), "A 3. 레이어");
+  assert.equal(winner(rule("style 속성"), rule("#main .title")), "A 2. style 속성");
+  assert.equal(winner(rule("h2", "밖", true), rule("style 속성")), "A 1. !important");
+
+  // 부모가 묶음을 만들면 자식의 z-index가 아무리 커도 부모와 함께 아래에 놓인다.
+  const order = (parentZ: number | "auto", parentOpacity: number) => paintOrder({ parentZ, parentOpacity, childZ: 999, siblingZ: 2 }).order;
+  assert.deepEqual(order("auto", 1), ["부모", "옆 상자", "자식"]);
+  assert.deepEqual(order(1, 1), ["부모", "자식", "옆 상자"]);
+  assert.deepEqual(order("auto", 0.9), ["부모", "자식", "옆 상자"]);
+
+  const grid = (items: number, fit: boolean) => gridTracks({ width: 860, min: 200, gap: 20, items, fit });
+  assert.deepEqual([grid(2, false).columns, grid(2, false).track, grid(2, true).columns, grid(2, true).track], [4, 200, 2, 420]);
+  assert.deepEqual([grid(9, true).columns, grid(9, true).rows, gridTracks({ width: 180, min: 200, gap: 20, items: 3, fit: true }).overflow], [4, 3, 20]);
+
+  // https://developer.mozilla.org/ko/docs/Web/CSS/easing-function 의 곡선에서 절반의 시간이 지났을 때
+  const halfway = EASINGS.map(({ name, points }) => `${name} ${easingProgress(points, 0.5).toFixed(2)}`);
+  assert.deepEqual(halfway, ["linear 0.50", "ease 0.80", "ease-in 0.32", "ease-out 0.68", "ease-in-out 0.50"]);
+});
+
+test("JavaScript experiments follow the rules quoted in the lessons", () => {
+  const tags = "<b>굵게</b>와 <i>기울임</i>";
+  assert.deepEqual([regexFinds("<.+>", true, tags).length, regexFinds("<.+?>", true, tags).length, regexFinds("<.+?>", false, tags).length], [1, 4, 1]);
+
+  // 날짜만 적으면 세계 시각의 자정, 시간까지 적으면 컴퓨터가 있는 곳의 시각이다.
+  const iso = (text: string, zone: "Asia/Seoul" | "Europe/London" | "America/New_York") => new Date(parseDateText(text, zone)).toISOString();
+  assert.equal(iso("2027-01-16", "America/New_York"), "2027-01-16T00:00:00.000Z");
+  assert.equal(iso("2027-01-16T00:00", "Asia/Seoul"), "2027-01-15T15:00:00.000Z");
+  assert.equal(iso("2027-01-16T00:00", "America/New_York"), "2027-01-16T05:00:00.000Z");
+  assert.equal(iso("2027-07-01T00:00", "Europe/London"), "2027-06-30T23:00:00.000Z");
+  assert.equal(iso("2027-01-16T00:00+09:00", "Europe/London"), "2027-01-15T15:00:00.000Z");
+  assert.equal(wallClock(Date.UTC(2027, 0, 15, 23), "Asia/Seoul").day, 16);
+  // 뉴욕의 시계는 2027년 3월 14일에 한 시간 앞으로 간다.
+  const [spring] = localDays(Date.parse("2027-03-14T05:00:00Z"), Date.parse("2027-03-15T04:00:00Z"), "America/New_York");
+  assert.deepEqual([spring.month, spring.day], [3, 14]);
+
+  const steps = recursionSteps(TRIP);
+  assert.equal(steps.at(-1)?.note.endsWith("답은 505이다."), true);
+  assert.equal(Math.max(...steps.map((s) => s.frames.length)), 3);
+  assert.deepEqual(steps.at(-1)?.answers, { "바다.jpg": 300, "산.jpg": 200, 사진: 500, "일정.txt": 5, 여행: 505 });
+
+  // 배열 메서드는 모두 제곱한 다음 모두 검사하고, 제너레이터는 두 개를 찾으면 멈춘다.
+  const [whole, lazy] = (["배열 메서드", "제너레이터"] as const).map((mode) => pipelineWork(mode, 8, 2));
+  assert.deepEqual([whole.result, whole.work, lazy.result, lazy.work], [[4, 16], 16, [4, 16], 8]);
+
+  for (const n of [1, 10, 100, 1000]) {
+    let worst = 0;
+    for (let target = 0; target <= n; target++) {
+      let [low, high, looked] = [0, n, 0];
+      while (low < high) {
+        looked++;
+        const middle = (low + high) >> 1;
+        if (middle < target) low = middle + 1;
+        else high = middle;
+      }
+      worst = Math.max(worst, looked);
+    }
+    let pairs = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs++;
+    assert.deepEqual(searchCosts(n), { linear: n, binary: worst, pairs, set: n }, `n=${n}`);
+  }
+});
+
 test("the event loop experiment prints in the order the code really runs", async () => {
   for (const [name, { code, ops }] of Object.entries(LOOP_PROGRAMS)) {
     const printed: string[] = [];
@@ -547,8 +690,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 12-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 12);
+test("equal 14-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 14);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {
@@ -575,8 +718,18 @@ test("catalog search finds Korean and English topics across all fields", () => {
   for (const query of ["교착 상태", "TLB", "inode"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "os"), `finds an OS lesson for ${query}`);
   }
-  for (const query of ["flexbox", "비동기", "XSS", "CORS"]) {
+  for (const query of ["flexbox", "시맨틱", "명도 대비", "애니메이션"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "html-css"), `finds an HTML·CSS lesson for ${query}`);
+  }
+  for (const query of ["정규식", "클로저", "재귀", "Proxy"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "javascript"), `finds a JavaScript lesson for ${query}`);
+  }
+  for (const query of ["비동기", "XSS", "CORS", "리듀서"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "web"), `finds a web lesson for ${query}`);
+  }
+  // 화면의 표기와 다르게 적어도 그 분야가 맨 앞에 나온다.
+  for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"]]) {
+    assert.equal(searchCatalog(query)[0]?.fieldSlug, field, `the first hit for ${query}`);
   }
   for (const query of ["포인터", "malloc", "연결 리스트", "해시 테이블"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "c"), `finds a C lesson for ${query}`);

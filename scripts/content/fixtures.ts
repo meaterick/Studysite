@@ -583,6 +583,325 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ],
     ],
   },
+  "html-css-event-page": {
+    "page-html": [
+      [`<!-- TODO: 뜻에 맞는 요소로 바꾸고, 세 구역으로 가는 메뉴를 넣습니다. -->
+<div class="site-header">
+  <span class="brand">예제 도서관</span>
+</div>
+
+<div class="page">
+  <div id="about">
+    <div>겨울 책 축제</div>`, `<header class="site-header">
+  <span class="brand">예제 도서관</span>
+  <nav aria-label="이 페이지">
+    <ul>
+      <li><a href="#about">소개</a></li>
+      <li><a href="#schedule">시간표</a></li>
+      <li><a href="#apply">신청</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="page">
+  <section id="about">
+    <h1>겨울 책 축제</h1>`],
+      [`    <!-- TODO: 대신할 글과 크기를 적습니다. 그림에는 책장에 꽂힌 책이 그려져 있습니다. -->
+    <img src=`, `    <img alt="책장에 꽂힌 여러 색의 책" width="640" height="240" src=`],
+      [`    <!-- TODO: 날짜, 장소, 요금을 이름과 값의 목록으로 적습니다. -->
+  </div>
+
+  <div id="schedule">
+    <div>시간표</div>
+    <!-- TODO: 스크롤할 수 있는 상자에 표를 넣습니다. -->
+  </div>
+
+  <div id="apply">
+    <div>참가 신청</div>
+    <!-- TODO: 신청 폼을 만듭니다. -->
+  </div>
+</div>
+
+<div class="site-footer">문의: library@example.com</div>`, `    <dl class="facts">
+      <dt>날짜</dt>
+      <dd><time datetime="2027-01-16">2027년 1월 16일(토)</time>, <time datetime="2027-01-17">17일(일)</time></dd>
+      <dt>장소</dt>
+      <dd>본관 3층</dd>
+      <dt>요금</dt>
+      <dd>무료</dd>
+    </dl>
+  </section>
+
+  <section id="schedule">
+    <h2>시간표</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="행사 시간표">
+      <table>
+        <caption>이틀 동안 열리는 행사</caption>
+        <thead>
+          <tr><th scope="col">시간</th><th scope="col">16일(토)</th><th scope="col">17일(일)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">10:00</th><td>여는 말</td><td>책 만들기</td></tr>
+          <tr><th scope="row">14:00</th><td>작가와의 만남</td><td>낭독회</td></tr>
+          <tr><th scope="row">16:00</th><td colspan="2">헌책 장터</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="apply">
+    <h2>참가 신청</h2>
+    <form id="apply-form">
+      <div class="field">
+        <label for="name">이름</label>
+        <input id="name" name="name" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="email">전자우편</label>
+        <input id="email" type="email" name="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error">hana@example.com처럼 적으십시오.</p>
+      </div>
+      <fieldset>
+        <legend>참가할 날</legend>
+        <label><input type="radio" name="day" value="16" required> 16일(토)</label>
+        <label><input type="radio" name="day" value="17"> 17일(일)</label>
+      </fieldset>
+      <div class="field">
+        <label for="people">인원</label>
+        <input id="people" type="number" name="people" min="1" max="4" value="1">
+      </div>
+      <div class="field">
+        <label for="memo">남길 말(선택)</label>
+        <textarea id="memo" name="memo" maxlength="200" rows="3"></textarea>
+      </div>
+      <button type="submit">신청하기</button>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">문의: library@example.com</footer>`],
+    ],
+    "theme-css": [
+      [`/* TODO: 색을 변수로 정합니다. */
+:root {
+}`, `:root {
+  --bg: #ffffff;
+  --soft: #f1f5f9;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --accent: #1e3a8a;
+  --on-accent: #ffffff;
+  --error: #b91c1c;
+}`],
+      ["/* TODO: 글꼴, 글의 크기와 줄 간격, 제목의 크기를 정합니다. */", `body { font-family: system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+h1 { font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 0.75rem; }
+#about p { max-width: 40em; margin: 0 0 1rem; }
+button, input, textarea { font: inherit; }`],
+      ["/* TODO: 바탕, 글, 링크, 버튼, 표의 색을 변수로 칠합니다. */", `body { background: var(--bg); color: var(--text); }
+.site-header { background: var(--accent); color: var(--on-accent); }
+.site-header a { color: inherit; }
+.brand { font-weight: 700; }
+dt, caption { color: var(--muted); }
+th, td { border-bottom: 1px solid var(--line); }
+thead th { background: var(--soft); }
+input, textarea { border: 1px solid var(--muted); border-radius: 0.375rem; background: var(--bg); color: inherit; }
+#apply-form button { border: 0; border-radius: 0.375rem; background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
+.site-footer { background: var(--soft); color: var(--muted); }`],
+    ],
+    "layout-css": [
+      ["/* TODO: 머리말을 위에 붙이고 이름과 메뉴를 양쪽 끝에 놓습니다. */", `.site-header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; }
+.site-header ul { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+section { scroll-margin-top: 5rem; }`],
+      ["/* TODO: 좁은 화면의 틀을 만들고, 900px부터 두 단으로 바꿉니다. */", `.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  .page { grid-template: "about apply" auto "schedule apply" 1fr / minmax(0, 1fr) 320px; }
+  #about { grid-area: about; }
+  #schedule { grid-area: schedule; }
+  #apply { grid-area: apply; position: sticky; top: 5rem; align-self: start; }
+}
+
+.site-footer { padding: 1.5rem 1rem; overflow-wrap: anywhere; }`],
+      ["/* TODO: 그림, 행사 정보, 시간표를 배치합니다. */", `#about img { display: block; max-width: 100%; height: auto; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 1rem 0 0; }
+.facts dd { margin: 0; }
+.facts dt { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+caption { padding-bottom: 0.5rem; text-align: left; }
+th, td { padding: 0.5rem 0.75rem; text-align: left; white-space: nowrap; }`],
+      ["/* TODO: 폼의 칸을 배치합니다. */", `.field { display: grid; gap: 0.25rem; margin-bottom: 1rem; }
+#apply-form input:not([type="radio"]), textarea, #apply-form button { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; }
+fieldset { min-width: 0; margin: 0 0 1rem; padding: 0; border: 0; }
+fieldset label { display: inline-block; margin-right: 1rem; }`],
+    ],
+    "states-css": [
+      ["/* TODO: 올렸을 때, 초점이 갔을 때, 잘못 적었을 때의 모양을 정합니다. */", `.site-header a { text-decoration: none; }
+.site-header a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, .scroll:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.error { display: none; margin: 0; color: var(--error); }
+.field:has(:user-invalid) .error { display: block; }
+.field :user-invalid { border-color: var(--error); }`],
+      ["/* TODO: 움직임을 더하고, 줄이도록 정한 사용자를 배려합니다. */", `@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  #apply-form button { transition: transform 150ms ease-out; }
+  #apply-form button:hover { transform: translateY(-2px); }
+}
+#apply-form button:hover { text-decoration: underline; }`],
+    ],
+  },
+  "js-markdown-converter": {
+    "inline-code": [
+      ["function escapeHtml(text) {\n  // TODO: 다섯 글자를 바꿉니다.\n  return text;\n}", `const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);`],
+      ["  // TODO: 허용한 종류의 주소만 돌려줍니다.\n  return address;", `  try {
+    const { protocol } = new URL(address, "https://example.com/");
+    return ["https:", "http:", "mailto:"].includes(protocol) ? address : null;
+  } catch {
+    return null;
+  }`],
+      ['function parseInline(text) {\n  // TODO: 표시를 찾아 노드로 바꿉니다.\n  return [{ type: "text", text }];\n}', `const MARKS = /\`([^\`]+)\`|\\*\\*([^\\s*](?:.*?\\S)?)\\*\\*|\\*([^\\s*](?:.*?[^\\s*])?)\\*|\\[([^\\]]+)\\]\\(([^()\\s]+)\\)/g;
+
+function parseInline(text) {
+  const nodes = [];
+  let from = 0;
+  const addText = (to) => {
+    if (to > from) nodes.push({ type: "text", text: text.slice(from, to) });
+  };
+  for (const found of text.matchAll(MARKS)) {
+    const [all, code, strong, em, label, href] = found;
+    addText(found.index);
+    if (code !== undefined) nodes.push({ type: "code", text: code });
+    else if (strong !== undefined) nodes.push({ type: "strong", children: parseInline(strong) });
+    else if (em !== undefined) nodes.push({ type: "em", children: parseInline(em) });
+    else nodes.push({ type: "link", href, children: parseInline(label) });
+    from = found.index + all.length;
+  }
+  addText(text.length);
+  return nodes;
+}`],
+      ['  // TODO: 노드의 종류마다 HTML을 만들어 잇습니다.\n  return "";', `  return nodes.map((node) => {
+    if (node.type === "text") return escapeHtml(node.text);
+    if (node.type === "code") return \`<code>\${escapeHtml(node.text)}</code>\`;
+    const inside = inlineHtml(node.children);
+    if (node.type !== "link") return \`<\${node.type}>\${inside}</\${node.type}>\`;
+    const href = safeHref(node.href);
+    return href === null ? inside : \`<a href="\${escapeHtml(href)}">\${inside}</a>\`;
+  }).join("");`],
+      ['  // TODO: 글자만 잇습니다.\n  return "";', '  return nodes.map((node) => node.text ?? inlineText(node.children)).join("");'],
+    ],
+    "blocks-code": [
+      ['function* readBlocks(source) {\n  // TODO: 줄로 나누고, 줄의 모양에 따라 블록을 내보냅니다.\n  yield { type: "paragraph", text: source };\n}', `const HEADING = /^(#{1,6})\\s+(.+)$/;
+const BULLET = /^-\\s+(.+)$/;
+const NUMBER = /^\\d+\\.\\s+(.+)$/;
+const FENCE = /^\`\`\`(\\S*)\\s*$/;
+const QUOTE = /^> ?/;
+const OTHERS = [/^\\s*$/, HEADING, BULLET, NUMBER, FENCE, QUOTE];   // 문단을 끝내는 줄
+
+function* readBlocks(source) {
+  const lines = source.split(/\\r?\\n/);
+  let at = 0;
+  const takeWhile = (test) => {
+    const from = at;
+    while (at < lines.length && test(lines[at])) at++;
+    return lines.slice(from, at);
+  };
+
+  while (at < lines.length) {
+    const line = lines[at];
+    const heading = HEADING.exec(line);
+    const fence = FENCE.exec(line);
+    const item = [BULLET, NUMBER].find((shape) => shape.test(line));
+    if (line.trim() === "") at++;
+    else if (heading) {
+      at++;
+      yield { type: "heading", level: heading[1].length, text: heading[2].trim() };
+    } else if (item) {
+      yield { type: "list", ordered: item === NUMBER, items: takeWhile((l) => item.test(l)).map((l) => item.exec(l)[1].trim()) };
+    } else if (fence) {
+      at++;
+      const inside = takeWhile((l) => !/^\`\`\`\\s*$/.test(l));
+      at++;
+      yield { type: "code", lang: fence[1], text: inside.join("\\n") };
+    } else if (QUOTE.test(line)) {
+      const inside = takeWhile((l) => QUOTE.test(l)).map((l) => l.replace(QUOTE, ""));
+      yield { type: "quote", blocks: [...readBlocks(inside.join("\\n"))] };
+    } else {
+      yield { type: "paragraph", text: takeWhile((l) => !OTHERS.some((shape) => shape.test(l))).map((l) => l.trim()).join(" ") };
+    }
+  }
+}`],
+    ],
+    "render-code": [
+      ["  // TODO: 이미 준 이름을 기억합니다.\n  return (text) => text;", `  const used = new Set();
+  return (text) => {
+    const base = text.toLowerCase().replace(/[^\\p{L}\\p{N}\\s_-]/gu, "").trim().replace(/\\s+/g, "-") || "section";
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = \`\${base}-\${n}\`;
+    used.add(name);
+    return name;
+  };`],
+      ["  // TODO: 깊이에 따라 겹칩니다.\n  return [];", `  const root = { level: 0, children: [] };
+  const parents = [root];
+  for (const heading of headings) {
+    const node = { ...heading, children: [] };
+    while (parents.at(-1).level >= node.level) parents.pop();
+    parents.at(-1).children.push(node);
+    parents.push(node);
+  }
+  return root.children;`],
+      ['  // TODO: 자식이 있으면 자기 자신을 부릅니다.\n  return "";', `  if (nodes.length === 0) return "";
+  const items = nodes.map((node) => \`<li><a href="#\${escapeHtml(node.id)}">\${escapeHtml(node.text)}</a>\${tocHtml(node.children)}</li>\`);
+  return \`<ul>\${items.join("")}</ul>\`;`],
+      ['function convert(source) {\n  // TODO: 블록마다 HTML을 만들고 제목을 모읍니다.\n  return { html: "", toc: [] };\n}', `const RENDER = {
+  heading: ({ level, text }, slug) => {
+    const nodes = parseInline(text);
+    return \`<h\${level} id="\${escapeHtml(slug(inlineText(nodes)))}">\${inlineHtml(nodes)}</h\${level}>\`;
+  },
+  paragraph: ({ text }) => \`<p>\${inlineHtml(parseInline(text))}</p>\`,
+  list: ({ ordered, items }) => {
+    const tag = ordered ? "ol" : "ul";
+    return \`<\${tag}>\${items.map((item) => \`<li>\${inlineHtml(parseInline(item))}</li>\`).join("")}</\${tag}>\`;
+  },
+  code: ({ lang, text }) => \`<pre><code\${lang ? \` class="language-\${escapeHtml(lang)}"\` : ""}>\${escapeHtml(text)}</code></pre>\`,
+  quote: ({ blocks }, slug) => \`<blockquote>\${blocks.map((b) => RENDER[b.type](b, slug)).join("")}</blockquote>\`,
+};
+
+function convert(source) {
+  const slug = createSlugger();
+  const parts = [];
+  const headings = [];
+  for (const block of readBlocks(source)) {
+    let id = null;
+    parts.push(RENDER[block.type](block, (text) => (id = slug(text))));
+    if (block.type === "heading") headings.push({ level: block.level, text: inlineText(parseInline(block.text)), id });
+  }
+  return { html: parts.join("\\n"), toc: buildToc(headings) };
+}`],
+    ],
+    "stats-code": [
+      ["function readStats(source) {\n  // TODO: 표시를 뺀 글에서 글자와 낱말을 셉니다.\n  return null;\n}", `const plainText = (blocks) =>
+  Array.from(blocks, (block) => {
+    if (block.type === "code") return "";
+    if (block.type === "quote") return plainText(block.blocks);
+    return (block.items ?? [block.text]).map((text) => inlineText(parseInline(text))).join("\\n");
+  }).join("\\n");
+
+const split = (text, granularity) => Array.from(new Intl.Segmenter("ko", { granularity }).segment(text));
+
+function readStats(source) {
+  const text = plainText(readBlocks(source));
+  const letters = split(text, "grapheme").filter(({ segment }) => segment.trim() !== "");
+  const words = split(text, "word").filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment.toLowerCase());
+  const counts = new Map();
+  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const top = [...counts].filter(([word, n]) => word.length >= 2 && n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return { letters: letters.length, words: words.length, minutes: Math.ceil(letters.length / 500), top };
+}`],
+    ],
+  },
   "web-todo-app": {
     "markup-html": [
       ["  <!-- TODO: 제목을 h1로 바꿉니다. -->\n  <div>할 일</div>", "  <h1>할 일</h1>"],

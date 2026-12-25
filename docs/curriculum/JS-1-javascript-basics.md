@@ -1,7 +1,7 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# WEB-2 JavaScript 기초
+# JS-1 JavaScript 기초
 
-[전체 목차](README.md) · 트랙 WEB 웹 개발 · [모듈 원본](../../src/content/modules/javascript-basics/index.ts)
+[전체 목차](README.md) · 트랙 JS JavaScript · [모듈 원본](../../src/content/modules/javascript-basics/index.ts)
 
 값과 자료형, 조건과 반복, 함수, 배열과 객체, 오류를 읽는 법을 익혀 데이터를 원하는 모양으로 바꾼다.
 
@@ -42,11 +42,11 @@
 
 핵심 · 35분 · [본문 원본](../../src/content/modules/javascript-basics/js-values-variables.ts) · [실습 원본](../../src/content/modules/javascript-basics/labs/js-values-variables.ts)
 
-**학습 목표:** 값의 자료형을 구분해 알맞게 바꾸고, const와 let, ===, 템플릿 문자열로 값을 계산해 글로 만든다.
+**학습 목표:** 값의 자료형을 구분해 알맞게 바꾸고, `const`와 `let`, `===`, 템플릿 문자열로 값을 계산해 글로 만든다.
 
 **쓰이는 곳:** 입력 칸에서 읽은 값은 숫자를 적었더라도 언제나 문자열이다. "3" + 1이 31이 되는 까닭을 알아야 장바구니의 합계가 맞는다.
 
-**본문 절:** 브라우저 안의 언어 · 변수: const와 let · 자료형 · 글과 수가 만날 때 · 비교: === · 비어 있는 값 대신 쓸 값
+**본문 절:** 브라우저 안의 언어 · 변수: const와 let · 자료형 · 글과 수가 만날 때 · 비교: `===` · 비어 있는 값 대신 쓸 값
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3
 

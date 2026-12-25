@@ -1,5 +1,5 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# WEB-4 비동기와 통신
+# WEB-2 비동기와 통신
 
 [전체 목차](README.md) · 트랙 WEB 웹 개발 · [모듈 원본](../../src/content/modules/async-network/index.ts)
 

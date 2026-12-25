@@ -712,6 +712,12 @@ test("rewards bring 기운; each trip to the forest spends 1 for 3 materials and
   setFieldPinned(user.id, "python", false);
   fields = getUserFields(user.id);
   assert.ok(fields.some((f) => f.fieldSlug === "python" && !f.pinned));
+  // 웹 개발에서 보던 레슨이 JavaScript 분야로 옮겨졌다: 옮겨 간 분야에서 이어지고, 직접 뺀 뒤에는 뺀 대로다.
+  touchFieldActivity(user.id, "web", "js-functions-scope");
+  fields = getUserFields(user.id).filter((f) => f.lastLesson === "js-functions-scope");
+  assert.deepEqual(fields.map((f) => [f.fieldSlug, f.pinned]), [["javascript", true], ["web", true]]);
+  setFieldPinned(user.id, "javascript", false);
+  assert.deepEqual(getUserFields(user.id).filter((f) => f.fieldSlug === "javascript").map((f) => f.pinned), [false]);
 
   // 예전 캐릭터의 행: 경험치는 모두 기운이 되고, 마을은 야생 숲에서 새로 시작한다. 지어 준 이름은 그대로다.
   const legacy = await findOrCreateGoogleUser({ email: "legacy-learner@example.com", subject: "sub-legacy-1", name: "옛학습자" });

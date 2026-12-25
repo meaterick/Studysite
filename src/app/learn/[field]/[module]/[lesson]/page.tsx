@@ -32,14 +32,15 @@ export async function generateMetadata({ params }: PageProps<"/learn/[field]/[mo
   return found ? { title: `${found.lesson.title} · ${found.module.title}` } : {};
 }
 
-/** 자유 실행 칸에서 고를 수 있는 언어. 웹과 C 분야가 아니면 Python이 언제나 있고, 레슨에서 쓰는 다른 언어를 더한다. */
+/** 자유 실행 칸에서 고를 수 있는 언어. 웹과 JavaScript, C 분야가 아니면 Python이 언제나 있고, 레슨에서 쓰는 다른 언어를 더한다. */
 function scratchLanguages(lesson: Lesson, track: TrackId): ScratchLang[] {
   const cells = lesson.learn.flatMap((b) => (b.type === "code" ? [b.lang] : []));
   const labs = lesson.exercises ?? [];
   const page = cells.includes("html-run") || labs.some((ex) => showsPage(ex.lang ?? "python", ex.page));
   const script = cells.includes("js-run") || lesson.predicts?.some((p) => p.lang === "javascript") || labs.some((ex) => ex.lang === "javascript" && !ex.page);
   const web: ScratchLang[] = [...(script ? ["javascript" as const] : []), ...(page ? ["html" as const] : [])];
-  if (track === "web") return web.length > 0 ? web : ["javascript"];
+  if (track === "html") return ["html"];
+  if (track === "javascript" || track === "web") return web.length > 0 ? web : ["javascript"];
   if (track === "c") return ["c"];
   return cells.includes("c-run") || labs.some((ex) => ex.lang === "c") ? ["python", "c"] : ["python"];
 }
@@ -311,7 +312,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                 <a href={ref.url} target="_blank" rel="noopener noreferrer" className="group row-hover -mx-3 flex items-start gap-3 rounded-xl px-3 py-3 text-sm">
                   <span className="min-w-0 flex-1">
                     <span className="font-medium text-ink group-hover:underline group-hover:underline-offset-4">{ref.title}</span>
-                    {ref.note && <span className="mt-0.5 block text-xs text-ink-muted">{ref.note}</span>}
+                    {ref.note && <span className="mt-0.5 block text-xs text-ink-muted"><Inline text={ref.note} /></span>}
                   </span>
                   <Icon name="arrowUpRight" size={14} className="mt-0.5 shrink-0 text-ink-muted" />
                 </a>

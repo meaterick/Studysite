@@ -43,7 +43,12 @@ import synchronizationDeadlock from "./synchronization-deadlock";
 import memoryManagement from "./memory-management";
 import storageFileSystems from "./storage-file-systems";
 import webPageBasics from "./web-page-basics";
+import htmlDocuments from "./html-documents";
+import cssStyling from "./css-styling";
+import cssLayoutMotion from "./css-layout-motion";
 import javascriptBasics from "./javascript-basics";
+import javascriptData from "./javascript-data";
+import javascriptPatterns from "./javascript-patterns";
 import domEvents from "./dom-events";
 import asyncNetwork from "./async-network";
 import webAppStructure from "./web-app-structure";
@@ -56,4 +61,4 @@ import cDataStructures from "./c-data-structures";
 import cPrograms from "./c-programs";
 
 // 모듈 등록: 트랙 순서와 트랙 안의 순서는 각 모듈의 track·order가 정한다. 여기의 나열 순서는 의미가 없다.
-export const MODULE_SOURCES: ModuleSource[] = [courseOverview, pythonFlow, pythonCollectionsFunctions, pythonFilesErrors, pythonObjectsTools, mathFunctions, linearAlgebra, calculusOptimization, probabilityBasics, descriptiveStatistics, inferenceInformation, numpy, pandas, dataPreparation, mlFraming, linearModels, generalization, mlAlgorithms, neuralNetworks, deepTraining, cnnRnn, transformers, llmTraining, llmSystems, llmAgentsOps, capstoneProject, gitJupyter, responsibleAi, visionGenerative, electrostaticsBasics, dcCircuitBasics, magnetismInduction, embeddedFoundations, embeddedArchitecture, gpioInterruptsTimers, serialCommunicationBuses, rtosRealtimeReliability, osFoundations, processesThreads, cpuScheduling, synchronizationDeadlock, memoryManagement, storageFileSystems, webPageBasics, javascriptBasics, domEvents, asyncNetwork, webAppStructure, webSecurity, cFirstSteps, cArraysStrings, cPointers, cStructsMemory, cDataStructures, cPrograms];
+export const MODULE_SOURCES: ModuleSource[] = [courseOverview, pythonFlow, pythonCollectionsFunctions, pythonFilesErrors, pythonObjectsTools, mathFunctions, linearAlgebra, calculusOptimization, probabilityBasics, descriptiveStatistics, inferenceInformation, numpy, pandas, dataPreparation, mlFraming, linearModels, generalization, mlAlgorithms, neuralNetworks, deepTraining, cnnRnn, transformers, llmTraining, llmSystems, llmAgentsOps, capstoneProject, gitJupyter, responsibleAi, visionGenerative, electrostaticsBasics, dcCircuitBasics, magnetismInduction, embeddedFoundations, embeddedArchitecture, gpioInterruptsTimers, serialCommunicationBuses, rtosRealtimeReliability, osFoundations, processesThreads, cpuScheduling, synchronizationDeadlock, memoryManagement, storageFileSystems, webPageBasics, htmlDocuments, cssStyling, cssLayoutMotion, javascriptBasics, javascriptData, javascriptPatterns, domEvents, asyncNetwork, webAppStructure, webSecurity, cFirstSteps, cArraysStrings, cPointers, cStructsMemory, cDataStructures, cPrograms];

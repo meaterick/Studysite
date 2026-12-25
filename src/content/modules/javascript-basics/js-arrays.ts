@@ -141,7 +141,7 @@ a.push(9);
 console.log(list.join(""), b.join(""), list.length);
 `,
       expected: "1239 23 4",
-      explanation: "sort는 원본을 정렬하고 같은 배열을 돌려주므로 a에 넣은 9가 list에도 보인다. filter는 새 배열을 만들었기 때문에 b에는 9가 없다.",
+      explanation: "`sort`는 원본을 정렬하고 같은 배열을 돌려주므로 `a`에 넣은 9가 `list`에도 보인다. `filter`는 새 배열을 만들었기 때문에 `b`에는 9가 없다.",
     },
   ],
   descriptive: [
@@ -154,9 +154,9 @@ console.log(list.join(""), b.join(""), list.length);
 먼저 거르고 그다음 바꾼다. \`items.filter((item) => item.stock > 0).map((item) => item.name)\`으로 쓴다.
 `,
       keyPoints: [
-        "map의 결과가 원본과 길이가 같다고 설명했다.",
-        "return하지 않은 함수의 결과가 undefined라고 설명했다.",
-        "filter 다음에 map을 쓰는 코드를 썼다.",
+        "`map`의 결과가 원본과 길이가 같다고 설명했다.",
+        "`return`하지 않은 함수의 결과가 `undefined`라고 설명했다.",
+        "`filter` 다음에 `map`을 쓰는 코드를 썼다.",
       ],
     },
   ],
@@ -164,23 +164,23 @@ console.log(list.join(""), b.join(""), list.length);
     {
       key: "c1",
       question: "`[1, 2, 3, 4].filter((n) => n % 2)`의 결과는?",
-      choices: ["[2, 4]", "[1, 0, 1, 0]", "[1, 3]", "2"],
+      choices: ["`[2, 4]`", "`[1, 0, 1, 0]`", "`[1, 3]`", "`2`"],
       answer: 2,
-      explanation: "나머지가 1이면 참으로 치고 0이면 거짓으로 친다. 참인 홀수만 남는다. `[1, 0, 1, 0]`은 map을 썼을 때의 결과다.",
+      explanation: "나머지가 1이면 참으로 치고 0이면 거짓으로 친다. 참인 홀수만 남는다. `[1, 0, 1, 0]`은 `map`을 썼을 때의 결과다.",
     },
     {
       key: "c2",
       question: "주문 목록에서 아이디가 7인 주문 **하나**를 꺼내 고객 이름을 보여 주려고 한다. 알맞은 메서드는?",
-      choices: ["find", "filter", "map", "some"],
+      choices: ["`find`", "`filter`", "`map`", "`some`"],
       answer: 0,
-      explanation: "find는 찾은 값 자체를 돌려준다. filter는 하나만 찾아도 배열에 담아 돌려주므로 `[0]`으로 한 번 더 꺼내야 한다. some은 있는지 없는지만 알려 준다.",
+      explanation: "`find`는 찾은 값 자체를 돌려준다. `filter`는 하나만 찾아도 배열에 담아 돌려주므로 `[0]`으로 한 번 더 꺼내야 한다. `some`은 있는지 없는지만 알려 준다.",
     },
     {
       key: "c3",
-      question: "빈 장바구니에서 `cart.reduce((sum, i) => sum + i.price)`가 TypeError를 냈다. 알맞은 수정은?",
+      question: "빈 장바구니에서 `cart.reduce((sum, i) => sum + i.price)`가 `TypeError`를 냈다. 알맞은 수정은?",
       choices: [
-        "cart가 비었으면 null을 넣는다.",
-        "reduce를 map으로 바꾼다.",
+        "`cart`가 비었으면 `null`을 넣는다.",
+        "`reduce`를 `map`으로 바꾼다.",
         "화살표 함수에 중괄호를 붙인다.",
         "둘째 인자로 시작값 0을 넘긴다.",
       ],
@@ -190,16 +190,16 @@ console.log(list.join(""), b.join(""), list.length);
     {
       key: "c4",
       question: "`[100, 25, 3].sort()`의 결과는?",
-      choices: ["[3, 25, 100]", "[100, 25, 3]", "[100, 3, 25]", "[25, 3, 100]"],
+      choices: ["`[3, 25, 100]`", "`[100, 25, 3]`", "`[100, 3, 25]`", "`[25, 3, 100]`"],
       answer: 1,
-      explanation: "비교 함수가 없으면 글로 바꾸어 비교한다. \"100\", \"25\", \"3\"은 첫 글자가 1, 2, 3이라 이미 사전 순서다. 수의 크기로 정렬하려면 `(a, b) => a - b`를 넘긴다.",
+      explanation: "비교 함수가 없으면 글로 바꾸어 비교한다. `\"100\"`, `\"25\"`, `\"3\"`은 첫 글자가 1, 2, 3이라 이미 사전 순서다. 수의 크기로 정렬하려면 `(a, b) => a - b`를 넘긴다.",
     },
     {
       key: "c5",
       question: "할 일 목록 `todos`를 바꾸지 않고, 끝에 `todo`를 더한 새 배열을 만드는 코드는?",
-      choices: ["todos.push(todo)", "[todos, todo]", "[...todos, todo]", "todos + todo"],
+      choices: ["`todos.push(todo)`", "`[todos, todo]`", "`[...todos, todo]`", "`todos + todo`"],
       answer: 2,
-      explanation: "`...`으로 값을 풀어 놓고 새 값을 더한다. `[todos, todo]`는 배열 안에 배열이 들어간 두 칸짜리 배열이다. push는 원본을 바꾸고 새 길이를 돌려준다.",
+      explanation: "`...`으로 값을 풀어 놓고 새 값을 더한다. `[todos, todo]`는 배열 안에 배열이 들어간 두 칸짜리 배열이다. `push`는 원본을 바꾸고 새 길이를 돌려준다.",
     },
   ],
   references: [

@@ -52,7 +52,7 @@ export default function CodeBlock({
   code: string;
   action?: ReactNode;
   /** 머리글의 언어 표시 대신 쓸 문구 */
-  label?: string;
+  label?: ReactNode;
   /** 코드 아래, 같은 테두리 안에 넣을 것 */
   footer?: ReactNode;
   /** 테두리·머리글 없이 코드만(다른 코드 상자 안에 넣을 때) */
@@ -90,7 +90,7 @@ export default function CodeBlock({
 
   return (
     <div className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-4 py-1.5">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-4 py-1.5">
         <span className="font-mono text-[11px] text-ink-muted">{label ?? (lang ? LANG_LABEL[lang.toLowerCase()] ?? lang : "Code")}</span>
         <div className="flex items-center gap-1.5">
           <CopyButton text={code} />

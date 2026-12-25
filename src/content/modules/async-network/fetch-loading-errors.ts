@@ -131,7 +131,7 @@ console.log(await load("/api/users/1"));
 console.log(await load("/api/page"));    // HTML을 돌려주는 주소
 `,
       expected: "끝 /api/users/1\n하나\n끝 /api/page\nSyntaxError",
-      explanation: "finally는 값을 돌려주기 전에 실행되므로 \"끝\"이 먼저 나온다. /api/page는 200으로 성공하지만 본문이 HTML이라 JSON으로 읽다가 SyntaxError가 난다. ok만 확인해서는 알 수 없는 실패다.",
+      explanation: "`finally`는 값을 돌려주기 전에 실행되므로 \"끝\"이 먼저 나온다. `/api/page`는 200으로 성공하지만 본문이 HTML이라 JSON으로 읽다가 `SyntaxError`가 난다. `ok`만 확인해서는 알 수 없는 실패다.",
     },
   ],
   descriptive: [
@@ -162,7 +162,7 @@ console.log(await load("/api/page"));    // HTML을 돌려주는 주소
         "실패하면 그 줄에 가지 못해 버튼이 계속 막혀 있다.",
       ],
       answer: 3,
-      explanation: "오류가 나면 try의 나머지는 건너뛰고 catch로 간다. finally는 성공과 실패 모두에서 실행된다. 성공한 경우에는 풀리므로 시험할 때 놓치기 쉽다.",
+      explanation: "오류가 나면 `try`의 나머지는 건너뛰고 `catch`로 간다. `finally`는 성공과 실패 모두에서 실행된다. 성공한 경우에는 풀리므로 시험할 때 놓치기 쉽다.",
     },
     {
       key: "c2",
@@ -180,13 +180,13 @@ console.log(await load("/api/page"));    // HTML을 돌려주는 주소
       key: "c3",
       question: "`catch`에서 \"인터넷 연결을 확인하십시오\"라고 안내했는데 연결은 멀쩡하다. 가장 의심할 것은?",
       choices: [
-        "브라우저가 오래되어 fetch가 없다.",
-        "서버가 204로 답해 ok가 거짓이 되었다.",
-        "try 안의 다른 코드에서 난 오류까지 잡혔다.",
-        "await를 두 번 써서 요청이 두 번 갔다.",
+        "브라우저가 오래되어 `fetch`가 없다.",
+        "서버가 204로 답해 `ok`가 거짓이 되었다.",
+        "`try` 안의 다른 코드에서 난 오류까지 잡혔다.",
+        "`await`를 두 번 써서 요청이 두 번 갔다.",
       ],
       answer: 2,
-      explanation: "try 안에서 난 오류는 원인과 상관없이 모두 catch로 온다. console.error로 남긴 오류의 이름과 줄을 본다. 204는 ok가 참이다.",
+      explanation: "`try` 안에서 난 오류는 원인과 상관없이 모두 `catch`로 온다. `console.error`로 남긴 오류의 이름과 줄을 본다. 204는 `ok`가 참이다.",
     },
     {
       key: "c4",

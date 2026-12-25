@@ -65,7 +65,12 @@ export default function LazyCodeCell({ cellId, starterCode, stdin, lang = "pytho
   const staticBlock = (
     <CodeBlock
       lang={lang}
-      label={`${CODE_RUNTIMES[lang].label} · ${saved ? "내가 수정한 코드" : "편집·실행 가능"}`}
+      label={
+        <>
+          {CODE_RUNTIMES[lang].label}
+          {saved ? " · 내가 수정한 코드" : <span className="max-sm:hidden"> · 편집·실행 가능</span>}
+        </>
+      }
       code={saved ?? starterCode}
       footer={stdin !== undefined && <StaticProgramInput text={stdin} />}
       action={

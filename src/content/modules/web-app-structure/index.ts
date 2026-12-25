@@ -10,7 +10,7 @@ import listKeysDiffing from "./list-keys-diffing";
 export default defineModule({
   slug: "web-app-structure",
   track: "web",
-  order: 5,
+  order: 3,
   title: "앱 만들기",
   summary: "상태를 한곳에 모으고 화면을 부품으로 나누어, 기능이 늘어나도 고치기 쉬운 앱을 만든다.",
   anchor: md`

@@ -62,7 +62,7 @@ function buildSearchIndex(): SearchEntry[] {
           fieldSlug: field.slug,
           fieldTitle: field.title,
           fieldColor: field.color,
-          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase(),
+          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase().replaceAll("`", ""),
         });
       }
     }
@@ -72,10 +72,34 @@ function buildSearchIndex(): SearchEntry[] {
 
 const INDEX: SearchEntry[] = buildSearchIndex();
 
+/** 흔히 적지만 이 사이트에는 다르게 적힌 말. 낱말마다 바꾸어 찾는다. */
+const SPELLINGS: Record<string, string> = {
+  자바스크립트: "javascript",
+  파이썬: "python",
+  c언어: "c 언어",
+  씨언어: "c 언어",
+  웹개발: "웹 개발",
+  프론트엔드: "웹 개발",
+  프런트엔드: "웹 개발",
+  정규표현식: "정규식",
+  시맨틱: "semantic",
+  레이아웃: "css 배치",
+  플렉스: "flex",
+  플렉스박스: "flexbox",
+  그리드: "grid",
+  프록시: "proxy",
+  깃: "git",
+  쉘: "셸",
+  넘파이: "numpy",
+  판다스: "pandas",
+  기계학습: "머신러닝",
+};
+
 export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "searchText">[] {
-  const q = rawQuery.trim().toLowerCase();
+  const words = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const q = words.map((word) => (Object.hasOwn(SPELLINGS, word) ? SPELLINGS[word] : word)).join(" ");
   if (!q) return [];
-  const tokens = q.split(/\s+/).filter(Boolean).slice(0, 6);
+  const tokens = q.split(" ").slice(0, 6);
   const scored: { score: number; entry: SearchEntry }[] = [];
 
   for (const entry of INDEX) {

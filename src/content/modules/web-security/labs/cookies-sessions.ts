@@ -76,7 +76,7 @@ test("serializeCookie: 잘못된 이름은 거절한다", () => {
     hints: [
       "읽을 때는 `;`로 나누고 앞뒤 빈칸을 없앤 뒤, 첫 `=`의 자리(`indexOf`)로 자릅니다. `split(\"=\")`은 값의 `=`까지 나눕니다.",
       "되돌리기는 `try/catch`로 감쌉니다. 이미 있는 이름인지는 `name in cookies`로 확인합니다. `maxAge`는 0도 적어야 하므로 `if (maxAge)`가 아니라 `undefined`인지 비교합니다.",
-      "쓸 때는 `const parts = [`` `${name}=${encodeURIComponent(value)}` ``]`에 조건에 맞는 속성을 `push`하고 `parts.join(\"; \")`로 잇습니다. 이름은 `/^[\\w.-]+$/`로 확인합니다.",
+      "쓸 때는 ``const parts = [`${name}=${encodeURIComponent(value)}`]``에 조건에 맞는 속성을 `push`하고 `parts.join(\"; \")`로 잇습니다. 이름은 `/^[\\w.-]+$/`로 확인합니다.",
     ],
     solution: js`
 function decode(text) {

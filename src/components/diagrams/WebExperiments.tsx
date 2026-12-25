@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
+import DiagramFrame, { NARROW, card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { linear, mono } from "./chart";
 import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
 import {
@@ -46,18 +46,18 @@ export function PageLoadExperiment() {
 
   const load = pageLoad({ rtt, script, defer: kind === "<script defer>", connected: connection === "이미 연결됨" });
   const end = Math.max(...load.steps.map((s) => s.end));
-  const tick = [50, 100, 200, 500].find((t) => end / t <= 6) ?? 500;
+  const tick = [50, 100, 200, 500].find((t) => end / t <= 5) ?? 500;
   const max = Math.ceil(end / tick) * tick;
-  const x = linear(0, max, 104, 584);
-  const top = 30;
-  const rowH = 24;
+  const x = linear(0, max, 72, 322);
+  const top = 26;
+  const rowH = 22;
   const bottom = top + load.steps.length * rowH;
 
   return (
     <DiagramFrame
       title="주소를 연 뒤 첫 화면이 나오기까지"
-      viewBox={`0 0 600 ${bottom + 30}`}
-      minWidth={440}
+      viewBox={`0 0 336 ${bottom + 24}`}
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -80,8 +80,8 @@ export function PageLoadExperiment() {
     >
       {Array.from({ length: max / tick + 1 }, (_, i) => i * tick).map((t) => (
         <g key={t}>
-          <line x1={x(t)} y1={top - 6} x2={x(t)} y2={bottom + 4} stroke={gridline} />
-          <text x={x(t)} y={bottom + 18} textAnchor="middle" fontSize="10" fontFamily={mono} fill={inkMuted}>{t}</text>
+          <line x1={x(t)} y1={top - 6} x2={x(t)} y2={bottom + 3} stroke={gridline} />
+          <text x={x(t)} y={bottom + 16} textAnchor="middle" fontSize="9.5" fontFamily={mono} fill={inkMuted}>{t}</text>
         </g>
       ))}
       {load.steps.map((s, i) => {
@@ -89,13 +89,13 @@ export function PageLoadExperiment() {
         const color = s.name === "HTML" ? colors.blue : s.name === "CSS" ? colors.violet : s.name === "JavaScript" || s.name === "스크립트 실행" ? colors.orange : inkMuted;
         return (
           <g key={s.name}>
-            <text x="98" y={y + 14} textAnchor="end" fontSize="11" fill={ink}>{s.name}</text>
-            <rect x={x(s.start)} y={y + 3} width={Math.max(1.5, x(s.end) - x(s.start))} height="15" rx="3" fill={color} />
+            <text x="66" y={y + 14} textAnchor="end" fontSize="10" fill={ink}>{s.name}</text>
+            <rect x={x(s.start)} y={y + 4} width={Math.max(1.5, x(s.end) - x(s.start))} height="13" rx="3" fill={color} />
           </g>
         );
       })}
-      <line x1={x(load.firstPaint)} y1={top - 8} x2={x(load.firstPaint)} y2={bottom + 4} stroke={colors.green} strokeWidth="2" strokeDasharray="5 3" />
-      <text x={x(load.firstPaint)} y={top - 14} textAnchor={x(load.firstPaint) > 520 ? "end" : "middle"} fontSize="11" fontWeight="700" fill={colors.green}>
+      <line x1={x(load.firstPaint)} y1={top - 8} x2={x(load.firstPaint)} y2={bottom + 3} stroke={colors.green} strokeWidth="2" strokeDasharray="5 3" />
+      <text x={x(load.firstPaint)} y={top - 13} textAnchor={x(load.firstPaint) > 280 ? "end" : "middle"} fontSize="10.5" fontWeight="700" fill={colors.green}>
         첫 화면 {fmt(load.firstPaint)} ms
       </text>
     </DiagramFrame>
@@ -115,17 +115,22 @@ export function BoxModelExperiment() {
 
   const { content, box } = boxSize({ width, padding, border, sizing });
   const over = box - PARENT_WIDTH;
-  const left = 40;
-  const boxY = 46;
-  const contentH = 44;
-  const boxH = contentH + 2 * (padding + border);
-  const parentH = boxH + 24;
+  // 가장 넓은 420px도 들어오도록 줄여 그린다.
+  const scale = 0.74;
+  const left = 12;
+  const boxY = 34;
+  const edge = border * scale;
+  const inset = (border + padding) * scale;
+  const boxW = box * scale;
+  const contentH = 34;
+  const boxH = contentH + 2 * inset;
+  const parentH = boxH + 20;
 
   return (
     <DiagramFrame
       title="width, padding, border가 정하는 너비"
-      viewBox={`0 0 480 ${boxY + parentH + 34}`}
-      minWidth={400}
+      viewBox={`0 0 336 ${boxY + parentH + 28}`}
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -150,18 +155,18 @@ export function BoxModelExperiment() {
           : `border-box: width는 테두리까지의 너비다. 내용의 너비는 ${width} − 2 × (${padding} + ${border}) = ${content}px이다.`
       }
     >
-      <rect x={left} y={boxY - 12} width={PARENT_WIDTH} height={parentH} fill="none" stroke={inkMuted} strokeDasharray="5 4" />
-      <text x={left} y={boxY - 18} fontSize="10.5" fill={inkMuted}>부모 요소 300px</text>
-      <rect x={left} y={boxY} width={box} height={boxH} fill={colors.orange} />
-      <rect x={left + border} y={boxY + border} width={box - 2 * border} height={boxH - 2 * border} fill={cardBg} />
-      <rect x={left + border} y={boxY + border} width={box - 2 * border} height={boxH - 2 * border} fill={colors.aqua} opacity="0.35" />
-      <rect x={left + border + padding} y={boxY + border + padding} width={content} height={contentH} fill={cardBg} stroke={colors.blue} strokeWidth="1.5" />
-      <text x={left + box / 2} y={boxY + boxH / 2 + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill={ink}>내용 {content}px</text>
-      <line x1={left} y1={boxY + parentH + 2} x2={left + box} y2={boxY + parentH + 2} stroke={over > 0 ? colors.red : inkSecondary} strokeWidth="1.5" />
-      {[left, left + box].map((x) => (
-        <line key={x} x1={x} y1={boxY + parentH - 3} x2={x} y2={boxY + parentH + 7} stroke={over > 0 ? colors.red : inkSecondary} strokeWidth="1.5" />
+      <rect x={left} y={boxY - 10} width={PARENT_WIDTH * scale} height={parentH} fill="none" stroke={inkMuted} strokeDasharray="5 4" />
+      <text x={left} y={boxY - 17} fontSize="10" fill={inkMuted}>부모 요소 300px</text>
+      <rect x={left} y={boxY} width={boxW} height={boxH} fill={colors.orange} />
+      <rect x={left + edge} y={boxY + edge} width={boxW - 2 * edge} height={boxH - 2 * edge} fill={cardBg} />
+      <rect x={left + edge} y={boxY + edge} width={boxW - 2 * edge} height={boxH - 2 * edge} fill={colors.aqua} opacity="0.35" />
+      <rect x={left + inset} y={boxY + inset} width={content * scale} height={contentH} fill={cardBg} stroke={colors.blue} strokeWidth="1.5" />
+      <text x={left + boxW / 2} y={boxY + boxH / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={ink}>내용 {content}px</text>
+      <line x1={left} y1={boxY + parentH} x2={left + boxW} y2={boxY + parentH} stroke={over > 0 ? colors.red : inkSecondary} strokeWidth="1.5" />
+      {[left, left + boxW].map((x) => (
+        <line key={x} x1={x} y1={boxY + parentH - 5} x2={x} y2={boxY + parentH + 5} stroke={over > 0 ? colors.red : inkSecondary} strokeWidth="1.5" />
       ))}
-      <text x={left + box / 2} y={boxY + parentH + 20} textAnchor="middle" fontSize="11.5" fontWeight="700" fill={over > 0 ? colors.red : ink}>
+      <text x={box < 180 ? left : left + boxW / 2} y={boxY + parentH + 18} textAnchor={box < 180 ? "start" : "middle"} fontSize="10.5" fontWeight="700" fill={over > 0 ? colors.red : ink}>
         화면에서 차지하는 너비 {box}px
       </text>
     </DiagramFrame>
@@ -190,13 +195,16 @@ export function FlexboxExperiment() {
   const widths = flexWidths(container, gap, items);
   const basis = items.reduce((total, i) => total + i.basis, 0);
   const free = container - gap * 2 - basis;
+  // 가장 넓은 600px도 들어오도록 줄여 그린다.
+  const scale = 0.52;
+  const x = (px: number) => 12 + px * scale;
   const starts = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0) + gap * i);
 
   return (
     <DiagramFrame
       title="flex가 나누는 너비"
-      viewBox="0 0 640 132"
-      minWidth={440}
+      viewBox="0 0 336 116"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -216,16 +224,16 @@ export function FlexboxExperiment() {
       }
       caption="내용의 너비는 A 80px, B 120px, C 160px이다. 남는 너비는 flex-grow의 비율로 나누고, 모자란 너비는 flex-shrink × 기준 너비의 비율로 줄인다. 요소가 내용보다 좁아질 수 있도록 min-width: 0을 적었다고 가정했다."
     >
-      <rect x="20" y="26" width={container} height="72" fill="none" stroke={inkMuted} strokeDasharray="5 4" />
-      <text x="20" y="18" fontSize="10.5" fill={inkMuted}>컨테이너 {container}px</text>
+      <rect x={x(0)} y="22" width={container * scale} height="66" fill="none" stroke={inkMuted} strokeDasharray="5 4" />
+      <text x={x(0)} y="15" fontSize="10" fill={inkMuted}>컨테이너 {container}px</text>
       {widths.map((w, i) => (
         <g key={i}>
-          <rect x={20 + starts[i]} y="36" width={Math.max(0, w)} height="52" rx="4" fill={FLEX_COLORS[i]} />
-          <text x={20 + starts[i] + w / 2} y="58" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffffff">{"ABC"[i]}</text>
-          <text x={20 + starts[i] + w / 2} y="76" textAnchor="middle" fontSize="11" fontFamily={mono} fill="#ffffff">{fmt(w)}</text>
+          <rect x={x(starts[i])} y="31" width={Math.max(0, w) * scale} height="48" rx="4" fill={FLEX_COLORS[i]} />
+          <text x={x(starts[i] + w / 2)} y="52" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">{"ABC"[i]}</text>
+          <text x={x(starts[i] + w / 2)} y="68" textAnchor="middle" fontSize="10" fontFamily={mono} fill="#ffffff">{fmt(w)}</text>
         </g>
       ))}
-      <text x="20" y="120" fontSize="11" fontFamily={mono} fill={inkSecondary}>flex: {FLEX_PRESETS[preset].flex}</text>
+      <text x={x(0)} y="106" fontSize="10.5" fontFamily={mono} fill={inkSecondary}>flex: {FLEX_PRESETS[preset].flex}</text>
     </DiagramFrame>
   );
 }
@@ -243,15 +251,15 @@ export function ReferenceCopyExperiment() {
 
   const people = now.objects.filter((o) => o.kind === "객체");
   const arrays = now.objects.filter((o) => o.kind === "배열");
-  const rowY = (i: number) => 14 + i * 92;
+  const rowY = (i: number) => 8 + i * 76;
   const personY = (id: number) => rowY(people.findIndex((o) => o.id === id));
   const arrayY = (id: number) => rowY(arrays.findIndex((o) => o.id === id));
 
   return (
     <DiagramFrame
       title="변수, 객체, 배열을 잇는 참조"
-      viewBox="0 0 560 190"
-      minWidth={440}
+      viewBox="0 0 336 148"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -282,12 +290,12 @@ export function ReferenceCopyExperiment() {
         </marker>
       </defs>
       {now.vars.map((v, i) => {
-        const y = 28 + i * 92;
+        const y = 35 + i * 76;
         return (
           <g key={v.name}>
-            <circle cx="36" cy={y + 12} r="16" fill={colors.blue} />
-            <text x="36" y={y + 17} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily={mono} fill="#ffffff">{v.name}</text>
-            <line x1="54" y1={y + 12} x2="136" y2={personY(v.id) + 26} stroke={inkSecondary} strokeWidth="1.6" markerEnd="url(#web-ref-arr)" />
+            <circle cx="20" cy={y} r="14" fill={colors.blue} />
+            <text x="20" y={y + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily={mono} fill="#ffffff">{v.name}</text>
+            <line x1="36" y1={y} x2="72" y2={personY(v.id) + 27} stroke={inkSecondary} strokeWidth="1.5" markerEnd="url(#web-ref-arr)" />
           </g>
         );
       })}
@@ -295,16 +303,16 @@ export function ReferenceCopyExperiment() {
         const y = personY(o.id);
         return (
           <g key={o.id}>
-            <rect x="140" y={y} width="172" height="66" rx="8" fill={card2Bg} stroke={colors.orange} strokeWidth="1.4" />
+            <rect x="75" y={y} width="106" height="54" rx="7" fill={card2Bg} stroke={colors.orange} strokeWidth="1.4" />
             {o.fields.map((f, i) => (
               <g key={f.name}>
-                <text x="152" y={y + 26 + i * 24} fontSize="12" fontFamily={mono} fill={ink}>
+                <text x="84" y={y + 22 + i * 20} fontSize="10.5" fontFamily={mono} fill={ink}>
                   {f.name}: {f.text ?? ""}
                 </text>
                 {f.ref !== undefined && (
                   <>
-                    <circle cx="206" cy={y + 22 + i * 24} r="3.5" fill={inkSecondary} />
-                    <line x1="206" y1={y + 22 + i * 24} x2="372" y2={arrayY(f.ref) + 34} stroke={inkSecondary} strokeWidth="1.6" markerEnd="url(#web-ref-arr)" />
+                    <circle cx="132" cy={y + 18.5 + i * 20} r="3" fill={inkSecondary} />
+                    <line x1="132" y1={y + 18.5 + i * 20} x2="221" y2={arrayY(f.ref) + 27} stroke={inkSecondary} strokeWidth="1.5" markerEnd="url(#web-ref-arr)" />
                   </>
                 )}
               </g>
@@ -316,8 +324,8 @@ export function ReferenceCopyExperiment() {
         const y = arrayY(o.id);
         return (
           <g key={o.id}>
-            <rect x="376" y={y + 14} width="164" height="40" rx="8" fill={card2Bg} stroke={colors.aqua} strokeWidth="1.4" />
-            <text x="388" y={y + 39} fontSize="12" fontFamily={mono} fill={ink}>[{o.fields.map((f) => f.text).join(", ")}]</text>
+            <rect x="224" y={y + 10} width="106" height="34" rx="7" fill={card2Bg} stroke={colors.aqua} strokeWidth="1.4" />
+            <text x="233" y={y + 31} fontSize="10.5" fontFamily={mono} fill={ink}>[{o.fields.map((f) => f.text).join(", ")}]</text>
           </g>
         );
       })}
@@ -330,11 +338,11 @@ export function ReferenceCopyExperiment() {
 const TARGETS: BubbleNode[] = ["button", "span", "li", "ul"];
 const STOPS = ["없음", "li", "ul"] as const;
 const NODE_BOX: Record<BubbleNode, { x: number; y: number; w: number; h: number; label: string }> = {
-  body: { x: 8, y: 8, w: 524, h: 184, label: "body" },
-  ul: { x: 28, y: 36, w: 484, h: 142, label: 'ul#todos' },
-  li: { x: 50, y: 66, w: 440, h: 96, label: 'li (data-id="3")' },
-  span: { x: 74, y: 100, w: 190, h: 42, label: "span 책 읽기" },
-  button: { x: 312, y: 100, w: 150, h: 42, label: "button 삭제" },
+  body: { x: 4, y: 4, w: 328, h: 172, label: "body" },
+  ul: { x: 16, y: 32, w: 304, h: 132, label: "ul#todos" },
+  li: { x: 28, y: 60, w: 280, h: 92, label: 'li (data-id="3")' },
+  span: { x: 40, y: 94, w: 122, h: 42, label: "span 책 읽기" },
+  button: { x: 174, y: 94, w: 122, h: 42, label: "button 삭제" },
 };
 
 export function EventBubblingExperiment() {
@@ -347,8 +355,8 @@ export function EventBubblingExperiment() {
   return (
     <DiagramFrame
       title="누른 요소에서 부모로 올라가는 이벤트"
-      viewBox="0 0 540 200"
-      minWidth={420}
+      viewBox="0 0 336 180"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -375,11 +383,11 @@ export function EventBubblingExperiment() {
         return (
           <g key={node}>
             <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="8" fill={leaf || node === "ul" ? cardBg : card2Bg} stroke={on ? colors.orange : gridline} strokeWidth={on ? 2.4 : 1.4} />
-            <text x={b.x + 12} y={leaf ? b.y + 26 : b.y + 19} fontSize="12" fontFamily={mono} fontWeight={node === target ? 700 : 500} fill={ink}>{b.label}</text>
+            <text x={b.x + 9} y={leaf ? b.y + 25 : b.y + 18} fontSize="11" fontFamily={mono} fontWeight={node === target ? 700 : 500} fill={ink}>{b.label}</text>
             {on && (
               <g>
-                <circle cx={b.x + b.w - 16} cy={leaf ? b.y + 21 : b.y + 16} r="10" fill={colors.orange} />
-                <text x={b.x + b.w - 16} y={(leaf ? b.y + 21 : b.y + 16) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">{order + 1}</text>
+                <circle cx={b.x + b.w - 14} cy={leaf ? b.y + 21 : b.y + 14} r="9" fill={colors.orange} />
+                <text x={b.x + b.w - 14} y={(leaf ? b.y + 21 : b.y + 14) + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ffffff">{order + 1}</text>
               </g>
             )}
           </g>
@@ -468,14 +476,14 @@ export function RequestTimelineExperiment() {
   const total = Math.max(...rows.map((r) => r.end));
   const serial = durations.reduce((a, b) => a + b, 0);
   const max = Math.ceil(serial / 500) * 500;
-  const x = linear(0, max, 62, 588);
-  const bottom = 14 + rows.length * 24;
+  const x = linear(0, max, 46, 322);
+  const bottom = 10 + rows.length * 23;
 
   return (
     <DiagramFrame
       title="요청 여섯 개를 보내는 순서와 걸리는 시간"
-      viewBox={`0 0 600 ${bottom + 26}`}
-      minWidth={420}
+      viewBox={`0 0 336 ${bottom + 22}`}
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -496,18 +504,18 @@ export function RequestTimelineExperiment() {
     >
       {Array.from({ length: max / 500 + 1 }, (_, i) => i * 500).map((t) => (
         <g key={t}>
-          <line x1={x(t)} y1="8" x2={x(t)} y2={bottom + 2} stroke={gridline} />
-          <text x={x(t)} y={bottom + 17} textAnchor="middle" fontSize="10" fontFamily={mono} fill={inkMuted}>{t}</text>
+          <line x1={x(t)} y1="4" x2={x(t)} y2={bottom + 2} stroke={gridline} />
+          <text x={x(t)} y={bottom + 15} textAnchor="middle" fontSize="9.5" fontFamily={mono} fill={inkMuted}>{t}</text>
         </g>
       ))}
       {rows.map((r, i) => (
         <g key={i}>
-          <text x="54" y={28 + i * 24} textAnchor="end" fontSize="11" fill={ink}>요청 {i + 1}</text>
-          <rect x={x(r.start)} y={16 + i * 24} width={x(r.end) - x(r.start)} height="16" rx="3" fill={durations[i] > 1000 ? colors.orange : colors.blue} />
-          <text x={x(r.start) + 6} y={28 + i * 24} fontSize="10" fontFamily={mono} fill="#ffffff">{durations[i]}</text>
+          <text x="40" y={23 + i * 23} textAnchor="end" fontSize="10" fill={ink}>요청 {i + 1}</text>
+          <rect x={x(r.start)} y={12 + i * 23} width={x(r.end) - x(r.start)} height="15" rx="3" fill={durations[i] > 1000 ? colors.orange : colors.blue} />
+          <text x={x(r.start) + 3} y={23 + i * 23} fontSize="9.5" fontFamily={mono} fill="#ffffff">{durations[i]}</text>
         </g>
       ))}
-      <line x1={x(total)} y1="8" x2={x(total)} y2={bottom + 2} stroke={colors.green} strokeWidth="2" strokeDasharray="5 3" />
+      <line x1={x(total)} y1="4" x2={x(total)} y2={bottom + 2} stroke={colors.green} strokeWidth="2" strokeDasharray="5 3" />
     </DiagramFrame>
   );
 }

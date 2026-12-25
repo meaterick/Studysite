@@ -10,8 +10,8 @@ import jsClassesPrototypes from "./js-classes-prototypes";
 
 export default defineModule({
   slug: "javascript-basics",
-  track: "web",
-  order: 2,
+  track: "javascript",
+  order: 1,
   title: "JavaScript 기초",
   summary: "값과 자료형, 조건과 반복, 함수, 배열과 객체, 오류를 읽는 법을 익혀 데이터를 원하는 모양으로 바꾼다.",
   anchor: md`

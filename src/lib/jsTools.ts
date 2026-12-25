@@ -20,6 +20,7 @@ function hasError(tree: Tree): boolean {
   return found;
 }
 
+const COMMENTS = new Set(["LineComment", "BlockComment"]);
 const isPunctuation = (node: SyntaxNode) => /^[()[\]{},;]$/.test(node.name);
 
 function children(node: SyntaxNode): SyntaxNode[] {
@@ -30,8 +31,10 @@ function children(node: SyntaxNode): SyntaxNode[] {
 
 // ─── 끝나지 않는 반복 막기 ─────────────────────────────────────────────
 /**
- * 반복문이 한 번 돌 때마다 __tick()을 부르게 한다. 화면 실습의 코드는 페이지와 같은 스레드에서 돌 수 있어,
- * 끝나지 않는 반복을 바깥에서 멈출 방법이 없기 때문이다. 문법 오류가 있는 코드는 그대로 둔다(브라우저가 원래 위치를 알려 준다).
+ * 반복문이 한 번 돌 때마다 __tick()을 부르고, [...값]과 f(...값)은 __each()로 하나씩 세면서 꺼내게 한다.
+ * 화면 실습의 코드는 페이지와 같은 스레드에서 돌 수 있어 끝나지 않는 반복을 바깥에서 멈출 방법이 없다. 워커는 시간이 지나면
+ * 종료할 수 있지만, 끝나지 않는 반복이 값을 모으면 그 전에 메모리가 바닥나 레슨을 연 탭이 통째로 꺼진다.
+ * 문법 오류가 있는 코드는 그대로 둔다(브라우저가 원래 위치를 알려 준다).
  */
 export function guardLoops(code: string): string {
   const tree = parser.parse(code);
@@ -39,6 +42,12 @@ export function guardLoops(code: string): string {
   const insertions: Insertion[] = [];
   tree.iterate({
     enter({ name, node }) {
+      if (name === "Spread" && (node.parent?.name === "ArrayExpression" || node.parent?.name === "ArgList")) {
+        let value = node.nextSibling;
+        while (value && COMMENTS.has(value.name)) value = value.nextSibling;
+        // 꺼낼 수 없는 값이면 브라우저처럼 그 식의 이름으로 알리도록 함께 넘긴다.
+        if (value) insertions.push({ at: value.from, text: "__each(" }, { at: value.to, text: `, ${JSON.stringify(code.slice(value.from, value.to).slice(0, 60))})` });
+      }
       if (name !== "ForStatement" && name !== "WhileStatement" && name !== "DoStatement") return;
       const body = name === "DoStatement" ? node.firstChild?.nextSibling : node.lastChild;
       if (!body) return;
@@ -110,7 +119,7 @@ function localsOf(scope: SyntaxNode, code: string): { locals: Locals; changed: S
 
 /**
  * equal(total([1, 2]), 3)이 틀렸을 때 "total([1, 2]) = 2 (기대한 값 3)"이라고 알려 주도록,
- * 비교한 식의 글과 그 자리에서 이름의 값을 읽는 함수를 마지막 인자로 붙인다.
+ * 비교한 식의 글과 그 자리에서 이름의 값을 읽는 함수를 마지막 인자로 붙인다. 채점 코드가 학습자의 반복자를 펼칠 때도 끝나지 않는 것을 막는다.
  */
 export function prepareJsTests(tests: string): string {
   const tree = parser.parse(tests);
@@ -123,7 +132,7 @@ export function prepareJsTests(tests: string): string {
       const at = LABEL_AT[tests.slice(node.firstChild.from, node.firstChild.to)];
       const list = node.getChild("ArgList");
       if (at === undefined || !list?.lastChild) return;
-      const given = children(list).filter((child) => !isPunctuation(child) && child.name !== "LineComment" && child.name !== "BlockComment");
+      const given = children(list).filter((child) => !isPunctuation(child) && !COMMENTS.has(child.name));
       if (given.length === 0 || given.length > at) return;
       const locals: Record<string, string | null> = {};
       const kept = new Set<string>();
@@ -145,5 +154,5 @@ export function prepareJsTests(tests: string): string {
       });
     },
   });
-  return insertAll(tests, insertions);
+  return guardLoops(insertAll(tests, insertions));
 }

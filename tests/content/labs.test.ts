@@ -202,7 +202,9 @@ test("program output keeps its own line breaks, and echoed input stays apart", (
   assert.deepEqual(outputs.map((o) => (o.type === "stream" ? [o.name, o.text] : [])), [["stdout", "이름? "], ["stdin", "콩이\n"], ["stdout", "안녕, 콩이\n"]]);
 });
 
-test("inline code can contain backticks when it is written with two", () => {
+test("inline code can contain backticks when it is written with two, and bold text can contain code with asterisks", () => {
+  assert.deepEqual(renderInline("**`2 ** 10`은 1024**이고 **$t^*$ 값**, *기울임*"), [{ bold: "`2 ** 10`은 1024" }, "이고 ", { bold: "$t^*$ 값" }, ", ", { italic: "기울임" }]);
+  assert.deepEqual(renderInline("**가격 $5**와 $x$"), [{ bold: "가격 $5" }, "와 ", { math: "x" }]);
   assert.deepEqual(renderInline("`a`와 `` `${n}개` ``, `b`"), [{ code: "a" }, "와 ", { code: "`${n}개`" }, ", ", { code: "b" }]);
 });
 
@@ -214,6 +216,9 @@ test("learner loops call the stop check without moving any line", () => {
   assert.equal(guarded.split("\n").length, code.split("\n").length);
   assert.equal(guarded.split("\n")[0], "for (const x of xs) {__tick();total += x;}");
   assert.equal(guardLoops("while (true {\n"), "while (true {\n", "code with a syntax error stays as written");
+  assert.equal(guardLoops('const all = [...f(xs), "끝"];\nMath.max(...all);'), 'const all = [...__each(f(xs), "f(xs)"), "끝"];\nMath.max(...__each(all, "all"));');
+  const untouched = "const copy = { ...user };\nconst [first, ...rest] = xs;\nfunction sum(...numbers) {}\n";
+  assert.equal(guardLoops(untouched), untouched, "object spread and rest are not loops over a value");
 });
 
 test("JavaScript errors and unmatched brackets are explained in Korean", () => {
@@ -224,6 +229,9 @@ test("JavaScript errors and unmatched brackets are explained in Korean", () => {
     ["TypeError: Assignment to constant variable.", "const"],
     ["TypeError: save is not a function", "save"],
     ["SyntaxError: missing ) after argument list", "쉼표"],
+    ["RangeError: Invalid array length", "끝나지 않는 반복"],
+    ["RangeError: Map maximum size exceeded", "Map"],
+    ["TypeError: Iterator result undefined is not an object", "next"],
   ]) assert.ok(explainJsError(message).includes(word), `${message} → ${explainJsError(message)}`);
   assert.equal(explainJsError("MyError: 처음 보는 오류"), "");
 
@@ -271,7 +279,7 @@ function runJob(job: JsJob): Promise<JsMessage[]> {
 
 /** 항목마다 [통과했는가, 안내]. 문법 오류면 빈 배열이다. */
 async function gradeConsole(code: string, tests: string): Promise<[boolean, string][]> {
-  const messages = await runJob({ mode: "grade", scripts: [{ code }], tests: prepareJsTests(tests), total: jsTestNames(tests).length });
+  const messages = await runJob({ mode: "grade", scripts: [{ code: guardLoops(code) }], tests: prepareJsTests(tests), total: jsTestNames(tests).length, source: code });
   return messages.flatMap((m) => (m.type === "test" ? [[m.ok, m.message ?? m.error?.message ?? ""] as [boolean, string]] : []));
 }
 
@@ -289,6 +297,29 @@ test("서버", async () => { equal((await (await fetch("/api/users/1")).json()).
   assert.deepEqual([ok, message], [false, "total([1, 2]) = 2 (기대한 값 3)"]);
   const broken = await runJob({ mode: "grade", scripts: [{ code: "const total = (;" }], tests: prepareJsTests(tests), total: 4 });
   assert.ok(broken.some((m) => m.type === "syntax"), "a syntax error is reported once instead of failing every check");
+});
+
+test("endless values stop with a message before they fill the memory", async () => {
+  const run = async (code: string) => (await runJob({ mode: "run", scripts: [{ code: guardLoops(code) }] })).flatMap((m) => (m.type === "error" ? [`${m.error.line}: ${m.error.name ? `${m.error.name}: ` : ""}${m.error.message}`] : []));
+  const naturals = "function* naturals() { let n = 0; while (true) yield n++; }\n";
+  const forgotten = "const xs = { [Symbol.iterator]() { let n = 0; return { next: () => ({ value: n++, done: false }) }; } };\n";
+  const [spread, called, custom, pushed] = await Promise.all([
+    run(`${naturals}const all = [...naturals()];`),
+    run(`${naturals}Math.max(1, ...naturals());`),
+    run(`${forgotten}const all = [...xs];`),
+    run("const all = [];\nwhile (true) {\n  all.push({ n: all.length });\n}"),
+  ]);
+  for (const errors of [spread, called, custom]) assert.match(errors.join(), /^2: .*(?:1,000만 개|2초 넘게)/);
+  assert.match(pushed.join(), /^[23]: .*2초 넘게/);
+  // 끝이 있는 값은 그대로 꺼내고, 꺼낼 수 없는 값은 브라우저와 같은 이름으로 알린다.
+  const finite = await gradeConsole(`${naturals}const take = function* (xs, n) { for (const x of xs) { if (n-- <= 0) return; yield x; } };`, `test("a", () => { equal([...take(naturals(), 3), ...new Set("가나"), ...new Map([[1, 2]]).keys()], [0, 1, 2, "가", "나", 1]); });
+test("b", () => { const user = { name: "하나" }; [...user]; });
+test("c", () => { [...{ [Symbol.iterator]: () => ({ next: () => 1 }) }]; });
+test("채점 코드가 펼칠 때", () => { [...{ [Symbol.iterator]: () => ({ next: () => ({ value: 1 }) }) }]; });`);
+  assert.deepEqual(finite.map(([ok]) => ok), [true, false, false, false]);
+  assert.match(finite[1][1], /^user is not iterable$/);
+  assert.match(finite[2][1], /Iterator result 1 is not an object/);
+  assert.match(finite[3][1], /1,000만 개|2초 넘게/);
 });
 
 test("every console web lab passes with the model answer and not with the starter code", async () => {

@@ -24,6 +24,18 @@ const CANDIDATES = [
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
 ];
 
+/** 브라우저를 여는 학습자의 기기 */
+interface Device {
+  args: string[];
+  zone: string;
+}
+const USUAL_DEVICE: Device = { args: ["--lang=ko-KR", "--accept-lang=ko-KR"], zone: "Asia/Seoul" };
+/** 배율 125%, 어두운 테마, 동작 줄이기, 큰 기본 글자, 영어, 뉴욕 시간대. 이런 기기에서도 채점 결과는 같아야 한다. */
+export const OTHER_DEVICE: Device = {
+  args: ["--lang=en-US", "--accept-lang=en-US", "--force-device-scale-factor=1.25", "--force-prefers-reduced-motion", "--blink-settings=preferredColorScheme=0,defaultFontSize=20"],
+  zone: "America/New_York",
+};
+
 /** 한 번 실행한 결과 */
 export interface WebRun {
   stdout: string;
@@ -45,11 +57,12 @@ async function perform(task) {
   if (task.kind === "grade") return gradeJs(task.code, task.tests);
   if (task.kind === "gradePage") return gradePage(task.page, task.tests, task.source);
   const lines = [], errors = [];
+  // 받는 글은 줄바꿈까지 들어 있다.
   const onStream = (name, text) => lines.push(text);
   if (task.kind === "run") {
     const res = await runJs(task.code, { onStream });
     if (!res.ok) errors.push(res.error);
-    return { stdout: lines.join("\\n"), errors, problems: [] };
+    return { stdout: lines.join(""), errors, problems: [] };
   }
   const host = document.getElementById("host");
   const page = openPage(host, task.page, { onStream, onError: (text) => errors.push(text) });
@@ -57,7 +70,7 @@ async function perform(task) {
   await page.opened;
   await new Promise((r) => setTimeout(r, 30));
   page.close();
-  return { stdout: lines.join("\\n"), errors, problems: pageProblems(task.page) };
+  return { stdout: lines.join(""), errors, problems: pageProblems(task.page) };
 }
 (async () => {
   for (;;) {
@@ -78,7 +91,10 @@ export class WebLabs {
   private idle: ServerResponse | null = null;
   private waiting = new Map<number, { resolve: (value: never) => void; reject: (error: Error) => void }>();
 
-  constructor(private readonly dir: string) {}
+  constructor(
+    private readonly dir: string,
+    private readonly device: Device = USUAL_DEVICE,
+  ) {}
 
   /** 콘솔 코드를 실행한다. */
   run = (code: string) => this.ask<WebRun>({ kind: "run", code });
@@ -140,9 +156,10 @@ export class WebLabs {
         "--disable-component-update",
         "--disable-sync",
         "--window-size=1280,900",
+        ...this.device.args,
         `http://127.0.0.1:${port}/`,
       ],
-      { stdio: "ignore" },
+      { stdio: "ignore", env: { ...process.env, TZ: this.device.zone } },
     );
     this.browser.once("exit", () => {
       for (const { reject } of this.waiting.values()) reject(new Error("검사용 브라우저가 멈췄습니다."));

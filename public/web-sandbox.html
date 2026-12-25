@@ -19,9 +19,9 @@
     let resized = null;
     const host = {
       post: (message) => port.postMessage(message),
-      resize: (width) => new Promise((resolve) => {
+      resize: (width, plain) => new Promise((resolve) => {
         resized = resolve;
-        port.postMessage({ type: "resize", width });
+        port.postMessage({ type: "resize", width, plain });
       }),
     };
     const harness = (0, eval)(event.data.harness)(host);

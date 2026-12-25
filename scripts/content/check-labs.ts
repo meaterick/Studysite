@@ -31,7 +31,7 @@ import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTest
 import { labTestNames } from "../../src/lib/labTests";
 import { ASSIGNMENT_FIXTURES } from "./fixtures";
 import { closeC, gradeCProgram, runCProgram } from "./browser-c";
-import { WebLabs, type WebRun } from "./web-labs";
+import { OTHER_DEVICE, WebLabs, type WebRun } from "./web-labs";
 
 const only = process.argv.slice(2);
 const unknown = only.filter((name) => !MODULES.some((m) => m.slug === name || m.assignment?.key === name || m.lessons.some((l) => l.id === name)));
@@ -44,6 +44,8 @@ const courseDir = path.join(tmp, "course");
 fs.mkdirSync(courseDir);
 for (const doc of courseDocuments()) fs.writeFileSync(path.join(courseDir, path.basename(doc.path)), doc.content);
 const webLabs = new WebLabs(tmp);
+const otherDevice = new WebLabs(path.join(tmp, "other"), OTHER_DEVICE);
+const ON_OTHER = "다른 기기(배율 125%, 어두운 테마, 동작 줄이기, 큰 글자, 뉴욕 시간대)에서";
 
 let failures = 0;
 let checks = 0;
@@ -216,6 +218,14 @@ async function checkCProject(spec: AssignmentSource, notebook: (patched: boolean
   }
 }
 
+/** 틀린 HTML을 보이려고 적은 코드의 표시. 이 표시가 있으면 브라우저가 건너뛰는 코드가 실제로 있어야 한다. */
+const BROKEN_ON_PURPOSE = "일부러 틀린 코드";
+
+const unexpectedProblems = (code: string, problems: string[]) => {
+  if (!code.includes(BROKEN_ON_PURPOSE)) return problems;
+  return problems.length ? [] : [`"${BROKEN_ON_PURPOSE}"라고 적었지만 브라우저가 건너뛰는 코드가 없음`];
+};
+
 async function checkWebCells(lesson: Lesson) {
   const cells = [
     ...runnableCells(lesson.learn, ["js-run"]).map((cell, i) => ({ ...cell, name: `JavaScript 셀 ${i + 1}`, open: false })),
@@ -224,10 +234,12 @@ async function checkWebCells(lesson: Lesson) {
   if (cells.length === 0) return;
   let ok = true;
   for (const { code, expected, name, open } of cells) {
-    const res = open ? await webLabs.open(composePage("html", code)) : await webLabs.run(code);
-    const wrong = [...res.errors, ...res.problems];
-    if (expected !== undefined && outputLines(res.stdout) !== outputLines(expected))
-      wrong.push(`실행 결과 블록이 실제 출력과 다름\n  실제: ${JSON.stringify(outputLines(res.stdout))}\n  블록: ${JSON.stringify(outputLines(expected))}`);
+    const [res, other] = await Promise.all([webLabs, otherDevice].map((labs) => (open ? labs.open(composePage("html", code)) : labs.run(code))));
+    const wrong = [...res.errors, ...unexpectedProblems(code, res.problems)];
+    for (const [where, { stdout }] of [["", res], [`${ON_OTHER} `, other]] as const) {
+      if (expected !== undefined && outputLines(stdout) !== outputLines(expected))
+        wrong.push(`${where}실행 결과 블록이 실제 출력과 다름\n  실제: ${JSON.stringify(outputLines(stdout))}\n  블록: ${JSON.stringify(outputLines(expected))}`);
+    }
     if (wrong.length) {
       ok = false;
       fail(`${lesson.id}: 본문 ${name} — ${wrong.join("\n")}`);
@@ -237,31 +249,36 @@ async function checkWebCells(lesson: Lesson) {
 }
 
 /** 화면이 있는 실습이면 화면을, 아니면 콘솔 코드를 채점하는 함수와 실행하는 함수 */
-function webLab(ex: Exercise) {
+function webLab(ex: Exercise, labs: WebLabs) {
   const lang = ex.lang ?? "javascript";
   const page = showsPage(lang, ex.page);
   return {
     page,
-    grade: (code: string) => (page ? webLabs.gradePage(composePage(lang, code, ex.page), ex.tests, code) : webLabs.grade(code, ex.tests)),
-    run: (code: string): Promise<WebRun> => (page ? webLabs.open(composePage(lang, code, ex.page)) : webLabs.run(code)),
+    grade: (code: string) => (page ? labs.gradePage(composePage(lang, code, ex.page), ex.tests, code) : labs.grade(code, ex.tests)),
+    run: (code: string): Promise<WebRun> => (page ? labs.open(composePage(lang, code, ex.page)) : labs.run(code)),
   };
 }
 
 const passedCount = (report: LabGradeReport | null) => report?.tests.filter((t) => t.ok).length ?? 0;
+const failedTests = (report: LabGradeReport | null) => (report?.tests ?? []).filter((t) => !t.ok).map((t) => `${t.name}: ${t.message}`);
 
 async function checkWebExercise(id: string, ex: Exercise) {
-  const { page, grade, run } = webLab(ex);
+  const { page, grade, run } = webLab(ex, webLabs);
+  const elsewhere = webLab(ex, otherDevice).grade(ex.solution);
   for (const [label, code] of [["모범 답안", ex.solution], ["시작 코드", ex.starter]] as const) {
     const res = await run(code);
     if (res.errors.length) fail(`${id}: ${label}를 실행하면 오류 — ${res.errors.join("\n")}`);
-    if (res.problems.length) fail(`${id}: ${label}에서 브라우저가 건너뛰는 코드 — ${res.problems.join(" / ")}`);
+    const problems = unexpectedProblems(code, res.problems);
+    if (problems.length) fail(`${id}: ${label}에서 브라우저가 건너뛰는 코드 — ${problems.join(" / ")}`);
   }
   const good = await grade(ex.solution);
   const names = labTestNames(ex);
-  const bad = good.report?.tests.filter((t) => !t.ok) ?? [];
+  const bad = failedTests(good.report);
   if (!good.report || good.report.error) fail(`${id}: 모범 답안을 채점하지 못함 — ${good.error ?? good.report?.error}`);
-  else if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+  else if (bad.length) fail(`${id}: 모범 답안이 통과하지 못한 항목 — ${bad.join(" / ")}`);
   else if (good.report.tests.length !== names.length) fail(`${id}: 화면에 보이는 통과 조건 ${names.length}개와 실제 채점 항목 ${good.report.tests.length}개가 다름`);
+  const { report: other, error } = await elsewhere;
+  if (!other || other.error || passedCount(other) < names.length) fail(`${id}: ${ON_OTHER} 모범 답안이 통과하지 못함 — ${error ?? other?.error ?? failedTests(other).join(" / ")}`);
   const starter = await grade(ex.starter);
   const passed = passedCount(starter.report);
   if (!starter.report || starter.report.error) fail(`${id}: 시작 코드를 채점하지 못함 — ${starter.error ?? starter.report?.error}`);
@@ -281,11 +298,15 @@ async function checkWebProject(spec: AssignmentSource, notebook: (patched: boole
     const source = page(patched);
     const opened = await webLabs.open(source);
     if (opened.errors.length || opened.problems.length) fail(`${spec.key}: ${label} 화면을 열면 오류 — ${[...opened.errors, ...opened.problems].join(" / ")}`);
-    const { report, error } = await webLabs.gradePage(source, tests, (source.scripts ?? []).map((s) => s.code).join("\n"));
+    const own = (source.scripts ?? []).map((s) => s.code).join("\n");
+    const elsewhere = patched ? otherDevice.gradePage(source, tests, own) : null;
+    const { report, error } = await webLabs.gradePage(source, tests, own);
     const total = spec.autoTests.length;
     const passed = passedCount(report);
+    const other = await elsewhere;
+    if (other && passedCount(other.report) < total) fail(`${spec.key}: ${ON_OTHER} 참조 답안이 통과하지 못한 자동 테스트 — ${other.error ?? failedTests(other.report).join(" / ")}`);
     if (!report || report.error) fail(`${spec.key}: ${label} 자동 테스트를 실행하지 못함 — ${error ?? report?.error}`);
-    else if (patched && passed < total) fail(`${spec.key}: 참조 답안이 통과하지 못한 자동 테스트 — ${report.tests.filter((t) => !t.ok).map((t) => `${t.name}: ${t.message}`).join(" / ")}`);
+    else if (patched && passed < total) fail(`${spec.key}: 참조 답안이 통과하지 못한 자동 테스트 — ${failedTests(report).join(" / ")}`);
     else if (!patched && passed === total) fail(`${spec.key}: 시작 코드가 자동 테스트를 모두 통과함`);
     else console.log(`  ✓ ${label}: 자동 테스트 ${passed}/${total}개 통과`);
   }
@@ -294,8 +315,8 @@ async function checkWebProject(spec: AssignmentSource, notebook: (patched: boole
 /** 출력 예측 문제의 코드를 실행한 출력. 실행하지 못하면 오류를 돌려준다. */
 async function predictOutput(item: Predict): Promise<{ stdout: string; error?: string }> {
   if (item.lang === "javascript") {
-    const { stdout, errors } = await webLabs.run(item.code);
-    return { stdout, error: errors[0] };
+    const [{ stdout, errors }, other] = await Promise.all([webLabs, otherDevice].map((labs) => labs.run(item.code)));
+    return { stdout, error: errors[0] ?? (other.stdout === stdout ? undefined : `${ON_OTHER} 출력이 다름: ${JSON.stringify(other.stdout)}`) };
   }
   if (item.lang === "c") {
     const res = await runCProgram(item.code);
@@ -429,7 +450,7 @@ async function main() {
     for (const mod of MODULES) await checkModule(mod);
   } finally {
     closeC();
-    await webLabs.close();
+    await Promise.all([webLabs.close(), otherDevice.close()]);
     await removeTemp();
   }
   console.log(`\n검사 완료: 실패 ${failures}건`);

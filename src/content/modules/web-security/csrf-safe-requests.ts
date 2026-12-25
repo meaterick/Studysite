@@ -15,7 +15,7 @@ export default defineLesson({
 
 공격자는 응답을 읽지 못한다([[lesson:same-origin-cors]]). 읽을 필요가 없다. 송금이나 비밀번호 변경은 **요청이 도착하는 것**으로 끝난다.
 
-### 첫째 층: SameSite
+### 첫째 층: \`SameSite\`
 
 쿠키에 \`SameSite\`를 적으면 다른 사이트가 시킨 요청에 싣지 않는다.
 
@@ -100,7 +100,7 @@ console.log(careless.name, careless.role);
 console.log(careful.name, careful.role);
 `,
       expected: "밍지 admin\n밍지 user",
-      explanation: "받은 객체를 통째로 펼치면 화면에 없던 role까지 바뀐다. 바꿀 수 있는 칸만 꺼내 넣는다.",
+      explanation: "받은 객체를 통째로 펼치면 화면에 없던 `role`까지 바뀐다. 바꿀 수 있는 칸만 꺼내 넣는다.",
     },
   ],
   descriptive: [
@@ -108,14 +108,14 @@ console.log(careful.name, careful.role);
       key: "d1",
       question: "쇼핑몰의 주문 취소가 `GET /orders/cancel?id=1042`로 만들어져 있고, 서버는 로그인했는지만 확인한다. 문제를 두 가지 찾아 각각 공격 방법과 고치는 방법을 쓰라.",
       answer: md`
-**GET으로 자료를 바꾼다.** 공격자가 자기 페이지에 \`<a href="https://shop.example/orders/cancel?id=1042">쿠폰 받기</a>\`를 두면, 누른 사람의 쿠키가 실려 취소된다. SameSite=Lax도 링크로 이동하는 GET은 막지 않는다. \`POST\`나 \`DELETE\`로 바꾸고 \`Origin\`을 확인한다.
+**GET으로 자료를 바꾼다.** 공격자가 자기 페이지에 \`<a href="https://shop.example/orders/cancel?id=1042">쿠폰 받기</a>\`를 두면, 누른 사람의 쿠키가 실려 취소된다. \`SameSite=Lax\`도 링크로 이동하는 GET은 막지 않는다. \`POST\`나 \`DELETE\`로 바꾸고 \`Origin\`을 확인한다.
 
 **주문의 주인을 확인하지 않는다.** 로그인한 사람이 id를 1043으로 바꾸어 보내면 남의 주문이 취소된다. 주문을 찾을 때 세션의 사용자 번호를 조건에 함께 넣고, 없으면 404를 답한다.
 `,
       keyPoints: [
         "링크 하나로 취소되는 과정을 썼다.",
         "GET을 다른 메서드로 바꾼다고 썼다.",
-        "id를 바꾸어 남의 주문을 취소할 수 있다고 썼다.",
+        "`id`를 바꾸어 남의 주문을 취소할 수 있다고 썼다.",
         "주인을 조건에 넣어 찾는다고 썼다.",
       ],
     },
@@ -139,7 +139,7 @@ console.log(careful.name, careful.role);
       choices: [
         "다른 사이트에 끼워 넣은 그림 요청",
         "다른 사이트의 숨긴 폼이 보낸 POST",
-        "다른 사이트의 스크립트가 보낸 fetch",
+        "다른 사이트의 스크립트가 보낸 `fetch`",
         "다른 사이트의 링크를 눌러 들어온 GET",
       ],
       answer: 3,
@@ -161,20 +161,20 @@ console.log(careful.name, careful.role);
       key: "c4",
       question: "주문 조회에서 남의 주문이 보이지 않게 하는 코드는?",
       choices: [
-        "orders.find((o) => o.id === id && o.userId === body.userId)",
-        "orders.find((o) => o.id === id)",
-        "orders.find((o) => o.id === id && o.userId === session.userId)",
-        "orders[id]",
+        "`orders.find((o) => o.id === id && o.userId === body.userId)`",
+        "`orders.find((o) => o.id === id)`",
+        "`orders.find((o) => o.id === id && o.userId === session.userId)`",
+        "`orders[id]`",
       ],
       answer: 2,
-      explanation: "주인은 서버가 가진 세션에서 읽는다. 요청의 본문에 적힌 userId는 보낸 사람이 마음대로 적을 수 있다.",
+      explanation: "주인은 서버가 가진 세션에서 읽는다. 요청의 본문에 적힌 `userId`는 보낸 사람이 마음대로 적을 수 있다.",
     },
     {
       key: "c5",
       question: "프로필 수정에서 `Object.assign(user, body)`로 저장한다. 문제는?",
       choices: [
         "이름이 두 번 저장된다.",
-        "body에 role 같은 칸을 넣어 권한을 바꿀 수 있다.",
+        "`body`에 `role` 같은 칸을 넣어 권한을 바꿀 수 있다.",
         "한글 이름이 깨진다.",
         "저장한 뒤 화면이 바뀌지 않는다.",
       ],

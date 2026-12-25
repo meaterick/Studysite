@@ -101,7 +101,7 @@ const more = data.count + 1;
 console.log(total, more, Boolean(data.coupon), Boolean(data.gift));
 `,
       expected: "3000 31 false true",
-      explanation: "곱셈은 글을 수로 바꾸지만 덧셈은 이어 붙인다. 꺼진 체크 상자는 속성이 아예 없으므로 undefined라 거짓이고, 켜진 것은 \"on\"이라 참이다.",
+      explanation: "곱셈은 글을 수로 바꾸지만 덧셈은 이어 붙인다. 꺼진 체크 상자는 속성이 아예 없으므로 `undefined`라 거짓이고, 켜진 것은 `\"on\"`이라 참이다.",
     },
   ],
   descriptive: [
@@ -131,19 +131,19 @@ console.log(total, more, Boolean(data.coupon), Boolean(data.gift));
         "버튼의 글자를 정확히 누르는 경우",
       ],
       answer: 0,
-      explanation: "폼을 제출하는 방법은 버튼만이 아니다. submit에 등록하면 모두 잡힌다. 버튼에서 Space를 누르거나 두드리면 click이 일어난다.",
+      explanation: "폼을 제출하는 방법은 버튼만이 아니다. `submit`에 등록하면 모두 잡힌다. 버튼에서 Space를 누르거나 두드리면 `click`이 일어난다.",
     },
     {
       key: "c2",
       question: "`FormData`로 모았더니 전화번호가 없다. HTML은 `<input id=\"phone\" type=\"tel\">`이다. 원인은?",
       choices: [
-        "type이 tel이면 모으지 않는다.",
-        "label이 없으면 모으지 않는다.",
-        "name 속성이 없다.",
+        "`type`이 `tel`이면 모으지 않는다.",
+        "`label`이 없으면 모으지 않는다.",
+        "`name` 속성이 없다.",
         "값이 글이라서 빠졌다.",
       ],
       answer: 2,
-      explanation: "FormData는 name을 열쇠로 쓴다. id는 label과 잇거나 스크립트에서 찾을 때 쓴다. label이 없으면 모으기는 하지만 무엇을 적는 칸인지 알 수 없다.",
+      explanation: "`FormData`는 `name`을 열쇠로 쓴다. `id`는 `label`과 잇거나 스크립트에서 찾을 때 쓴다. `label`이 없으면 모으기는 하지만 무엇을 적는 칸인지 알 수 없다.",
     },
     {
       key: "c3",
@@ -163,7 +163,7 @@ console.log(total, more, Boolean(data.coupon), Boolean(data.gift));
       choices: [
         "서버가 계산을 더 정확하게 하기 때문이다.",
         "화면의 검사는 느려서 끝나기 전에 보낼 수 있기 때문이다.",
-        "FormData가 값을 바꾸어 보내기 때문이다.",
+        "`FormData`가 값을 바꾸어 보내기 때문이다.",
         "화면을 거치지 않고 직접 요청을 보낼 수 있기 때문이다.",
       ],
       answer: 3,
@@ -173,13 +173,13 @@ console.log(total, more, Boolean(data.coupon), Boolean(data.gift));
       key: "c5",
       question: "`gift` 체크 상자의 값을 참·거짓으로 얻는 코드로 알맞은 것은?",
       choices: [
-        'data.get("gift") === "true"',
-        'data.has("gift")',
-        'data.get("gift") === false',
-        'Number(data.get("gift"))',
+        '`data.get("gift") === "true"`',
+        '`data.has("gift")`',
+        '`data.get("gift") === false`',
+        '`Number(data.get("gift"))`',
       ],
       answer: 1,
-      explanation: "켜져 있을 때만 값이 들어 있으므로 있는지만 확인하면 된다. value를 적지 않은 체크 상자의 값은 \"true\"가 아니라 \"on\"이고, 꺼져 있으면 null이다.",
+      explanation: "켜져 있을 때만 값이 들어 있으므로 있는지만 확인하면 된다. `value`를 적지 않은 체크 상자의 값은 `\"true\"`가 아니라 `\"on\"`이고, 꺼져 있으면 `null`이다.",
     },
   ],
   references: [

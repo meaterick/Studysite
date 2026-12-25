@@ -101,7 +101,7 @@ console.log(first.text);
 console.log(draw().text);
 `,
       expected: "[0번]\n[2번]",
-      explanation: "누르면 부모의 상태 count가 2가 되지만, 이미 만든 화면은 만들 때의 값을 보여 준다. 상태를 바꾼 뒤 다시 그려야 새 값이 나온다.",
+      explanation: "누르면 부모의 상태 `count`가 2가 되지만, 이미 만든 화면은 만들 때의 값을 보여 준다. 상태를 바꾼 뒤 다시 그려야 새 값이 나온다.",
     },
   ],
   descriptive: [
@@ -123,15 +123,15 @@ console.log(draw().text);
   checks: [
     {
       key: "c1",
-      question: "상품 카드가 장바구니 배열을 직접 import해 `push`한다. 문제는?",
+      question: "상품 카드가 장바구니 배열을 직접 `import`해 `push`한다. 문제는?",
       choices: [
         "카드가 돌려주는 요소가 하나 더 늘어난다.",
         "장바구니가 없는 화면에서 이 카드를 쓸 수 없게 된다.",
         "카드를 눌러도 이벤트가 일어나지 않는다.",
-        "import한 배열은 언제나 비어 있다.",
+        "`import`한 배열은 언제나 비어 있다.",
       ],
       answer: 1,
-      explanation: "카드가 할 일을 정해 버려 다시 쓰기 어렵다. onAdd 같은 함수를 받아 부르면 무엇을 할지는 쓰는 쪽이 정한다. 배열만 바꾸면 화면이 다시 그려지지도 않는다.",
+      explanation: "카드가 할 일을 정해 버려 다시 쓰기 어렵다. `onAdd` 같은 함수를 받아 부르면 무엇을 할지는 쓰는 쪽이 정한다. 배열만 바꾸면 화면이 다시 그려지지도 않는다.",
     },
     {
       key: "c2",
@@ -149,9 +149,9 @@ console.log(draw().text);
       key: "c3",
       question: "`Card({ product, onRemove })`에서 삭제 버튼을 눌렀을 때 카드가 할 일은?",
       choices: [
-        "onRemove를 부른다.",
+        "`onRemove`를 부른다.",
         "자기 요소를 화면에서 지운다.",
-        "product의 속성에 removed를 넣는다.",
+        "`product`의 속성에 `removed`를 넣는다.",
         "서버에 삭제를 요청하고 페이지를 새로 고친다.",
       ],
       answer: 0,
@@ -176,10 +176,10 @@ console.log(draw().text);
         "굵은 글씨로 민지",
         "아무것도 보이지 않는다.",
         "오류가 나서 화면이 그려지지 않는다.",
-        "<b>민지</b>라는 글자 그대로",
+        "`<b>민지</b>`라는 글자 그대로",
       ],
       answer: 3,
-      explanation: "append에 넣은 문자열은 글자로 들어간다. innerHTML로 이어 붙였다면 태그로 읽혔을 것이다. 사용자가 쓴 글을 안전하게 보여 주는 방법이다.",
+      explanation: "`append`에 넣은 문자열은 글자로 들어간다. `innerHTML`로 이어 붙였다면 태그로 읽혔을 것이다. 사용자가 쓴 글을 안전하게 보여 주는 방법이다.",
     },
   ],
   references: [

@@ -113,13 +113,13 @@ console.log(id === 7, Number(id) === 7, path.split("/").length);
       key: "c1",
       question: "History API로 만든 앱을 배포했더니 첫 화면에서 눌러 들어가면 되는데 `/products/2`에서 새로 고치면 404다. 원인은?",
       choices: [
-        "pushState를 부르지 않았다.",
+        "`pushState`를 부르지 않았다.",
         "서버가 그 주소에 앱의 HTML을 돌려주지 않는다.",
-        "popstate 이벤트를 등록하지 않았다.",
+        "`popstate` 이벤트를 등록하지 않았다.",
         "주소에 수가 들어 있어 라우터가 읽지 못한다.",
       ],
       answer: 1,
-      explanation: "새로 고치면 브라우저가 서버에 /products/2를 요청한다. 서버가 모든 앱 주소에 같은 HTML을 주도록 정해야 한다. 앱 안에서 이동할 때는 서버에 묻지 않아 문제가 보이지 않는다.",
+      explanation: "새로 고치면 브라우저가 서버에 `/products/2`를 요청한다. 서버가 모든 앱 주소에 같은 HTML을 주도록 정해야 한다. 앱 안에서 이동할 때는 서버에 묻지 않아 문제가 보이지 않는다.",
     },
     {
       key: "c2",
@@ -143,7 +143,7 @@ console.log(id === 7, Number(id) === 7, path.split("/").length);
         "뒤로 가기 단추 누르기",
       ],
       answer: 2,
-      explanation: "버튼에는 주소가 없어 새 탭 열기와 주소 복사가 되지 않는다. 버튼도 Enter와 Space로 눌리고, 주소를 바꾼다면 뒤로 가기도 된다. 이동에는 a를 쓴다.",
+      explanation: "버튼에는 주소가 없어 새 탭 열기와 주소 복사가 되지 않는다. 버튼도 Enter와 Space로 눌리고, 주소를 바꾼다면 뒤로 가기도 된다. 이동에는 `a`를 쓴다.",
     },
     {
       key: "c4",
@@ -151,7 +151,7 @@ console.log(id === 7, Number(id) === 7, path.split("/").length);
       choices: [
         "페이지를 새로 열지 않아 바뀐 것을 브라우저가 알려 주지 않기 때문이다.",
         "초점을 옮기지 않으면 주소가 바뀌지 않기 때문이다.",
-        "제목이 없으면 hashchange가 일어나지 않기 때문이다.",
+        "제목이 없으면 `hashchange`가 일어나지 않기 때문이다.",
         "검색 엔진이 초점을 기준으로 순위를 정하기 때문이다.",
       ],
       answer: 0,

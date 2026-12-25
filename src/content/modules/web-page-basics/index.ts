@@ -8,7 +8,7 @@ import cssResponsive from "./css-responsive";
 
 export default defineModule({
   slug: "web-page-basics",
-  track: "web",
+  track: "html",
   order: 1,
   title: "웹 페이지의 구조와 모양",
   summary: "주소를 입력하고 화면이 나오기까지의 순서에서 출발해, HTML로 뜻을 적고 CSS로 크기와 배치를 정하는 방법을 익힌다.",

@@ -84,7 +84,10 @@ export default function CodeCell({
   return (
     <div ref={containerRef} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-        <span className="font-mono text-[11px] text-ink-muted">{runtime.label} · 편집·실행 가능</span>
+        <span className="font-mono text-[11px] text-ink-muted">
+          {runtime.label}
+          <span className="max-sm:hidden"> · 편집·실행 가능</span>
+        </span>
         <div className="flex items-center gap-1">
           <button type="button" onClick={handleReset} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
             초기화

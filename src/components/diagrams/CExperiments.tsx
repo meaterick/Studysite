@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
+import DiagramFrame, { NARROW, card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { mono } from "./chart";
 import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
 import {
@@ -261,9 +261,6 @@ export function StringBufferExperiment() {
 }
 
 // ─── 5. 주소와 포인터 ─────────────────────────────────────────────────
-
-/** SVG 그림은 휴대폰에서도 옆으로 밀지 않고 보이도록 폭 330 안팎으로 그린다. */
-const NARROW = { minWidth: 240, maxWidth: 460 };
 
 const POINTER_CELLS = [
   { name: "a", x: 20 },
