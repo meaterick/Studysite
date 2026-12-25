@@ -189,12 +189,14 @@ function connectFrame(frame: HTMLIFrameElement, job: JsJob, receive: (message: J
   };
 }
 
+const guardScripts = (scripts: JsScript[]) => scripts.map((s) => ({ ...s, code: guardLoops(s.code) }));
+
 // ─── 콘솔 실행 ────────────────────────────────────────────────────────
 export async function runJs(code: string, { onStream }: JsRunHandlers = {}): Promise<JsRunResult> {
   const scripts = [{ code }];
   const say = describe(scripts);
   let error: string | null = null;
-  const end = await follow(openWorker({ mode: "run", scripts }), {
+  const end = await follow(openWorker({ mode: "run", scripts: guardScripts(scripts) }), {
     limitMs: RUN_LIMIT_MS,
     onMessage(message) {
       if (message.type === "stream") onStream?.(message.name, `${message.text}\n`);
@@ -226,8 +228,6 @@ export interface OpenPage {
   restyle: (css: string) => void;
   close: () => void;
 }
-
-const guardScripts = (scripts: JsScript[]) => scripts.map((s) => ({ ...s, code: guardLoops(s.code) }));
 
 function pageJob(source: PageSource): Pick<JsJob, "html" | "css" | "scripts"> {
   return { html: guardHtmlScripts(source.html ?? ""), css: source.css, scripts: guardScripts(source.scripts ?? []) };
@@ -333,7 +333,7 @@ export async function gradeJs(code: string, tests: string): Promise<JsGradeResul
   const names = jsTestNames(tests);
   const scripts = [{ code }];
   const { all, onMessage, report } = collector(names, scripts);
-  const end = await follow(openWorker({ mode: "grade", scripts, tests: prepareJsTests(tests), total: names.length }), { limitMs: TEST_LIMIT_MS, onMessage });
+  const end = await follow(openWorker({ mode: "grade", scripts: guardScripts(scripts), tests: prepareJsTests(tests), total: names.length, source: code }), { limitMs: TEST_LIMIT_MS, onMessage });
   if (end === "stopped" || end === "failed") return failure(end);
   if (end === "timeout") all.results.set(all.results.size, timeoutResult(names[all.results.size]));
   return { report: report() };

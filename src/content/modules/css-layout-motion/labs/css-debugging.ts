@@ -126,7 +126,7 @@ test("버려지는 선언이 남아 있지 않다", () => {
 <style>* { box-sizing: border-box; } body { margin: 0; font: 16px/24px sans-serif; } .page { padding: 16px; } p { margin: 12px 0; } td, th { white-space: nowrap; padding: 4px 16px; } img { display: block; }</style>
 <div class="page">
   <img class="photo" alt="도서관 건물" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='200'%3E%3Crect width='500' height='200' fill='%23b0c4de'/%3E%3C/svg%3E">
-  <p class="text">신청: https://library.example/events/winter-2026/registration-form-for-new-members-and-guests</p>
+  <p class="text">신청: https://library.example/r/5e884898da28047151d0e56f8dc6292773603d0d6aabbdd6</p>
   <div class="table"><table><tr><th>날짜</th><th>시간</th><th>장소</th><th>강사</th></tr><tr><td>2026년 1월 12일</td><td>오후 두 시</td><td>본관 3층 세미나실</td><td>김서연</td></tr></table></div>
   <p class="buttons"><button>신청하기</button><button>문의하기</button><button>공유하기</button></p>
 </div>

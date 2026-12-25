@@ -522,15 +522,41 @@ export const JS_HARNESS = String.raw`
     G.alert = (message) => { alerts.push(String(message)); out("[알림 창] " + message); };
     G.confirm = (message) => { out("[확인 창] " + message + " → 확인"); return true; };
     G.prompt = (message) => { out("[입력 창] " + message + " → 취소"); return null; };
-    // 화면 코드의 끝나지 않는 반복은 페이지 전체를 멈추므로, 반복할 때마다 시간을 잰다(lib/jsTools.ts가 부르는 곳을 넣는다).
-    let since = 0, ticks = 0;
-    G.__tick = () => {
-      if (since && ++ticks % 256) return;
-      const now = native.perfNow();
-      if (!since) { since = now; native.setTimeout(() => { since = 0; }, 0); }
-      else if (now - since > 2000) { since = 0; throw new Stop("반복이 2초 넘게 끝나지 않아 중단했습니다. 반복문의 종료 조건을 확인하십시오."); }
-    };
   }
+
+  // ── 끝나지 않는 반복 ────────────────────────────────────────────
+  // 끝나지 않는 반복은 페이지 전체를 멈추거나 메모리를 다 써서 탭을 꺼뜨린다. lib/jsTools.ts가 부르는 곳을 넣는다.
+  let since = 0, ticks = 0;
+  /** 반복문이 한 번 돌 때마다 시간을 잰다. */
+  const tick = G.__tick = () => {
+    if (since && ++ticks % 256) return;
+    const now = native.perfNow();
+    if (!since) { since = now; native.setTimeout(() => { since = 0; }, 0); }
+    else if (now - since > 2000) { since = 0; throw new Stop("반복이 2초 넘게 끝나지 않아 중단했습니다. 반복문의 종료 조건을 확인하십시오."); }
+  };
+  const MANY = 10000000;
+  /** [...값]과 f(...값)이 꺼내는 수를 센다. 크롬은 끝없이 꺼내면 오류를 내지 않고 탭을 꺼뜨린다. */
+  G.__each = (values, name) => {
+    if (typeof values === "string" || Array.isArray(values)) return values;
+    const start = values === null || values === undefined ? undefined : values[Symbol.iterator];
+    if (typeof start !== "function") throw new TypeError(name + " is not iterable");
+    return {
+      [Symbol.iterator]() {
+        const iterator = start.call(values);
+        if (iterator === null || typeof iterator !== "object") return iterator;
+        const next = iterator.next;
+        if (typeof next !== "function") throw new TypeError(name + "[Symbol.iterator]().next is not a function");
+        let count = 0;
+        return {
+          next() {
+            tick();
+            if (++count > MANY) throw new Stop("전개(...)로 값을 1,000만 개 넘게 꺼내 중단했습니다. 끝이 없는 제너레이터인지, next가 done: true를 돌려주는지 확인하십시오.");
+            return next.call(iterator);
+          },
+        };
+      },
+    };
+  };
 
   // ── 학습자 코드 실행 ────────────────────────────────────────────
   const HEAD = '"use strict"; __scope((__code) => eval(__code)); ';

@@ -30,7 +30,7 @@ body { margin: 0; }
 <article class="article">
   <h2>시청 앞 광장, 토요일부터 걷기 좋은 거리로</h2>
   <p>시는 토요일 오전 열 시부터 오후 여섯 시까지 광장 앞 도로의 차량 통행을 막고 걷기 좋은 거리로 운영한다고 밝혔다.</p>
-  <p class="note">자세한 안내: https://city.example/notice/2026/walking-street-program-schedule-and-map</p>
+  <p class="note">자세한 안내: https://city.example/n/7f3a91c04be2d85f6a17c93e0b4d8f2a5c6e71d93ab04f8e2c5d7a16b9e3f0c4</p>
 </article>
 `,
     },
@@ -138,7 +138,7 @@ test("이름: 한 줄만 보이고 넘친 글은 줄임표로 바뀐다", () => 
 
 test("설명: 두 줄까지만 보이고 나머지는 줄인다", () => {
   equal(lines("#long .summary"), 2, "긴 설명이 차지하는 줄의 수");
-  equal(cut("#long .summary"), true, "넘친 글을 잘랐는지");
+  equal([cut("#long .summary"), ["hidden", "clip"].includes(css("#long .summary", "overflow-y"))], [true, true], "차례로 넘친 글이 있는지, 넘친 글을 가렸는지");
   equal(css("#long .summary", "-webkit-line-clamp"), "2", "줄임표를 붙이려면 높이를 고정하는 대신 줄의 수를 정합니다.");
 });
 

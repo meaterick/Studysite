@@ -41,6 +41,8 @@ const RULES: [RegExp, Explain][] = [
   [/^TypeError: (.+?) is not a function/, (m) => `함수가 아닌 값 뒤에 괄호 ( )를 붙였습니다: ${m[1]}. 철자와 자료형을 확인하십시오.`],
   [/^TypeError: (?:Assignment to constant variable|invalid assignment to const|Attempted to assign to readonly)/, () => "const로 만든 변수에는 다른 값을 다시 넣을 수 없습니다. 바꿔야 하는 값이면 let으로 만드십시오."],
   [/^TypeError: (.+?) is not (?:iterable|async iterable)/, (m) => `하나씩 꺼낼 수 없는 값입니다: ${m[1]}. 배열이 들어 있어야 하는 자리인지 확인하십시오.`],
+  [/^TypeError: Result of the Symbol\.iterator method is not an object|^TypeError: \[Symbol\.iterator\]\(\) returned a non-object value/, () => "[Symbol.iterator]가 반복자를 돌려주지 않았습니다. next 메서드가 있는 객체를 돌려주어야 합니다."],
+  [/^TypeError: (?:Iterator result .*is not an object|iterator\.next\(\) returned a non-object value)/, () => "next가 객체를 돌려주지 않았습니다. { value: 값, done: false }나 { value: undefined, done: true } 모양으로 돌려주어야 합니다."],
   [/^TypeError: Cannot assign to read only property .* of string /, () => "글(문자열)의 한 글자만 바꿀 수는 없습니다. slice와 +로 바뀐 글을 새로 만드십시오."],
   [/^TypeError: (?:Cannot assign to read only property|Cannot add property|Cannot delete property|.*read-only|.*not extensible)/, () => "바꿀 수 없게 고정한(freeze) 객체를 바꾸려 했습니다. 바뀐 내용을 담은 새 객체를 만드십시오."],
   [/^TypeError: Reduce of empty array|^TypeError: reduce of empty array/, () => "빈 배열에 reduce를 쓰면서 시작값을 주지 않았습니다. 두 번째 인자로 시작값을 넘기십시오."],
@@ -54,7 +56,9 @@ const RULES: [RegExp, Explain][] = [
   [/^SyntaxError: .*(?:not a valid selector|did not match the expected pattern)/, () => "CSS 선택자의 형식이 맞지 않습니다. 클래스는 .이름, id는 #이름으로 적습니다."],
   // 범위와 시간
   [/^(?:RangeError: Maximum call stack|InternalError: too much recursion)/, () => "함수가 자기 자신을 끝없이 부릅니다. 멈추는 조건이 있는지 확인하십시오."],
-  [/^RangeError: (?:Invalid array length|invalid array length)/, () => "배열의 길이로 쓸 수 없는 값입니다."],
+  [/^RangeError: (?:Invalid|invalid) array length/, () => "배열의 길이로 쓸 수 없는 값이거나, 배열이 너무 길어졌습니다. 끝나지 않는 반복에서 항목을 넣고 있지 않은지 확인하십시오."],
+  [/^RangeError: (Map|Set) maximum size exceeded/, (m) => `${m[1]}에 담을 수 있는 수를 넘었습니다. 끝나지 않는 반복에서 항목을 넣고 있지 않은지 확인하십시오.`],
+  [/^(?:RangeError: Invalid string length|InternalError: allocation size overflow)/, () => "글이 너무 길어졌습니다. 끝나지 않는 반복에서 글을 이어 붙이고 있지 않은지 확인하십시오."],
   [/^AbortError|^TimeoutError/, () => "요청이 끝나기 전에 취소되었습니다."],
 ];
 

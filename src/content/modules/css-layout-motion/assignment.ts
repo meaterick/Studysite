@@ -752,6 +752,7 @@ test("색: 날짜마다 번호를 적지 않는다", () => {
 test("점: 행사가 있는 날의 오른쪽 위에 있다", () => {
   const dot = (el) => ["::before", "::after"].map((name) => getComputedStyle(el, name)).find((s) => s.content !== "none" && s.content !== "normal" && s.display !== "none");
   equal(days.filter(dot).map((el) => text(el)), ["16", "17"], "점이 있는 날짜입니다.");
+  days[15].style.textAlign = "left"; // 점의 자리는 글이 끝나는 곳과 관계가 없어야 한다.
   const s = dot(days[15]);
   equal([s.width, s.height, s.top, s.right].map((v) => Math.round(parseFloat(v))), [8, 8, 4, 4], "점의 [너비, 높이, 위쪽 거리, 오른쪽 거리](px)입니다.");
   ok(s.position === "absolute" && parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.endsWith("%") ? 50 : 4), "점이 칸을 기준으로 놓인 원이어야 합니다. position " + s.position + ", border-radius " + s.borderTopLeftRadius);
