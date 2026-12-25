@@ -81,7 +81,9 @@ test("움직임 줄이기: 옮기지 않고 그림자만 바꾼다", async () =>
 });
 
 test("움직임 줄이기: 전환도 끈다", () => {
-  const media = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules)).filter((r) => r instanceof CSSMediaRule && r.conditionText.includes("prefers-reduced-motion"));
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(source);
+  const media = Array.from(sheet.cssRules).filter((r) => r instanceof CSSMediaRule && r.conditionText.includes("prefers-reduced-motion"));
   ok(media.length > 0, "prefers-reduced-motion을 확인하는 미디어 쿼리가 없습니다.");
   const inside = media.flatMap((m) => Array.from(m.cssRules).map((r) => ({ still: m.conditionText.includes("reduce"), text: r.style?.transition || r.style?.transitionProperty || r.style?.transitionDuration || "" })));
   ok(inside.some((r) => r.still ? /none|0s/.test(r.text) : r.text !== ""), "움직임을 줄이도록 정했을 때 transition을 끄거나, no-preference 안에서만 transition을 적습니다.");

@@ -144,7 +144,7 @@ test("배치: 한 줄이면 셋의 너비가 같다", () => {
 
 test("배치: 위아래로 놓이면 8px씩 띄운다", () => {
   const [a, b] = $$("#small .stat").map((el) => box(el));
-  equal([a.width, b.top - a.bottom], [200, 8], "300px인 칸에서 차례로 항목의 너비와 위아래 간격입니다.");
+  equal([a.width, b.top - a.bottom].map(Math.round), [200, 8], "300px인 칸에서 차례로 항목의 너비와 위아래 간격입니다.");
 });
 
 test("경계: 400px부터 한 줄이다", () => {

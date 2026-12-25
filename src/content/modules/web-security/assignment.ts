@@ -286,7 +286,7 @@ for (const width of [600, 320]) {
   ok(input.width > add.width * 1.5, "너비 " + width + "px에서 입력 칸이 남는 너비를 차지하지 않습니다.");
   ok(box("#todos").right - box("#todos li button").right < 24, "너비 " + width + "px에서 삭제 버튼이 오른쪽 끝에 있지 않습니다.");
 }
-ok($$("button").every((b) => b.getBoundingClientRect().height >= 44), "높이가 44px보다 작은 버튼이 있습니다.");
+ok($$("button").every((b) => box(b).height >= 44), "높이가 44px보다 작은 버튼이 있습니다.");
 ok(css("#todos li.done span", "text-decoration-line").includes("line-through"), "끝낸 일에 취소선이 없습니다.");
 `,
       hint: "줄을 바꾸려면 `overflow-wrap: anywhere`가, flex 안에서 줄어들려면 `min-width: 0`이 필요합니다. 이름표를 폼 안에 두었다면 `flex-basis: 100%`로 한 줄을 차지하게 합니다.",

@@ -141,13 +141,15 @@ test("상품 그림: 폭 800px보다 좁으면 화면의 절반이다", async ()
 });
 
 test("배너: 폭에 따라 다른 파일을 고른다", async () => {
+  const files = { 390: "banner-tall.jpg", 600: "banner-tall.jpg", 601: "banner-wide.jpg", 1000: "banner-wide.jpg" };
+  const now = () => ($("#banner").currentSrc || "").split("/").pop();
   const chosen = {};
   for (const width of [390, 600, 601, 1000]) {
     await resize(width);
-    await wait(30);
-    chosen[width] = ($("#banner").currentSrc || "").split("/").pop();
+    await until(() => now() === files[width]);
+    chosen[width] = now();
   }
-  equal(chosen, { 390: "banner-tall.jpg", 600: "banner-tall.jpg", 601: "banner-wide.jpg", 1000: "banner-wide.jpg" }, "화면 폭마다 브라우저가 고른 파일입니다.");
+  equal(chosen, files, "화면 폭마다 브라우저가 고른 파일입니다.");
 });
 
 test("배너: 대체 글을 가진 img가 picture 안에 하나 있다", () => {

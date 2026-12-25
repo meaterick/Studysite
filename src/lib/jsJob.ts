@@ -65,6 +65,8 @@ export interface JsJob {
   /** 이 번호의 항목만 채점한다(화면 실습은 항목마다 화면을 새로 연다). */
   only?: number;
   total?: number;
+  /** 채점용 화면의 너비(px). 프레임이 이 크기가 된 뒤에 시작한다. */
+  width?: number;
   /** 글로 확인하는 채점 항목이 읽는 학습자의 코드(HTML·CSS 실습). 생략하면 학습자의 JavaScript */
   source?: string;
   /** 새로 고침할 때 이어 쓸 저장소의 내용 */
@@ -81,7 +83,7 @@ export type JsMessage =
   | { type: "test"; index: number; ok: boolean; message?: string; error?: JsErrorInfo }
   | { type: "height"; value: number }
   | { type: "storage"; value: Record<string, string> }
-  | { type: "resize"; width: number }
+  | { type: "resize"; width: number; plain?: boolean }
   | { type: "done" };
 
 /** 채점 코드의 test("이름")을 순서대로 읽는다. 채점하기 전에 통과 조건으로 보여 준다. */

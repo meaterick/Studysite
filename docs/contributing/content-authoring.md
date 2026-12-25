@@ -107,12 +107,14 @@ test("addTodo: 앞뒤 빈칸을 지우고, 빈 글이면 더하지 않는다", a
 | 화면 읽기 | `$`, `$$`, `text`, `css(선택자, 속성)`, `box(선택자)`, `visible(선택자)` |
 | 화면 조작 | `click`, `type`, `choose`, `blur`, `press`, `submit`, `resize(너비)`, `reload()`(모두 `await`를 붙임), `left()`(페이지를 떠났는지), `alerts()` |
 | 상태 흉내 | `await pretend(":hover", "선택자")`는 마우스를 올린 때(`:focus-visible`, `:active`도 같음), `await pretend("prefers-reduced-motion: reduce")`와 `await pretend("prefers-color-scheme: dark")`는 그렇게 설정한 기기의 모양 |
-| 시간 | `clock.start()`를 부른 뒤 `await clock.tick(밀리초)`로 타이머를 앞당김, `wait(밀리초)` |
+| 시간 | `clock.start()`를 부른 뒤 `await clock.tick(밀리초)`로 타이머를 앞당김, `await until(() => 조건)`은 조건이 맞을 때까지(길어야 0.5초쯤, 둘째 인수로 늘림), `await wait(밀리초)`는 정한 시간만큼 기다림 |
 | 연습용 서버 | `fetch("/api/…")`에 답하는 가짜 서버. `server.on("GET /api/…", …)`으로 답을 바꾸고 `server.requests`로 보낸 요청을 봄 |
 | 그 밖 | `output()`(콘솔에 출력한 글), `source`(학습자의 코드), `storage`(저장소의 내용) |
 
 - 코드의 글자를 찾아 채점하지 않습니다. 같은 결과를 내는 여러 방법이 모두 통과해야 하므로, 화면과 값으로 확인합니다. `source`는 결과로 드러나지 않는 조건(예: 인라인 스타일을 쓰지 않음)에만 씁니다.
 - 화면의 크기와 색은 `css`와 `box`로 읽습니다. 글꼴에 따라 달라지는 글자의 너비는 채점하지 않습니다.
+- 학습자의 기기가 달라도 결과가 같아야 합니다. 화면 배율, 어두운 테마, 동작 줄이기 설정은 채점기가 맞춰 주므로 바꾸려면 `pretend`를 씁니다. 브라우저의 기본 글자 크기와 시간대는 맞춰 주지 않습니다. 두 크기를 빼거나 비율로 나눈 값은 `equal` 대신 `near`로 비교합니다.
+- 이벤트가 끝나는 때는 컴퓨터가 바쁘면 늦어집니다. 결과가 나오기를 기다릴 때는 `until`을 쓰고, `wait`는 아무 일도 일어나지 않아야 하는 항목에만 씁니다.
 - 본문의 HTML 셀이 브라우저가 건너뛰는 코드(닫지 않은 태그, 없는 속성)를 담으면 `check:labs`가 실패합니다. 틀린 모양을 보이려는 셀에는 `일부러 틀린 코드`라는 주석을 적습니다.
 - ES 모듈의 `import`/`export`, 외부 라이브러리, 다른 주소로 이동하기는 쓸 수 없습니다. 본문에서는 ` ```js ` 코드로 설명합니다.
 
@@ -158,7 +160,7 @@ npm run check:labs
 
 로컬 Python과 브라우저용 C 컴파일러로 모범 답안이 모든 채점 항목을 통과하는지, 시작 코드는 통과하지 못하는지, 채점이 너무 느리지 않은지(브라우저 시간 제한 대비), 출력 예측의 기대 출력이 실제와 같은지, 본문 코드 셀이 오류 없이 실행되고 셀 바로 아래의 실행 결과 블록(` ```output `)이 실제 출력과 같은지, 과제 자동 테스트가 TODO를 채운 참조 노트북(`scripts/content/fixtures.ts`)에서는 통과하고 시작 코드에서는 실패하는지 확인합니다. 일부만 검사하려면 `npm run check:labs -- <모듈 slug | 레슨 id | 과제 key> …`처럼 이름을 적습니다.
 
-필요한 Python 패키지는 `python -m pip install -r scripts/content/requirements.txt`로 설치합니다. 버전은 학습자의 Pyodide 환경과 맞춰 고정되어 있으므로 가상환경을 따로 만들어 쓰는 것이 좋습니다. `check:labs`는 Windows에서 `python`, 그 밖의 환경에서 `python3`을 쓰며, 환경 변수 `PYTHON`으로 가상환경의 실행 파일을 지정할 수 있습니다(예: `PYTHON=.venv/bin/python npm run check:labs`). C 실습과 셀은 사이트의 워커(`public/c-worker.js`)와 같은 버전의 컴파일러를 Node.js에서 돌려 확인하므로, 학습자에게 보일 출력과 안내가 그대로 나옵니다. 컴파일러(약 100MB)는 처음 한 번 `node_modules/.cache`에 내려받습니다. 웹 실습과 셀은 사이트와 같은 실행 코드를 이 컴퓨터의 Chrome이나 Chromium에서 돌려 확인합니다. 화면이 없는 JavaScript 실습은 `npm run test:curriculum`도 Node.js로 채점해 봅니다.
+필요한 Python 패키지는 `python -m pip install -r scripts/content/requirements.txt`로 설치합니다. 버전은 학습자의 Pyodide 환경과 맞춰 고정되어 있으므로 가상환경을 따로 만들어 쓰는 것이 좋습니다. `check:labs`는 Windows에서 `python`, 그 밖의 환경에서 `python3`을 쓰며, 환경 변수 `PYTHON`으로 가상환경의 실행 파일을 지정할 수 있습니다(예: `PYTHON=.venv/bin/python npm run check:labs`). C 실습과 셀은 사이트의 워커(`public/c-worker.js`)와 같은 버전의 컴파일러를 Node.js에서 돌려 확인하므로, 학습자에게 보일 출력과 안내가 그대로 나옵니다. 컴파일러(약 100MB)는 처음 한 번 `node_modules/.cache`에 내려받습니다. 웹 실습과 셀은 사이트와 같은 실행 코드를 이 컴퓨터의 Chrome이나 Chromium에서 돌려 확인합니다. 모범 답안은 설정이 다른 기기(배율 125%, 어두운 테마, 동작 줄이기, 큰 기본 글자, 영어, 뉴욕 시간대)로도 한 번 더 채점합니다. 화면이 없는 JavaScript 실습은 `npm run test:curriculum`도 Node.js로 채점해 봅니다.
 
 ```bash
 npm run audit:content

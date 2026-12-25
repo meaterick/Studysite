@@ -171,7 +171,7 @@ test("버튼: 같은 줄에서 높이가 나란하다", async () => {
 
 test("버튼: 카드의 폭을 채운다", async () => {
   await resize(700);
-  near(box(buttons()[0]).width, box(cards()[0]).width - 26, 0.5, "버튼의 너비(px)입니다. 카드에서 여백과 테두리를 뺀 너비여야 합니다. 너비");
+  near(box(buttons()[0]).width, box(cards()[0]).width - 26, 1.2, "버튼의 너비(px)입니다. 카드에서 여백과 테두리를 뺀 너비여야 합니다. 너비");
 });
 `,
     hints: [

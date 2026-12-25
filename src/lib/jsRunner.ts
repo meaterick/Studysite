@@ -17,8 +17,24 @@ const RUN_LIMIT_MS = 10_000;
 const TEST_LIMIT_MS = 5_000;
 const LOOP_HINT = "반복문의 종료 조건을 확인하십시오.";
 const STOPPED = "실행을 중단했습니다.";
+/** 채점용 화면의 너비(px) */
+const GRADE_WIDTH = 800;
 /** 화면을 보이지 않게 열 때. display:none이면 크기를 잴 수 없다. */
-const HIDDEN_STYLE = "position:fixed;left:0;top:0;width:800px;height:600px;border:0;opacity:0;pointer-events:none;z-index:-1";
+const HIDDEN_STYLE = `position:fixed;left:0;top:0;width:${GRADE_WIDTH}px;height:600px;border:0;opacity:0;pointer-events:none;z-index:-1`;
+/** 프레임에 준 배율이 안쪽 문서까지 닿는가. 채점할 때 처음 확인한다. */
+let zoomReaches = true;
+/**
+ * 화면 배율이 정수가 아니면 테두리가 기기의 점에 맞춰 잘려 1px이 0.8px로 읽히고, 상자의 크기도 조금씩 달라진다.
+ * 그래서 채점용 프레임을 배율이 정수가 되는 만큼 키운다(125%면 4배로 키워 500%). 보이지 않는 프레임이라 학습자에게는 차이가 없다.
+ */
+function gradeZoom() {
+  const scale = window.devicePixelRatio;
+  for (let zoom = 1; zoomReaches && zoom <= 20; zoom++) {
+    const whole = Math.round(scale * zoom);
+    if (Math.abs(scale * zoom - whole) < 0.002) return whole / scale;
+  }
+  return zoomReaches ? 4 : 1;
+}
 
 export interface JsRunHandlers {
   onStream?: (name: "stdout" | "stderr", text: string) => void;
@@ -152,6 +168,10 @@ function connectFrame(frame: HTMLIFrameElement, job: JsJob, receive: (message: J
     port.onmessage = ({ data }: MessageEvent<JsMessage>) => {
       if (data.type === "storage") storage = data.value;
       else if (data.type === "resize") {
+        if (data.plain) {
+          zoomReaches = false;
+          frame.style.zoom = "";
+        }
         frame.style.width = `${data.width}px`;
         port?.postMessage({ type: "resized" });
       } else receive(data);
@@ -324,7 +344,7 @@ export async function gradePage(page: PageSource, tests: string, source: string)
   const names = jsTestNames(tests);
   const scripts = page.scripts ?? [];
   const { all, onMessage, report } = collector(names, scripts);
-  const job: JsJob = { mode: "grade", ...pageJob(page), tests: prepareJsTests(tests), total: names.length, source };
+  const job: JsJob = { mode: "grade", ...pageJob(page), tests: prepareJsTests(tests), total: names.length, width: GRADE_WIDTH, source };
   const focused = document.activeElement;
   try {
     for (let only = 0; only < names.length && !all.syntax; only++) {
@@ -332,6 +352,7 @@ export async function gradePage(page: PageSource, tests: string, source: string)
         (receive, fail) => {
           const frame = createFrame("채점용 화면");
           frame.style.cssText = HIDDEN_STYLE;
+          frame.style.zoom = String(gradeZoom());
           frame.setAttribute("aria-hidden", "true");
           frame.tabIndex = -1;
           // 다른 출처의 프레임은 누르기 전에는 초점을 옮길 수 없다. 초점을 확인하는 항목이 있어 채점할 때만 허락한다.

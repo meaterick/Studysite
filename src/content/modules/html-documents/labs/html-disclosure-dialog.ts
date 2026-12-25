@@ -50,10 +50,10 @@ test("처음에는 첫 질문만 펼쳐져 있다", () => {
 
 test("하나를 펼치면 나머지가 접힌다", async () => {
   await click(items()[1].querySelector("summary"));
-  await wait(30);
+  await until(() => !opened()[0]);
   equal(opened(), [false, true, false], "두 번째 질문을 누른 뒤의 상태입니다.");
   await click(items()[2].querySelector("summary"));
-  await wait(30);
+  await until(() => !opened()[1]);
   equal(opened(), [false, false, true], "세 번째 질문을 누른 뒤의 상태입니다.");
 });
 
@@ -172,7 +172,7 @@ test("대화 상자: 누른 버튼의 값을 남기고 닫힌다", async () => {
     await click("#remove");
     equal(visible("#confirm"), true, "지우기 버튼을 누른 뒤에 대화 상자가 보이는지");
     await click($$("#confirm button").find((el) => text(el) === words));
-    await wait(30);
+    await until(() => text("#result").endsWith(value), 2000); // close 이벤트는 화면을 다시 그릴 때 온다.
     equal(visible("#confirm"), false, words + "를 누른 뒤에 대화 상자가 보이는지");
     equal(text("#result"), "대화 상자의 값: " + value, words + "를 눌렀을 때 남긴 값입니다.");
   }

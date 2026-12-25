@@ -355,12 +355,18 @@ ok(ratio >= 3, "신청 버튼의 바탕과 주변 바탕의 대비: " + ratio);
       code: js`
 ${RULES}
 const root = document.documentElement;
-const px = (selector, property = "font-size") => parseFloat(css(selector, property));
+// 브라우저의 기본 글자(16px)를 키워 둔 학습자의 화면도 같은 기준으로 잰다.
+const probe = document.body.appendChild(document.createElement("i"));
+probe.style.fontSize = "medium";
+const grown = parseFloat(css(probe, "font-size")) / 16;
+probe.remove();
+const px = (selector, property = "font-size") => parseFloat(css(selector, property)) / grown;
 await resize(1200);
 const size = px("#about p");
 ok(size >= 16 && size <= 20, "소개 글의 크기: " + size + "px");
 ok(px("#about p", "line-height") / size >= 1.5, "소개 글의 줄 간격: " + css("#about p", "line-height") + " (글자 크기 " + size + "px)");
-ok(box("#about p").width / size <= 45.1, "너비 1200px 화면에서 소개 글 한 줄의 길이는 글자 크기의 " + Math.round(box("#about p").width / size) + "배입니다.");
+const letters = box("#about p").width / (size * grown);
+ok(letters <= 45.1, "너비 1200px 화면에서 소개 글 한 줄의 길이는 글자 크기의 " + Math.round(letters) + "배입니다.");
 ok(px("h1") >= 40, "너비 1200px 화면에서 h1의 크기: " + px("h1") + "px");
 await resize(320);
 ok(px("h1") <= 32, "너비 320px 화면에서 h1의 크기: " + px("h1") + "px");
@@ -393,7 +399,7 @@ for (const id of ["schedule", "apply"]) {
   scrollToY(0);
   root.style.scrollBehavior = "auto";
   await click('.site-header a[href="#' + id + '"]');
-  await wait(50);
+  await until(() => scrollY > 0);
   const title = box("#" + id + " h2");
   ok(title.top >= box(".site-header").bottom - 1, "#" + id + "로 옮겨 가면 제목이 머리말에 가려집니다. 머리말의 아래쪽 " + Math.round(box(".site-header").bottom) + "px, 제목의 위쪽 " + Math.round(title.top) + "px");
 }
@@ -747,7 +753,7 @@ test("점: 행사가 있는 날의 오른쪽 위에 있다", () => {
   const dot = (el) => ["::before", "::after"].map((name) => getComputedStyle(el, name)).find((s) => s.content !== "none" && s.content !== "normal" && s.display !== "none");
   equal(days.filter(dot).map((el) => text(el)), ["16", "17"], "점이 있는 날짜입니다.");
   const s = dot(days[15]);
-  equal([s.width, s.height, s.top, s.right], ["8px", "8px", "4px", "4px"], "점의 [너비, 높이, 위쪽 거리, 오른쪽 거리]입니다.");
+  equal([s.width, s.height, s.top, s.right].map((v) => Math.round(parseFloat(v))), [8, 8, 4, 4], "점의 [너비, 높이, 위쪽 거리, 오른쪽 거리](px)입니다.");
   ok(s.position === "absolute" && parseFloat(s.borderTopLeftRadius) >= (s.borderTopLeftRadius.endsWith("%") ? 50 : 4), "점이 칸을 기준으로 놓인 원이어야 합니다. position " + s.position + ", border-radius " + s.borderTopLeftRadius);
   sameColor(s.backgroundColor, "#b45309", "점의 색");
   ok(css(days[15], "position") !== "static", "점의 기준이 될 칸에 position이 없어 점이 화면의 모서리에 놓입니다.");

@@ -60,7 +60,7 @@ test("딱지: 카드의 왼쪽 위에서 8px씩 떨어져 있다", () => {
 });
 
 test("딱지: 다른 요소의 자리를 밀지 않는다", () => {
-  for (const id of cards) equal(box(id + " .photo").top - box(id).top, 1, id + "에서 사진은 카드의 맨 위에 붙어 있어야 합니다. 카드 위쪽에서의 거리");
+  for (const id of cards) near(box(id + " .photo").top - box(id).top, 1, 0.6, id + "에서 사진은 카드의 맨 위에 붙어 있어야 합니다. 카드 위쪽에서의 거리");
 });
 
 test("링크: 카드의 어디를 눌러도 눌린다", () => {

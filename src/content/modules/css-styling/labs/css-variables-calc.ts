@@ -129,7 +129,7 @@ const width = (id) => parseFloat(bar(id).width);
 
 test("막대: 값만큼 채운다", () => {
   near(width("#m62"), 124, 0.5, "너비가 200px이고 값이 62일 때 막대의 너비(px)입니다.");
-  equal(bar("#m62").height, "14px", "막대의 높이");
+  near(parseFloat(bar("#m62").height), 14, 0.5, "막대의 높이(px)입니다.");
 });
 
 test("막대: 값이 바뀌면 너비도 바뀐다", () => {

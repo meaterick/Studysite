@@ -136,7 +136,8 @@ test("머리말과 꼬리말은 내용만큼의 높이다", () => {
 
 test("배너: 폭을 채우고 가로로 넘치지 않는다", () => {
   fill();
-  equal([box(".hero").left, box(".hero").width], [0, root.clientWidth], "차례로 배너의 왼쪽 위치와 폭입니다. 스크롤 막대를 뺀 화면의 폭과 같아야 합니다.");
+  near(box(".hero").left, 0, 0.5, "배너는 화면의 왼쪽 끝에서 시작합니다. 왼쪽 위치");
+  near(box(".hero").width, root.clientWidth, 1, "배너의 폭은 스크롤 막대를 뺀 화면의 폭과 같아야 합니다. 폭");
   ok(root.scrollWidth <= root.clientWidth, "가로로 " + (root.scrollWidth - root.clientWidth) + "px 넘칩니다.");
 });
 `,

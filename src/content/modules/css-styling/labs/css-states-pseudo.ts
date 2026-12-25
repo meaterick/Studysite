@@ -151,10 +151,11 @@ test("주문 목록: 주문만 세어 짝수 번째에 바탕을 칠한다", () 
 });
 
 test("주문 목록: 사이에만 선이 있다", () => {
-  const list = $$(".order"), styles = list.map((el) => getComputedStyle(el));
-  const line = (i) => parseFloat(styles[i].borderBottomWidth) + (styles[i + 1] ? parseFloat(styles[i + 1].borderTopWidth) : 0);
+  const list = $$(".order");
+  const thick = (el, side) => (el ? parseFloat(css(el, "border-" + side + "-width")) : 0);
+  const line = (i) => thick(list[i], "bottom") + thick(list[i + 1], "top");
   equal(list.map((_, i) => line(i)), [1, 1, 1, 0], "주문마다 아래에 보이는 선의 두께(px)입니다.");
-  equal(parseFloat(styles[0].borderTopWidth), 0, "첫 주문 위의 선 두께");
+  equal(thick(list[0], "top"), 0, "첫 주문 위의 선 두께");
 });
 `,
     hints: [

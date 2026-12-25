@@ -446,6 +446,57 @@ export const JS_HARNESS = String.raw`
       style.textContent = css;
       document.head.append(style);
     }
+    acting.clear();
+    if (grading) dress();
+  }
+
+  // ── 채점할 때의 기기 ─────────────────────────────────────────────
+  // 학습자의 기기가 어두운 테마이거나 움직임을 줄이도록 설정되어 있어도 채점 결과는 같아야 한다.
+  // 그래서 기기의 설정을 묻는 조건을 아래의 값에 맞춰 언제나 맞거나 틀린 조건으로 바꾼다. 우선순위와 순서는 그대로다.
+  const USUAL = { "prefers-color-scheme": "light", "prefers-reduced-motion": "no-preference", "prefers-contrast": "no-preference", "prefers-reduced-transparency": "no-preference" };
+  let device = Object.assign({}, USUAL);
+  /** pretend로 흉내 내는 :hover 같은 상태 */
+  const acting = new Set();
+  const markOf = (name) => "data-pretend" + name.replace(":", "-");
+  const when = (yes) => yes ? "(min-width: 0px)" : "(max-width: 0px)";
+  const settled = (text) => text
+    .replace(/\(\s*(prefers-[\w-]+)\s*(?::\s*([\w-]+)\s*)?\)/g, (all, feature, value) => hasOwn(device, feature) ? when(value === undefined ? device[feature] !== "no-preference" : value === device[feature]) : all)
+    // 두 테마를 모두 지원한다고 적은 화면은 기기의 테마를 따른다. light-dark()의 색도 함께 바뀐다.
+    .replace(/(color-scheme\s*:\s*)(?:light\s+dark|dark\s+light)/g, "$1" + device["prefers-color-scheme"]);
+  const acted = (text) => {
+    if (acting.has(":hover")) text = text.replace(/\((?:any-)?hover\s*:\s*(hover|none)\s*\)/g, (_, value) => when(value === "hover"));
+    for (const name of acting) text = text.replace(new RegExp(name + "(?![\\w-])", "g"), "[" + markOf(name) + "]");
+    return text;
+  };
+  const written = new WeakMap(); // 요소마다 학습자가 적은 글과 바꾸어 넣은 글
+  function dress() {
+    const change = (selector, key, to) => {
+      for (const el of document.querySelectorAll(selector)) {
+        const last = written.get(el);
+        const own = last && last.now === el[key] ? last.own : el[key];
+        const now = to(own);
+        written.set(el, { own, now });
+        if (now !== el[key]) el[key] = now;
+      }
+    };
+    change("style", "textContent", (text) => acted(settled(text)));
+    change("source[media], link[media]", "media", settled);
+    change('meta[name="color-scheme"]', "content", (text) => /light/.test(text) && /dark/.test(text) ? device["prefers-color-scheme"] : text);
+  }
+  /** 테두리의 두께는 기기의 점에 맞춰 잘린다. 배율이 125%인 화면에서 1px은 0.8px로 읽히므로 적은 값으로 되돌린다. */
+  const unsnapped = (value) => value.replace(/\d*\.\d+(?=px)/g, (number) => {
+    const scale = G.devicePixelRatio;
+    const dots = Math.round(number * scale);
+    const whole = dots <= 1 ? 1 : Math.ceil(dots / scale - 0.001);
+    return Math.abs(number * scale - dots) < 0.02 && Math.max(1, Math.floor(whole * scale + 0.001)) === dots ? whole : number;
+  });
+  /** 화면 배율 때문에 생긴 오차(63.997px)를 지운다. */
+  const tidy = (n) => Math.abs(n - Math.round(n)) < 0.02 ? Math.round(n) + 0 : Math.round(n * 1000) / 1000;
+  /** 부모 창이 정한 크기가 프레임에 닿기를 기다린다. 그 전에는 요소의 크기가 0으로 읽힌다. */
+  async function laidOut(width) {
+    const ready = () => (width ? G.innerWidth === width : G.innerWidth > 0) && document.documentElement.getClientRects().length > 0;
+    for (let i = 0; i < 50 && !ready(); i++) await realWait(10);
+    return ready();
   }
   /** 내용의 높이를 알려 프레임을 맞추게 한다. 프레임이 커져서 다시 커진 것(100vh 따위)은 알리지 않는다. */
   function reportHeight() {
@@ -631,6 +682,11 @@ export const JS_HARNESS = String.raw`
         checkThrown(thrown, part, meta);
       },
       wait: realWait, clock, server, storage: store.local,
+      /** 조건이 맞을 때까지 기다린다. 이벤트가 늦게 오는 컴퓨터에서도 같은 결과를 읽게 한다. */
+      async until(check, limit = 500) {
+        const met = () => { try { return !!check(); } catch { return false; } };
+        for (let waited = 0; waited < limit && !met(); waited += 10) await realWait(10);
+      },
       output: () => captured.lines.join("\n"),
       source, show: brief,
     };
@@ -645,8 +701,15 @@ export const JS_HARNESS = String.raw`
       $: query,
       $$: (selector) => Array.from(document.querySelectorAll(selector)),
       text: (target) => query(target).textContent.replace(/\s+/g, " ").trim(),
-      css: (target, property) => getComputedStyle(query(target)).getPropertyValue(property),
-      box: (target) => { const r = query(target).getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; },
+      css: (target, property) => {
+        const value = getComputedStyle(query(target)).getPropertyValue(property);
+        if (/^(?:border|outline|column-rule)(?!.*(?:radius|spacing))/.test(property)) return unsnapped(value);
+        return value.replace(/-?\d*\.\d+(?=px)/g, (number) => tidy(+number));
+      },
+      box: (target) => {
+        const r = query(target).getBoundingClientRect();
+        return Object.fromEntries(["left", "top", "right", "bottom", "width", "height"].map((side) => [side, tidy(r[side])]));
+      },
       visible: (target) => { const el = typeof target === "string" ? document.querySelector(target) : target; return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden"; },
       async click(target) { query(target).click(); await settle(); },
       async type(target, value) {
@@ -701,30 +764,17 @@ export const JS_HARNESS = String.raw`
        * CSS의 그 부분을 언제나 맞는 조건으로 바꾸므로 우선순위와 순서는 그대로다. 바뀐 값을 바로 읽도록 전환은 끈다.
        */
       async pretend(state, target) {
-        const media = state.startsWith("prefers-");
-        const mark = (name) => "data-pretend" + name.replace(":", "-");
-        const names = state === ":focus-visible" ? [":focus-visible", ":focus", ":focus-within"] : [state];
         const [feature, wanted] = state.split(":").map((s) => s.trim());
-        const swap = (text) => {
-          // 같은 설정의 다른 값(no-preference, light)은 함께 틀린 조건이 되어야 한다.
-          if (media) text = text.replace(new RegExp("\\(\\s*" + feature + "\\s*(?::\\s*([\\w-]+)\\s*)?\\)", "g"), (_, value) => (value === undefined || value === wanted ? "(min-width: 0px)" : "(max-width: 0px)"));
-          // 두 테마를 모두 지원한다고 적은 화면은 기기의 테마를 따른다. light-dark()의 색도 함께 바뀐다.
-          if (feature === "prefers-color-scheme") text = text.replace(/(color-scheme\s*:\s*)(?:light\s+dark|dark\s+light)/g, "$1" + wanted);
-          if (media) return text;
-          if (state === ":hover") text = text.replace(/\((?:any-)?hover\s*:\s*hover\s*\)/g, "(min-width: 0px)");
-          return names.reduce((t, name) => t.replace(new RegExp(name + "(?![\\w-])", "g"), "[" + mark(name) + "]"), text);
-        };
-        for (const style of document.querySelectorAll("style")) {
-          const next = swap(style.textContent);
-          if (next !== style.textContent) style.textContent = next;
-        }
+        const names = feature ? [] : state === ":focus-visible" ? [":focus-visible", ":focus", ":focus-within"] : [state];
+        if (feature) device[feature] = wanted;
+        for (const name of names) acting.add(name);
+        dress();
         const still = document.createElement("style");
         still.textContent = "*, *::before, *::after { transition: none !important; }";
         document.head.append(still);
-        if (media) return;
         for (const name of names) {
           const outward = name === ":hover" || name === ":active" || name === ":focus-within"; // 바깥 요소도 함께 그 상태가 된다.
-          for (let el = query(target); el; el = outward ? el.parentElement : null) el.setAttribute(mark(name), "");
+          for (let el = query(target); el; el = outward ? el.parentElement : null) el.setAttribute(markOf(name), "");
         }
       },
       /** 폼 제출이나 링크 때문에 화면을 떠나려 했는가 */
@@ -749,6 +799,7 @@ export const JS_HARNESS = String.raw`
     lines = 0;
     counts.clear();
     captured = { lines: [], size: 0 };
+    device = Object.assign({}, USUAL);
   }
 
   async function runTest(job, index) {
@@ -784,6 +835,7 @@ export const JS_HARNESS = String.raw`
       G.console = consoleApi;
       await calibrate();
       if (PAGE) {
+        await laidOut();
         for (const [k, v] of Object.entries(job.storage || {})) store.local.setItem(k, v);
         writePage(job);
       } else listen();
@@ -808,7 +860,12 @@ export const JS_HARNESS = String.raw`
       grading = true;
       G.console = consoleApi;
       await calibrate();
-      if (!PAGE) listen();
+      if (PAGE) {
+        const match = G.matchMedia.bind(G);
+        G.matchMedia = (query) => match(settled(String(query)));
+        // 프레임에 준 배율이 안쪽까지 닿지 않는 브라우저에서는 배율 없이 연다.
+        if (!(await laidOut(job.width))) { await host.resize(job.width, true); await laidOut(job.width); }
+      } else listen();
       host.post({ type: "started" });
       const all = Array.from({ length: job.total }, (_, i) => i);
       for (const index of job.only === undefined ? all : [job.only]) {
