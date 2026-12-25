@@ -106,12 +106,14 @@ test("addTodo: 앞뒤 빈칸을 지우고, 빈 글이면 더하지 않는다", a
 | 값 비교 | `equal(실제, 기대, "설명")`(배열과 객체는 내용으로 비교), `near(실제, 기대, 오차)`, `ok(조건, "설명")`, `throws(함수, "문장의 일부")`, `rejects(함수, "문장의 일부")` |
 | 화면 읽기 | `$`, `$$`, `text`, `css(선택자, 속성)`, `box(선택자)`, `visible(선택자)` |
 | 화면 조작 | `click`, `type`, `choose`, `blur`, `press`, `submit`, `resize(너비)`, `reload()`(모두 `await`를 붙임), `left()`(페이지를 떠났는지), `alerts()` |
+| 상태 흉내 | `await pretend(":hover", "선택자")`는 마우스를 올린 때(`:focus-visible`, `:active`도 같음), `await pretend("prefers-reduced-motion: reduce")`와 `await pretend("prefers-color-scheme: dark")`는 그렇게 설정한 기기의 모양 |
 | 시간 | `clock.start()`를 부른 뒤 `await clock.tick(밀리초)`로 타이머를 앞당김, `wait(밀리초)` |
 | 연습용 서버 | `fetch("/api/…")`에 답하는 가짜 서버. `server.on("GET /api/…", …)`으로 답을 바꾸고 `server.requests`로 보낸 요청을 봄 |
 | 그 밖 | `output()`(콘솔에 출력한 글), `source`(학습자의 코드), `storage`(저장소의 내용) |
 
 - 코드의 글자를 찾아 채점하지 않습니다. 같은 결과를 내는 여러 방법이 모두 통과해야 하므로, 화면과 값으로 확인합니다. `source`는 결과로 드러나지 않는 조건(예: 인라인 스타일을 쓰지 않음)에만 씁니다.
 - 화면의 크기와 색은 `css`와 `box`로 읽습니다. 글꼴에 따라 달라지는 글자의 너비는 채점하지 않습니다.
+- 본문의 HTML 셀이 브라우저가 건너뛰는 코드(닫지 않은 태그, 없는 속성)를 담으면 `check:labs`가 실패합니다. 틀린 모양을 보이려는 셀에는 `일부러 틀린 코드`라는 주석을 적습니다.
 - ES 모듈의 `import`/`export`, 외부 라이브러리, 다른 주소로 이동하기는 쓸 수 없습니다. 본문에서는 ` ```js ` 코드로 설명합니다.
 
 ## 브라우저 실험

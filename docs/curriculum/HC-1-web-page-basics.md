@@ -1,7 +1,7 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# WEB-1 웹 페이지의 구조와 모양
+# HC-1 웹 페이지의 구조와 모양
 
-[전체 목차](README.md) · 트랙 WEB 웹 개발 · [모듈 원본](../../src/content/modules/web-page-basics/index.ts)
+[전체 목차](README.md) · 트랙 HC HTML·CSS · [모듈 원본](../../src/content/modules/web-page-basics/index.ts)
 
 주소를 입력하고 화면이 나오기까지의 순서에서 출발해, HTML로 뜻을 적고 CSS로 크기와 배치를 정하는 방법을 익힌다.
 
@@ -25,7 +25,7 @@
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
 | 1 | [주소를 입력하면 화면이 나오기까지](#lesson-browser-request-render) | 핵심 | 40분 | — |
-| 2 | [HTML 문서의 구조와 의미](#lesson-html-structure-semantics) | 핵심 | 35분 | — |
+| 2 | [HTML 문서의 구조와 의미](#lesson-html-structure-semantics) | 핵심 | 40분 | — |
 | 3 | [CSS 선택자와 우선순위](#lesson-css-selectors-cascade) | 핵심 | 35분 | — |
 | 4 | [박스 모델과 요소의 크기](#lesson-css-box-model) | 핵심 | 40분 | — |
 | 5 | [Flexbox와 Grid로 배치하기](#lesson-css-flex-grid) | 핵심 | 40분 | — |
@@ -72,7 +72,7 @@
 
 ### 2. HTML 문서의 구조와 의미
 
-핵심 · 35분 · [본문 원본](../../src/content/modules/web-page-basics/html-structure-semantics.ts) · [실습 원본](../../src/content/modules/web-page-basics/labs/html-structure-semantics.ts)
+핵심 · 40분 · [본문 원본](../../src/content/modules/web-page-basics/html-structure-semantics.ts) · [실습 원본](../../src/content/modules/web-page-basics/labs/html-structure-semantics.ts)
 
 **학습 목표:** 내용의 뜻에 맞는 태그를 골라 문서를 구성하고, 제목의 단계와 대체 글, 표의 머리를 갖춘 페이지를 만든다.
 
@@ -203,7 +203,7 @@
 
 보충 · 30분 · [본문 원본](../../src/content/modules/web-page-basics/css-responsive.ts) · [실습 원본](../../src/content/modules/web-page-basics/labs/css-responsive.ts)
 
-**학습 목표:** 좁은 화면부터 쓰는 미디어 쿼리로 배치를 바꾸고, CSS 변수로 밝은 테마와 어두운 테마를 만든다.
+**학습 목표:** 좁은 화면부터 쓰는 미디어 쿼리로 반응형 배치를 만들고, CSS 변수로 밝은 테마와 어두운 테마를 만든다.
 
 **쓰이는 곳:** 같은 페이지를 폭 360 px인 휴대폰과 1,440 px인 모니터에서 함께 쓴다. 화면마다 페이지를 따로 만들지 않고 하나의 CSS로 맞추는 방법이 필요하다.
 

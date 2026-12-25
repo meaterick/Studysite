@@ -1,5 +1,5 @@
 <!-- npm run docs:generate가 만든 문서입니다. 이 파일 대신 src/content를 고치십시오. -->
-# WEB-3 화면 다루기
+# WEB-1 화면 다루기
 
 [전체 목차](README.md) · 트랙 WEB 웹 개발 · [모듈 원본](../../src/content/modules/dom-events/index.ts)
 
