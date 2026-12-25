@@ -300,9 +300,9 @@ function diagnosticsText(raw: string, severity: "error" | "warning", sources: st
 
 /** wasm이 스스로 멈춘 까닭. 문구는 브라우저마다 다르다. */
 function trapText(trap: string): string {
-  if (/call stack|recursion/i.test(trap)) return "함수 호출이 끝없이 이어져 스택이 넘쳤습니다. 재귀가 끝나는 조건을 확인하십시오.";
-  if (/indirect call|null function|table index|signature mismatch/i.test(trap)) return "NULL이거나 모양이 다른 함수 포인터를 불렀습니다.";
-  if (/memory|out of bounds/i.test(trap)) return "프로그램에 없는 메모리에 접근했습니다. 배열 번호와 포인터를 확인하십시오.";
+  if (/call stack|recursion/i.test(trap)) return "함수 호출이 끝나지 않아 스택을 모두 사용했습니다. 재귀의 종료 조건을 확인하십시오.";
+  if (/indirect call|null function|table index|signature mismatch/i.test(trap)) return "NULL이거나 매개변수와 반환형이 다른 함수 포인터로 함수를 호출했습니다.";
+  if (/memory|out of bounds/i.test(trap)) return "프로그램이 사용할 수 없는 메모리에 접근했습니다. 배열의 인덱스와 포인터를 확인하십시오.";
   if (/unreachable/i.test(trap)) return "abort로 프로그램이 멈췄습니다.";
   return `프로그램이 멈췄습니다. (${trap})`;
 }
@@ -325,7 +325,7 @@ function runtimeError(run: RunOutcome, files: CFile[], sources: string[]): strin
   if (run.problem) {
     const { file, message } = run.problem;
     if (sources.includes(file)) return `${at(run.problem)}${message}`;
-    return /^main 함수가 없습니다/.test(message) ? message : `함수가 돌려준 값을 확인하다가 멈췄습니다. ${message}`;
+    return /^main 함수가 없습니다/.test(message) ? message : `함수가 반환한 값을 확인하는 중에 멈췄습니다. ${message}`;
   }
   if (!run.trap) return null;
   if (run.place) return `${at(run.place)}${trapText(run.trap)}`;
@@ -376,7 +376,7 @@ export async function gradeC(files: CFile[], tests: string, handlers: Pick<CHand
     const errors = diagnosticsText(job.compiled.diagnostics, "error", build.sources);
     // 연결 단계에서만 실패했다면 이름이나 자료형이 다른 것이 아니라 함수의 본문을 아직 쓰지 않은 것이다.
     const unfinished = parseCDiagnostics(job.compiled.diagnostics).every((d) => d.severity === "warning" || d.file === "");
-    const error = unfinished ? errors : `채점 코드가 부르는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${errors}`;
+    const error = unfinished ? errors : `채점 코드가 호출하는 함수나 자료형이 시작 코드와 다릅니다. 이름, 인자, 반환형을 바꾸지 않았는지 확인하십시오.\n${errors}`;
     return { report: { stdout: "", error, tests: [] } };
   }
   if (job.end === "done" || job.end === "timeout") {

@@ -441,7 +441,7 @@ test("C experiments follow the rules quoted in the lessons", () => {
   assert.equal(convertInt(-1, "unsigned int").result, 4294967295);
 
   const steps = callSteps();
-  assert.deepEqual(steps.filter((s) => s.line === 0).map((s) => s.frames.at(-1)!.vars[0].value), [3, 4], "square를 부를 때마다 n이 새로 만들어진다");
+  assert.deepEqual(steps.filter((s) => s.line === 0).map((s) => s.frames.at(-1)!.vars[0].value), [3, 4], "square를 호출할 때마다 n이 새로 만들어진다");
   assert.equal(steps.at(-1)!.output, "25");
 
   const copied = (text: string, size: number, method: "strcpy" | "snprintf") => copyToBuffer(text, size, method);
@@ -461,12 +461,12 @@ test("C experiments follow the rules quoted in the lessons", () => {
   };
   assert.deepEqual([layout("char", "double", "char", "int"), layout("double", "int", "char", "char")], [[24, 10], [16, 2]]);
 
-  const copies = (n: number) => (["한 칸씩", "100칸씩", "두 배씩"] as const).map((growth) => growthCost(n, growth).copies);
+  const copies = (n: number) => (["1개씩", "100개씩", "두 배씩"] as const).map((growth) => growthCost(n, growth).copies);
   assert.deepEqual([copies(500), copies(1000)], [[124_750, 1_000, 511], [499_500, 4_500, 1_023]]);
   assert.equal(growthCost(520, "두 배씩").unused, 504);
 
   assert.deepEqual(
-    (["맨 앞에 넣기", "맨 앞에 넣기(순서가 틀림)", "가운데 지우기", "가운데 지우기(순서가 틀림)"] as const).map((task) => listSteps(task).findIndex((s) => s.error)),
+    (["맨 앞에 삽입", "맨 앞에 삽입(순서가 틀림)", "가운데 삭제", "가운데 삭제(순서가 틀림)"] as const).map((task) => listSteps(task).findIndex((s) => s.error)),
     [-1, 4, -1, 3]
   );
 
@@ -487,11 +487,11 @@ test("C experiments follow the rules quoted in the lessons", () => {
   assert.equal(SEARCH_VALUES.findIndex((v) => v > 40), 8);
 
   const words = ["stop", "pots", "spot", "tops", "listen", "silent", "apple", "pear", "grape", "melon", "peach", "plum"];
-  const buckets = (count: number, kind: "글자 코드의 합" | "31을 곱하며 더하기") => {
+  const buckets = (count: number, kind: "문자 코드의 합" | "31을 곱하며 더하기") => {
     const { longest, average: mean } = hashBuckets(words, count, kind);
     return [longest, mean.toFixed(2)];
   };
-  assert.deepEqual([buckets(8, "글자 코드의 합"), buckets(8, "31을 곱하며 더하기")], [[5, "2.08"], [3, "1.58"]]);
+  assert.deepEqual([buckets(8, "문자 코드의 합"), buckets(8, "31을 곱하며 더하기")], [[5, "2.08"], [3, "1.58"]]);
   assert.deepEqual([4, 16].map((count) => buckets(count, "31을 곱하며 더하기")[1]), ["2.58", "1.17"]);
 
   const misses = (n: number, order: "행을 따라" | "열을 따라", lines: number) => cacheHits(n, order, lines).misses;
@@ -520,14 +520,14 @@ test("HTML and CSS experiments follow the rules quoted in the lessons", () => {
   assert.equal(contrastRatio([118, 118, 118], [255, 255, 255]).toFixed(2), "4.54");
   assert.deepEqual([hslToRgb(0, 100, 50), hslToRgb(120, 100, 25), hslToRgb(220, 0, 50)], [[255, 0, 0], [0, 128, 0], [128, 128, 128]]);
 
-  // !important → style 속성 → 레이어 → 우선순위 → 적은 순서. !important끼리는 레이어의 순서가 거꾸로다.
+  // !important → style 속성 → 레이어 → 명시도 → 작성한 순서. !important끼리는 레이어의 순서가 거꾸로다.
   const rule = (selector: CascadeSelector, layer: CascadeLayer = "밖", important = false): Declaration => ({ selector, layer, important });
   const winner = (a: Declaration, b: Declaration) => {
     const { winner: side, decidedBy } = compareDeclarations(a, b);
     return `${side} ${decidedBy}`;
   };
-  assert.equal(winner(rule("#main .title"), rule(".title")), "A 4. 우선순위");
-  assert.equal(winner(rule(":where(#main) .title"), rule(".title")), "B 5. 적은 순서");
+  assert.equal(winner(rule("#main .title"), rule(".title")), "A 4. 명시도");
+  assert.equal(winner(rule(":where(#main) .title"), rule(".title")), "B 5. 작성 순서");
   assert.equal(winner(rule("h2"), rule("#main .title", "app")), "A 3. 레이어");
   assert.equal(winner(rule("h2", "lib", true), rule("#main .title", "밖", true)), "A 3. 레이어");
   assert.equal(winner(rule("style 속성"), rule("#main .title")), "A 2. style 속성");
@@ -552,7 +552,7 @@ test("JavaScript experiments follow the rules quoted in the lessons", () => {
   const tags = "<b>굵게</b>와 <i>기울임</i>";
   assert.deepEqual([regexFinds("<.+>", true, tags).length, regexFinds("<.+?>", true, tags).length, regexFinds("<.+?>", false, tags).length], [1, 4, 1]);
 
-  // 날짜만 적으면 세계 시각의 자정, 시간까지 적으면 컴퓨터가 있는 곳의 시각이다.
+  // 날짜만 쓰면 협정 세계시(UTC)의 0시, 시간까지 쓰면 컴퓨터의 시간대로 해석한다.
   const iso = (text: string, zone: "Asia/Seoul" | "Europe/London" | "America/New_York") => new Date(parseDateText(text, zone)).toISOString();
   assert.equal(iso("2027-01-16", "America/New_York"), "2027-01-16T00:00:00.000Z");
   assert.equal(iso("2027-01-16T00:00", "Asia/Seoul"), "2027-01-15T15:00:00.000Z");
@@ -565,7 +565,7 @@ test("JavaScript experiments follow the rules quoted in the lessons", () => {
   assert.deepEqual([spring.month, spring.day], [3, 14]);
 
   const steps = recursionSteps(TRIP);
-  assert.equal(steps.at(-1)?.note.endsWith("답은 505이다."), true);
+  assert.equal(steps.at(-1)?.note.endsWith("전체 크기는 505이다."), true);
   assert.equal(Math.max(...steps.map((s) => s.frames.length)), 3);
   assert.deepEqual(steps.at(-1)?.answers, { "바다.jpg": 300, "산.jpg": 200, 사진: 500, "일정.txt": 5, 여행: 505 });
 

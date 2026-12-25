@@ -29,7 +29,7 @@ export function CMemoryAreasDiagram() {
   ];
   const areas = [
     { name: "스택", items: "count, values", life: "함수가 끝나면 사라진다", color: colors.blue },
-    { name: "힙", items: "int 3개를 담을 12바이트", life: "free를 부를 때까지 남는다", color: colors.orange },
+    { name: "힙", items: "int 3개를 저장할 12바이트", life: "free를 호출할 때까지 남는다", color: colors.orange },
     { name: "정적 영역", items: "total", life: "프로그램이 끝날 때까지 남는다", color: colors.aqua },
     { name: "코드", items: "main의 기계어", life: "프로그램이 끝날 때까지 남는다", color: inkMuted },
   ];
@@ -37,9 +37,9 @@ export function CMemoryAreasDiagram() {
   const areaY = (i: number) => 14 + i * 56;
   return (
     <DiagramFrame
-      title="변수가 놓이는 메모리 영역"
+      title="프로그램의 메모리 영역"
       viewBox="0 0 640 244"
-      caption="values는 스택에 있는 포인터 변수이고, 그 안에 든 주소가 힙의 12바이트를 가리킨다. 함수가 끝나 values가 사라져도 힙의 메모리는 남는다."
+      caption="values는 스택에 저장된 포인터 변수이고, 힙에 할당한 12바이트의 시작 주소를 저장한다. 함수가 끝나 values가 사라져도 힙의 메모리는 free를 호출할 때까지 남는다."
     >
       <Arrowhead id="c-mem-arr" />
       <rect x="10" y="24" width="190" height="196" rx="8" fill={card2Bg} />
@@ -68,18 +68,18 @@ export function CMemoryAreasDiagram() {
 export function CBuildFilesDiagram() {
   return (
     <DiagramFrame
-      title="파일 셋이 프로그램 하나가 되는 과정"
+      title="파일 3개로 실행 파일을 만드는 과정"
       viewBox="0 0 640 214"
-      caption="헤더의 내용은 #include한 .c 파일마다 그 자리에 붙는다. .c 파일은 하나씩 따로 컴파일하고, 링커가 결과를 이어 붙인다. counter.c만 고쳤다면 counter.c만 다시 컴파일하면 된다."
+      caption="헤더 파일의 내용은 .c 파일에서 #include를 작성한 위치에 삽입된다. .c 파일은 하나씩 따로 컴파일하고, 링커가 그 결과를 실행 파일 하나로 합친다. counter.c만 고쳤다면 counter.c만 다시 컴파일한 뒤 링크하면 된다."
     >
       <Arrowhead id="c-files-arr" />
       <Arrowhead id="c-files-inc" color={colors.violet} />
       <Box x={16} y={84} w={120} h={46} label="counter.h" sub="함수의 선언" stroke={colors.violet} />
-      <Box x={196} y={14} w={120} h={46} label="main.c" sub="counter_add를 부름" stroke={colors.blue} />
+      <Box x={196} y={14} w={120} h={46} label="main.c" sub="counter_add 호출" stroke={colors.blue} />
       <Box x={196} y={154} w={120} h={46} label="counter.c" sub="counter_add의 정의" stroke={colors.blue} />
       <Box x={376} y={14} w={100} h={46} label="main.o" sub="기계어" />
       <Box x={376} y={154} w={100} h={46} label="counter.o" sub="기계어" />
-      <Box x={536} y={84} w={92} h={46} label="프로그램" stroke={colors.green} />
+      <Box x={536} y={84} w={92} h={46} label="실행 파일" stroke={colors.green} />
       {[37, 177].map((y) => (
         <g key={y}>
           <line x1="137" y1="107" x2="193" y2={y} stroke={colors.violet} strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#c-files-inc)" />

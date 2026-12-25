@@ -72,8 +72,8 @@ export function BuildStagesExperiment() {
   const last = BUILD_STAGES.length - 1;
 
   return (
-    <ExperimentPanel title="문제를 알아차리는 단계" controls={<PresetButtons label="코드에 넣은 문제" options={BUILD_NAMES} value={name} onChange={setName} />}>
-      <CodeLines lines={now.lines} active={now.line ?? null} label="빌드하는 코드" />
+    <ExperimentPanel title="오류가 발견되는 단계" controls={<PresetButtons label="코드에 넣은 오류" options={BUILD_NAMES} value={name} onChange={setName} />}>
+      <CodeLines lines={now.lines} active={now.line ?? null} label="컴파일할 코드" />
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {BUILD_STAGES.map((stage, i) => {
           const state = now.stage === undefined || i < now.stage ? "ok" : i === now.stage ? "stop" : "skip";
@@ -110,18 +110,18 @@ export function IntConversionExperiment() {
 
   return (
     <ExperimentPanel
-      title="int의 값을 다른 정수형에 넣기"
+      title="int 값을 다른 정수형으로 변환하기"
       controls={
         <>
-          <PresetButtons label="int에 든 값" options={CONVERT_VALUES} value={value} onChange={setValue} />
-          <PresetButtons label="넣을 변수의 자료형" options={CONVERT_KINDS} value={kind} onChange={setKind} />
+          <PresetButtons label="변환할 int 값" options={CONVERT_VALUES} value={value} onChange={setValue} />
+          <PresetButtons label="변환한 뒤의 자료형" options={CONVERT_KINDS} value={kind} onChange={setKind} />
         </>
       }
     >
       <p className={codeBoxClass}>{`${kind} x = ${value};`}</p>
       <div>
-        <p className="mb-1.5 text-xs text-ink-secondary">int의 32비트. 색이 있는 자리만 {kind}에 들어간다.</p>
-        <div className="flex flex-wrap gap-x-3 gap-y-2" aria-label={`비트 ${pattern}, 남는 비트 ${kept}`}>
+        <p className="mb-1.5 text-xs text-ink-secondary">int의 32비트 중 색으로 표시한 비트만 {kind}에 저장된다.</p>
+        <div className="flex flex-wrap gap-x-3 gap-y-2" aria-label={`int의 비트 ${pattern}, 저장되는 비트 ${kept}`}>
           {[0, 8, 16, 24].map((start) => (
             <span key={start} aria-hidden="true" className="flex">
               {[...pattern.slice(start, start + 8)].map((bit, i) => {
@@ -144,17 +144,17 @@ export function IntConversionExperiment() {
       </div>
       <Measurements
         values={[
-          ["int에 든 값", String(value)],
-          ["남는 비트", `${bits}개`],
+          ["변환할 int 값", String(value)],
+          ["저장되는 비트", `${bits}개`],
           ["x의 값", String(result)],
         ]}
       />
       <p aria-live="polite" className="text-sm text-ink-secondary">
         {result === value
-          ? "이 자료형이 담을 수 있는 값이므로 그대로 들어간다."
+          ? "이 자료형으로 나타낼 수 있는 값이므로 그대로 저장된다."
           : result === unsigned
-            ? `담을 수 있는 범위(0~${range - 1})를 벗어나 아래쪽 ${bits}비트만 남는다. ${range}의 배수를 더하거나 빼어 범위 안으로 옮긴 값이 ${result}이다.`
-            : `아래쪽 ${bits}비트를 그대로 읽으면 ${unsigned}이지만, 부호 비트(주황색)가 1이면 ${range}을 뺀 값으로 읽는다. ${unsigned} − ${range} = ${result}`}
+            ? `나타낼 수 있는 범위(0~${range - 1})를 벗어나므로 하위 ${bits}비트(색으로 표시한 비트)만 저장된다. ${range}의 배수를 더하거나 빼서 이 범위에 들게 한 값이 ${result}이다.`
+            : `하위 ${bits}비트(색으로 표시한 비트)를 부호 없는 정수로 읽으면 ${unsigned}이지만, 부호 비트(주황색)가 1이면 여기에서 ${range}을 뺀 값이 된다. ${unsigned} − ${range} = ${result}`}
       </p>
     </ExperimentPanel>
   );
@@ -169,7 +169,7 @@ export function CallStackExperiment() {
   const now = CALL_STEPS[at];
 
   return (
-    <ExperimentPanel title="함수를 부를 때 생기고 사라지는 변수" controls={<StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === CALL_STEPS.length - 1} />}>
+    <ExperimentPanel title="함수 호출마다 생기고 사라지는 지역 변수" controls={<StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === CALL_STEPS.length - 1} />}>
       <p aria-live="polite" className="min-h-10 text-sm text-ink-secondary">
         <span className="font-mono text-xs text-ink-muted">{at + 1}/{CALL_STEPS.length}</span> {now.note}
       </p>
@@ -213,17 +213,17 @@ export function StringBufferExperiment() {
 
   return (
     <ExperimentPanel
-      title="배열에 문자열을 복사한 뒤의 칸"
+      title="문자열을 복사한 뒤의 배열 원소"
       controls={
         <>
           <PresetButtons label="복사할 문자열" options={BUFFER_TEXTS} value={text} onChange={setText} formatLabel={(v) => `"${v}"`} />
-          <Slider label="배열의 크기" min={2} max={12} step={1} value={size} onChange={setSize} format={(v) => `${v}칸`} />
+          <Slider label="배열의 크기" min={2} max={12} step={1} value={size} onChange={setSize} format={(v) => `${v}바이트`} />
           <PresetButtons label="복사하는 함수" options={COPY_METHODS} value={method} onChange={setMethod} />
         </>
       }
     >
       <p className={codeBoxClass}>{`char name[${size}];\n${method === "strcpy" ? `strcpy(name, "${text}");` : `snprintf(name, sizeof name, "%s", "${text}");`}`}</p>
-      <ol className="flex flex-wrap gap-1.5" aria-label="배열의 칸과 그 뒤의 메모리">
+      <ol className="flex flex-wrap gap-1.5" aria-label="배열의 원소와 그 뒤의 메모리">
         {copy.cells.map((cell, i) => (
           <li key={i} className="w-11 text-center">
             <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
@@ -244,17 +244,17 @@ export function StringBufferExperiment() {
       </ol>
       <Measurements
         values={[
-          ["필요한 칸 (끝의 \\0 포함)", `${copy.needed}칸`],
-          ["배열의 크기", `${size}칸`],
-          ["배열 밖에 쓴 칸", `${copy.overflow}칸`],
+          ["필요한 크기 (끝의 \\0 포함)", `${copy.needed}바이트`],
+          ["배열의 크기", `${size}바이트`],
+          ["배열 밖에 쓴 데이터", `${copy.overflow}바이트`],
         ]}
       />
       <p aria-live="polite" className="text-sm" style={{ color: copy.overflow > 0 ? colors.red : "var(--text-secondary)" }}>
         {copy.overflow > 0
-          ? "strcpy는 배열의 크기를 모르므로 끝을 지나 계속 쓴다. 점선 칸에는 다른 변수의 값이 있을 수 있다."
+          ? "strcpy는 배열의 크기를 전달받지 않으므로 배열의 끝을 넘어서도 계속 쓴다. 점선으로 표시한 위치에 다른 변수가 있으면 그 값이 바뀔 수 있다."
           : copy.truncated
-            ? "snprintf는 배열의 크기를 넘기지 않고 뒷부분을 버린다. 마지막 칸에는 언제나 \\0을 넣는다."
-            : `모두 들어갔다. strlen(name)은 \\0 앞까지 센 ${copy.length}이다. ?인 칸에는 아무것도 쓰지 않았다.`}
+            ? "snprintf는 배열의 크기만큼만 쓰고 문자열의 뒷부분은 저장하지 않는다. 배열의 마지막 원소에는 \\0을 저장한다."
+            : `문자열이 모두 저장되었다. strlen(name)은 \\0 앞까지의 바이트 수인 ${copy.length}이다. ?로 표시한 원소에는 아무 값도 쓰지 않았다.`}
       </p>
     </ExperimentPanel>
   );
@@ -299,11 +299,11 @@ export function PointerBoxesExperiment() {
             ]}
           />
           <p aria-live="polite" className="text-xs" style={{ color: state.crashed ? colors.red : "var(--text-secondary)" }}>
-            {state.crashed ? "p가 NULL이라 읽거나 쓸 곳이 없다. 프로그램이 이 줄에서 멈춘다. ‘처음부터’를 누르면 다시 시작한다." : state.p ? `p에는 ${state.p}의 주소가 들어 있다. *p는 ${state.p}와 같은 칸을 읽고 쓴다.` : "p는 아직 어떤 변수도 가리키지 않는다."}
+            {state.crashed ? "p가 NULL이므로 *p로 읽거나 쓸 변수가 없다. 대부분의 환경에서 프로그램 실행이 이 줄에서 중단된다. ‘처음부터’를 누르면 다시 시작한다." : state.p ? `p에는 ${state.p}의 주소가 저장되어 있다. *p로 ${state.p}의 값을 읽고 쓸 수 있다.` : "p는 아직 어떤 변수도 가리키지 않는다."}
           </p>
         </div>
       }
-      caption="상자 위의 수는 그 변수가 놓인 주소다. 실제 주소는 실행할 때마다 달라질 수 있어 간단한 값으로 적었다."
+      caption="변수 위에 표시한 수는 그 변수의 주소다. 실제 주소는 실행할 때마다 달라질 수 있으므로 여기서는 간단한 값으로 표시했다."
     >
       <defs>
         <marker id="c-ptr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -342,32 +342,32 @@ export function PointerArithmeticExperiment() {
 
   return (
     <DiagramFrame
-      title="p + i가 가리키는 칸"
+      title="p + i가 가리키는 원소"
       viewBox="0 0 332 146"
       {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <PresetButtons label="배열의 자료형" options={ELEMENT_KINDS} value={kind} onChange={setKind} />
+            <PresetButtons label="원소의 자료형" options={ELEMENT_KINDS} value={kind} onChange={setKind} />
             <Slider label="i" min={-1} max={6} step={1} value={index} onChange={setIndex} />
           </ControlRow>
           <Measurements
             values={[
-              ["p + i의 주소", `${ARITHMETIC_BASE} ${index < 0 ? "−" : "+"} ${Math.abs(index)} × ${bytes} = ${now.address}`],
+              ["주소 p + i", `${ARITHMETIC_BASE} ${index < 0 ? "−" : "+"} ${Math.abs(index)} × ${bytes} = ${now.address}`],
               ["*(p + i), p[i]", now.value === null ? "읽을 수 없음" : String(now.value)],
             ]}
           />
           <p aria-live="polite" className="text-xs" style={{ color: now.value === null && !now.end ? colors.red : "var(--text-secondary)" }}>
             {now.value !== null
-              ? `주소는 i × ${bytes}바이트만큼 옮겨 간다. 1을 더하면 1번지가 아니라 한 칸을 옮긴다.`
+              ? `p + i는 p보다 i × ${bytes}바이트 뒤의 주소다. 포인터에 1을 더하면 주소는 원소 하나의 크기만큼 커진다.`
               : now.end
-                ? "마지막 칸의 바로 다음 주소다. 반복을 끝낼 조건으로 비교할 수 있지만 그 자리를 읽을 수는 없다."
-                : "배열의 범위를 벗어난 주소다. 읽거나 쓰지 않더라도 이런 주소를 만드는 것부터 정의되지 않은 동작이다."}
+                ? "마지막 원소의 바로 다음 주소다. 반복을 끝낼 조건으로 비교할 수 있지만 이 주소의 값을 읽거나 쓸 수는 없다."
+                : "배열의 범위를 벗어난 주소다. 읽거나 쓰지 않더라도 이런 주소를 계산하는 것 자체가 정의되지 않은 동작이다."}
           </p>
         </div>
       }
-      caption={`${kind} 배열의 첫 칸이 1000번지에 있고 p가 그 칸을 가리킨다고 가정했다. 점선은 배열에 속하지 않는 자리다.`}
+      caption={`${kind} 배열의 첫 원소가 1000번지에 있고 p가 이 원소를 가리킨다고 가정했다. 점선으로 표시한 위치는 배열에 속하지 않는다.`}
     >
       <defs>
         <marker id="c-arith-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -415,27 +415,27 @@ export function StructPaddingExperiment() {
 
   return (
     <DiagramFrame
-      title="구조체 멤버가 놓이는 자리"
+      title="구조체 멤버가 저장되는 위치"
       viewBox={`0 0 330 ${24 + 3 * rowH}`}
       {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <PresetButtons label="멤버를 적은 순서" options={STRUCT_NAMES} value={name} onChange={setName} />
+            <PresetButtons label="멤버를 선언한 순서" options={STRUCT_NAMES} value={name} onChange={setName} />
           </ControlRow>
           <CodeLines lines={["struct item {", ...members.map((m) => `    ${m.kind} ${m.name};`), "};"]} active={null} label="구조체의 정의" />
           <Measurements
             values={[
               ["sizeof(struct item)", `${size}바이트`],
               ["멤버 크기의 합", `${size - padding}바이트`],
-              ["빈 칸(패딩)", `${padding}바이트`],
-              ["1,000개의 배열", `${fmt(size * 1000)}바이트`],
+              ["채움 바이트", `${padding}바이트`],
+              ["구조체 1,000개", `${fmt(size * 1000)}바이트`],
             ]}
           />
         </div>
       }
-      caption="한 줄이 8바이트다. double은 8의 배수, int는 4의 배수인 자리에서 시작하므로 그 앞이 비기도 한다. 전체 크기는 가장 큰 멤버의 배수로 맞춘다."
+      caption="그림의 한 줄은 8바이트다. double은 8의 배수, int는 4의 배수인 위치에서 시작해야 하므로 그 앞에 쓰지 않는 채움 바이트(padding)가 생기기도 한다. 전체 크기는 가장 큰 멤버 크기의 배수로 맞춘다."
     >
       {Array.from({ length: 8 }, (_, i) => (
         <text key={i} x={left + i * cell + cell / 2} y="16" textAnchor="middle" fontSize="11" fontFamily={mono} fill={inkMuted}>+{i}</text>
@@ -481,14 +481,14 @@ export function ArrayGrowthExperiment() {
     <ExperimentPanel title="배열을 늘리는 방법과 옮긴 값의 수" controls={<Slider label="넣은 값의 수" min={10} max={1000} step={10} value={n} onChange={setN} format={(v) => `${fmt(v)}개`} />}>
       <div className="overflow-x-auto">
         <table className="w-full text-right text-sm tabular-nums">
-          <caption className="sr-only">늘리는 방법마다 다시 할당한 횟수와 옮긴 값의 수</caption>
+          <caption className="sr-only">배열을 늘리는 방법마다 할당한 횟수와 옮긴 값의 수</caption>
           <thead>
             <tr className={`${rowClass} text-xs`}>
               <th scope="col" className={`${thClass} text-left`}>방법</th>
               <th scope="col" className={thClass}>할당한 횟수</th>
               <th scope="col" className={thClass}>옮긴 값</th>
-              <th scope="col" className={`${thClass} hidden w-1/4 sm:table-cell`}><span className="sr-only">막대</span></th>
-              <th scope="col" className={thClass}>남는 칸</th>
+              <th scope="col" className={`${thClass} hidden w-1/4 sm:table-cell`}><span className="sr-only">그래프</span></th>
+              <th scope="col" className={thClass}>남은 용량</th>
             </tr>
           </thead>
           <tbody aria-live="polite">
@@ -504,7 +504,7 @@ export function ArrayGrowthExperiment() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-muted">용량이 모자랄 때마다 더 큰 배열을 할당하고 지금까지의 값을 모두 옮긴다고 가정했다. 실제 realloc은 뒤쪽에 빈자리가 있으면 옮기지 않고 늘리기도 한다.</p>
+      <p className="text-xs text-ink-muted">용량이 부족할 때마다 더 큰 배열을 할당하고 지금까지 저장한 값을 모두 옮긴다고 가정했다. 실제 realloc은 할당된 메모리 바로 뒤에 사용하지 않는 공간이 충분하면 값을 옮기지 않고 크기만 늘리기도 한다.</p>
     </ExperimentPanel>
   );
 }
@@ -535,7 +535,7 @@ export function LinkedListExperiment() {
 
   return (
     <DiagramFrame
-      title="노드를 잇는 순서"
+      title="노드를 연결하는 순서"
       viewBox="0 0 336 200"
       {...NARROW}
       interactive
@@ -543,7 +543,7 @@ export function LinkedListExperiment() {
         <div className="space-y-3">
           <ControlRow>
             <PresetButtons
-              label="할 일"
+              label="작업"
               options={LIST_TASKS}
               value={task}
               onChange={(v) => {
@@ -559,7 +559,7 @@ export function LinkedListExperiment() {
           </p>
         </div>
       }
-      caption="노드의 왼쪽은 값, 오른쪽은 다음 노드를 가리키는 next다. 위쪽은 프로그램의 포인터 변수다."
+      caption="노드의 왼쪽은 값, 오른쪽은 다음 노드를 가리키는 next다. 그림 위쪽은 프로그램의 포인터 변수다."
     >
       <defs>
         {[
@@ -610,7 +610,7 @@ export function LinkedListExperiment() {
                 />
               </>
             )}
-            {(node.freed || lost) && <text x={x + 2} y={NODE_Y - 8} fontSize="10.5" fontWeight="700" fill={colors.red}>{node.freed ? "해제됨" : "닿을 수 없음"}</text>}
+            {(node.freed || lost) && <text x={x + 2} y={NODE_Y - 8} fontSize="10.5" fontWeight="700" fill={colors.red}>{node.freed ? "해제됨" : "접근할 수 없음"}</text>}
           </g>
         );
       })}
@@ -649,7 +649,7 @@ export function SortingExperiment() {
           <tr className={`${rowClass} text-xs`}>
             <th scope="col" className={`${thClass} text-left`}>방법</th>
             <th scope="col" className={thClass}>비교 횟수</th>
-            <th scope="col" className={`${thClass} w-1/2`}><span className="sr-only">막대</span></th>
+            <th scope="col" className={`${thClass} w-1/2`}><span className="sr-only">그래프</span></th>
           </tr>
         </thead>
         <tbody aria-live="polite">
@@ -662,7 +662,7 @@ export function SortingExperiment() {
           ))}
         </tbody>
       </table>
-      <p className="text-xs text-ink-muted">퀵 정렬은 마지막 값을 기준으로 나눈다. 파란 막대가 가장 적게 비교한 방법이다.</p>
+      <p className="text-xs text-ink-muted">퀵 정렬은 정렬할 범위의 마지막 값을 기준으로 작은 값과 큰 값을 나눈다. 파란 막대는 비교 횟수가 가장 적은 방법이다.</p>
     </ExperimentPanel>
   );
 }
@@ -681,7 +681,7 @@ export function BinarySearchExperiment() {
 
   return (
     <ExperimentPanel
-      title="남은 범위의 가운데와 비교하기"
+      title="남은 범위의 가운데 값과 비교하기"
       controls={
         <>
           <PresetButtons
@@ -718,15 +718,15 @@ export function BinarySearchExperiment() {
       <Measurements
         values={[
           ["남은 범위", `lo = ${now.lo}, hi = ${now.hi}`],
-          ["가운데", `${now.mid}번 칸의 ${SEARCH_VALUES[now.mid]}`],
+          ["가운데", `인덱스 ${now.mid}의 값 ${SEARCH_VALUES[now.mid]}`],
           ["비교한 횟수", `${at + 1}번`],
           ["앞에서부터 찾으면", `${linear}번`],
         ]}
       />
       <p aria-live="polite" className="text-sm text-ink-secondary">
         {now.result === "찾음"
-          ? `가운데 칸의 값이 찾는 값과 같다. ${now.mid}번 칸에서 찾았다.`
-          : `${now.result === "오른쪽으로" ? `${SEARCH_VALUES[now.mid]} < ${target}이므로 ${now.mid}번 칸까지 버린다: lo = ${now.mid + 1}` : `${SEARCH_VALUES[now.mid]} > ${target}이므로 ${now.mid}번 칸부터 버린다: hi = ${now.mid}`}.${done ? " 남은 칸이 없다. 찾는 값은 이 배열에 없다." : ""}`}
+          ? `가운데 원소의 값이 찾는 값과 같다. 인덱스 ${now.mid}에서 찾았다.`
+          : `${now.result === "오른쪽으로" ? `${SEARCH_VALUES[now.mid]} < ${target}이므로 인덱스 ${now.mid}까지 범위에서 제외한다: lo = ${now.mid + 1}` : `${SEARCH_VALUES[now.mid]} > ${target}이므로 인덱스 ${now.mid}부터 범위에서 제외한다: hi = ${now.mid}`}.${done ? " 남은 원소가 없다. 찾는 값은 이 배열에 없다." : ""}`}
       </p>
     </ExperimentPanel>
   );
@@ -741,7 +741,7 @@ export function HashBucketsExperiment() {
 
   return (
     <ExperimentPanel
-      title="단어 12개를 버킷에 나누어 담기"
+      title="단어 12개를 버킷에 나누어 저장하기"
       controls={
         <>
           <PresetButtons label="해시 함수" options={HASHES} value={kind} onChange={setKind} />
@@ -753,7 +753,7 @@ export function HashBucketsExperiment() {
         values={[
           ["가장 긴 버킷", `${longest}개`],
           ["빈 버킷", `${buckets.filter((b) => b.length === 0).length}개`],
-          ["단어 하나를 찾을 때 비교 (평균)", `${fmt(average, 2)}번`],
+          ["단어 하나를 찾을 때 평균 비교 횟수", `${fmt(average, 2)}번`],
         ]}
       />
       <ol className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2" aria-label="버킷마다 들어 있는 단어">
@@ -769,7 +769,7 @@ export function HashBucketsExperiment() {
           </li>
         ))}
       </ol>
-      <p className="text-xs text-ink-muted">버킷 번호는 해시 값을 버킷의 수로 나눈 나머지다. 주황색 단어는 같은 버킷의 앞 단어를 지나야 찾을 수 있다.</p>
+      <p className="text-xs text-ink-muted">버킷 번호는 해시 값을 버킷의 수로 나눈 나머지다. 주황색 단어를 찾으려면 같은 버킷의 앞 단어와 먼저 비교해야 한다.</p>
     </ExperimentPanel>
   );
 }
@@ -802,28 +802,28 @@ export function CacheOrderExperiment() {
           <ControlRow>
             <PresetButtons label="훑는 순서" options={TRAVERSAL_NAMES} value={order} onChange={setOrder} />
             <PresetButtons label="배열의 크기" options={GRID_SIZES} value={n} onChange={setN} formatLabel={(v) => `${v}×${v}`} />
-            <PresetButtons label="캐시에 담기는 줄" options={LINE_COUNTS} value={lines} onChange={setLines} formatLabel={(v) => `${v}줄`} />
+            <PresetButtons label="캐시 라인의 수" options={LINE_COUNTS} value={lines} onChange={setLines} formatLabel={(v) => `${v}개`} />
           </ControlRow>
           <p className={codeBoxClass}>{TRAVERSALS[order]}</p>
           <Measurements
             values={[
-              ["읽은 칸", `${accesses}칸`],
+              ["읽은 원소", `${accesses}개`],
               ["메모리에서 가져온 횟수", `${misses}번`],
               ["캐시에서 바로 읽은 비율", `${fmt((1 - misses / accesses) * 100)}%`],
             ]}
           />
         </div>
       }
-      caption={`메모리에서 가져올 때는 이웃한 int ${CACHE_LINE_INTS}개(한 줄)를 함께 가져온다. 캐시가 가득 차면 가장 오래 쓰지 않은 줄을 버린다. 실제 CPU의 줄은 보통 64바이트이고 캐시는 훨씬 크다.`}
+      caption={`메모리에서 가져올 때는 이웃한 int ${CACHE_LINE_INTS}개(캐시 라인 하나)를 함께 가져온다. 캐시가 가득 차면 가장 오래 사용하지 않은 캐시 라인을 새 라인으로 바꾼다. 실제 CPU의 캐시 라인은 보통 64바이트이고 캐시는 훨씬 크다.`}
     >
       {hit.map((row, i) =>
         row.map((ok, j) => <rect key={`${i}-${j}`} x={10 + j * side} y={10 + i * side} width={side - 1.5} height={side - 1.5} rx="2" fill={ok ? colors.blue : colors.orange} opacity={ok ? 0.35 : 1} />),
       )}
       <g fontSize="11.5" fill={ink}>
         <rect x="194" y="20" width="12" height="12" rx="2" fill={colors.orange} />
-        <text x="211" y="30">메모리에서 가져온 칸</text>
+        <text x="211" y="30">메모리에서 읽은 원소</text>
         <rect x="194" y="44" width="12" height="12" rx="2" fill={colors.blue} opacity="0.35" />
-        <text x="211" y="54">캐시에 있던 칸</text>
+        <text x="211" y="54">캐시에서 읽은 원소</text>
         <text x="194" y="86" fill={inkSecondary}>훑는 방향</text>
       </g>
       <defs>

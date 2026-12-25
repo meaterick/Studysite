@@ -7,18 +7,42 @@ export default defineExercises([
     title: "실패한 검사에서 원인 찾기",
     faulty: true,
     prompt: md`
-세 함수에 오류가 하나씩 있습니다. 실행하면 실패한 검사가 출력됩니다. 메시지에서 **무엇을 넣었을 때 틀리는지** 보고 원인을 찾아 고칩니다.
+세 함수 \`largest\`, \`average\`, \`count_words\`에 오류가 하나씩 있습니다. 실패 메시지를 읽고 원인을 찾아 세 함수를 수정합니다.
 
-- \`largest(a, n)\`: 가장 큰 값. \`n\`은 1 이상입니다.
-- \`average(a, n)\`: 평균. 소수점 아래까지 구합니다.
-- \`count_words(text)\`: 낱말의 수. 낱말은 빈칸 하나 이상으로 나뉘고, 글의 앞뒤에도 빈칸이 있을 수 있습니다. 빈 글은 0개입니다.
+| 함수 | 전달받는 값 | 반환하는 값 |
+| --- | --- | --- |
+| \`largest(a, n)\` | 정수 배열 \`a\`, 원소의 개수 \`n\` | 가장 큰 원소의 값 |
+| \`average(a, n)\` | 정수 배열 \`a\`, 원소의 개수 \`n\` | 소수점 아래까지 구한 평균 |
+| \`count_words(text)\` | 문자열 \`text\` | 단어의 수 |
 
-\`main\`의 검사는 고치지 않습니다. 채점은 \`main\`에 없는 경우도 확인합니다.
+**규칙**
+
+1. \`n\`은 항상 1 이상입니다.
+2. 단어는 공백이 아닌 문자가 이어진 부분입니다. 단어와 단어 사이에는 공백이 하나 이상 있습니다.
+3. 문자열의 앞뒤에도 공백이 있을 수 있습니다.
+4. 빈 문자열과 공백만 있는 문자열의 단어 수는 0입니다.
+
+**입력과 결과의 예**
+
+| 입력 | 맞는 결과 |
+| --- | --- |
+| \`{-5, -2, -9}\`의 가장 큰 값 | -2 |
+| \`{1, 2}\`의 평균 | 1.5 |
+| \`"a  b"\`(공백 두 개)의 단어 수 | 2 |
+| \`" one two "\`의 단어 수 | 2 |
+
+**진행 순서**
+
+1. 코드를 그대로 실행해 실패 메시지를 읽습니다. 메시지에는 입력, 실제 결과, 기대한 값이 있습니다.
+2. 같은 함수에서 통과한 입력과 실패한 입력을 비교해 원인을 추정합니다.
+3. 한 함수를 수정하고 다시 실행합니다. 실패 메시지가 모두 없어질 때까지 반복합니다.
+
+\`main\`의 검사는 수정하지 않습니다. 채점은 \`main\`에 없는 입력도 확인합니다.
 `,
     starter: c`
 #include <stdio.h>
 
-// TODO: 실행해 실패한 검사를 읽고, 세 함수의 오류를 하나씩 고칩니다.
+// TODO: 먼저 실행해 실패 메시지를 읽고, 아래 세 함수의 오류를 하나씩 수정합니다.
 int largest(const int *a, int n) {
     int best = 0;
     for (int i = 0; i < n; i++) {
@@ -75,23 +99,23 @@ TEST("average: 소수점 아래까지 구한다") {
     CHECK_NEAR(average(d, 2), -1.5, 1e-9, "{-1, -2}의 평균");
 }
 
-TEST("count_words: 빈칸이 여러 개여도 낱말만 센다") {
-    CHECK_EQ(count_words("read the book"), 3, "\"read the book\"의 낱말 수");
-    CHECK_EQ(count_words("a  b"), 2, "\"a  b\"의 낱말 수");
-    CHECK_EQ(count_words("a b    c"), 3, "\"a b    c\"의 낱말 수");
+TEST("count_words: 공백이 여러 개 이어져도 단어의 수를 구한다") {
+    CHECK_EQ(count_words("read the book"), 3, "\"read the book\"의 단어 수");
+    CHECK_EQ(count_words("a  b"), 2, "\"a  b\"의 단어 수");
+    CHECK_EQ(count_words("a b    c"), 3, "\"a b    c\"의 단어 수");
 }
 
-TEST("count_words: 앞뒤의 빈칸과 빈 글을 다룬다") {
-    CHECK_EQ(count_words(""), 0, "빈 글의 낱말 수");
-    CHECK_EQ(count_words("   "), 0, "빈칸만 있는 글의 낱말 수");
-    CHECK_EQ(count_words(" one two "), 2, "\" one two \"의 낱말 수");
-    CHECK_EQ(count_words("x"), 1, "\"x\"의 낱말 수");
+TEST("count_words: 앞뒤의 공백과 빈 문자열을 처리한다") {
+    CHECK_EQ(count_words(""), 0, "빈 문자열의 단어 수");
+    CHECK_EQ(count_words("   "), 0, "공백만 있는 문자열의 단어 수");
+    CHECK_EQ(count_words(" one two "), 2, "\" one two \"의 단어 수");
+    CHECK_EQ(count_words("x"), 1, "\"x\"의 단어 수");
 }
 `,
     hints: [
-      "맞는 경우와 틀린 경우를 나란히 놓고 무엇이 다른지 봅니다. `largest`는 양수에서는 맞고 음수에서만 틀리고, `count_words`는 빈칸이 하나씩일 때만 맞습니다.",
-      "`count_words`는 빈칸의 수가 아니라 **낱말이 시작하는 자리**를 세어야 합니다. 빈칸이 아닌 글자의 바로 앞이 빈칸이거나 글의 처음이면 시작하는 자리입니다.",
-      "`best = a[0]`에서 시작하고, `(double)sum / n`으로 나눕니다. 낱말은 `if (text[i] != ' ' && (i == 0 || text[i - 1] == ' ')) count++;`로 세고 `count`를 그대로 돌려줍니다.",
+      "먼저 코드를 실행해 함수마다 통과한 입력과 실패한 입력의 차이를 찾습니다. `largest`는 양수만 있으면 맞고 음수만 있으면 0을 반환합니다. `average`는 1.50이어야 하는데 1.00을 반환합니다. `count_words`는 공백이 하나씩 있으면 맞고, 공백이 이어지거나 빈 문자열이면 실제보다 큰 수를 반환합니다.",
+      "`largest`는 `best`의 초깃값이 배열에 없는 0인 것이 원인입니다. `average`의 `sum / n`은 정수끼리 나누므로 소수점 아래가 없어집니다. `count_words`는 공백의 수가 아니라 단어가 시작하는 위치의 수를 구해야 합니다. 공백이 아닌 문자가 문자열의 첫 문자이거나 바로 앞의 문자가 공백이면, 그 문자에서 단어가 시작합니다.",
+      "`largest`는 `int best = a[0];`으로 시작하고, `average`는 `return (double)sum / n;`으로 반환합니다. `count_words`의 조건은 `if (text[i] != ' ' && (i == 0 || text[i - 1] == ' '))`로 바꿉니다. 마지막 줄은 `return count;`로 수정합니다. `i == 0`을 먼저 확인해야 첫 문자에서 `text[-1]`을 읽지 않습니다.",
     ],
     solution: c`
 #include <stdio.h>
@@ -142,15 +166,31 @@ int main(void) {
     lang: "c",
     title: "틀린 구현을 걸러 내는 테스트",
     prompt: md`
-이번에는 함수가 아니라 **테스트**를 만듭니다. 점수를 등급으로 바꾸는 함수의 규칙은 다음과 같습니다. 점수는 0에서 100 사이입니다.
+점수를 등급으로 바꾸는 함수가 규칙을 지키는지 검사하는 테스트 함수 \`passes_all(grade)\`를 완성합니다. 등급의 규칙은 다음과 같고, 점수는 0 이상 100 이하의 정수입니다.
 
-| 점수 | 90 이상 | 80 이상 | 70 이상 | 그 밖 |
+| 점수 | 90 이상 | 80 이상 90 미만 | 70 이상 80 미만 | 70 미만 |
 | --- | --- | --- | --- | --- |
 | 등급 | \`'A'\` | \`'B'\` | \`'C'\` | \`'F'\` |
 
-\`passes_all\`은 등급 함수를 \`grade\`라는 이름으로 넘겨받습니다. 보통 함수처럼 \`grade(95)\`로 부릅니다. 모든 경우에 기대한 등급이 나오면 \`true\`, 하나라도 다르면 \`false\`를 돌려줍니다.
+같은 규칙을 코드로 작성하는 방법은 여러 가지입니다. 이렇게 작성한 함수 하나하나를 구현이라 합니다. \`passes_all\`은 규칙을 지킨 구현과 틀린 구현을 구분해야 합니다.
 
-\`cases\`에 경우를 더해, 규칙을 지킨 구현은 통과시키고 **틀린 구현은 모두 걸러 내십시오.** 채점은 기준을 하나씩 어긋나게 만든 구현들을 넘겨 확인합니다.
+**전달받는 값**: 검사할 구현의 주소를 저장한 함수 포인터 \`grade\`입니다. 일반 함수처럼 \`grade(95)\`로 호출하면 95점의 등급을 반환합니다.
+
+**반환하는 값**: 모든 경우에 기대한 등급이 나오면 \`true\`, 하나라도 다르면 \`false\`입니다. 틀린 구현에 \`false\`를 반환하는 것을 "걸러 낸다"라고 합니다.
+
+**할 일**
+
+1. 배열 \`cases\`에 점수와 기대한 등급을 추가합니다. 틀린 구현에서 결과가 달라지는 점수를 선택해야 합니다.
+2. \`cases\`의 모든 점수로 \`grade\`를 호출하고 반환값을 기대한 등급과 비교합니다.
+
+**예**
+
+- \`passes_all(good_grade)\`는 \`true\`를 반환합니다. \`good_grade\`는 규칙을 지킨 구현입니다.
+- \`passes_all(strict_grade)\`는 \`false\`를 반환합니다. \`strict_grade\`는 90점에 \`'B'\`를 반환하는 틀린 구현입니다.
+
+시작 코드의 \`조건 ? 값1 : 값2\`는 조건이 참이면 값1, 거짓이면 값2가 되는 식입니다. \`good_grade\`는 이 식을 이어 작성해, 앞에서부터 처음으로 참인 조건의 등급을 반환합니다.
+
+채점은 규칙을 지킨 구현과, 일부 점수에서만 틀리는 여러 구현을 \`passes_all\`에 전달해 확인합니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -159,9 +199,9 @@ int main(void) {
 bool passes_all(char (*grade)(int score)) {
     struct { int score; char expected; } cases[] = {
         {95, 'A'},
-        // TODO: 틀린 구현을 걸러 낼 경우를 더합니다.
+        // TODO: 틀린 구현을 걸러 낼 점수와 기대한 등급을 추가합니다.
     };
-    // TODO: 하나라도 기대한 등급과 다르면 false를 돌려줍니다.
+    // TODO: 모든 경우를 검사하고, 하나라도 기대한 등급과 다르면 false를 반환합니다.
     return true;
 }
 
@@ -201,34 +241,34 @@ static char only_a(int s) { (void)s; return 'A'; }
 TEST("규칙을 지킨 구현은 통과시킨다") {
     CHECK_EQ(passes_all(right), true, "조건문으로 만든 바른 구현");
     CHECK_EQ(passes_all(right2), true, "표로 만든 바른 구현");
-    CHECK(calls >= 2, "grade를 여러 점수로 불러야 합니다");
+    CHECK(calls >= 2, "grade를 여러 점수로 호출해야 합니다");
 }
 
-TEST("언제나 A를 주는 구현을 걸러 낸다") {
-    CHECK_EQ(passes_all(only_a), false, "언제나 A를 주는 구현");
+TEST("항상 A를 반환하는 구현을 걸러 낸다") {
+    CHECK_EQ(passes_all(only_a), false, "항상 A를 반환하는 구현");
 }
 
 TEST("기준 점수에서 틀리는 구현을 걸러 낸다") {
-    CHECK_EQ(passes_all(a_high), false, "90점에 A를 주지 않는 구현");
-    CHECK_EQ(passes_all(b_high), false, "80점에 B를 주지 않는 구현");
-    CHECK_EQ(passes_all(c_high), false, "70점에 C를 주지 않는 구현");
+    CHECK_EQ(passes_all(a_high), false, "90점에 A를 반환하지 않는 구현");
+    CHECK_EQ(passes_all(b_high), false, "80점에 B를 반환하지 않는 구현");
+    CHECK_EQ(passes_all(c_high), false, "70점에 C를 반환하지 않는 구현");
 }
 
 TEST("기준보다 1점 낮을 때 틀리는 구현을 걸러 낸다") {
-    CHECK_EQ(passes_all(a_low), false, "89점에 A를 주는 구현");
-    CHECK_EQ(passes_all(b_low), false, "79점에 B를 주는 구현");
-    CHECK_EQ(passes_all(c_low), false, "69점에 C를 주는 구현");
+    CHECK_EQ(passes_all(a_low), false, "89점에 A를 반환하는 구현");
+    CHECK_EQ(passes_all(b_low), false, "79점에 B를 반환하는 구현");
+    CHECK_EQ(passes_all(c_low), false, "69점에 C를 반환하는 구현");
 }
 
 TEST("양 끝의 점수에서 틀리는 구현을 걸러 낸다") {
-    CHECK_EQ(passes_all(no_full), false, "100점을 빠뜨린 구현");
-    CHECK_EQ(passes_all(no_zero), false, "0점을 빠뜨린 구현");
+    CHECK_EQ(passes_all(no_full), false, "100점에 A를 반환하지 않는 구현");
+    CHECK_EQ(passes_all(no_zero), false, "0점에 F를 반환하지 않는 구현");
 }
 `,
     hints: [
-      "먼저 `cases`의 모든 경우를 도는 반복을 완성합니다. 경우의 수는 `sizeof(cases) / sizeof(cases[0])`이고, 틀린 경우를 만나면 바로 `false`를 돌려줍니다.",
-      "기준 점수마다 두 값이 필요합니다. 기준 그 값과 1점 낮은 값입니다. 가장 낮은 점수와 가장 높은 점수도 잊지 않습니다.",
-      "경우는 `{100, 'A'}, {90, 'A'}, {89, 'B'}, {80, 'B'}, {79, 'C'}, {70, 'C'}, {69, 'F'}, {0, 'F'}`이고, 반복 안에서 `if (grade(cases[i].score) != cases[i].expected) return false;`로 비교합니다.",
+      "먼저 `cases`의 모든 경우를 검사하는 반복문을 작성합니다. 경우의 수는 `sizeof(cases) / sizeof(cases[0])`입니다. `grade(cases[i].score)`의 반환값이 `cases[i].expected`와 다르면 바로 `false`를 반환합니다. 반복이 끝날 때까지 다른 경우가 없으면 `true`를 반환합니다.",
+      "점수는 경계값으로 선택합니다. 기준 점수 90, 80, 70마다 기준 점수와 1점 낮은 점수가 모두 필요합니다. 기준 점수만 검사하면 89점에 `'A'`를 반환하는 구현을 걸러 내지 못합니다. 가장 낮은 점수 0과 가장 높은 점수 100도 추가합니다.",
+      "`'A'`가 나와야 하는 경우는 `{100, 'A'}, {90, 'A'}`이고, `'B'`는 `{89, 'B'}, {80, 'B'}`입니다. `'C'`는 `{79, 'C'}, {70, 'C'}`이고, `'F'`는 `{69, 'F'}, {0, 'F'}`입니다. 반복문 안에서는 `if (grade(cases[i].score) != cases[i].expected) return false;`로 비교합니다.",
     ],
     solution: c`
 #include <stdbool.h>

@@ -76,7 +76,7 @@ export const JS_HARNESS = String.raw`
     if (Array.isArray(v) || ArrayBuffer.isView(v) || isList(v)) {
       const parts = [];
       const shown = Math.min(v.length, 100);
-      for (let i = 0; i < shown; i++) parts.push(i in v ? next(v[i]) : "<빈칸>");
+      for (let i = 0; i < shown; i++) parts.push(i in v ? next(v[i]) : "<비어 있음>");
       if (v.length > shown) parts.push("… 외 " + (v.length - shown) + "개");
       return wrap((Array.isArray(v) ? (name === "Array" ? "" : name + "(" + v.length + ") ") : name + "(" + v.length + ") ") + "[", parts, "]", depth, "");
     }
@@ -180,7 +180,7 @@ export const JS_HARNESS = String.raw`
     if (!t.every) timers.delete(id);
     try {
       if (typeof t.fn === "function") t.fn(...t.args);
-      else throw new TypeError("setTimeout에 함수가 아닌 값(" + brief(t.fn, 40) + ")을 넘겼습니다. 함수를 부른 결과가 아니라 함수 자체를 넘겨야 합니다.");
+      else throw new TypeError("setTimeout에 함수가 아닌 값(" + brief(t.fn, 40) + ")을 전달했습니다. 함수를 호출한 결과가 아니라 함수 자체를 전달해야 합니다.");
     } catch (e) { uncaught(e); }
   }
   function clearTimers() {
@@ -412,7 +412,7 @@ export const JS_HARNESS = String.raw`
       if (way.toLowerCase() === "dialog") return; // 대화 상자를 닫는 폼은 화면을 떠나지 않는다.
       event.preventDefault();
       left = true;
-      if (!grading) out("[폼 제출] 실제 페이지였다면 새 주소로 이동하면서 화면이 새로 열립니다. 이동을 막으려면 event.preventDefault()를 부릅니다.");
+      if (!grading) out("[폼 제출] 실제 페이지였다면 새 주소로 이동하면서 화면이 새로 열립니다. 이동을 막으려면 event.preventDefault()를 호출합니다.");
     };
     G.addEventListener("submit", submitted);
     // stopPropagation()을 부르면 위의 함수까지 오지 않지만 제출이 막힌 것은 아니다. 이벤트가 모두 끝난 뒤에 확인한다.
@@ -550,7 +550,7 @@ export const JS_HARNESS = String.raw`
         return {
           next() {
             tick();
-            if (++count > MANY) throw new Stop("전개(...)로 값을 1,000만 개 넘게 꺼내 중단했습니다. 끝이 없는 제너레이터인지, next가 done: true를 돌려주는지 확인하십시오.");
+            if (++count > MANY) throw new Stop("전개 구문(...)으로 값을 1,000만 개 넘게 읽어 중단했습니다. 끝이 없는 제너레이터인지, next가 done: true를 반환하는지 확인하십시오.");
             return next.call(iterator);
           },
         };
@@ -592,7 +592,7 @@ export const JS_HARNESS = String.raw`
     let scope = null, stopped = null, settled = false;
     const running = program((evaluator) => { scope = evaluator; }).then(() => { settled = true; }, (e) => { settled = true; stopped = e; });
     await Promise.race([running, stuck(() => settled)]);
-    if (!settled) stopped = new Stop("await로 기다리는 Promise가 끝나지 않습니다. resolve를 부르는 곳이 있는지 확인하십시오.");
+    if (!settled) stopped = new Stop("await로 기다리는 Promise가 끝나지 않습니다. resolve를 호출하는 곳이 있는지 확인하십시오.");
     return { scope, stopped };
   }
   /** 남은 타이머도 요청도 없는데 끝나지 않으면 아무도 끝내 주지 않는 약속을 기다리는 것이다. */
@@ -621,7 +621,7 @@ export const JS_HARNESS = String.raw`
 
   /** 무엇이 얼마였고 얼마여야 하는지. 큰 값은 처음 다른 곳을 짚는다. */
   function differ(label, a, b, depth) {
-    if (a === undefined) return label + " = undefined (기대한 값 " + brief(b) + ")" + (label.endsWith(")") ? "\n함수가 값을 돌려주지 않았습니다. return을 확인하십시오." : "");
+    if (a === undefined) return label + " = undefined (기대한 값 " + brief(b) + ")" + (label.endsWith(")") ? "\n함수가 값을 반환하지 않았습니다. return을 확인하십시오." : "");
     if (a instanceof Promise) return label + "의 결과가 Promise입니다(기대한 값 " + brief(b) + "). await로 기다렸는지 확인하십시오.";
     if (Array.isArray(a) && Array.isArray(b)) {
       if (a.length !== b.length) return label + "의 길이가 " + a.length + "입니다(기대한 길이 " + b.length + ").\n" + brief(a, 90) + " (기대한 값 " + brief(b, 90) + ")";
@@ -666,10 +666,10 @@ export const JS_HARNESS = String.raw`
   const SIDES = { width: "너비", height: "높이", left: "왼쪽 위치", right: "오른쪽 위치", top: "위쪽 위치", bottom: "아래쪽 위치" };
   const LABELS = [
     [/^css\("([^"]+)", "([^"]+)"\)$/, "$1의 $2"],
-    [/^text\("([^"]+)"\)$/, "$1의 글"],
+    [/^text\("([^"]+)"\)$/, "$1의 텍스트"],
     [/^box\("([^"]+)"\)\.(\w+)$/, (_, target, side) => target + "의 " + (SIDES[side] || side)],
     [/^\$\$\("([^"]+)"\)\.length$/, "$1에 맞는 요소의 수"],
-    [/^\$\$\("([^"]+)"\)\.map\(text\)$/, "$1에 맞는 요소들의 글"],
+    [/^\$\$\("([^"]+)"\)\.map\(text\)$/, "$1에 맞는 요소들의 텍스트"],
     [/^\$\("([^"]+)"\)\.(\w+)$/, "$1의 $2"],
   ];
   const withNote = (note, text) => note ? note + "\n" + text : text;

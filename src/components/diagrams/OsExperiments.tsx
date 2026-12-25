@@ -73,7 +73,7 @@ export function SyscallBufferExperiment() {
         ]}
       />
       <div>
-        <div className="flex h-5 overflow-hidden rounded-md" role="img" aria-label={`전체 시간 중 호출 비용 ${fmt(share * 100)}%`}>
+        <div className="flex h-5 overflow-hidden rounded-md" role="img" aria-label={`전체 시간 중 진입·복귀 ${fmt(share * 100)}%`}>
           <div style={{ width: `${share * 100}%`, background: colors.orange }} />
           <div style={{ width: `${(1 - share) * 100}%`, background: colors.blue }} />
         </div>
@@ -104,7 +104,7 @@ export function SyscallBufferExperiment() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-muted">마지막 한 번은 파일 끝을 알리는 0을 돌려받는 호출이다. 복사 속도는 10 GB/s로 가정했고 디스크에서 읽는 시간은 넣지 않았다.</p>
+      <p className="text-xs text-ink-muted">호출 수에는 파일의 끝을 뜻하는 0을 반환하는 마지막 호출 1회가 포함된다. 복사 속도는 10 GB/s로 가정했고, 디스크에서 읽는 시간은 제외했다.</p>
     </ExperimentPanel>
   );
 }
@@ -115,11 +115,11 @@ const PROC_STATES = ["생성", "준비", "실행", "대기", "종료"] as const;
 type ProcState = (typeof PROC_STATES)[number];
 
 const PROC_EVENTS = [
-  { name: "승인", from: "생성", to: "준비", why: "생성 상태에서만 준비 큐에 들어간다." },
-  { name: "디스패치", from: "준비", to: "실행", why: "스케줄러는 준비 상태의 프로세스만 CPU에 올린다. 대기 중이면 기다리던 일이 먼저 끝나야 한다." },
+  { name: "승인", from: "생성", to: "준비", why: "승인은 생성 상태의 프로세스만 준비 상태로 바꾼다." },
+  { name: "디스패치", from: "준비", to: "실행", why: "스케줄러는 준비 상태의 프로세스에만 CPU를 할당한다. 대기 상태의 프로세스는 기다리던 I/O가 먼저 완료되어야 한다." },
   { name: "타이머 인터럽트", from: "실행", to: "준비", why: "CPU에서 실행 중인 프로세스만 할당 시간이 끝나 준비 상태로 돌아간다." },
   { name: "I/O 요청", from: "실행", to: "대기", why: "I/O를 요청하는 코드는 실행 중인 프로세스만 실행할 수 있다." },
-  { name: "I/O 완료", from: "대기", to: "준비", why: "I/O를 기다리던 프로세스에만 완료 알림이 의미가 있다. 완료되면 실행이 아니라 준비 상태로 간다." },
+  { name: "I/O 완료", from: "대기", to: "준비", why: "I/O 완료는 대기 상태의 프로세스만 준비 상태로 바꾼다. 완료되어도 바로 실행 상태가 되지는 않는다." },
   { name: "종료(exit)", from: "실행", to: "종료", why: "exit를 호출하려면 CPU에서 실행 중이어야 한다." },
 ] as const;
 
@@ -144,7 +144,7 @@ export function ProcessStatesExperiment() {
   const [state, setState] = useState<ProcState>("생성");
   const [log, setLog] = useState<string[]>([]);
   const [lastEvent, setLastEvent] = useState<string | null>(null);
-  const [message, setMessage] = useState("승인을 눌러 프로세스를 준비 큐에 넣으십시오.");
+  const [message, setMessage] = useState("승인 버튼을 눌러 프로세스를 준비 큐에 추가하십시오.");
 
   const fire = (event: (typeof PROC_EVENTS)[number]) => {
     if (event.from !== state) {
@@ -155,18 +155,18 @@ export function ProcessStatesExperiment() {
     setState(event.to);
     setLastEvent(event.name);
     setLog((prev) => [...prev, `${event.from}→${event.to}`].slice(-8));
-    setMessage(event.to === "종료" ? "프로세스가 끝났다. 처음부터 다시 시작할 수 있다." : `${event.name}: ${event.from} → ${event.to}`);
+    setMessage(event.to === "종료" ? "프로세스가 종료되었다. 처음부터 버튼을 누르면 다시 시작한다." : `${event.name}: ${event.from} → ${event.to}`);
   };
   const reset = () => {
     setState("생성");
     setLog([]);
     setLastEvent(null);
-    setMessage("승인을 눌러 프로세스를 준비 큐에 넣으십시오.");
+    setMessage("승인 버튼을 눌러 프로세스를 준비 큐에 추가하십시오.");
   };
 
   return (
     <DiagramFrame
-      title="프로세스 다섯 상태와 전이"
+      title="프로세스의 다섯 상태와 전이"
       viewBox="0 0 540 214"
       minWidth={420}
       interactive
@@ -191,7 +191,7 @@ export function ProcessStatesExperiment() {
           <Measurements values={[["현재 상태", state], ["지나온 전이", log.length ? log.join(", ") : "없음"]]} />
         </div>
       }
-      caption="사건 단추를 눌러 상태를 옮긴다. 지금 상태에서 일어날 수 없는 사건을 누르면 이유를 보여 준다. 실행 상태로 가는 길은 준비 상태에서 디스패치되는 것 하나뿐이다."
+      caption="사건 버튼을 누르면 프로세스의 상태가 바뀐다. 현재 상태에서 일어날 수 없는 사건을 누르면 이유가 표시된다. 실행 상태가 되는 경우는 준비 상태에서 CPU를 할당받는 디스패치뿐이다."
     >
       <defs>
         <marker id="os-state-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -307,7 +307,7 @@ export function CpuSchedulingExperiment() {
           </div>
         </div>
       }
-      caption="문맥 교환 비용은 0으로 두었다. 조건이 같으면 준비 큐에 먼저 들어온 프로세스를 고르고, RR에서 할당 시간을 다 쓴 프로세스는 같은 시각에 도착한 프로세스 뒤에 줄을 선다."
+      caption="간트 차트의 가로축은 시간이고, 막대는 그 시간에 실행된 프로세스다. 문맥 교환 비용은 0으로 가정했다. 조건이 같으면 준비 큐에 먼저 추가된 프로세스를 선택한다. RR에서 할당 시간을 다 쓴 프로세스는 같은 시각에 도착한 프로세스 다음에 추가된다."
     >
       {slices.map((s) => {
         const w = x(s.end) - x(s.start);
@@ -360,12 +360,12 @@ export function RaceInterleavingExperiment() {
           ["A의 레지스터", reg(at?.regA)],
           ["B의 레지스터", reg(at?.regB)],
           ["메모리의 counter", String(at?.counter ?? 0)],
-          ["최종 결과", finished ? (at!.counter === 2 ? "2 (올바름)" : `${at!.counter} (증가 하나가 사라짐)`) : "진행 중"],
+          ["최종 결과", finished ? (at!.counter === 2 ? "2 (올바름)" : `${at!.counter} (증가 1회가 누락됨)`) : "진행 중"],
         ]}
       />
       <div className="overflow-x-auto">
         <table className="w-full text-center font-mono text-xs tabular-nums">
-          <caption className="sr-only">단계별 레지스터와 공유 변수</caption>
+          <caption className="sr-only">단계별 레지스터와 공유 변수 값</caption>
           <thead>
             <tr className={rowClass}>
               <th scope="col" className={thClass}>단계</th>
@@ -394,7 +394,7 @@ export function RaceInterleavingExperiment() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-muted">진행하지 않은 단계는 명령만 보인다. LOAD는 counter를 레지스터로 읽고, ADD는 레지스터에 1을 더하고, STORE는 레지스터 값을 counter에 쓴다. 레지스터는 스레드마다 따로 있다.</p>
+      <p className="text-xs text-ink-muted">아직 실행하지 않은 단계에는 명령만 표시된다. LOAD는 counter의 값을 레지스터로 읽고, ADD는 레지스터 값에 1을 더하고, STORE는 레지스터 값을 counter에 저장한다. counter의 초깃값은 0이고, 레지스터는 스레드마다 따로 있다.</p>
     </ExperimentPanel>
   );
 }
@@ -424,7 +424,7 @@ export function PagingTranslationExperiment() {
 
   return (
     <ExperimentPanel
-      title="16비트 가상 주소를 페이지 번호와 오프셋으로 나누어 변환하기"
+      title="16비트 가상 주소를 페이지 번호와 오프셋으로 나누어 물리 주소로 변환"
       controls={
         <>
           <PresetButtons label="가상 주소 예" options={ADDRESS_PRESETS} value={address as (typeof ADDRESS_PRESETS)[number]} onChange={setAddress} formatLabel={(v) => hex(v, 4)} />
@@ -455,7 +455,7 @@ export function PagingTranslationExperiment() {
       />
       <div className="overflow-x-auto">
         <table className="w-full max-w-md text-center font-mono text-xs tabular-nums">
-          <caption className="mb-1 text-left font-sans text-xs text-ink-muted">페이지 테이블(지금 보는 페이지 둘레 다섯 줄)</caption>
+          <caption className="mb-1 text-left font-sans text-xs text-ink-muted">페이지 테이블(현재 페이지 주변의 항목 다섯 개)</caption>
           <thead>
             <tr className={rowClass}>
               <th scope="col" className={thClass}>페이지 번호</th>
@@ -476,8 +476,8 @@ export function PagingTranslationExperiment() {
       </div>
       <p className="text-xs text-ink-secondary">
         {present(vpn)
-          ? `물리 주소 = 프레임 ${frameOf(vpn)} × ${fmt(pageSize)} + 오프셋 ${fmt(offset)} = ${fmt(physical)}`
-          : `페이지 ${vpn}은(는) 존재 비트가 0이다. CPU는 주소를 만들지 못하고 페이지 폴트 예외를 일으켜 운영체제에 처리를 맡긴다.`}
+          ? `물리 주소 = 프레임 번호 ${frameOf(vpn)} × 페이지 크기 ${fmt(pageSize)} + 오프셋 ${fmt(offset)} = ${fmt(physical)}`
+          : `페이지 ${vpn}의 존재 비트가 0이다. CPU는 물리 주소를 계산하지 못하고 페이지 폴트 예외를 발생시키며, 운영체제가 이 예외를 처리한다.`}
       </p>
     </ExperimentPanel>
   );
@@ -504,7 +504,7 @@ export function PageReplacementExperiment() {
 
   return (
     <ExperimentPanel
-      title="참조열을 따라가며 보는 페이지 교체"
+      title="참조열에 따른 페이지 교체 과정"
       controls={
         <>
           <PresetButtons label="참조열" options={REFERENCE_NAMES} value={name} onChange={setName} />
@@ -517,12 +517,12 @@ export function PageReplacementExperiment() {
         values={[
           ["페이지 폴트", `${faults}회 / ${refs.length}회 참조`],
           ["폴트 비율", `${fmt((faults / refs.length) * 100, 1)}%`],
-          ["같은 프레임 수에서", REPLACE_ALGOS.map((a) => `${a} ${faultCount(simulateReplacement(refs, frames, a))}`).join(" · ")],
+          ["알고리즘별 폴트 수", REPLACE_ALGOS.map((a) => `${a} ${faultCount(simulateReplacement(refs, frames, a))}`).join(" · ")],
         ]}
       />
       <div className="overflow-x-auto">
         <table className="text-center font-mono text-xs tabular-nums">
-          <caption className="sr-only">참조할 때마다의 프레임 내용</caption>
+          <caption className="sr-only">참조마다 프레임에 있는 페이지</caption>
           <thead>
             <tr>
               <th scope="row" className={`${thClass} text-left`}>참조</th>
@@ -564,7 +564,7 @@ export function PageReplacementExperiment() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-ink-muted">주황 칸은 이번 참조에서 새로 들여온 페이지, 파란 숫자는 이미 메모리에 있던(적중) 페이지다.</p>
+      <p className="text-xs text-ink-muted">숫자는 페이지 번호다. 주황색 셀은 이번 참조에서 메모리로 읽어 온 페이지이고, 파란색 숫자는 이미 메모리에 있어 적중한 페이지다.</p>
     </ExperimentPanel>
   );
 }
@@ -608,7 +608,7 @@ export function DiskSchedulingExperiment() {
           />
         </div>
       }
-      caption="요청은 98, 183, 37, 122, 14, 124, 65, 67 순서로 도착했다. 위에서 아래로 갈수록 나중에 처리하는 요청이고, 가로로 길게 움직일수록 탐색 시간이 길다. 빈 원은 SCAN이 방향을 바꾸려고 들른 디스크 끝이다."
+      caption="요청은 98, 183, 37, 122, 14, 124, 65, 67번 실린더 순서로 도착했다. 가로 위치가 실린더 번호이며, 가장 안쪽을 0, 가장 바깥쪽을 199로 가정했다. 아래로 갈수록 나중에 처리한 요청이고, 가로 이동 거리가 길수록 탐색 시간이 길다. 빈 원과 처리 순서의 괄호는 SCAN에서 헤드가 방향을 바꾸는 디스크의 끝이다."
     >
       <line x1={x(0)} y1={28} x2={x(199)} y2={28} stroke={inkMuted} />
       {[0, 50, 100, 150, 199].map((t) => (

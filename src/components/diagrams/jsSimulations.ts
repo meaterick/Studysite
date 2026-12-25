@@ -126,26 +126,26 @@ export function recursionSteps(root: FileNode): RecursionStep[] {
     const frame = { name: node.name, sum: null as number | null };
     frames.push(frame);
     if (!node.children) {
-      mark(1, `totalSize(${node.name})을 불렀다. 파일이므로 안쪽을 부르지 않고 ${withNumber(node.size ?? 0, "을/를")} 돌려준다.`);
+      mark(1, `totalSize(${node.name}) 호출을 시작했다. 파일이므로 재귀 호출 없이 파일 크기 ${withNumber(node.size ?? 0, "을/를")} 반환한다.`);
       frames.pop();
       answers[node.name] = node.size ?? 0;
       return node.size ?? 0;
     }
     frame.sum = 0;
-    mark(2, `totalSize(${node.name})을 불렀다. 폴더이므로 이 부름만의 sum을 0으로 만든다.`);
+    mark(2, `totalSize(${node.name}) 호출을 시작했다. 폴더이므로 이 호출에서만 쓰는 변수 sum을 만들고 0을 대입한다.`);
     for (const child of node.children) {
       const answer = total(child);
       frame.sum += answer;
-      mark(4, `${child.name}의 답 ${withNumber(answer, "을/를")} ${node.name}의 sum에 더해 ${withNumber(frame.sum, "이/가")} 됐다.`);
+      mark(4, `${child.name}의 반환값 ${withNumber(answer, "을/를")} ${node.name}의 sum에 더했다. sum은 ${withNumber(frame.sum, "이/가")} 됐다.`);
     }
-    mark(5, `${node.name}의 항목을 모두 더했으므로 ${withNumber(frame.sum, "을/를")} 돌려준다.`);
+    mark(5, `${node.name} 폴더의 항목을 모두 더했으므로 합계 ${withNumber(frame.sum, "을/를")} 반환한다.`);
     frames.pop();
     answers[node.name] = frame.sum;
     return frame.sum;
   };
 
   const answer = total(root);
-  mark(6, `처음 부른 자리로 돌아왔다. 답은 ${answer}이다.`);
+  mark(6, `실행이 처음 호출한 위치로 돌아왔다. 전체 크기는 ${answer}이다.`);
   return steps;
 }
 

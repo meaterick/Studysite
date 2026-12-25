@@ -5,60 +5,60 @@ import type { JsErrorInfo } from "./jsJob";
 
 type Explain = (m: RegExpMatchArray) => string;
 
-const missingName = (m: RegExpMatchArray) => `아직 만들지 않은 이름입니다: ${m[1]}. 철자가 맞는지, 이 줄보다 먼저 만들었는지 확인하십시오.`;
+const missingName = (m: RegExpMatchArray) => `선언하지 않은 이름입니다: ${m[1]}. 철자가 맞는지, 이 줄보다 먼저 선언했는지 확인하십시오.`;
 const emptyValue = (kind: string, property?: string) =>
   `${kind}에서 ${property ? `${property} 속성을 ` : "속성을 "}읽거나 바꾸려 했습니다. 점(.) 앞의 값이 비어 있지 않은지, 함수라면 return이 있는지, 요소라면 선택자가 맞는지 확인하십시오.`;
 
 /** "오류 종류: 메시지"를 앞에서부터 맞춰 보고 처음 맞는 설명을 쓴다. */
 const RULES: [RegExp, Explain][] = [
   // JSON (실행 중에 나는 SyntaxError)
-  [/^SyntaxError: .*(?:in JSON|JSON input|valid JSON|JSON\.parse|JSON Parse error)/, () => "올바른 JSON이 아닌 글을 JSON으로 읽으려 했습니다. JSON은 이름과 문자열을 큰따옴표로 감싸고, 마지막 값 뒤에 쉼표를 두지 않습니다."],
+  [/^SyntaxError: .*(?:in JSON|JSON input|valid JSON|JSON\.parse|JSON Parse error)/, () => "올바른 JSON이 아닌 문자열을 JSON으로 읽으려고 했습니다. JSON은 이름과 문자열을 큰따옴표로 감싸고, 마지막 값 뒤에 쉼표를 두지 않습니다."],
   // 문법 오류
   [/^SyntaxError: (?:Unexpected end of input|expected expression, got end of script|missing \} (?:after|in)|Unexpected end of script)/, () => "코드가 끝났는데 닫지 않은 괄호나 따옴표가 있습니다."],
-  [/^SyntaxError: (?:missing \) after argument list|Expected '\)')/, () => "함수를 부르는 괄호 안에 쉼표가 빠졌거나 닫는 괄호 )가 없습니다."],
+  [/^SyntaxError: (?:missing \) after argument list|Expected '\)')/, () => "함수를 호출하는 괄호 안에 쉼표가 빠졌거나 닫는 괄호 )가 없습니다."],
   [/^SyntaxError: (?:missing \) |Expected '\(')/, () => "조건을 감싸는 괄호 ( )가 맞지 않습니다."],
-  [/^SyntaxError: (?:Invalid or unexpected token|.*literal not terminated|.*unescaped line break|Unexpected EOF|Unterminated)/, () => "닫지 않은 따옴표가 있거나 쓸 수 없는 글자가 있습니다."],
-  [/^SyntaxError: (?:Identifier '(.+?)' has already been declared|redeclaration of \w+ (\S+)|Cannot declare .*?twice: '(.+?)')/, (m) => `같은 이름을 두 번 만들었습니다: ${m[1] ?? m[2] ?? m[3]}. 값을 바꾸려는 것이면 앞의 let이나 const를 지우십시오.`],
-  [/^SyntaxError: (?:Missing initializer in const|missing = in const|const declared variable)/, () => "const로 만든 변수에는 처음부터 값을 넣어야 합니다."],
-  [/^SyntaxError: (?:Invalid left-hand side in assignment|invalid assignment left-hand side|Left side of assignment)/, () => "= 왼쪽에는 값을 담을 이름을 적습니다. 같은지 비교하려면 ===를 씁니다."],
+  [/^SyntaxError: (?:Invalid or unexpected token|.*literal not terminated|.*unescaped line break|Unexpected EOF|Unterminated)/, () => "닫지 않은 따옴표가 있거나 쓸 수 없는 문자가 있습니다."],
+  [/^SyntaxError: (?:Identifier '(.+?)' has already been declared|redeclaration of \w+ (\S+)|Cannot declare .*?twice: '(.+?)')/, (m) => `같은 이름을 두 번 선언했습니다: ${m[1] ?? m[2] ?? m[3]}. 값을 변경하려는 것이면 앞의 let이나 const를 지우십시오.`],
+  [/^SyntaxError: (?:Missing initializer in const|missing = in const|const declared variable)/, () => "const로 변수를 선언할 때는 값을 함께 지정해야 합니다."],
+  [/^SyntaxError: (?:Invalid left-hand side in assignment|invalid assignment left-hand side|Left side of assignment)/, () => "= 왼쪽에는 값을 저장할 변수의 이름을 씁니다. 같은지 비교하려면 ===를 씁니다."],
   [/^SyntaxError: await is only valid/, () => "await는 async 함수 안에서만 쓸 수 있습니다. 바깥 함수 앞에 async를 붙이십시오."],
   [/^SyntaxError: (?:Cannot use import statement|Unexpected token 'export'|import declarations|export declarations)/, () => "이 실행 환경은 파일 하나로 실행하므로 import와 export를 쓰지 않습니다."],
   [/^SyntaxError: (?:Function statements require a function name|function statement requires a name)/, () => "function 뒤에 함수 이름이 필요합니다."],
-  [/^SyntaxError: (?:Unexpected (?:strict mode )?reserved word|.*is a reserved identifier|.*reserved word)/, () => "JavaScript가 이미 쓰는 단어라 이름으로 쓸 수 없습니다."],
+  [/^SyntaxError: (?:Unexpected (?:strict mode )?reserved word|.*is a reserved identifier|.*reserved word)/, () => "JavaScript의 문법에 쓰이는 단어이므로 이름으로 쓸 수 없습니다."],
   [/^SyntaxError: Invalid regular expression/, () => "정규식의 괄호나 기호가 맞지 않습니다."],
   [/^SyntaxError: (?:Unexpected (?:token|identifier|string|number|template)|unexpected token|missing |expected )/, () => "이 줄이나 바로 앞줄에 빠지거나 남는 괄호, 쉼표, 따옴표가 없는지 확인하십시오."],
   // 이름
   [/^ReferenceError: (.+?) is not defined/, missingName],
   [/^ReferenceError: Can't find variable: (.+)/, missingName],
-  [/^ReferenceError: (?:Cannot access '(.+?)' before initialization|can't access lexical declaration '(.+?)' before|Cannot access uninitialized variable)/, (m) => `let이나 const로 만들기 전에 그 이름을 썼습니다${m[1] ?? m[2] ? `: ${m[1] ?? m[2]}` : ""}. 만드는 줄을 앞으로 옮기십시오.`],
+  [/^ReferenceError: (?:Cannot access '(.+?)' before initialization|can't access lexical declaration '(.+?)' before|Cannot access uninitialized variable)/, (m) => `let이나 const로 선언하기 전에 그 이름을 사용했습니다${m[1] ?? m[2] ? `: ${m[1] ?? m[2]}` : ""}. 선언하는 줄을 앞으로 옮기십시오.`],
   // 빈 값
   [/^TypeError: Cannot (?:read|set) propert(?:ies|y) of (undefined|null)(?: \((?:reading|setting) '(.+?)'\))?/, (m) => emptyValue(m[1], m[2])],
   [/^TypeError: can't access property "(.+?)", .* is (undefined|null)/, (m) => emptyValue(m[2], m[1])],
   [/^TypeError: (undefined|null) is not an object/, (m) => emptyValue(m[1])],
-  [/^TypeError: (?:Cannot destructure|.*cannot be destructured|Cannot convert undefined or null to object|can't convert (?:undefined|null) to object)/, () => "비어 있는 값(undefined나 null)에서 속성을 꺼내려 했습니다. 넘긴 값이 있는지 확인하십시오."],
+  [/^TypeError: (?:Cannot destructure|.*cannot be destructured|Cannot convert undefined or null to object|can't convert (?:undefined|null) to object)/, () => "비어 있는 값(undefined나 null)에서 속성을 읽으려고 했습니다. 전달한 값이 있는지 확인하십시오."],
   // 자료형
-  [/^TypeError: (?:.*[.\s])?addEventListener is not a function/, () => "요소가 아닌 값에 이벤트를 붙였습니다. querySelectorAll의 결과라면 요소마다 붙여야 합니다."],
+  [/^TypeError: (?:.*[.\s])?addEventListener is not a function/, () => "요소가 아닌 값에 이벤트 리스너를 등록했습니다. querySelectorAll의 결과라면 요소마다 등록해야 합니다."],
   [/^TypeError: (.+?) is not a function/, (m) => `함수가 아닌 값 뒤에 괄호 ( )를 붙였습니다: ${m[1]}. 철자와 자료형을 확인하십시오.`],
-  [/^TypeError: (?:Assignment to constant variable|invalid assignment to const|Attempted to assign to readonly)/, () => "const로 만든 변수에는 다른 값을 다시 넣을 수 없습니다. 바꿔야 하는 값이면 let으로 만드십시오."],
-  [/^TypeError: (.+?) is not (?:iterable|async iterable)/, (m) => `하나씩 꺼낼 수 없는 값입니다: ${m[1]}. 배열이 들어 있어야 하는 자리인지 확인하십시오.`],
-  [/^TypeError: Result of the Symbol\.iterator method is not an object|^TypeError: \[Symbol\.iterator\]\(\) returned a non-object value/, () => "[Symbol.iterator]가 반복자를 돌려주지 않았습니다. next 메서드가 있는 객체를 돌려주어야 합니다."],
-  [/^TypeError: (?:Iterator result .*is not an object|iterator\.next\(\) returned a non-object value)/, () => "next가 객체를 돌려주지 않았습니다. { value: 값, done: false }나 { value: undefined, done: true } 모양으로 돌려주어야 합니다."],
-  [/^TypeError: Cannot assign to read only property .* of string /, () => "글(문자열)의 한 글자만 바꿀 수는 없습니다. slice와 +로 바뀐 글을 새로 만드십시오."],
-  [/^TypeError: (?:Cannot assign to read only property|Cannot add property|Cannot delete property|.*read-only|.*not extensible)/, () => "바꿀 수 없게 고정한(freeze) 객체를 바꾸려 했습니다. 바뀐 내용을 담은 새 객체를 만드십시오."],
-  [/^TypeError: Reduce of empty array|^TypeError: reduce of empty array/, () => "빈 배열에 reduce를 쓰면서 시작값을 주지 않았습니다. 두 번째 인자로 시작값을 넘기십시오."],
-  [/^TypeError: (?:Converting circular structure|cyclic object value|JSON\.stringify cannot serialize)/, () => "자기 자신을 담고 있는 객체는 JSON으로 바꿀 수 없습니다."],
+  [/^TypeError: (?:Assignment to constant variable|invalid assignment to const|Attempted to assign to readonly)/, () => "const로 선언한 변수에는 다른 값을 대입할 수 없습니다. 변경해야 하는 값이면 let으로 선언하십시오."],
+  [/^TypeError: (.+?) is not (?:iterable|async iterable)/, (m) => `원소를 하나씩 읽을 수 없는 값입니다: ${m[1]}. 배열이 있어야 하는 위치인지 확인하십시오.`],
+  [/^TypeError: Result of the Symbol\.iterator method is not an object|^TypeError: \[Symbol\.iterator\]\(\) returned a non-object value/, () => "[Symbol.iterator]가 반복자를 반환하지 않았습니다. next 메서드가 있는 객체를 반환해야 합니다."],
+  [/^TypeError: (?:Iterator result .*is not an object|iterator\.next\(\) returned a non-object value)/, () => "next가 객체를 반환하지 않았습니다. { value: 값, done: false }나 { value: undefined, done: true } 형식으로 반환해야 합니다."],
+  [/^TypeError: Cannot assign to read only property .* of string /, () => "문자열의 문자 하나만 변경할 수는 없습니다. slice와 +로 새 문자열을 만드십시오."],
+  [/^TypeError: (?:Cannot assign to read only property|Cannot add property|Cannot delete property|.*read-only|.*not extensible)/, () => "Object.freeze로 변경하지 못하게 한 객체를 변경하려고 했습니다. 변경한 내용으로 새 객체를 만드십시오."],
+  [/^TypeError: Reduce of empty array|^TypeError: reduce of empty array/, () => "빈 배열에 reduce를 사용하면서 초깃값을 지정하지 않았습니다. 두 번째 인자로 초깃값을 전달하십시오."],
+  [/^TypeError: (?:Converting circular structure|cyclic object value|JSON\.stringify cannot serialize)/, () => "자기 자신을 속성으로 가진 객체는 JSON으로 변환할 수 없습니다."],
   [/^TypeError: Class constructor/, () => "클래스로 객체를 만들 때는 앞에 new를 붙입니다."],
-  [/^ReferenceError: (?:Must call super|must call super)/, () => "extends로 이어받은 클래스의 constructor는 this를 쓰기 전에 super()를 불러야 합니다."],
-  [/^TypeError: Request with GET\/HEAD/, () => "GET 요청에는 본문을 실을 수 없습니다. method를 확인하십시오."],
+  [/^ReferenceError: (?:Must call super|must call super)/, () => "extends로 상속받은 클래스의 constructor에서는 this를 사용하기 전에 super()를 호출해야 합니다."],
+  [/^TypeError: Request with GET\/HEAD/, () => "GET 요청에는 본문을 포함할 수 없습니다. method를 확인하십시오."],
   [/^TypeError: (?:Failed to fetch|NetworkError|Load failed)/, () => "서버에 연결하지 못했습니다."],
   // DOM
-  [/^TypeError: .*(?:parameter 1 is not of type 'Node'|does not implement interface Node|must be an instance of Node)/, () => "요소가 있어야 하는 자리에 다른 값을 넘겼습니다. 글을 넣으려면 append나 textContent를 쓰십시오."],
-  [/^SyntaxError: .*(?:not a valid selector|did not match the expected pattern)/, () => "CSS 선택자의 형식이 맞지 않습니다. 클래스는 .이름, id는 #이름으로 적습니다."],
+  [/^TypeError: .*(?:parameter 1 is not of type 'Node'|does not implement interface Node|must be an instance of Node)/, () => "요소를 전달해야 하는 위치에 다른 값을 전달했습니다. 텍스트를 추가하려면 append나 textContent를 사용하십시오."],
+  [/^SyntaxError: .*(?:not a valid selector|did not match the expected pattern)/, () => "CSS 선택자의 형식이 맞지 않습니다. 클래스는 .이름, id는 #이름으로 씁니다."],
   // 범위와 시간
-  [/^(?:RangeError: Maximum call stack|InternalError: too much recursion)/, () => "함수가 자기 자신을 끝없이 부릅니다. 멈추는 조건이 있는지 확인하십시오."],
-  [/^RangeError: (?:Invalid|invalid) array length/, () => "배열의 길이로 쓸 수 없는 값이거나, 배열이 너무 길어졌습니다. 끝나지 않는 반복에서 항목을 넣고 있지 않은지 확인하십시오."],
-  [/^RangeError: (Map|Set) maximum size exceeded/, (m) => `${m[1]}에 담을 수 있는 수를 넘었습니다. 끝나지 않는 반복에서 항목을 넣고 있지 않은지 확인하십시오.`],
-  [/^(?:RangeError: Invalid string length|InternalError: allocation size overflow)/, () => "글이 너무 길어졌습니다. 끝나지 않는 반복에서 글을 이어 붙이고 있지 않은지 확인하십시오."],
+  [/^(?:RangeError: Maximum call stack|InternalError: too much recursion)/, () => "함수가 자기 자신을 끝없이 호출합니다. 종료 조건이 있는지 확인하십시오."],
+  [/^RangeError: (?:Invalid|invalid) array length/, () => "배열의 길이로 쓸 수 없는 값이거나, 배열이 너무 길어졌습니다. 끝나지 않는 반복에서 항목을 추가하고 있지 않은지 확인하십시오."],
+  [/^RangeError: (Map|Set) maximum size exceeded/, (m) => `${m[1]}에 저장할 수 있는 개수를 넘었습니다. 끝나지 않는 반복에서 항목을 추가하고 있지 않은지 확인하십시오.`],
+  [/^(?:RangeError: Invalid string length|InternalError: allocation size overflow)/, () => "문자열이 너무 길어졌습니다. 끝나지 않는 반복에서 문자열을 연결하고 있지 않은지 확인하십시오."],
   [/^AbortError|^TimeoutError/, () => "요청이 끝나기 전에 취소되었습니다."],
 ];
 

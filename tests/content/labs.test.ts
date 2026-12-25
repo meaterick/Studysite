@@ -179,7 +179,7 @@ test("mistakes that appear with several files are explained in Korean", () => {
 
 test("asking malloc for a count instead of bytes is explained", () => {
   const note = explainCDiagnostic({ severity: "warning", file: "", line: 0, message: "allocation of insufficient size '3' for type 'int' with size '4'", source: "", notes: [] }) ?? "";
-  assert.match(note, /^3바이트를 받는데 'int' 하나의 크기가 4바이트입니다\..*sizeof\(int\)$/);
+  assert.match(note, /^3바이트를 할당했는데 'int' 하나의 크기가 4바이트입니다\..*sizeof\(int\)$/);
 });
 
 test("every cell of a C project is a file, and its tests see the project's headers", () => {

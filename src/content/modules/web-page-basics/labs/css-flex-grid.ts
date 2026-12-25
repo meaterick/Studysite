@@ -6,29 +6,38 @@ export default defineExercises([
     lang: "css",
     title: "Flexbox로 메뉴 막대 만들기",
     prompt: md`
-상점의 메뉴 막대를 한 줄로 만듭니다. 화면 폭은 700px 안팎이라고 가정합니다.
+상점 페이지의 위쪽에 놓을 메뉴 막대를 Flexbox로 배치하는 CSS를 작성합니다. HTML은 이미 작성되어 있으며 고치지 않습니다. \`.bar\` 안에는 상점 이름(\`.name\`), 메뉴 목록(\`.menu\`), 로그인 버튼(\`.login\`)이 차례로 있습니다. 화면의 너비는 700px 이상이라고 가정합니다.
 
-- 상점 이름, 메뉴, 로그인 버튼이 한 줄에 놓이고 **세로로 가운데**가 맞습니다.
-- 상점 이름과 메뉴의 간격은 \`24px\`입니다.
-- 메뉴 항목(\`.menu\`의 \`li\`)도 한 줄에 놓이고 간격은 \`16px\`입니다. 목록의 점은 보이지 않습니다.
-- 로그인 버튼은 막대의 **오른쪽 끝**(안쪽 여백 \`16px\` 안)에 붙습니다.
+**규칙**
+
+1. 상점 이름, 메뉴 목록, 로그인 버튼을 한 줄에 놓고 **세로 방향의 가운데**에 맞춥니다.
+2. 상점 이름과 메뉴 목록의 간격은 \`24px\`입니다.
+3. 메뉴 항목(\`.menu\`의 \`li\`)도 한 줄에 놓고, 항목 사이의 간격은 \`16px\`로 합니다.
+4. 메뉴 항목 앞의 점을 없앱니다. 목록에 \`list-style: none\`을 지정하면 점이 표시되지 않습니다.
+5. 로그인 버튼은 너비를 바꾸지 않고 막대의 **오른쪽 끝**에 놓습니다. 막대의 안쪽 여백이 \`16px\`이므로, 버튼과 막대의 오른쪽 끝 사이의 거리는 \`16px\`입니다.
+
+**결과의 예**
+
+\`\`\`text
+예제 상점    새 상품  할인  고객 센터                    [로그인]
+\`\`\`
 `,
     starter: css`
 .bar {
   padding: 16px;
   background: whitesmoke;
-  /* TODO: 자식을 한 줄로 놓고 세로로 맞춥니다. */
+  /* TODO: 자식을 한 줄에 놓고, 세로 방향의 가운데에 맞추고, 간격을 정합니다. */
 }
 
 .menu {
   margin: 0;
   padding: 0;
-  /* TODO: 항목을 한 줄로 놓고 점을 없앱니다. */
+  /* TODO: 항목을 한 줄에 놓고, 간격을 정하고, 점을 없앱니다. */
 }
 
 .login {
   height: 48px;
-  /* TODO: 오른쪽 끝으로 보냅니다. */
+  /* TODO: 막대의 오른쪽 끝에 놓습니다. */
 }
 `,
     page: {
@@ -43,17 +52,17 @@ export default defineExercises([
 </header>`,
     },
     tests: js`
-// 요소가 막대의 높이만큼 늘어나도 글의 위치로 확인한다.
+// 요소가 막대의 높이만큼 늘어나도 텍스트의 위치로 확인한다.
 const middle = (selector) => { const range = document.createRange(); range.selectNodeContents($(selector)); const b = range.getBoundingClientRect(); return (b.top + b.bottom) / 2; };
 
-test("한 줄에 놓이고 세로로 가운데가 맞는다", async () => {
+test("상점 이름, 메뉴, 버튼: 한 줄에 놓이고 세로 방향의 가운데에 맞는다", async () => {
   await resize(700);
   const bar = box(".bar");
   for (const target of [".name", ".menu", ".login"]) near(middle(target), (bar.top + bar.bottom) / 2, 1.5, target + "의 세로 위치를 확인하십시오.");
   ok(box(".menu").left >= box(".name").right, "메뉴가 상점 이름의 오른쪽에 놓여야 합니다.");
 });
 
-test("상점 이름과 메뉴의 간격은 24px", async () => {
+test("상점 이름과 메뉴의 간격은 24px이다", async () => {
   await resize(700);
   near(box(".menu").left - box(".name").right, 24, 1);
 });
@@ -70,18 +79,18 @@ test("목록의 점이 보이지 않는다", () => {
   ok(css(".menu", "list-style-type") === "none" || css(".menu li", "display") !== "list-item", "목록의 점을 없애십시오.");
 });
 
-test("로그인 버튼: 폭이 바뀌어도 오른쪽 끝에 있다", async () => {
+test("로그인 버튼: 화면의 너비가 바뀌어도 오른쪽 끝에 있다", async () => {
   for (const width of [700, 900]) {
     await resize(width);
-    near(box(".bar").right - box(".login").right, 16, 1, "화면 폭이 " + width + "px일 때 오른쪽에 남은 거리를 확인하십시오.");
+    near(box(".bar").right - box(".login").right, 16, 1, "화면의 너비가 " + width + "px일 때 버튼과 막대의 오른쪽 끝 사이의 거리를 확인하십시오.");
   }
-  ok(box(".login").width < 150, "버튼이 늘어났습니다. 버튼의 너비는 그대로 두고 위치만 옮깁니다.");
+  ok(box(".login").width < 150, "버튼의 너비가 늘어났습니다. 너비는 그대로 두고 위치만 바꾸십시오.");
 });
 `,
     hints: [
-      "배치할 부모가 두 개입니다. `.bar`는 세 덩어리를, `.menu`는 항목 세 개를 한 줄로 놓습니다. 둘 다 `display: flex`가 필요합니다.",
-      "`align-items`의 기본값은 `stretch`라서 상점 이름의 글자가 위에 붙어 보입니다. 가운데로 맞추는 값을 따로 적어야 합니다.",
-      "`.bar { display: flex; align-items: center; gap: 24px; }`, `.menu { display: flex; gap: 16px; list-style: none; }`, `.login { margin-left: auto; }`를 더합니다.",
+      "먼저 배치할 부모 요소를 찾습니다. `.bar`의 자식은 상점 이름, 메뉴 목록, 버튼이고, `.menu`의 자식은 메뉴 항목 세 개입니다. `display: flex`는 지정한 요소의 자식만 나열하므로 두 부모에 각각 지정합니다.",
+      "`align-items`를 지정하지 않으면 자식이 막대의 높이만큼 늘어나고, 텍스트는 늘어난 요소의 위쪽에 표시됩니다. 그래서 가운데에 맞추는 값을 지정해야 합니다. 버튼을 오른쪽 끝에 놓을 때 `justify-content: space-between`을 쓰면 상점 이름과 메뉴의 간격도 벌어집니다. 버튼의 왼쪽 여백만 바꾸는 방법을 사용합니다.",
+      "`.bar`에는 `display: flex;`, `align-items: center;`, `gap: 24px;`을 추가합니다. `.menu`에는 `display: flex;`, `gap: 16px;`, `list-style: none;`을 추가합니다. `.login`에는 `margin-left: auto;`를 추가합니다.",
     ],
     solution: css`
 .bar {
@@ -109,21 +118,31 @@ test("로그인 버튼: 폭이 바뀌어도 오른쪽 끝에 있다", async () =
   {
     key: "ex2",
     lang: "css",
-    title: "Grid로 옆 단과 상품 목록 놓기",
+    title: "Grid로 사이드바와 상품 목록 배치하기",
     prompt: md`
-페이지의 틀과 상품 목록을 Grid로 놓습니다.
+상품 페이지를 Grid로 배치하는 CSS를 작성합니다. HTML은 이미 작성되어 있으며 고치지 않습니다. \`.page\` 안에는 사이드바(\`aside\`)와 상품 목록(\`.items\`)이 있고, \`.items\` 안에는 상품 여섯 개가 있습니다.
 
-- \`.page\`: 왼쪽 열은 \`180px\`, 오른쪽 열은 나머지 전부입니다. 두 열의 간격은 \`20px\`입니다.
-- \`.items\`: 한 칸이 \`140px\`보다 좁아지지 않는 만큼 열을 만들고, 남는 너비는 똑같이 나눕니다. 간격은 \`12px\`입니다.
-- 화면 폭이 달라져도 미디어 쿼리 없이 상품의 열 수가 바뀌어야 합니다.
+**규칙**
+
+1. \`.page\`를 두 열로 나눕니다. 왼쪽 열은 \`180px\`, 오른쪽 열은 나머지 전부이며, 두 열의 간격은 \`20px\`입니다.
+2. \`.items\`에는 너비가 \`140px\` 이상인 열을 들어가는 수만큼 만듭니다. 남는 너비는 모든 열에 똑같이 나누고, 간격은 \`12px\`로 합니다.
+3. 상품 목록의 열 수를 숫자로 정하지 않습니다. 화면의 너비가 달라지면 열의 수도 바뀌어야 합니다.
+
+**결과의 예**
+
+| 화면의 너비 | 상품 목록의 너비 | 열의 수 |
+| --- | --- | --- |
+| 640px | 440px | 2 |
+| 800px | 600px | 4 |
+| 1100px | 900px | 6 |
 `,
     starter: css`
-/* TODO: 두 열로 나눕니다. */
+/* TODO: 사이드바와 상품 목록을 두 열로 나누고, 간격을 정합니다. */
 .page {
 
 }
 
-/* TODO: 폭에 맞는 수만큼 열을 만듭니다. */
+/* TODO: 너비에 들어가는 수만큼 열을 만들고, 간격을 정합니다. */
 .items {
 
 }
@@ -156,32 +175,32 @@ test("page: 왼쪽 열은 180px, 간격은 20px", async () => {
 
 test("page: 오른쪽 열이 나머지를 모두 쓴다", async () => {
   await resize(800);
-  near(box("main").right, 800, 1, "본문의 오른쪽 끝을 확인하십시오.");
+  near(box("main").right, 800, 1, "상품 목록의 오른쪽 끝이 화면의 오른쪽 끝과 같은지 확인하십시오.");
 });
 
-test("items: 본문이 600px이면 네 열이다", async () => {
+test("items: 상품 목록의 너비가 600px이면 네 열이다", async () => {
   await resize(800);
   equal(columns().length, 4, "(600 + 12) / (140 + 12) = 4.02…이므로 네 열이어야 합니다.");
 });
 
-test("items: 칸의 너비가 모두 같고 간격은 12px이다", async () => {
+test("items: 열의 너비가 모두 같고 간격은 12px이다", async () => {
   await resize(800);
   const row = columns();
-  for (const cell of row) near(cell.width, 141, 0.6, "한 칸은 (600 - 3 × 12) / 4 = 141px이어야 합니다.");
+  for (const cell of row) near(cell.width, 141, 0.6, "한 열은 (600 - 3 × 12) / 4 = 141px이어야 합니다.");
   near(row[1].left - row[0].right, 12, 0.6);
 });
 
-test("items: 폭이 바뀌면 열의 수도 바뀐다", async () => {
+test("items: 화면의 너비가 바뀌면 열의 수도 바뀐다", async () => {
   await resize(640);
-  equal(columns().length, 2, "본문이 440px이면 (440 + 12) / 152 = 2.97…이므로 두 열이어야 합니다.");
+  equal(columns().length, 2, "상품 목록의 너비가 440px이면 (440 + 12) / 152 = 2.97…이므로 두 열이어야 합니다.");
   await resize(1100);
-  equal(columns().length, 6, "본문이 900px이면 여섯 상품이 한 줄에 들어갑니다.");
+  equal(columns().length, 6, "상품 목록의 너비가 900px이면 여섯 열이므로 상품 여섯 개가 한 줄에 놓여야 합니다.");
 });
 `,
     hints: [
-      "틀은 열의 너비를 정확히 알고 있고, 목록은 열의 수를 모릅니다. `grid-template-columns`에 적는 방법이 서로 다릅니다.",
-      "`repeat(4, 1fr)`은 폭이 바뀌어도 늘 네 열입니다. 숫자 대신 `auto-fill`을 쓰고 칸의 최소 너비를 `minmax()`로 적습니다.",
-      "`.page`에는 `grid-template-columns: 180px 1fr;`, `.items`에는 `grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));`을 씁니다. 둘 다 `display: grid`와 `gap`이 필요합니다.",
+      "먼저 `.page`와 `.items`에 모두 `display: grid`를 지정합니다. 그다음 `grid-template-columns`의 값을 정합니다. `.page`는 열이 두 개로 정해져 있으므로 두 열의 너비를 차례로 지정합니다. `.items`는 열의 수가 정해져 있지 않으므로 열의 최소 너비를 지정하고, 열의 수는 브라우저가 계산하게 합니다.",
+      "`repeat(4, 1fr)`은 화면의 너비가 바뀌어도 항상 네 열입니다. 숫자 대신 `auto-fill`을 쓰고, 열의 최소 너비는 `minmax()`의 첫째 값으로 지정합니다.",
+      "`.page`에는 `grid-template-columns: 180px 1fr;`과 `gap: 20px;`을 추가합니다. `.items`에는 `grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));`과 `gap: 12px;`을 추가합니다. 두 규칙에 모두 `display: grid;`가 있어야 합니다.",
     ],
     solution: css`
 .page {

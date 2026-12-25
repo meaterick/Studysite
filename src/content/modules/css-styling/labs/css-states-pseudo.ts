@@ -7,17 +7,27 @@ export default defineExercises([
     lang: "css",
     title: "버튼의 네 가지 상태",
     prompt: md`
-버튼의 상태를 모양으로 드러냅니다.
+버튼 두 개의 모양을 상태별로 지정하는 CSS를 작성합니다. HTML은 이미 작성되어 있습니다. 두 버튼의 클래스는 모두 \`button\`이고, "품절" 버튼은 \`disabled\` 속성이 있어 누를 수 없습니다.
 
-- 마우스를 올리면(\`:hover\`) 바탕이 \`#1e40af\`가 됩니다.
-- 누르는 동안(\`:active\`) 바탕이 \`#172554\`가 됩니다. 마우스를 올린 채로 누를 때도 이 색이 보여야 합니다.
-- 키보드로 초점을 옮기면(\`:focus-visible\`) \`3px\` 두께의 \`orange\` 테두리(\`outline\`)가 버튼에서 \`2px\` 떨어져 보입니다.
-- 누를 수 없는 버튼(\`:disabled\`)은 바탕이 \`lightgray\`이고, 마우스를 올려도 그대로입니다.
+**규칙**
+
+1. 마우스를 올리면(\`:hover\`) 배경색이 \`#1e40af\`가 됩니다.
+2. 누르는 동안(\`:active\`) 배경색이 \`#172554\`가 됩니다. 마우스를 올린 채로 누를 때도 이 색이 보여야 합니다.
+3. 키보드로 초점을 옮기면(\`:focus-visible\`) 버튼 바깥에 \`outline\`이 보입니다. 두께는 \`3px\`, 선의 종류는 \`solid\`, 색은 \`orange\`이고 버튼에서 \`2px\` 떨어져 있습니다.
+4. 누를 수 없는 버튼(\`:disabled\`)은 배경색이 \`lightgray\`입니다. 마우스를 올려도 바뀌지 않습니다.
+5. 시작 코드의 \`.button:focus { outline: none; }\`은 초점 표시를 없애는 규칙이므로 삭제합니다.
+
+**결과의 예**
+
+- 평소의 "주문하기": 배경색은 \`#1d4ed8\`이고 \`outline\`은 보이지 않습니다.
+- 마우스를 올린 "주문하기": 배경색은 \`#1e40af\`입니다.
+- 마우스를 올린 채로 누르는 "주문하기": 배경색은 \`#172554\`입니다.
+- 마우스를 올린 "품절": 배경색은 \`lightgray\`입니다.
 `,
     starter: css`
 .button { padding: 10px 16px; border: 0; background: #1d4ed8; color: white; }
 
-/* TODO: 상태마다 모양을 정합니다. 아래 줄은 지웁니다. */
+/* TODO: 상태마다 규칙을 작성합니다. 초점 표시를 없애는 아래 규칙은 삭제합니다. */
 .button:focus { outline: none; }
 `,
     page: {
@@ -30,41 +40,41 @@ export default defineExercises([
 ${COLORS}
 const background = (id) => css(id, "background-color");
 
-test("평소: 바탕은 그대로다", () => {
-  sameColor(background("#on"), "#1d4ed8", "아무 상태도 아닐 때의 바탕입니다.");
+test("평소: 배경색이 그대로다", () => {
+  sameColor(background("#on"), "#1d4ed8", "마우스를 올리거나 누르지 않았을 때의 배경색입니다.");
 });
 
-test("마우스를 올리면 진해진다", async () => {
+test("마우스를 올림: 배경색이 #1e40af로 바뀐다", async () => {
   await pretend(":hover", "#on");
-  sameColor(background("#on"), "#1e40af", "마우스를 올렸을 때의 바탕입니다.");
+  sameColor(background("#on"), "#1e40af", "마우스를 올렸을 때의 배경색입니다.");
 });
 
-test("올린 채로 누르면 더 진해진다", async () => {
+test("마우스를 올린 채로 누름: 배경색이 #172554로 바뀐다", async () => {
   await pretend(":hover", "#on");
   await pretend(":active", "#on");
-  sameColor(background("#on"), "#172554", "마우스를 올린 채로 누르는 동안의 바탕입니다. 뒤에 적은 규칙이 이깁니다.");
+  sameColor(background("#on"), "#172554", "마우스를 올린 채로 누르는 동안의 배경색입니다. 명시도가 같으면 뒤에 작성한 규칙이 우선 적용됩니다.");
 });
 
-test("키보드 초점: 떨어진 주황색 테두리가 보인다", async () => {
+test("키보드 초점: 버튼 바깥에 주황색 outline이 보인다", async () => {
   await pretend(":focus-visible", "#on");
-  equal([css("#on", "outline-style"), css("#on", "outline-width"), css("#on", "outline-offset")], ["solid", "3px", "2px"], "초점을 옮겼을 때의 outline입니다. 차례로 종류, 두께, 떨어진 거리입니다.");
-  sameColor(css("#on", "outline-color"), "orange", "초점 테두리의 색입니다.");
+  equal([css("#on", "outline-style"), css("#on", "outline-width"), css("#on", "outline-offset")], ["solid", "3px", "2px"], "키보드로 초점을 옮겼을 때의 outline입니다. 차례로 선의 종류, 두께, 버튼과의 거리입니다.");
+  sameColor(css("#on", "outline-color"), "orange", "키보드로 초점을 옮겼을 때의 outline 색입니다.");
 });
 
-test("평소에는 초점 테두리가 보이지 않는다", () => {
-  equal(css("#on", "outline-style"), "none", "초점이 없을 때의 outline 종류입니다.");
+test("평소: outline이 보이지 않는다", () => {
+  equal(css("#on", "outline-style"), "none", "초점이 없을 때 outline의 선 종류입니다.");
 });
 
-test("누를 수 없는 버튼: 회색이고 마우스를 올려도 그대로다", async () => {
-  sameColor(background("#off"), "lightgray", "누를 수 없는 버튼의 바탕입니다.");
+test("누를 수 없는 버튼: 배경색이 회색이고 마우스를 올려도 그대로다", async () => {
+  sameColor(background("#off"), "lightgray", "누를 수 없는 버튼의 배경색입니다.");
   await pretend(":hover", "#off");
-  sameColor(background("#off"), "lightgray", "누를 수 없는 버튼에 마우스를 올렸을 때의 바탕입니다.");
+  sameColor(background("#off"), "lightgray", "누를 수 없는 버튼에 마우스를 올렸을 때의 배경색입니다.");
 });
 `,
     hints: [
-      "네 상태를 각각 규칙으로 적습니다. 두 상태가 함께 맞을 때 어느 규칙이 이겨야 하는지 생각해 순서를 정합니다.",
-      "`:hover`와 `:active`, `:disabled`는 우선순위가 같습니다. 뒤에 적은 것이 이기므로 `:hover`, `:active`, `:disabled`의 순서로 적거나 `:not(:disabled)`를 붙입니다.",
-      "`.button:hover { background: #1e40af; }`, `.button:active { background: #172554; }`, `.button:disabled { background: lightgray; }`, `.button:focus-visible { outline: 3px solid orange; outline-offset: 2px; }`의 순서로 적습니다.",
+      "먼저 시작 코드의 `.button:focus` 규칙을 삭제합니다. 그다음 `:hover`, `:active`, `:focus-visible`, `:disabled`의 규칙을 하나씩 작성합니다. 마지막으로 두 조건이 동시에 맞는 경우를 확인합니다. 마우스를 올린 채로 누를 때와 \"품절\" 버튼에 마우스를 올렸을 때 어느 규칙이 적용되어야 하는지에 따라 순서를 정합니다.",
+      "`.button:hover`, `.button:active`, `.button:disabled`는 명시도가 같으므로 뒤에 작성한 규칙이 우선 적용됩니다. 그래서 `:hover`, `:active`, `:disabled`의 순서로 작성합니다. `:not(:disabled)`를 쓰려면 `:hover`와 `:active` 규칙에 모두 붙입니다. `:hover`에만 붙이면 `:hover` 규칙의 명시도가 높아져 누르는 동안의 배경색이 보이지 않습니다.",
+      "마우스를 올린 상태는 `.button:hover { background: #1e40af; }`로 작성합니다. 그 뒤에 누르는 상태를 `.button:active { background: #172554; }`로 작성합니다. 그 뒤에 누를 수 없는 상태를 `.button:disabled { background: lightgray; }`로 작성합니다. 초점은 `.button:focus-visible { outline: 3px solid orange; outline-offset: 2px; }`로 작성합니다.",
     ],
     solution: css`
 .button { padding: 10px 16px; border: 0; background: #1d4ed8; color: white; }
@@ -78,23 +88,33 @@ test("누를 수 없는 버튼: 회색이고 마우스를 올려도 그대로다
   {
     key: "ex2",
     lang: "css",
-    title: "고른 항목과 줄무늬 목록",
+    title: "선택한 배송 방법과 주문 목록 꾸미기",
     prompt: md`
-HTML은 바꾸지 않고 선택자만으로 꾸밉니다.
+배송 방법, 진행 단계, 주문 목록의 모양을 CSS로 지정합니다. HTML은 이미 작성되어 있으므로 클래스를 추가하지 않고 선택자만으로 요소를 선택합니다.
 
-- **배송 방법**: 라디오 단추를 고르면 그 이름표(\`.option\`)의 테두리가 \`royalblue\`가 됩니다.
-- **진행 단계**: 목록의 번호를 지우고 \`1단계\`, \`2단계\`처럼 \`::before\`에 셈한 글을 넣습니다.
-- **주문 목록**: 제목(\`h2\`) 아래의 주문(\`.order\`)만 세어 **짝수 번째** 주문의 바탕을 \`whitesmoke\`로 칠합니다. 주문 사이에는 \`1px\` 선을 긋되 마지막 주문의 아래에는 긋지 않습니다.
+**규칙**
+
+1. **배송 방법**: 라디오 버튼을 선택하면 그 버튼이 들어 있는 레이블(\`.option\`)의 테두리 색이 \`royalblue\`가 됩니다. 선택하지 않은 레이블의 테두리 색은 \`lightgray\`입니다.
+2. **진행 단계**: 목록(\`.steps\`)의 기본 번호를 없애고, 카운터로 센 번호를 항목 앞에 표시합니다. 목록에서 카운터를 0으로 정하고 \`li\`마다 1을 더합니다. \`::before\`의 \`content\`에는 카운터의 값과 문자열 \`"단계 "\`를 이어서 작성합니다.
+3. **주문의 배경색**: 제목(\`h2\`)은 세지 않고 주문(\`.order\`)만 세어 **짝수 번째** 주문의 배경색을 \`whitesmoke\`로 지정합니다.
+4. **주문 사이의 선**: 주문과 주문 사이에 두께가 \`1px\`인 선을 표시합니다. 첫 주문의 위와 마지막 주문의 아래에는 선이 없습니다.
+
+**결과의 예**
+
+- "빠른 배송"을 선택하면 "빠른 배송" 레이블의 테두리만 \`royalblue\`입니다.
+- 진행 단계는 "1단계 주문", "2단계 포장", "3단계 배송"으로 표시됩니다.
+- 배경색이 \`whitesmoke\`인 주문은 "유리컵"과 "찻잔"입니다.
+- 선은 "머그컵", "유리컵", "접시"의 아래에 하나씩 보입니다.
 `,
     starter: css`
 .option { display: block; border: 2px solid lightgray; padding: 8px; margin-bottom: 8px; }
 .order { padding: 8px; }
 
-/* TODO: 고른 항목의 테두리를 바꿉니다. */
+/* TODO: 선택한 라디오 버튼이 들어 있는 .option의 테두리 색을 바꿉니다. */
 
-/* TODO: 단계를 셉니다. */
+/* TODO: 기본 번호를 없애고 카운터로 "1단계", "2단계"를 표시합니다. */
 
-/* TODO: 짝수 번째 주문의 바탕과 사이의 선을 정합니다. */
+/* TODO: 아래 두 규칙은 제목까지 세고, 마지막 주문에도 선을 표시합니다. 선택자를 고칩니다. */
 .order:nth-child(even) { background: whitesmoke; }
 .order { border-bottom: 1px solid lightgray; }
 `,
@@ -122,46 +142,46 @@ HTML은 바꾸지 않고 선택자만으로 꾸밉니다.
 ${COLORS}
 const border = (id) => css(id, "border-top-color");
 
-test("배송 방법: 고른 이름표만 파란 테두리다", async () => {
+test("배송 방법: 선택한 레이블의 테두리만 파란색이다", async () => {
   await click("#fast input");
-  sameColor(border("#fast"), "royalblue", "빠른 배송을 골랐을 때 그 이름표의 테두리입니다.");
-  sameColor(border("#slow"), "lightgray", "고르지 않은 이름표의 테두리입니다.");
+  sameColor(border("#fast"), "royalblue", "빠른 배송을 선택했을 때 빠른 배송 레이블의 테두리 색입니다.");
+  sameColor(border("#slow"), "lightgray", "선택하지 않은 레이블의 테두리 색입니다.");
   await click("#slow input");
-  sameColor(border("#fast"), "lightgray", "보통 배송으로 바꾼 뒤 빠른 배송의 테두리입니다.");
-  sameColor(border("#slow"), "royalblue", "보통 배송으로 바꾼 뒤 그 이름표의 테두리입니다.");
+  sameColor(border("#fast"), "lightgray", "보통 배송으로 바꾼 뒤 빠른 배송 레이블의 테두리 색입니다.");
+  sameColor(border("#slow"), "royalblue", "보통 배송으로 바꾼 뒤 보통 배송 레이블의 테두리 색입니다.");
 });
 
-test("진행 단계: 항목마다 1을 더해 센다", () => {
+test("진행 단계: 항목마다 카운터에 1을 더한다", () => {
   const items = $$(".steps li");
   const name = getComputedStyle(items[0]).counterIncrement.split(" ")[0];
-  ok(name && name !== "none", "li에 counter-increment가 없습니다.");
-  equal(items.map((li) => getComputedStyle(li).counterIncrement), items.map(() => name + " 1"), "항목마다 더하는 수입니다.");
-  ok(getComputedStyle($(".steps")).counterReset.startsWith(name + " 0"), "목록에서 " + name + "을(를) 0으로 두는 counter-reset이 필요합니다.");
+  ok(name && name !== "none", ".steps의 li에 counter-increment가 없습니다.");
+  equal(items.map((li) => getComputedStyle(li).counterIncrement), items.map(() => name + " 1"), "항목마다 카운터에 더하는 수입니다.");
+  ok(getComputedStyle($(".steps")).counterReset.startsWith(name + " 0"), "목록(.steps)에 카운터 " + name + "을(를) 0으로 정하는 counter-reset이 필요합니다.");
 });
 
-test("진행 단계: 셈한 수를 글 앞에 보여 준다", () => {
+test("진행 단계: 카운터의 값을 항목 앞에 표시한다", () => {
   const content = getComputedStyle($(".steps li"), "::before").content;
-  ok(/^counter\([\w-]+\) "단계\s*"$/.test(content), '::before의 content는 셈한 수와 "단계 "를 이어 적습니다. 지금 값: ' + content);
-  equal(getComputedStyle($(".steps li")).listStyleType, "none", "목록에 원래 있던 번호는 지웁니다.");
+  ok(/^counter\([\w-]+\) "단계\s*"$/.test(content), '::before의 content에는 counter()와 "단계 "를 이어서 작성합니다. 지금 값: ' + content);
+  equal(getComputedStyle($(".steps li")).listStyleType, "none", "목록의 기본 번호는 list-style: none으로 없앱니다.");
 });
 
-test("주문 목록: 주문만 세어 짝수 번째에 바탕을 칠한다", () => {
+test("주문 목록: 주문만 세어 짝수 번째의 배경색을 바꾼다", () => {
   const filled = $$(".order").filter((el) => rgb(getComputedStyle(el).backgroundColor).join() === rgb("whitesmoke").join() && getComputedStyle(el).backgroundColor !== "rgba(0, 0, 0, 0)");
-  equal(filled.map(text), ["유리컵", "찻잔"], "바탕이 칠해진 주문입니다. 제목은 세지 않습니다.");
+  equal(filled.map(text), ["유리컵", "찻잔"], "배경색이 whitesmoke인 주문입니다. 제목은 세지 않습니다.");
 });
 
-test("주문 목록: 사이에만 선이 있다", () => {
+test("주문 목록: 주문 사이에만 선이 있다", () => {
   const list = $$(".order");
   const thick = (el, side) => (el ? parseFloat(css(el, "border-" + side + "-width")) : 0);
   const line = (i) => thick(list[i], "bottom") + thick(list[i + 1], "top");
   equal(list.map((_, i) => line(i)), [1, 1, 1, 0], "주문마다 아래에 보이는 선의 두께(px)입니다.");
-  equal(thick(list[0], "top"), 0, "첫 주문 위의 선 두께");
+  equal(thick(list[0], "top"), 0, "첫 주문의 위에 보이는 선의 두께(px)입니다.");
 });
 `,
     hints: [
-      "세 부분을 따로 풉니다. 첫째는 안쪽의 상태로 바깥을 고르고, 둘째는 세는 이름을 정하고, 셋째는 무엇을 세는지 정합니다.",
-      "`:nth-child(even)`은 `h2`까지 셉니다. 주문만 세려면 괄호 안에 `of`를 씁니다. 마지막 주문의 선은 `:not(:last-child)`로 뺍니다.",
-      "`.option:has(:checked)`, `.steps { counter-reset: step; list-style: none; }`, `.steps li { counter-increment: step; }`, `.steps li::before { content: counter(step) \"단계 \"; }`, `.order:nth-child(even of .order)`를 씁니다.",
+      "네 규칙을 하나씩 작성하고 결과를 확인합니다. 배송 방법에는 안쪽 요소의 상태로 바깥 요소를 선택하는 의사 클래스를 씁니다. 진행 단계에서는 카운터의 이름을 먼저 정하고, 0으로 정할 요소와 1을 더할 요소를 나눕니다. 주문 목록에서는 `:nth-child()`가 어떤 요소까지 세는지 확인합니다.",
+      "`.order:nth-child(even)`은 `h2`까지 세므로 머그컵과 접시가 선택됩니다. 주문만 세려면 `even` 뒤에 `of .order`를 추가합니다. 마지막 주문을 제외하려면 선을 지정하는 선택자에 `:not(:last-child)`를 붙입니다. `counter-reset`은 `li`가 아니라 `.steps`에 작성합니다. `li`에 작성하면 항목마다 0으로 돌아가 모두 \"1단계\"로 표시됩니다.",
+      "배송 방법은 `.option:has(:checked) { border-color: royalblue; }`로 작성합니다.\n\n진행 단계의 목록은 `.steps { counter-reset: step; list-style: none; }`으로 작성합니다. 항목은 `.steps li { counter-increment: step; }`으로 작성합니다. 항목 앞의 번호는 `.steps li::before { content: counter(step) \"단계 \"; }`로 작성합니다.\n\n주문의 배경색은 선택자를 `.order:nth-child(even of .order)`로 바꿉니다. 주문 사이의 선은 선택자를 `.order:not(:last-child)`로 바꿉니다.",
     ],
     solution: css`
 .option { display: block; border: 2px solid lightgray; padding: 8px; margin-bottom: 8px; }

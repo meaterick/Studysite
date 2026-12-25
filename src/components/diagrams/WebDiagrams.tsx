@@ -26,9 +26,9 @@ export function WebDomTreeDiagram() {
   const edge = (x1: number, y1: number, x2: number, y2: number) => <line key={`${x1}-${x2}-${y1}`} x1={x1} y1={y1 + 26} x2={x2} y2={y2} stroke={inkSecondary} strokeWidth="1.3" />;
   return (
     <DiagramFrame
-      title="HTML 글과 DOM 트리"
+      title="HTML 문서와 DOM 트리"
       viewBox="0 0 640 226"
-      caption="브라우저는 HTML 글을 읽어 요소가 부모와 자식으로 이어진 트리를 만든다. 실선은 요소, 점선은 글자다. 줄바꿈과 빈칸도 글자로 들어가지만 그림에서는 뺐다."
+      caption="브라우저는 HTML 문서를 읽고 요소를 부모와 자식 관계로 연결한 DOM 트리를 만든다. 실선으로 그린 것은 요소, 점선으로 그린 것은 텍스트다. 줄바꿈과 공백도 텍스트로 트리에 포함되지만 그림에서는 생략했다."
     >
       <Arrowhead id="web-dom-arr" color={colors.orange} />
       <rect x="10" y="26" width="206" height="172" rx="8" fill={card2Bg} />
@@ -63,10 +63,10 @@ export function WebStateFlowDiagram() {
     <DiagramFrame
       title="이벤트 → 상태 → 화면"
       viewBox="0 0 640 178"
-      caption="이벤트 처리 코드는 상태만 바꾼다. 화면은 언제나 상태에서 다시 그린다. 화면에서 값을 읽어 다른 화면을 고치는 길은 없다."
+      caption="이벤트를 처리하는 코드는 상태만 바꾼다. 화면은 항상 상태를 기준으로 다시 그린다. 화면에 표시된 값을 읽어 화면의 다른 부분을 고치지 않는다."
     >
       <Arrowhead id="web-flow-arr" color={colors.orange} />
-      <Box x={16} y={36} w={168} h={62} label="이벤트" sub="누르기, 입력, 응답 도착" stroke={colors.blue} />
+      <Box x={16} y={36} w={168} h={62} label="이벤트" sub="클릭, 입력, 서버 응답" stroke={colors.blue} />
       <Box x={236} y={36} w={168} h={62} label="상태" sub="{ todos, filter }" stroke={colors.orange} />
       <Box x={456} y={36} w={168} h={62} label="화면" sub="render(state)" stroke={colors.aqua} />
       <line x1="184" y1="67" x2="230" y2="67" stroke={colors.orange} strokeWidth="2.2" markerEnd="url(#web-flow-arr)" />
@@ -74,7 +74,7 @@ export function WebStateFlowDiagram() {
       <text x="207" y="28" textAnchor="middle" fontSize="11" fill={inkSecondary}>바꾼다</text>
       <text x="427" y="28" textAnchor="middle" fontSize="11" fill={inkSecondary}>그린다</text>
       <path d="M 540 98 L 540 142 L 100 142 L 100 104" fill="none" stroke={inkMuted} strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#web-flow-arr)" />
-      <text x="320" y="162" textAnchor="middle" fontSize="11" fill={inkSecondary}>사용자가 새 화면을 보고 다시 누른다</text>
+      <text x="320" y="162" textAnchor="middle" fontSize="11" fill={inkSecondary}>사용자가 새 화면을 보고 다시 조작한다</text>
     </DiagramFrame>
   );
 }

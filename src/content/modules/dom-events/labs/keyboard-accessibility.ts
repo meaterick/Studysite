@@ -6,27 +6,42 @@ export default defineExercises([
     lang: "javascript",
     title: "Escape로 닫히는 메뉴",
     prompt: md`
-버튼으로 열고 닫는 메뉴를 완성합니다. HTML은 이미 알맞게 적혀 있습니다.
+'내 정보' 버튼으로 열고 닫는 메뉴의 동작을 완성합니다. HTML과 CSS는 완성되어 있으므로 JavaScript만 작성합니다.
 
-- 버튼을 누르면 메뉴(\`#menu\`)가 열리고, 다시 누르면 닫힙니다. 숨길 때는 \`hidden\`을 씁니다.
-- 버튼의 \`aria-expanded\`가 화면과 함께 바뀝니다.
-- 메뉴를 열면 **첫 링크로 초점**이 갑니다.
-- 메뉴가 열려 있을 때 \`Escape\`를 누르면 닫히고 **초점이 버튼으로 돌아옵니다.**
-- 메뉴의 바깥을 누르면 닫힙니다. 이때는 초점을 옮기지 않습니다.
+**화면의 요소**
+
+- \`#open\`: 메뉴를 열고 닫는 버튼입니다. 처음에는 \`aria-expanded="false"\`입니다.
+- \`#menu\`: 링크 세 개가 있는 목록입니다. 처음에는 \`hidden\`이 지정되어 보이지 않습니다.
+- 버튼과 메뉴는 모두 \`<nav>\` 요소 안에 있습니다. 이 실습에서 메뉴의 바깥은 \`<nav>\`의 바깥을 뜻합니다.
+
+**완성할 함수**: \`setOpen(open)\`은 \`open\`이 \`true\`이면 메뉴를 표시하고 \`false\`이면 숨깁니다. 반환하는 값은 없습니다.
+
+**규칙**
+
+1. 버튼을 누르면 메뉴가 열리고, 다시 누르면 닫힙니다. 숨길 때는 \`hidden\`을 사용합니다.
+2. 버튼의 \`aria-expanded\`를 메뉴와 함께 바꿉니다. 열려 있으면 \`"true"\`, 닫혀 있으면 \`"false"\`입니다.
+3. 메뉴를 열면 메뉴의 첫 링크로 초점을 옮깁니다.
+4. 메뉴가 열려 있을 때 \`Escape\`를 누르면 메뉴를 닫고 초점을 버튼으로 옮깁니다. 닫혀 있을 때는 초점을 옮기지 않습니다.
+5. 메뉴의 바깥을 누르면 메뉴를 닫습니다. 이때는 초점을 옮기지 않습니다.
+
+**동작의 예**
+
+- 버튼을 누르면 메뉴가 보이고 초점이 '주문 내역' 링크로 이동합니다.
+- 이어서 \`Escape\`를 누르면 메뉴가 숨겨지고 초점이 '내 정보' 버튼으로 이동합니다.
 `,
     starter: js`
 const button = document.querySelector("#open");
 const menu = document.querySelector("#menu");
 
 function setOpen(open) {
-  // TODO: 메뉴와 aria-expanded를 함께 바꿉니다.
+  // TODO: open이 true이면 메뉴를 표시하고 false이면 숨깁니다. aria-expanded도 함께 바꿉니다.
 }
 
 button.addEventListener("click", () => {
-  // TODO: 열려 있으면 닫고, 닫혀 있으면 열어 첫 링크로 초점을 옮깁니다.
+  // TODO: 열려 있으면 닫습니다. 닫혀 있으면 열고 첫 링크로 초점을 옮깁니다.
 });
 
-// TODO: document에 keydown과 click을 등록합니다.
+// TODO: document에 keydown(Escape 키)과 click(메뉴의 바깥) 이벤트 리스너를 등록합니다.
 `,
     page: {
       html: `<nav>
@@ -57,7 +72,7 @@ test("버튼으로 열고 닫는다", async () => {
 
 test("열면 첫 링크로 초점이 간다", async () => {
   await click("#open");
-  equal(focused(), "주문 내역", "초점이 있는 요소입니다.");
+  equal(focused(), "주문 내역", "메뉴를 연 뒤 초점이 있는 요소입니다.");
 });
 
 test("Escape로 닫으면 초점이 버튼으로 돌아온다", async () => {
@@ -67,14 +82,14 @@ test("Escape로 닫으면 초점이 버튼으로 돌아온다", async () => {
   equal(focused(), "open", "초점이 있는 요소의 id입니다.");
 });
 
-test("닫혀 있을 때의 Escape는 초점을 건드리지 않는다", async () => {
+test("닫혀 있을 때 Escape를 누르면 초점을 옮기지 않는다", async () => {
   document.activeElement?.blur();
   await press("body", "Escape");
   ok(document.activeElement.id !== "open", "메뉴가 닫혀 있는데 초점이 버튼으로 옮겨졌습니다.");
-  equal(state(), [false, "false"]);
+  equal(state(), [false, "false"], "닫혀 있을 때 Escape를 누른 뒤 [메뉴가 보이는가, aria-expanded]입니다.");
 });
 
-test("바깥을 누르면 닫힌다", async () => {
+test("메뉴의 바깥을 누르면 닫힌다", async () => {
   await click("#open");
   await click("#outside");
   equal(state(), [false, "false"], "본문을 누른 뒤 [메뉴가 보이는가, aria-expanded]입니다.");
@@ -83,13 +98,13 @@ test("바깥을 누르면 닫힌다", async () => {
 test("메뉴 안을 누르면 닫히지 않는다", async () => {
   await click("#open");
   await click("#menu li");
-  equal(state(), [true, "true"], "메뉴 안의 빈 곳을 누른 뒤입니다.");
+  equal(state(), [true, "true"], "메뉴 안에서 링크가 아닌 부분을 누른 뒤 [메뉴가 보이는가, aria-expanded]입니다.");
 });
 `,
     hints: [
-      "`setOpen(true)`와 `setOpen(false)`로 화면과 속성을 함께 바꾸는 것부터 완성합니다. 나머지는 모두 이 함수를 부르는 시점의 문제입니다.",
-      "버튼의 클릭도 `document`까지 올라갑니다. 바깥인지 확인할 때 버튼을 빼지 않으면 열자마자 닫힙니다. `nav` 전체를 안쪽으로 치면 간단합니다. 숨긴 요소에는 초점이 가지 않으므로 먼저 열고 나서 옮깁니다.",
-      "`menu.hidden = !open; button.setAttribute(\"aria-expanded\", open);`으로 바꿉니다. 바깥은 `if (!event.target.closest(\"nav\")) setOpen(false);`로, 키는 `if (event.key === \"Escape\" && !menu.hidden) { setOpen(false); button.focus(); }`로 처리합니다.",
+      "먼저 `setOpen`을 완성합니다. `menu.hidden`은 `open`의 반대 값이고, `aria-expanded`는 `open`과 같은 값입니다. 그다음 버튼 누르기, `Escape` 키, 바깥 누르기의 순서로 이벤트 리스너를 작성합니다. 세 리스너는 모두 `setOpen`을 호출합니다.",
+      "숨겨진 요소는 초점을 받지 않으므로 메뉴를 먼저 열고 초점을 옮깁니다. 버튼에서 발생한 `click` 이벤트는 `document`까지 전달됩니다. 버튼을 메뉴의 바깥으로 판정하면 메뉴가 열리자마자 닫힙니다. 그래서 누른 요소가 `nav` 안에 있는지 확인합니다. `event.target.closest(\"nav\")`는 누른 요소를 포함하는 `nav`를 찾고, 없으면 `null`을 반환합니다.",
+      "`setOpen`에는 `menu.hidden = !open;`과 `button.setAttribute(\"aria-expanded\", open);`을 작성합니다. 버튼의 리스너에서는 `const open = menu.hidden;`으로 열지 닫을지 정하고 `setOpen(open);`을 호출합니다. 이어서 `if (open) menu.querySelector(\"a\").focus();`를 실행합니다. `keydown`의 조건은 `event.key === \"Escape\" && !menu.hidden`입니다. 조건이 참이면 `setOpen(false);`와 `button.focus();`를 실행합니다. `click`에서는 `if (!event.target.closest(\"nav\")) setOpen(false);`를 실행합니다.",
     ],
     solution: js`
 const button = document.querySelector("#open");
@@ -121,15 +136,30 @@ document.addEventListener("click", (event) => {
   {
     key: "ex2",
     lang: "javascript",
-    title: "화살표로 옮기는 탭",
+    title: "화살표 키로 이동하는 탭 목록",
     prompt: md`
-탭 세 개를 키보드로도 쓸 수 있게 합니다. 고른 탭의 번호는 변수 \`now\`에 둡니다.
+상품 정보를 나누어 보여 주는 탭 세 개('설명', '후기', '배송')를 키보드로도 쓸 수 있게 완성합니다. HTML과 CSS는 완성되어 있으므로 JavaScript만 작성합니다.
 
-- 고른 탭은 \`aria-selected="true"\`, \`tabindex="0"\`이고 나머지는 \`"false"\`, \`"-1"\`입니다.
-- 고른 탭의 내용만 보입니다. 탭과 내용은 **순서가 같습니다**(첫째 \`.tab\`의 내용은 첫째 \`.panel\`).
-- 탭을 누르면 그 탭을 고릅니다.
-- 탭에서 오른쪽 화살표(\`ArrowRight\`)는 다음 탭, 왼쪽 화살표(\`ArrowLeft\`)는 이전 탭을 고르고 초점도 옮깁니다. 끝에서는 반대쪽 끝으로 갑니다.
-- \`Home\`은 첫 탭, \`End\`는 마지막 탭입니다. 다른 키는 그대로 둡니다.
+**화면의 요소**
+
+- \`.tabs\`: 탭 세 개를 포함하는 탭 목록입니다.
+- \`.tab\`: 탭입니다. 시작 코드가 세 개를 찾아 배열 \`tabs\`에 저장합니다.
+- \`.panel\`: 탭의 내용입니다. 배열 \`panels\`에 저장되어 있고 순서가 탭과 같습니다. 첫째 탭의 내용은 첫째 \`.panel\`입니다.
+
+**완성할 함수**: \`select(index)\`는 \`index\`번 탭을 선택합니다. 번호는 0부터 시작하고, 선택한 번호는 변수 \`now\`에 저장합니다. 반환하는 값은 없습니다.
+
+**규칙**
+
+1. 선택한 탭은 \`aria-selected="true"\`, \`tabindex="0"\`이고, 나머지 탭은 \`aria-selected="false"\`, \`tabindex="-1"\`입니다.
+2. 선택한 탭의 내용만 보이고 나머지 내용은 \`hidden\`으로 숨깁니다.
+3. 탭을 누르면 그 탭을 선택합니다.
+4. 오른쪽 화살표(\`ArrowRight\`)는 다음 탭을, 왼쪽 화살표(\`ArrowLeft\`)는 이전 탭을 선택하고 초점도 그 탭으로 옮깁니다. 마지막 탭의 다음은 첫 탭이고, 첫 탭의 이전은 마지막 탭입니다.
+5. \`Home\`은 첫 탭을, \`End\`는 마지막 탭을 선택하고 초점도 옮깁니다. 다른 키를 누르면 아무것도 바꾸지 않습니다.
+
+**동작의 예**
+
+- '설명' 탭(0번)에서 오른쪽 화살표를 누르면 '후기' 탭(1번)과 그 내용이 선택되고, 초점도 '후기' 탭으로 이동합니다.
+- '설명' 탭(0번)에서 왼쪽 화살표를 누르면 '배송' 탭(2번)이 선택됩니다.
 `,
     starter: js`
 const tabs = [...document.querySelectorAll(".tab")];
@@ -138,10 +168,10 @@ let now = 0;
 
 function select(index) {
   now = index;
-  // TODO: 탭마다 aria-selected와 tabindex를, 내용마다 hidden을 정합니다.
+  // TODO: 탭마다 aria-selected와 tabindex를, 내용마다 hidden을 지정합니다.
 }
 
-// TODO: .tabs에 click과 keydown을 등록합니다.
+// TODO: .tabs에 click과 keydown 이벤트 리스너를 등록합니다.
 
 select(0);
 `,
@@ -166,55 +196,55 @@ const chosen = () => $$(".tab").map((t) => t.getAttribute("aria-selected"));
 const order = () => $$(".tab").map((t) => t.getAttribute("tabindex"));
 const shown = () => $$(".panel").filter(visible).map((p) => p.id);
 
-test("처음에는 첫 탭이 골라져 있다", () => {
+test("처음에는 첫 탭이 선택되어 있다", () => {
   equal(chosen(), ["true", "false", "false"], "탭의 aria-selected입니다.");
   equal(order(), ["0", "-1", "-1"], "탭의 tabindex입니다.");
   equal(shown(), ["p1"], "보이는 내용의 id입니다.");
 });
 
-test("누르면 그 탭을 고른다", async () => {
+test("탭을 누르면 그 탭을 선택한다", async () => {
   await click("#t3");
   equal(chosen(), ["false", "false", "true"], "셋째 탭을 누른 뒤의 aria-selected입니다.");
   equal(order(), ["-1", "-1", "0"], "셋째 탭을 누른 뒤의 tabindex입니다.");
-  equal(shown(), ["p3"]);
+  equal(shown(), ["p3"], "셋째 탭을 누른 뒤 보이는 내용의 id입니다.");
 });
 
-test("오른쪽 화살표: 다음 탭으로 초점까지 옮긴다", async () => {
+test("오른쪽 화살표: 다음 탭을 선택하고 초점을 옮긴다", async () => {
   $("#t1").focus();
   await press("#t1", "ArrowRight");
-  equal(shown(), ["p2"], "오른쪽 화살표를 한 번 누른 뒤 보이는 내용입니다.");
+  equal(shown(), ["p2"], "첫 탭에서 오른쪽 화살표를 누른 뒤 보이는 내용의 id입니다.");
   equal(document.activeElement.id, "t2", "초점이 있는 요소의 id입니다.");
 });
 
-test("왼쪽 화살표: 이전 탭", async () => {
+test("왼쪽 화살표: 이전 탭을 선택한다", async () => {
   await click("#t3");
   await press("#t3", "ArrowLeft");
-  equal(shown(), ["p2"], "셋째 탭에서 왼쪽 화살표를 누른 뒤입니다.");
+  equal(shown(), ["p2"], "셋째 탭에서 왼쪽 화살표를 누른 뒤 보이는 내용의 id입니다.");
 });
 
-test("끝에서는 반대쪽 끝으로 간다", async () => {
+test("끝에서는 반대쪽 끝의 탭을 선택한다", async () => {
   await press("#t1", "ArrowLeft");
-  equal(shown(), ["p3"], "첫 탭에서 왼쪽 화살표를 누른 뒤입니다.");
+  equal(shown(), ["p3"], "첫 탭에서 왼쪽 화살표를 누른 뒤 보이는 내용의 id입니다.");
   await press("#t3", "ArrowRight");
-  equal(shown(), ["p1"], "마지막 탭에서 오른쪽 화살표를 누른 뒤입니다.");
+  equal(shown(), ["p1"], "마지막 탭에서 오른쪽 화살표를 누른 뒤 보이는 내용의 id입니다.");
 });
 
-test("Home과 End", async () => {
+test("Home은 첫 탭, End는 마지막 탭을 선택한다", async () => {
   await press("#t1", "End");
   equal([shown()[0], document.activeElement.id], ["p3", "t3"], "End를 누른 뒤 [보이는 내용, 초점]입니다.");
   await press("#t3", "Home");
   equal([shown()[0], document.activeElement.id], ["p1", "t1"], "Home을 누른 뒤 [보이는 내용, 초점]입니다.");
 });
 
-test("다른 키는 그대로 둔다", async () => {
+test("다른 키를 누르면 아무것도 바꾸지 않는다", async () => {
   await press("#t1", "a");
-  equal(shown(), ["p1"]);
+  equal(shown(), ["p1"], "첫 탭에서 a 키를 누른 뒤 보이는 내용의 id입니다.");
 });
 `,
     hints: [
-      "`select`를 먼저 완성하고 `select(2)`로 바꾸어 화면이 맞는지 봅니다. 그다음 누르기, 화살표의 차례로 붙입니다.",
-      "번호는 `forEach((tab, i) => …)`의 둘째 값으로 얻습니다. 왼쪽으로 옮길 때 -1이 되지 않도록 개수를 더한 뒤 나머지를 구합니다. 초점은 키로 옮길 때만 따로 줍니다. 누르면 브라우저가 스스로 옮깁니다.",
-      "키는 `const next = { ArrowRight: (now + 1) % tabs.length, ArrowLeft: (now - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];`로 정합니다. `if (next === undefined) return;` 다음에 `select(next); tabs[next].focus();`를 부릅니다.",
+      "`select`를 먼저 완성합니다. 시작 코드의 마지막 줄을 잠시 `select(2)`로 바꾸어 실행하고, 셋째 탭과 그 내용만 선택되는지 확인합니다. 맞으면 `select(0)`으로 되돌립니다. 그다음 `.tabs`에 `click`, `keydown`의 순서로 이벤트 리스너를 등록합니다.",
+      "`tabs.forEach((tab, i) => …)`에서 둘째 매개변수 `i`는 탭의 번호입니다. `i`가 `index`와 같은지에 따라 속성의 값을 정합니다. 왼쪽으로 이동할 때는 번호가 -1이 되지 않도록 개수를 더한 뒤 나머지를 구합니다. 화살표 키를 눌러도 브라우저는 탭의 초점을 옮기지 않으므로 `focus()`를 직접 호출합니다.",
+      "탭에는 `tab.setAttribute(\"aria-selected\", i === index);`와 `tab.tabIndex = i === index ? 0 : -1;`을 실행합니다. `조건 ? a : b`는 조건이 참이면 `a`, 거짓이면 `b`입니다. 내용에는 `panel.hidden = i !== index;`를 실행합니다. 누른 탭은 `event.target.closest(\".tab\")`으로 찾고, 번호는 `tabs.indexOf(tab)`으로 구합니다. 이동할 번호는 오른쪽이 `(now + 1) % tabs.length`, 왼쪽이 `(now - 1 + tabs.length) % tabs.length`입니다. `Home`은 0, `End`는 `tabs.length - 1`입니다. 번호를 `next`에 저장했다면 `select(next);`와 `tabs[next].focus();`를 실행합니다.",
     ],
     solution: js`
 const tabs = [...document.querySelectorAll(".tab")];
@@ -240,6 +270,7 @@ list.addEventListener("click", (event) => {
 });
 
 list.addEventListener("keydown", (event) => {
+  // 누른 키의 이름으로 이동할 번호를 찾습니다. 목록에 없는 키이면 undefined입니다.
   const next = {
     ArrowRight: (now + 1) % tabs.length,
     ArrowLeft: (now - 1 + tabs.length) % tabs.length,

@@ -73,16 +73,45 @@ print(ema_upscaled_filter([2048, 2050, 2050, 2050, 2050, 2050], shift=2))
   {
     key: "ex2",
     lang: "c",
-    title: "C로 ADC 값을 평균 내고 거르기",
+    title: "C로 ADC 값의 평균과 필터 출력 계산하기",
     prompt: md`
-12비트 ADC의 값을 실수 없이 정수만으로 처리하는 세 함수를 완성합니다. 기준 전압은 3300 mV입니다. 나눗셈은 모두 소수점 아래를 버립니다.
+12비트 ADC가 출력한 값을 처리하는 세 함수를 완성합니다. ADC가 전압을 변환해 출력한 0~4095의 정수를 코드(code)라 합니다. 기준 전압은 3300 mV입니다. 소수를 저장하는 자료형은 쓰지 않고 정수로만 계산합니다. C에서 정수끼리 나누면 소수점 아래를 버리므로 \`7 / 4\`는 1입니다.
 
-1. \`average_code(samples, count)\`: 표본 \`count\`개의 평균을 돌려줍니다. 12비트 값도 여러 개를 더하면 16비트를 넘으므로 합을 담을 변수의 크기를 정해야 합니다.
-2. \`adc_to_mv(code)\`: 코드 0~4095를 전압(mV)으로 바꿉니다. $\text{code} \times 3300 / 4096$입니다.
-3. \`ema_update(f, sample)\`: $\alpha = 1/4$인 지수 이동 평균의 새 출력을 돌려줍니다. \`f->acc\`에는 출력의 **4배**를 저장합니다.
-   - 첫 표본: \`acc\`를 표본의 4배로 정하고 \`started\`를 \`true\`로 바꿉니다.
-   - 그다음부터: \`acc\`에서 \`acc / 4\`를 빼고 표본을 더합니다.
-   - 돌려줄 값: \`(acc + 2) / 4\`
+| 함수 | 전달받는 값 | 반환하는 값 |
+| --- | --- | --- |
+| \`average_code(samples, count)\` | 표본이 저장된 배열, 표본의 개수 | 표본의 평균 |
+| \`adc_to_mv(code)\` | 코드 하나 | 전압(mV) |
+| \`ema_update(f, sample)\` | 필터의 상태가 저장된 주소, 새 표본 | 필터의 새 출력 |
+
+**배열(array)**은 같은 자료형의 값을 차례로 저장한 것이고, 저장된 값 하나를 **원소(element)**라 합니다. \`f\`가 가리키는 필터의 상태는 구조체 \`ema_t\`이며, 멤버는 두 개입니다. \`acc\`에는 필터 출력의 **4배**를 저장하고, \`started\`에는 첫 표본을 받았는지를 저장합니다.
+
+**규칙**
+
+1. \`average_code\`: 표본을 모두 더해 \`count\`로 나눕니다. 12비트 값도 여러 개를 더하면 16비트로 저장할 수 있는 최댓값 65535를 넘습니다. 합을 저장할 변수의 자료형을 이에 맞게 정합니다.
+2. \`adc_to_mv\`: $\text{code} \times 3300 / 4096$을 계산합니다. 코드가 2048이면 $2048 \times 3300 / 4096 = 1650$ mV입니다.
+3. \`ema_update\`: $\alpha = 1/4$인 지수 이동 평균을 계산합니다.
+   - 첫 표본이면 \`acc\`에 표본의 4배를 저장하고 \`started\`를 \`true\`로 바꿉니다.
+   - 그다음 표본부터는 \`acc\`에서 \`acc / 4\`를 빼고 표본을 더합니다.
+   - 두 경우 모두 \`(acc + 2) / 4\`를 반환합니다. 2를 더한 뒤 나누면 소수점 아래를 반올림한 값이 됩니다.
+
+\`acc\`에 4배를 저장하는 이유는 출력의 소수점 아래를 버리지 않고 다음 계산에 쓰기 위해서입니다. 표본 2048, 2054, 2042를 차례로 전달하면 다음과 같이 계산합니다.
+
+| 표본 | 새 \`acc\` | 반환값 |
+| ---: | --- | --- |
+| 2048 | $2048 \times 4 = 8192$ | $8194 / 4$에서 2048 |
+| 2054 | $8192 - 2048 + 2054 = 8198$ | $8200 / 4$에서 2050 |
+| 2042 | $8198 - 2049 + 2042 = 8191$ | $8193 / 4$에서 2048 |
+
+세 함수를 작성할 때 쓰는 C 표기는 다음과 같습니다.
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`samples[i]\` | 배열 \`samples\`의 \`i\`번 원소입니다. 번호는 0부터 시작합니다. |
+| \`for (size_t i = 0; i < count; i++) { … }\` | \`i\`를 0부터 \`count - 1\`까지 1씩 늘리며 중괄호 안의 문장을 반복합니다. \`size_t\`는 개수를 저장하는 부호 없는 정수 자료형입니다. |
+| \`f->acc\` | 주소 \`f\`에 저장된 구조체의 멤버 \`acc\`입니다. |
+| \`if (!f->started) { … } else { … }\` | \`started\`가 \`false\`이면 앞의 중괄호, \`true\`이면 \`else\` 뒤의 중괄호를 실행합니다. |
+
+\`main\`이 출력하는 괄호 안의 수는 올바른 결과입니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -92,21 +121,21 @@ print(ema_upscaled_filter([2048, 2050, 2050, 2050, 2050, 2050], shift=2))
 
 typedef struct {
     uint32_t acc;      // 필터 출력의 4배
-    bool started;      // 첫 표본을 받았는가
+    bool started;      // 첫 표본을 받았으면 true
 } ema_t;
 
 uint16_t average_code(const uint16_t *samples, size_t count) {
-    // TODO: 표본을 모두 더해 평균을 구합니다.
+    // TODO: 표본을 모두 더한 뒤 count로 나누어 반환합니다.
     return 0;
 }
 
 uint32_t adc_to_mv(uint16_t code) {
-    // TODO: 정수 나눗셈의 순서에 주의해 mV로 바꿉니다.
+    // TODO: 곱셈을 한 다음 나눗셈을 해 mV 단위의 전압을 반환합니다.
     return 0;
 }
 
 uint16_t ema_update(ema_t *f, uint16_t sample) {
-    // TODO: 첫 표본인지에 따라 acc를 갱신하고 새 출력을 돌려줍니다.
+    // TODO: 첫 표본인지 확인해 acc를 갱신하고 새 출력을 반환합니다.
     return 0;
 }
 
@@ -117,7 +146,7 @@ int main(void) {
 
     ema_t filter = {0};
     for (int i = 0; i < 6; i++) {
-        printf("%u ", ema_update(&filter, samples[i]));   // 2048 2050 2048 2049 2048 2049
+        printf("%u ", ema_update(&filter, samples[i]));   // 차례로 2048 2050 2048 2049 2048 2049
     }
     printf("\n");
     return 0;
@@ -131,10 +160,10 @@ TEST("average_code: {2048, 2050, 2046, 2052}의 평균은 2049") {
     CHECK_EQ(average_code(odd, 2), 2048, "average_code({2048, 2049}, 2) — 2048.5에서 소수점 아래를 버린 값");
 }
 
-TEST("average_code: 4000이 64개면 평균도 4000") {
+TEST("average_code: 표본 64개가 모두 4000이면 평균도 4000") {
     uint16_t v[64];
     for (int i = 0; i < 64; i++) v[i] = 4000;
-    CHECK_EQ(average_code(v, 64), 4000, "4000이 64개인 표본의 평균(합은 256000이라 16비트를 넘습니다)");
+    CHECK_EQ(average_code(v, 64), 4000, "모두 4000인 표본 64개의 평균(합 256000은 16비트 변수에 저장할 수 없습니다)");
 }
 
 TEST("adc_to_mv: 2048은 1650 mV, 4095는 3299 mV") {
@@ -145,27 +174,27 @@ TEST("adc_to_mv: 2048은 1650 mV, 4095는 3299 mV") {
 
 TEST("ema_update: 첫 출력은 첫 표본과 같다") {
     ema_t f = {0};
-    CHECK_EQ(ema_update(&f, 2048), 2048, "첫 ema_update(f, 2048)");
-    CHECK_EQ(f.acc, 8192, "첫 표본 2048을 받은 뒤의 acc");
+    CHECK_EQ(ema_update(&f, 2048), 2048, "첫 표본 2048을 전달한 ema_update의 반환값");
+    CHECK_EQ(f.acc, 8192, "첫 표본 2048을 전달한 뒤의 acc");
 }
 
-TEST("ema_update: 본문의 표본 6개를 거른 값과 같다") {
+TEST("ema_update: 본문의 표본 6개를 전달하면 본문의 출력과 같다") {
     uint16_t in[] = {2048, 2054, 2042, 2051, 2046, 2049}, out[] = {2048, 2050, 2048, 2049, 2048, 2049};
     ema_t f = {0};
     for (int i = 0; i < 6; i++) CHECK_EQ(ema_update(&f, in[i]), out[i], "%d번째 표본 %u의 출력", i + 1, in[i]);
 }
 
-TEST("ema_update: 3만큼 차이 나는 값에도 끝까지 다가간다") {
+TEST("ema_update: 출력과 표본의 차이가 3이어도 출력이 표본 값에 도달한다") {
     ema_t f = {0};
     uint16_t out = ema_update(&f, 100);
     for (int i = 0; i < 40; i++) out = ema_update(&f, 103);
-    CHECK_EQ(out, 103, "100에서 시작해 103을 40번 넣은 뒤의 출력");
+    CHECK_EQ(out, 103, "첫 표본 100 다음에 103을 40번 전달한 뒤의 출력");
 }
 `,
     hints: [
-      "합은 `uint32_t`에 모읍니다. `uint16_t`는 65535까지라 4095가 17개만 되어도 넘칩니다.",
-      "`code / 4096`을 먼저 계산하면 언제나 0입니다. 곱셈을 먼저 하되, `code`는 `int`로 넓어져 계산되므로 4095에 3300을 곱해도 넘치지 않습니다.",
-      "`ema_update`의 갱신은 `f->acc = f->acc - f->acc / 4 + sample;`이고, 마지막에 `return (f->acc + 2) / 4;`를 실행합니다.",
+      "`average_code`부터 완성합니다. 합을 저장할 변수를 0으로 만들고, `for` 문에서 표본을 하나씩 더한 뒤 `count`로 나눕니다. 합의 자료형은 `uint32_t`로 정합니다. `uint16_t`의 최댓값은 65535인데, 4095를 17개만 더해도 69615가 되어 이 값을 넘습니다.",
+      "코드는 4095 이하이므로 `code / 4096`을 먼저 계산하면 언제나 0입니다. `code`에 3300을 곱한 뒤 4096으로 나눕니다. `ema_update`에서는 `started`가 `false`일 때만 표본의 4배를 저장하고, 바로 `started`를 `true`로 바꿉니다. 바꾸지 않으면 모든 표본을 첫 표본으로 처리합니다.",
+      "합은 `uint32_t total = 0;`으로 시작해 `total += samples[i];`로 구합니다. 전압은 `return code * 3300u / 4096u;`입니다. `ema_update`의 첫 표본은 `f->acc = sample * 4u;`, 그다음 표본은 `f->acc = f->acc - f->acc / 4 + sample;`로 처리합니다. 마지막에 `return (f->acc + 2) / 4;`를 실행합니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -175,7 +204,7 @@ TEST("ema_update: 3만큼 차이 나는 값에도 끝까지 다가간다") {
 
 typedef struct {
     uint32_t acc;      // 필터 출력의 4배
-    bool started;      // 첫 표본을 받았는가
+    bool started;      // 첫 표본을 받았으면 true
 } ema_t;
 
 uint16_t average_code(const uint16_t *samples, size_t count) {
@@ -207,7 +236,7 @@ int main(void) {
 
     ema_t filter = {0};
     for (int i = 0; i < 6; i++) {
-        printf("%u ", ema_update(&filter, samples[i]));   // 2048 2050 2048 2049 2048 2049
+        printf("%u ", ema_update(&filter, samples[i]));   // 차례로 2048 2050 2048 2049 2048 2049
     }
     printf("\n");
     return 0;

@@ -5,11 +5,26 @@ export default defineExercises([
     key: "ex1",
     title: "작은 커널의 시스템 콜 표 만들기",
     prompt: md`
-파일을 메모리의 딕셔너리로 흉내 낸 \`Kernel\` 클래스가 있습니다. \`self.files\`는 \`{파일 이름: 내용}\`, \`self.fds\`는 열린 파일을 담은 \`{fd: [파일 이름, 읽은 위치]}\`입니다. \`sys_read\`와 \`sys_write\`는 완성되어 있습니다. 나머지를 완성합니다.
+시스템 콜 번호를 받아 알맞은 함수를 실행하는 작은 커널 \`Kernel\`을 완성합니다. 실제 파일 대신 메모리에 저장한 이름과 내용을 사용합니다. \`sys_read\`와 \`sys_write\`는 완성되어 있고, 나머지 세 함수를 작성합니다.
 
-1. \`sys_open(name)\`: 파일이 없으면 \`-2\`(ENOENT)를 돌려줍니다. 있으면 **3 이상에서 비어 있는 가장 작은 번호**를 fd로 골라 \`self.fds[fd] = [name, 0]\`으로 등록하고 fd를 돌려줍니다. 가장 작은 빈 번호를 주는 것은 유닉스의 실제 규칙입니다.
-2. \`sys_close(fd)\`: 열려 있지 않은 fd이면 \`-9\`(EBADF), 열려 있으면 지우고 \`0\`을 돌려줍니다.
-3. \`syscall(number, *args)\`: \`self.table\`에서 번호에 맞는 함수를 찾아 인자를 넘겨 부르고 그 결과를 돌려줍니다. 표에 없는 번호이면 \`-38\`(ENOSYS)을 돌려줍니다.
+**코드를 읽는 데 필요한 표기**
+
+- \`class Kernel:\`은 함께 사용하는 값과 함수를 묶어 **클래스(class)**로 정의합니다. \`self.files\`처럼 \`self.\`이 앞에 있는 이름은 이 커널에 저장된 값이나 함수입니다.
+- \`{3: "a"}\`처럼 키와 값을 짝지어 저장한 것을 **딕셔너리(dictionary)**라 합니다. \`d[키]\`는 키와 짝지은 값이고, \`키 in d\`는 키가 있는지 확인하며, \`del d[키]\`는 키와 값을 지웁니다.
+
+**저장된 값**
+
+- \`self.files\`: \`{파일 이름: 내용}\`. 예: \`{"memo.txt": "hello"}\`
+- \`self.fds\`: 열린 파일의 \`{fd: [파일 이름, 읽은 위치]}\`. 예: \`{3: ["memo.txt", 0]}\`
+- \`self.table\`: \`{시스템 콜 번호: 함수}\`
+
+**작성할 함수**
+
+1. \`sys_open(name)\`: 파일을 열고 fd를 반환합니다. \`name\`이 \`self.files\`에 없으면 \`-2\`(ENOENT)를 반환합니다. 있으면 **3 이상에서 사용하지 않는 가장 작은 번호**를 fd로 정하고, \`self.fds[fd] = [name, 0]\`으로 등록한 뒤 fd를 반환합니다. 유닉스 계열 운영체제도 같은 규칙으로 번호를 부여합니다.
+2. \`sys_close(fd)\`: 파일을 닫습니다. 열려 있지 않은 fd이면 \`-9\`(EBADF)를 반환합니다. 열려 있으면 \`self.fds\`에서 지우고 \`0\`을 반환합니다.
+3. \`syscall(number, *args)\`: \`self.table\`에서 \`number\`에 해당하는 함수를 찾아 나머지 인자 \`args\`를 전달해 호출하고, 그 결과를 반환합니다. 표에 없는 번호이면 \`-38\`(ENOSYS)을 반환합니다.
+
+**예**: \`k = Kernel({"memo.txt": "hello"})\`일 때 \`k.syscall(2, "memo.txt")\`는 \`3\`, \`k.syscall(0, 3, 100)\`은 \`"hello"\`, \`k.syscall(3, 3)\`은 \`0\`, \`k.syscall(99)\`는 \`-38\`을 반환합니다.
 `,
     starter: py`
 ENOENT, EBADF, ENOSYS = 2, 9, 38
@@ -35,15 +50,15 @@ class Kernel:
         return len(text)
 
     def sys_open(self, name):
-        # TODO: 없는 파일이면 -ENOENT, 있으면 가장 작은 빈 fd(3 이상)를 등록하고 돌려줍니다.
+        # TODO: 없는 파일이면 -ENOENT를, 있으면 사용하지 않는 가장 작은 fd(3 이상)를 등록하고 반환합니다.
         return 0
 
     def sys_close(self, fd):
-        # TODO: 열려 있지 않으면 -EBADF, 열려 있으면 지우고 0을 돌려줍니다.
+        # TODO: 열려 있지 않으면 -EBADF를, 열려 있으면 self.fds에서 지우고 0을 반환합니다.
         return 0
 
     def syscall(self, number, *args):
-        # TODO: 표에 없는 번호는 -ENOSYS, 있으면 함수를 불러 결과를 돌려줍니다.
+        # TODO: 표에 없는 번호이면 -ENOSYS를, 있으면 그 함수를 호출한 결과를 반환합니다.
         return 0
 
 k = Kernel({"memo.txt": "hello"})
@@ -54,47 +69,47 @@ print("close:", k.syscall(3, fd))
 print("없는 번호:", k.syscall(99))
 `,
     tests: py`
-@test("syscall: 번호로 함수를 찾아 부른다")
+@test("syscall: 번호로 함수를 찾아 호출한다")
 def _():
     k = Kernel({"memo.txt": "hello"})
     fd = k.syscall(2, "memo.txt")
     assert fd == 3, f"첫 파일의 fd는 3이어야 합니다. 결과: {fd}"
-    assert k.syscall(0, fd, 3) == "hel"
+    assert k.syscall(0, fd, 3) == "hel", "3바이트를 읽으면 'hel'을 반환해야 합니다"
     assert k.syscall(0, fd, 100) == "lo", "읽은 위치부터 이어서 읽어야 합니다"
-    assert k.syscall(0, fd, 100) == "", "파일 끝에서는 빈 문자열이어야 합니다"
+    assert k.syscall(0, fd, 100) == "", "파일 끝에서는 빈 문자열을 반환해야 합니다"
 
 @test("syscall: 표에 없는 번호는 -38")
 def _():
     k = Kernel({})
-    assert k.syscall(99) == -38, f"결과: {k.syscall(99)}"
-    assert k.syscall(-1, "x") == -38
+    assert k.syscall(99) == -38, f"표에 없는 99번은 -38을 반환해야 합니다. 결과: {k.syscall(99)}"
+    assert k.syscall(-1, "x") == -38, "표에 없는 -1번도 -38을 반환해야 합니다"
 
-@test("sys_open: 없는 파일은 -2이고 fd를 쓰지 않는다")
+@test("sys_open: 없는 파일은 -2를 반환하고 fd를 등록하지 않는다")
 def _():
     k = Kernel({"a": ""})
-    assert k.syscall(2, "none") == -2
-    assert k.fds == {}, "실패한 open이 fd를 등록하면 안 됩니다"
+    assert k.syscall(2, "none") == -2, "없는 파일을 열면 -2를 반환해야 합니다"
+    assert k.fds == {}, "파일을 열지 못했으면 self.fds에 등록하지 않아야 합니다"
 
-@test("sys_close: 닫은 fd를 다시 쓰면 -9")
+@test("sys_close: 이미 닫은 fd를 사용하면 -9")
 def _():
     k = Kernel({"a": "xyz"})
     fd = k.syscall(2, "a")
-    assert k.syscall(3, fd) == 0
-    assert k.syscall(3, fd) == -9, "두 번 닫으면 EBADF입니다"
-    assert k.syscall(0, fd, 1) == -9
+    assert k.syscall(3, fd) == 0, "열려 있는 fd를 닫으면 0을 반환해야 합니다"
+    assert k.syscall(3, fd) == -9, "이미 닫은 fd를 다시 닫으면 -9를 반환해야 합니다"
+    assert k.syscall(0, fd, 1) == -9, "이미 닫은 fd를 읽으면 -9를 반환해야 합니다"
 
-@test("sys_open: 비어 있는 가장 작은 번호를 다시 쓴다")
+@test("sys_open: 사용하지 않는 가장 작은 번호를 부여한다")
 def _():
     k = Kernel({"a": "", "b": "", "c": ""})
-    assert [k.syscall(2, n) for n in "abc"] == [3, 4, 5]
+    assert [k.syscall(2, n) for n in "abc"] == [3, 4, 5], "파일 세 개를 차례로 열면 fd는 3, 4, 5여야 합니다"
     k.syscall(3, 4)
-    assert k.syscall(2, "a") == 4, "닫힌 4번이 비어 있는 가장 작은 번호입니다"
-    assert k.syscall(2, "a") == 6
+    assert k.syscall(2, "a") == 4, "4번을 닫으면 사용하지 않는 가장 작은 번호는 4입니다"
+    assert k.syscall(2, "a") == 6, "3, 4, 5번이 모두 열려 있으면 다음 번호는 6입니다"
 `,
     hints: [
-      "가장 작은 빈 번호는 `fd = 3`에서 시작해 `while fd in self.fds: fd += 1`로 찾습니다.",
-      "`syscall`에서는 먼저 `if number not in self.table: return -ENOSYS`로 거르고, `return self.table[number](*args)`로 부릅니다.",
-      "`sys_close`에서 fd를 지울 때는 `del self.fds[fd]`를 씁니다.",
+      "모든 시스템 콜이 `syscall`을 거치므로 `syscall`부터 작성하십시오. 번호가 `self.table`에 있는지 확인하고, 있으면 그 함수를 호출한 결과를 반환합니다. 그다음 `sys_open`, `sys_close` 순서로 작성합니다. 완성된 `sys_read`의 첫 두 줄은 열려 있지 않은 fd를 확인하는 예입니다.",
+      "열린 파일의 개수로 fd를 정하면 틀립니다. 3, 4, 5번이 열려 있을 때 4번을 닫으면 개수는 2이지만 다음 번호는 4입니다. 3부터 1씩 늘리면서 `self.fds`에 없는 번호를 찾으십시오. 없는 파일을 열 때는 `self.fds`에 등록하기 전에 `-ENOENT`를 반환해야 합니다.",
+      "`syscall`은 `if number not in self.table: return -ENOSYS`로 확인한 뒤 `return self.table[number](*args)`를 실행합니다. `sys_open`에서 번호를 찾는 코드는 `fd = 3`과 `while fd in self.fds: fd += 1`입니다. `while`은 조건이 참인 동안 뒤의 문장을 반복합니다. `sys_close`는 `del self.fds[fd]`로 지우고 `return 0`을 실행합니다.",
     ],
     solution: py`
 ENOENT, EBADF, ENOSYS = 2, 9, 38
@@ -153,13 +168,17 @@ print("없는 번호:", k.syscall(99))
     optional: true,
     title: "C의 함수 포인터로 시스템 콜 표 만들기",
     prompt: md`
-실제 커널의 시스템 콜 표는 **함수의 주소를 담은 배열**입니다. 번호는 배열의 칸 번호이고, 인자는 모두 정수로 넘어옵니다. 앞 실습의 작은 커널을 C로 옮깁니다. C가 처음이면 [[lesson:c-language-basics]]부터 보십시오.
+앞 실습의 작은 커널을 C로 작성합니다. 실제 커널의 시스템 콜 표는 **함수의 주소를 저장한 배열**이며, 시스템 콜 번호는 배열에서 원소의 위치를 나타냅니다. C를 배운 적이 없으면 [[lesson:c-language-basics]]부터 보십시오.
 
-1. \`sys_open(name, b, c)\`: \`name\`을 \`const char *\`로 바꾸어 파일을 찾습니다. 없으면 \`-ENOENT\`입니다. 있으면 3 이상에서 비어 있는 가장 작은 칸을 골라 파일과 위치 0을 적고 번호를 돌려줍니다. 빈칸이 없으면 \`-EMFILE\`입니다.
-2. \`sys_close(fd, b, c)\`: 열려 있지 않은 번호이면 \`-EBADF\`, 열려 있으면 \`file\`을 \`NULL\`로 되돌리고 0을 돌려줍니다.
-3. \`do_syscall(number, a, b, c)\`: 번호가 표의 범위를 벗어나거나 그 칸이 비어 있으면 \`-ENOSYS\`, 아니면 그 함수를 부른 결과를 돌려줍니다.
+인자와 반환값은 모두 정수 \`long\`입니다. 표에 저장하는 함수는 형식이 같아야 하므로 매개변수가 모두 세 개이고, 사용하지 않는 \`b\`와 \`c\`는 무시합니다. 다음 세 함수를 작성합니다.
 
-Python의 딕셔너리와 달리 C의 배열은 범위를 벗어나도 알려 주지 않습니다. 번호를 **쓰기 전에** 확인해야 합니다.
+1. \`sys_open(name, b, c)\`: \`name\`은 파일 이름이 저장된 주소입니다. \`(const char *)name\`으로 바꾸어 \`files\`에서 이름이 같은 파일을 찾습니다. 없으면 \`-E_NOENT\`를 반환합니다. 있으면 \`fds\`의 3번부터 확인해 비어 있는 첫 원소에 파일과 위치 0을 저장하고 그 번호를 반환합니다. 비어 있는 원소가 없으면 \`-E_MFILE\`을 반환합니다.
+2. \`sys_close(fd, b, c)\`: 열려 있지 않은 번호이면 \`-E_BADF\`를 반환합니다. 열려 있으면 \`file\`을 \`NULL\`로 바꾸고 0을 반환합니다.
+3. \`do_syscall(number, a, b, c)\`: 번호가 표의 범위를 벗어나거나 그 위치의 값이 \`NULL\`이면 \`-E_NOSYS\`를 반환합니다. 아니면 그 함수를 \`a\`, \`b\`, \`c\`로 호출한 결과를 반환합니다.
+
+Python의 딕셔너리와 달리 C의 배열은 범위를 벗어난 위치를 읽어도 오류를 알리지 않습니다. 배열을 읽기 **전에** 번호를 확인해야 합니다.
+
+**예**: \`do_syscall(2, (long)"memo.txt", 0, 0)\`은 3, 이어서 \`do_syscall(3, 3, 0, 0)\`은 0, \`do_syscall(99, 0, 0, 0)\`은 -38을 반환합니다. 시작 코드의 \`main\`은 결과와 함께 기대하는 값을 괄호 안에 출력합니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -172,10 +191,10 @@ enum { E_NOENT = 2, E_BADF = 9, E_MFILE = 24, E_NOSYS = 38 };
 #define MAX_FD 8
 
 typedef struct { const char *name, *data; } file_t;
-typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있으면 file이 NULL
+typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있는 원소는 file이 NULL
 
 static const file_t files[FILE_COUNT] = {{"memo.txt", "hello"}, {"todo.txt", "read"}};
-static fd_entry_t fds[MAX_FD];                                   // 0~2번은 쓰지 않습니다.
+static fd_entry_t fds[MAX_FD];                                   // 0~2번은 사용하지 않습니다.
 
 static bool is_open(long fd) {
     return fd >= 0 && fd < MAX_FD && fds[fd].file != NULL;
@@ -192,21 +211,21 @@ long sys_read(long fd, long buf, long count) {
 }
 
 long sys_open(long name, long b, long c) {
-    // TODO: 파일을 찾고, 3 이상에서 비어 있는 가장 작은 칸에 적습니다.
+    // TODO: 이름이 같은 파일을 찾아, 3번부터 비어 있는 첫 원소에 저장하고 번호를 반환합니다.
     return 0;
 }
 
 long sys_close(long fd, long b, long c) {
-    // TODO: 열려 있는지 확인하고 칸을 비웁니다.
+    // TODO: 열려 있는지 확인하고 file을 NULL로 바꿉니다.
     return 0;
 }
 
 typedef long (*syscall_fn)(long, long, long);
-static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 칸은 NULL
+static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 원소는 NULL
 #define TABLE_SIZE ((long)(sizeof table / sizeof table[0]))
 
 long do_syscall(long number, long a, long b, long c) {
-    // TODO: 번호를 확인한 뒤 table에서 함수를 꺼내 부릅니다.
+    // TODO: 번호를 확인한 뒤 table에 저장된 함수를 호출한 결과를 반환합니다.
     return 0;
 }
 
@@ -224,7 +243,7 @@ int main(void) {
     tests: c`
 static long open_file(const char *name) { return do_syscall(2, (long)name, 0, 0); }
 
-TEST("do_syscall: 번호로 함수를 찾아 부른다") {
+TEST("do_syscall: 번호로 함수를 찾아 호출한다") {
     char buf[8] = "";
     CHECK_EQ(open_file("todo.txt"), 3, "do_syscall(2, \"todo.txt\")");
     CHECK_EQ(do_syscall(0, 3, (long)buf, 3), 3, "do_syscall(0, 3, buf, 3)이 읽은 바이트 수");
@@ -237,17 +256,17 @@ TEST("do_syscall: 표에 없는 번호는 -38") {
     CHECK_EQ(do_syscall(99, 0, 0, 0), -38, "do_syscall(99)");
     CHECK_EQ(do_syscall(4, 0, 0, 0), -38, "do_syscall(4) — 표의 마지막 번호는 3");
     CHECK_EQ(do_syscall(-1, 0, 0, 0), -38, "do_syscall(-1)");
-    CHECK_EQ(do_syscall(1, 0, 0, 0), -38, "do_syscall(1) — 1번 칸은 NULL");
+    CHECK_EQ(do_syscall(1, 0, 0, 0), -38, "do_syscall(1) — 표의 1번 원소는 NULL");
 }
 
-TEST("sys_open: 없는 파일은 -2이고 칸을 쓰지 않는다") {
+TEST("sys_open: 없는 파일은 -2를 반환하고 번호를 사용하지 않는다") {
     CHECK_EQ(open_file("none.txt"), -2, "없는 파일을 열었을 때");
     CHECK_EQ(open_file("memo.txt"), 3, "그다음에 연 파일의 번호");
 }
 
 TEST("sys_open: 이름의 주소가 달라도 내용이 같으면 찾는다") {
     char name[] = "memo.txt";
-    CHECK_EQ(open_file(name), 3, "배열에 담은 \"memo.txt\"를 열었을 때");
+    CHECK_EQ(open_file(name), 3, "배열에 저장한 \"memo.txt\"를 열었을 때");
 }
 
 TEST("sys_close: 열려 있지 않은 번호는 -9") {
@@ -258,7 +277,7 @@ TEST("sys_close: 열려 있지 않은 번호는 -9") {
     CHECK_EQ(do_syscall(3, -5, 0, 0), -9, "-5번을 닫았을 때");
 }
 
-TEST("sys_open: 비어 있는 가장 작은 번호를 다시 쓰고, 처음부터 읽는다") {
+TEST("sys_open: 비어 있는 가장 작은 번호를 부여하고, 처음부터 읽는다") {
     char buf[8] = "";
     for (long want = 3; want < 6; want++) CHECK_EQ(open_file("memo.txt"), want, "차례로 연 파일의 번호");
     do_syscall(0, 4, (long)buf, 2);
@@ -267,15 +286,15 @@ TEST("sys_open: 비어 있는 가장 작은 번호를 다시 쓰고, 처음부�
     CHECK_EQ(do_syscall(0, 4, (long)buf, 7), 5, "다시 연 파일에서 읽은 바이트 수");
 }
 
-TEST("sys_open: 칸이 모두 차면 -24") {
+TEST("sys_open: 비어 있는 번호가 없으면 -24") {
     for (long want = 3; want < MAX_FD; want++) CHECK_EQ(open_file("memo.txt"), want, "차례로 연 파일의 번호");
-    CHECK_EQ(open_file("memo.txt"), -24, "다섯 칸이 모두 찬 뒤에 열었을 때");
+    CHECK_EQ(open_file("memo.txt"), -24, "파일 다섯 개가 열려 있을 때 하나 더 열면");
 }
 `,
     hints: [
-      "C에서 문자열끼리 `==`로 비교하면 내용이 아니라 주소를 비교합니다. 내용은 `strcmp(a, b) == 0`으로 확인합니다.",
-      "`do_syscall`에서는 확인할 것이 셋입니다. 번호가 음수인지, `TABLE_SIZE` 이상인지, 그 칸이 `NULL`인지 차례로 봅니다. 칸을 먼저 읽으면 범위를 벗어난 메모리를 읽게 됩니다.",
-      "`do_syscall`은 `if (number < 0 || number >= TABLE_SIZE || table[number] == NULL) return -E_NOSYS;` 다음에 `return table[number](a, b, c);`를 실행합니다.",
+      "모든 시스템 콜이 `do_syscall`을 거치므로 `do_syscall`부터 작성하십시오. 번호를 확인하고 `table`에 저장된 함수를 호출합니다. 그다음 `sys_close`, `sys_open` 순서로 작성합니다. `sys_open`은 이름이 같은 파일 찾기, 비어 있는 번호 찾기, 저장하기의 순서로 처리합니다.",
+      "`do_syscall`은 번호가 음수인지, `TABLE_SIZE` 이상인지, 그 위치의 값이 `NULL`인지 차례로 확인합니다. 배열을 먼저 읽으면 범위를 벗어난 메모리를 읽게 됩니다. `sys_open`에서 문자열을 `==`로 비교하면 내용이 아니라 주소를 비교합니다. 내용은 `strcmp(a, b) == 0`으로 비교하십시오.",
+      "`do_syscall`의 조건은 `number < 0 || number >= TABLE_SIZE || table[number] == NULL`입니다. 조건이 거짓이면 `return table[number](a, b, c);`를 실행합니다. `sys_close`는 `is_open(fd)`를 확인한 뒤 `fds[fd].file = NULL;`을 실행합니다. `sys_open`은 `fds[fd].file = &files[i];`와 `fds[fd].pos = 0;`으로 저장합니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -288,10 +307,10 @@ enum { E_NOENT = 2, E_BADF = 9, E_MFILE = 24, E_NOSYS = 38 };
 #define MAX_FD 8
 
 typedef struct { const char *name, *data; } file_t;
-typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있으면 file이 NULL
+typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있는 원소는 file이 NULL
 
 static const file_t files[FILE_COUNT] = {{"memo.txt", "hello"}, {"todo.txt", "read"}};
-static fd_entry_t fds[MAX_FD];                                   // 0~2번은 쓰지 않습니다.
+static fd_entry_t fds[MAX_FD];                                   // 0~2번은 사용하지 않습니다.
 
 static bool is_open(long fd) {
     return fd >= 0 && fd < MAX_FD && fds[fd].file != NULL;
@@ -332,7 +351,7 @@ long sys_close(long fd, long b, long c) {
 }
 
 typedef long (*syscall_fn)(long, long, long);
-static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 칸은 NULL
+static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 원소는 NULL
 #define TABLE_SIZE ((long)(sizeof table / sizeof table[0]))
 
 long do_syscall(long number, long a, long b, long c) {

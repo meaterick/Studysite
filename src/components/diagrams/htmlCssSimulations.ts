@@ -13,26 +13,26 @@ export function resolveSteps(origin: string, page: string, href: string): { step
   const [pagePath, pageQuery] = page.split("?");
   if (href.startsWith("#")) {
     return {
-      steps: [{ name: "지금 주소", path: page, note: "#으로 시작하면 같은 페이지 안의 위치다. 경로를 계산하지 않는다." }],
+      steps: [{ name: "지금 주소", path: page, note: "#으로 시작하면 같은 페이지 안의 위치를 가리킨다. 경로를 계산하지 않는다." }],
       result: origin + pagePath + (pageQuery ? `?${pageQuery}` : "") + href,
     };
   }
   if (href.startsWith("?")) {
     return {
-      steps: [{ name: "지금 주소", path: pagePath, note: "?로 시작하면 경로는 그대로 두고 물음표 뒤만 바꾼다." }],
+      steps: [{ name: "지금 주소", path: pagePath, note: "?로 시작하면 경로는 그대로 두고 물음표 뒤의 쿼리 문자열만 바꾼다." }],
       result: origin + pagePath + href,
     };
   }
   const steps: ResolveStep[] = [];
   let joined = href;
   if (href.startsWith("/")) {
-    steps.push({ name: "기준 폴더", path: "/", note: "/로 시작하면 서버의 맨 위부터 찾는다. 지금 주소의 폴더는 쓰지 않는다." });
+    steps.push({ name: "기준 폴더", path: "/", note: "/로 시작하면 사이트의 최상위 폴더(/)를 기준으로 한다. 지금 주소의 폴더는 쓰지 않는다." });
   } else {
     const folder = pagePath.slice(0, pagePath.lastIndexOf("/") + 1);
     const cut = pagePath.slice(folder.length);
-    steps.push({ name: "기준 폴더", path: folder, note: cut ? `마지막 / 뒤의 이름(${cut})을 지운다.` : "마지막이 /이므로 지울 것이 없다." });
+    steps.push({ name: "기준 폴더", path: folder, note: cut ? `마지막 / 뒤의 이름(${cut})을 지운다.` : "경로가 /로 끝나므로 지울 이름이 없다." });
     joined = folder + href;
-    steps.push({ name: "이어 붙이기", path: joined, note: "기준 폴더 뒤에 링크의 값을 붙인다." });
+    steps.push({ name: "이어 붙이기", path: joined, note: "기준 폴더 뒤에 링크의 href 값을 붙인다." });
   }
   const out: string[] = [];
   let climbed = false;
@@ -44,7 +44,7 @@ export function resolveSteps(origin: string, page: string, href: string): { step
   }
   const path = "/" + out.join("/");
   if (path !== joined)
-    steps.push({ name: "../ 지우기", path, note: climbed ? "../마다 앞의 폴더를 하나씩 지운다. 맨 위에서는 더 올라가지 않는다." : "../와 바로 앞의 폴더를 함께 지운다." });
+    steps.push({ name: "../ 지우기", path, note: climbed ? "../마다 바로 앞의 폴더를 하나씩 지운다. 남은 폴더가 없으면 ../만 지운다." : "../와 바로 앞의 폴더를 함께 지운다." });
   return { steps, result: origin + path };
 }
 
@@ -88,7 +88,7 @@ export function formFields({ user, gift, giftValue, lock }: FormState): FormFiel
   return [
     { label: "이름", html: `<input name="user" value="${user}">`, name: "user", value: user, sent: true, note: "name과 값을 보낸다" },
     { label: "쿠폰 번호", html: '<input id="coupon" value="SPRING">', name: null, value: "SPRING", sent: false, note: "name이 없다" },
-    { label: "크기", html: '<select name="size"> … <option value="m" selected>보통</option>', name: "size", value: "m", sent: true, note: "글이 아니라 value를 보낸다" },
+    { label: "크기", html: '<select name="size"> … <option value="m" selected>보통</option>', name: "size", value: "m", sent: true, note: "표시된 문구가 아니라 value를 보낸다" },
     {
       label: "선물 포장",
       html: `<input type="checkbox" name="gift"${giftValue ? ' value="yes"' : ""}${gift ? " checked" : ""}>`,
@@ -103,9 +103,9 @@ export function formFields({ user, gift, giftValue, lock }: FormState): FormFiel
       name: "member",
       value: "silver",
       sent: lock !== "disabled",
-      note: lock === "disabled" ? "disabled는 보내지 않는다" : lock === "readonly" ? "readonly는 보낸다" : "name과 값을 보낸다",
+      note: lock === "disabled" ? "disabled 칸은 보내지 않는다" : lock === "readonly" ? "readonly 칸은 보낸다" : "name과 값을 보낸다",
     },
-    { label: "남길 말", html: '<textarea name="memo"></textarea>', name: "memo", value: "", sent: true, note: "비어 있어도 이름은 간다" },
+    { label: "남길 말", html: '<textarea name="memo"></textarea>', name: "memo", value: "", sent: true, note: "비어도 name은 보낸다" },
   ];
 }
 
@@ -188,11 +188,11 @@ export function compareDeclarations(a: Declaration, b: Declaration): { steps: Ca
   const layerRank = (d: Declaration) => (attached(d) ? 0 : { lib: 1, app: 2, 밖: 3 }[d.layer]) * (d.important ? -1 : 1);
   const weight = (d: Declaration) => (specificity(d) ?? []).reduce<number>((sum, n) => sum * 100 + n, 0);
   const rows: [name: string, a: string, b: string, difference: number][] = [
-    ["!important", a.important ? "붙음" : "없음", b.important ? "붙음" : "없음", Number(a.important) - Number(b.important)],
+    ["!important", a.important ? "있음" : "없음", b.important ? "있음" : "없음", Number(a.important) - Number(b.important)],
     ["style 속성", attached(a) ? "맞음" : "아님", attached(b) ? "맞음" : "아님", Number(attached(a)) - Number(attached(b))],
     ["레이어", layer(a), layer(b), layerRank(a) - layerRank(b)],
-    ["우선순위", specificity(a)?.join("-") ?? "해당 없음", specificity(b)?.join("-") ?? "해당 없음", weight(a) - weight(b)],
-    ["적은 순서", "먼저", "나중", -1],
+    ["명시도", specificity(a)?.join("-") ?? "해당 없음", specificity(b)?.join("-") ?? "해당 없음", weight(a) - weight(b)],
+    ["작성 순서", "먼저", "나중", -1],
   ];
   const decided = rows.findIndex((row) => row[3] !== 0);
   return {

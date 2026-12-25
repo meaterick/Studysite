@@ -38,10 +38,10 @@ export function RegexMatchExperiment() {
 
   return (
     <ExperimentPanel
-      title="정규식이 글에서 찾는 자리"
+      title="정규식과 일치하는 부분"
       controls={
         <>
-          <PresetButtons label="글" options={TEXTS} value={text} onChange={setText} />
+          <PresetButtons label="문자열" options={TEXTS} value={text} onChange={setText} />
           <PresetButtons label="정규식" options={PATTERNS} value={pattern} onChange={setPattern} formatLabel={(p) => `/${p}/`} />
           <PresetButtons label="g" options={FLAGS} value={flag} onChange={setFlag} />
         </>
@@ -71,10 +71,10 @@ export function RegexMatchExperiment() {
       <Measurements
         values={[
           ["찾은 개수", `${finds.length}개`],
-          ["찾은 글(시작한 자리)", finds.length ? finds.map((f) => `${f.text} (${f.start})`).join(", ") : "없음"],
+          ["찾은 문자열(시작 위치)", finds.length ? finds.map((f) => `${f.text} (${f.start})`).join(", ") : "없음"],
         ]}
       />
-      <p className="text-xs leading-5 text-ink-secondary">글자 아래의 수는 자리 번호다. 이어 찾은 부분을 구분하도록 색을 번갈아 칠했다.</p>
+      <p className="text-xs leading-5 text-ink-secondary">문자 아래의 숫자는 위치 번호(인덱스)다. 색을 칠한 곳이 찾은 부분이며, 이웃한 부분이 구분되도록 색을 번갈아 칠했다.</p>
     </ExperimentPanel>
   );
 }
@@ -96,7 +96,7 @@ export function TimeZonesExperiment() {
 
   return (
     <DiagramFrame
-      title={`new Date("${text}")이 가리키는 시각`}
+      title={`new Date("${text}")에 해당하는 시각`}
       viewBox="0 0 336 176"
       {...NARROW}
       interactive
@@ -104,9 +104,9 @@ export function TimeZonesExperiment() {
         <div className="space-y-3">
           <ControlRow>
             <div className="basis-full">
-              <PresetButtons label="날짜를 적은 글" options={DATE_TEXTS} value={text} onChange={setText} />
+              <PresetButtons label="날짜 문자열" options={DATE_TEXTS} value={text} onChange={setText} />
             </div>
-            <PresetButtons label="코드를 실행하는 컴퓨터" options={ZONES.map((z) => z.id)} value={computer} onChange={setComputer} formatLabel={(id) => ZONES.find((z) => z.id === id)!.name} />
+            <PresetButtons label="코드 실행 컴퓨터의 시간대" options={ZONES.map((z) => z.id)} value={computer} onChange={setComputer} formatLabel={(id) => ZONES.find((z) => z.id === id)!.name} />
           </ControlRow>
           <Measurements
             values={[
@@ -117,7 +117,7 @@ export function TimeZonesExperiment() {
           />
         </div>
       }
-      caption="가로는 흐르는 시간이고, 줄마다 그 도시의 달력으로 날짜를 나누었다. 주황색 선은 글이 가리키는 한 시각이다. 같은 시각이라도 도시마다 날짜와 시계가 다르다."
+      caption="가로축은 시간이고 오른쪽이 더 늦은 시각이다. 각 줄은 한 도시의 현지 시간이며, 자정을 경계로 날짜를 나누었다. 주황색 선은 날짜 문자열이 나타내는 시각이다. 같은 시각이라도 도시마다 현지 시각이 다르고, 날짜도 다를 수 있다."
     >
       {ZONES.map((zone, row) => {
         const y = rowY(row);
@@ -145,7 +145,7 @@ export function TimeZonesExperiment() {
       })}
       <line x1={x(at)} y1="17" x2={x(at)} y2={rowY(2) + 30} stroke={colors.orange} strokeWidth="2" />
       <text x={x(at)} y="12" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={colors.orange}>이 시각</text>
-      <text x="330" y="12" textAnchor="end" fontSize="9.5" fill={inkMuted}>도시의 시계</text>
+      <text x="330" y="12" textAnchor="end" fontSize="9.5" fill={inkMuted}>현지 시각</text>
     </DiagramFrame>
   );
 }
@@ -166,7 +166,7 @@ function FileTree({ node, step }: { node: FileNode; step: RecursionStep }) {
         style={{ borderColor: active ? colors.orange : waiting ? colors.blue : gridline, background: active ? card2Bg : cardBg }}
       >
         <span className="font-semibold text-ink">{node.name}{node.children ? "/" : ""}</span>
-        <span className="text-ink-secondary">{answer !== undefined ? `답 ${answer}` : waiting ? "기다림" : ""}</span>
+        <span className="text-ink-secondary">{answer !== undefined ? `반환값 ${answer}` : waiting ? "대기 중" : ""}</span>
       </p>
       {node.children && (
         <ul className="ml-3 mt-1.5 space-y-1.5 border-l border-[var(--border-hairline)] pl-3">
@@ -184,20 +184,20 @@ export function RecursionExperiment() {
   const step = RECURSION[at];
 
   return (
-    <ExperimentPanel title="재귀 함수가 쌓이고 돌아오는 순서" controls={<StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === RECURSION.length - 1} />}>
+    <ExperimentPanel title="재귀 함수의 호출과 반환 순서" controls={<StepButtons onNext={() => setAt(at + 1)} onReset={() => setAt(0)} done={at === RECURSION.length - 1} />}>
       <p aria-live="polite" className="min-h-10 text-sm text-ink-secondary">
         <span className="font-mono text-xs text-ink-muted">{at + 1}/{RECURSION.length}</span> {step.note}
       </p>
       <CodeLines lines={TOTAL_CODE} active={step.line} label="실행하는 코드" />
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
-          <p className="text-xs font-semibold text-ink">더할 폴더</p>
+          <p className="text-xs font-semibold text-ink">합산할 폴더</p>
           <ul className="mt-2">
             <FileTree node={TRIP} step={step} />
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold text-ink">쌓인 부름 (위쪽이 지금 실행 중)</p>
+          <p className="text-xs font-semibold text-ink">호출 스택(맨 위가 현재 실행 중)</p>
           <ol className="mt-2 flex min-h-40 flex-col justify-end gap-1.5">
             {[...step.frames].reverse().map((frame, i) => (
               <li key={frame.name} className="flex items-baseline justify-between gap-3 rounded-md border px-2.5 py-1.5 font-mono text-xs" style={{ borderColor: i === 0 ? colors.orange : gridline, background: i === 0 ? card2Bg : cardBg }}>
@@ -224,7 +224,7 @@ export function LazyPipelineExperiment() {
 
   return (
     <ExperimentPanel
-      title="앞의 몇 개만 필요할 때 하는 일"
+      title="짝수 몇 개만 필요할 때의 처리 과정"
       controls={
         <>
           <PresetButtons label="방법" options={MODES} value={mode} onChange={setMode} />
@@ -235,17 +235,17 @@ export function LazyPipelineExperiment() {
     >
       <Measurements
         values={[
-          ["한 일", `${work}번`],
+          ["처리 횟수", `${work}번`],
           ["결과", `[${result.join(", ")}]`],
         ]}
       />
       <table className="w-full max-w-md text-left font-mono text-sm">
-        <caption className="mb-2 text-left font-sans text-xs text-ink-secondary">칸의 수는 몇 번째로 한 일인지를 뜻한다. 빈 칸은 하지 않은 일이다.</caption>
+        <caption className="mb-2 text-left font-sans text-xs text-ink-secondary">셀의 숫자는 그 작업을 몇 번째로 처리했는지 나타낸다. 빈 셀은 처리하지 않은 작업이다.</caption>
         <thead>
           <tr className={`${rowClass} text-xs`}>
             <th scope="col" className={thClass}>수</th>
             <th scope="col" className={thClass}>제곱하기</th>
-            <th scope="col" className={thClass}>짝수인지 보기</th>
+            <th scope="col" className={thClass}>짝수인지 확인</th>
             <th scope="col" className={thClass}>제곱한 값</th>
           </tr>
         </thead>
@@ -253,14 +253,14 @@ export function LazyPipelineExperiment() {
           {rows.map((row) => (
             <tr key={row.value} className={rowClass} style={row.kept ? { background: `color-mix(in srgb, ${colors.blue} 14%, transparent)` } : undefined}>
               <th scope="row" className="px-1 py-1 font-semibold text-ink sm:px-2">{row.value}</th>
-              <td className="px-1 py-1 text-ink-secondary sm:px-2">{row.mapped ?? <span className="sr-only">하지 않음</span>}</td>
-              <td className="px-1 py-1 text-ink-secondary sm:px-2">{row.tested ?? <span className="sr-only">하지 않음</span>}</td>
+              <td className="px-1 py-1 text-ink-secondary sm:px-2">{row.mapped ?? <span className="sr-only">처리하지 않음</span>}</td>
+              <td className="px-1 py-1 text-ink-secondary sm:px-2">{row.tested ?? <span className="sr-only">처리하지 않음</span>}</td>
               <td className="px-1 py-1 sm:px-2" style={{ color: row.kept ? "var(--text-primary)" : "var(--text-muted)", fontWeight: row.kept ? 700 : 400 }}>{row.mapped === null ? "" : row.square}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="text-xs leading-5 text-ink-secondary">색을 칠한 줄이 결과에 들어간 수다.</p>
+      <p className="text-xs leading-5 text-ink-secondary">색을 칠한 행의 제곱한 값이 결과에 포함된다.</p>
     </ExperimentPanel>
   );
 }
@@ -282,16 +282,16 @@ export function SearchStepsExperiment() {
   const [n, setN] = useState<(typeof SIZES)[number]>(100);
   const costs = searchCosts(n);
   const bars = [
-    { name: "앞에서부터 하나 찾기", code: "list.includes(x)", times: costs.linear, color: colors.blue },
+    { name: "앞에서부터 차례로 찾기", code: "list.includes(x)", times: costs.linear, color: colors.blue },
     { name: "정렬된 목록에서 이진 탐색", code: "lowerBound(list, x)", times: costs.binary, color: colors.green },
-    { name: "두 개씩 모두 비교하기", code: "for 안의 for", times: costs.pairs, color: colors.red },
-    { name: "Set에 담으며 한 번 훑기", code: "seen.has(x)", times: costs.set, color: colors.blue },
+    { name: "두 개씩 모두 비교하기", code: "중첩 for 문", times: costs.pairs, color: colors.red },
+    { name: "Set에 추가하며 한 번씩 확인", code: "seen.has(x)", times: costs.set, color: colors.blue },
   ];
   const x = linear(0, 10, 6, 330);
 
   return (
     <DiagramFrame
-      title={`항목이 ${count.format(n)}개일 때의 횟수`}
+      title={`항목이 ${count.format(n)}개일 때 비교 횟수`}
       viewBox="0 0 336 236"
       {...NARROW}
       interactive
@@ -303,13 +303,13 @@ export function SearchStepsExperiment() {
           <Measurements
             values={[
               ["이진 탐색", `${count.format(costs.binary)}번`],
-              ["Set으로 겹친 값 찾기", `${count.format(costs.set)}번`],
-              ["두 개씩 비교해 겹친 값 찾기", `${count.format(costs.pairs)}번`],
+              ["Set으로 중복 값 찾기", `${count.format(costs.set)}번`],
+              ["두 개씩 비교해 중복 값 찾기", `${count.format(costs.pairs)}번`],
             ]}
           />
         </div>
       }
-      caption="막대의 길이는 로그 눈금이다. 세로줄 하나를 지날 때마다 10배다. 시간은 1초에 천만 번 비교한다고 보고, 가장 많이 걸리는 경우로 계산했다."
+      caption="막대의 길이는 로그 눈금으로 표시했다. 세로선을 하나 지날 때마다 횟수가 10배로 늘어난다. 횟수는 비교를 가장 많이 하는 경우의 값이고, 시간은 1초에 천만 번 비교한다고 가정해 계산했다."
     >
       {bars.map((bar, i) => {
         const y = i * 62;

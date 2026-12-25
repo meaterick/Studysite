@@ -37,13 +37,13 @@ const broken = (line: number, text: string | null, stage: number, message: strin
 });
 
 export const BUILD_CASES: Record<string, BuildCase> = {
-  "맞는 코드": { lines: BUILD_SOURCE, message: "넓이: 20", reason: "네 단계를 모두 지나 프로그램이 실행되었고 결과도 맞다." },
-  "헤더 이름 오타": broken(0, "#include <stdoi.h>", 0, "1번째 줄: stdoi.h 파일을 찾을 수 없다.", "전처리기는 #include를 만나면 그 파일의 내용을 붙여 넣는다. 붙일 파일이 없으면 여기서 멈춘다."),
-  "세미콜론 빠짐": broken(3, "    return width * height", 1, "4번째 줄: 문장 끝에 세미콜론(;)이 빠졌다.", "컴파일러가 문법과 자료형을 확인한다. 한 곳이라도 바꿀 수 없으면 기계어를 만들지 않는다."),
-  "이름 오타": broken(7, '    printf("넓이: %d\\n", aera(4, 5));', 1, "8번째 줄: aera라는 함수를 선언한 적이 없다.", "컴파일러는 앞에서 선언한 이름만 쓸 수 있게 한다."),
-  "함수의 본문이 없음": broken(2, null, 2, "area의 정의를 찾을 수 없다.", "선언만 있으면 컴파일은 된다. 링커가 여러 조각을 이어 붙이면서 area의 기계어를 찾다가 실패한다."),
+  "맞는 코드": { lines: BUILD_SOURCE, message: "넓이: 20", reason: "전처리부터 실행까지 네 단계가 모두 완료되었고 출력 결과도 맞다." },
+  "헤더 이름 오타": broken(0, "#include <stdoi.h>", 0, "1번째 줄: stdoi.h 파일을 찾을 수 없다.", "전처리기는 #include가 있는 위치에 지정한 파일의 내용을 삽입한다. 파일을 찾지 못하면 이 단계에서 멈춘다."),
+  "세미콜론 빠짐": broken(3, "    return width * height", 1, "4번째 줄: 문장 끝에 세미콜론(;)이 빠졌다.", "컴파일러는 문법과 자료형을 확인한다. 오류가 한 곳이라도 있으면 기계어를 만들지 않는다."),
+  "이름 오타": broken(7, '    printf("넓이: %d\\n", aera(4, 5));', 1, "8번째 줄: aera라는 함수를 선언한 적이 없다.", "앞에서 선언하지 않은 이름을 사용하면 컴파일 오류가 발생한다."),
+  "함수의 본문이 없음": broken(2, null, 2, "area의 정의를 찾을 수 없다.", "선언만 있어도 컴파일은 된다. 링커가 실행 파일을 만들 때 area의 기계어를 찾지 못해 실패한다."),
   "0으로 나누기": broken(3, "    return width / (height - 5);", 3, "4번째 줄에서 멈춤: 정수를 0으로 나누었다.", "문법에는 문제가 없으므로 프로그램이 만들어진다. 나누는 값이 0이라는 사실은 실행해야 드러난다."),
-  "틀린 계산식": broken(3, "    return width + height;", 4, "넓이: 9", "어느 단계도 멈추지 않는다. 기대한 값 20과 비교해야 틀린 것을 알 수 있다."),
+  "틀린 계산식": broken(3, "    return width + height;", 4, "넓이: 9", "어느 단계에서도 멈추지 않는다. 출력한 값 9를 기대한 값 20과 비교해야 계산식이 틀렸음을 알 수 있다."),
 };
 
 // ─── 정수의 형 변환 ───────────────────────────────────────────────────
@@ -118,21 +118,21 @@ export function callSteps(): CallStep[] {
 
   const square = (n: number) => {
     enter("square", { n }, ["result"]);
-    mark(0, `square가 시작되어 n에 ${n}의 복사본이 들어간다.`);
+    mark(0, `square가 시작되고 인자 ${n}의 값이 매개변수 n에 복사된다.`);
     set("result", n * n);
-    mark(1, "n * n을 계산해 result에 넣는다.");
-    mark(2, "result의 값을 돌려주고 끝난다. n과 result는 다음 단계에서 사라진다.");
+    mark(1, "n * n을 계산해 result에 대입한다.");
+    mark(2, "result의 값을 반환하고 끝난다. n과 result는 다음 단계에서 사라진다.");
     return leave(n * n);
   };
   const sumSquares = (a: number, b: number) => {
     enter("sum_squares", { a, b }, ["first", "second"]);
-    mark(5, "sum_squares가 시작된다. 아직 값을 넣지 않은 변수는 정해지지 않은 값을 가진다.");
+    mark(5, "sum_squares가 시작된다. 아직 값을 대입하지 않은 변수의 값은 정해져 있지 않다.");
     set("first", square(a));
-    mark(6, "square가 돌려준 값을 first에 넣는다.");
+    mark(6, "square가 반환한 값을 first에 대입한다.");
     set("second", square(b));
-    mark(7, "같은 함수를 다시 불렀지만 n과 result는 새로 만들어진 변수였다.");
+    mark(7, "같은 함수를 다시 호출했지만 n과 result는 새로 만들어진 변수였다.");
     const value = frames.at(-1)!.vars[2].value! + frames.at(-1)!.vars[3].value!;
-    mark(8, "두 값의 합을 돌려주고 끝난다.");
+    mark(8, "두 값의 합을 반환하고 끝난다.");
     return leave(value);
   };
 
@@ -140,7 +140,7 @@ export function callSteps(): CallStep[] {
   mark(11, "프로그램은 main에서 시작한다.");
   const total = sumSquares(3, 4);
   set("total", total);
-  mark(12, "돌려받은 값을 total에 넣는다.");
+  mark(12, "반환받은 값을 total에 대입한다.");
   output = `${total}`;
   mark(13, "total의 값을 출력한다.");
   mark(14, "main이 끝나면 프로그램도 끝난다.");
@@ -256,8 +256,8 @@ export function structLayout(members: Member[]) {
 // ─── 늘어나는 배열 ─────────────────────────────────────────────────────
 
 export const GROWTHS = {
-  "한 칸씩": (capacity: number) => capacity + 1,
-  "100칸씩": (capacity: number) => capacity + 100,
+  "1개씩": (capacity: number) => capacity + 1,
+  "100개씩": (capacity: number) => capacity + 100,
   "두 배씩": (capacity: number) => (capacity === 0 ? 1 : capacity * 2),
 } as const;
 export type Growth = keyof typeof GROWTHS;
@@ -295,7 +295,7 @@ export interface ListStep {
   error?: string;
 }
 
-export const LIST_TASKS = ["맨 앞에 넣기", "맨 앞에 넣기(순서가 틀림)", "가운데 지우기", "가운데 지우기(순서가 틀림)"] as const;
+export const LIST_TASKS = ["맨 앞에 삽입", "맨 앞에 삽입(순서가 틀림)", "가운데 삭제", "가운데 삭제(순서가 틀림)"] as const;
 export type ListTask = (typeof LIST_TASKS)[number];
 
 /** 10 → 20 → 30인 리스트에서 코드를 한 줄씩 실행한 모습. 번호 4는 새로 할당한 노드다. */
@@ -307,38 +307,38 @@ export function listSteps(task: ListTask): ListStep[] {
     steps.push({ code, note, error, nodes: Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, { ...n }])), vars: { ...vars } });
   };
 
-  if (task === "맨 앞에 넣기" || task === "맨 앞에 넣기(순서가 틀림)") {
-    mark("", "값 5를 맨 앞에 넣으려고 한다. head는 첫 노드를 가리킨다.");
+  if (task === "맨 앞에 삽입" || task === "맨 앞에 삽입(순서가 틀림)") {
+    mark("", "값이 5인 노드를 맨 앞에 삽입하려고 한다. head는 첫 노드를 가리킨다.");
     nodes[4] = { value: undefined, next: undefined, freed: false };
     vars.fresh = 4;
-    mark("fresh = malloc(sizeof *fresh);", "새 노드를 할당한다. 아직 아무 값도 들어 있지 않다.");
+    mark("fresh = malloc(sizeof *fresh);", "새 노드를 할당한다. 값과 next는 아직 초기화하지 않았다.");
     nodes[4].value = 5;
-    mark("fresh->value = 5;", "값을 넣는다.");
-    if (task === "맨 앞에 넣기") {
+    mark("fresh->value = 5;", "값 5를 저장한다.");
+    if (task === "맨 앞에 삽입") {
       nodes[4].next = vars.head;
-      mark("fresh->next = head;", "새 노드가 지금의 첫 노드를 가리킨다.");
+      mark("fresh->next = head;", "새 노드의 next가 지금의 첫 노드를 가리킨다.");
       vars.head = 4;
       mark("head = fresh;", "head가 새 노드를 가리킨다. 리스트는 5 → 10 → 20 → 30이 되었다.");
     } else {
       vars.head = 4;
-      mark("head = fresh;", "head를 먼저 바꾸었다. 10번 노드를 가리키던 유일한 변수가 사라졌다.");
+      mark("head = fresh;", "head를 먼저 바꾸었다. 이제 값이 10인 노드를 가리키는 변수가 없다.");
       nodes[4].next = vars.head;
-      mark("fresh->next = head;", "head는 이미 새 노드다. 새 노드가 자기 자신을 가리킨다.", "10, 20, 30에 닿을 방법이 없고, 리스트를 훑으면 끝나지 않는다.");
+      mark("fresh->next = head;", "head가 이미 새 노드를 가리키므로 새 노드의 next가 새 노드 자신을 가리킨다.", "값이 10, 20, 30인 노드에 접근할 수 없고, 리스트를 차례로 읽으면 반복이 끝나지 않는다.");
     }
   } else {
-    mark("", "값이 20인 노드를 지우려고 한다.");
+    mark("", "값이 20인 노드를 삭제하려고 한다.");
     vars.prev = 1;
     vars.target = 2;
-    mark("target = prev->next;", "prev는 지울 노드의 앞, target은 지울 노드를 가리킨다.");
-    if (task === "가운데 지우기") {
+    mark("target = prev->next;", "prev는 삭제할 노드의 앞 노드를, target은 삭제할 노드를 가리킨다.");
+    if (task === "가운데 삭제") {
       nodes[1].next = nodes[2].next;
-      mark("prev->next = target->next;", "앞 노드가 지울 노드의 다음을 가리킨다. 이제 리스트를 훑어도 20을 지나지 않는다.");
+      mark("prev->next = target->next;", "앞 노드의 next가 삭제할 노드의 다음 노드를 가리킨다. 이제 리스트를 차례로 읽어도 20은 나오지 않는다.");
       nodes[2].freed = true;
-      mark("free(target);", "더는 쓰지 않는 노드를 돌려준다. 리스트는 10 → 30이 되었다.");
+      mark("free(target);", "더는 사용하지 않는 노드를 해제한다. 리스트는 10 → 30이 되었다.");
     } else {
       nodes[2].freed = true;
-      mark("free(target);", "노드를 먼저 돌려주었다. 앞 노드의 next는 이미 돌려준 메모리를 가리킨다.");
-      mark("prev->next = target->next;", "돌려준 메모리에서 next를 읽는다.", "해제한 메모리를 읽었다. 이 사이트에서는 이 줄에서 멈추고, 다른 환경에서는 엉뚱한 값을 읽고 계속 실행될 수 있다.");
+      mark("free(target);", "노드를 먼저 해제했다. 앞 노드의 next는 이미 해제한 메모리를 가리킨다.");
+      mark("prev->next = target->next;", "해제한 메모리에서 next를 읽는다.", "해제한 메모리를 읽었다. 이 사이트에서는 이 줄에서 실행이 중단되고, 다른 환경에서는 잘못된 값을 읽고 계속 실행될 수 있다.");
     }
   }
   return steps;
@@ -452,14 +452,14 @@ export function searchSteps(values: readonly number[], target: number): { steps:
 
 // ─── 해시 테이블 ───────────────────────────────────────────────────────
 
-export const HASHES = ["글자 코드의 합", "31을 곱하며 더하기"] as const;
+export const HASHES = ["문자 코드의 합", "31을 곱하며 더하기"] as const;
 export type HashKind = (typeof HASHES)[number];
 export const HASH_WORDS = ["stop", "pots", "spot", "tops", "listen", "silent", "apple", "pear", "grape", "melon", "peach", "plum"];
 
 /** 32비트 부호 없는 정수로 계산한 해시. C의 unsigned int와 값이 같다. */
 export function hashWord(word: string, kind: HashKind): number {
   let hash = 0;
-  for (const byte of new TextEncoder().encode(word)) hash = (Math.imul(hash, kind === "글자 코드의 합" ? 1 : 31) + byte) >>> 0;
+  for (const byte of new TextEncoder().encode(word)) hash = (Math.imul(hash, kind === "문자 코드의 합" ? 1 : 31) + byte) >>> 0;
   return hash;
 }
 

@@ -55,7 +55,7 @@ export function PageLoadExperiment() {
 
   return (
     <DiagramFrame
-      title="주소를 연 뒤 첫 화면이 나오기까지"
+      title="주소를 입력한 뒤 첫 화면까지의 시간"
       viewBox={`0 0 336 ${bottom + 24}`}
       {...NARROW}
       interactive
@@ -71,12 +71,12 @@ export function PageLoadExperiment() {
             values={[
               ["HTML 도착", `${fmt(load.html)} ms`],
               ["첫 화면", `${fmt(load.firstPaint)} ms`],
-              ["단추가 동작", `${fmt(load.ready)} ms`],
+              ["버튼이 동작", `${fmt(load.ready)} ms`],
             ]}
           />
         </div>
       }
-      caption="서버가 HTML을 만드는 데 50 ms, CSS와 JavaScript를 받는 데 왕복 시간 말고도 10 ms와 100 ms가 더 걸린다고 가정했다. 두 파일은 HTML이 도착한 뒤 함께 요청한다."
+      caption="서버가 HTML을 만드는 데 50 ms가 걸리고, CSS와 JavaScript를 받는 데는 왕복 시간 외에 각각 10 ms와 100 ms가 더 걸린다고 가정했다. 두 파일은 HTML이 도착한 뒤 동시에 요청한다. 1 ms는 1,000분의 1초다."
     >
       {Array.from({ length: max / tick + 1 }, (_, i) => i * tick).map((t) => (
         <g key={t}>
@@ -128,7 +128,7 @@ export function BoxModelExperiment() {
 
   return (
     <DiagramFrame
-      title="width, padding, border가 정하는 너비"
+      title="width, padding, border와 요소의 너비"
       viewBox={`0 0 336 ${boxY + parentH + 28}`}
       {...NARROW}
       interactive
@@ -144,7 +144,7 @@ export function BoxModelExperiment() {
             values={[
               ["내용의 너비", `${content}px`],
               ["테두리까지의 너비", `${box}px`],
-              ["부모(300px)에서", over > 0 ? `${over}px 넘침` : "넘치지 않음"],
+              ["부모 너비(300px)", over > 0 ? `${over}px 넘침` : "넘치지 않음"],
             ]}
           />
         </div>
@@ -202,7 +202,7 @@ export function FlexboxExperiment() {
 
   return (
     <DiagramFrame
-      title="flex가 나누는 너비"
+      title="flex 값과 요소의 너비"
       viewBox="0 0 336 116"
       {...NARROW}
       interactive
@@ -211,7 +211,7 @@ export function FlexboxExperiment() {
           <ControlRow>
             <Slider label="컨테이너의 너비" min={200} max={600} step={20} value={container} onChange={setContainer} format={(v) => `${v}px`} />
             <PresetButtons label="gap" options={GAPS} value={gap} onChange={setGap} formatLabel={(v) => `${v}px`} />
-            <PresetButtons label="요소에 적은 값" options={FLEX_NAMES} value={preset} onChange={setPreset} />
+            <PresetButtons label="요소의 flex 값" options={FLEX_NAMES} value={preset} onChange={setPreset} />
           </ControlRow>
           <Measurements
             values={[
@@ -222,7 +222,7 @@ export function FlexboxExperiment() {
           />
         </div>
       }
-      caption="내용의 너비는 A 80px, B 120px, C 160px이다. 남는 너비는 flex-grow의 비율로 나누고, 모자란 너비는 flex-shrink × 기준 너비의 비율로 줄인다. 요소가 내용보다 좁아질 수 있도록 min-width: 0을 적었다고 가정했다."
+      caption="내용의 너비는 A 80px, B 120px, C 160px이다. 남는 너비는 flex-grow의 비율로 나누어 각 요소에 더하고, 모자란 너비는 flex-shrink와 기준 너비를 곱한 값의 비율로 나누어 뺀다. 요소가 내용보다 좁아질 수 있도록 min-width: 0을 지정했다고 가정했다."
     >
       <rect x={x(0)} y="22" width={container * scale} height="66" fill="none" stroke={inkMuted} strokeDasharray="5 4" />
       <text x={x(0)} y="15" fontSize="10" fill={inkMuted}>컨테이너 {container}px</text>
@@ -282,7 +282,7 @@ export function ReferenceCopyExperiment() {
           </p>
         </div>
       }
-      caption="화살표는 참조다. 화살표 두 개가 같은 상자를 가리키면, 한쪽에서 바꾼 내용이 다른 쪽에서도 보인다."
+      caption="화살표는 참조를 나타낸다. 화살표 두 개가 같은 객체나 배열을 가리키면, 한쪽에서 변경한 내용을 다른 쪽에서도 읽게 된다."
     >
       <defs>
         <marker id="web-ref-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -354,7 +354,7 @@ export function EventBubblingExperiment() {
 
   return (
     <DiagramFrame
-      title="누른 요소에서 부모로 올라가는 이벤트"
+      title="누른 요소에서 부모로 전달되는 이벤트"
       viewBox="0 0 336 180"
       {...NARROW}
       interactive
@@ -362,7 +362,7 @@ export function EventBubblingExperiment() {
         <div className="space-y-3">
           <ControlRow>
             <PresetButtons label="누른 요소" options={TARGETS} value={target} onChange={setTarget} />
-            <PresetButtons label="stopPropagation()을 부르는 요소" options={STOPS} value={stop} onChange={setStop} />
+            <PresetButtons label="stopPropagation()을 호출하는 요소" options={STOPS} value={stop} onChange={setStop} />
           </ControlRow>
           <Measurements
             values={[
@@ -373,7 +373,7 @@ export function EventBubblingExperiment() {
           />
         </div>
       }
-      caption="번호는 click 리스너가 실행되는 순서다. event.target은 어디에서 듣든 실제로 누른 요소이고, event.currentTarget은 지금 리스너가 달린 요소다."
+      caption="번호는 click 이벤트 리스너가 실행되는 순서다. event.target은 어느 리스너에서 읽어도 실제로 누른 요소이고, event.currentTarget은 현재 실행 중인 리스너가 등록된 요소다."
     >
       {(Object.keys(BUBBLE_PARENT) as BubbleNode[]).reverse().map((node) => {
         const b = NODE_BOX[node];
@@ -424,7 +424,7 @@ export function EventLoopExperiment() {
 
   return (
     <ExperimentPanel
-      title="콜 스택과 두 개의 큐"
+      title="호출 스택과 두 개의 큐"
       controls={
         <>
           <PresetButtons
@@ -500,7 +500,7 @@ export function RequestTimelineExperiment() {
           />
         </div>
       }
-      caption="앞 요청의 결과가 필요하지 않은 요청은 기다리지 않고 함께 보낼 수 있다. 동시에 보내는 수를 줄이면 서버의 부담이 줄고 전체 시간은 길어진다."
+      caption="앞 요청의 결과가 필요하지 않은 요청은 앞 요청이 끝나기를 기다리지 않고 함께 보낼 수 있다. 동시에 보내는 요청의 수를 줄이면 서버의 부하는 줄지만 전체 시간은 길어질 수 있다."
     >
       {Array.from({ length: max / 500 + 1 }, (_, i) => i * 500).map((t) => (
         <g key={t}>
@@ -543,16 +543,16 @@ export function ListDiffExperiment() {
   const after = next.map((item, i) => {
     const own = MEMO[item] ?? "";
     const memo = byKey ? own : (MEMO[BEFORE[i]] ?? "");
-    return { item, memo, problem: memo === own ? "" : memo ? "다른 항목의 메모" : "제 메모가 없음" };
+    return { item, memo, problem: memo === own ? "" : memo ? "다른 항목의 메모" : "메모가 사라짐" };
   });
   const misplaced = after.filter((r) => r.problem && r.memo).length;
 
   return (
     <ExperimentPanel
-      title="목록이 바뀔 때 다시 쓰는 요소"
+      title="목록이 바뀔 때 재사용하는 요소"
       controls={
         <>
-          <PresetButtons label="목록에 일어난 일" options={CHANGE_NAMES} value={change} onChange={setChange} />
+          <PresetButtons label="목록의 변경 내용" options={CHANGE_NAMES} value={change} onChange={setChange} />
           <PresetButtons label="비교하는 방법" options={COMPARE} value={mode} onChange={setMode} />
         </>
       }
@@ -560,8 +560,8 @@ export function ListDiffExperiment() {
       <Measurements
         values={[
           ["새로 만든 요소", `${count.created}개`],
-          ["없앤 요소", `${count.removed}개`],
-          ["글을 고친 요소", `${count.updated}개`],
+          ["제거한 요소", `${count.removed}개`],
+          ["텍스트를 고친 요소", `${count.updated}개`],
           ["옮긴 요소", `${count.moved}개`],
         ]}
       />
@@ -575,7 +575,7 @@ export function ListDiffExperiment() {
             <thead>
               <tr className={`${rowClass} text-xs`}>
                 <th scope="col" className={thClass}>항목</th>
-                <th scope="col" className={thClass}>입력 칸에 적어 둔 메모</th>
+                <th scope="col" className={thClass}>입력 칸에 작성한 메모</th>
               </tr>
             </thead>
             <tbody>
@@ -594,8 +594,8 @@ export function ListDiffExperiment() {
       </div>
       <p aria-live="polite" className="text-xs text-ink-muted">
         {misplaced > 0
-          ? `항목의 이름만 고쳐 쓰고 입력 칸은 그 자리에 남기므로, 메모 ${misplaced}개가 다른 항목 옆에 남았다.`
-          : "입력 칸이 제 항목을 따라갔다."}
+          ? `같은 위치의 요소를 재사용하면서 항목의 이름만 고치고 입력 칸은 그대로 두었으므로, 메모 ${misplaced}개가 다른 항목 옆에 남았다.`
+          : "메모가 모두 원래 항목 옆에 있다."}
       </p>
     </ExperimentPanel>
   );
@@ -626,7 +626,7 @@ export function CookieExperiment() {
         Set-Cookie: session=a1b2; HttpOnly; SameSite={sameSite}{cookie.secure ? "; Secure" : ""}
       </p>
       <table className="w-full text-left text-sm">
-        <caption className="sr-only">요청의 종류별로 쿠키를 보내는지 여부</caption>
+        <caption className="sr-only">요청 종류별 쿠키 전송 여부</caption>
         <thead>
           <tr className={`${rowClass} text-xs`}>
             <th scope="col" className={thClass}>브라우저가 보내는 요청</th>
@@ -649,8 +649,8 @@ export function CookieExperiment() {
       </table>
       <p aria-live="polite" className="text-xs text-ink-muted">
         {stored
-          ? "주소가 https인 사이트라고 가정했다. 서드파티 쿠키를 막는 브라우저는 SameSite=None이어도 다른 사이트의 요청에 쿠키를 보내지 않는다."
-          : "SameSite=None은 Secure와 함께 적어야 한다. 이 쿠키는 저장되지 않으므로 어떤 요청에도 실리지 않는다."}
+          ? "사이트의 주소가 https로 시작한다고 가정했다. 다른 사이트에서 이미지나 fetch로 요청할 때 보내는 쿠키(서드파티 쿠키)를 차단하는 브라우저는 SameSite=None이어도 이 쿠키를 보내지 않는다."
+          : "SameSite=None은 Secure와 함께 지정해야 한다. Secure가 없으면 브라우저가 쿠키를 저장하지 않으므로 어떤 요청에도 쿠키가 포함되지 않는다."}
       </p>
     </ExperimentPanel>
   );
@@ -698,7 +698,7 @@ export function CorsExperiment() {
 
   return (
     <ExperimentPanel
-      title="브라우저가 CORS를 판정하는 순서"
+      title="브라우저가 CORS를 검사하는 순서"
       controls={
         <>
           <PresetButtons label="요청을 받는 서버" options={ORIGINS} value={origin} onChange={setOrigin} />
@@ -706,13 +706,13 @@ export function CorsExperiment() {
           <PresetButtons label="쿠키를 함께 보내는가" options={YES_NO} value={credentials} onChange={setCredentials} />
           <PresetButtons label="Access-Control-Allow-Origin" options={ALLOW} value={allowOrigin} onChange={setAllowOrigin} />
           <PresetButtons label="Allow-Credentials: true" options={YES_NO} value={allowCredentials} onChange={setAllowCredentials} />
-          <PresetButtons label="사전 요청이 메서드·헤더를 허락" options={YES_NO} value={allowRest} onChange={setAllowRest} />
+          <PresetButtons label="사전 요청에서 메서드·헤더 허용" options={YES_NO} value={allowRest} onChange={setAllowRest} />
         </>
       }
     >
       <ol className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         <FlowStep order={1} title="사전 요청(OPTIONS)" state={!v.preflight ? "skip" : v.sent ? "ok" : "stop"}>
-          {!v.preflight ? "보내지 않는다" : v.sent ? "허락받았다" : "거절되었다"}
+          {!v.preflight ? "보내지 않는다" : v.sent ? "허용되었다" : "거부되었다"}
         </FlowStep>
         <FlowStep order={2} title="본 요청" state={v.sent ? "ok" : "stop"}>{v.sent ? "서버에 도착한다" : "보내지 않는다"}</FlowStep>
         <FlowStep order={3} title="스크립트가 응답을" state={v.readable ? "ok" : "stop"}>{v.readable ? "읽을 수 있다" : "읽지 못한다"}</FlowStep>

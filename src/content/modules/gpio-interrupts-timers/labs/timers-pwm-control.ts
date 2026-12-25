@@ -61,15 +61,50 @@ print(has_elapsed_u32(0xFFFFFFFA, 0x00000004, 10))
   {
     key: "ex2",
     lang: "c",
-    title: "C로 주기 작업과 PWM 듀티 만들기",
+    title: "C로 LED 점멸 주기와 PWM의 CCR 값 계산하기",
     prompt: md`
-\`delay()\`로 기다리지 않고, 1 ms마다 늘어나는 카운터 값 \`now\`만 보고 LED를 깜빡이는 코드를 만듭니다. 세 함수를 완성합니다.
+LED를 일정한 간격으로 켜고 끄는 함수와 PWM의 CCR 값을 구하는 함수를 완성합니다. \`delay()\`는 지정한 시간이 지날 때까지 다음 문장을 실행하지 않으므로, 그동안 다른 작업을 할 수 없습니다. 여기서는 \`delay()\`를 쓰지 않습니다. 1 ms마다 1씩 늘어나는 카운터의 현재 값 \`now\`로 시간이 지났는지 판단합니다.
 
-1. \`elapsed(now, start, period)\`: \`start\`부터 \`period\` ms 이상 지났으면 \`true\`를 돌려줍니다. 카운터가 \`0xFFFFFFFF\`에서 0으로 되돌아간 직후에도 맞아야 합니다.
-2. \`pwm_ccr(arr, percent)\`: 듀티비가 \`percent\`%가 되는 CCR 값 $(\text{ARR}+1) \times \text{percent} / 100$을 소수점 아래를 버리고 돌려줍니다. 100을 넘는 \`percent\`는 100으로 봅니다.
-3. \`blinker_update(b, now)\`: 주기가 지났으면 \`on\`을 뒤집고, 기준 시각 \`last_ms\`를 **\`period_ms\`만큼** 옮깁니다. 그다음 \`on\`을 돌려줍니다.
+| 함수 | 전달받는 값 | 반환하는 값 |
+| --- | --- | --- |
+| \`elapsed(now, start, period)\` | 현재 시각, 시작 시각, 기다릴 시간(ms) | \`period\` ms 이상 지났으면 \`true\`, 아니면 \`false\` |
+| \`pwm_ccr(arr, percent)\` | ARR 값, 듀티비(%) | CCR 값 |
+| \`blinker_update(b, now)\` | LED의 상태가 저장된 주소, 현재 시각 | LED가 켜져 있으면 \`true\`, 꺼져 있으면 \`false\` |
 
-기준 시각을 \`now\`로 바꾸면 함수가 몇 ms 늦게 불릴 때마다 그만큼 주기가 밀리고, 늦은 시간이 계속 쌓입니다.
+\`b\`가 가리키는 LED의 상태는 \`blinker_t\`라는 구조체입니다. **구조체(structure)**는 여러 변수를 하나로 묶은 자료형이고, 그 안의 변수를 **멤버(member)**라 합니다.
+
+| 멤버 | 내용 |
+| --- | --- |
+| \`last_ms\` | 시간을 재는 기준 시각(ms) |
+| \`period_ms\` | LED를 켜고 끄는 간격(ms) |
+| \`on\` | LED가 켜져 있으면 \`true\` |
+
+**규칙**
+
+1. \`elapsed\`: 카운터가 \`0xFFFFFFFF\`에서 0으로 되돌아간 뒤에도 결과가 맞아야 합니다.
+2. \`pwm_ccr\`: $(\text{ARR}+1) \times \text{percent} / 100$을 계산하고 소수점 아래를 버립니다. \`percent\`가 100보다 크면 100으로 계산합니다.
+3. \`blinker_update\`: \`last_ms\`부터 \`period_ms\` 이상 지났으면 \`on\`을 반대 값으로 바꿉니다. 이때 \`last_ms\`에는 **\`period_ms\`를 더합니다**. 지나지 않았으면 아무것도 바꾸지 않습니다. 두 경우 모두 \`on\`을 반환합니다.
+
+예를 들어 ARR이 999이고 듀티비가 25%이면 CCR은 $1000 \times 25 / 100 = 250$입니다.
+
+규칙 3에서 \`last_ms\`에 \`now\`를 저장하면 함수가 늦게 호출된 시간만큼 다음 전환도 늦어지고, 늦은 시간이 계속 더해집니다. 간격이 500 ms인데 503 ms에 호출된 경우를 비교합니다.
+
+| 방법 | 새 \`last_ms\` | 다음 전환 시각 |
+| --- | ---: | ---: |
+| \`period_ms\`를 더함 | 500 | 1000 ms |
+| \`now\`를 저장 | 503 | 1003 ms |
+
+세 함수를 작성할 때 쓰는 C 표기는 다음과 같습니다.
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`if (조건) { … }\` | 조건이 참일 때만 중괄호 안의 문장을 실행합니다. |
+| \`x >= y\` | \`x\`가 \`y\`보다 크거나 같으면 \`true\`입니다. |
+| \`b->on\` | 주소 \`b\`에 저장된 구조체의 멤버 \`on\`입니다. |
+| \`!b->on\` | \`b->on\`의 반대 값입니다. |
+| \`b->last_ms += 500;\` | \`last_ms\`에 500을 더한 값을 \`last_ms\`에 저장합니다. |
+
+\`main\`이 출력하는 괄호 안의 수는 올바른 결과입니다. \`true\`는 1, \`false\`는 0으로 출력됩니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -77,23 +112,23 @@ print(has_elapsed_u32(0xFFFFFFFA, 0x00000004, 10))
 #include <stdio.h>
 
 typedef struct {
-    uint32_t last_ms;      // 마지막으로 뒤집은 기준 시각
+    uint32_t last_ms;      // 시간을 재는 기준 시각(ms)
     uint32_t period_ms;
     bool on;
 } blinker_t;
 
 bool elapsed(uint32_t now, uint32_t start, uint32_t period) {
-    // TODO: 카운터가 0으로 되돌아가도 맞는 방법으로 비교합니다.
+    // TODO: start부터 now까지 지난 시간을 구해 period와 비교합니다.
     return false;
 }
 
 uint32_t pwm_ccr(uint32_t arr, uint32_t percent) {
-    // TODO: 정수 나눗셈의 순서에 주의합니다.
+    // TODO: percent를 100 이하로 제한하고, 곱셈을 한 다음 나눗셈을 합니다.
     return 0;
 }
 
 bool blinker_update(blinker_t *b, uint32_t now) {
-    // TODO: 주기가 지났으면 on을 뒤집고 last_ms를 옮깁니다.
+    // TODO: period_ms가 지났으면 on을 반대 값으로 바꾸고 last_ms에 period_ms를 더합니다.
     return b->on;
 }
 
@@ -104,15 +139,15 @@ int main(void) {
     blinker_t led = {.period_ms = 500};
     uint32_t calls[] = {499, 503, 999, 1000, 1500};
     for (int i = 0; i < 5; i++) {
-        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 0 1 1 0 1
+        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 차례로 0 1 1 0 1
     }
     return 0;
 }
 `,
     tests: c`
-TEST("elapsed: 1000에서 시작한 10 ms는 1010부터 true") {
-    CHECK(!elapsed(1009, 1000, 10), "9 ms가 지났으면 false입니다.");
-    CHECK(elapsed(1010, 1000, 10), "10 ms가 지났으면 true입니다.");
+TEST("elapsed: 1000 ms에 시작해 10 ms를 기다리면 1010 ms부터 true") {
+    CHECK(!elapsed(1009, 1000, 10), "1000 ms부터 1009 ms까지는 9 ms이므로 false를 반환해야 합니다.");
+    CHECK(elapsed(1010, 1000, 10), "1000 ms부터 1010 ms까지는 10 ms이므로 true를 반환해야 합니다.");
 }
 
 TEST("elapsed: 카운터가 0으로 되돌아간 뒤에도 맞다") {
@@ -120,8 +155,8 @@ TEST("elapsed: 카운터가 0으로 되돌아간 뒤에도 맞다") {
     CHECK(!elapsed(0x00000003u, 0xFFFFFFFAu, 10), "0xFFFFFFFA에서 0x00000003까지는 9 ms이므로 false입니다.");
 }
 
-TEST("elapsed: 되돌아가기 직전에 시작해도 바로 true가 되지 않는다") {
-    CHECK(!elapsed(0xFFFFFFFAu, 0xFFFFFFFAu, 10), "아직 0 ms가 지났으므로 false입니다. start + period를 비교하면 덧셈 결과가 되돌아가 작은 수가 됩니다.");
+TEST("elapsed: 카운터가 되돌아가기 직전에 시작해도 바로 true가 되지 않는다") {
+    CHECK(!elapsed(0xFFFFFFFAu, 0xFFFFFFFAu, 10), "지난 시간이 0 ms이므로 false를 반환해야 합니다. start + period를 now와 비교하면 덧셈 결과가 32비트를 넘어 4가 되므로 잘못 판정합니다.");
 }
 
 TEST("pwm_ccr: ARR 999에서 25%는 250, 100%는 1000") {
@@ -136,25 +171,25 @@ TEST("pwm_ccr: 100%를 넘으면 100%로 제한한다") {
     CHECK_EQ(pwm_ccr(999, 150), 1000, "pwm_ccr(999, 150)");
 }
 
-TEST("blinker_update: 주기가 지날 때만 on이 뒤집힌다") {
+TEST("blinker_update: period_ms가 지났을 때만 on이 바뀐다") {
     blinker_t b = {.period_ms = 500};
-    CHECK_EQ(blinker_update(&b, 499), 0, "499 ms의 on");
-    CHECK_EQ(blinker_update(&b, 500), 1, "500 ms의 on");
-    CHECK_EQ(blinker_update(&b, 501), 1, "501 ms의 on");
-    CHECK_EQ(blinker_update(&b, 1000), 0, "1000 ms의 on");
+    CHECK_EQ(blinker_update(&b, 499), 0, "499 ms에 호출했을 때의 반환값");
+    CHECK_EQ(blinker_update(&b, 500), 1, "500 ms에 호출했을 때의 반환값");
+    CHECK_EQ(blinker_update(&b, 501), 1, "501 ms에 호출했을 때의 반환값");
+    CHECK_EQ(blinker_update(&b, 1000), 0, "1000 ms에 호출했을 때의 반환값");
 }
 
-TEST("blinker_update: 늦게 불려도 주기가 밀리지 않는다") {
+TEST("blinker_update: 늦게 호출되어도 다음 전환 시각이 늦어지지 않는다") {
     blinker_t b = {.period_ms = 500};
     blinker_update(&b, 503);
-    CHECK_EQ(b.last_ms, 500, "503 ms에 불린 뒤의 last_ms");
-    CHECK_EQ(blinker_update(&b, 1000), 0, "1000 ms의 on");
+    CHECK_EQ(b.last_ms, 500, "503 ms에 호출한 뒤의 last_ms");
+    CHECK_EQ(blinker_update(&b, 1000), 0, "503 ms 다음에 1000 ms에 호출했을 때의 반환값");
 }
 `,
     hints: [
-      "`uint32_t`끼리 뺀 `now - start`는 카운터가 되돌아간 뒤에도 지난 시간과 같습니다. `start + period`를 먼저 계산하면 그 덧셈이 넘칠 수 있습니다.",
-      "`percent / 100`을 먼저 계산하면 정수 나눗셈이라 100보다 작은 값은 모두 0이 됩니다. 곱한 뒤에 나눕니다.",
-      "`blinker_update`는 `if (elapsed(now, b->last_ms, b->period_ms))`일 때 `b->on = !b->on;`과 `b->last_ms += b->period_ms;`를 실행합니다.",
+      "`blinker_update`가 `elapsed`를 사용하므로 `elapsed`부터 완성합니다. 지난 시간은 현재 시각에서 시작 시각을 뺀 `now - start`입니다. `uint32_t`끼리 빼면 카운터가 0으로 되돌아간 뒤에도 지난 시간과 같습니다. 이 값을 `period`와 비교한 결과를 반환합니다.",
+      "`now >= start + period`로 비교하면 덧셈 결과가 32비트를 넘을 때 잘못 판정합니다. `pwm_ccr`에서 `percent / 100`을 먼저 계산하면 소수점 아래를 버리므로, 100보다 작은 값은 모두 0이 됩니다. `arr + 1`에 `percent`를 곱한 뒤에 100으로 나눕니다.",
+      "`elapsed`는 `return now - start >= period;`입니다. `pwm_ccr`은 `if (percent > 100) { percent = 100; }` 다음에 `return (arr + 1) * percent / 100;`을 실행합니다. `blinker_update`의 조건은 `if (elapsed(now, b->last_ms, b->period_ms))`입니다. 조건이 참이면 `b->on = !b->on;`과 `b->last_ms += b->period_ms;`를 실행합니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -162,7 +197,7 @@ TEST("blinker_update: 늦게 불려도 주기가 밀리지 않는다") {
 #include <stdio.h>
 
 typedef struct {
-    uint32_t last_ms;      // 마지막으로 뒤집은 기준 시각
+    uint32_t last_ms;      // 시간을 재는 기준 시각(ms)
     uint32_t period_ms;
     bool on;
 } blinker_t;
@@ -193,7 +228,7 @@ int main(void) {
     blinker_t led = {.period_ms = 500};
     uint32_t calls[] = {499, 503, 999, 1000, 1500};
     for (int i = 0; i < 5; i++) {
-        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 0 1 1 0 1
+        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 차례로 0 1 1 0 1
     }
     return 0;
 }
