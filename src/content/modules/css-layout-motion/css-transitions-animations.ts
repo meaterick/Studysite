@@ -177,7 +177,7 @@ export default defineLesson({
       question: "`animation: enter 300ms ease-out`에서 `both`를 빼도 처음부터 끝까지 똑같아 보이는 경우는?",
       choices: [
         "시작을 500 ms 늦췄을 때",
-        "마지막 장면이 요소의 원래 모양과 같고, 시작을 늦추지 않았을 때",
+        "마지막 장면이 원래 모양과 같을 때",
         "마지막 장면이 `opacity: 0`일 때",
         "언제나 다르게 보인다.",
       ],

@@ -140,7 +140,7 @@ body { font-size: 16px; line-height: 1.6; }
       question: "`font-family: Roboto, \"Noto Sans KR\", sans-serif`이고 Roboto에는 한글이 없다. \"Web 개발\"은 어떻게 보이는가?",
       choices: [
         "Web은 Roboto, 개발은 Noto Sans KR로 보인다.",
-        "모두 Roboto로 보이고 한글은 네모로 나온다.",
+        "모두 Roboto로 보이고, 한글은 글꼴에 없어 네모로 나온다.",
         "모두 Noto Sans KR로 보인다.",
         "목록의 마지막인 sans-serif로 보인다.",
       ],
@@ -161,7 +161,7 @@ body { font-size: 16px; line-height: 1.6; }
         "`white-space: nowrap`",
         "`word-break: break-all`",
         "`word-break: keep-all; overflow-wrap: anywhere`",
-        "`text-overflow: ellipsis`",
+        "`text-overflow: ellipsis; word-break: normal`",
       ],
       answer: 2,
       explanation: "keep-all이 빈칸에서만 줄을 바꾸게 하고, anywhere가 상자보다 긴 낱말만 끊는다. break-all은 영어까지 아무 곳에서나 끊고, nowrap은 줄을 전혀 바꾸지 않는다.",
@@ -172,7 +172,7 @@ body { font-size: 16px; line-height: 1.6; }
       choices: [
         "`font-family`",
         "`white-space: nowrap`과 `overflow: hidden`",
-        "`line-height`와 `height`",
+        "한 줄의 높이로 고정한 `height: 1.5em`",
         "`word-break: keep-all`",
       ],
       answer: 1,
@@ -182,7 +182,7 @@ body { font-size: 16px; line-height: 1.6; }
       key: "c5",
       question: "본문 상자의 너비를 `max-width: 36em`으로 정하는 까닭은?",
       choices: [
-        "어떤 화면에서도 너비가 36 px이 되기 때문이다.",
+        "글자의 크기와 관계없이 어떤 화면에서도 36 px이 되기 때문이다.",
         "글자를 키워도 한 줄의 글자 수가 비슷하게 유지되기 때문이다.",
         "화면 폭의 36%를 차지하기 때문이다.",
         "글꼴 파일을 덜 받기 때문이다.",

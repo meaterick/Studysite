@@ -413,7 +413,7 @@ import {
   StackingExperiment,
   UrlResolveExperiment,
 } from "./HtmlCssExperiments";
-import { RegexMatchExperiment, TimeZonesExperiment } from "./JsExperiments";
+import { LazyPipelineExperiment, RecursionExperiment, RegexMatchExperiment, SearchStepsExperiment, TimeZonesExperiment } from "./JsExperiments";
 import { CBuildFilesDiagram, CMemoryAreasDiagram } from "./CDiagrams";
 import {
   ArrayGrowthExperiment,
@@ -492,6 +492,9 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "css-easing": EasingExperiment,
   "js-regex-match": RegexMatchExperiment,
   "js-time-zones": TimeZonesExperiment,
+  "js-recursion-calls": RecursionExperiment,
+  "js-lazy-pipeline": LazyPipelineExperiment,
+  "js-search-steps": SearchStepsExperiment,
   "web-dom-tree": WebDomTreeDiagram,
   "web-state-flow": WebStateFlowDiagram,
   "web-page-load": PageLoadExperiment,

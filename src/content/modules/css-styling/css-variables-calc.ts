@@ -143,7 +143,7 @@ export default defineLesson({
       key: "c2",
       question: "`width: calc(100% -20px)`을 적었더니 너비가 바뀌지 않는다. 까닭은?",
       choices: [
-        "%와 px은 함께 계산할 수 없다.",
+        "%와 px은 단위가 달라 함께 계산할 수 없다.",
         "`width`에는 calc를 쓸 수 없다.",
         "100%가 0으로 계산된다.",
         "빼기 기호의 뒤에 빈칸이 없어 선언이 버려졌다.",

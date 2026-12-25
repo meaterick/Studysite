@@ -119,7 +119,7 @@ export default defineLesson({
       question: "`.tip::before { width: 8px; height: 8px; background: red; }`를 적었는데 점이 보이지 않는다. 까닭은?",
       choices: [
         "`.tip`에 글이 있기 때문이다.",
-        "`::before`에는 배경색을 줄 수 없기 때문이다.",
+        "`::before`에는 너비와 배경색을 줄 수 없기 때문이다.",
         "콜론을 하나만 적어야 하기 때문이다.",
         "`content`가 없어 상자가 만들어지지 않았기 때문이다.",
       ],
@@ -138,7 +138,7 @@ export default defineLesson({
       question: "`button:active`의 색이 마우스로 누르는 동안 보이지 않는다. `button:hover`는 그 뒤에 적혀 있다. 까닭은?",
       choices: [
         "`:active`는 키보드로 누를 때만 맞는다.",
-        "`:hover`의 우선순위가 더 높다.",
+        "`:hover`의 우선순위가 `:active`의 우선순위보다 높다.",
         "누르는 동안 두 상태가 모두 맞고, 뒤에 적은 `:hover`가 이긴다.",
         "버튼에는 `:active`를 쓸 수 없다.",
       ],
@@ -150,7 +150,7 @@ export default defineLesson({
       question: "`::after`의 `content`로 넣기에 알맞은 것은?",
       choices: [
         "상품의 가격",
-        "오류를 알리는 안내 글",
+        "입력이 틀렸다고 알리는 오류 안내 글",
         "새 창으로 열리는 링크 뒤의 작은 화살표",
         "필수 항목이라는 설명",
       ],

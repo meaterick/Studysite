@@ -116,7 +116,7 @@ export default defineLesson({
       key: "c3",
       question: "고른 카드에 `border: 4px solid blue`를 더했더니 옆 카드가 움직인다. 고치는 방법으로 알맞은 것은?",
       choices: [
-        "`border-radius`를 함께 준다.",
+        "`border-radius: 4px`을 함께 줘 모서리를 둥글게 한다.",
         "`background: blue`로 바꾼다.",
         "`opacity: 0.9`를 준다.",
         "`box-shadow: 0 0 0 4px blue`로 바꾼다.",

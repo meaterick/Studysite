@@ -131,7 +131,7 @@ HTML의 속성은 사용자의 브라우저에서만 쓰인다. 개발자 도구
       choices: [
         "`:invalid` 대신 `:user-invalid`를 쓴다.",
         "`required`를 지운다.",
-        "`:required`에 색을 준다.",
+        "빨간색을 `:invalid` 대신 `:required`에 준다.",
         "`input`의 `border`를 지운다.",
       ],
       answer: 0,

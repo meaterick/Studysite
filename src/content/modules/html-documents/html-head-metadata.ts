@@ -133,7 +133,7 @@ export default defineLesson({
       question: "`<link rel=\"canonical\">`이 필요한 경우는?",
       choices: [
         "CSS 파일을 여러 개 쓸 때",
-        "다른 사이트의 글꼴을 받을 때",
+        "다른 사이트에서 글꼴이나 그림을 받아 쓸 때",
         "이미지가 늦게 나올 때",
         "같은 목록이 정렬 방법마다 다른 주소로 열릴 때",
       ],
