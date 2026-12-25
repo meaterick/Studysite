@@ -16,6 +16,8 @@ export type FieldSlug =
   | "electromagnetism"
   | "embedded"
   | "os"
+  | "html-css"
+  | "javascript"
   | "web"
   | "c";
 
@@ -165,15 +167,39 @@ const FIELD_SPECS: FieldSpec[] = [
     moduleSlugs: FIELD_MODULE_SLUGS.os,
   },
   {
+    slug: "html-css",
+    code: "HC",
+    title: "HTML·CSS",
+    summary: "글과 링크, 이미지, 표, 폼을 뜻에 맞는 태그로 적고, 색과 글꼴, 배치와 움직임을 CSS로 정해 어느 화면에서나 읽기 쉬운 페이지를 만듭니다. 코드를 고치면 옆 화면이 바로 바뀝니다.",
+    description: "프로그래밍이 처음이어도 태그 하나부터 시작할 수 있습니다. 주소를 열면 화면이 나오는 과정을 먼저 본 뒤, HTML로 글·링크·이미지·표·폼을 적고 브라우저가 해 주는 입력 검사를 씁니다. CSS에서는 겹치는 규칙 가운데 이기는 것을 셈하고, 색의 대비와 글줄, 상태에 따른 모양을 정합니다. 이어서 Flexbox와 Grid로 화면을 배치하고 전환과 애니메이션을 더해, 휴대폰에서 PC까지 맞춰지는 행사 안내 페이지를 완성합니다.",
+    topics: ["문서 구조 · 링크 · 이미지", "표 · 폼 · 입력 검사", "색 · 글꼴 · 상태 · 변수", "Flexbox · Grid · 반응형 · 움직임"],
+    color: "var(--track-html)",
+    recommendedPrerequisites: [],
+    studyGuide: "프로그래밍이 처음이어도 HC-1부터 순서대로 따라갈 수 있습니다. 편집기의 코드를 고치면 미리보기가 바로 바뀌므로, 고치기 전에 결과를 먼저 예상하십시오. HTML 레슨에서는 모양보다 뜻이 맞는 태그인지를, CSS 레슨에서는 폭을 바꿔도 넘치지 않는지를 확인하십시오. 버튼과 입력을 움직이게 하는 방법은 JavaScript와 웹 개발 분야에서 이어서 배웁니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS["html-css"],
+  },
+  {
+    slug: "javascript",
+    code: "JS",
+    title: "JavaScript",
+    summary: "값과 조건, 함수에서 시작해 배열과 객체를 다루고, 글과 수, 날짜를 정확하게 처리합니다. 재귀와 반복자, 탐색과 정렬까지 익혀 마크다운 변환기를 직접 만듭니다.",
+    description: "프로그래밍이 처음이어도 값 하나를 출력하는 것부터 시작할 수 있습니다. 조건과 반복, 함수, 배열과 객체로 기초를 다진 뒤, 정규 표현식으로 글을 찾고 바꾸며 소수 계산의 오차와 시간대의 차이를 다룹니다. Map과 Set으로 자료를 묶고, 재귀로 트리를 따라가며, 반복자와 제너레이터로 필요한 만큼만 계산합니다. 마지막에는 마크다운으로 쓴 글을 웹 페이지로 바꾸는 변환기를 완성합니다.",
+    topics: ["값 · 조건 · 함수", "배열 · 객체 · Map · Set", "글 · 정규 표현식 · 수 · 날짜", "재귀 · 반복자 · 탐색과 정렬"],
+    color: "var(--track-javascript)",
+    recommendedPrerequisites: [],
+    studyGuide: "프로그래밍이 처음이어도 JS-1부터 순서대로 따라갈 수 있습니다. 실행하기 전에 출력을 먼저 예상하고, 다르면 어느 줄에서 달라졌는지 찾으십시오. Python을 배운 분은 JS-1에서 두 언어의 다른 점(자료형 변환, ===, 참조)을 비교하며 빠르게 지나갈 수 있습니다. 코드는 설치 없이 브라우저 안의 격리된 곳에서 실행됩니다. 화면을 움직이고 서버와 통신하는 방법은 웹 개발 분야에서 이어집니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS.javascript,
+  },
+  {
     slug: "web",
     code: "WEB",
     title: "웹 개발",
-    summary: "HTML·CSS로 화면을 만들고 JavaScript로 움직이게 한 뒤, 서버와 데이터를 주고받는 앱을 상태 관리·테스트·보안까지 갖춰 완성합니다. 코드를 고치면 옆 화면이 바로 바뀝니다.",
-    description: "주소를 입력하면 화면이 나타나는 과정에서 출발해, HTML과 CSS로 화면을 만들고 JavaScript로 버튼·입력·목록을 다룹니다. 이벤트 루프와 Promise로 비동기 코드의 순서를 읽고 fetch로 서버와 데이터를 주고받으며, 상태와 화면을 나누고 테스트를 붙여 앱을 키웁니다. 마지막에는 XSS·CORS·CSRF가 생기는 까닭과 막는 방법까지 다룹니다.",
-    topics: ["HTML · CSS · 반응형 화면", "JavaScript · DOM · 이벤트", "비동기 · HTTP · fetch", "상태 관리 · 테스트 · 웹 보안"],
+    summary: "JavaScript로 버튼과 입력, 목록이 움직이는 화면을 만들고, 서버와 데이터를 주고받는 앱을 상태 관리·테스트·보안까지 갖춰 완성합니다. 코드를 고치면 옆 화면이 바로 바뀝니다.",
+    description: "HTML·CSS와 JavaScript를 함께 써서 움직이는 화면을 만듭니다. 버튼·입력·목록을 이벤트로 다루고, 이벤트 루프와 Promise로 비동기 코드의 순서를 읽으며, fetch로 서버와 데이터를 주고받습니다. 이어서 상태와 화면을 나누고 테스트를 붙여 앱을 키우고, 마지막에는 XSS·CORS·CSRF가 생기는 까닭과 막는 방법까지 다뤄 할 일 앱을 완성합니다.",
+    topics: ["DOM · 이벤트 · 폼 · 저장소", "비동기 · HTTP · fetch", "상태 관리 · 컴포넌트 · 테스트", "XSS · 쿠키 · CORS · CSRF"],
     color: "var(--track-web)",
-    recommendedPrerequisites: [],
-    studyGuide: "프로그래밍이 처음이어도 WEB-1의 HTML부터 순서대로 따라갈 수 있습니다. 편집기의 코드를 고치면 미리보기가 바로 바뀌므로, 고치기 전에 결과를 먼저 예상하십시오. Python을 배운 분은 WEB-2에서 두 언어의 다른 점을 비교하며 빠르게 지나갈 수 있습니다. 실습 코드는 브라우저 안의 격리된 화면에서 실행되고, 통신 실습은 연습용 서버가 답합니다. 마지막 모듈에서 할 일 앱을 처음부터 끝까지 만들어 마무리합니다.",
+    recommendedPrerequisites: ["html-css", "javascript"],
+    studyGuide: "HTML·CSS 분야의 첫 모듈(HC-1)과 JavaScript 분야의 첫 모듈(JS-1)을 마치면 바로 시작할 수 있습니다. 편집기의 코드를 고치면 미리보기가 바로 바뀌므로, 고치기 전에 결과를 먼저 예상하십시오. 실습 코드는 브라우저 안의 격리된 화면에서 실행되고, 통신 실습은 연습용 서버가 답합니다. 마지막 모듈에서 할 일 앱을 처음부터 끝까지 만듭니다.",
     moduleSlugs: FIELD_MODULE_SLUGS.web,
   },
   {
@@ -256,6 +282,8 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   electromagnetism: "electromagnetism",
   embedded: "embedded",
   os: "os",
+  html: "html-css",
+  javascript: "javascript",
   web: "web",
   c: "c",
 };

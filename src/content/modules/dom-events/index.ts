@@ -9,7 +9,7 @@ import keyboardAccessibility from "./keyboard-accessibility";
 export default defineModule({
   slug: "dom-events",
   track: "web",
-  order: 3,
+  order: 1,
   title: "화면 다루기",
   summary: "이미 그려진 페이지를 스크립트로 바꾸고, 클릭·입력·키에 반응하는 목록과 폼을 만든다.",
   anchor: md`

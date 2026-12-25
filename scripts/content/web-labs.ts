@@ -45,11 +45,12 @@ async function perform(task) {
   if (task.kind === "grade") return gradeJs(task.code, task.tests);
   if (task.kind === "gradePage") return gradePage(task.page, task.tests, task.source);
   const lines = [], errors = [];
+  // 받는 글은 줄바꿈까지 들어 있다.
   const onStream = (name, text) => lines.push(text);
   if (task.kind === "run") {
     const res = await runJs(task.code, { onStream });
     if (!res.ok) errors.push(res.error);
-    return { stdout: lines.join("\\n"), errors, problems: [] };
+    return { stdout: lines.join(""), errors, problems: [] };
   }
   const host = document.getElementById("host");
   const page = openPage(host, task.page, { onStream, onError: (text) => errors.push(text) });
@@ -57,7 +58,7 @@ async function perform(task) {
   await page.opened;
   await new Promise((r) => setTimeout(r, 30));
   page.close();
-  return { stdout: lines.join("\\n"), errors, problems: pageProblems(task.page) };
+  return { stdout: lines.join(""), errors, problems: pageProblems(task.page) };
 }
 (async () => {
   for (;;) {

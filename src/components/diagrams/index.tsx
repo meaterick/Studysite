@@ -403,6 +403,7 @@ import {
   ReferenceCopyExperiment,
   RequestTimelineExperiment,
 } from "./WebExperiments";
+import { CascadeExperiment, ContrastExperiment, FormDataExperiment, SrcsetExperiment, UrlResolveExperiment } from "./HtmlCssExperiments";
 import { CBuildFilesDiagram, CMemoryAreasDiagram } from "./CDiagrams";
 import {
   ArrayGrowthExperiment,
@@ -471,6 +472,11 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "os-address-translation": PagingTranslationExperiment,
   "os-page-replacement": PageReplacementExperiment,
   "os-disk-scheduling": DiskSchedulingExperiment,
+  "html-url-resolve": UrlResolveExperiment,
+  "html-srcset": SrcsetExperiment,
+  "html-form-data": FormDataExperiment,
+  "css-contrast": ContrastExperiment,
+  "css-cascade": CascadeExperiment,
   "web-dom-tree": WebDomTreeDiagram,
   "web-state-flow": WebStateFlowDiagram,
   "web-page-load": PageLoadExperiment,

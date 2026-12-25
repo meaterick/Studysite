@@ -216,6 +216,14 @@ async function checkCProject(spec: AssignmentSource, notebook: (patched: boolean
   }
 }
 
+/** 틀린 HTML을 보이려고 적은 코드의 표시. 이 표시가 있으면 브라우저가 건너뛰는 코드가 실제로 있어야 한다. */
+const BROKEN_ON_PURPOSE = "일부러 틀린 코드";
+
+const unexpectedProblems = (code: string, problems: string[]) => {
+  if (!code.includes(BROKEN_ON_PURPOSE)) return problems;
+  return problems.length ? [] : [`"${BROKEN_ON_PURPOSE}"라고 적었지만 브라우저가 건너뛰는 코드가 없음`];
+};
+
 async function checkWebCells(lesson: Lesson) {
   const cells = [
     ...runnableCells(lesson.learn, ["js-run"]).map((cell, i) => ({ ...cell, name: `JavaScript 셀 ${i + 1}`, open: false })),
@@ -225,7 +233,7 @@ async function checkWebCells(lesson: Lesson) {
   let ok = true;
   for (const { code, expected, name, open } of cells) {
     const res = open ? await webLabs.open(composePage("html", code)) : await webLabs.run(code);
-    const wrong = [...res.errors, ...res.problems];
+    const wrong = [...res.errors, ...unexpectedProblems(code, res.problems)];
     if (expected !== undefined && outputLines(res.stdout) !== outputLines(expected))
       wrong.push(`실행 결과 블록이 실제 출력과 다름\n  실제: ${JSON.stringify(outputLines(res.stdout))}\n  블록: ${JSON.stringify(outputLines(expected))}`);
     if (wrong.length) {
@@ -254,7 +262,8 @@ async function checkWebExercise(id: string, ex: Exercise) {
   for (const [label, code] of [["모범 답안", ex.solution], ["시작 코드", ex.starter]] as const) {
     const res = await run(code);
     if (res.errors.length) fail(`${id}: ${label}를 실행하면 오류 — ${res.errors.join("\n")}`);
-    if (res.problems.length) fail(`${id}: ${label}에서 브라우저가 건너뛰는 코드 — ${res.problems.join(" / ")}`);
+    const problems = unexpectedProblems(code, res.problems);
+    if (problems.length) fail(`${id}: ${label}에서 브라우저가 건너뛰는 코드 — ${problems.join(" / ")}`);
   }
   const good = await grade(ex.solution);
   const names = labTestNames(ex);

@@ -5,7 +5,7 @@ export default defineLesson({
   id: "js-values-variables",
   title: "값과 변수",
   tier: "core",
-  requires: ["html-structure-semantics"],
+  requires: [],
   goal: "값의 자료형을 구분해 알맞게 바꾸고, const와 let, ===, 템플릿 문자열로 값을 계산해 글로 만든다.",
   why: "입력 칸에서 읽은 값은 숫자를 적었더라도 언제나 문자열이다. \"3\" + 1이 31이 되는 까닭을 알아야 장바구니의 합계가 맞는다.",
   body: md`

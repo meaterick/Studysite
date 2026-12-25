@@ -8,7 +8,7 @@ import requestControl from "./request-control";
 export default defineModule({
   slug: "async-network",
   track: "web",
-  order: 4,
+  order: 2,
   title: "비동기와 통신",
   summary: "기다리는 동안에도 멈추지 않는 화면을 만들고, 서버와 JSON을 주고받으며 늦거나 실패한 응답까지 처리한다.",
   anchor: md`

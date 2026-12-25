@@ -9,7 +9,7 @@ import assignment from "./assignment";
 export default defineModule({
   slug: "web-security",
   track: "web",
-  order: 6,
+  order: 4,
   title: "웹 보안",
   summary: "사용자가 쓴 글, 쿠키, 다른 출처의 요청에서 생기는 구멍을 이해하고 화면과 서버에서 막는다.",
   anchor: md`

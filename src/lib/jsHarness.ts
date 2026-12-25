@@ -408,6 +408,8 @@ export const JS_HARNESS = String.raw`
     // 연습 화면은 다른 주소로 이동하지 않는다. 이동하려 했다는 사실만 알린다.
     const submitted = (event) => {
       if (event.defaultPrevented) return;
+      const way = (event.submitter && event.submitter.formMethod) || event.target.getAttribute("method") || "";
+      if (way.toLowerCase() === "dialog") return; // 대화 상자를 닫는 폼은 화면을 떠나지 않는다.
       event.preventDefault();
       left = true;
       if (!grading) out("[폼 제출] 실제 페이지였다면 새 주소로 이동하면서 화면이 새로 열립니다. 이동을 막으려면 event.preventDefault()를 부릅니다.");
@@ -693,6 +695,32 @@ export const JS_HARNESS = String.raw`
         writePage(page);
         const again = await evaluate(state.scripts);
         if (again.stopped) throw again.stopped;
+      },
+      /**
+       * 코드로 만들 수 없는 상태를 흉내 낸다. pretend(":hover", ".button")은 마우스를 올린 때, pretend("prefers-reduced-motion: reduce")는 그렇게 설정한 기기의 모양이 된다.
+       * CSS의 그 부분을 언제나 맞는 조건으로 바꾸므로 우선순위와 순서는 그대로다. 바뀐 값을 바로 읽도록 전환은 끈다.
+       */
+      async pretend(state, target) {
+        const media = state.startsWith("prefers-");
+        const mark = (name) => "data-pretend" + name.replace(":", "-");
+        const names = state === ":focus-visible" ? [":focus-visible", ":focus", ":focus-within"] : [state];
+        const swap = (text) => {
+          if (media) return text.replace(new RegExp("\\(\\s*" + state.replace(/\s*:\s*/, "\\s*:\\s*") + "\\s*\\)", "g"), "(min-width: 0px)");
+          if (state === ":hover") text = text.replace(/\((?:any-)?hover\s*:\s*hover\s*\)/g, "(min-width: 0px)");
+          return names.reduce((t, name) => t.replace(new RegExp(name + "(?![\\w-])", "g"), "[" + mark(name) + "]"), text);
+        };
+        for (const style of document.querySelectorAll("style")) {
+          const next = swap(style.textContent);
+          if (next !== style.textContent) style.textContent = next;
+        }
+        const still = document.createElement("style");
+        still.textContent = "*, *::before, *::after { transition: none !important; }";
+        document.head.append(still);
+        if (media) return;
+        for (const name of names) {
+          const outward = name === ":hover" || name === ":active" || name === ":focus-within"; // 바깥 요소도 함께 그 상태가 된다.
+          for (let el = query(target); el; el = outward ? el.parentElement : null) el.setAttribute(mark(name), "");
+        }
       },
       /** 폼 제출이나 링크 때문에 화면을 떠나려 했는가 */
       left: () => left,
