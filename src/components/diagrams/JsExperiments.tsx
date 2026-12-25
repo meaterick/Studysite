@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
+import DiagramFrame, { NARROW, card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { linear, mono } from "./chart";
 import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
 import {
@@ -91,19 +91,21 @@ export function TimeZonesExperiment() {
   const at = parseDateText(text, computer);
   const here = wallClock(at, computer);
 
-  const x = linear(FROM, TO, 58, 470);
-  const rowY = (row: number) => 46 + row * 46;
+  const x = linear(FROM, TO, 6, 330);
+  const rowY = (row: number) => 38 + row * 52;
 
   return (
     <DiagramFrame
       title={`new Date("${text}")이 가리키는 시각`}
-      viewBox="0 0 600 206"
-      minWidth={480}
+      viewBox="0 0 336 176"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <PresetButtons label="날짜를 적은 글" options={DATE_TEXTS} value={text} onChange={setText} />
+            <div className="basis-full">
+              <PresetButtons label="날짜를 적은 글" options={DATE_TEXTS} value={text} onChange={setText} />
+            </div>
             <PresetButtons label="코드를 실행하는 컴퓨터" options={ZONES.map((z) => z.id)} value={computer} onChange={setComputer} formatLabel={(id) => ZONES.find((z) => z.id === id)!.name} />
           </ControlRow>
           <Measurements
@@ -123,27 +125,27 @@ export function TimeZonesExperiment() {
         const active = zone.id === computer;
         return (
           <g key={zone.id}>
-            <text x="48" y={y + 19} textAnchor="end" fontSize="12.5" fontWeight={active ? 700 : 500} fill={active ? ink : inkMuted}>{zone.name}</text>
+            <text x="6" y={y - 6} fontSize="11.5" fontWeight={active ? 700 : 500} fill={active ? ink : inkMuted}>{zone.name}</text>
             {localDays(FROM, TO, zone.id).map((d) => {
-              const wide = x(d.end) - x(d.start) > 58;
+              const wide = x(d.end) - x(d.start) > 48;
               return (
                 <g key={d.start}>
-                  <rect x={x(d.start)} y={y} width={x(d.end) - x(d.start)} height="28" fill={d.day % 2 === 0 ? colors.blue : colors.aqua} fillOpacity={d.day % 2 === 0 ? 0.2 : 0.1} stroke={gridline} />
+                  <rect x={x(d.start)} y={y} width={x(d.end) - x(d.start)} height="24" fill={d.day % 2 === 0 ? colors.blue : colors.aqua} fillOpacity={d.day % 2 === 0 ? 0.2 : 0.1} stroke={gridline} />
                   {wide && (
-                    <text x={x(d.start) + 7} y={y + 18} fontSize="11" fill={inkSecondary}>{d.month}월 {d.day}일</text>
+                    <text x={x(d.start) + 6} y={y + 16} fontSize="10" fill={inkSecondary}>{d.month}월 {d.day}일</text>
                   )}
                 </g>
               );
             })}
-            <text x="482" y={y + 18} fontSize="12" fontFamily={mono} fontWeight="700" fill={active ? colors.orange : inkSecondary}>
+            <text x="330" y={y - 6} textAnchor="end" fontSize="11" fontFamily={mono} fontWeight="700" fill={active ? colors.orange : inkSecondary}>
               {wall.month}/{wall.day} {two(wall.hour)}:{two(wall.minute)}
             </text>
           </g>
         );
       })}
-      <line x1={x(at)} y1="34" x2={x(at)} y2={rowY(2) + 36} stroke={colors.orange} strokeWidth="2.5" />
-      <text x={x(at)} y="26" textAnchor="middle" fontSize="11" fontWeight="700" fill={colors.orange}>이 시각</text>
-      <text x="482" y="26" fontSize="10.5" fill={inkMuted}>도시의 시계</text>
+      <line x1={x(at)} y1="17" x2={x(at)} y2={rowY(2) + 30} stroke={colors.orange} strokeWidth="2" />
+      <text x={x(at)} y="12" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={colors.orange}>이 시각</text>
+      <text x="330" y="12" textAnchor="end" fontSize="9.5" fill={inkMuted}>도시의 시계</text>
     </DiagramFrame>
   );
 }
@@ -285,13 +287,13 @@ export function SearchStepsExperiment() {
     { name: "두 개씩 모두 비교하기", code: "for 안의 for", times: costs.pairs, color: colors.red },
     { name: "Set에 담으며 한 번 훑기", code: "seen.has(x)", times: costs.set, color: colors.blue },
   ];
-  const x = linear(0, 10, 20, 400);
+  const x = linear(0, 10, 6, 330);
 
   return (
     <DiagramFrame
       title={`항목이 ${count.format(n)}개일 때의 횟수`}
-      viewBox="0 0 600 236"
-      minWidth={480}
+      viewBox="0 0 336 236"
+      {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
@@ -307,20 +309,20 @@ export function SearchStepsExperiment() {
           />
         </div>
       }
-      caption="막대의 길이는 로그 눈금이다. 세로줄 하나를 지날 때마다 10배다. 오른쪽은 1초에 천만 번 비교한다고 볼 때의 시간이며, 가장 많이 걸리는 경우로 계산했다."
+      caption="막대의 길이는 로그 눈금이다. 세로줄 하나를 지날 때마다 10배다. 시간은 1초에 천만 번 비교한다고 보고, 가장 많이 걸리는 경우로 계산했다."
     >
-      {Array.from({ length: 11 }, (_, i) => (
-        <line key={i} x1={x(i)} y1="16" x2={x(i)} y2="216" stroke={gridline} />
-      ))}
       {bars.map((bar, i) => {
-        const y = 18 + i * 50;
+        const y = i * 62;
         return (
           <g key={bar.name}>
-            <text x="20" y={y + 11} fontSize="11.5" fontWeight="600" fill={ink}>{bar.name}</text>
-            <text x="400" y={y + 11} textAnchor="end" fontSize="10.5" fontFamily={mono} fill={inkMuted}>{bar.code}</text>
-            <rect x="20" y={y + 18} width={Math.max(3, x(Math.log10(bar.times)) - 20)} height="16" rx="3" fill={bar.color} />
-            <text x="414" y={y + 31} fontSize="12" fontFamily={mono} fontWeight="700" fill={ink}>{count.format(bar.times)}번</text>
-            <text x="414" y={y + 14} fontSize="11" fill={inkSecondary}>{duration(bar.times)}</text>
+            <text x="6" y={y + 12} fontSize="11" fontWeight="600" fill={ink}>{bar.name}</text>
+            <text x="330" y={y + 12} textAnchor="end" fontSize="11" fontFamily={mono} fontWeight="700" fill={ink}>{count.format(bar.times)}번</text>
+            {Array.from({ length: 11 }, (_, k) => (
+              <line key={k} x1={x(k)} y1={y + 17} x2={x(k)} y2={y + 34} stroke={gridline} />
+            ))}
+            <rect x={x(0)} y={y + 19} width={Math.max(3, x(Math.log10(bar.times)) - x(0))} height="13" rx="3" fill={bar.color} />
+            <text x="6" y={y + 45} fontSize="9.5" fontFamily={mono} fill={inkMuted}>{bar.code}</text>
+            <text x="330" y={y + 45} textAnchor="end" fontSize="10" fill={inkSecondary}>{duration(bar.times)}</text>
           </g>
         );
       })}

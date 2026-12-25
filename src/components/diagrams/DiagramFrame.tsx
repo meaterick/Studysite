@@ -65,6 +65,9 @@ export default function DiagramFrame({
   );
 }
 
+/** 휴대폰에서도 옆으로 밀지 않고 보이도록 폭 330 안팎으로 그린 그림의 크기 */
+export const NARROW = { minWidth: 240, maxWidth: 460 };
+
 export const ink = "var(--text-primary)";
 export const inkSecondary = "var(--text-secondary)";
 export const inkMuted = "var(--text-muted)";

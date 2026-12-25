@@ -30,7 +30,7 @@ export function resolveSteps(origin: string, page: string, href: string): { step
   } else {
     const folder = pagePath.slice(0, pagePath.lastIndexOf("/") + 1);
     const cut = pagePath.slice(folder.length);
-    steps.push({ name: "기준 폴더", path: folder, note: cut ? `마지막 / 뒤의 ${cut}을(를) 지운다.` : "마지막이 /이므로 지울 것이 없다." });
+    steps.push({ name: "기준 폴더", path: folder, note: cut ? `마지막 / 뒤의 이름(${cut})을 지운다.` : "마지막이 /이므로 지울 것이 없다." });
     joined = folder + href;
     steps.push({ name: "이어 붙이기", path: joined, note: "기준 폴더 뒤에 링크의 값을 붙인다." });
   }
