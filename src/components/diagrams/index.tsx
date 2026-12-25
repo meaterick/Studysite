@@ -413,6 +413,7 @@ import {
   StackingExperiment,
   UrlResolveExperiment,
 } from "./HtmlCssExperiments";
+import { RegexMatchExperiment, TimeZonesExperiment } from "./JsExperiments";
 import { CBuildFilesDiagram, CMemoryAreasDiagram } from "./CDiagrams";
 import {
   ArrayGrowthExperiment,
@@ -489,6 +490,8 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "css-stacking": StackingExperiment,
   "css-grid-tracks": GridTracksExperiment,
   "css-easing": EasingExperiment,
+  "js-regex-match": RegexMatchExperiment,
+  "js-time-zones": TimeZonesExperiment,
   "web-dom-tree": WebDomTreeDiagram,
   "web-state-flow": WebStateFlowDiagram,
   "web-page-load": PageLoadExperiment,

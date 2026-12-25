@@ -41,6 +41,7 @@ const RULES: [RegExp, Explain][] = [
   [/^TypeError: (.+?) is not a function/, (m) => `함수가 아닌 값 뒤에 괄호 ( )를 붙였습니다: ${m[1]}. 철자와 자료형을 확인하십시오.`],
   [/^TypeError: (?:Assignment to constant variable|invalid assignment to const|Attempted to assign to readonly)/, () => "const로 만든 변수에는 다른 값을 다시 넣을 수 없습니다. 바꿔야 하는 값이면 let으로 만드십시오."],
   [/^TypeError: (.+?) is not (?:iterable|async iterable)/, (m) => `하나씩 꺼낼 수 없는 값입니다: ${m[1]}. 배열이 들어 있어야 하는 자리인지 확인하십시오.`],
+  [/^TypeError: Cannot assign to read only property .* of string /, () => "글(문자열)의 한 글자만 바꿀 수는 없습니다. slice와 +로 바뀐 글을 새로 만드십시오."],
   [/^TypeError: (?:Cannot assign to read only property|Cannot add property|Cannot delete property|.*read-only|.*not extensible)/, () => "바꿀 수 없게 고정한(freeze) 객체를 바꾸려 했습니다. 바뀐 내용을 담은 새 객체를 만드십시오."],
   [/^TypeError: Reduce of empty array|^TypeError: reduce of empty array/, () => "빈 배열에 reduce를 쓰면서 시작값을 주지 않았습니다. 두 번째 인자로 시작값을 넘기십시오."],
   [/^TypeError: (?:Converting circular structure|cyclic object value|JSON\.stringify cannot serialize)/, () => "자기 자신을 담고 있는 객체는 JSON으로 바꿀 수 없습니다."],
