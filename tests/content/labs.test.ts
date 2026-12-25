@@ -202,7 +202,9 @@ test("program output keeps its own line breaks, and echoed input stays apart", (
   assert.deepEqual(outputs.map((o) => (o.type === "stream" ? [o.name, o.text] : [])), [["stdout", "이름? "], ["stdin", "콩이\n"], ["stdout", "안녕, 콩이\n"]]);
 });
 
-test("inline code can contain backticks when it is written with two", () => {
+test("inline code can contain backticks when it is written with two, and bold text can contain code with asterisks", () => {
+  assert.deepEqual(renderInline("**`2 ** 10`은 1024**이고 **$t^*$ 값**, *기울임*"), [{ bold: "`2 ** 10`은 1024" }, "이고 ", { bold: "$t^*$ 값" }, ", ", { italic: "기울임" }]);
+  assert.deepEqual(renderInline("**가격 $5**와 $x$"), [{ bold: "가격 $5" }, "와 ", { math: "x" }]);
   assert.deepEqual(renderInline("`a`와 `` `${n}개` ``, `b`"), [{ code: "a" }, "와 ", { code: "`${n}개`" }, ", ", { code: "b" }]);
 });
 

@@ -101,7 +101,7 @@ export default defineLesson({
 
 \`aria-hidden="true"\`는 뜻이 없는 그림을 낭독기가 건너뛰게 한다. \`aria-label\`이 있으면 버튼 안의 글은 읽지 않으므로, 글이 있는 버튼에 다른 이름을 덧붙이면 화면과 다르게 읽힌다.
 
-:::warn 흔한 오해: role="button"을 붙이면 div도 버튼이 된다
+:::warn 흔한 오해: \`role="button"\`을 붙이면 \`div\`도 버튼이 된다
 \`role\`은 낭독기에 알리는 이름표일 뿐이다. 초점을 두거나 엔터 키와 스페이스 키로 누르는 동작은 생기지 않는다. 그 동작을 모두 스크립트로 만들어야 하므로 처음부터 \`<button>\`을 쓴다. 알맞은 요소가 있으면 \`role\`과 \`aria-*\`를 더하지 않는 것이 원칙이다.
 :::
 
@@ -118,8 +118,8 @@ export default defineLesson({
 \`<dialog>\`를 \`showModal()\`로 열면 바깥의 요소가 모두 막혀 초점이 상자 안에서만 움직인다. 처음 초점을 상자 안에 두고, Esc 키로 닫으며, 닫은 뒤에는 열었던 버튼으로 초점을 돌려준다. 다른 요소보다 위에 그리므로 \`z-index\`도 필요 없다.
 `,
       keyPoints: [
-        "z-index는 보이는 순서만 바꾼다고 썼다.",
-        "showModal()이 바깥을 막고 초점을 안에 둔다고 썼다.",
+        "`z-index`는 보이는 순서만 바꾼다고 썼다.",
+        "`showModal()`이 바깥을 막고 초점을 안에 둔다고 썼다.",
         "Esc로 닫히거나 초점이 돌아온다는 점을 썼다.",
       ],
     },
@@ -135,21 +135,21 @@ export default defineLesson({
         "네 개를 `<dialog>`로 감싼다.",
       ],
       answer: 0,
-      explanation: "같은 name을 가진 details는 하나를 열면 나머지가 닫힌다. open은 처음에 펼쳐 둘지만 정하므로 다른 것을 열어도 닫히지 않는다. id는 한 페이지에서 한 번만 쓴다.",
+      explanation: "같은 `name`을 가진 `details`는 하나를 열면 나머지가 닫힌다. `open`은 처음에 펼쳐 둘지만 정하므로 다른 것을 열어도 닫히지 않는다. `id`는 한 페이지에서 한 번만 쓴다.",
     },
     {
       key: "c2",
       question: "`<button aria-label=\"닫기\">취소</button>`을 낭독기는 어떻게 읽는가?",
       choices: ["취소, 버튼", "취소 닫기, 버튼", "닫기, 버튼", "이름 없는 버튼"],
       answer: 2,
-      explanation: "aria-label이 있으면 버튼 안의 글보다 먼저 쓰인다. 화면에는 \"취소\"가 보이는데 다르게 읽히므로, 글이 있는 버튼에는 aria-label을 붙이지 않는다.",
+      explanation: "`aria-label`이 있으면 버튼 안의 글보다 먼저 쓰인다. 화면에는 \"취소\"가 보이는데 다르게 읽히므로, 글이 있는 버튼에는 `aria-label`을 붙이지 않는다.",
     },
     {
       key: "c3",
       question: "정렬 방법을 고르는 작은 메뉴를 만든다. 바깥을 누르면 닫히고, 뒤쪽 화면도 계속 쓸 수 있어야 한다. 알맞은 것은?",
       choices: ["`dialog.showModal()`", "`<details>`에 `z-index`", "`alert()`", "`popover` 속성"],
       answer: 3,
-      explanation: "popover는 바깥을 누르거나 Esc를 누르면 닫히고 뒤쪽을 막지 않는다. showModal은 뒤쪽을 막는다. details는 바깥을 눌러도 닫히지 않는다.",
+      explanation: "`popover`는 바깥을 누르거나 Esc를 누르면 닫히고 뒤쪽을 막지 않는다. `showModal`은 뒤쪽을 막는다. `details`는 바깥을 눌러도 닫히지 않는다.",
     },
     {
       key: "c4",
@@ -161,7 +161,7 @@ export default defineLesson({
         "`div`에는 글을 넣을 수 없다.",
       ],
       answer: 1,
-      explanation: "role은 버튼이라고 알리기만 한다. 초점과 엔터·스페이스 키의 동작은 생기지 않으므로 마우스를 쓰지 않는 사람은 저장할 수 없다. 마우스로는 눌린다.",
+      explanation: "`role`은 버튼이라고 알리기만 한다. 초점과 엔터·스페이스 키의 동작은 생기지 않으므로 마우스를 쓰지 않는 사람은 저장할 수 없다. 마우스로는 눌린다.",
     },
   ],
   references: [

@@ -62,7 +62,7 @@ function buildSearchIndex(): SearchEntry[] {
           fieldSlug: field.slug,
           fieldTitle: field.title,
           fieldColor: field.color,
-          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase(),
+          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase().replaceAll("`", ""),
         });
       }
     }

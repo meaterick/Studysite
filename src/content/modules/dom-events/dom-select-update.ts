@@ -122,7 +122,7 @@ function closest(node, tag) {
 console.log(closest(item, "li") === item, closest(item, "body").tag, closest(item, "p"));
 `,
       expected: "true body null",
-      explanation: "자신이 맞으면 자신을 돌려준다. body까지 두 번 올라가 찾는다. p는 끝까지 없으므로 마지막 parent인 null이 결과다. 그래서 closest의 결과는 쓰기 전에 null인지 확인한다.",
+      explanation: "자신이 맞으면 자신을 돌려준다. `body`까지 두 번 올라가 찾는다. `p`는 끝까지 없으므로 마지막 `parent`인 `null`이 결과다. 그래서 `closest`의 결과는 쓰기 전에 `null`인지 확인한다.",
     },
   ],
   descriptive: [
@@ -135,7 +135,7 @@ console.log(closest(item, "li") === item, closest(item, "body").tag, closest(ite
 화면의 글에서 읽으면 첫째, \`"12,000원"\`을 \`Number\`로 바꾸면 NaN이 되므로 쉼표와 단위를 떼는 코드가 필요하고, 표시가 \`"₩12,000"\`이나 \`"1만 2천 원"\`으로 바뀌면 깨진다. 둘째, 한 번 할인가를 써 넣은 뒤 다시 실행하면 이미 할인된 글을 읽어 두 번 할인한다. 원래 값이 화면에서 사라졌기 때문이다.
 `,
       keyPoints: [
-        "data-price를 고르고 수로 바꾼다고 썼다.",
+        "`data-price`를 고르고 수로 바꾼다고 썼다.",
         "표시 형식이 바뀌면 읽기가 깨진다고 썼다.",
         "다시 실행하면 바뀐 글을 읽어 틀린다고 썼다.",
       ],
@@ -146,25 +146,25 @@ console.log(closest(item, "li") === item, closest(item, "body").tag, closest(ite
       key: "c1",
       question: "`document.querySelector(\"#total\").textContent = \"0원\"`에서 `Cannot set properties of null` 오류가 났다. 원인으로 알맞은 것은?",
       choices: [
-        "textContent에 글을 넣을 수 없는 요소다.",
-        "id가 total인 요소를 찾지 못했다.",
+        "`textContent`에 글을 넣을 수 없는 요소다.",
+        "`id`가 `total`인 요소를 찾지 못했다.",
         "0원이라는 글이 수가 아니다.",
         "요소에 이미 다른 글이 들어 있다.",
       ],
       answer: 1,
-      explanation: "null인 것은 querySelector의 결과다. id의 철자를 확인하고, 스크립트가 그 요소보다 먼저 실행되지 않았는지 본다. 다른 글이 들어 있으면 오류 없이 새 글로 바뀐다.",
+      explanation: "`null`인 것은 `querySelector`의 결과다. `id`의 철자를 확인하고, 스크립트가 그 요소보다 먼저 실행되지 않았는지 본다. 다른 글이 들어 있으면 오류 없이 새 글로 바뀐다.",
     },
     {
       key: "c2",
       question: "후기 입력 칸의 글을 화면에 보여 준다. 알맞은 코드는?",
       choices: [
-        "p.textContent = input.value",
-        "p.innerHTML = input.value",
-        "p.value = input.value",
-        "p.style = input.value",
+        "`p.textContent = input.value`",
+        "`p.innerHTML = input.value`",
+        "`p.value = input.value`",
+        "`p.style = input.value`",
       ],
       answer: 0,
-      explanation: "textContent는 태그를 글자로 보여 주므로 안전하다. innerHTML은 사용자가 쓴 글을 태그로 해석한다. value는 입력 칸에 있는 속성이라 p에는 효과가 없다.",
+      explanation: "`textContent`는 태그를 글자로 보여 주므로 안전하다. `innerHTML`은 사용자가 쓴 글을 태그로 해석한다. `value`는 입력 칸에 있는 속성이라 `p`에는 효과가 없다.",
     },
     {
       key: "c3",
@@ -181,7 +181,7 @@ console.log(closest(item, "li") === item, closest(item, "body").tag, closest(ite
     {
       key: "c4",
       question: "`<li data-count=\"3\">`에서 `li.dataset.count + 1`의 결과는?",
-      choices: ["4", "NaN", "\"31\"", "\"data31\""],
+      choices: ["`4`", "`NaN`", "`\"31\"`", "`\"data31\"`"],
       answer: 2,
       explanation: "속성의 값은 언제나 글이다. 글과 수를 더하면 이어 붙는다. `Number(li.dataset.count) + 1`로 계산한다.",
     },
@@ -189,13 +189,13 @@ console.log(closest(item, "li") === item, closest(item, "body").tag, closest(ite
       key: "c5",
       question: "완료한 할 일을 회색으로 보이게 하려고 한다. 나중에 모양을 바꾸기 쉬운 방법은?",
       choices: [
-        "스크립트에서 색, 줄 긋기, 투명도를 style로 하나씩 넣는다.",
-        "innerHTML로 회색 글을 다시 만들어 넣는다.",
-        "done 클래스를 붙이고 모양은 CSS에 적는다.",
+        "스크립트에서 색, 줄 긋기, 투명도를 `style`로 하나씩 넣는다.",
+        "`innerHTML`로 회색 글을 다시 만들어 넣는다.",
+        "`done` 클래스를 붙이고 모양은 CSS에 적는다.",
         "글의 앞에 '완료'라고 덧붙인다.",
       ],
       answer: 2,
-      explanation: "스크립트는 상태만 알리고 모양은 CSS가 정하면, 디자인을 바꿀 때 CSS만 고치면 된다. 되돌릴 때도 클래스 하나만 뺀다. style로 넣은 값은 하나씩 지워야 한다.",
+      explanation: "스크립트는 상태만 알리고 모양은 CSS가 정하면, 디자인을 바꿀 때 CSS만 고치면 된다. 되돌릴 때도 클래스 하나만 뺀다. `style`로 넣은 값은 하나씩 지워야 한다.",
     },
   ],
   references: [

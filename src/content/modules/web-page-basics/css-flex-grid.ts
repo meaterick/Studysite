@@ -46,9 +46,9 @@ export default defineLesson({
 
 자식의 너비는 \`flex-grow\`, \`flex-shrink\`, \`flex-basis\` 세 값으로 정한다.
 
-- **flex-basis**: 나누기 전의 기준 너비다. \`auto\`면 내용의 너비를 쓴다.
-- **flex-grow**: 자리가 남을 때 늘어나는 비율이다. 기본값 0은 늘어나지 않는다.
-- **flex-shrink**: 자리가 모자랄 때 줄어드는 비율이다. 기본값 1은 함께 줄어든다.
+- **\`flex-basis\`**: 나누기 전의 기준 너비다. \`auto\`면 내용의 너비를 쓴다.
+- **\`flex-grow\`**: 자리가 남을 때 늘어나는 비율이다. 기본값 0은 늘어나지 않는다.
+- **\`flex-shrink\`**: 자리가 모자랄 때 줄어드는 비율이다. 기본값 1은 함께 줄어든다.
 
 내용의 너비가 80, 120, 160 px인 자식 셋을 480 px인 부모에 \`gap: 16px\`로 놓자. 남는 너비는 $480 - 32 - 360 = 88$ px이다.
 
@@ -143,47 +143,47 @@ $W = 640$, $m = 160$, $g = 16$이면 $656 / 176 = 3.7\ldots$이므로 세 열이
     {
       key: "c1",
       question: "`display: flex; flex-direction: column;`인 부모에서 자식을 가로 방향의 가운데에 놓는 속성은?",
-      choices: ["justify-content: center", "align-items: center", "flex-wrap: wrap", "text-align: justify"],
+      choices: ["`justify-content: center`", "`align-items: center`", "`flex-wrap: wrap`", "`text-align: justify`"],
       answer: 1,
-      explanation: "column이면 주축이 세로이므로 가로는 교차축이고, 교차축의 줄은 align-items가 맞춘다. justify-content는 주축인 세로 방향을 정한다.",
+      explanation: "`column`이면 주축이 세로이므로 가로는 교차축이고, 교차축의 줄은 `align-items`가 맞춘다. `justify-content`는 주축인 세로 방향을 정한다.",
     },
     {
       key: "c2",
-      question: "너비 500 px인 부모(gap 없음)에 내용이 100 px과 200 px인 자식 두 개가 있다. 둘 다 `flex: 1 1 auto`면 각각의 너비는?",
+      question: "너비 500 px인 부모(`gap` 없음)에 내용이 100 px과 200 px인 자식 두 개가 있다. 둘 다 `flex: 1 1 auto`면 각각의 너비는?",
       choices: ["250 px, 250 px", "100 px, 200 px", "167 px, 333 px", "200 px, 300 px"],
       answer: 3,
-      explanation: "남는 너비 $500 - 300 = 200$ px을 100 px씩 나누어 더한다. 250 px씩 같아지는 것은 기준 너비가 0인 `flex: 1`이다. 167과 333은 내용의 비율로 나눈 값인데, 남는 자리는 grow의 비율로 나눈다.",
+      explanation: "남는 너비 $500 - 300 = 200$ px을 100 px씩 나누어 더한다. 250 px씩 같아지는 것은 기준 너비가 0인 `flex: 1`이다. 167과 333은 내용의 비율로 나눈 값인데, 남는 자리는 `grow`의 비율로 나눈다.",
     },
     {
       key: "c3",
       question: "메뉴 막대에서 로그인 버튼 하나만 오른쪽 끝으로 보내고 나머지 간격은 그대로 두려면?",
       choices: [
-        "버튼에 margin-left: auto를 준다.",
-        "부모에 justify-content: space-between을 준다.",
-        "버튼에 flex: 1을 준다.",
-        "부모에 align-items: flex-end를 준다.",
+        "버튼에 `margin-left: auto`를 준다.",
+        "부모에 `justify-content: space-between`을 준다.",
+        "버튼에 `flex: 1`을 준다.",
+        "부모에 `align-items: flex-end`를 준다.",
       ],
       answer: 0,
-      explanation: "auto 여백이 남는 자리를 모두 쓰므로 버튼만 밀려난다. space-between은 모든 자식의 간격을 벌리고, flex: 1은 버튼을 넓힌다. align-items는 세로 방향의 줄을 맞춘다.",
+      explanation: "`auto` 여백이 남는 자리를 모두 쓰므로 버튼만 밀려난다. `space-between`은 모든 자식의 간격을 벌리고, `flex: 1`은 버튼을 넓힌다. `align-items`는 세로 방향의 줄을 맞춘다.",
     },
     {
       key: "c4",
       question: "카드 6장을 폭에 따라 2~4열로 늘어놓고, 줄이 바뀌어도 열을 맞추려 한다. 알맞은 방법은?",
       choices: [
-        "카드마다 float: left를 준다.",
-        "부모에 display: flex만 준다.",
-        "부모에 grid와 repeat(auto-fill, minmax(…, 1fr))을 준다.",
-        "카드마다 left와 top의 좌표를 적는다.",
+        "카드마다 `float: left`를 준다.",
+        "부모에 `display: flex`만 준다.",
+        "부모에 `grid`와 `repeat(auto-fill, minmax(…, 1fr))`을 준다.",
+        "카드마다 `left`와 `top`의 좌표를 적는다.",
       ],
       answer: 2,
-      explanation: "Grid는 칸을 먼저 긋기 때문에 줄이 바뀌어도 열이 맞고, auto-fill이 폭에 맞는 열의 수를 정한다. flex만 주면 줄이 바뀌지 않는다.",
+      explanation: "Grid는 칸을 먼저 긋기 때문에 줄이 바뀌어도 열이 맞고, `auto-fill`이 폭에 맞는 열의 수를 정한다. `flex`만 주면 줄이 바뀌지 않는다.",
     },
     {
       key: "c5",
-      question: "flex 부모 안의 글 상자에 긴 주소가 있어 옆의 버튼이 화면 밖으로 밀려났다. 글 상자에 먼저 줄 속성은?",
-      choices: ["flex-grow: 2", "min-width: 0", "width: 100%", "margin-right: auto"],
+      question: "`flex` 부모 안의 글 상자에 긴 주소가 있어 옆의 버튼이 화면 밖으로 밀려났다. 글 상자에 먼저 줄 속성은?",
+      choices: ["`flex-grow: 2`", "`min-width: 0`", "`width: 100%`", "`margin-right: auto`"],
       answer: 1,
-      explanation: "flex의 자식은 기본으로 가장 긴 낱말보다 좁아지지 않는다. min-width: 0이면 줄어들 수 있고, 그다음 overflow-wrap이나 overflow로 글자를 처리한다. 너비를 100%로 하거나 grow를 키우면 오히려 더 넓어진다.",
+      explanation: "`flex`의 자식은 기본으로 가장 긴 낱말보다 좁아지지 않는다. `min-width: 0`이면 줄어들 수 있고, 그다음 `overflow-wrap`이나 `overflow`로 글자를 처리한다. 너비를 100%로 하거나 `grow`를 키우면 오히려 더 넓어진다.",
     },
   ],
   references: [

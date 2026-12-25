@@ -6,7 +6,7 @@ export default defineLesson({
   title: "브라우저 저장소",
   tier: "supplement",
   requires: ["events-listeners", "js-errors-debugging"],
-  goal: "새로 고쳐도 남아야 할 값을 localStorage에 저장하고, 비어 있거나 깨진 값에도 화면이 열리게 읽는다.",
+  goal: "새로 고쳐도 남아야 할 값을 `localStorage`에 저장하고, 비어 있거나 깨진 값에도 화면이 열리게 읽는다.",
   why: "긴 글을 쓰다가 실수로 새로 고치면 모두 사라진다. 저장소에 임시로 적어 두면 되살릴 수 있다. 같은 저장소에 로그인 정보를 넣으면 사고가 된다.",
   body: md`
 ### 변수는 새로 고치면 사라진다
@@ -90,7 +90,7 @@ const size = JSON.parse(localStorage.getItem("list")).length;
 console.log(n, size, localStorage.getItem("theme") ?? "light");
 `,
       expected: "51 3 light",
-      explanation: "저장한 수는 글이 되어 나오므로 \"5\" + 1은 51이다. 배열은 JSON으로 되돌리면 길이가 3이다. 저장한 적이 없는 이름은 null이라 light를 쓴다.",
+      explanation: "저장한 수는 글이 되어 나오므로 `\"5\" + 1`은 51이다. 배열은 JSON으로 되돌리면 길이가 3이다. 저장한 적이 없는 이름은 `null`이라 `light`를 쓴다.",
     },
   ],
   descriptive: [
@@ -98,7 +98,7 @@ console.log(n, size, localStorage.getItem("theme") ?? "light");
       key: "d1",
       question: "장바구니를 `localStorage`에 `[{ id, count }]` 모양으로 저장해 왔다. 새 버전에서 상품마다 `size`를 더하기로 했다. 배포한 날 어떤 사용자에게 어떤 문제가 생기는지 쓰고, 막는 방법을 설명하라.",
       answer: md`
-예전에 장바구니를 담아 둔 사용자의 브라우저에는 \`size\`가 없는 자료가 남아 있다. 새 코드가 \`item.size.name\`처럼 읽으면 TypeError로 화면이 멈춘다. 처음 온 사용자와 개발자에게는 문제가 보이지 않는다.
+예전에 장바구니를 담아 둔 사용자의 브라우저에는 \`size\`가 없는 자료가 남아 있다. 새 코드가 \`item.size.name\`처럼 읽으면 \`TypeError\`로 화면이 멈춘다. 처음 온 사용자와 개발자에게는 문제가 보이지 않는다.
 
 읽을 때 모양을 확인한다. \`size\`가 없으면 기본 크기를 채워 새 모양으로 바꾸어 다시 저장한다. 저장할 때 \`{ version: 2, items: [...] }\`처럼 번호를 함께 적으면 어떤 모양인지 바로 알 수 있다. 바꿀 수 없는 자료면 버리고 빈 장바구니로 시작한다.
 `,
@@ -114,13 +114,13 @@ console.log(n, size, localStorage.getItem("theme") ?? "light");
       key: "c1",
       question: "`localStorage.setItem(\"on\", false)`로 저장하고 `if (localStorage.getItem(\"on\"))`으로 확인했다. 결과는?",
       choices: [
-        "거짓이다. false를 저장했기 때문이다.",
-        "거짓이다. 저장하지 못해 null이기 때문이다.",
-        "참이다. 비어 있지 않은 글 \"false\"이기 때문이다.",
-        "TypeError가 난다. 참·거짓은 저장할 수 없기 때문이다.",
+        "거짓이다. `false`를 저장했기 때문이다.",
+        "거짓이다. 저장하지 못해 `null`이기 때문이다.",
+        "참이다. 비어 있지 않은 글 `\"false\"`이기 때문이다.",
+        "`TypeError`가 난다. 참·거짓은 저장할 수 없기 때문이다.",
       ],
       answer: 2,
-      explanation: "저장하면 글 \"false\"가 되고, 비어 있지 않은 글은 참으로 친다. `=== \"true\"`로 비교하거나 JSON으로 저장하고 되돌린다.",
+      explanation: "저장하면 글 `\"false\"`가 되고, 비어 있지 않은 글은 참으로 친다. `=== \"true\"`로 비교하거나 JSON으로 저장하고 되돌린다.",
     },
     {
       key: "c2",
@@ -134,7 +134,7 @@ console.log(n, size, localStorage.getItem("theme") ?? "light");
       question: "쓰던 글을 1초마다 `localStorage`에 저장한다. 비공개 창에서 자리가 없어 `setItem`이 오류를 던졌다. 알맞은 처리는?",
       choices: [
         "오류를 그대로 두어 화면을 멈춘다.",
-        "localStorage를 모두 지우고 다시 저장한다.",
+        "`localStorage`를 모두 지우고 다시 저장한다.",
         "글쓰기를 막고 새로 고치라고 안내한다.",
         "오류를 잡고 글쓰기는 계속하게 하되 임시 저장이 되지 않음을 알린다.",
       ],
@@ -144,9 +144,9 @@ console.log(n, size, localStorage.getItem("theme") ?? "light");
     {
       key: "c4",
       question: "저장소에서 읽은 값을 `JSON.parse`로 되돌렸다. 저장한 적이 없는 이름이면 결과는?",
-      choices: ["null", "undefined", "SyntaxError", "빈 객체"],
+      choices: ["`null`", "`undefined`", "`SyntaxError`", "빈 객체"],
       answer: 0,
-      explanation: "getItem이 null을 주고, `JSON.parse(null)`은 글 \"null\"을 읽어 null을 돌려준다. 그래서 `?? 기본값`으로 이어 쓸 수 있다. 빈 글이 저장되어 있으면 SyntaxError가 난다.",
+      explanation: "`getItem`이 `null`을 주고, `JSON.parse(null)`은 글 `\"null\"`을 읽어 `null`을 돌려준다. 그래서 `?? 기본값`으로 이어 쓸 수 있다. 빈 글이 저장되어 있으면 `SyntaxError`가 난다.",
     },
   ],
   references: [

@@ -140,7 +140,7 @@ const missing = list.some((x) => { calls++; return x === 7; });
 console.log(index, missing, calls);
 `,
       expected: "3 false 10",
-      explanation: "findIndex는 4, 8, 15, 16까지 네 번 확인하고 멈춘다. some은 없는 값을 찾으므로 여섯 개를 모두 본다. 더하면 열 번이다.",
+      explanation: "`findIndex`는 4, 8, 15, 16까지 네 번 확인하고 멈춘다. `some`은 없는 값을 찾으므로 여섯 개를 모두 본다. 더하면 열 번이다.",
     },
   ],
   descriptive: [
@@ -177,14 +177,14 @@ const names = orders.map((o) => byId.get(o.productId)?.name);  // 2만 번
       question: "다음 가운데 배열의 항목 수에 비례하는 일을 하는 것은?",
       choices: ["`list[500]`", "`list.push(x)`", "`set.has(x)`", "`list.includes(x)`"],
       answer: 3,
-      explanation: "includes는 앞에서부터 같은 값을 찾는다. 번호로 꺼내기, 끝에 넣기, Set에서 찾기는 항목 수와 관계없이 거의 한 번이다.",
+      explanation: "`includes`는 앞에서부터 같은 값을 찾는다. 번호로 꺼내기, 끝에 넣기, Set에서 찾기는 항목 수와 관계없이 거의 한 번이다.",
     },
     {
       key: "c3",
       question: "정렬되지 않은 `[30, 10, 20]`에서 이진 탐색으로 10을 찾으면?",
       choices: [
         "찾지 못하거나 틀린 자리가 나올 수 있다.",
-        "TypeError가 난다.",
+        "`TypeError`가 난다.",
         "비교하는 횟수는 늘지만 맞는 답이 나온다.",
         "자동으로 정렬한 뒤 찾는다.",
       ],
@@ -202,7 +202,7 @@ const names = orders.map((o) => byId.get(o.productId)?.name);  // 2만 번
       key: "c5",
       question: "상품 5천 개에서 '1만 원 이상 2만 원 이하는 몇 개인가'를 수천 번 물어본다. 알맞은 방법은?",
       choices: [
-        "물을 때마다 filter로 센다.",
+        "물을 때마다 `filter`로 센다.",
         "가격을 키로, 상품의 수를 값으로 한 Map을 만든다.",
         "가격순으로 한 번 정렬하고 이진 탐색을 두 번 한다.",
         "물을 때마다 정렬한 뒤 센다.",

@@ -48,7 +48,11 @@ const chain = (...compares) => (a, b) => {
   return 0;
 };
 
-const items = [{ name: "컵", price: 9000 }, { name: "접시", price: 12000 }, { name: "수저", price: 9000 }];
+const items = [
+  { name: "컵", price: 9000 },
+  { name: "접시", price: 12000 },
+  { name: "수저", price: 9000 },
+];
 const cheapFirst = chain(by((x) => x.price), by((x) => x.name));
 
 console.log(items.toSorted(cheapFirst).map((x) => x.name));
@@ -133,7 +137,7 @@ const step = twice(add(3));
 console.log(step(10), twice(twice(add(1)))(0), typeof add(1));
 `,
       expected: "16 4 function",
-      explanation: "twice(add(3))은 3을 두 번 더한다. twice(twice(add(1)))은 두 번 더하는 일을 두 번 하므로 네 번 더한다. add(1)은 아직 더하지 않은 함수다.",
+      explanation: "`twice(add(3))`은 3을 두 번 더한다. `twice(twice(add(1)))`은 두 번 더하는 일을 두 번 하므로 네 번 더한다. `add(1)`은 아직 더하지 않은 함수다.",
     },
   ],
   descriptive: [
@@ -159,9 +163,9 @@ console.log(step(10), twice(twice(add(1)))(0), typeof add(1));
     {
       key: "c1",
       question: "`const atLeast = (min) => (v) => v >= min;`일 때 `atLeast(10)`의 값은?",
-      choices: ["10과 비교해 나온 true", "v가 없어서 나온 false", "v를 받아 10 이상인지 답하는 함수", "10보다 크거나 같은 수를 모은 배열"],
+      choices: ["10과 비교해 나온 `true`", "`v`가 없어서 나온 `false`", "`v`를 받아 10 이상인지 답하는 함수", "10보다 크거나 같은 수를 모은 배열"],
       answer: 2,
-      explanation: "처음 부르면 min이 10인 새 함수가 돌아온다. 비교는 그 함수를 `atLeast(10)(25)`처럼 다시 부를 때 일어난다.",
+      explanation: "처음 부르면 `min`이 10인 새 함수가 돌아온다. 비교는 그 함수를 `atLeast(10)(25)`처럼 다시 부를 때 일어난다.",
     },
     {
       key: "c2",
@@ -179,17 +183,17 @@ console.log(step(10), twice(twice(add(1)))(0), typeof add(1));
       key: "c3",
       question: "`[\"10\", \"10\", \"10\"].map(parseInt)`의 결과가 `[10, NaN, 2]`인 까닭은?",
       choices: [
-        "parseInt가 부를 때마다 다른 답을 낸다.",
-        "map이 넘긴 번호 0, 1, 2를 진법으로 읽는다.",
+        "`parseInt`가 부를 때마다 다른 답을 낸다.",
+        "`map`이 넘긴 번호 0, 1, 2를 진법으로 읽는다.",
         "글이 수로 바뀌면서 오차가 생긴다.",
-        "map은 글의 배열에 쓸 수 없다.",
+        "`map`은 글의 배열에 쓸 수 없다.",
       ],
       answer: 1,
-      explanation: "차례로 parseInt(\"10\", 0), (\"10\", 1), (\"10\", 2)가 실행된다. 0은 10진법으로 보고, 1진법은 없어 NaN이며, 2진법의 10은 2다. `map(Number)`처럼 인자를 하나만 쓰는 함수를 넘긴다.",
+      explanation: "차례로 `parseInt(\"10\", 0)`, `parseInt(\"10\", 1)`, `parseInt(\"10\", 2)`가 실행된다. 0은 10진법으로 보고, 1진법은 없어 NaN이며, 2진법의 10은 2다. `map(Number)`처럼 인자를 하나만 쓰는 함수를 넘긴다.",
     },
     {
       key: "c4",
-      question: "memoize로 감싸도 되는 함수는?",
+      question: "`memoize`로 감싸도 되는 함수는?",
       choices: [
         "장바구니를 서버에 저장하는 함수",
         "1부터 6까지의 수를 무작위로 돌려주는 함수",
@@ -201,11 +205,11 @@ console.log(step(10), twice(twice(add(1)))(0), typeof add(1));
     },
     {
       key: "c5",
-      question: "memoize로 감싼 함수를 `f({ id: 1 })`로 두 번 불렀더니 두 번 모두 계산했다. 까닭은?",
+      question: "`memoize`로 감싼 함수를 `f({ id: 1 })`로 두 번 불렀더니 두 번 모두 계산했다. 까닭은?",
       choices: [
         "Map은 객체를 키로 쓸 수 없다.",
         "부를 때마다 새 객체라 다른 키로 본다.",
-        "id가 수여서 글로 바뀌었다.",
+        "`id`가 수여서 글로 바뀌었다.",
         "결과가 객체이면 기억하지 않고 다시 계산한다.",
       ],
       answer: 1,

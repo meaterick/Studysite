@@ -145,7 +145,7 @@ export default defineLesson({
 `,
       keyPoints: [
         "체크하지 않으면 이름 자체가 가지 않는다고 썼다.",
-        "체크하면 on(또는 value)이 간다고 썼다.",
+        "체크하면 `on`(또는 `value`)이 간다고 썼다.",
         "이름이 있는지 확인하는 방법으로 고쳤다.",
       ],
     },
@@ -168,14 +168,14 @@ export default defineLesson({
         "`<input type=\"tel\" step=\"1\">`",
       ],
       answer: 2,
-      explanation: "우편번호는 더하거나 크기를 비교하는 수가 아니라 숫자로 된 글이다. text로 받아야 앞자리 0이 남고, inputmode가 숫자 자판을 띄운다. number는 `04524`를 수로 다루어 0이 사라질 수 있다.",
+      explanation: "우편번호는 더하거나 크기를 비교하는 수가 아니라 숫자로 된 글이다. `text`로 받아야 앞자리 0이 남고, `inputmode`가 숫자 자판을 띄운다. `number`는 `04524`를 수로 다루어 0이 사라질 수 있다.",
     },
     {
       key: "c3",
       question: "라디오 단추 세 개가 모두 함께 선택된다. 원인은?",
       choices: ["`value`가 같다.", "`name`이 서로 다르다.", "`checked`가 없다.", "`fieldset`으로 감쌌다."],
       answer: 1,
-      explanation: "브라우저는 `name`이 같은 라디오 단추 가운데 하나만 고르게 한다. 이름이 다르면 서로 다른 질문으로 여긴다. value가 같으면 함께 선택되지는 않지만 무엇을 골랐는지 서버가 구분하지 못한다.",
+      explanation: "브라우저는 `name`이 같은 라디오 단추 가운데 하나만 고르게 한다. 이름이 다르면 서로 다른 질문으로 여긴다. `value`가 같으면 함께 선택되지는 않지만 무엇을 골랐는지 서버가 구분하지 못한다.",
     },
     {
       key: "c4",
@@ -187,7 +187,7 @@ export default defineLesson({
         "버튼에 `type=\"button\"`을 적는다.",
       ],
       answer: 3,
-      explanation: "`type`을 적지 않은 버튼은 제출 버튼이다. disabled로 막으면 주소도 찾을 수 없고, name은 제출되는지와 관계가 없다.",
+      explanation: "`type`을 적지 않은 버튼은 제출 버튼이다. `disabled`로 막으면 주소도 찾을 수 없고, `name`은 제출되는지와 관계가 없다.",
     },
     {
       key: "c5",
@@ -199,7 +199,7 @@ export default defineLesson({
         "입력 칸을 두 개까지만 쓸 수 있다.",
       ],
       answer: 0,
-      explanation: "get은 값을 주소의 물음표 뒤에 싣는다. 주소는 방문 기록, 서버의 기록에 남으므로 비밀 값에는 post를 쓴다. 화면에 가려 보이는 것은 `type=\"password\"`가 정한다.",
+      explanation: "`get`은 값을 주소의 물음표 뒤에 싣는다. 주소는 방문 기록, 서버의 기록에 남으므로 비밀 값에는 `post`를 쓴다. 화면에 가려 보이는 것은 `type=\"password\"`가 정한다.",
     },
   ],
   references: [

@@ -138,7 +138,7 @@ for (let i = 1; i <= 10; i++) {
 console.log(text);
 `,
       expected: "1357",
-      explanation: "짝수는 건너뛴다. 1, 3, 5, 7이 차례로 붙고, 9에서 break로 반복이 끝난다. text가 문자열이므로 +=는 이어 붙인다.",
+      explanation: "짝수는 건너뛴다. 1, 3, 5, 7이 차례로 붙고, 9에서 `break`로 반복이 끝난다. `text`가 문자열이므로 `+=`는 이어 붙인다.",
     },
   ],
   descriptive: [
@@ -181,13 +181,13 @@ console.log(text);
       key: "c3",
       question: "합계가 늘 마지막 값과 같게 나온다. `for (const p of prices) { let sum = 0; sum += p; result = sum; }`의 문제는?",
       choices: [
-        "for...of로는 합을 구할 수 없다.",
-        "const로 만든 p에 다시 대입했다.",
-        "sum을 반복문 안에서 만들어 돌 때마다 0이 된다.",
+        "`for...of`로는 합을 구할 수 없다.",
+        "`const`로 만든 `p`에 다시 대입했다.",
+        "`sum`을 반복문 안에서 만들어 돌 때마다 0이 된다.",
         "+= 대신 =를 써야 한다.",
       ],
       answer: 2,
-      explanation: "차례마다 sum이 새로 만들어지므로 앞의 합이 남지 않는다. 반복문 밖에서 한 번만 만든다. p는 차례마다 새로 만들어지는 변수라 const여도 된다.",
+      explanation: "차례마다 `sum`이 새로 만들어지므로 앞의 합이 남지 않는다. 반복문 밖에서 한 번만 만든다. `p`는 차례마다 새로 만들어지는 변수라 `const`여도 된다.",
     },
     {
       key: "c4",
@@ -199,19 +199,19 @@ console.log(text);
         "아무것도 출력하지 않는다.",
       ],
       answer: 2,
-      explanation: "본문에서 n을 바꾸지 않으므로 조건이 언제나 참이다. `n--`가 있어야 3, 2, 1을 출력하고 끝난다.",
+      explanation: "본문에서 `n`을 바꾸지 않으므로 조건이 언제나 참이다. `n--`가 있어야 3, 2, 1을 출력하고 끝난다.",
     },
     {
       key: "c5",
       question: "`const label = count > 0 ? \"있음\" : \"없음\";`과 같은 일을 하는 코드는?",
       choices: [
-        'const label = count > 0 || "없음";',
-        'let label = "없음"; if (count > 0) label = "있음";',
-        'const label = count > 0 && "있음";',
-        'let label = "있음"; if (count > 0) label = "없음";',
+        '`const label = count > 0 || "없음";`',
+        '`let label = "없음"; if (count > 0) label = "있음";`',
+        '`const label = count > 0 && "있음";`',
+        '`let label = "있음"; if (count > 0) label = "없음";`',
       ],
       answer: 1,
-      explanation: "조건이 참이면 물음표 뒤, 거짓이면 콜론 뒤의 값이다. `&&`는 거짓일 때 \"없음\"이 아니라 false가 되고, `||`는 참일 때 true가 된다. 마지막은 결과가 반대다.",
+      explanation: "조건이 참이면 물음표 뒤, 거짓이면 콜론 뒤의 값이다. `&&`는 거짓일 때 \"없음\"이 아니라 `false`가 되고, `||`는 참일 때 `true`가 된다. 마지막은 결과가 반대다.",
     },
   ],
   references: [

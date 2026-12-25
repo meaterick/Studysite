@@ -80,7 +80,7 @@ const move = (now, step, count) => (now + step + count) % count;
 console.log(move(0, 1, 4), move(3, 1, 4), move(0, -1, 4), move(2, -1, 4));
 `,
       expected: "1 0 3 1",
-      explanation: "더한 뒤 개수로 나눈 나머지를 구하면 끝에서 처음으로 돌아간다. 왼쪽으로 옮기면 음수가 될 수 있어 count를 먼저 더한다. 0에서 왼쪽은 마지막인 3이다.",
+      explanation: "더한 뒤 개수로 나눈 나머지를 구하면 끝에서 처음으로 돌아간다. 왼쪽으로 옮기면 음수가 될 수 있어 `count`를 먼저 더한다. 0에서 왼쪽은 마지막인 3이다.",
     },
   ],
   descriptive: [
@@ -106,25 +106,25 @@ console.log(move(0, 1, 4), move(3, 1, 4), move(0, -1, 4), move(2, -1, 4));
       key: "c1",
       question: "`<div class=\"btn\" onclick=\"save()\">저장</div>`를 고치는 가장 간단하고 확실한 방법은?",
       choices: [
-        '<button onclick="save()">로 바꾼다.',
-        'role="button"만 덧붙인다.',
-        'tabindex="1"을 붙인다.',
-        "cursor: pointer를 준다.",
+        '`<button onclick="save()">`로 바꾼다.',
+        '`role="button"`만 덧붙인다.',
+        '`tabindex="1"`을 붙인다.',
+        "`cursor: pointer`를 준다.",
       ],
       answer: 0,
-      explanation: "button은 초점, Enter와 Space, 낭독기의 '버튼' 안내를 모두 갖추고 있다. role만 적으면 버튼이라고 읽히지만 키로 눌리지 않는다. tabindex에 양수를 쓰면 순서가 뒤섞인다.",
+      explanation: "`button`은 초점, Enter와 Space, 낭독기의 '버튼' 안내를 모두 갖추고 있다. `role`만 적으면 버튼이라고 읽히지만 키로 눌리지 않는다. `tabindex`에 양수를 쓰면 순서가 뒤섞인다.",
     },
     {
       key: "c2",
       question: "메뉴를 Escape로 닫은 뒤 Tab을 눌렀더니 페이지의 맨 위로 갔다. 원인은?",
       choices: [
-        "aria-expanded를 false로 바꾸지 않았다.",
-        "메뉴에 tabindex=\"0\"이 없었다.",
+        "`aria-expanded`를 `false`로 바꾸지 않았다.",
+        "메뉴에 `tabindex=\"0\"`이 없었다.",
         "초점이 있던 요소를 숨기면서 초점을 옮겨 주지 않았다.",
-        "Escape에서 preventDefault를 부르지 않았다.",
+        "Escape에서 `preventDefault`를 부르지 않았다.",
       ],
       answer: 2,
-      explanation: "초점이 있던 요소가 사라지면 초점을 잃는다. 닫을 때 열었던 버튼에 focus()를 부른다. aria-expanded는 알림일 뿐 초점을 옮기지 않는다.",
+      explanation: "초점이 있던 요소가 사라지면 초점을 잃는다. 닫을 때 열었던 버튼에 `focus()`를 부른다. `aria-expanded`는 알림일 뿐 초점을 옮기지 않는다.",
     },
     {
       key: "c3",

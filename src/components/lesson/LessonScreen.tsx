@@ -368,7 +368,7 @@ export default async function LessonScreen({
                             <span className="min-w-0 flex-1">
                               <span className="font-medium text-ink group-hover:underline group-hover:underline-offset-4">{ref.title}</span>
                               <span className="sr-only"> (새 창에서 열림)</span>
-                              {ref.note && <span className="mt-0.5 block text-ink-muted">{ref.note}</span>}
+                              {ref.note && <span className="mt-0.5 block text-ink-muted"><Inline text={ref.note} /></span>}
                             </span>
                             <Icon name="arrowUpRight" size={16} className="mt-0.5 shrink-0 text-ink-muted transition group-hover:text-ink" />
                           </a>

@@ -19,7 +19,7 @@ export default defineLesson({
 | \`[가-힣]\` · \`[^,]\` | 완성된 한글 하나 · 쉼표가 **아닌** 글자 하나 |
 | \`.\` | 줄 바꿈이 아닌 글자 하나 |
 | \`x+\` · \`x*\` · \`x?\` · \`x{2,4}\` | 한 번 이상 · 0번 이상 · 있거나 없음 · 2~4번 |
-| \`개|고양이\` | 둘 가운데 하나 |
+| \`개\|고양이\` | 둘 가운데 하나 |
 | \`^\` · \`$\` | 글의 처음 · 글의 끝 |
 
 \`\`\`js-run
@@ -134,7 +134,7 @@ const codes = text.match(/[A-Z]\d+/g);
 console.log(codes.length, codes[1], text.replace(/\d/, "#"), /^\d+$/.test("45a"));
 `,
       expected: "2 C456 A#2 b3 C456 false",
-      explanation: "대문자로 시작하는 것은 A12와 C456 둘이다. g가 없는 replace는 처음 찾은 숫자 1 하나만 바꾼다. 45a는 끝까지 숫자가 아니므로 거짓이다.",
+      explanation: "대문자로 시작하는 것은 A12와 C456 둘이다. g가 없는 `replace`는 처음 찾은 숫자 1 하나만 바꾼다. 45a는 끝까지 숫자가 아니므로 거짓이다.",
     },
   ],
   descriptive: [
@@ -168,9 +168,9 @@ const isZip = (value) => /^\d{5}$/.test(value.trim());
     {
       key: "c2",
       question: "`\"방 없음\".match(/\\d+/g).length`를 실행하면?",
-      choices: ["0", "1", "undefined", "TypeError가 난다"],
+      choices: ["`0`", "`1`", "`undefined`", "`TypeError`가 난다"],
       answer: 3,
-      explanation: "찾지 못하면 match는 null을 돌려주므로 length를 읽을 수 없다. `(text.match(/\\d+/g) ?? []).length`처럼 빈 배열로 바꿔 쓴다.",
+      explanation: "찾지 못하면 `match`는 `null`을 돌려주므로 `length`를 읽을 수 없다. `(text.match(/\\d+/g) ?? []).length`처럼 빈 배열로 바꿔 쓴다.",
     },
     {
       key: "c3",
@@ -189,12 +189,12 @@ const isZip = (value) => /^\d{5}$/.test(value.trim());
         "언제나 거짓이다.",
       ],
       answer: 1,
-      explanation: "`+`는 되풀이 기호라 `C++`은 잘못된 문법이고 SyntaxError가 난다. 글자 그대로 찾을 때는 `text.includes(word)`를 쓴다.",
+      explanation: "`+`는 되풀이 기호라 `C++`은 잘못된 문법이고 `SyntaxError`가 난다. 글자 그대로 찾을 때는 `text.includes(word)`를 쓴다.",
     },
     {
       key: "c5",
       question: "`const re = /a/g;`를 만들어 `re.test(\"a\")`를 두 번 불렀다. 결과는?",
-      choices: ["true, true", "false, true", "false, false", "true, false"],
+      choices: ["`true`, `true`", "`false`, `true`", "`false`, `false`", "`true`, `false`"],
       answer: 3,
       explanation: "g가 붙은 정규식은 찾은 자리 뒤의 번호를 기억한다. 둘째 부를 때는 1번부터 찾으므로 거짓이 되고, 기억한 자리는 0으로 돌아간다.",
     },

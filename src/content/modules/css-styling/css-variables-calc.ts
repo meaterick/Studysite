@@ -47,7 +47,7 @@ export default defineLesson({
 | \`padding: var(--gap)\` | \`--gap\`이 없다 | 기본값 0 |
 | \`color: var(--gap)\` | \`--gap\`이 \`16px\`이라 색이 아니다 | 부모의 글자색을 물려받는다 |
 
-:::warn 흔한 오해: var()가 틀리면 앞에 적은 선언이 쓰인다
+:::warn 흔한 오해: \`var()\`가 틀리면 앞에 적은 선언이 쓰인다
 \`color: red; color: var(--gap);\`에서 \`--gap\`이 \`16px\`이면 빨간색이 될 것 같지만 그렇지 않다. 브라우저는 CSS를 읽을 때 \`var()\`의 값을 아직 모르므로 두 번째 선언을 받아들이고 첫 번째를 버린다. 값이 맞지 않는다는 것은 나중에 계산할 때 드러나고, 그때는 되돌아갈 선언이 없다. 예비 값은 \`var(--gap, red)\`처럼 괄호 안에 적는다.
 :::
 
@@ -127,7 +127,7 @@ export default defineLesson({
       keyPoints: [
         "24 px이라고 답했다.",
         "변수를 정한 요소에서 계산되어 상속된다고 썼다.",
-        "calc를 쓰는 곳으로 옮겨 고쳤다.",
+        "`calc`를 쓰는 곳으로 옮겨 고쳤다.",
       ],
     },
   ],
@@ -137,33 +137,33 @@ export default defineLesson({
       question: "부모의 너비가 500 px일 때 `width: min(80%, 320px)`의 결과는?",
       choices: ["320 px", "400 px", "720 px", "80 px"],
       answer: 0,
-      explanation: "80%는 400 px이고, 400과 320 가운데 작은 320 px을 고른다. min은 상한을 정하는 것과 같다. 400 px은 `max(80%, 320px)`의 결과다.",
+      explanation: "80%는 400 px이고, 400과 320 가운데 작은 320 px을 고른다. `min`은 상한을 정하는 것과 같다. 400 px은 `max(80%, 320px)`의 결과다.",
     },
     {
       key: "c2",
       question: "`width: calc(100% -20px)`을 적었더니 너비가 바뀌지 않는다. 까닭은?",
       choices: [
         "%와 px은 단위가 달라 함께 계산할 수 없다.",
-        "`width`에는 calc를 쓸 수 없다.",
+        "`width`에는 `calc`를 쓸 수 없다.",
         "100%가 0으로 계산된다.",
         "빼기 기호의 뒤에 빈칸이 없어 선언이 버려졌다.",
       ],
       answer: 3,
-      explanation: "`-20px`이 음수 길이로 읽혀 식이 되지 않는다. `calc(100% - 20px)`처럼 양옆에 빈칸을 둔다. 단위가 다른 길이를 계산하는 것이 calc를 쓰는 까닭이다.",
+      explanation: "`-20px`이 음수 길이로 읽혀 식이 되지 않는다. `calc(100% - 20px)`처럼 양옆에 빈칸을 둔다. 단위가 다른 길이를 계산하는 것이 `calc`를 쓰는 까닭이다.",
     },
     {
       key: "c3",
       question: "`:root { --c: blue; } .box { --c: red; } p { color: var(--c); }`일 때 `<div class=\"box\"><p>글</p></div>`의 글자색은?",
       choices: ["파랑", "빨강", "검정", "부모의 글자색"],
       answer: 1,
-      explanation: "p에서 가장 가까운 조상 .box가 정한 빨강을 물려받는다. :root의 값은 .box 밖에서 쓰인다. 변수의 값은 규칙이 적힌 곳이 아니라 요소의 자리에 따라 정해진다.",
+      explanation: "`p`에서 가장 가까운 조상 `.box`가 정한 빨강을 물려받는다. `:root`의 값은 `.box` 밖에서 쓰인다. 변수의 값은 규칙이 적힌 곳이 아니라 요소의 자리에 따라 정해진다.",
     },
     {
       key: "c4",
       question: "`color: navy; color: var(--accent);`에서 `--accent`가 `12px`이다. 글자색은?",
-      choices: ["navy", "검정", "부모에게서 물려받은 색", "투명"],
+      choices: ["`navy`", "검정", "부모에게서 물려받은 색", "투명"],
       answer: 2,
-      explanation: "브라우저는 읽을 때 두 번째 선언을 받아들이고 navy를 버린다. 계산할 때 12px이 색이 아니라는 것이 드러나면 color의 규칙대로 부모의 색을 물려받는다.",
+      explanation: "브라우저는 읽을 때 두 번째 선언을 받아들이고 `navy`를 버린다. 계산할 때 12px이 색이 아니라는 것이 드러나면 `color`의 규칙대로 부모의 색을 물려받는다.",
     },
     {
       key: "c5",

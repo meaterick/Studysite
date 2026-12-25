@@ -114,7 +114,7 @@ int main(void) {
 \`*cursor++\`은 \`cursor\` 자신을 옮긴다. 호출한 쪽의 포인터를 옮기려면 \`(*cursor)++\`처럼 괄호로 먼저 따라간다.
 :::
 
-:::warn 흔한 오해: char *names[3]과 char **names는 언제나 같다
+:::warn 흔한 오해: \`char *names[3]\`과 \`char **names\`는 언제나 같다
 함수의 매개변수에서는 같은 뜻이지만, 변수로 선언할 때는 다르다. \`char *names[3]\`은 주소 세 개를 담을 자리를 만들고, \`char **names\`는 주소 하나를 담을 자리만 만든다.
 :::
 `,

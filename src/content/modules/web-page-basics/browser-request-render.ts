@@ -128,7 +128,7 @@ const url = new URL("../list?page=2", "https://blog.example/posts/10/edit");
 console.log(url.pathname + url.search);
 `,
       expected: "/posts/list?page=2",
-      explanation: "마지막 칸인 edit을 떼면 지금 위치는 /posts/10/이다. ..로 한 칸 올라가 /posts/가 되고, 여기에 list를 붙인다.",
+      explanation: "마지막 칸인 `edit`을 떼면 지금 위치는 `/posts/10/`이다. `..`로 한 칸 올라가 `/posts/`가 되고, 여기에 `list`를 붙인다.",
     },
   ],
   descriptive: [
@@ -143,7 +143,7 @@ HTML은 $20 + 200 + 200 + (200 + 50) = 670$ ms에 도착한다. 스크립트가 
       keyPoints: [
         "DNS, TCP, TLS, HTTP의 시간을 더해 HTML이 도착하는 시각 670 ms를 구했다.",
         "스크립트가 HTML 읽기를 멈추므로 첫 화면이 1070 ms임을 설명했다.",
-        "defer를 붙이면 880 ms가 되어 190 ms 줄어든다고 계산했다.",
+        "`defer`를 붙이면 880 ms가 되어 190 ms 줄어든다고 계산했다.",
       ],
     },
   ],
@@ -151,14 +151,14 @@ HTML은 $20 + 200 + 200 + (200 + 50) = 670$ ms에 도착한다. 스크립트가 
     {
       key: "c1",
       question: "`https://news.example/today?sort=new#sports`를 열 때 서버가 받는 요청의 첫 줄은?",
-      choices: ["GET /today?sort=new#sports", "GET /today?sort=new", "GET /today", "GET /sports?sort=new"],
+      choices: ["`GET /today?sort=new#sports`", "`GET /today?sort=new`", "`GET /today`", "`GET /sports?sort=new`"],
       answer: 1,
       explanation: "경로와 쿼리 문자열은 서버로 보내고, `#` 뒤의 조각은 브라우저가 페이지 안에서 위치를 찾는 데만 쓴다. 쿼리 문자열은 서버가 조건으로 쓰므로 함께 간다.",
     },
     {
       key: "c2",
       question: "`https://shop.example/items/3`에서 어느 페이지로 옮겨도 늘 장바구니(`https://shop.example/cart`)로 가는 링크를 메뉴에 넣으려 한다. 알맞은 값은?",
-      choices: ['href="cart"', 'href="../cart"', 'href="/cart"', 'href="#cart"'],
+      choices: ['`href="cart"`', '`href="../cart"`', '`href="/cart"`', '`href="#cart"`'],
       answer: 2,
       explanation: "`/`로 시작하면 지금 경로와 관계없이 서버의 맨 위부터 읽는다. `cart`는 이 페이지에서 `/items/cart`가 된다. `../cart`는 여기서는 맞지만 경로의 깊이가 다른 페이지에서는 다른 곳을 연다. `#cart`는 같은 페이지에 머문다.",
     },
@@ -171,24 +171,24 @@ HTML은 $20 + 200 + 200 + (200 + 50) = 670$ ms에 도착한다. 스크립트가 
     },
     {
       key: "c4",
-      question: "`<head>`에 `<script defer src=\"a.js\">`와 `<script defer src=\"b.js\">`를 차례로 적었다. b.js가 먼저 도착하면 실행 순서는?",
+      question: "`<head>`에 `<script defer src=\"a.js\">`와 `<script defer src=\"b.js\">`를 차례로 적었다. `b.js`가 먼저 도착하면 실행 순서는?",
       choices: [
-        "HTML을 다 읽은 뒤 a.js, b.js 순서로 실행한다.",
-        "먼저 도착한 b.js를 바로 실행하고 a.js를 실행한다.",
-        "HTML 읽기를 멈추고 a.js, b.js 순서로 실행한다.",
+        "HTML을 다 읽은 뒤 `a.js`, `b.js` 순서로 실행한다.",
+        "먼저 도착한 `b.js`를 바로 실행하고 `a.js`를 실행한다.",
+        "HTML 읽기를 멈추고 `a.js`, `b.js` 순서로 실행한다.",
         "실행할 때마다 순서가 달라질 수 있다.",
       ],
       answer: 0,
-      explanation: "defer는 도착한 순서와 관계없이 적은 순서를 지키고, HTML을 다 읽은 뒤에 실행한다. 도착하는 대로 실행해 순서가 달라지는 것은 async다.",
+      explanation: "`defer`는 도착한 순서와 관계없이 적은 순서를 지키고, HTML을 다 읽은 뒤에 실행한다. 도착하는 대로 실행해 순서가 달라지는 것은 `async`다.",
     },
     {
       key: "c5",
       question: "페이지를 열면 흰 화면이 2초쯤 보이다가 내용이 한꺼번에 나타난다. HTML은 0.2초에 도착했다. 가장 먼저 확인할 것은?",
       choices: [
         "본문의 이미지에 대체 글이 있는지",
-        "주소에 조각(#)이 들어 있는지",
+        "주소에 조각(`#`)이 들어 있는지",
         "HTML의 글자 수가 적은지",
-        "`<head>`에서 defer 없이 부르는 스크립트가 있는지",
+        "`<head>`에서 `defer` 없이 부르는 스크립트가 있는지",
       ],
       answer: 3,
       explanation: "HTML이 일찍 도착했는데 화면이 비어 있다면 CSS나 `<head>`의 스크립트가 그리기를 막고 있을 수 있다. 네트워크 탭에서 오래 걸리는 파일을 찾는다. 대체 글과 조각은 첫 화면의 시각과 관계가 없다.",

@@ -68,7 +68,7 @@ console.log(Object.keys(cookies).length, cookies.theme);
 console.log(cookies.note, cookies.HttpOnly);
 `,
       expected: "3 dark\na=b undefined",
-      explanation: "값에 =가 들어 있을 수 있어 첫 =에서만 나눈다. HttpOnly 같은 속성은 서버가 브라우저에게 준 지시일 뿐, 돌려보내는 Cookie 헤더에는 이름과 값만 들어 있다.",
+      explanation: "값에 `=`가 들어 있을 수 있어 첫 `=`에서만 나눈다. `HttpOnly` 같은 속성은 서버가 브라우저에게 준 지시일 뿐, 돌려보내는 Cookie 헤더에는 이름과 값만 들어 있다.",
     },
   ],
   descriptive: [
@@ -84,9 +84,9 @@ console.log(cookies.note, cookies.HttpOnly);
 \`Set-Cookie: sid=9f2c…(무작위 128비트 이상); HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400\`
 `,
       keyPoints: [
-        "짐작할 수 있는 번호를 무작위 id로 바꾼다고 썼다.",
-        "HttpOnly가 없는 문제를 썼다.",
-        "Secure나 SameSite, 긴 기한 가운데 하나 이상을 짚었다.",
+        "짐작할 수 있는 번호를 무작위 `id`로 바꾼다고 썼다.",
+        "`HttpOnly`가 없는 문제를 썼다.",
+        "`Secure`나 `SameSite`, 긴 기한 가운데 하나 이상을 짚었다.",
         "고친 헤더를 썼다.",
       ],
     },
@@ -97,7 +97,7 @@ console.log(cookies.note, cookies.HttpOnly);
       question: "`HttpOnly`를 적은 쿠키에 대해 맞는 것은?",
       choices: [
         "https가 아닌 연결에서만 쓰인다.",
-        "document.cookie로 읽을 수 없지만 요청에는 함께 간다.",
+        "`document.cookie`로 읽을 수 없지만 요청에는 함께 간다.",
         "서버도 값을 읽을 수 없다.",
         "XSS가 있어도 그 사용자로 요청을 보낼 수 없다.",
       ],
@@ -109,9 +109,9 @@ console.log(cookies.note, cookies.HttpOnly);
       question: "쿠키에 `role=user`를 넣고 서버가 이 값으로 권한을 정한다. 문제는?",
       choices: [
         "쿠키는 글을 저장하지 못한다.",
-        "role이라는 이름은 쓸 수 없다.",
+        "`role`이라는 이름은 쓸 수 없다.",
         "쿠키가 너무 커져 요청이 느려진다.",
-        "사용자가 role=admin으로 고쳐 보낼 수 있다.",
+        "사용자가 `role=admin`으로 고쳐 보낼 수 있다.",
       ],
       answer: 3,
       explanation: "쿠키는 브라우저에 있어 주인이 마음대로 고친다. 권한은 서버가 세션의 주인을 찾아 정한다. 고칠 수 없게 하려면 서명이 필요하다.",
@@ -122,7 +122,7 @@ console.log(cookies.note, cookies.HttpOnly);
       choices: [
         "서버의 세션을 지운다.",
         "화면을 첫 페이지로 옮긴다.",
-        "localStorage를 비운다.",
+        "`localStorage`를 비운다.",
         "비밀번호를 바꾸게 한다.",
       ],
       answer: 0,

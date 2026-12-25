@@ -33,7 +33,10 @@ export default defineLesson({
 
 \`\`\`html-run
 <style>
-  .row   { display: flex; gap: 10px; width: 240px; padding: 8px; margin-bottom: 8px; background: whitesmoke; }
+  .row   {
+    display: flex; gap: 10px; width: 240px;
+    padding: 8px; margin-bottom: 8px; background: whitesmoke;
+  }
   .photo { width: 50px; height: 50px; background: lightsteelblue; }
   .name  { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 
@@ -109,21 +112,21 @@ Flexbox의 자식은 기본값 \`min-width: auto\` 때문에 내용의 최소 �
       question: "검색 칸과 버튼을 한 줄에 놓았더니 폭 260 px 화면에서 버튼이 화면 밖으로 나간다. 검색 칸에는 `flex: 1`이 있다. 더할 선언은?",
       choices: ["검색 칸에 `min-width: 0`", "버튼에 `flex: 1`", "검색 칸에 `flex: none`", "부모에 `align-items: center`"],
       answer: 0,
-      explanation: "입력 칸은 기본 너비보다 좁아지지 않아 버튼을 밀어낸다. min-width: 0이 그 한계를 없앤다. 검색 칸에 flex: none을 주면 더 줄어들지 않는다.",
+      explanation: "입력 칸은 기본 너비보다 좁아지지 않아 버튼을 밀어낸다. `min-width: 0`이 그 한계를 없앤다. 검색 칸에 `flex: none`을 주면 더 줄어들지 않는다.",
     },
     {
       key: "c3",
       question: "세로 방향 Flexbox인 카드에서 버튼을 언제나 아래에 붙이는 선언은?",
       choices: ["버튼에 `align-self: end`", "카드에 `align-items: end`", "카드에 `flex-wrap: wrap`", "버튼에 `margin-block-start: auto`"],
       answer: 3,
-      explanation: "세로 방향에서는 주축이 세로다. 남는 높이를 버튼 위의 여백이 모두 가져가 버튼이 아래로 밀린다. align-self와 align-items는 교차축인 가로의 자리를 정한다.",
+      explanation: "세로 방향에서는 주축이 세로다. 남는 높이를 버튼 위의 여백이 모두 가져가 버튼이 아래로 밀린다. `align-self`와 `align-items`는 교차축인 가로의 자리를 정한다.",
     },
     {
       key: "c4",
       question: "`flex: none`과 같은 것은?",
       choices: ["`flex: 1 1 0`", "`flex: 0 1 auto`", "`flex: 0 0 auto`", "`display: none`"],
       answer: 2,
-      explanation: "늘어나지 않고(0) 줄어들지도 않으며(0) 기준은 제 너비(auto)다. `0 1 auto`는 아무것도 적지 않은 기본값이라 자리가 모자라면 줄어든다.",
+      explanation: "늘어나지 않고(0) 줄어들지도 않으며(0) 기준은 제 너비(`auto`)다. `0 1 auto`는 아무것도 적지 않은 기본값이라 자리가 모자라면 줄어든다.",
     },
     {
       key: "c5",

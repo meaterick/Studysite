@@ -7,7 +7,7 @@ export default defineLesson({
   tier: "core",
   requires: ["css-flow-sizing", "css-states-pseudo"],
   goal: "position의 다섯 값이 무엇을 기준으로 움직이는지 구분하고, 겹친 요소의 순서를 쌓임 맥락으로 설명한다.",
-  why: "메뉴에 z-index: 9999를 주어도 다른 상자에 가려지는 일이 있다. 숫자를 키우는 대신 어느 묶음끼리 비교되는지 찾아야 고칠 수 있다.",
+  why: "메뉴에 `z-index: 9999`를 주어도 다른 상자에 가려지는 일이 있다. 숫자를 키우는 대신 어느 묶음끼리 비교되는지 찾아야 고칠 수 있다.",
   body: md`
 ### 다섯 가지 position
 
@@ -23,8 +23,14 @@ export default defineLesson({
 
 \`\`\`html-run
 <style>
-  .card  { position: relative; width: 220px; height: 90px; padding: 10px; background: lightsteelblue; }
-  .badge { position: absolute; top: 8px; right: 8px; padding: 2px 8px; background: crimson; color: white; }
+  .card {
+    position: relative; width: 220px; height: 90px;
+    padding: 10px; background: lightsteelblue;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px;
+    padding: 2px 8px; background: crimson; color: white;
+  }
 </style>
 
 <div class="card">
@@ -49,7 +55,7 @@ export default defineLesson({
 
 \`position\`이 있는 요소는 없는 요소보다 위에 그려지고, 같은 조건이면 HTML에서 뒤에 있는 것이 위에 온다. \`z-index\`로 순서를 바꾼다. \`static\`인 요소에는 \`z-index\`가 듣지 않는다(Flexbox와 Grid의 자식은 예외다).
 
-:::warn 흔한 오해: z-index가 가장 큰 요소가 맨 위에 온다
+:::warn 흔한 오해: \`z-index\`가 가장 큰 요소가 맨 위에 온다
 \`z-index\`는 **같은 쌓임 맥락 안에서만** 비교한다. 쌓임 맥락은 함께 겹쳐지는 한 묶음이고, 밖에서 볼 때는 묶음 전체가 순서 하나를 갖는다. 부모의 순서가 1이고 옆 상자가 2라면, 자식은 999여도 옆 상자보다 아래에 있다.
 :::
 
@@ -115,7 +121,7 @@ export default defineLesson({
         "카드에 `overflow: hidden`을 준다.",
       ],
       answer: 2,
-      explanation: "absolute는 static이 아닌 가장 가까운 조상을 기준으로 한다. 딱지를 relative로 바꾸면 원래 자리에서 조금 움직일 뿐이다. z-index와 overflow는 기준을 만들지 않는다.",
+      explanation: "`absolute`는 `static`이 아닌 가장 가까운 조상을 기준으로 한다. 딱지를 `relative`로 바꾸면 원래 자리에서 조금 움직일 뿐이다. `z-index`와 `overflow`는 기준을 만들지 않는다.",
     },
     {
       key: "c2",
@@ -127,7 +133,7 @@ export default defineLesson({
         "앞 문단과 같은 줄에 놓인다.",
       ],
       answer: 1,
-      explanation: "relative는 원래 자리를 그대로 차지하고 그려지는 위치만 옮긴다. 그래서 두 문단이 겹쳐 보일 수 있다. 자리를 비우는 것은 absolute와 fixed다.",
+      explanation: "`relative`는 원래 자리를 그대로 차지하고 그려지는 위치만 옮긴다. 그래서 두 문단이 겹쳐 보일 수 있다. 자리를 비우는 것은 `absolute`와 `fixed`다.",
     },
     {
       key: "c3",
@@ -146,7 +152,7 @@ export default defineLesson({
         "`sticky`는 `<body>`의 바로 아래에 있는 요소에서만 쓸 수 있는 값이기 때문이다.",
       ],
       answer: 0,
-      explanation: "overflow가 hidden이나 auto인 조상은 sticky의 기준이 된다. 실제로 스크롤되는 것은 페이지이므로 머리말은 그 상자와 함께 올라간다. `overflow: clip`은 기준을 만들지 않고 자르기만 한다.",
+      explanation: "`overflow`가 `hidden`이나 `auto`인 조상은 `sticky`의 기준이 된다. 실제로 스크롤되는 것은 페이지이므로 머리말은 그 상자와 함께 올라간다. `overflow: clip`은 기준을 만들지 않고 자르기만 한다.",
     },
     {
       key: "c5",
@@ -158,7 +164,7 @@ export default defineLesson({
         "자동으로 `position: relative`가 되어 맨 위로 온다.",
       ],
       answer: 2,
-      explanation: "z-index는 position이 static이 아닌 요소와 Flexbox, Grid의 자식에만 듣는다. 순서를 바꾸려면 position: relative를 함께 적는다.",
+      explanation: "`z-index`는 `position`이 `static`이 아닌 요소와 Flexbox, Grid의 자식에만 듣는다. 순서를 바꾸려면 `position: relative`를 함께 적는다.",
     },
   ],
   references: [

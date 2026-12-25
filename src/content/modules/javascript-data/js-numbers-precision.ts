@@ -120,7 +120,7 @@ const price = "3000";
 console.log(price + 500, Number(price) + 500, Number(""), -7 % 3, Math.trunc(-2.7));
 `,
       expected: "3000500 3500 0 -1 -2",
-      explanation: "글에 +를 쓰면 이어 붙는다. 빈 글은 0으로 읽힌다. 나머지는 앞의 수의 부호를 따르고, trunc는 소수점 아래를 버리므로 -3이 아니라 -2다.",
+      explanation: "글에 `+`를 쓰면 이어 붙는다. 빈 글은 0으로 읽힌다. 나머지는 앞의 수의 부호를 따르고, `trunc`는 소수점 아래를 버리므로 -3이 아니라 -2다.",
     },
   ],
   descriptive: [
@@ -176,14 +176,14 @@ const total = Number(dollars) * 100 + Number(cents.padEnd(2, "0"));   // 1999
       question: "`Number(\"\")`와 `parseInt(\"12px\", 10)`의 값은?",
       choices: ["NaN, NaN", "0, 12", "0, NaN", "NaN, 12"],
       answer: 1,
-      explanation: "Number는 빈 글을 0으로 읽는다. parseInt는 앞에서 읽을 수 있는 12까지만 읽는다. 비워 둔 칸을 0원으로 저장하지 않으려면 빈 글인지 먼저 확인한다.",
+      explanation: "`Number`는 빈 글을 0으로 읽는다. `parseInt`는 앞에서 읽을 수 있는 12까지만 읽는다. 비워 둔 칸을 0원으로 저장하지 않으려면 빈 글인지 먼저 확인한다.",
     },
     {
       key: "c4",
       question: "`const n = Number(\"글\"); if (n === NaN) { … }`에서 안의 코드가 실행되지 않는다. 고친 조건은?",
       choices: ["`n == NaN`", "`typeof n === \"NaN\"`", "`Number.isNaN(n)`", "`n === \"NaN\"`"],
       answer: 2,
-      explanation: "NaN은 자기 자신과도 같지 않아 ===도 ==도 거짓이다. typeof의 결과는 \"number\"다. Number.isNaN으로 확인한다.",
+      explanation: "NaN은 자기 자신과도 같지 않아 `===`도 `==`도 거짓이다. `typeof`의 결과는 `\"number\"`다. `Number.isNaN`으로 확인한다.",
     },
     {
       key: "c5",
@@ -195,7 +195,7 @@ const total = Number(dollars) * 100 + Number(cents.padEnd(2, "0"));   // 1999
         "3,333원씩 내고 남은 1원을 한 사람에게 더한다.",
       ],
       answer: 3,
-      explanation: "3,333원씩이면 9,999원이라 1원이 남는다. 남은 돈을 정해진 사람에게 더해야 합이 맞는다. 소수로 나눈 금액은 실제로 낼 수 없고, toFixed는 글이라 더하면 이어 붙는다.",
+      explanation: "3,333원씩이면 9,999원이라 1원이 남는다. 남은 돈을 정해진 사람에게 더해야 합이 맞는다. 소수로 나눈 금액은 실제로 낼 수 없고, `toFixed`는 글이라 더하면 이어 붙는다.",
     },
   ],
   references: [

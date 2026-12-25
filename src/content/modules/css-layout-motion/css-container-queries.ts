@@ -104,7 +104,7 @@ export default defineLesson({
       question: "`@container (min-width: 400px)`이 비교하는 폭은?",
       choices: ["화면의 폭", "가장 가까운 컨테이너의 안쪽 폭", "바꿀 요소 자신의 폭", "`<body>`의 폭"],
       answer: 1,
-      explanation: "조상 가운데 container-type이 있는 가장 가까운 요소와 비교한다. 화면의 폭은 @media가 비교하고, 요소 자신의 폭은 비교할 수 없다.",
+      explanation: "조상 가운데 `container-type`이 있는 가장 가까운 요소와 비교한다. 화면의 폭은 `@media`가 비교하고, 요소 자신의 폭은 비교할 수 없다.",
     },
     {
       key: "c2",
@@ -116,7 +116,7 @@ export default defineLesson({
         "`cqi` 단위를 쓰지 않았다.",
       ],
       answer: 2,
-      explanation: "버튼의 폭은 내용으로 정해지는데, inline-size 컨테이너가 되면 내용을 빼고 계산하므로 여백만 남는다. 폭을 바깥에서 정하는 요소를 컨테이너로 쓴다.",
+      explanation: "버튼의 폭은 내용으로 정해지는데, `inline-size` 컨테이너가 되면 내용을 빼고 계산하므로 여백만 남는다. 폭을 바깥에서 정하는 요소를 컨테이너로 쓴다.",
     },
     {
       key: "c3",

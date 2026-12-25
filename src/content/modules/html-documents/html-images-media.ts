@@ -85,7 +85,8 @@ img { max-width: 100%; height: auto; }
 
 \`\`\`html
 <figure>
-  <img src="chart.png" alt="1월 20건에서 6월 95건으로 꾸준히 늘어나는 선 그래프" width="640" height="360">
+  <img src="chart.png" width="640" height="360"
+       alt="1월 20건에서 6월 95건으로 꾸준히 늘어나는 선 그래프">
   <figcaption>그림 1. 상반기 월별 주문 수</figcaption>
 </figure>
 
@@ -125,8 +126,8 @@ img { max-width: 100%; height: auto; }
 - **큰 파일을 받는 문제**: 후보가 하나뿐이라 고를 수 없다. 폭이 다른 파일을 만들어 \`srcset\`에 \`400w\`, \`800w\`처럼 적고, 화면에 보일 너비를 \`sizes\`로 알려 준다. 브라우저가 폭과 배율에 맞는 파일을 고른다.
 `,
       keyPoints: [
-        "크기를 몰라 자리를 비우지 못한다는 원인과 width·height를 썼다.",
-        "srcset으로 후보를, sizes로 보일 너비를 알려 준다고 썼다.",
+        "크기를 몰라 자리를 비우지 못한다는 원인과 `width`·`height`를 썼다.",
+        "`srcset`으로 후보를, `sizes`로 보일 너비를 알려 준다고 썼다.",
         "두 속성의 뜻(파일의 폭, 보일 너비)을 구분했다.",
       ],
     },
@@ -149,7 +150,7 @@ img { max-width: 100%; height: auto; }
         "파일의 크기가 500 KB이다.",
       ],
       answer: 0,
-      explanation: "w는 파일의 실제 가로 픽셀 수다. 화면의 조건과 보일 너비는 `sizes`에 적는다. 파일의 용량은 적지 않는다.",
+      explanation: "`w`는 파일의 실제 가로 픽셀 수다. 화면의 조건과 보일 너비는 `sizes`에 적는다. 파일의 용량은 적지 않는다.",
     },
     {
       key: "c3",
@@ -180,7 +181,7 @@ img { max-width: 100%; height: auto; }
         "아무 차이가 없다.",
       ],
       answer: 0,
-      explanation: "lazy는 보일 때가 가까워진 그림만 받게 한다. 첫 화면의 그림도 배치가 끝나야 보이는 그림인지 알 수 있어 시작이 늦어진다. 먼저 받게 하려면 `fetchpriority=\"high\"`를 쓴다. 화질은 바뀌지 않는다.",
+      explanation: "`lazy`는 보일 때가 가까워진 그림만 받게 한다. 첫 화면의 그림도 배치가 끝나야 보이는 그림인지 알 수 있어 시작이 늦어진다. 먼저 받게 하려면 `fetchpriority=\"high\"`를 쓴다. 화질은 바뀌지 않는다.",
     },
   ],
   references: [

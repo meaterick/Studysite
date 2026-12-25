@@ -88,7 +88,7 @@ percent 24px
 <p class="keep">주문하신 상품이 오늘 도착했습니다</p>
 \`\`\`
 
-:::warn 흔한 오해: keep-all만 적으면 줄바꿈은 끝난다
+:::warn 흔한 오해: \`keep-all\`만 적으면 줄바꿈은 끝난다
 \`keep-all\`은 빈칸이 없는 긴 주소나 이어 쓴 글을 끊지 않으므로 좁은 화면에서 상자 밖으로 넘친다. \`overflow-wrap: anywhere\`를 함께 적으면 평소에는 빈칸에서 바꾸고, 한 낱말이 상자보다 길 때만 가운데를 끊는다.
 :::
 
@@ -142,7 +142,7 @@ body { font-size: 16px; line-height: 1.6; }
         "Web은 Roboto, 개발은 Noto Sans KR로 보인다.",
         "모두 Roboto로 보이고, 한글은 글꼴에 없어 네모로 나온다.",
         "모두 Noto Sans KR로 보인다.",
-        "목록의 마지막인 sans-serif로 보인다.",
+        "목록의 마지막인 `sans-serif`로 보인다.",
       ],
       answer: 0,
       explanation: "글꼴은 글자마다 고른다. 그 글자가 없는 글꼴은 건너뛰고 다음 후보를 찾는다. 낱말이나 문단이 통째로 바뀌지 않는다.",
@@ -164,7 +164,7 @@ body { font-size: 16px; line-height: 1.6; }
         "`text-overflow: ellipsis; word-break: normal`",
       ],
       answer: 2,
-      explanation: "keep-all이 빈칸에서만 줄을 바꾸게 하고, anywhere가 상자보다 긴 낱말만 끊는다. break-all은 영어까지 아무 곳에서나 끊고, nowrap은 줄을 전혀 바꾸지 않는다.",
+      explanation: "`keep-all`이 빈칸에서만 줄을 바꾸게 하고, `anywhere`가 상자보다 긴 낱말만 끊는다. `break-all`은 영어까지 아무 곳에서나 끊고, `nowrap`은 줄을 전혀 바꾸지 않는다.",
     },
     {
       key: "c4",

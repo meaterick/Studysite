@@ -17,7 +17,13 @@ export default defineLesson({
 const trip = {
   name: "여행",
   children: [
-    { name: "사진", children: [{ name: "바다.jpg", size: 300 }, { name: "산.jpg", size: 200 }] },
+    {
+      name: "사진",
+      children: [
+        { name: "바다.jpg", size: 300 },
+        { name: "산.jpg", size: 200 },
+      ],
+    },
     { name: "일정.txt", size: 5 },
   ],
 };
@@ -67,7 +73,8 @@ console.log(totalSize(trip));
 - 위로 올라오며 모이는 값(합계, 목록)은 **return으로 돌려준다**.
 
 \`\`\`js-run
-const trip = { name: "여행", children: [{ name: "사진", children: [{ name: "바다.jpg" }, { name: "산.jpg" }] }, { name: "일정.txt" }] };
+const photos = { name: "사진", children: [{ name: "바다.jpg" }, { name: "산.jpg" }] };
+const trip = { name: "여행", children: [photos, { name: "일정.txt" }] };
 
 function filePaths(node, parent = "") {
   const path = \`\${parent}/\${node.name}\`;                          // 내려보낼 값
@@ -100,7 +107,8 @@ function totalSize(root) {
   return sum;
 }
 
-console.log(totalSize({ children: [{ children: [{ size: 300 }, { size: 200 }] }, { size: 5 }] }));
+const photos = { children: [{ size: 300 }, { size: 200 }] };
+console.log(totalSize({ children: [photos, { size: 5 }] }));
 \`\`\`
 
 \`\`\`output
@@ -141,7 +149,7 @@ function mystery(list) {
 console.log(mystery(["가", "나", "다"]));
 `,
       expected: "다나가",
-      explanation: "안쪽의 답을 먼저 받은 뒤 첫 항목을 붙인다. 빈 배열의 답은 빈 글이고, [\"다\"]의 답은 \"다\", [\"나\", \"다\"]의 답은 \"다\" + \"나\"다. 마지막에 \"가\"가 붙어 거꾸로 이어진다.",
+      explanation: "안쪽의 답을 먼저 받은 뒤 첫 항목을 붙인다. 빈 배열의 답은 빈 글이고, `[\"다\"]`의 답은 \"다\", `[\"나\", \"다\"]`의 답은 \"다\" + \"나\"다. 마지막에 \"가\"가 붙어 거꾸로 이어진다.",
     },
   ],
   descriptive: [
@@ -175,21 +183,21 @@ function find(list, id) {
     {
       key: "c1",
       question: "`function count(n) { return 1 + count(n - 1); }`를 `count(3)`으로 부르면?",
-      choices: ["3이 나온다.", "4가 나온다.", "마지막에 NaN을 더해 NaN이 나온다.", "끝없이 부르다가 RangeError로 멈춘다."],
+      choices: ["3이 나온다.", "4가 나온다.", "마지막에 NaN을 더해 NaN이 나온다.", "끝없이 부르다가 `RangeError`로 멈춘다."],
       answer: 3,
-      explanation: "멈추는 경우가 없어 n이 음수가 되어도 계속 부른다. `if (n === 0) return 0;`이 있어야 3이 나온다. 부르는 일이 끝나지 않으므로 값이 돌아오지 않는다.",
+      explanation: "멈추는 경우가 없어 `n`이 음수가 되어도 계속 부른다. `if (n === 0) return 0;`이 있어야 3이 나온다. 부르는 일이 끝나지 않으므로 값이 돌아오지 않는다.",
     },
     {
       key: "c2",
       question: "`totalSize(사진)`을 실행하는 동안 `totalSize(여행)`의 `sum`은?",
       choices: [
-        "사진의 sum과 같은 변수라 함께 늘어난다.",
+        "사진의 `sum`과 같은 변수라 함께 늘어난다.",
         "따로 남아 있고 사진의 답이 돌아온 뒤에 바뀐다.",
         "안쪽 폴더를 시작할 때 0으로 다시 바뀐다.",
         "사라졌다가 새로 만들어진다.",
       ],
       answer: 1,
-      explanation: "부를 때마다 지역 변수가 새로 생긴다. 바깥의 부름은 끝나지 않고 기다리므로 자기 sum을 그대로 가지고 있다.",
+      explanation: "부를 때마다 지역 변수가 새로 생긴다. 바깥의 부름은 끝나지 않고 기다리므로 자기 `sum`을 그대로 가지고 있다.",
     },
     {
       key: "c3",
@@ -213,7 +221,7 @@ function find(list, id) {
         "맨 위의 파일만 남는다.",
       ],
       answer: 2,
-      explanation: "filePaths는 배열을 돌려주므로 map은 배열의 배열을 만든다. flatMap은 한 겹을 펴서 이으므로 깊이와 관계없이 평평한 배열이 된다.",
+      explanation: "`filePaths`는 배열을 돌려주므로 `map`은 배열의 배열을 만든다. `flatMap`은 한 겹을 펴서 이으므로 깊이와 관계없이 평평한 배열이 된다.",
     },
     {
       key: "c5",

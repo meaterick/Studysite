@@ -74,7 +74,7 @@ DIV banner
 
 흔한 원인은 고정된 \`width\`, \`100vw\`, 줄을 바꾸지 못하는 긴 주소, 줄어들지 않는 그림과 \`<pre>\`, Flexbox와 Grid 자식의 \`min-width: auto\`다. \`* { outline: 1px solid red; }\`를 잠시 넣으면 배치를 바꾸지 않고 모든 상자를 볼 수 있다.
 
-:::warn 흔한 오해: body에 overflow-x: hidden을 주면 해결된다
+:::warn 흔한 오해: \`body\`에 \`overflow-x: hidden\`을 주면 해결된다
 넘친 부분이 보이지 않을 뿐 그대로 있다. 잘린 버튼이나 글을 볼 수 없게 되고, 스크롤의 기준이 바뀌어 \`position: sticky\`가 듣지 않는 일도 생긴다. 넘치게 한 요소를 찾아 고친다.
 :::
 
@@ -118,7 +118,7 @@ DIV banner
       question: "`p { color: navy padding: 8px; margin: 0; }`에서 적용되는 선언은?",
       choices: ["세 선언 모두", "`padding`과 `margin`", "`margin`만", "없음"],
       answer: 2,
-      explanation: "navy 뒤에 `;`이 없어 `color: navy padding: 8px`이 한 선언으로 읽히고 버려진다. 브라우저는 다음 `;`부터 다시 읽으므로 margin은 적용된다.",
+      explanation: "`navy` 뒤에 `;`이 없어 `color: navy padding: 8px`이 한 선언으로 읽히고 버려진다. 브라우저는 다음 `;`부터 다시 읽으므로 `margin`은 적용된다.",
     },
     {
       key: "c3",
@@ -130,7 +130,7 @@ DIV banner
         "부모에 `position`이 없다.",
       ],
       answer: 0,
-      explanation: "justify-content는 남는 자리를 나누는 속성이다. flex: 1인 자식이 폭을 모두 채우므로 남는 자리가 없다. 가운데에 놓으려면 자식의 flex: 1을 지운다.",
+      explanation: "`justify-content`는 남는 자리를 나누는 속성이다. `flex: 1`인 자식이 폭을 모두 채우므로 남는 자리가 없다. 가운데에 놓으려면 자식의 `flex: 1`을 지운다.",
     },
     {
       key: "c4",
@@ -142,7 +142,7 @@ DIV banner
         "화면보다 넓은 요소를 찾아 그 크기를 고친다.",
       ],
       answer: 3,
-      explanation: "overflow-x: hidden은 넘친 내용을 가려 볼 수 없게 한다. 모든 요소의 너비를 정하면 여백이 있는 요소가 오히려 더 넘친다. viewport를 지우면 페이지 전체가 작게 보인다.",
+      explanation: "`overflow-x: hidden`은 넘친 내용을 가려 볼 수 없게 한다. 모든 요소의 너비를 정하면 여백이 있는 요소가 오히려 더 넘친다. `viewport`를 지우면 페이지 전체가 작게 보인다.",
     },
   ],
   references: [

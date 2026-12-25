@@ -76,7 +76,7 @@ console.log(created.status, await created.json());
 
 - \`await\`가 두 번이다. 첫째는 상태와 헤더가 올 때까지, 둘째는 본문을 다 읽을 때까지 기다린다.
 - 객체를 \`body\`에 그대로 넣으면 \`"[object Object]"\`가 간다. \`JSON.stringify\`로 바꾸고 \`Content-Type\`을 적는다.
-- 본문은 **한 번만** 읽을 수 있다. 다시 읽으면 TypeError가 난다. 204에는 본문이 없으므로 \`json()\`을 부르면 오류가 난다.
+- 본문은 **한 번만** 읽을 수 있다. 다시 읽으면 \`TypeError\`가 난다. 204에는 본문이 없으므로 \`json()\`을 부르면 오류가 난다.
 
 :::warn 흔한 오해: fetch는 404나 500이면 오류를 던진다
 답이 오기만 하면 상태 코드와 상관없이 **이행**된다. 거부되는 것은 연결이 끊긴 경우처럼 답을 받지 못했을 때뿐이다. 그래서 \`response.ok\`(200~299이면 참)를 반드시 확인한다.
@@ -121,7 +121,7 @@ const left = await (await fetch("/api/todos")).json();
 console.log(left.length);
 `,
       expected: "false 404\n204\n2",
-      explanation: "없는 자료를 요청하면 오류를 던지지 않고 ok가 거짓인 응답이 온다. 삭제에 성공하면 본문이 없는 204가 오고, 남은 할 일은 두 개다.",
+      explanation: "없는 자료를 요청하면 오류를 던지지 않고 `ok`가 거짓인 응답이 온다. 삭제에 성공하면 본문이 없는 204가 오고, 남은 할 일은 두 개다.",
     },
   ],
   descriptive: [
@@ -147,22 +147,22 @@ console.log(left.length);
       key: "c1",
       question: "`const res = await fetch(\"/api/todos/99\");`에서 서버가 404로 답했다. 다음 줄에서 일어나는 일은?",
       choices: [
-        "오류가 던져져 catch로 간다.",
-        "res가 null이라 res.json에서 TypeError가 난다.",
-        "다음 줄로 가고 res.ok가 false다.",
-        "fetch가 스스로 다시 보낸다.",
+        "오류가 던져져 `catch`로 간다.",
+        "`res`가 `null`이라 `res.json`에서 `TypeError`가 난다.",
+        "다음 줄로 가고 `res.ok`가 `false`다.",
+        "`fetch`가 스스로 다시 보낸다.",
       ],
       answer: 2,
-      explanation: "답을 받았으므로 이행된다. ok를 확인하지 않으면 오류 안내가 든 본문을 정상 자료로 여기게 된다. 던져지는 것은 연결에 실패했을 때다.",
+      explanation: "답을 받았으므로 이행된다. `ok`를 확인하지 않으면 오류 안내가 든 본문을 정상 자료로 여기게 된다. 던져지는 것은 연결에 실패했을 때다.",
     },
     {
       key: "c2",
       question: "할 일의 완료 여부만 바꾸려 한다. 알맞은 요청은?",
       choices: [
-        "PATCH /api/todos/2",
-        "GET /api/todos/2?done=true",
-        "POST /api/todos",
-        "DELETE /api/todos/2",
+        "`PATCH /api/todos/2`",
+        "`GET /api/todos/2?done=true`",
+        "`POST /api/todos`",
+        "`DELETE /api/todos/2`",
       ],
       answer: 0,
       explanation: "일부를 바꾸는 메서드가 PATCH이고 주소가 대상을 가리킨다. GET은 자료를 바꾸지 않아야 한다. POST는 새 할 일을 만든다.",
@@ -174,19 +174,19 @@ console.log(left.length);
         "POST에는 본문을 넣을 수 없다.",
         "한글이 들어 있어 보내지 못했다.",
         "상태 코드 400은 서버가 고장 났다는 뜻이다.",
-        "객체가 \"[object Object]\"라는 글로 바뀌어 갔다.",
+        "객체가 `\"[object Object]\"`라는 글로 바뀌어 갔다.",
       ],
       answer: 3,
-      explanation: "body에는 글을 넣어야 한다. JSON.stringify로 바꾸고 Content-Type을 적는다. 4xx는 서버의 고장이 아니라 보낸 내용이 틀렸다는 뜻이다.",
+      explanation: "`body`에는 글을 넣어야 한다. `JSON.stringify`로 바꾸고 `Content-Type`을 적는다. 4xx는 서버의 고장이 아니라 보낸 내용이 틀렸다는 뜻이다.",
     },
     {
       key: "c4",
       question: "답을 받지 못했을 때 자동으로 다시 보내기에 가장 위험한 것은?",
       choices: [
-        "GET /api/orders",
-        "POST /api/orders",
-        "DELETE /api/orders/7",
-        "PUT /api/orders/7",
+        "`GET /api/orders`",
+        "`POST /api/orders`",
+        "`DELETE /api/orders/7`",
+        "`PUT /api/orders/7`",
       ],
       answer: 1,
       explanation: "POST는 보낼 때마다 새로 만들어질 수 있다. 나머지는 여러 번 보내도 결과가 같다. 이미 지운 것을 다시 지우면 404가 올 수 있지만 자료는 같은 상태다.",

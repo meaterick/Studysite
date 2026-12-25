@@ -18,7 +18,7 @@ const start = new Date("2027-01-16T09:30:00+09:00");   // 서울의 오전 9시 
 const end = new Date("2027-01-16T11:00:00+09:00");
 
 console.log(start.getTime());
-console.log(start.toISOString());        // 세계 시각으로 적은 글. 끝의 Z가 세계 시각이라는 표시다
+console.log(start.toISOString());        // 세계 시각으로 적은 글. 끝의 Z가 그 표시다
 console.log((end - start) / 60_000);     // 분
 \`\`\`
 
@@ -77,8 +77,8 @@ console.log(lastDay(2027, 2), lastDay(2028, 2));
 \`\`\`js-run
 const at = new Date("2027-01-15T20:00:00Z");
 for (const timeZone of ["Asia/Seoul", "America/New_York"]) {
-  const format = new Intl.DateTimeFormat("ko-KR", { timeZone, dateStyle: "long", timeStyle: "short" });
-  console.log(format.format(at));
+  const options = { timeZone, dateStyle: "long", timeStyle: "short" };
+  console.log(new Intl.DateTimeFormat("ko-KR", options).format(at));
 }
 
 const relative = new Intl.RelativeTimeFormat("ko", { numeric: "auto" });
@@ -106,7 +106,7 @@ console.log(relative.format(-1, "day"), "/", relative.format(3, "day"));
 
 날짜, 시각, 시간대가 붙은 시각을 서로 다른 형으로 나눈 \`Temporal\`이 새로 생겼다. 아직 모든 브라우저가 지원하지는 않으므로 여기서는 \`Date\`를 쓴다.
 
-:::warn 흔한 오해: new Date().toISOString().slice(0, 10)이 오늘 날짜다
+:::warn 흔한 오해: \`new Date().toISOString().slice(0, 10)\`이 오늘 날짜다
 \`toISOString()\`은 세계 시각으로 적는다. 서울은 9시간 앞서므로 **자정부터 오전 9시까지는 어제 날짜**가 나온다. 낮에 시험하면 드러나지 않는다. 오늘 날짜는 시간대를 넘긴 \`Intl.DateTimeFormat\`으로 구한다. 실습 2에서 만든다.
 :::
 `,
@@ -138,7 +138,7 @@ const c = new Date("2027-01-03T00:00:00Z");
 console.log(a === b, a.getTime() === b.getTime(), a.getUTCMonth(), (c - a) / 86_400_000);
 `,
       expected: "false true 0 2",
-      explanation: "a와 b는 따로 만든 객체라 ===는 거짓이지만, 서울의 9시는 세계 시각의 0시이므로 같은 시각이다. 1월은 0이고, 1일과 3일의 차이는 이틀이다.",
+      explanation: "`a`와 `b`는 따로 만든 객체라 `===`는 거짓이지만, 서울의 9시는 세계 시각의 0시이므로 같은 시각이다. 1월은 0이고, 1일과 3일의 차이는 이틀이다.",
     },
   ],
   descriptive: [
@@ -182,7 +182,7 @@ label.textContent = \`\${month}월 \${day}일\`;
     {
       key: "c3",
       question: "서울에서 1월 16일 오전 8시에 `new Date().toISOString().slice(0, 10)`을 실행하면?",
-      choices: ["\"2027-01-16\"", "\"2027-01-17\"", "\"2027-01-15\"", "\"2027-0-16\""],
+      choices: ["`\"2027-01-16\"`", "`\"2027-01-17\"`", "`\"2027-01-15\"`", "`\"2027-0-16\"`"],
       answer: 2,
       explanation: "서울의 오전 8시는 세계 시각으로 전날 23시다. 오전 9시가 지나야 16일이 되므로, 아침에만 어제 날짜가 나오는 오류가 된다.",
     },
@@ -202,9 +202,9 @@ label.textContent = \`\${month}월 \${day}일\`;
       key: "c5",
       question: "온라인 강의가 시작하는 때를 저장해 나라마다 그곳의 시계로 보여 주려고 한다. 저장할 값으로 알맞은 것은?",
       choices: [
-        "\"2027-01-16\"",
-        "\"2027-01-16T19:00\"",
-        "\"2027-01-16T10:00:00.000Z\"",
+        "`\"2027-01-16\"`",
+        "`\"2027-01-16T19:00\"`",
+        "`\"2027-01-16T10:00:00.000Z\"`",
         "\"1월 16일 저녁 7시\"",
       ],
       answer: 2,

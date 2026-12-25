@@ -77,8 +77,15 @@ export default defineLesson({
   @keyframes spin  { to { transform: rotate(360deg); } }
   @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
 
-  .loading { width: 28px; height: 28px; border: 4px solid lightgray; border-top-color: royalblue; border-radius: 50%; animation: spin 1s linear infinite; }
-  .toast   { margin-top: 12px; padding: 12px; background: #dcfce7; animation: enter 300ms ease-out both; }
+  .loading {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 4px solid lightgray; border-top-color: royalblue;
+    animation: spin 1s linear infinite;
+  }
+  .toast {
+    margin-top: 12px; padding: 12px; background: #dcfce7;
+    animation: enter 300ms ease-out both;
+  }
 </style>
 
 <div class="loading" role="status" aria-label="불러오는 중"></div>
@@ -139,9 +146,9 @@ export default defineLesson({
 \`\`\`
 `,
       keyPoints: [
-        "margin이 배치를 바꾼다고 쓰고 transform으로 고쳤다.",
+        "`margin`이 배치를 바꾼다고 쓰고 `transform`으로 고쳤다.",
         "시간을 100~300 ms로 줄였다.",
-        "all 대신 속성의 이름을 적었다.",
+        "`all` 대신 속성의 이름을 적었다.",
       ],
     },
   ],
@@ -156,21 +163,21 @@ export default defineLesson({
         "600 ms 동안 줄어든다.",
       ],
       answer: 2,
-      explanation: "떼는 순간 `:hover` 규칙이 맞지 않게 되고 그 안의 transition도 함께 사라진다. 평소의 규칙에 적으면 올릴 때와 뗄 때 모두 이어진다.",
+      explanation: "떼는 순간 `:hover` 규칙이 맞지 않게 되고 그 안의 `transition`도 함께 사라진다. 평소의 규칙에 적으면 올릴 때와 뗄 때 모두 이어진다.",
     },
     {
       key: "c2",
       question: "너비 80 px인 요소에 `transform: translateX(50%)`를 주면 얼마나 옮겨지는가? 부모의 너비는 400 px이다.",
       choices: ["40 px", "200 px", "50 px", "80 px"],
       answer: 0,
-      explanation: "translate의 %는 자기 크기를 기준으로 하므로 80 px의 절반이다. 200 px은 부모를 기준으로 계산한 값으로, `left: 50%`일 때의 거리다.",
+      explanation: "`translate`의 %는 자기 크기를 기준으로 하므로 80 px의 절반이다. 200 px은 부모를 기준으로 계산한 값으로, `left: 50%`일 때의 거리다.",
     },
     {
       key: "c3",
       question: "느린 휴대폰에서 끊기지 않게 하려면 옆에서 밀려 나오는 메뉴를 어떻게 움직여야 하는가?",
       choices: ["`left`를 −240px에서 0으로", "`width`를 0에서 240px로", "`margin-left`를 −240px에서 0으로", "`transform`을 `translateX(-100%)`에서 `none`으로"],
       answer: 3,
-      explanation: "transform은 이미 칠한 것을 옮겨 합치기만 한다. left, width, margin은 장면마다 배치를 다시 계산하고 칠해야 한다.",
+      explanation: "`transform`은 이미 칠한 것을 옮겨 합치기만 한다. `left`, `width`, `margin`은 장면마다 배치를 다시 계산하고 칠해야 한다.",
     },
     {
       key: "c4",
@@ -182,7 +189,7 @@ export default defineLesson({
         "언제나 다르게 보인다.",
       ],
       answer: 1,
-      explanation: "both는 시작 전과 끝난 뒤의 모양을 유지한다. 늦춤이 없으면 시작 전이 없고, 마지막 장면이 원래 모양이면 끝난 뒤에도 차이가 없다. 늦추면 그동안 원래 모양이 먼저 보이고, 마지막이 투명이면 끝나는 순간 다시 나타난다.",
+      explanation: "`both`는 시작 전과 끝난 뒤의 모양을 유지한다. 늦춤이 없으면 시작 전이 없고, 마지막 장면이 원래 모양이면 끝난 뒤에도 차이가 없다. 늦추면 그동안 원래 모양이 먼저 보이고, 마지막이 투명이면 끝나는 순간 다시 나타난다.",
     },
     {
       key: "c5",
@@ -194,7 +201,7 @@ export default defineLesson({
         "곡선을 적지 않으면 움직이지 않는다.",
       ],
       answer: 2,
-      explanation: "단위가 없는 300은 시간이 아니라서 선언 전체가 버려지고 기본값 0초가 쓰인다. 곡선을 적지 않으면 ease가 쓰인다.",
+      explanation: "단위가 없는 300은 시간이 아니라서 선언 전체가 버려지고 기본값 0초가 쓰인다. 곡선을 적지 않으면 `ease`가 쓰인다.",
     },
   ],
   references: [

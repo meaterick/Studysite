@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Inline } from "@/components/MarkdownBlocks";
 import PageHeader from "@/components/PageHeader";
 import { searchCatalog } from "@/content/searchIndex";
 import { FIELDS } from "@/content/catalog";
@@ -70,7 +71,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
                       <span className="truncate">{r.subtitle}</span>
                     </div>
                     <p className="mt-1 text-[15px] font-semibold text-ink group-hover:underline group-hover:underline-offset-4">{r.title}</p>
-                    {r.snippet && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">{r.snippet}</p>}
+                    {r.snippet && <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink-muted"><Inline text={r.snippet} /></p>}
                   </div>
                   <Icon name="chevronRight" size={16} className="shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
                 </Link>

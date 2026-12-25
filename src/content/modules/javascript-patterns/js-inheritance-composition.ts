@@ -29,7 +29,11 @@ class NotFoundError extends AppError {
 
 const error = new NotFoundError("3번 글");
 console.log(String(error));
-console.log(error instanceof NotFoundError, error instanceof AppError, error instanceof TypeError);
+console.log(
+  error instanceof NotFoundError,
+  error instanceof AppError,
+  error instanceof TypeError,
+);
 
 try {
   try {
@@ -144,7 +148,7 @@ const c = new BigCircle();
 console.log(c.label(), c instanceof Shape, Object.hasOwn(c, "name"));
 `,
       expected: "[큰 원] true false",
-      explanation: "label은 부모에 있지만 this는 만든 객체이므로 가장 가까운 name이 실행된다. super.name()은 바로 위 Circle의 것이다. 메서드는 객체가 아니라 클래스의 prototype에 있어 hasOwn은 거짓이다.",
+      explanation: "`label`은 부모에 있지만 `this`는 만든 객체이므로 가장 가까운 `name`이 실행된다. `super.name()`은 바로 위 Circle의 것이다. 메서드는 객체가 아니라 클래스의 `prototype`에 있어 `hasOwn`은 거짓이다.",
     },
   ],
   descriptive: [
@@ -176,7 +180,7 @@ const cart = withLog(withSave(createCart(), saveToDisk), console.log);
       question: "`catch (e) { if (e instanceof AppError) show(e.message); }`에 빠진 것은?",
       choices: [
         "`e.name`을 비교하는 코드",
-        "AppError가 아닐 때 `throw e`로 다시 던지는 코드",
+        "`AppError`가 아닐 때 `throw e`로 다시 던지는 코드",
         "`finally` 블록",
         "`e.stack`을 화면에 보여 줘 원인을 알게 하는 코드",
       ],
@@ -189,11 +193,11 @@ const cart = withLog(withSave(createCart(), saveToDisk), console.log);
       choices: [
         "부모의 메서드와 자식의 메서드가 차례로 모두 실행된다.",
         "자식의 메서드가 무시된다.",
-        "언제나 TypeError가 난다.",
+        "언제나 `TypeError`가 난다.",
         "자식의 필드가 아직 정해지지 않은 상태로 실행된다.",
       ],
       answer: 3,
-      explanation: "자식의 필드는 super()가 끝난 뒤에 정해진다. 그 전에 실행된 메서드에서는 undefined다. 메서드는 자식의 것이 실행되고, 오류 없이 틀린 값이 되는 경우가 많다.",
+      explanation: "자식의 필드는 `super()`가 끝난 뒤에 정해진다. 그 전에 실행된 메서드에서는 `undefined`다. 메서드는 자식의 것이 실행되고, 오류 없이 틀린 값이 되는 경우가 많다.",
     },
     {
       key: "c3",
@@ -205,7 +209,7 @@ const cart = withLog(withSave(createCart(), saveToDisk), console.log);
         "`length`를 읽을 수 없다.",
       ],
       answer: 0,
-      explanation: "splice, unshift, 번호로 쓰기가 모두 열려 있어 규칙을 지킬 수 없다. push, pop, length는 그대로 쓸 수 있으며 메모리가 두 배가 되지도 않는다. 배열을 안에 숨기고 필요한 메서드만 내보낸다.",
+      explanation: "`splice`, `unshift`, 번호로 쓰기가 모두 열려 있어 규칙을 지킬 수 없다. `push`, `pop`, `length`는 그대로 쓸 수 있으며 메모리가 두 배가 되지도 않는다. 배열을 안에 숨기고 필요한 메서드만 내보낸다.",
     },
     {
       key: "c4",

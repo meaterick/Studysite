@@ -138,7 +138,7 @@ console.log(results[0].value);
 console.log(results.map((r) => r.status).join(" "));
 `,
       expected: "8\n음수\n2\nfulfilled rejected",
-      explanation: "async 함수가 던진 오류는 await한 자리에서 다시 던져져 catch로 간다. allSettled는 실패가 있어도 끝까지 기다려 상태와 값을 모두 준다.",
+      explanation: "`async` 함수가 던진 오류는 `await`한 자리에서 다시 던져져 `catch`로 간다. `allSettled`는 실패가 있어도 끝까지 기다려 상태와 값을 모두 준다.",
     },
   ],
   descriptive: [
@@ -165,11 +165,11 @@ console.log(results.map((r) => r.status).join(" "));
       choices: [
         "7로 이행되는 Promise",
         "수 7",
-        "undefined",
-        "await가 없어 SyntaxError",
+        "`undefined`",
+        "`await`가 없어 `SyntaxError`",
       ],
       answer: 0,
-      explanation: "async 함수는 돌려준 값을 언제나 Promise로 감싼다. 값을 쓰려면 await하거나 then을 쓴다. async 함수 안에 await가 없어도 문법 오류는 아니다.",
+      explanation: "`async` 함수는 돌려준 값을 언제나 Promise로 감싼다. 값을 쓰려면 `await`하거나 `then`을 쓴다. `async` 함수 안에 `await`가 없어도 문법 오류는 아니다.",
     },
     {
       key: "c2",
@@ -188,36 +188,36 @@ console.log(results.map((r) => r.status).join(" "));
       question: "`Promise.all`에 넣은 요청 다섯 개 중 하나가 거부되었다. 결과는?",
       choices: [
         "성공한 네 개의 배열을 준다.",
-        "거부된 자리에 undefined가 든 배열을 준다.",
+        "거부된 자리에 `undefined`가 든 배열을 준다.",
         "나머지 네 요청을 취소한다.",
         "그 오류로 거부되고 나머지 요청은 계속 진행된다.",
       ],
       answer: 3,
-      explanation: "하나라도 거부되면 전체가 거부된다. 이미 시작한 요청은 취소되지 않고 결과만 버려진다. 되는 것만 쓰려면 allSettled를 쓴다.",
+      explanation: "하나라도 거부되면 전체가 거부된다. 이미 시작한 요청은 취소되지 않고 결과만 버려진다. 되는 것만 쓰려면 `allSettled`를 쓴다.",
     },
     {
       key: "c4",
       question: "`items.forEach(async (item) => { await save(item); }); console.log(\"모두 저장\");`의 문제는?",
       choices: [
-        "forEach 안에서는 await를 쓸 수 없어 문법 오류가 난다.",
+        "`forEach` 안에서는 `await`를 쓸 수 없어 문법 오류가 난다.",
         "저장이 끝나기 전에 \"모두 저장\"이 출력된다.",
         "첫 항목만 저장하고 멈춘다.",
         "항목을 차례대로 하나씩 저장해 느리다.",
       ],
       answer: 1,
-      explanation: "forEach는 콜백이 돌려준 Promise를 기다리지 않는다. `for…of`에서 await하거나 `await Promise.all(items.map(save))`로 기다린다. 콜백이 async이므로 문법은 맞다.",
+      explanation: "`forEach`는 콜백이 돌려준 Promise를 기다리지 않는다. `for…of`에서 `await`하거나 `await Promise.all(items.map(save))`로 기다린다. 콜백이 `async`이므로 문법은 맞다.",
     },
     {
       key: "c5",
-      question: "`if (isLoggedIn()) showPage();`에서 `isLoggedIn`은 async 함수다. 로그인하지 않았는데 페이지가 보이는 까닭은?",
+      question: "`if (isLoggedIn()) showPage();`에서 `isLoggedIn`은 `async` 함수다. 로그인하지 않았는데 페이지가 보이는 까닭은?",
       choices: [
-        "false로 이행되는 Promise는 undefined가 되기 때문이다.",
-        "async 함수는 true만 돌려줄 수 있기 때문이다.",
+        "`false`로 이행되는 Promise는 `undefined`가 되기 때문이다.",
+        "`async` 함수는 `true`만 돌려줄 수 있기 때문이다.",
         "조건에서는 Promise가 저절로 풀리기 때문이다.",
         "Promise는 객체라서 조건에서 언제나 참이기 때문이다.",
       ],
       answer: 3,
-      explanation: "await를 빠뜨렸다. 결과가 false여도 Promise 객체 자체는 참으로 친다. `if (await isLoggedIn())`으로 고친다. 조건문이 Promise를 풀어 주지는 않는다.",
+      explanation: "`await`를 빠뜨렸다. 결과가 `false`여도 Promise 객체 자체는 참으로 친다. `if (await isLoggedIn())`으로 고친다. 조건문이 Promise를 풀어 주지는 않는다.",
     },
   ],
   references: [

@@ -162,7 +162,7 @@
 
 보충 · 30분 · [본문 원본](../../src/content/modules/dom-events/browser-storage.ts) · [실습 원본](../../src/content/modules/dom-events/labs/browser-storage.ts)
 
-**학습 목표:** 새로 고쳐도 남아야 할 값을 localStorage에 저장하고, 비어 있거나 깨진 값에도 화면이 열리게 읽는다.
+**학습 목표:** 새로 고쳐도 남아야 할 값을 `localStorage`에 저장하고, 비어 있거나 깨진 값에도 화면이 열리게 읽는다.
 
 **쓰이는 곳:** 긴 글을 쓰다가 실수로 새로 고치면 모두 사라진다. 저장소에 임시로 적어 두면 되살릴 수 있다. 같은 저장소에 로그인 정보를 넣으면 사고가 된다.
 

@@ -129,7 +129,7 @@ export default defineLesson({
       question: "`@layer lib, app;`에서 `lib`에는 `#a.b { color: red; }`, `app`에는 `.b { color: blue; }`가 있다. `<p id=\"a\" class=\"b\">`의 글자색은?",
       choices: ["빨강", "파랑", "검정", "나중에 적은 레이어의 블록에 따라 다르다."],
       answer: 1,
-      explanation: "레이어를 우선순위보다 먼저 비교하고, 순서를 정한 줄에서 뒤에 있는 app이 이긴다. 순서는 맨 앞 줄에서 정해졌으므로 블록을 적은 차례는 관계가 없다.",
+      explanation: "레이어를 우선순위보다 먼저 비교하고, 순서를 정한 줄에서 뒤에 있는 `app`이 이긴다. 순서는 맨 앞 줄에서 정해졌으므로 블록을 적은 차례는 관계가 없다.",
     },
     {
       key: "c2",
@@ -148,7 +148,7 @@ export default defineLesson({
       question: "`style=\"color: green\"`이 붙은 요소에 `p { color: red !important; }`가 맞는다. 글자색은?",
       choices: ["빨강", "초록", "검정", "두 색이 섞인다."],
       answer: 0,
-      explanation: "!important를 가장 먼저 비교하므로 style 속성도 이긴다. style 속성은 !important가 없는 규칙들만 이긴다.",
+      explanation: "`!important`를 가장 먼저 비교하므로 `style` 속성도 이긴다. `style` 속성은 `!important`가 없는 규칙들만 이긴다.",
     },
     {
       key: "c4",

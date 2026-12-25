@@ -220,7 +220,7 @@ test("원본에도 같은 값이 써진다", () => {
     hints: [
       "안쪽 객체를 감쌀 때 지금까지의 자리에 이름과 점을 붙여 넘기면, 안쪽에서는 자기 이름만 더하면 됩니다.",
       "옛 값은 쓰기 전에 읽어 둡니다. `NaN`은 자기 자신과 같지 않으므로 `Object.is`로 비교합니다. `push`가 `length`를 쓸 때는 번호를 넣으면서 길이가 이미 바뀌어 있어 같은 값이 됩니다.",
-      "`get`은 값이 객체이면 `observe(value, onChange, `${parent}${key}.`)`를 돌려줍니다. `set`은 `const old = object[key]; const done = Reflect.set(object, key, value, receiver); if (!Object.is(old, value)) onChange(parent + key, value, old); return done;`입니다. `deleteProperty`는 `Object.hasOwn(object, key)`를 먼저 확인합니다.",
+      "`get`은 값이 객체이면 ``observe(value, onChange, `${parent}${key}.`)``를 돌려줍니다. `set`은 `const old = object[key]; const done = Reflect.set(object, key, value, receiver); if (!Object.is(old, value)) onChange(parent + key, value, old); return done;`입니다. `deleteProperty`는 `Object.hasOwn(object, key)`를 먼저 확인합니다.",
     ],
     solution: js`
 function observe(target, onChange, parent = "") {

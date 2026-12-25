@@ -102,7 +102,8 @@ function* walk(node) {
   for (const child of node.children ?? []) yield* walk(child);
 }
 
-const menu = { name: "가구", children: [{ name: "의자", children: [{ name: "안락의자" }] }, { name: "책상" }] };
+const chair = { name: "의자", children: [{ name: "안락의자" }] };
+const menu = { name: "가구", children: [chair, { name: "책상" }] };
 console.log([...walk(menu)]);
 \`\`\`
 
@@ -168,7 +169,7 @@ const first = it.next().value;
 console.log(first, [...it].length, [...it].length, [...letters()].join(""));
 `,
       expected: "가 2 0 가나다",
-      explanation: "하나를 꺼냈으므로 남은 것은 둘이다. 끝까지 돈 뒤에는 비어 있어 0이다. letters()를 다시 부르면 새로 시작한다.",
+      explanation: "하나를 꺼냈으므로 남은 것은 둘이다. 끝까지 돈 뒤에는 비어 있어 0이다. `letters()`를 다시 부르면 새로 시작한다.",
     },
   ],
   descriptive: [
@@ -194,19 +195,19 @@ console.log(first, [...it].length, [...it].length, [...letters()].join(""));
       question: "`function* f() { console.log(\"안\"); yield 1; }`일 때 `const g = f();`까지 실행하면 출력되는 것은?",
       choices: ["안", "1", "안과 1", "아무것도 출력되지 않는다"],
       answer: 3,
-      explanation: "제너레이터 함수를 부르면 객체만 만들어지고 안의 코드는 실행되지 않는다. `g.next()`를 부르거나 반복문으로 돌 때 첫 yield까지 실행된다.",
+      explanation: "제너레이터 함수를 부르면 객체만 만들어지고 안의 코드는 실행되지 않는다. `g.next()`를 부르거나 반복문으로 돌 때 첫 `yield`까지 실행된다.",
     },
     {
       key: "c2",
       question: "`for (const x of { a: 1, b: 2 })`를 실행하면?",
       choices: [
-        "x가 1, 2가 된다.",
-        "반복할 수 없는 값이라 TypeError가 난다.",
-        "x가 \"a\", \"b\"가 된다.",
+        "`x`가 1, 2가 된다.",
+        "반복할 수 없는 값이라 `TypeError`가 난다.",
+        "`x`가 `\"a\"`, `\"b\"`가 된다.",
         "안의 코드가 한 번도 실행되지 않고 다음 줄로 넘어간다.",
       ],
       answer: 1,
-      explanation: "보통의 객체에는 Symbol.iterator 메서드가 없다. 키는 `Object.keys`, 값은 `Object.values`, 둘 다는 `Object.entries`로 배열을 만들어 돈다.",
+      explanation: "보통의 객체에는 `Symbol.iterator` 메서드가 없다. 키는 `Object.keys`, 값은 `Object.values`, 둘 다는 `Object.entries`로 배열을 만들어 돈다.",
     },
     {
       key: "c3",
@@ -218,7 +219,7 @@ console.log(first, [...it].length, [...it].length, [...letters()].join(""));
         "`count()[3]`",
       ],
       answer: 0,
-      explanation: "take는 세 개를 받으면 멈춘다. 전개와 Array.from은 끝까지 받으려 하므로 slice까지 가지 못하고 페이지가 멈춘다. 제너레이터에는 번호로 꺼내는 기능이 없다.",
+      explanation: "`take`는 세 개를 받으면 멈춘다. 전개와 `Array.from`은 끝까지 받으려 하므로 `slice`까지 가지 못하고 페이지가 멈춘다. 제너레이터에는 번호로 꺼내는 기능이 없다.",
     },
     {
       key: "c4",
@@ -226,23 +227,23 @@ console.log(first, [...it].length, [...it].length, [...letters()].join(""));
       choices: [
         "`lines.map(parse).filter(isError)[0]`",
         "`lines.map(parse).find(isError)`",
-        "제너레이터로 한 줄씩 parse하고 첫 오류에서 멈춘다.",
+        "제너레이터로 한 줄씩 `parse`하고 첫 오류에서 멈춘다.",
         "`lines.filter(isError).map(parse)[0]`",
       ],
       answer: 2,
-      explanation: "하나를 바꾸고 바로 확인하면 다섯 줄에서 끝난다. 첫째와 둘째는 만 줄을 모두 parse한 뒤에 찾는다. 넷째는 만 줄을 모두 검사하고, 바꾸기 전의 줄을 검사하므로 결과도 다를 수 있다.",
+      explanation: "하나를 바꾸고 바로 확인하면 다섯 줄에서 끝난다. 첫째와 둘째는 만 줄을 모두 `parse`한 뒤에 찾는다. 넷째는 만 줄을 모두 검사하고, 바꾸기 전의 줄을 검사하므로 결과도 다를 수 있다.",
     },
     {
       key: "c5",
       question: "`const it = [1, 2, 3].values().map((x) => x * 2);`를 만든 뒤 `[...it]`을 두 번 실행한다. 결과는?",
       choices: [
         "두 번 모두 `[2, 4, 6]`",
-        "`[2, 4, 6]`, 그다음 TypeError",
+        "`[2, 4, 6]`, 그다음 `TypeError`",
         "`[2, 4, 6]`, 그다음 `[4, 8, 12]`",
         "`[2, 4, 6]`, 그다음 `[]`",
       ],
       answer: 3,
-      explanation: "values()가 돌려준 것은 배열이 아니라 한 번만 도는 값이다. 끝까지 돈 뒤에는 오류 없이 빈 결과가 나온다. 여러 번 쓰려면 toArray()로 배열을 만든다.",
+      explanation: "`values()`가 돌려준 것은 배열이 아니라 한 번만 도는 값이다. 끝까지 돈 뒤에는 오류 없이 빈 결과가 나온다. 여러 번 쓰려면 `toArray()`로 배열을 만든다.",
     },
   ],
   references: [

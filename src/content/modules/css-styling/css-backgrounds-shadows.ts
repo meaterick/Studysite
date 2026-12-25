@@ -91,9 +91,9 @@ export default defineLesson({
 - \`contain\`은 작은 배율 0.25를 쓴다. $200 \times 150$ px로 모두 보이고 세로로 50 px이 빈다.
 `,
       keyPoints: [
-        "두 배율을 모두 구해 cover는 큰 쪽, contain은 작은 쪽을 골랐다.",
-        "cover에서 잘리는 양을 계산했다.",
-        "contain에서 비는 양을 계산했다.",
+        "두 배율을 모두 구해 `cover`는 큰 쪽, `contain`은 작은 쪽을 골랐다.",
+        "`cover`에서 잘리는 양을 계산했다.",
+        "`contain`에서 비는 양을 계산했다.",
       ],
     },
   ],
@@ -101,16 +101,16 @@ export default defineLesson({
     {
       key: "c1",
       question: "`background: url(a.png), linear-gradient(white, black);`에서 위에 보이는 것은?",
-      choices: ["나중에 적은 그러데이션", "두 그림을 섞은 색", "먼저 적은 a.png", "둘 다 보이지 않는다"],
+      choices: ["나중에 적은 그러데이션", "두 그림을 섞은 색", "먼저 적은 `a.png`", "둘 다 보이지 않는다"],
       answer: 2,
-      explanation: "배경은 먼저 적은 겹이 위에 놓인다. 문서의 요소는 나중에 적은 것이 위에 놓이지만 배경의 겹은 반대다. a.png에 투명한 곳이 있으면 그 자리에 그러데이션이 비친다.",
+      explanation: "배경은 먼저 적은 겹이 위에 놓인다. 문서의 요소는 나중에 적은 것이 위에 놓이지만 배경의 겹은 반대다. `a.png`에 투명한 곳이 있으면 그 자리에 그러데이션이 비친다.",
     },
     {
       key: "c2",
       question: "가로 600, 세로 300인 그림을 가로 300 px, 세로 300 px 상자에 `contain`으로 넣으면 그려지는 크기는?",
       choices: ["$300 \\times 150$ px", "$600 \\times 300$ px", "$300 \\times 300$ px", "$150 \\times 300$ px"],
       answer: 0,
-      explanation: "배율은 300/600 = 0.5와 300/300 = 1 가운데 작은 0.5다. 그래서 $300 \\times 150$ px이 된다. $600 \\times 300$ px은 cover일 때의 크기다.",
+      explanation: "배율은 300/600 = 0.5와 300/300 = 1 가운데 작은 0.5다. 그래서 $300 \\times 150$ px이 된다. $600 \\times 300$ px은 `cover`일 때의 크기다.",
     },
     {
       key: "c3",
@@ -122,14 +122,14 @@ export default defineLesson({
         "`box-shadow: 0 0 0 4px blue`로 바꾼다.",
       ],
       answer: 3,
-      explanation: "그림자는 자리를 차지하지 않으므로 카드의 크기가 그대로다. border-radius는 모양만 바꾸고 테두리의 두께는 그대로 더해진다.",
+      explanation: "그림자는 자리를 차지하지 않으므로 카드의 크기가 그대로다. `border-radius`는 모양만 바꾸고 테두리의 두께는 그대로 더해진다.",
     },
     {
       key: "c4",
       question: "프로필 사진(가로 400, 세로 600)을 가로세로 80 px인 원으로 보여 주려 한다. 얼굴이 찌그러지지 않으려면 `img`에 무엇이 필요한가?",
       choices: ["`background-size: cover`", "`object-fit: cover`", "`aspect-ratio: 2 / 3`", "`overflow: hidden`"],
       answer: 1,
-      explanation: "img의 기본값은 가로와 세로를 따로 늘리는 fill이라 찌그러진다. object-fit: cover는 비율을 지키고 남는 부분을 자른다. background-size는 배경 그림에만 쓴다.",
+      explanation: "`img`의 기본값은 가로와 세로를 따로 늘리는 `fill`이라 찌그러진다. `object-fit: cover`는 비율을 지키고 남는 부분을 자른다. `background-size`는 배경 그림에만 쓴다.",
     },
     {
       key: "c5",

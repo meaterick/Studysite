@@ -38,7 +38,7 @@ console.log(firstTag, otherTags);
 
 속성이 없거나 값이 \`undefined\`이면 기본값을 쓴다. \`null\`, \`0\`, \`""\`은 이미 값이 있는 것으로 본다.
 
-| 받은 객체 | \`const { count = 10 } = 객체\` | \`객체.count ?? 10\` | \`객체.count || 10\` |
+| 받은 객체 | \`const { count = 10 } = 객체\` | \`객체.count ?? 10\` | \`객체.count \|\| 10\` |
 | --- | --- | --- | --- |
 | \`{}\` | 10 | 10 | 10 |
 | \`{ count: null }\` | **null** | 10 | 10 |
@@ -152,7 +152,7 @@ const [x, , y = 9] = [5, 6];
 console.log(a, b, Object.keys(rest).length, x, y);
 `,
       expected: "0 2 2 5 9",
-      explanation: "0은 값이 있으므로 기본값을 쓰지 않고, undefined인 b는 2가 된다. rest에는 c와 d가 남는다. 배열에서 빈 자리는 6을 건너뛰고, 셋째 항목이 없어 y는 9다.",
+      explanation: "0은 값이 있으므로 기본값을 쓰지 않고, `undefined`인 `b`는 2가 된다. `rest`에는 `c`와 `d`가 남는다. 배열에서 빈 자리는 6을 건너뛰고, 셋째 항목이 없어 `y`는 9다.",
     },
   ],
   descriptive: [
@@ -183,28 +183,28 @@ const next = {
     {
       key: "c1",
       question: "`const { title: heading } = post;`를 실행하면 생기는 변수는?",
-      choices: ["title", "title과 heading", "heading", "post.heading"],
+      choices: ["`title`", "`title`과 `heading`", "`heading`", "`post.heading`"],
       answer: 2,
-      explanation: "콜론의 왼쪽은 꺼낼 속성, 오른쪽은 받을 변수다. title이라는 변수는 생기지 않으므로 쓰면 ReferenceError가 난다.",
+      explanation: "콜론의 왼쪽은 꺼낼 속성, 오른쪽은 받을 변수다. `title`이라는 변수는 생기지 않으므로 쓰면 `ReferenceError`가 난다.",
     },
     {
       key: "c2",
       question: "`const { page = 1 } = { page: null };`을 실행한 뒤 `page`의 값은?",
-      choices: ["null", "1", "undefined", "0"],
+      choices: ["`null`", "`1`", "`undefined`", "`0`"],
       answer: 0,
-      explanation: "기본값은 undefined일 때만 쓰인다. null도 1로 바꾸려면 `const page = query.page ?? 1`로 쓴다.",
+      explanation: "기본값은 `undefined`일 때만 쓰인다. `null`도 1로 바꾸려면 `const page = query.page ?? 1`로 쓴다.",
     },
     {
       key: "c3",
       question: "`function draw({ color = \"black\" }) { … }`를 `draw()`로 불렀다. 결과는?",
       choices: [
-        "color가 \"black\"인 채로 실행된다.",
-        "color가 undefined인 채로 실행된다.",
+        "`color`가 `\"black\"`인 채로 실행된다.",
+        "`color`가 `undefined`인 채로 실행된다.",
         "아무 일도 하지 않고 넘어간다.",
-        "undefined에서 값을 꺼낼 수 없어 TypeError가 난다.",
+        "`undefined`에서 값을 꺼낼 수 없어 `TypeError`가 난다.",
       ],
       answer: 3,
-      explanation: "인자가 없으면 undefined를 구조 분해하게 된다. 속성의 기본값은 객체가 있을 때의 이야기다. `{ color = \"black\" } = {}`로 인자 자체의 기본값을 함께 둔다.",
+      explanation: "인자가 없으면 `undefined`를 구조 분해하게 된다. 속성의 기본값은 객체가 있을 때의 이야기다. `{ color = \"black\" } = {}`로 인자 자체의 기본값을 함께 둔다.",
     },
     {
       key: "c4",
@@ -216,7 +216,7 @@ const next = {
         "`{ size: undefined }`",
       ],
       answer: 1,
-      explanation: "전개는 값이 undefined인 속성도 옮기므로 앞의 16을 덮는다. 구조 분해의 기본값과 달리 undefined를 건너뛰지 않는다. bold는 뒤에 없으므로 남는다.",
+      explanation: "전개는 값이 `undefined`인 속성도 옮기므로 앞의 16을 덮는다. 구조 분해의 기본값과 달리 `undefined`를 건너뛰지 않는다. `bold`는 뒤에 없으므로 남는다.",
     },
     {
       key: "c5",
@@ -228,7 +228,7 @@ const next = {
         "`user.token = null;`",
       ],
       answer: 2,
-      explanation: "token을 따로 꺼내면 나머지가 rest에 새 객체로 모인다. delete와 대입은 원본을 바꾸고, 전개 뒤에 token을 적으면 빠지지 않고 다시 들어간다.",
+      explanation: "`token`을 따로 꺼내면 나머지가 `rest`에 새 객체로 모인다. `delete`와 대입은 원본을 바꾸고, 전개 뒤에 `token`을 적으면 빠지지 않고 다시 들어간다.",
     },
   ],
   references: [

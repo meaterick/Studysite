@@ -117,7 +117,7 @@ click();
 console.log(listeners.length, total);
 `,
       expected: "2 22",
-      explanation: "두 번 누르면 등록된 함수 두 개가 두 번씩 실행된다. extra는 부를 때마다 0에서 시작하므로 늘 10이다. 한 번에 11씩 늘어 22가 된다.",
+      explanation: "두 번 누르면 등록된 함수 두 개가 두 번씩 실행된다. `extra`는 부를 때마다 0에서 시작하므로 늘 10이다. 한 번에 11씩 늘어 22가 된다.",
     },
   ],
   descriptive: [
@@ -131,7 +131,7 @@ console.log(listeners.length, total);
 `,
       keyPoints: [
         "등록이 쌓여 여러 번 실행된다고 설명했다.",
-        "같은 함수를 넘겨 removeEventListener로 뺀다고 썼다.",
+        "같은 함수를 넘겨 `removeEventListener`로 뺀다고 썼다.",
         "한 번만 등록하고 상태를 확인하는 방법 등 다른 해결을 하나 더 썼다.",
       ],
     },
@@ -141,10 +141,10 @@ console.log(listeners.length, total);
       key: "c1",
       question: "`button.addEventListener(\"click\", save());`라고 적었더니 화면을 열자마자 저장되고, 눌러도 아무 일이 없다. 알맞은 수정은?",
       choices: [
-        'button.addEventListener("click", save);',
-        'button.addEventListener("click", return save);',
-        'button.addEventListener("click()", save);',
-        'button.addEventListener("click", "save");',
+        '`button.addEventListener("click", save);`',
+        '`button.addEventListener("click", return save);`',
+        '`button.addEventListener("click()", save);`',
+        '`button.addEventListener("click", "save");`',
       ],
       answer: 0,
       explanation: "괄호를 붙이면 지금 실행하고 결과를 넘긴다. 함수 자체를 넘겨야 누를 때 부른다. 종류의 이름에는 괄호를 붙이지 않고, 문자열은 함수로 부르지 않는다.",
@@ -152,9 +152,9 @@ console.log(listeners.length, total);
     {
       key: "c2",
       question: "검색 칸에 글자를 칠 때마다 결과를 바로 보여 주려고 한다. 알맞은 이벤트는?",
-      choices: ["change", "submit", "input", "click"],
+      choices: ["`change`", "`submit`", "`input`", "`click`"],
       answer: 2,
-      explanation: "input은 값이 바뀔 때마다 일어난다. change는 칸을 떠나거나 Enter를 눌러 값을 정한 뒤에 일어난다. 붙여넣기나 음성 입력도 input으로 잡힌다.",
+      explanation: "`input`은 값이 바뀔 때마다 일어난다. `change`는 칸을 떠나거나 Enter를 눌러 값을 정한 뒤에 일어난다. 붙여넣기나 음성 입력도 `input`으로 잡힌다.",
     },
     {
       key: "c3",
@@ -162,8 +162,8 @@ console.log(listeners.length, total);
       choices: [
         "등록이 풀려 눌러도 저장되지 않는다.",
         "새로 만든 함수라서 등록이 그대로 남는다.",
-        "save 함수가 지워져 오류가 난다.",
-        "save가 한 번 실행된 뒤 풀린다.",
+        "`save` 함수가 지워져 오류가 난다.",
+        "`save`가 한 번 실행된 뒤 풀린다.",
       ],
       answer: 1,
       explanation: "화살표 함수를 적을 때마다 새 함수가 만들어진다. 두 함수는 내용이 같아도 서로 다르다. 변수에 담아 등록과 해제에 같은 함수를 넘긴다.",
@@ -186,7 +186,7 @@ console.log(listeners.length, total);
       choices: [
         "쉼표를 빈칸으로 바꾸어 보여 준다.",
         "수를 변수에 두고, 화면에는 그 수를 꾸며 보여 주기만 한다.",
-        "span을 input으로 바꾸어 value를 읽는다.",
+        "`span`을 `input`으로 바꾸어 `value`를 읽는다.",
         "NaN이면 0으로 바꾸어 이어서 센다.",
       ],
       answer: 1,

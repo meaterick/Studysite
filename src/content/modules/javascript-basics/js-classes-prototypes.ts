@@ -140,7 +140,7 @@ b.show = () => "직접";
 console.log(new B().show(), b.show());
 `,
       expected: "BA! 직접",
-      explanation: "show는 A의 것이지만 this는 B로 만든 객체이므로 B의 name을 부른다. super.name()은 A의 name이라 BA가 된다. b에는 자신의 속성으로 show가 있으므로 프로토타입까지 올라가지 않는다.",
+      explanation: "`show`는 A의 것이지만 `this`는 B로 만든 객체이므로 B의 `name`을 부른다. `super.name()`은 A의 `name`이라 BA가 된다. `b`에는 자신의 속성으로 `show`가 있으므로 프로토타입까지 올라가지 않는다.",
     },
   ],
   descriptive: [
@@ -154,8 +154,8 @@ console.log(new B().show(), b.show());
 `,
       keyPoints: [
         "프로토타입의 메서드는 객체 수와 관계없이 하나씩이라고 설명했다.",
-        "constructor에서 넣으면 객체마다 함수가 생긴다고 설명했다.",
-        "this를 잃지 않아 콜백으로 넘기기 편한 경우를 들었다.",
+        "`constructor`에서 넣으면 객체마다 함수가 생긴다고 설명했다.",
+        "`this`를 잃지 않아 콜백으로 넘기기 편한 경우를 들었다.",
       ],
     },
   ],
@@ -163,18 +163,18 @@ console.log(new B().show(), b.show());
     {
       key: "c1",
       question: "`class Box { #size = 1; }`에서 `new Box().size`의 결과는?",
-      choices: ["1", "undefined", "SyntaxError", "null"],
+      choices: ["`1`", "`undefined`", "`SyntaxError`", "`null`"],
       answer: 1,
-      explanation: "#size와 size는 다른 이름이다. size라는 속성이 없으므로 undefined다. 클래스 밖에서 `.#size`라고 적었다면 SyntaxError가 난다.",
+      explanation: "`#size`와 `size`는 다른 이름이다. `size`라는 속성이 없으므로 `undefined`다. 클래스 밖에서 `.#size`라고 적었다면 `SyntaxError`가 난다.",
     },
     {
       key: "c2",
       question: "`arr.map`이 배열마다 따로 저장되지 않는데도 쓸 수 있는 까닭은?",
       choices: [
-        "배열을 만들 때 map을 복사해 넣기 때문이다.",
-        "map이 전역 함수이기 때문이다.",
-        "대괄호 문법이 map을 만들어 주기 때문이다.",
-        "배열에 없으면 Array.prototype에서 찾기 때문이다.",
+        "배열을 만들 때 `map`을 복사해 넣기 때문이다.",
+        "`map`이 전역 함수이기 때문이다.",
+        "대괄호 문법이 `map`을 만들어 주기 때문이다.",
+        "배열에 없으면 `Array.prototype`에서 찾기 때문이다.",
       ],
       answer: 3,
       explanation: "속성을 찾을 때 자신에게 없으면 프로토타입으로 올라간다. 전역 함수라면 `map(arr)`처럼 부를 수 있어야 하지만 그런 함수는 없다.",

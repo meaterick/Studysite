@@ -67,7 +67,7 @@ export default defineLesson({
 .field:has(:user-invalid) .error { display: block; }   /* 잘못 적은 칸의 안내 글 */
 \`\`\`
 
-### HTML에 없는 상자: ::before와 ::after
+### HTML에 없는 상자: \`::before\`와 \`::after\`
 
 \`::before\`와 \`::after\`는 요소의 내용 앞과 뒤에 상자를 하나씩 만든다. **\`content\`가 없으면 만들어지지 않는다.** 글이 필요 없으면 \`content: ""\`로 적는다.
 
@@ -100,8 +100,8 @@ export default defineLesson({
 \`:nth-child(1 of .item)\`으로 적으면 \`.item\`인 것만 세어 첫 번째를 고른다. \`h2 + .item\`(제목 바로 다음 상품)으로도 고를 수 있다. \`.item:nth-child(2)\`는 지금은 맞지만 앞에 요소가 하나 더 생기면 어긋난다.
 `,
       keyPoints: [
-        "nth-child가 모든 형제를 센다고 썼다.",
-        "첫 자식이 h2라 맞는 요소가 없다고 썼다.",
+        "`nth-child`가 모든 형제를 센다고 썼다.",
+        "첫 자식이 `h2`라 맞는 요소가 없다고 썼다.",
         "`:nth-child(1 of .item)`이나 `h2 + .item`처럼 맞는 선택자를 썼다.",
       ],
     },
@@ -112,7 +112,7 @@ export default defineLesson({
       question: "`:nth-child(3n+1)`이 고르는 순서는?",
       choices: ["3, 6, 9, …", "1, 4, 7, …", "1, 3, 5, …", "4, 5, 6, …"],
       answer: 1,
-      explanation: "n에 0, 1, 2를 넣으면 1, 4, 7이다. 3n만 적으면 3, 6, 9가 된다. n은 0부터 시작한다.",
+      explanation: "`n`에 0, 1, 2를 넣으면 1, 4, 7이다. `3n`만 적으면 3, 6, 9가 된다. `n`은 0부터 시작한다.",
     },
     {
       key: "c2",
@@ -124,14 +124,14 @@ export default defineLesson({
         "`content`가 없어 상자가 만들어지지 않았기 때문이다.",
       ],
       answer: 3,
-      explanation: "content를 적어야 상자가 생긴다. 게다가 기본값이 inline이라 크기를 정하려면 `display: inline-block`도 필요하다. 배경색은 줄 수 있다.",
+      explanation: "`content`를 적어야 상자가 생긴다. 게다가 기본값이 `inline`이라 크기를 정하려면 `display: inline-block`도 필요하다. 배경색은 줄 수 있다.",
     },
     {
       key: "c3",
       question: "켜진 체크박스가 든 `<label class=\"option\">`의 테두리를 바꾸는 선택자는?",
       choices: ["`.option:has(:checked)`", "`.option:checked`", "`.option > :checked`", "`:checked .option`"],
       answer: 0,
-      explanation: "label 자체는 켜지지 않으므로 `.option:checked`는 맞는 요소가 없다. `.option > :checked`는 label이 아니라 안의 체크박스를 고른다. `:has()`가 안쪽의 상태로 바깥을 고른다.",
+      explanation: "`label` 자체는 켜지지 않으므로 `.option:checked`는 맞는 요소가 없다. `.option > :checked`는 `label`이 아니라 안의 체크박스를 고른다. `:has()`가 안쪽의 상태로 바깥을 고른다.",
     },
     {
       key: "c4",
@@ -155,7 +155,7 @@ export default defineLesson({
         "필수 항목이라는 설명",
       ],
       answer: 2,
-      explanation: "content의 글은 HTML에 없어 복사와 검색이 되지 않고 낭독되지 않을 수 있다. 가격, 오류, 설명처럼 빠지면 안 되는 글은 HTML에 적는다.",
+      explanation: "`content`의 글은 HTML에 없어 복사와 검색이 되지 않고 낭독되지 않을 수 있다. 가격, 오류, 설명처럼 빠지면 안 되는 글은 HTML에 적는다.",
     },
   ],
   references: [

@@ -312,7 +312,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                 <a href={ref.url} target="_blank" rel="noopener noreferrer" className="group row-hover -mx-3 flex items-start gap-3 rounded-xl px-3 py-3 text-sm">
                   <span className="min-w-0 flex-1">
                     <span className="font-medium text-ink group-hover:underline group-hover:underline-offset-4">{ref.title}</span>
-                    {ref.note && <span className="mt-0.5 block text-xs text-ink-muted">{ref.note}</span>}
+                    {ref.note && <span className="mt-0.5 block text-xs text-ink-muted"><Inline text={ref.note} /></span>}
                   </span>
                   <Icon name="arrowUpRight" size={14} className="mt-0.5 shrink-0 text-ink-muted" />
                 </a>

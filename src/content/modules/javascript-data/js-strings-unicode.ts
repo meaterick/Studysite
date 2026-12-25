@@ -155,7 +155,7 @@ tag.toUpperCase();
 console.log(parts.length, parts.at(-1).slice(-2), tag.replace("-", "/"));
 `,
       expected: "3 27 web/dev-2027",
-      explanation: "나누면 세 조각이고 마지막 조각 \"2027\"의 끝 두 글자는 \"27\"이다. toUpperCase의 결과는 받지 않았으므로 tag는 그대로고, replace는 처음 찾은 하나만 바꾼다.",
+      explanation: "나누면 세 조각이고 마지막 조각 `\"2027\"`의 끝 두 글자는 `\"27\"`이다. `toUpperCase`의 결과는 받지 않았으므로 `tag`는 그대로고, `replace`는 처음 찾은 하나만 바꾼다.",
     },
   ],
   descriptive: [
@@ -174,7 +174,7 @@ if (count > 10) showError("열 글자까지 쓸 수 있습니다.");
 저장하기 전에 \`nickname.trim().normalize("NFC")\`로 바꾼다. 같은 이름이 다른 번호로 저장되면 이미 있는 이름인지 비교할 때 다르다고 나온다.
 `,
       keyPoints: [
-        "length가 칸의 수라고 썼다.",
+        "`length`가 칸의 수라고 썼다.",
         "`Intl.Segmenter`로 보이는 글자를 셌다.",
         "`normalize(\"NFC\")`로 통일한 뒤 저장한다고 썼다.",
       ],
@@ -184,16 +184,16 @@ if (count > 10) showError("열 글자까지 쓸 수 있습니다.");
     {
       key: "c1",
       question: "`const s = \"cat\"; s.toUpperCase(); console.log(s);`의 출력은?",
-      choices: ["CAT", "cat", "undefined", "TypeError가 난다"],
+      choices: ["`CAT`", "`cat`", "`undefined`", "`TypeError`가 난다"],
       answer: 1,
-      explanation: "문자열 메서드는 원본을 바꾸지 않고 새 글을 돌려준다. 돌려준 \"CAT\"을 받지 않았으므로 s는 그대로다.",
+      explanation: "문자열 메서드는 원본을 바꾸지 않고 새 글을 돌려준다. 돌려준 `\"CAT\"`을 받지 않았으므로 `s`는 그대로다.",
     },
     {
       key: "c2",
       question: "`\"a,b,,c\".split(\",\").length`의 값은?",
       choices: ["2", "3", "4", "5"],
       answer: 2,
-      explanation: "쉼표 세 개로 네 조각이 된다. 이어진 쉼표 사이의 빈 글도 한 조각이다. 빈 조각이 필요 없으면 filter로 뺀다.",
+      explanation: "쉼표 세 개로 네 조각이 된다. 이어진 쉼표 사이의 빈 글도 한 조각이다. 빈 조각이 필요 없으면 `filter`로 뺀다.",
     },
     {
       key: "c3",
@@ -217,7 +217,7 @@ if (count > 10) showError("열 글자까지 쓸 수 있습니다.");
         "두 글에 `normalize(\"NFC\")`를 부른 뒤 비교한다.",
       ],
       answer: 3,
-      explanation: "한글은 번호 하나로도, 첫소리·가운뎃소리·끝소리로 나누어서도 담을 수 있다. 정규화하면 같은 번호가 된다. 한글에는 대소문자가 없고, ==도 글끼리는 번호를 비교한다.",
+      explanation: "한글은 번호 하나로도, 첫소리·가운뎃소리·끝소리로 나누어서도 담을 수 있다. 정규화하면 같은 번호가 된다. 한글에는 대소문자가 없고, `==`도 글끼리는 번호를 비교한다.",
     },
     {
       key: "c5",

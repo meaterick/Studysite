@@ -91,7 +91,7 @@ export default defineLesson({
 `,
       keyPoints: [
         "절대 주소로 바꾼다고 썼다.",
-        "메신저의 서버가 head를 읽어 카드를 만든다고 썼다.",
+        "메신저의 서버가 `head`를 읽어 카드를 만든다고 썼다.",
         "상대 경로만으로는 어느 서버의 파일인지 알 수 없다고 썼다.",
       ],
     },
@@ -108,13 +108,13 @@ export default defineLesson({
       key: "c2",
       question: "`a.js`가 만든 함수를 `b.js`가 쓴다. HTML 읽기를 막지 않으면서 순서를 지키는 방법은?",
       choices: [
-        "둘 다 `defer`를 붙이고 a.js를 먼저 적는다.",
-        "둘 다 `async`를 붙이고 a.js를 먼저 적는다.",
-        "b.js에만 `async`를 붙인다.",
+        "둘 다 `defer`를 붙이고 `a.js`를 먼저 적는다.",
+        "둘 다 `async`를 붙이고 `a.js`를 먼저 적는다.",
+        "`b.js`에만 `async`를 붙인다.",
         "둘 다 속성 없이 `<head>`에 적는다.",
       ],
       answer: 0,
-      explanation: "defer는 HTML을 다 읽은 뒤 적은 순서대로 실행한다. async는 먼저 도착한 것부터 실행하므로 b.js가 먼저 실행될 수 있다. 속성이 없으면 순서는 지키지만 HTML 읽기를 막는다.",
+      explanation: "`defer`는 HTML을 다 읽은 뒤 적은 순서대로 실행한다. `async`는 먼저 도착한 것부터 실행하므로 `b.js`가 먼저 실행될 수 있다. 속성이 없으면 순서는 지키지만 HTML 읽기를 막는다.",
     },
     {
       key: "c3",
@@ -138,7 +138,7 @@ export default defineLesson({
         "같은 목록이 정렬 방법마다 다른 주소로 열릴 때",
       ],
       answer: 3,
-      explanation: "내용이 같은 여러 주소 가운데 대표를 알려 검색 결과가 흩어지지 않게 한다. 글꼴이나 이미지를 먼저 받는 데는 preload와 preconnect를 쓴다.",
+      explanation: "내용이 같은 여러 주소 가운데 대표를 알려 검색 결과가 흩어지지 않게 한다. 글꼴이나 이미지를 먼저 받는 데는 `preload`와 `preconnect`를 쓴다.",
     },
   ],
   references: [

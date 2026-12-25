@@ -19,7 +19,7 @@ import katex from "katex";
 import { CONCEPTS, CORE_PATH, MODULES, TRACKS, getConcept, getLesson, getModule, moduleOfAssignment } from "../../src/content/course";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import { LEGACY_STAGE_LESSON, LEGACY_WEEK_ASSIGNMENT_MODULE } from "../../src/content/curriculum/legacy";
-import { INLINE_CODE, parseMarkdown } from "../../src/content/markdown";
+import { INLINE_CODE, parseMarkdown, renderInline } from "../../src/content/markdown";
 import { TIER_ORDER } from "../../src/content/tiers";
 import { DIAGRAMS } from "../../src/components/diagrams";
 import { isWebLang, showsPage } from "../../src/lib/jsJob";
@@ -90,7 +90,19 @@ function checkProse(text: string, context: string) {
   }
 }
 
+/** 코드와 수식을 뺀, 화면에 글자 그대로 나오는 글 */
+const shownText = (text: string): string =>
+  renderInline(text).map((t) => (typeof t === "string" ? t : "bold" in t ? shownText(t.bold) : "italic" in t ? shownText(t.italic) : "link" in t ? shownText(t.link) : " ")).join("");
+
 function checkInline(text: string, context: string) {
+  const mark = shownText(text).match(/.{0,20}(?:`|\*\*).{0,20}/);
+  if (mark) fail(`${context}: 굵은 글씨나 코드의 표시가 화면에 그대로 남음 "${mark[0]}"`);
+  const parts = renderInline(text);
+  const cut = parts.findIndex((t, i) => {
+    const next = parts[i + 1];
+    return typeof t === "object" && "code" in t && typeof next === "object" && ("code" in next || "math" in next);
+  });
+  if (cut >= 0) fail(`${context}: 코드 조각이 중간에서 끊김 ${JSON.stringify(parts[cut])} — 코드 안에 백틱이 있으면 두 겹으로 적습니다`);
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
   const withoutCode = text.replace(INLINE_CODE, "");
@@ -147,7 +159,10 @@ function checkBlocks(blocks: Block[], context: string) {
       checkBlocks(b.blocks, context);
     } else if (b.type === "heading" || b.type === "paragraph") checkInline(b.text, context);
     else if (b.type === "list") b.items.forEach((it) => checkInline(it, context));
-    else if (b.type === "table") [...b.headers, ...b.rows.flat()].forEach((c) => checkInline(c, context));
+    else if (b.type === "table") {
+      [...b.headers, ...b.rows.flat()].forEach((c) => checkInline(c, context));
+      for (const row of b.rows) if (row.length !== b.headers.length) fail(`${context}: 표의 머리글은 ${b.headers.length}칸인데 ${row.length}칸인 줄이 있음(칸 안의 |는 \\|로 씁니다) — ${row.join(" | ").slice(0, 80)}`);
+    }
     else if (b.type === "image") checkImage(b, context);
     else if (b.type === "diagram" && !DIAGRAMS[b.id]) fail(`${context}: 등록되지 않은 다이어그램 id "${b.id}" — src/components/diagrams/index.tsx에 추가하십시오`);
   }

@@ -231,13 +231,14 @@ export type InlineToken =
 /**
  * Render simple inline markdown (**bold**, *italic*, `code`, $math$, [text](https://…), [text](/site/path)) into tokens.
  * 백틱이 들어 있는 코드(JavaScript의 템플릿 문자열)는 백틱 두 개로 감싼다: `` `${x}원` ``
+ * 굵은 글 안의 코드와 수식에는 *가 들어갈 수 있다: **`2 ** 10`은 1024**
  * 사이트 안 주소(/로 시작)는 레슨 참조 [[lesson:id]]를 풀어 쓴 결과다(src/content/course.ts).
  * "//다른-사이트"·"/\다른-사이트"처럼 브라우저가 외부 주소로 읽는 형태는 링크로 만들지 않는다.
  */
 export function renderInline(text: string): InlineToken[] {
   const parts: InlineToken[] = [];
   const regex =
-    /(\*\*[^*]+\*\*|``(?!`).+?(?<!`)``(?!`)|`[^`]+`|\$[^$\n]+\$|\[[^\]\n]+\]\((?:https?:\/\/|\/(?![\/\\]))[^)\s]*\)|\*(?=\S)[^*$\n]+?(?<=\S)\*)/g;
+    /(\*\*(?:``(?!`).+?(?<!`)``(?!`)|`[^`]+`|\$(?:(?!\*\*)[^$\n])+\$|[^*`$]|`(?![^`]+`)|\$(?!(?:(?!\*\*)[^$\n])+\$))+\*\*|``(?!`).+?(?<!`)``(?!`)|`[^`]+`|\$[^$\n]+\$|\[[^\]\n]+\]\((?:https?:\/\/|\/(?![\/\\]))[^)\s]*\)|\*(?=\S)[^*$\n]+?(?<=\S)\*)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(text)) !== null) {

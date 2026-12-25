@@ -99,8 +99,8 @@ input:user-invalid { border-color: crimson; }
 HTML의 속성은 사용자의 브라우저에서만 쓰인다. 개발자 도구로 속성을 지우거나, 브라우저 없이 요청을 직접 보내면 검사를 거치지 않는다. 그래서 서버는 받은 값이 다섯 자리 숫자인지 다시 확인해야 한다.
 `,
       keyPoints: [
-        "pattern은 빈 값을 막지 않는다고 썼다.",
-        "required를 더한 HTML을 썼다.",
+        "`pattern`은 빈 값을 막지 않는다고 썼다.",
+        "`required`를 더한 HTML을 썼다.",
         "브라우저의 검사를 거치지 않고 요청할 수 있다고 썼다.",
       ],
     },
@@ -116,14 +116,14 @@ HTML의 속성은 사용자의 브라우저에서만 쓰인다. 개발자 도구
         "소수점이 지워져 25가 된다.",
       ],
       answer: 1,
-      explanation: "step을 적지 않으면 간격이 1이므로 정수만 통과한다. 소수를 받으려면 `step=\"0.1\"`이나 `step=\"any\"`를 적는다. 브라우저는 값을 스스로 고치지 않는다.",
+      explanation: "`step`을 적지 않으면 간격이 1이므로 정수만 통과한다. 소수를 받으려면 `step=\"0.1\"`이나 `step=\"any\"`를 적는다. 브라우저는 값을 스스로 고치지 않는다.",
     },
     {
       key: "c2",
       question: "`pattern=\"[A-Z]{2}\"`인 칸에서 통과하는 값은?",
-      choices: ["ABC", "ab", "A1", "KR"],
+      choices: ["`ABC`", "`ab`", "`A1`", "`KR`"],
       answer: 3,
-      explanation: "영어 대문자 두 글자와 처음부터 끝까지 맞아야 한다. ABC는 앞의 두 글자가 맞아도 전체의 길이가 다르고, ab는 소문자다.",
+      explanation: "영어 대문자 두 글자와 처음부터 끝까지 맞아야 한다. `ABC`는 앞의 두 글자가 맞아도 전체의 길이가 다르고, `ab`는 소문자다.",
     },
     {
       key: "c3",
@@ -135,14 +135,14 @@ HTML의 속성은 사용자의 브라우저에서만 쓰인다. 개발자 도구
         "`input`의 `border`를 지운다.",
       ],
       answer: 0,
-      explanation: ":invalid는 사용자가 아직 손대지 않은 칸에도 맞는다. :user-invalid는 적고 떠났거나 제출한 뒤에만 맞는다. required를 지우면 빈칸으로 제출된다.",
+      explanation: "`:invalid`는 사용자가 아직 손대지 않은 칸에도 맞는다. `:user-invalid`는 적고 떠났거나 제출한 뒤에만 맞는다. `required`를 지우면 빈칸으로 제출된다.",
     },
     {
       key: "c4",
       question: "가입 화면의 비밀번호 칸에 알맞은 `autocomplete` 값은?",
-      choices: ["current-password", "one-time-code", "new-password", "username"],
+      choices: ["`current-password`", "`one-time-code`", "`new-password`", "`username`"],
       answer: 2,
-      explanation: "new-password를 적으면 브라우저가 예전 비밀번호를 채우지 않고 새 비밀번호를 제안한다. current-password는 로그인 화면에 쓴다. one-time-code는 문자로 받은 인증 번호다.",
+      explanation: "`new-password`를 적으면 브라우저가 예전 비밀번호를 채우지 않고 새 비밀번호를 제안한다. `current-password`는 로그인 화면에 쓴다. `one-time-code`는 문자로 받은 인증 번호다.",
     },
     {
       key: "c5",
@@ -154,7 +154,7 @@ HTML의 속성은 사용자의 브라우저에서만 쓰인다. 개발자 도구
         "값을 수로 바꾸어 보낸다.",
       ],
       answer: 1,
-      explanation: "inputmode는 어떤 자판을 띄울지만 정한다. 숫자인지 검사하려면 pattern이나 type을 함께 쓴다. 폼이 보내는 값은 언제나 글이다.",
+      explanation: "`inputmode`는 어떤 자판을 띄울지만 정한다. 숫자인지 검사하려면 `pattern`이나 `type`을 함께 쓴다. 폼이 보내는 값은 언제나 글이다.",
     },
   ],
   references: [

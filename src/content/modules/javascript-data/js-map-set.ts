@@ -89,7 +89,11 @@ Set(1) { "세찬" }
 \`Map.groupBy(배열, 함수)\`는 함수가 돌려준 값이 같은 것끼리 배열로 모은다.
 
 \`\`\`js-run
-const sales = [{ item: "컵", price: 9000 }, { item: "접시", price: 12000 }, { item: "수저", price: 7000 }];
+const sales = [
+  { item: "컵", price: 9000 },
+  { item: "접시", price: 12000 },
+  { item: "수저", price: 7000 },
+];
 const groups = Map.groupBy(sales, (s) => (s.price >= 10000 ? "만 원 이상" : "만 원 미만"));
 
 for (const [label, list] of groups) {
@@ -147,7 +151,7 @@ m.delete("b");
 console.log(m.size, m.get("a"), m.get("b"), [...m.keys()].join(""), new Set([1, "1", 1]).size);
 `,
       expected: "2 5 undefined ac 2",
-      explanation: "이미 있는 a에 넣으면 값만 바뀌고 자리는 그대로다. b를 지워 a와 c가 남는다. Set은 형까지 비교하므로 1과 \"1\"이 따로 남아 둘이다.",
+      explanation: "이미 있는 `a`에 넣으면 값만 바뀌고 자리는 그대로다. `b`를 지워 `a`와 `c`가 남는다. Set은 형까지 비교하므로 1과 `\"1\"`이 따로 남아 둘이다.",
     },
   ],
   descriptive: [
@@ -176,16 +180,16 @@ for (const [id, qty] of total) console.log(id, qty);   // 처음 나온 순서, 
     {
       key: "c1",
       question: "`const m = new Map([[1, \"가\"]]);`일 때 `m.get(\"1\")`의 값은?",
-      choices: ["\"가\"", "undefined", "null", "TypeError가 난다"],
+      choices: ["\"가\"", "`undefined`", "`null`", "`TypeError`가 난다"],
       answer: 1,
-      explanation: "Map은 키의 형까지 비교하므로 수 1과 글 \"1\"은 다른 키다. 객체였다면 둘 다 \"1\"이 되어 \"가\"가 나온다. 없는 키는 오류가 아니라 undefined다.",
+      explanation: "Map은 키의 형까지 비교하므로 수 1과 글 `\"1\"`은 다른 키다. 객체였다면 둘 다 `\"1\"`이 되어 \"가\"가 나온다. 없는 키는 오류가 아니라 `undefined`다.",
     },
     {
       key: "c2",
       question: "`new Set([{ id: 1 }, { id: 1 }]).size`는?",
-      choices: ["1", "0", "undefined", "2"],
+      choices: ["`1`", "`0`", "`undefined`", "`2`"],
       answer: 3,
-      explanation: "객체는 내용이 아니라 같은 객체인지로 비교한다. 따로 만든 두 객체는 모양이 같아도 다르다. id를 키로 한 Map을 쓰면 하나만 남는다.",
+      explanation: "객체는 내용이 아니라 같은 객체인지로 비교한다. 따로 만든 두 객체는 모양이 같아도 다르다. `id`를 키로 한 Map을 쓰면 하나만 남는다.",
     },
     {
       key: "c3",
@@ -197,14 +201,14 @@ for (const [id, qty] of total) console.log(id, qty);   // 처음 나온 순서, 
         "값에 수만 담을 수 있어 안전하다.",
       ],
       answer: 0,
-      explanation: "객체에는 constructor 같은 이름이 이미 있고 정수 키의 순서가 바뀐다. JSON은 오히려 배열로 바꿔야 하고, Map은 정렬하지 않으며 어떤 값이든 담는다.",
+      explanation: "객체에는 `constructor` 같은 이름이 이미 있고 정수 키의 순서가 바뀐다. JSON은 오히려 배열로 바꿔야 하고, Map은 정렬하지 않으며 어떤 값이든 담는다.",
     },
     {
       key: "c4",
       question: "`const stock = new Map(); stock[\"컵\"] = 3;`을 실행한 뒤 `stock.size`는?",
-      choices: ["1", "3", "0", "undefined"],
+      choices: ["`1`", "`3`", "`0`", "`undefined`"],
       answer: 2,
-      explanation: "대괄호로 넣으면 Map의 항목이 아니라 객체의 속성이 된다. size와 get, 반복문에는 나오지 않는다. `stock.set(\"컵\", 3)`으로 넣는다.",
+      explanation: "대괄호로 넣으면 Map의 항목이 아니라 객체의 속성이 된다. `size`와 `get`, 반복문에는 나오지 않는다. `stock.set(\"컵\", 3)`으로 넣는다.",
     },
     {
       key: "c5",
@@ -216,7 +220,7 @@ for (const [id, qty] of total) console.log(id, qty);   // 처음 나온 순서, 
         "`registered.map((name) => attendedSet.get(name))`",
       ],
       answer: 1,
-      explanation: "신청자 배열을 앞에서부터 보며 참석자 Set에 없는 이름만 남기면 순서가 지켜진다. 첫째는 신청하지 않고 온 사람이고, 셋째는 모두를 합친 목록이다. Set에는 get이 없다.",
+      explanation: "신청자 배열을 앞에서부터 보며 참석자 Set에 없는 이름만 남기면 순서가 지켜진다. 첫째는 신청하지 않고 온 사람이고, 셋째는 모두를 합친 목록이다. Set에는 `get`이 없다.",
     },
   ],
   references: [

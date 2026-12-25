@@ -60,7 +60,10 @@ export default defineLesson({
 
 <table>
   <caption>체육관 이용 시간</caption>
-  <tr><th scope="col">시간</th><th scope="col">월</th><th scope="col">화</th><th scope="col">수</th></tr>
+  <tr>
+    <th scope="col">시간</th><th scope="col">월</th>
+    <th scope="col">화</th><th scope="col">수</th>
+  </tr>
   <tr><th scope="row">10시</th><td rowspan="2">수영</td><td>요가</td><td>수영</td></tr>
   <tr><th scope="row">11시</th><td colspan="2">자유 이용</td></tr>
 </table>
@@ -125,7 +128,7 @@ export default defineLesson({
 `,
       keyPoints: [
         "둘째 행과 셋째 행에 네 개씩 적는다고 셌다.",
-        "rowspan이 아래 행의 자리를 차지한다고 설명했다.",
+        "`rowspan`이 아래 행의 자리를 차지한다고 설명했다.",
         "칸이 밀리고 표 밖으로 튀어나온다고 썼다.",
       ],
     },
@@ -141,7 +144,7 @@ export default defineLesson({
         "왼쪽에 메뉴, 오른쪽에 본문을 놓은 화면",
       ],
       answer: 1,
-      explanation: "요일과 시간이라는 두 이름으로 칸을 찾으므로 표가 알맞다. 재료는 목록, 이름과 값의 짝은 dl이 낫고, 화면을 나누는 일은 CSS로 한다.",
+      explanation: "요일과 시간이라는 두 이름으로 칸을 찾으므로 표가 알맞다. 재료는 목록, 이름과 값의 짝은 `dl`이 낫고, 화면을 나누는 일은 CSS로 한다.",
     },
     {
       key: "c2",
@@ -155,7 +158,7 @@ export default defineLesson({
       question: "`<tr><th>합계</th><td colspan=\"3\">12</td></tr>`은 몇 개의 열을 차지하는가?",
       choices: ["2개", "3개", "4개", "5개"],
       answer: 2,
-      explanation: "th가 한 열, colspan이 3인 td가 세 열을 차지해 모두 네 열이다. 적은 칸의 수(2개)와 차지하는 열의 수는 다르다.",
+      explanation: "`th`가 한 열, `colspan`이 3인 `td`가 세 열을 차지해 모두 네 열이다. 적은 칸의 수(2개)와 차지하는 열의 수는 다르다.",
     },
     {
       key: "c4",
@@ -167,7 +170,7 @@ export default defineLesson({
         "표를 감싼 상자에 `overflow-x: auto`를 준다.",
       ],
       answer: 3,
-      explanation: "표를 감싼 상자 안에서만 스크롤하면 페이지의 나머지는 그대로다. body에서 잘라 내면 오른쪽 열을 볼 방법이 없고, 그림으로 바꾸면 낭독기로 읽거나 글자를 키울 수 없다.",
+      explanation: "표를 감싼 상자 안에서만 스크롤하면 페이지의 나머지는 그대로다. `body`에서 잘라 내면 오른쪽 열을 볼 방법이 없고, 그림으로 바꾸면 낭독기로 읽거나 글자를 키울 수 없다.",
     },
     {
       key: "c5",
