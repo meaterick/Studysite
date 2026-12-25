@@ -752,6 +752,156 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 #apply-form button:hover { text-decoration: underline; }`],
     ],
   },
+  "js-markdown-converter": {
+    "inline-code": [
+      ["function escapeHtml(text) {\n  // TODO: 다섯 글자를 바꿉니다.\n  return text;\n}", `const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);`],
+      ["  // TODO: 허용한 종류의 주소만 돌려줍니다.\n  return address;", `  try {
+    const { protocol } = new URL(address, "https://example.com/");
+    return ["https:", "http:", "mailto:"].includes(protocol) ? address : null;
+  } catch {
+    return null;
+  }`],
+      ['function parseInline(text) {\n  // TODO: 표시를 찾아 노드로 바꿉니다.\n  return [{ type: "text", text }];\n}', `const MARKS = /\`([^\`]+)\`|\\*\\*([^\\s*](?:.*?\\S)?)\\*\\*|\\*([^\\s*](?:.*?[^\\s*])?)\\*|\\[([^\\]]+)\\]\\(([^()\\s]+)\\)/g;
+
+function parseInline(text) {
+  const nodes = [];
+  let from = 0;
+  const addText = (to) => {
+    if (to > from) nodes.push({ type: "text", text: text.slice(from, to) });
+  };
+  for (const found of text.matchAll(MARKS)) {
+    const [all, code, strong, em, label, href] = found;
+    addText(found.index);
+    if (code !== undefined) nodes.push({ type: "code", text: code });
+    else if (strong !== undefined) nodes.push({ type: "strong", children: parseInline(strong) });
+    else if (em !== undefined) nodes.push({ type: "em", children: parseInline(em) });
+    else nodes.push({ type: "link", href, children: parseInline(label) });
+    from = found.index + all.length;
+  }
+  addText(text.length);
+  return nodes;
+}`],
+      ['  // TODO: 노드의 종류마다 HTML을 만들어 잇습니다.\n  return "";', `  return nodes.map((node) => {
+    if (node.type === "text") return escapeHtml(node.text);
+    if (node.type === "code") return \`<code>\${escapeHtml(node.text)}</code>\`;
+    const inside = inlineHtml(node.children);
+    if (node.type !== "link") return \`<\${node.type}>\${inside}</\${node.type}>\`;
+    const href = safeHref(node.href);
+    return href === null ? inside : \`<a href="\${escapeHtml(href)}">\${inside}</a>\`;
+  }).join("");`],
+      ['  // TODO: 글자만 잇습니다.\n  return "";', '  return nodes.map((node) => node.text ?? inlineText(node.children)).join("");'],
+    ],
+    "blocks-code": [
+      ['function* readBlocks(source) {\n  // TODO: 줄로 나누고, 줄의 모양에 따라 블록을 내보냅니다.\n  yield { type: "paragraph", text: source };\n}', `const HEADING = /^(#{1,6})\\s+(.+)$/;
+const BULLET = /^-\\s+(.+)$/;
+const NUMBER = /^\\d+\\.\\s+(.+)$/;
+const FENCE = /^\`\`\`(\\S*)\\s*$/;
+const QUOTE = /^> ?/;
+const OTHERS = [/^\\s*$/, HEADING, BULLET, NUMBER, FENCE, QUOTE];   // 문단을 끝내는 줄
+
+function* readBlocks(source) {
+  const lines = source.split(/\\r?\\n/);
+  let at = 0;
+  const takeWhile = (test) => {
+    const from = at;
+    while (at < lines.length && test(lines[at])) at++;
+    return lines.slice(from, at);
+  };
+
+  while (at < lines.length) {
+    const line = lines[at];
+    const heading = HEADING.exec(line);
+    const fence = FENCE.exec(line);
+    const item = [BULLET, NUMBER].find((shape) => shape.test(line));
+    if (line.trim() === "") at++;
+    else if (heading) {
+      at++;
+      yield { type: "heading", level: heading[1].length, text: heading[2].trim() };
+    } else if (item) {
+      yield { type: "list", ordered: item === NUMBER, items: takeWhile((l) => item.test(l)).map((l) => item.exec(l)[1].trim()) };
+    } else if (fence) {
+      at++;
+      const inside = takeWhile((l) => !/^\`\`\`\\s*$/.test(l));
+      at++;
+      yield { type: "code", lang: fence[1], text: inside.join("\\n") };
+    } else if (QUOTE.test(line)) {
+      const inside = takeWhile((l) => QUOTE.test(l)).map((l) => l.replace(QUOTE, ""));
+      yield { type: "quote", blocks: [...readBlocks(inside.join("\\n"))] };
+    } else {
+      yield { type: "paragraph", text: takeWhile((l) => !OTHERS.some((shape) => shape.test(l))).map((l) => l.trim()).join(" ") };
+    }
+  }
+}`],
+    ],
+    "render-code": [
+      ["  // TODO: 이미 준 이름을 기억합니다.\n  return (text) => text;", `  const used = new Set();
+  return (text) => {
+    const base = text.toLowerCase().replace(/[^\\p{L}\\p{N}\\s_-]/gu, "").trim().replace(/\\s+/g, "-") || "section";
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = \`\${base}-\${n}\`;
+    used.add(name);
+    return name;
+  };`],
+      ["  // TODO: 깊이에 따라 겹칩니다.\n  return [];", `  const root = { level: 0, children: [] };
+  const parents = [root];
+  for (const heading of headings) {
+    const node = { ...heading, children: [] };
+    while (parents.at(-1).level >= node.level) parents.pop();
+    parents.at(-1).children.push(node);
+    parents.push(node);
+  }
+  return root.children;`],
+      ['  // TODO: 자식이 있으면 자기 자신을 부릅니다.\n  return "";', `  if (nodes.length === 0) return "";
+  const items = nodes.map((node) => \`<li><a href="#\${escapeHtml(node.id)}">\${escapeHtml(node.text)}</a>\${tocHtml(node.children)}</li>\`);
+  return \`<ul>\${items.join("")}</ul>\`;`],
+      ['function convert(source) {\n  // TODO: 블록마다 HTML을 만들고 제목을 모읍니다.\n  return { html: "", toc: [] };\n}', `const RENDER = {
+  heading: ({ level, text }, slug) => {
+    const nodes = parseInline(text);
+    return \`<h\${level} id="\${escapeHtml(slug(inlineText(nodes)))}">\${inlineHtml(nodes)}</h\${level}>\`;
+  },
+  paragraph: ({ text }) => \`<p>\${inlineHtml(parseInline(text))}</p>\`,
+  list: ({ ordered, items }) => {
+    const tag = ordered ? "ol" : "ul";
+    return \`<\${tag}>\${items.map((item) => \`<li>\${inlineHtml(parseInline(item))}</li>\`).join("")}</\${tag}>\`;
+  },
+  code: ({ lang, text }) => \`<pre><code\${lang ? \` class="language-\${escapeHtml(lang)}"\` : ""}>\${escapeHtml(text)}</code></pre>\`,
+  quote: ({ blocks }, slug) => \`<blockquote>\${blocks.map((b) => RENDER[b.type](b, slug)).join("")}</blockquote>\`,
+};
+
+function convert(source) {
+  const slug = createSlugger();
+  const parts = [];
+  const headings = [];
+  for (const block of readBlocks(source)) {
+    let id = null;
+    parts.push(RENDER[block.type](block, (text) => (id = slug(text))));
+    if (block.type === "heading") headings.push({ level: block.level, text: inlineText(parseInline(block.text)), id });
+  }
+  return { html: parts.join("\\n"), toc: buildToc(headings) };
+}`],
+    ],
+    "stats-code": [
+      ["function readStats(source) {\n  // TODO: 표시를 뺀 글에서 글자와 낱말을 셉니다.\n  return null;\n}", `const plainText = (blocks) =>
+  Array.from(blocks, (block) => {
+    if (block.type === "code") return "";
+    if (block.type === "quote") return plainText(block.blocks);
+    return (block.items ?? [block.text]).map((text) => inlineText(parseInline(text))).join("\\n");
+  }).join("\\n");
+
+const split = (text, granularity) => Array.from(new Intl.Segmenter("ko", { granularity }).segment(text));
+
+function readStats(source) {
+  const text = plainText(readBlocks(source));
+  const letters = split(text, "grapheme").filter(({ segment }) => segment.trim() !== "");
+  const words = split(text, "word").filter(({ isWordLike }) => isWordLike).map(({ segment }) => segment.toLowerCase());
+  const counts = new Map();
+  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+  const top = [...counts].filter(([word, n]) => word.length >= 2 && n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return { letters: letters.length, words: words.length, minutes: Math.ceil(letters.length / 500), top };
+}`],
+    ],
+  },
   "web-todo-app": {
     "markup-html": [
       ["  <!-- TODO: 제목을 h1로 바꿉니다. -->\n  <div>할 일</div>", "  <h1>할 일</h1>"],

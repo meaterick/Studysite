@@ -94,9 +94,9 @@ function checkInline(text: string, context: string) {
   const mathRe = /\$([^$\n]+)\$/g;
   let m: RegExpExecArray | null;
   const withoutCode = text.replace(INLINE_CODE, "");
-  // 표의 칸에 적은 \| 는 | 로 바뀐다. 코드 조각에 역슬래시가 남아 있으면 두 번 적은 것이다.
+  // 표의 칸에 적은 \| 는 | 로 바뀐다. 코드 조각에 역슬래시가 남아 있으면 두 번 적은 것이다(정규식과 문자열은 그렇게 쓴다).
   const slash = text.match(/`[^`\n]*\\\|[^`\n]*`/);
-  if (slash && !slash[0].includes("$")) fail(`${context}: 코드 조각에 남은 역슬래시 "${slash[0].slice(0, 60)}"`);
+  if (slash && !/[$/"]/.test(slash[0])) fail(`${context}: 코드 조각에 남은 역슬래시 "${slash[0].slice(0, 60)}"`);
   while ((m = mathRe.exec(withoutCode))) checkTex(m[1], context);
   // 넓이·부피 단위(m², cm³ 등)는 수식이 아니다.
   const stripped = withoutCode.replace(/\$[^$\n]+\$/g, "").replace(/(?:k|c|m)?m[²³]/g, "");

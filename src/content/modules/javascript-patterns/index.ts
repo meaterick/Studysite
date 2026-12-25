@@ -1,4 +1,5 @@
 import { defineModule, md } from "../../kit";
+import assignment from "./assignment";
 import higherOrder from "./js-higher-order";
 import inheritanceComposition from "./js-inheritance-composition";
 import iteratorsGenerators from "./js-iterators-generators";
@@ -30,4 +31,5 @@ export default defineModule({
     { prompt: "항목이 1,000개에서 10만 개로 늘 때 `includes`를 반복하는 코드와 Set을 쓰는 코드의 일은 각각 몇 배가 되는가?" },
     { prompt: "이진 탐색을 쓰기 위한 조건과, 한 번 비교할 때마다 남은 범위가 어떻게 바뀌는지 쓰라." },
   ],
+  assignment,
 });
