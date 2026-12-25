@@ -1,4 +1,5 @@
 import { defineModule, md } from "../../kit";
+import assignment from "./assignment";
 import containerQueries from "./css-container-queries";
 import debugging from "./css-debugging";
 import flexPatterns from "./css-flex-patterns";
@@ -37,6 +38,7 @@ export default defineModule({
   ],
   checkpoint: "옆 단이 있는 페이지를 폭 360 px과 1,000 px에서 모두 만들고, 긴 이름과 긴 주소를 넣어도 가로 스크롤이 생기지 않는지 확인할 수 있으면 통과다.",
   lessons: [flowSizing, positionStacking, flexPatterns, gridAreas, transitionsAnimations, containerQueries, debugging],
+  assignment,
   recall: [
     { prompt: "`width: auto`와 `height: auto`가 각각 무엇으로 정해지는지 적고, `height: 50%`가 듣지 않는 경우를 설명해 보라." },
     { prompt: "`z-index: 999`인 자식이 `z-index: 2`인 다른 상자에 가려지는 예를 그림으로 그리고 까닭을 적어 보라." },

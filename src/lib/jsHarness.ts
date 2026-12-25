@@ -707,7 +707,10 @@ export const JS_HARNESS = String.raw`
         const [feature, wanted] = state.split(":").map((s) => s.trim());
         const swap = (text) => {
           // 같은 설정의 다른 값(no-preference, light)은 함께 틀린 조건이 되어야 한다.
-          if (media) return text.replace(new RegExp("\\(\\s*" + feature + "\\s*(?::\\s*([\\w-]+)\\s*)?\\)", "g"), (_, value) => (value === undefined || value === wanted ? "(min-width: 0px)" : "(max-width: 0px)"));
+          if (media) text = text.replace(new RegExp("\\(\\s*" + feature + "\\s*(?::\\s*([\\w-]+)\\s*)?\\)", "g"), (_, value) => (value === undefined || value === wanted ? "(min-width: 0px)" : "(max-width: 0px)"));
+          // 두 테마를 모두 지원한다고 적은 화면은 기기의 테마를 따른다. light-dark()의 색도 함께 바뀐다.
+          if (feature === "prefers-color-scheme") text = text.replace(/(color-scheme\s*:\s*)(?:light\s+dark|dark\s+light)/g, "$1" + wanted);
+          if (media) return text;
           if (state === ":hover") text = text.replace(/\((?:any-)?hover\s*:\s*hover\s*\)/g, "(min-width: 0px)");
           return names.reduce((t, name) => t.replace(new RegExp(name + "(?![\\w-])", "g"), "[" + mark(name) + "]"), text);
         };
