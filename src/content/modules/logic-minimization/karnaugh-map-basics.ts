@@ -188,7 +188,7 @@ print(text)
       question: "세 변수 카르노 맵에서 1번과 3번 칸을 묶었다. 얻어지는 곱항은?",
       choices: ["$\\overline{A} \\cdot C$", "$\\overline{A} \\cdot B$", "$A \\cdot C$", "$\\overline{A} \\cdot B \\cdot C$"],
       answer: 0,
-      explanation: "1번은 001, 3번은 011이다. $A$는 0, $C$는 1로 같고 $B$만 바뀌므로 $\\overline{A} \\cdot C$가 남는다. $A$의 값이 0이므로 부정해야 하고, 값이 바뀌는 $B$는 남기지 않는다. 마지막 보기는 3번 칸만 나타내는 최소항이다.",
+      explanation: "1번은 001, 3번은 011이다. $A$는 0, $C$는 1로 같고 $B$만 바뀌므로 $\\overline{A} \\cdot C$가 남는다. $A$의 값이 0이므로 부정해야 하고, 값이 바뀌는 $B$는 남기지 않는다. $\\overline{A} \\cdot B \\cdot C$는 3번 칸만 나타내는 최소항이다.",
     },
     {
       key: "c3",
@@ -207,7 +207,7 @@ print(text)
         "$\\overline{A} \\cdot C + A \\cdot \\overline{C}$",
       ],
       answer: 3,
-      explanation: "1번과 3번을 묶으면 $\\overline{A} \\cdot C$, 4번과 6번을 묶으면 $A \\cdot \\overline{C}$다. 4번(100)과 6번(110)은 왼쪽 끝과 오른쪽 끝에 있어 이웃한다. $B$를 추가하면 2번과 7번 칸도 1이 된다. 둘째 보기는 0인 칸만 1이 되는 부정이고, 셋째 보기는 $A$와 $B$를 비교한 다른 함수다.",
+      explanation: "1번과 3번을 묶으면 $\\overline{A} \\cdot C$, 4번과 6번을 묶으면 $A \\cdot \\overline{C}$다. 4번(100)과 6번(110)은 왼쪽 끝과 오른쪽 끝에 있어 이웃한다. $B$를 추가하면 2번과 7번 칸도 1이 된다. $A \\cdot C + \\overline{A} \\cdot \\overline{C}$는 0인 칸만 1이 되는 부정이고, $\\overline{A} \\cdot B + A \\cdot \\overline{B}$는 $A$와 $B$를 비교한 다른 함수다.",
     },
     {
       key: "c5",

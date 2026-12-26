@@ -166,9 +166,9 @@ print(NAMES[word >> 4])
     {
       key: "c2",
       question: "예제 컴퓨터에서 0100 0111이 나타내는 명령어는?",
-      choices: ["`STORE 7`", "`LOAD 7`", "`JUMP 7`", "`ADD 4`"],
+      choices: ["`STORE 7`", "`LOAD 7`", "`JUMP 7`", "`STORE 4`"],
       answer: 0,
-      explanation: "상위 4비트 0100은 `STORE`이고 하위 4비트 0111은 7이다. `LOAD`의 연산 코드는 0001, `JUMP`는 0101이다. `ADD 4`는 상위 비트와 하위 비트의 역할을 바꾸어 읽은 것이며 실제로는 0010 0100이다.",
+      explanation: "상위 4비트 0100은 `STORE`이고 하위 4비트 0111은 7이다. `LOAD`의 연산 코드는 0001, `JUMP`는 0101이다. `STORE 4`는 주소 자리에 연산 코드의 값 4를 적은 것이며, 이 명령어의 비트는 0100 0100이다.",
     },
     {
       key: "c3",

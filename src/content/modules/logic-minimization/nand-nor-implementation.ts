@@ -205,7 +205,7 @@ $Y = \overline{\overline{\overline{A} \cdot B + C}} = \overline{\overline{\overl
       question: "$Y = \\overline{\\overline{A \\cdot B} \\cdot \\overline{C \\cdot D}}$와 동치인 식은?",
       choices: ["$(A + B) \\cdot (C + D)$", "$\\overline{A \\cdot B} + \\overline{C \\cdot D}$", "$A \\cdot B \\cdot C \\cdot D$", "$A \\cdot B + C \\cdot D$"],
       answer: 3,
-      explanation: "바깥쪽 부정을 나누면 $\\overline{\\overline{A \\cdot B}} + \\overline{\\overline{C \\cdot D}}$이고 이중 부정이 없어져 $A \\cdot B + C \\cdot D$가 된다. 둘째 보기는 안쪽 부정을 없애지 않은 식이다. 첫째 보기는 NOR 두 단으로 만드는 식이다.",
+      explanation: "바깥쪽 부정을 나누면 $\\overline{\\overline{A \\cdot B}} + \\overline{\\overline{C \\cdot D}}$이고 이중 부정이 없어져 $A \\cdot B + C \\cdot D$가 된다. $\\overline{A \\cdot B} + \\overline{C \\cdot D}$는 안쪽 부정을 없애지 않은 식이고, $(A + B) \\cdot (C + D)$는 NOR 두 단으로 만드는 식이다.",
     },
     {
       key: "c3",
@@ -223,7 +223,7 @@ $Y = \overline{\overline{\overline{A} \cdot B + C}} = \overline{\overline{\overl
       key: "c4",
       question: "NOR 게이트만 사용해 두 단으로 구성하기에 알맞은 식의 형태는?",
       choices: [
-        "최소항을 더한 곱의 합",
+        "AND로 만든 항을 OR로 연결한 곱의 합",
         "변수를 모두 XOR로 연결한 식",
         "OR로 만든 항을 AND로 연결한 합의 곱",
         "카르노 맵에서 1을 묶어 구한 식",

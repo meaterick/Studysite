@@ -402,6 +402,15 @@ test("computer architecture builds only on logic circuits and ends with a projec
   );
 });
 
+test("logic and architecture explanations name a choice by its content, not by its position", () => {
+  // 화면에서는 문항마다 선택지의 순서를 섞으므로 "첫째 보기"는 다른 선택지를 가리킨다.
+  const byPosition = /(첫째|둘째|셋째|넷째|[첫두세네] 번째|마지막) (보기|선택지|식|방법|설명)|(^|\. )(첫째|둘째|셋째|넷째)(와|는|은|의) |앞의 (두|세) (보기|식|방법|설명)/;
+  const found = [...modulesOfTrack("logic"), ...modulesOfTrack("architecture")].flatMap((m) =>
+    m.lessons.flatMap((l) => l.checks.filter((c) => byPosition.test(c.explanation)).map((c) => `${l.id}:${c.key}`)),
+  );
+  assert.deepEqual(found, []);
+});
+
 test("core lessons never require an optional lesson", () => {
   for (const mod of MODULES) {
     for (const lesson of mod.lessons) if (lesson.tier === "core") for (const p of prerequisitesOf(lesson)) assert.equal(p.tier, "core", `${lesson.id} -> ${p.id}`);
