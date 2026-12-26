@@ -79,16 +79,41 @@ print(check_i2c_pullup(4700, 100, fast_mode=True))
     lang: "c",
     title: "I2C 온도 센서에서 음수 온도까지 읽기",
     prompt: md`
-온도 센서 TMP102(주소 \`0x48\`)는 온도를 2바이트로 보냅니다. 12비트 2의 보수 값이 **위쪽 12비트**에 들어 있고, 1은 0.0625도입니다.
+온도 센서 TMP102에서 2바이트를 읽어 온도로 바꾸는 세 함수를 완성합니다. 이 센서의 7비트 주소는 \`0x48\`입니다. 소수를 쓰지 않고 정수로만 계산하기 위해 온도를 0.01도 단위로 나타냅니다. 따라서 25.00도는 2500입니다.
 
-| 받은 바이트 | 12비트 값 | 온도 | \`tmp102_centi\`의 결과 |
-| --- | ---: | ---: | ---: |
-| \`0x19 0x00\` | 400 | 25.00도 | 2500 |
-| \`0xE7 0x00\` | -400 | -25.00도 | -2500 |
+센서는 온도를 12비트 정수로 보내며, 이 정수의 1은 0.0625도입니다. 첫 바이트에는 위쪽 8비트가 들어 있습니다. 나머지 4비트는 둘째 바이트의 위쪽 4비트에 들어 있고, 아래쪽 4비트는 사용하지 않습니다.
 
-1. \`i2c_address_byte(addr7, read)\`: 7비트 주소를 왼쪽으로 한 칸 밀고, 읽기이면 0번 비트를 1로 만듭니다.
-2. \`tmp102_centi(msb, lsb)\`: 두 바이트를 0.01도 단위의 정수로 바꿉니다. 12비트 값에 25를 곱하고 4로 나눕니다.
-3. \`read_temperature(addr7, centi)\`: \`i2c_read(주소 바이트, 배열, 바이트 수)\`로 2바이트를 읽어 \`*centi\`에 온도를 쓰고 \`true\`를 돌려줍니다. 센서가 응답하지 않으면(NACK) \`*centi\`를 바꾸지 않고 \`false\`를 돌려줍니다.
+12비트 정수는 음수도 나타낼 수 있는 **2의 보수(two's complement)** 방식으로 저장됩니다. 최상위 비트가 1이면 음수입니다. 이때 실제 값은 부호 없이 읽은 값에서 $2^{12} = 4096$을 뺀 값입니다.
+
+| 받은 바이트 | 12비트 | 실제 값 | 온도 | \`tmp102_centi\`의 결과 |
+| --- | --- | --- | ---: | ---: |
+| \`0x19 0x00\` | \`0x190\` | $400$ | 25.00도 | 2500 |
+| \`0xE7 0x00\` | \`0xE70\` | $3696 - 4096 = -400$ | -25.00도 | -2500 |
+
+| 함수 | 전달받는 값 | 반환하는 값 |
+| --- | --- | --- |
+| \`i2c_address_byte(addr7, read)\` | 7비트 주소, 읽기이면 \`true\`이고 쓰기이면 \`false\`인 값 | 버스로 보낼 주소 바이트 |
+| \`tmp102_centi(msb, lsb)\` | 첫 바이트, 둘째 바이트 | 0.01도 단위의 온도 |
+| \`read_temperature(addr7, centi)\` | 7비트 주소, 온도를 저장할 변수의 메모리 주소 | 센서가 응답하면 \`true\`, 아니면 \`false\` |
+
+**규칙**
+
+1. \`i2c_address_byte\`: 7비트 주소를 왼쪽으로 한 비트 옮기고, 0번 비트에 읽기이면 1, 쓰기이면 0을 저장합니다. \`0x48\`의 읽기 주소 바이트는 \`0x91\`입니다.
+2. \`tmp102_centi\`: 두 바이트로 부호 있는 12비트 값을 만들고, 25를 곱한 뒤 4로 나눕니다. 0.0625도는 0.01도의 6.25배이고, 6.25는 $25 / 4$이기 때문입니다.
+3. \`read_temperature\`: \`i2c_read\`로 2바이트를 읽습니다. 센서가 응답하면 온도를 \`*centi\`에 저장하고 \`true\`를 반환합니다. 응답하지 않으면 \`*centi\`를 바꾸지 않고 \`false\`를 반환합니다.
+
+\`i2c_read(address_byte, data, count)\`는 시작 코드에 있는 함수입니다. 주소 바이트, 값을 저장할 배열, 읽을 바이트 수를 차례로 전달합니다. 센서가 ACK로 응답하면 배열에 값을 저장하고 \`true\`를 반환합니다. 응답이 없으면(NACK) \`false\`를 반환합니다.
+
+세 함수를 작성할 때 쓰는 C 표기는 다음과 같습니다.
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`msb << 8 \| lsb\` | \`msb\`를 왼쪽으로 8비트 옮기고 아래쪽 8비트에 \`lsb\`를 저장한 16비트 값입니다. |
+| \`(int16_t)value\` | \`value\`를 부호 있는 16비트 정수로 바꿉니다. 최상위 비트가 1이면 음수가 됩니다. |
+| \`uint8_t data[2];\` | 바이트 2개를 저장하는 배열 \`data\`를 만듭니다. |
+| \`*centi = 2500;\` | 메모리 주소 \`centi\`에 있는 변수에 2500을 저장합니다. |
+
+시작 코드의 "가상 I2C 버스"는 센서의 응답을 재현하는 부분이므로 고치지 않습니다. \`main\`이 출력하는 괄호 안의 값은 올바른 결과입니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -97,26 +122,30 @@ print(check_i2c_pullup(4700, 100, fast_mode=True))
 #include <stdio.h>
 
 // ── 가상 I2C 버스: 고치지 않습니다 ──────────────────────────
-static uint8_t tmp102_reg[2] = {0x19, 0x00};                   // 온도 레지스터
+static uint8_t tmp102_reg[2] = {0x19, 0x00};  // 센서의 온도 레지스터
 bool i2c_read(uint8_t address_byte, uint8_t *data, size_t count) {
-    if (address_byte != 0x91) return false;                    // 0x48번 장치의 읽기 주소가 아니면 NACK
+    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    if (address_byte != 0x91) return false;
     for (size_t i = 0; i < count; i++) data[i] = tmp102_reg[i % 2];
     return true;
 }
 // ────────────────────────────────────────────────────────────
 
 uint8_t i2c_address_byte(uint8_t addr7, bool read) {
-    // TODO: 7비트 주소와 읽기/쓰기 비트를 합칩니다.
+    // TODO: 주소를 왼쪽으로 한 비트 옮기고, 0번 비트에 읽기
+    // 1 또는 쓰기 0을 저장합니다.
     return 0;
 }
 
 int32_t tmp102_centi(uint8_t msb, uint8_t lsb) {
-    // TODO: 두 바이트를 부호 있는 12비트 값으로 만들고 0.01도 단위로 바꿉니다.
+    // TODO: 두 바이트로 부호 있는 12비트 값을 만들고
+    // 0.01도 단위로 바꿉니다.
     return 0;
 }
 
 bool read_temperature(uint8_t addr7, int32_t *centi) {
-    // TODO: 2바이트를 읽고, 응답이 있을 때만 *centi에 씁니다.
+    // TODO: 2바이트를 읽고,
+    // 센서가 응답했을 때만 *centi에 온도를 저장합니다.
     return false;
 }
 
@@ -133,7 +162,7 @@ int main(void) {
 }
 `,
     tests: c`
-TEST("i2c_address_byte: 0x48은 쓰기 0x90, 읽기 0x91") {
+TEST("i2c_address_byte: 0x48의 주소 바이트는 쓰기 0x90, 읽기 0x91") {
     CHECK_HEX(i2c_address_byte(0x48, false), 0x90, "i2c_address_byte(0x48, false)");
     CHECK_HEX(i2c_address_byte(0x48, true), 0x91, "i2c_address_byte(0x48, true)");
 }
@@ -143,32 +172,32 @@ TEST("tmp102_centi: 0x19 0x00은 25.00도") {
     CHECK_EQ(tmp102_centi(0x7F, 0xF0), 12793, "tmp102_centi(0x7F, 0xF0) — 가장 높은 127.9375도");
 }
 
-TEST("tmp102_centi: 아래 바이트의 위쪽 4비트까지 쓴다") {
+TEST("tmp102_centi: 둘째 바이트의 위쪽 4비트도 계산에 포함한다") {
     CHECK_EQ(tmp102_centi(0x19, 0x80), 2550, "tmp102_centi(0x19, 0x80) — 12비트 값 408");
 }
 
 TEST("tmp102_centi: 0xE7 0x00은 음수인 -25.00도") {
-    CHECK_EQ(tmp102_centi(0xE7, 0x00), -2500, "tmp102_centi(0xE7, 0x00) — 부호를 살리지 않으면 23100");
+    CHECK_EQ(tmp102_centi(0xE7, 0x00), -2500, "tmp102_centi(0xE7, 0x00) — 부호 없는 값으로 계산하면 23100");
     CHECK_EQ(tmp102_centi(0xFF, 0xC0), -25, "tmp102_centi(0xFF, 0xC0) — 12비트 값 -4");
 }
 
-TEST("read_temperature: 센서가 응답하면 온도를 쓰고 true") {
+TEST("read_temperature: 센서가 응답하면 온도를 저장하고 true를 반환한다") {
     int32_t centi = 1;
     tmp102_reg[0] = 0xF6;
-    CHECK(read_temperature(0x48, &centi), "0x48번 센서는 응답하므로 true를 돌려주어야 합니다. 주소 바이트가 0x91인지 확인하십시오.");
-    CHECK_EQ(centi, -1000, "센서 값이 0xF6 0x00일 때의 *centi");
+    CHECK(read_temperature(0x48, &centi), "0x48번 센서는 응답하므로 true를 반환해야 합니다. 주소 바이트가 0x91인지 확인하십시오.");
+    CHECK_EQ(centi, -1000, "센서가 0xF6 0x00을 보냈을 때의 *centi");
 }
 
-TEST("read_temperature: 응답이 없으면 false이고 *centi는 그대로") {
+TEST("read_temperature: 응답이 없으면 false를 반환하고 *centi를 바꾸지 않는다") {
     int32_t centi = 1234;
-    CHECK(!read_temperature(0x49, &centi), "0x49번에는 장치가 없으므로 false를 돌려주어야 합니다.");
-    CHECK_EQ(centi, 1234, "*centi(처음 1234)");
+    CHECK(!read_temperature(0x49, &centi), "주소가 0x49인 장치는 없으므로 false를 반환해야 합니다.");
+    CHECK_EQ(centi, 1234, "false를 반환한 뒤의 *centi(호출하기 전의 값 1234)");
 }
 `,
     hints: [
-      "먼저 `msb`를 8칸 밀고 `lsb`를 OR해 16비트로 합칩니다. 이 값을 `int16_t`로 바꾸면 최상위 비트가 부호가 되고, 거기서 오른쪽으로 4칸 시프트하면 부호가 유지된 12비트 값이 됩니다.",
-      "`int16_t`로 바꾸기 전에 시프트하면 음수가 큰 양수로 읽힙니다. `i2c_read`가 `false`를 돌려주면 배열에 아무 값도 들어 있지 않으므로 바로 `false`를 돌려줍니다.",
-      "`int16_t raw = (int16_t)(msb << 8 | lsb) >> 4;`로 값을 만들고 `return raw * 25 / 4;`로 바꿉니다.",
+      "`i2c_address_byte`, `tmp102_centi`, `read_temperature` 순서로 완성합니다. `tmp102_centi`에서는 먼저 `msb`를 왼쪽으로 8비트 옮기고 `lsb`와 OR해 16비트 값을 만듭니다. 이 값을 `int16_t`로 바꾼 다음 오른쪽으로 4비트 옮기면 부호가 유지된 12비트 값이 됩니다.",
+      "`int16_t`로 바꾸기 전에 오른쪽으로 옮기면 음수가 큰 양수로 계산됩니다. `0xE7 0x00`의 결과가 23100이면 이 순서를 확인합니다. `i2c_read`가 `false`를 반환하면 배열에 값이 저장되지 않으므로, 온도를 계산하지 않고 바로 `false`를 반환합니다.",
+      "주소 바이트는 `return (uint8_t)(addr7 << 1 | (read ? 1 : 0));`입니다. `read ? 1 : 0`은 `read`가 `true`이면 1, 아니면 0입니다. 12비트 값은 `int16_t raw = (int16_t)(msb << 8 | lsb) >> 4;`로 만들고 `return raw * 25 / 4;`로 바꿉니다. 마지막 함수의 조건은 `if (!i2c_read(i2c_address_byte(addr7, true), data, 2))`입니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -177,9 +206,10 @@ TEST("read_temperature: 응답이 없으면 false이고 *centi는 그대로") {
 #include <stdio.h>
 
 // ── 가상 I2C 버스: 고치지 않습니다 ──────────────────────────
-static uint8_t tmp102_reg[2] = {0x19, 0x00};                   // 온도 레지스터
+static uint8_t tmp102_reg[2] = {0x19, 0x00};  // 센서의 온도 레지스터
 bool i2c_read(uint8_t address_byte, uint8_t *data, size_t count) {
-    if (address_byte != 0x91) return false;                    // 0x48번 장치의 읽기 주소가 아니면 NACK
+    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    if (address_byte != 0x91) return false;
     for (size_t i = 0; i < count; i++) data[i] = tmp102_reg[i % 2];
     return true;
 }

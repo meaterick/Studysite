@@ -2,7 +2,8 @@ import { js } from "../../../kit";
 
 /** 채점 코드에 넣는 색 계산. 어떤 형식으로 적은 색이든 화면에 칠해지는 rgb로 바꾸어 비교한다. */
 export const COLORS = js`
-// 색을 흰 점 위에 칠해 rgb 세 수로 읽는다. 반투명한 색은 흰색과 섞인 결과가 나온다.
+// 색을 흰 점 위에 칠해 rgb 세 수로 읽는다. 반투명한 색은
+// 흰색과 섞인 결과가 나온다.
 const rgb = (color) => {
   const g = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   for (const c of ["white", color]) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); }

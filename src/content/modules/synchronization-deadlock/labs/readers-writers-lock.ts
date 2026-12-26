@@ -3,27 +3,46 @@ import { defineExercises, md, py } from "../../../kit";
 export default defineExercises([
   {
     key: "ex1",
-    title: "도착 순서를 지키는 읽기-쓰기 잠금",
+    title: "도착 순서 정책을 쓰는 읽기-쓰기 잠금",
     prompt: md`
-실제로 잠드는 대신, 기다리는 요청을 줄에 적는 읽기-쓰기 잠금을 만듭니다. \`mode\`는 \`"읽기"\`나 \`"쓰기"\`입니다.
+도착 순서 정책을 쓰는 읽기-쓰기 잠금을 클래스 \`RWLock\`으로 완성합니다. 실제 스레드를 대기 상태로 바꾸는 대신, 기다리는 요청을 리스트에 저장합니다. 시작 코드의 \`__init__\`은 잠금을 만들 때 다음 세 값을 저장합니다.
 
-1. \`acquire(name, mode)\`: 들어가면 \`True\`, 줄을 서면 \`False\`를 돌려줍니다. 들어갈 수 있는 경우는 두 가지입니다. 아무도 갖고 있지 않고 줄도 비었을 때, 또는 읽는 중이고 요청도 읽기이며 **줄이 비었을 때**입니다.
-2. \`release(name)\`: 잠금을 놓고, 새로 들어간 이름의 리스트를 돌려줍니다. 잠금을 가진 스레드가 남아 있으면 빈 리스트입니다. 아무도 남지 않았으면 줄의 맨 앞을 들여보냅니다. 맨 앞이 읽기라면 **이어지는 읽기를 모두** 함께 들여보냅니다.
+- \`self.mode\`: 지금 잠금의 종류입니다. \`"읽기"\`, \`"쓰기"\` 가운데 하나이며, 잠금을 가진 스레드가 없으면 \`None\`입니다.
+- \`self.holders\`: 잠금을 가진 스레드의 이름을 저장한 리스트입니다.
+- \`self.queue\`: 대기 큐입니다. 기다리는 요청을 \`(이름, 종류)\`로 묶어 도착한 순서대로 저장합니다.
+
+**전달받는 값**
+
+- \`name\`: 스레드의 이름
+- \`mode\`: 요청의 종류인 \`"읽기"\` 또는 \`"쓰기"\`
+
+**반환하는 값과 규칙**
+
+1. \`acquire(name, mode)\`는 잠금을 얻으면 \`True\`, 기다려야 하면 \`False\`를 반환합니다.
+2. 대기 큐가 **비어 있고** 잠금을 가진 스레드가 없으면 잠금을 얻습니다. 대기 큐가 **비어 있고** 지금 종류와 요청이 모두 \`"읽기"\`일 때도 얻습니다.
+3. 그 밖의 요청은 대기 큐의 맨 뒤에 추가합니다.
+4. \`release(name)\`은 잠금을 반납하고, 그 결과 새로 잠금을 얻은 이름의 리스트를 반환합니다. 잠금을 가진 스레드가 남아 있거나 대기 큐가 비어 있으면 빈 리스트를 반환합니다.
+5. 잠금을 가진 스레드가 남지 않았으면 대기 큐의 맨 앞 요청이 잠금을 얻습니다. 맨 앞이 읽기이면 **바로 뒤에 이어지는 읽기 요청도 모두** 함께 얻습니다.
+
+**예**: R1(읽기), R2(읽기), W(쓰기), R3(읽기)의 순서로 \`acquire\`를 호출하면 \`True\`, \`True\`, \`False\`, \`False\`를 반환합니다. \`release("R1")\`은 R2가 남아 있으므로 \`[]\`를, \`release("R2")\`는 W가 잠금을 얻으므로 \`["W"]\`를 반환합니다.
 `,
     starter: py`
 class RWLock:
     def __init__(self):
-        self.mode = None       # 지금 잠금의 종류: "읽기", "쓰기", None
-        self.holders = []      # 잠금을 가진 이름
-        self.queue = []        # 기다리는 (이름, 종류), 먼저 온 순서
+        # 지금 잠금의 종류: "읽기", "쓰기", None(가진 스레드 없음)
+        self.mode = None
+        self.holders = []  # 잠금을 가진 스레드의 이름
+        self.queue = []    # 대기 큐: (이름, 종류)를 도착한 순서로 저장
 
     def acquire(self, name, mode):
-        # TODO: 들어갈 수 있는 두 경우를 확인하고, 아니면 줄을 세웁니다.
+        # TODO: 잠금을 얻을 수 있는 두 경우를 확인하고, 아니면
+        # 대기 큐에 추가합니다.
         return True
 
     def release(self, name):
         self.holders.remove(name)
-        # TODO: 아무도 남지 않았으면 줄의 앞에서부터 들여보냅니다.
+        # TODO: 가진 스레드가 없으면 대기 큐의 맨 앞
+        # 요청부터 잠금을 얻게 합니다.
         return []
 
 lock = RWLock()
@@ -35,42 +54,42 @@ def after(*requests):
     lock = RWLock()
     return lock, [lock.acquire(n, m) for n, m in requests]
 
-@test("acquire: 읽기끼리는 겹치고 쓰기는 혼자다")
+@test("acquire: 읽기는 여러 개를, 쓰기는 하나만 허용한다")
 def _():
     lock, got = after(("R1", "읽기"), ("R2", "읽기"), ("W", "쓰기"))
     assert got == [True, True, False], f"결과: {got}"
     lock, got = after(("W1", "쓰기"), ("R1", "읽기"), ("W2", "쓰기"))
     assert got == [True, False, False], f"결과: {got}"
 
-@test("acquire: 기다리는 쓰기를 앞지르지 않는다")
+@test("acquire: 대기 중인 쓰기보다 나중에 온 읽기를 먼저 허용하지 않는다")
 def _():
     lock, got = after(("R1", "읽기"), ("W", "쓰기"), ("R2", "읽기"))
-    assert got == [True, False, False], "R2는 W 뒤에 줄을 서야 합니다"
+    assert got == [True, False, False], "R2는 대기 큐에서 W 뒤에 추가되어야 합니다"
     assert lock.holders == ["R1"] and lock.queue == [("W", "쓰기"), ("R2", "읽기")]
 
-@test("release: 마지막 읽기가 놓아야 쓰기가 들어간다")
+@test("release: 읽는 스레드가 모두 반납해야 쓰기가 잠금을 얻는다")
 def _():
     lock, _got = after(("R1", "읽기"), ("R2", "읽기"), ("W", "쓰기"), ("R3", "읽기"))
     assert lock.release("R1") == []
-    assert lock.release("R2") == ["W"], "읽기가 모두 끝나면 맨 앞의 W만 들어갑니다"
+    assert lock.release("R2") == ["W"], "읽는 스레드가 모두 반납하면 맨 앞의 W만 잠금을 얻습니다"
     assert lock.mode == "쓰기" and lock.queue == [("R3", "읽기")]
 
-@test("release: 이어지는 읽기를 함께 들여보낸다")
+@test("release: 이어지는 읽기 요청이 함께 잠금을 얻는다")
 def _():
     lock, _got = after(("W1", "쓰기"), ("R1", "읽기"), ("R2", "읽기"), ("W2", "쓰기"), ("R3", "읽기"))
-    assert lock.release("W1") == ["R1", "R2"], "W2 앞에 있는 읽기만 함께 들어갑니다"
+    assert lock.release("W1") == ["R1", "R2"], "W2 앞에 있는 읽기 요청만 함께 잠금을 얻습니다"
     assert lock.queue == [("W2", "쓰기"), ("R3", "읽기")]
 
-@test("release: 줄이 비면 처음 상태로 돌아간다")
+@test("release: 대기 큐가 비어 있으면 처음 상태로 돌아간다")
 def _():
     lock, _got = after(("W1", "쓰기"))
     assert lock.release("W1") == [] and lock.mode is None
     assert lock.acquire("W2", "쓰기") is True
 `,
     hints: [
-      "두 경우를 합치면 `if not self.queue and (self.mode is None or self.mode == mode == \"읽기\"):`입니다.",
-      "`release`에서 `if self.holders: return []`로 먼저 돌아가고, 아니면 `self.mode = None`으로 되돌립니다.",
-      "맨 앞을 꺼내 들여보낸 뒤 종류가 읽기이면 `while self.queue and self.queue[0][1] == \"읽기\":`로 이어서 들여보냅니다.",
+      "`acquire`부터 완성합니다. 잠금을 얻는 두 경우는 모두 대기 큐가 비어 있어야 하므로 이 조건을 먼저 확인합니다. 그다음 가진 스레드가 없는지, 또는 지금 종류와 요청이 모두 읽기인지 확인합니다. 한 줄로 쓰면 `if not self.queue and (self.mode is None or self.mode == mode == \"읽기\"):`입니다. `a == b == c`는 세 값이 모두 같은지 확인합니다.",
+      "잠금을 얻으면 `self.mode`와 `self.holders`를 모두 바꿔야 합니다. `release`에서는 `if self.holders: return []`로 남은 스레드가 있는 경우를 먼저 처리합니다. 남은 스레드가 없으면 `self.mode = None`으로 바꾸고, 대기 큐도 비어 있으면 빈 리스트를 반환합니다.",
+      "`self.queue.pop(0)`으로 맨 앞 요청을 꺼내 이름은 `self.holders`에 추가하고 종류는 `self.mode`에 저장합니다. 종류가 읽기이면 `while self.queue and self.queue[0][1] == \"읽기\":` 동안 맨 앞 요청을 계속 꺼내 추가합니다. `self.queue[0][1]`은 맨 앞 요청의 둘째 값인 종류입니다. 쓰기 요청이 맨 앞에 오면 멈춰야 합니다.",
     ],
     solution: py`
 class RWLock:

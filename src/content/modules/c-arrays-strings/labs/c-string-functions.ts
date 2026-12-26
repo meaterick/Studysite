@@ -4,25 +4,35 @@ export default defineExercises([
   {
     key: "ex1",
     lang: "c",
-    title: "명령어 알아보기",
+    title: "문자열 명령을 번호로 바꾸기",
     prompt: md`
-글로 받은 명령을 번호로 바꾸는 \`command_id\`를 완성합니다. 대문자와 소문자는 구별합니다.
+명령을 나타내는 문자열을 번호로 바꾸는 함수 \`command_id(text)\`를 완성합니다. 지금 코드는 \`==\`로 저장된 위치를 비교하므로, 내용이 같은 문자열도 다르다고 판정할 수 있습니다. **진단**을 눌러 경고를 확인한 다음 고칩니다.
 
-| 명령 | 돌려줄 값 |
+**전달받는 값**: 명령 하나를 저장한 문자열 \`text\`
+
+**반환하는 값**: 명령마다 다음 표의 번호를 반환합니다.
+
+| \`text\`의 내용 | 반환하는 값 |
 | --- | --- |
 | \`add\` | 1 |
 | \`list\` 또는 \`ls\` | 2 |
 | \`quit\` | 0 |
-| 그 밖의 글 | −1 |
+| 그 밖의 문자열 | −1 |
 
-지금 코드는 \`==\`로 비교해 모든 명령을 알아보지 못합니다. **진단**을 눌러 경고를 확인하고 고칩니다.
+**규칙**
+
+1. 문자열 전체가 같을 때만 그 명령으로 판정합니다. \`ad\`와 \`addd\`는 \`add\`가 아니므로 −1입니다.
+2. 대문자와 소문자를 구별합니다. \`Quit\`은 \`quit\`이 아니므로 −1입니다.
+
+**예**: \`command_id("ls")\`는 2, \`command_id("addd")\`는 −1을 반환합니다.
 `,
     faulty: true,
     starter: c`
 #include <stdio.h>
 
 int command_id(const char text[]) {
-    // TODO: 내용을 비교하도록 고치고, 나머지 명령도 추가합니다.
+    // TODO: 문자열의 내용을 비교하도록 고치고, list,
+    // ls, quit도 추가합니다.
     if (text == "add") {
         return 1;
     }
@@ -44,17 +54,17 @@ static int id_of(const char *text) {
     return command_id(copy);
 }
 
-TEST("명령마다 정한 번호를 돌려준다") {
+TEST("명령마다 정한 번호를 반환한다") {
     CHECK_EQ(id_of("add"), 1, "command_id(\"add\")");
     CHECK_EQ(id_of("list"), 2, "command_id(\"list\")");
     CHECK_EQ(id_of("quit"), 0, "command_id(\"quit\")");
 }
 
-TEST("ls도 list와 같다") {
+TEST("ls는 list와 같은 번호를 반환한다") {
     CHECK_EQ(id_of("ls"), 2, "command_id(\"ls\")");
 }
 
-TEST("비슷하지만 다른 글은 -1") {
+TEST("비슷하지만 다른 문자열은 -1을 반환한다") {
     CHECK_EQ(id_of("addd"), -1, "command_id(\"addd\")");
     CHECK_EQ(id_of("ad"), -1, "command_id(\"ad\")");
     CHECK_EQ(id_of("Quit"), -1, "command_id(\"Quit\")");
@@ -62,9 +72,9 @@ TEST("비슷하지만 다른 글은 -1") {
 }
 `,
     hints: [
-      "`<string.h>`를 포함하고, 두 글이 같은지 `strcmp`의 결과가 0인지로 확인합니다.",
-      "`if (strcmp(text, \"add\"))`는 다를 때 참이 됩니다. `== 0`을 빼먹지 않습니다.",
-      "`if (strcmp(text, \"list\") == 0 || strcmp(text, \"ls\") == 0) { return 2; }`처럼 두 명령을 묶습니다.",
+      "먼저 `<string.h>`를 포함합니다. 그다음 `text == \"add\"`를 `strcmp`의 반환값이 0인지 비교하는 조건으로 바꿉니다. 나머지 명령도 같은 방법으로 비교하고, 어느 명령과도 같지 않으면 마지막 줄에서 −1을 반환합니다.",
+      "`strcmp`는 두 문자열이 같을 때 0을 반환합니다. `if (strcmp(text, \"add\"))`는 다를 때 참이 되므로 `== 0`을 빠뜨리지 않습니다.",
+      "`list`와 `ls`는 반환하는 값이 같으므로 \"또는\"을 뜻하는 `||`로 묶습니다. `if (strcmp(text, \"list\") == 0 || strcmp(text, \"ls\") == 0) { return 2; }`로 작성합니다.",
     ],
     solution: c`
 #include <stdio.h>
@@ -95,24 +105,37 @@ int main(void) {
   {
     key: "ex2",
     lang: "c",
-    title: "낱말 이어 붙이기",
+    title: "단어를 쉼표로 연결하기",
     prompt: md`
-\`words\`에 든 낱말 \`n\`개를 쉼표로 이어 \`out\`에 쓰는 \`join\`을 완성합니다. \`words[i]\`는 \`i\`번째 낱말입니다.
+단어 여러 개를 쉼표로 연결해 한 문자열로 만드는 함수 \`join(out, size, words, n)\`을 완성합니다.
 
-- 결과의 예는 \`사과,배,귤\`입니다. 맨 앞과 맨 뒤에는 쉼표가 없습니다.
-- \`out\`의 크기는 \`size\`바이트입니다. 끝 표시까지 넘지 않게 씁니다.
-- 모두 들어갔으면 \`true\`, 자리가 모자라 잘렸으면 \`false\`를 돌려줍니다.
-- 낱말이 0개이면 빈 문자열을 쓰고 \`true\`를 돌려줍니다.
+**전달받는 값**
+
+- \`out\`: 결과를 저장할 배열
+- \`size\`: 배열 \`out\`의 크기(바이트). 자료형 \`size_t\`는 \`sizeof\`의 결과처럼 크기를 저장하는 부호 없는 정수입니다.
+- \`words\`: 연결할 단어들. \`const char *words[]\`는 문자열 여러 개를 전달받는 표기이고, \`words[i]\`는 \`i\`번 단어입니다. 번호는 0부터 시작합니다.
+- \`n\`: 단어의 수
+
+**반환하는 값**: 단어를 모두 저장했으면 \`true\`, 배열의 크기가 부족해 잘렸으면 \`false\`를 반환합니다.
+
+**규칙**
+
+1. 단어와 단어 사이에만 쉼표를 하나씩 저장합니다. 맨 앞과 맨 뒤에는 쉼표가 없습니다.
+2. 널 문자를 포함해 \`size\`바이트를 넘지 않게 저장합니다.
+3. 단어가 0개이면 \`out\`에 빈 문자열을 저장하고 \`true\`를 반환합니다.
+
+**예**: 단어가 \`apple\`, \`pear\`, \`fig\`이면 \`out\`에 \`apple,pear,fig\`를 저장합니다. 널 문자까지 15바이트가 필요하므로 \`size\`가 32이면 \`true\`, 8이면 \`false\`를 반환합니다.
 `,
     starter: c`
 #include <stdbool.h>
 #include <stdio.h>
 
 bool join(char out[], size_t size, const char *words[], int n) {
-    size_t used = 0;
+    size_t used = 0;    // 지금까지 저장한 길이
     out[0] = '\0';
     for (int i = 0; i < n; i++) {
-        // TODO: used 자리부터 쉼표와 낱말을 쓰고, 잘렸으면 false를 돌려줍니다.
+        // TODO: used번 원소부터 쉼표와 단어를 저장하고,
+        // 잘렸으면 false를 반환합니다.
     }
     return true;
 }
@@ -132,41 +155,41 @@ int main(void) {
     tests: c`
 #include <string.h>
 
-TEST("쉼표로 잇는다") {
+TEST("단어를 쉼표로 연결한다") {
     const char *words[] = {"apple", "pear", "fig"};
     char out[32];
-    CHECK_EQ(join(out, sizeof(out), words, 3), true, "돌려준 값");
-    CHECK_STR(out, "apple,pear,fig", "세 낱말을 이은 글");
+    CHECK_EQ(join(out, sizeof(out), words, 3), true, "단어가 세 개일 때의 반환값");
+    CHECK_STR(out, "apple,pear,fig", "단어 세 개를 연결한 문자열");
 }
 
-TEST("한 개와 0개") {
+TEST("단어가 한 개일 때와 0개일 때") {
     const char *words[] = {"fig"};
     char out[8] = "xxxx";
-    CHECK_EQ(join(out, sizeof(out), words, 1), true, "한 개일 때 돌려준 값");
-    CHECK_STR(out, "fig", "한 개일 때의 글");
-    CHECK_EQ(join(out, sizeof(out), words, 0), true, "0개일 때 돌려준 값");
-    CHECK_STR(out, "", "0개일 때의 글");
+    CHECK_EQ(join(out, sizeof(out), words, 1), true, "단어가 한 개일 때의 반환값");
+    CHECK_STR(out, "fig", "단어가 한 개일 때의 문자열");
+    CHECK_EQ(join(out, sizeof(out), words, 0), true, "단어가 0개일 때의 반환값");
+    CHECK_STR(out, "", "단어가 0개일 때의 문자열");
 }
 
-TEST("크기에 꼭 맞으면 true, 한 바이트가 모자라면 false") {
+TEST("크기가 정확히 맞으면 true, 1바이트가 부족하면 false") {
     const char *words[] = {"ab", "cd"};
     char exact[6], small[5];
-    CHECK_EQ(join(exact, sizeof(exact), words, 2), true, "\"ab,cd\"를 6바이트에 쓸 때");
-    CHECK_STR(exact, "ab,cd", "6바이트에 쓴 글");
-    CHECK_EQ(join(small, sizeof(small), words, 2), false, "\"ab,cd\"를 5바이트에 쓸 때");
+    CHECK_EQ(join(exact, sizeof(exact), words, 2), true, "\"ab,cd\"를 6바이트 배열에 저장할 때");
+    CHECK_STR(exact, "ab,cd", "6바이트 배열에 저장한 문자열");
+    CHECK_EQ(join(small, sizeof(small), words, 2), false, "\"ab,cd\"를 5바이트 배열에 저장할 때");
 }
 
-TEST("자리가 많이 모자라도 배열을 넘지 않는다") {
+TEST("크기가 많이 부족해도 배열 밖에 쓰지 않는다") {
     const char *words[] = {"strawberry", "banana", "pear", "fig"};
     char out[4];
-    CHECK_EQ(join(out, sizeof(out), words, 4), false, "4바이트에 쓸 때");
-    CHECK(strlen(out) < sizeof(out), "끝 표시가 배열 안에 있다");
+    CHECK_EQ(join(out, sizeof(out), words, 4), false, "4바이트 배열에 저장할 때");
+    CHECK(strlen(out) < sizeof(out), "널 문자가 배열 안에 있다");
 }
 `,
     hints: [
-      "한 번에 쓸 글은 첫 낱말이면 낱말만, 둘째부터는 쉼표와 낱말입니다. 쓰는 자리는 `&out[used]`, 남은 크기는 `size - used`입니다.",
-      "`snprintf`가 돌려준 길이가 남은 크기 이상이면 잘린 것입니다. `used`를 늘리기 **전에** 확인하고 바로 `false`를 돌려주어야 다음 계산이 배열을 벗어나지 않습니다.",
-      "`int need = snprintf(&out[used], size - used, \"%s%s\", i == 0 ? \"\" : \",\", words[i]); if ((size_t)need >= size - used) return false; used += need;`입니다.",
+      "반복할 때마다 저장할 내용을 먼저 정합니다. 첫 단어는 단어만, 둘째 단어부터는 쉼표와 단어를 함께 저장합니다. 저장을 시작할 위치는 `&out[used]`이고, 남은 크기는 `size - used`입니다.",
+      "`snprintf`의 반환값이 남은 크기 이상이면 문자열이 잘린 것입니다. `used`에 더하기 **전에** 확인하고 바로 `false`를 반환합니다. 먼저 더하면 다음 반복에서 `size - used`가 매우 큰 수가 되어 배열 밖에 쓸 수 있습니다.",
+      "`i == 0 ? \"\" : \",\"`는 `i`가 0이면 빈 문자열, 아니면 쉼표가 되는 식입니다. 반복문 안에 `int need = snprintf(&out[used], size - used, \"%s%s\", i == 0 ? \"\" : \",\", words[i]);`를 작성합니다. 다음 줄에서 `if ((size_t)need >= size - used) { return false; }`로 잘렸는지 확인합니다. `(size_t)need`는 `need`를 `size`, `used`와 같은 자료형으로 변환한 값입니다. 잘리지 않았으면 `used += need;`를 실행합니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -175,6 +198,7 @@ TEST("자리가 많이 모자라도 배열을 넘지 않는다") {
 bool join(char out[], size_t size, const char *words[], int n) {
     size_t used = 0;
     out[0] = '\0';
+    // 첫 단어 앞에는 쉼표 대신 빈 문자열을 쓴다
     for (int i = 0; i < n; i++) {
         int need = snprintf(&out[used], size - used, "%s%s", i == 0 ? "" : ",", words[i]);
         if ((size_t)need >= size - used) {

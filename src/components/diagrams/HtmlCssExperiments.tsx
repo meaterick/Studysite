@@ -50,7 +50,7 @@ export function UrlResolveExperiment() {
             <PresetButtons label="지금 주소의 경로" options={PAGES} value={page} onChange={setPage} />
           </div>
           <div className="basis-full">
-            <PresetButtons label="링크의 href" options={HREFS} value={href} onChange={setHref} />
+            <PresetButtons label="링크의 href 값" options={HREFS} value={href} onChange={setHref} />
           </div>
         </>
       }
@@ -83,13 +83,13 @@ export function UrlResolveExperiment() {
 // ─── 2. 이미지 후보 고르기 ──────────────────────────────────────────────
 
 const RATIOS = [1, 2, 3] as const;
-const SIZES = ["적음", "적지 않음"] as const;
+const SIZES = ["지정함", "지정 안 함"] as const;
 
 export function SrcsetExperiment() {
   const [viewport, setViewport] = useState(1280);
   const [dpr, setDpr] = useState<(typeof RATIOS)[number]>(1);
-  const [sizes, setSizes] = useState<(typeof SIZES)[number]>("적음");
-  const { shown, needed, chosen } = pickImage({ viewport, dpr, sizes: sizes === "적음" });
+  const [sizes, setSizes] = useState<(typeof SIZES)[number]>("지정함");
+  const { shown, needed, chosen } = pickImage({ viewport, dpr, sizes: sizes === "지정함" });
 
   const max = Math.max(1300, needed * 1.06);
   const x = linear(0, max, 42, 322);
@@ -107,7 +107,7 @@ export function SrcsetExperiment() {
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <Slider label="화면 폭" min={320} max={1440} step={10} value={viewport} onChange={setViewport} format={(v) => `${fmt(v)} px`} />
+            <Slider label="화면 너비" min={320} max={1440} step={10} value={viewport} onChange={setViewport} format={(v) => `${fmt(v)} px`} />
             <PresetButtons label="배율(DPR)" options={RATIOS} value={dpr} onChange={setDpr} />
             <PresetButtons label="sizes" options={SIZES} value={sizes} onChange={setSizes} />
           </ControlRow>
@@ -121,7 +121,7 @@ export function SrcsetExperiment() {
           />
         </div>
       }
-      caption={'후보는 srcset="cup-400.jpg 400w, cup-800.jpg 800w, cup-1200.jpg 1200w"이고, 적을 때의 sizes는 "(min-width: 700px) 340px, 100vw"다. 필요한 픽셀을 채우는 가장 작은 파일을 고르고, 모두 모자라면 가장 큰 파일을 고른다고 가정했다.'}
+      caption={"후보는 srcset=\"cup-400.jpg 400w, cup-800.jpg 800w, cup-1200.jpg 1200w\"의 세 파일이고, w 앞의 수는 파일의 가로 픽셀 수다. sizes를 지정할 때의 값은 \"(min-width: 700px) 340px, 100vw\"이고, 지정하지 않으면 100vw로 계산한다. 필요한 픽셀 이상인 파일 가운데 가장 작은 것을 고르고, 모두 모자라면 가장 큰 파일을 고른다고 가정했다."}
     >
       {Array.from({ length: Math.floor(max / tick) + 1 }, (_, i) => i * tick).map((t) => (
         <g key={t}>
@@ -170,7 +170,7 @@ export function FormDataExperiment() {
       title="폼이 보내는 값"
       controls={
         <>
-          <PresetButtons label="이름에 적은 글" options={USERS} value={user} onChange={setUser} />
+          <PresetButtons label="이름 칸의 입력값" options={USERS} value={user} onChange={setUser} />
           <PresetButtons label="선물 포장" options={CHECKED} value={gift} onChange={setGift} />
           <PresetButtons label="선물 포장의 value 속성" options={VALUE_ATTR} value={giftValue} onChange={setGiftValue} />
           <PresetButtons label="회원 등급에 더한 속성" options={LOCKS} value={lock} onChange={setLock} />
@@ -201,7 +201,7 @@ export function FormDataExperiment() {
         </tbody>
       </table>
       <div aria-live="polite">
-        <p className="text-xs text-ink-muted">요청에 실리는 글</p>
+        <p className="text-xs text-ink-muted">요청에 포함된 문자열</p>
         <p className="mt-1 rounded-lg bg-[var(--surface-card-2)] px-3 py-2 font-mono text-xs leading-5 text-ink [overflow-wrap:anywhere]">{formBody(fields)}</p>
       </div>
     </ExperimentPanel>
@@ -247,8 +247,8 @@ export function ContrastExperiment() {
             values={[
               ["글자색", `hsl(${hue} ${saturation}% ${lightness}%)`],
               ["대비", ratio.toFixed(2)],
-              ["본문 글자(4.5)", ratio >= 4.5 ? "넘는다" : "모자란다"],
-              ["큰 글자(3)", ratio >= 3 ? "넘는다" : "모자란다"],
+              ["본문 기준 4.5", ratio >= 4.5 ? "넘는다" : "모자란다"],
+              ["큰 글자 기준 3", ratio >= 3 ? "넘는다" : "모자란다"],
             ]}
           />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 rounded-lg border border-[var(--border-hairline)] px-4 py-3" style={{ background: background.css, color: text }}>
@@ -258,7 +258,7 @@ export function ContrastExperiment() {
           </div>
         </div>
       }
-      caption="곡선은 고른 계열의 명도를 0%에서 100%까지 바꿀 때의 대비다. 세로 눈금은 로그 눈금이다. 곡선 위의 상자는 고른 색을 실제로 칠한 것이다."
+      caption="곡선은 선택한 계열의 명도를 0%에서 100%까지 바꿀 때 글자색과 바탕의 대비다. 세로축은 같은 간격이 같은 배수를 나타내는 로그 눈금이다. 곡선 위의 상자는 선택한 색을 실제로 칠한 것이다."
     >
       {[1, 2, 3, 4.5, 7, 21].map((r) => (
         <text key={r} x="24" y={y(r) + 3.5} textAnchor="end" fontSize="9.5" fontFamily={mono} fill={inkMuted}>{r}</text>
@@ -313,11 +313,11 @@ export function CascadeExperiment() {
 
   return (
     <ExperimentPanel
-      title="두 선언 가운데 이기는 쪽"
+      title="두 선언 가운데 적용되는 쪽"
       controls={
         <>
-          <DeclarationControls name="선언 A(먼저 적음)" value={a} onChange={setA} selectors={CASCADE_SELECTORS.map((s) => s.text)} />
-          <DeclarationControls name="선언 B(나중에 적음)" value={b} onChange={setB} selectors={RULE_SELECTORS} />
+          <DeclarationControls name="선언 A(먼저 작성)" value={a} onChange={setA} selectors={CASCADE_SELECTORS.map((s) => s.text)} />
+          <DeclarationControls name="선언 B(나중에 작성)" value={b} onChange={setB} selectors={RULE_SELECTORS} />
         </>
       }
     >
@@ -339,13 +339,13 @@ export function CascadeExperiment() {
               <td className={`${cellClass} font-mono text-xs leading-5 text-ink`}>{s.a}</td>
               <td className={`${cellClass} font-mono text-xs leading-5 text-ink`}>{s.b}</td>
               <td className={`${cellClass} ${s.winner ? "font-semibold text-ink" : "text-ink-muted"}`}>
-                {s.winner === undefined ? "보지 않는다" : s.winner === null ? "같다" : `${s.winner}가 이긴다`}
+                {s.winner === undefined ? "비교하지 않는다" : s.winner === null ? "같다" : `${s.winner}가 적용된다`}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <Measurements values={[["갈린 비교", decidedBy], ["글자색", winner === "A" ? "teal(A)" : "crimson(B)"]]} />
+      <Measurements values={[["결정 기준", decidedBy], ["글자색", winner === "A" ? "teal(A)" : "crimson(B)"]]} />
     </ExperimentPanel>
   );
 }
@@ -387,13 +387,13 @@ export function StackingExperiment() {
           <Measurements
             values={[
               ["부모의 쌓임 맥락", context ? "만든다" : "만들지 않는다"],
-              ["옆 상자(2)와 비교되는 것", context ? `부모의 ${parentZ === "auto" ? 0 : parentZ}` : `자식의 ${childZ}`],
+              ["옆 상자(2)와 비교하는 값", context ? `부모의 ${parentZ === "auto" ? 0 : parentZ}` : `자식의 ${childZ}`],
               ["겹친 곳의 맨 위", top],
             ]}
           />
         </div>
       }
-      caption="세 상자 모두 position이 있다. 아래의 번호는 그려지는 순서이고, 나중에 그린 상자가 위에 보인다."
+      caption="세 상자 모두 position을 지정했고, 옆 상자의 z-index는 2다. 아래의 번호는 그려지는 순서이고, 나중에 그린 상자가 위에 보인다."
     >
       {order.map((name) => {
         const b = BOXES[name];
@@ -439,7 +439,7 @@ export function GridTracksExperiment() {
 
   return (
     <DiagramFrame
-      title="열의 수와 칸의 너비"
+      title="열의 수와 열의 너비"
       viewBox={`0 0 336 ${top + 4 * rowH + 20}`}
       {...NARROW}
       interactive
@@ -447,7 +447,7 @@ export function GridTracksExperiment() {
         <div className="space-y-3">
           <ControlRow>
             <Slider label="부모의 너비" min={240} max={1000} step={10} value={width} onChange={setWidth} format={(v) => `${fmt(v)} px`} />
-            <Slider label="칸의 최소 너비" min={120} max={300} step={10} value={min} onChange={setMin} format={(v) => `${v} px`} />
+            <Slider label="열의 최소 너비" min={120} max={300} step={10} value={min} onChange={setMin} format={(v) => `${v} px`} />
             <Slider label="간격" min={0} max={40} step={5} value={gap} onChange={setGap} format={(v) => `${v} px`} />
             <Slider label="항목의 수" min={1} max={8} step={1} value={items} onChange={setItems} format={(v) => `${v}개`} />
             <PresetButtons label="열을 만드는 방법" options={FITS} value={mode} onChange={setMode} />
@@ -455,13 +455,13 @@ export function GridTracksExperiment() {
           <Measurements
             values={[
               ["열의 수", `${columns}`],
-              ["칸의 너비", `${fmt(track, 1)} px`],
-              ["부모를 넘는 양", overflow > 0 ? `${fmt(overflow, 1)} px` : "없음"],
+              ["열의 너비", `${fmt(track, 1)} px`],
+              ["부모를 넘는 너비", overflow > 0 ? `${fmt(overflow, 1)} px` : "없음"],
             ]}
           />
         </div>
       }
-      caption="점선은 부모의 너비이고, 빈 칸은 항목이 없는 열이다. 항목은 네 줄까지만 그린다."
+      caption="점선은 부모의 너비이고, 색이 없는 셀은 항목이 없는 열이다. 항목은 네 행까지만 그린다."
     >
       <rect x={x(0)} y={top - 7} width={width * scale} height={shownRows * rowH + 7} fill="none" stroke={colors.orange} strokeWidth="1.5" strokeDasharray="5 3" />
       <text x={x(0)} y={top - 14} fontSize="10.5" fontWeight="700" fill={colors.orange}>부모 {fmt(width)} px</text>
@@ -503,7 +503,7 @@ export function EasingExperiment() {
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <PresetButtons label="시간 곡선" options={EASINGS.map((e) => e.name)} value={name} onChange={setName} />
+            <PresetButtons label="시간 함수" options={EASINGS.map((e) => e.name)} value={name} onChange={setName} />
             <Slider label="지난 시간" min={0} max={100} step={5} value={percent} onChange={setPercent} format={(v) => `${v}%`} />
           </ControlRow>
           <Measurements
@@ -514,7 +514,7 @@ export function EasingExperiment() {
           />
         </div>
       }
-      caption="위쪽은 지난 시간(가로)과 움직인 거리(세로)의 관계이고, 옅은 점선은 linear다. 아래쪽은 시간을 10%씩 끊어 찍은 상자의 자리다. 간격이 넓은 곳에서 빠르게 움직인다."
+      caption="위쪽 그래프는 지난 시간(가로)과 움직인 거리(세로)의 관계이고, 옅은 점선은 속도가 일정한 linear다. 아래쪽은 전체 시간의 10%가 지날 때마다 상자의 위치를 표시한 것이다. 간격이 넓은 구간에서 빠르게 움직인다. '같은 값의 다른 표기'는 선택한 시간 함수를 숫자 네 개로 나타낸 CSS 표기다."
     >
       {[0, 50, 100].map((v) => (
         <g key={v}>
@@ -532,8 +532,8 @@ export function EasingExperiment() {
       <line x1={x(0)} y1={y(progress * 100)} x2={x(percent)} y2={y(progress * 100)} stroke={colors.orange} strokeDasharray="4 3" />
       <circle cx={x(percent)} cy={y(progress * 100)} r="5.5" fill={colors.orange} stroke="var(--surface-card)" strokeWidth="2" />
 
-      <text x="8" y="192" fontSize="10.5" fontWeight="700" fill={inkSecondary}>10%마다 상자가 있는 자리</text>
-      <text x="328" y="192" textAnchor="end" fontSize="10.5" fontWeight="700" fill={colors.orange}>고른 시간의 자리</text>
+      <text x="8" y="192" fontSize="10.5" fontWeight="700" fill={inkSecondary}>시간 10%마다의 상자 위치</text>
+      <text x="328" y="192" textAnchor="end" fontSize="10.5" fontWeight="700" fill={colors.orange}>선택한 시간의 위치</text>
       <line x1={track(0)} y1="224" x2={track(1) + 20} y2="224" stroke={gridline} />
       {Array.from({ length: 11 }, (_, i) => (
         <rect key={i} x={track(easingProgress(points, i / 10))} y="201" width="20" height="20" rx="4" fill={colors.blue} fillOpacity="0.16" stroke={colors.blue} strokeOpacity="0.5" />

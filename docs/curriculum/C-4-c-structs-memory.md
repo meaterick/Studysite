@@ -3,21 +3,21 @@
 
 [전체 목차](README.md) · 트랙 C C 언어 · [모듈 원본](../../src/content/modules/c-structs-memory/index.ts)
 
-값을 묶어 새 자료형을 만들고, 필요한 만큼 메모리를 받아 쓰고 돌려준다.
+이름과 점수처럼 관련된 값을 하나로 묶는 자료형을 만든다. 프로그램이 실행되는 중에 필요한 크기의 메모리를 요청해 사용하고, 사용을 마치면 반납하는 방법을 배운다.
 
 ## 목표 문제
 
-입력이 몇 줄일지 모르는 목록을 받아 보관하는 프로그램이 있다. 배열을 100칸으로 잡으면 101번째 줄에서 넘치고, 100만 칸으로 잡으면 대부분의 실행에서 낭비다.
+몇 줄이 입력될지 모르는 목록을 저장하는 프로그램이 있다. 배열의 원소 수를 100개로 정하면 101번째 줄을 저장할 수 없다. 100만 개로 정하면 실행할 때마다 대부분의 공간을 쓰지 않아 메모리를 낭비한다.
 
-실행 중에 메모리를 받아 늘리면 둘 다 피할 수 있다. 대신 **얼마나 받았는지, 언제 돌려주는지**를 프로그램이 스스로 관리해야 한다. 이 모듈에서는 그 규칙과, 규칙을 어겼을 때 찾아내는 방법을 배운다.
+프로그램이 실행되는 중에 필요한 만큼 메모리를 요청하고 부족할 때 늘리면 두 문제를 모두 피할 수 있다. 대신 **얼마나 요청했는지, 언제 반납하는지**를 코드로 직접 관리해야 한다. 이 모듈에서는 메모리를 요청하고 반납하는 규칙과, 규칙을 어겼을 때 생기는 오류를 찾는 방법을 배운다.
 
 ## 학습 목표
 
-- 관련된 값을 구조체로 묶어 배열과 함수에서 다룬다.
-- malloc과 free로 필요한 만큼 메모리를 받고 한 번 해제한다.
-- 길이와 용량을 가진 늘어나는 배열을 만든다.
-- 연결 리스트에 넣고, 훑고, 지운다.
-- 오류 메시지를 읽어 메모리 오류의 종류와 원인을 찾는다.
+- 관련된 값을 구조체로 묶고, 구조체를 배열에 저장하거나 함수에 전달한다.
+- malloc으로 필요한 크기의 메모리를 할당받고, 사용을 마치면 free로 한 번만 해제한다.
+- 저장된 원소 수(길이)와 저장할 수 있는 원소 수(용량)를 관리하며 크기가 늘어나는 배열을 만든다.
+- 각 값에 다음 값의 주소를 함께 저장하는 연결 리스트를 만들고, 값을 추가하고, 차례로 읽고, 삭제한다.
+- 오류 메시지를 읽고 메모리 오류의 종류와 원인을 찾는다.
 
 ## 완료 점검
 
@@ -27,12 +27,12 @@
 
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
-| 1 | [구조체](#lesson-c-structs) | 핵심 | 40분 | — |
-| 2 | [실행 중에 메모리 받기](#lesson-c-malloc-free) | 핵심 | 40분 | — |
-| 3 | [늘어나는 배열](#lesson-c-dynamic-array) | 핵심 | 40분 | — |
-| 4 | [연결 리스트](#lesson-c-linked-list) | 핵심 | 35분 | — |
-| 5 | [메모리 오류 찾기](#lesson-c-memory-errors) | 핵심 | 35분 | — |
-| 6 | [열거형과 공용체](#lesson-c-enum-union) | 보충 | 35분 | — |
+| 1 | [구조체](#lesson-c-structs) | 핵심 | 50분 | — |
+| 2 | [실행 중에 메모리 받기](#lesson-c-malloc-free) | 핵심 | 45분 | — |
+| 3 | [늘어나는 배열](#lesson-c-dynamic-array) | 핵심 | 45분 | — |
+| 4 | [연결 리스트](#lesson-c-linked-list) | 핵심 | 45분 | — |
+| 5 | [메모리 오류 찾기](#lesson-c-memory-errors) | 핵심 | 45분 | — |
+| 6 | [열거형과 공용체](#lesson-c-enum-union) | 보충 | 45분 | — |
 
 ## 핵심 레슨
 
@@ -40,164 +40,166 @@
 
 ### 1. 구조체
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/c-structs-memory/c-structs.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-structs.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/c-structs-memory/c-structs.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-structs.ts)
 
-**학습 목표:** 관련된 값을 구조체로 묶어 배열과 함수에서 다루고, 멤버의 순서가 크기에 주는 영향을 설명한다.
+**학습 목표:** 이름과 가격처럼 관련된 값을 구조체로 묶어 배열에 저장하고 함수에 전달하며, 값을 선언한 순서에 따라 구조체의 크기가 달라지는 이유를 설명한다.
 
-**쓰이는 곳:** 상품의 이름, 가격, 개수를 배열 세 개에 따로 담으면 하나만 옮겨도 짝이 어긋난다. 구조체는 함께 다닐 값을 하나로 묶는다. 연결 리스트나 해시 테이블도 구조체로 만든다.
+**쓰이는 곳:** 상품 100개의 이름, 가격, 개수를 배열 세 개에 나누어 저장하면 상품의 순서를 바꿀 때마다 세 배열을 모두 똑같이 바꾸어야 한다. 하나라도 빠뜨리면 우유의 이름과 빵의 가격이 같은 번호에 놓여 금액을 잘못 계산한다. 구조체를 사용하면 한 상품의 이름, 가격, 개수를 하나로 묶어 한 번에 복사하고 옮길 수 있다. 회원, 주문, 날짜처럼 여러 값으로 이루어진 대상을 다룰 때도 구조체를 사용한다.
 
-**본문 절:** 함께 다닐 값을 묶는다 · 포인터로 넘기면 원래 구조체를 다룬다 · 멤버 사이의 빈자리
+**본문 절:** 관련된 값을 하나로 묶는다 · 구조체의 주소를 함수에 전달한다 · 멤버 사이에 추가되는 바이트
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3 · 그림 1
 
 **실습**
 
-- `ex1` 장바구니 다루기 (C)
+- `ex1` 장바구니의 할인과 합계 계산하기 (C)
 - `ex2` 기록에서 가장 빠른 사람 찾기 (C)
 
-**브라우저 실험 · 멤버의 순서와 빈자리**
+**브라우저 실험 · 멤버의 순서와 채움 바이트**
 
-1. 멤버를 **뒤섞인 순서**로 두고, 빈 바이트가 어디에 몇 개 생기는지 적으십시오.
-2. **큰 것부터** 놓는 순서로 바꾸어 전체 크기를 비교하십시오.
-3. 두 순서에서 `count`가 놓인 자리가 4의 배수인지 확인하십시오.
+1. 멤버를 **뒤섞인 순서**로 두고, 채움 바이트(사용하지 않는 빈 바이트)가 어디에 몇 개 생기는지 적으십시오.
+2. **큰 것부터** 놓는 순서로 바꾸고, 전체 크기가 몇 바이트 줄어드는지 비교하십시오.
+3. 두 순서에서 `count`가 놓인 위치가 모두 4의 배수인지 확인하십시오.
 
 **서술형**
 
-- `d1` 상품 100개의 이름·가격·개수를 배열 세 개에 나누어 담는 방법과 구조체 배열 하나에 담는 방법을, 가격순으로 정렬하는 상황에서 비교해 설명하라.
+- `d1` 상품 100개의 이름, 가격, 개수를 저장하고 가격순으로 정렬하려고 한다. 세 값을 배열 세 개에 나누어 저장하는 방법과 구조체 배열 하나에 저장하는 방법을 비교하라. 두 상품의 위치를 맞바꿀 때 각각 무엇을 옮겨야 하는지, 상품에 제조사를 추가하면 정렬 코드를 고쳐야 하는지 설명하라.
 
 **참고 자료**
 
-- [Microsoft Learn · 구조체 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/structure-declarations) — 구조체의 정의와 이름
-- [Microsoft Learn · 구조체의 저장과 정렬](https://learn.microsoft.com/ko-kr/cpp/c-language/storage-and-alignment-of-structures) — 멤버 사이에 빈자리를 넣는 규칙
-- [Beej's Guide to C Programming · Structs (영문)](https://beej.us/guide/bgc/html/split/structs.html) — 구조체를 함수에 넘기기 (영문)
+- [Microsoft Learn · 구조체 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/structure-declarations) — 구조체를 정의하고 이름을 붙이는 문법
+- [Microsoft Learn · 구조체의 저장과 정렬](https://learn.microsoft.com/ko-kr/cpp/c-language/storage-and-alignment-of-structures) — 멤버 사이에 채움 바이트를 추가하는 규칙
+- [Beej's Guide to C Programming · Structs (영문)](https://beej.us/guide/bgc/html/split/structs.html) — 구조체를 함수에 전달하는 방법 (영문)
 
 <a id="lesson-c-malloc-free"></a>
 
 ### 2. 실행 중에 메모리 받기
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/c-structs-memory/c-malloc-free.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-malloc-free.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/c-structs-memory/c-malloc-free.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-malloc-free.ts)
 
-**학습 목표:** malloc으로 필요한 만큼 메모리를 받아 확인하고 쓰며, 다 쓴 뒤 정확히 한 번 해제한다.
+**학습 목표:** malloc으로 필요한 바이트 수만큼 메모리를 할당받고, 할당에 실패했는지 확인한 뒤 배열처럼 사용한다. 사용을 마친 메모리는 free로 한 번만 해제한다.
 
-**쓰이는 곳:** 파일의 크기나 입력의 개수는 실행해 보아야 안다. 배열을 크게 잡아 두면 낭비이고 작게 잡으면 넘친다. 실행 중에 필요한 만큼 받으면 둘 다 피할 수 있지만, 돌려주는 일은 프로그램을 쓰는 사람의 몫이 된다.
+**쓰이는 곳:** 입력이 몇 개일지, 파일이 얼마나 클지는 프로그램을 실행해야 알 수 있다. 배열을 크게 선언하면 메모리를 낭비하고, 작게 선언하면 값을 모두 저장할 수 없다. 실행 중에 필요한 크기만큼 메모리를 요청하면 두 문제를 모두 피할 수 있다. 대신 사용을 마친 메모리를 반납하는 코드도 직접 작성해야 한다.
 
-**본문 절:** 필요한 만큼 받고 돌려준다 · 변수가 놓이는 곳 · 누가 해제할지 정한다 · 돌려주지 않으면
+**본문 절:** 실행 중에 메모리를 요청한다 · 할당부터 해제까지의 네 단계 · 할당받은 메모리는 함수가 끝나도 남는다 · 해제할 책임을 정한다 · 해제하지 않으면 메모리 누수가 생긴다
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3 · 그림 1
 
 **실습**
 
-- `ex1` 글을 여러 번 이어 새로 만들기 (C)
-- `ex2` 맞는 것만 담을 만큼 받기 (C)
+- `ex1` 문자열을 반복해 새 문자열 만들기 (C)
+- `ex2` 조건에 맞는 값만 새 배열에 저장하기 (C)
 
 **서술형**
 
-- `d1` 지역 배열 `char buffer[100];`을 돌려주는 함수와 `malloc(100)`으로 받은 메모리를 돌려주는 함수를 비교하라. 각각 쓸 수 있는지와 호출한 쪽이 할 일을 쓰라.
+- `d1` 두 함수가 있다. 하나는 지역 배열 `char buffer[100];`의 주소를 반환하고, 다른 하나는 `malloc(100)`으로 할당받은 메모리의 주소를 반환한다. 함수가 끝난 뒤 각 주소의 메모리를 사용할 수 있는지 이유와 함께 설명하고, 사용할 수 있는 경우 호출한 쪽이 해야 할 일을 쓰라.
 
 **참고 자료**
 
-- [Microsoft Learn · malloc](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/reference/malloc) — 돌려주는 값과 실패했을 때의 동작
+- [Microsoft Learn · malloc](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/reference/malloc) — 반환값과 할당에 실패했을 때의 동작
 - [Microsoft Learn · free](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/reference/free) — 해제할 수 있는 주소와 주의할 점
-- [Beej's Guide to C Programming · Manual Memory Allocation (영문)](https://beej.us/guide/bgc/html/split/manual-memory-allocation.html) — 메모리를 받고 돌려주는 방법 (영문)
+- [Beej's Guide to C Programming · Manual Memory Allocation (영문)](https://beej.us/guide/bgc/html/split/manual-memory-allocation.html) — 메모리를 할당받고 해제하는 방법 (영문)
 
 <a id="lesson-c-dynamic-array"></a>
 
 ### 3. 늘어나는 배열
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/c-structs-memory/c-dynamic-array.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-dynamic-array.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/c-structs-memory/c-dynamic-array.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-dynamic-array.ts)
 
-**학습 목표:** 길이와 용량을 가진 배열을 만들어 모자랄 때 두 배로 늘리고, 두 배로 늘리는 까닭을 복사 횟수로 설명한다.
+**학습 목표:** 길이와 용량을 저장하는 배열을 만들어 공간이 부족할 때 용량을 두 배로 늘리고, 두 배로 늘리는 이유를 복사 횟수로 설명한다.
 
-**쓰이는 곳:** 입력이 몇 개일지 모를 때 가장 많이 쓰는 자료구조다. Python의 리스트와 Java의 ArrayList도 안에서 이 방식으로 동작한다.
+**쓰이는 곳:** 사용자가 입력을 끝낼 때까지 값을 읽는 프로그램은 값이 몇 개인지 미리 알 수 없다. 배열을 작게 만들면 값을 다 저장하지 못하고, 크게 만들면 메모리를 낭비한다. 이 레슨에서는 공간이 부족할 때마다 크기를 늘리는 배열을 만든다. 다른 프로그래밍 언어인 Python과 Java가 기본으로 제공하는 목록도 내부에서 같은 방법을 사용한다.
 
-**본문 절:** 길이와 용량을 따로 센다 · 왜 두 배인가 · 옮겨 간 뒤에는 옛 주소를 쓸 수 없다
+**본문 절:** 값의 개수를 미리 알 수 없을 때 · 길이와 용량 · 메모리의 크기를 바꾸는 realloc · 맨 뒤에 값을 추가하는 함수 · 용량을 두 배로 늘리는 이유 · 재할당한 뒤에는 이전 주소를 사용할 수 없다
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 2 · 그림 1
 
 **실습**
 
-- `ex1` 늘어나는 목록 만들기 (C)
-- `ex2` 가운데에 넣고 빼기 (C)
+- `ex1` 맨 뒤에 추가하고 해제하기 (C)
+- `ex2` 중간 위치에 추가하고 삭제하기 (C)
 
 **브라우저 실험 · 늘리는 방법에 따른 복사 횟수**
 
-1. 넣은 값의 수를 500으로 두고 세 방법이 옮긴 값의 수를 적으십시오.
-2. 1,000으로 늘려 각 방법이 옮긴 값의 수가 몇 배가 되는지 비교하십시오.
-3. **두 배씩**에서 쓰지 않는 칸이 가장 많은 개수를 찾으십시오.
+옮긴 값의 수는 본문에서 배운 복사 횟수입니다.
+
+1. 넣은 값의 수를 500으로 두고, 세 방법에서 옮긴 값의 수를 기록하십시오.
+2. 넣은 값의 수를 1,000으로 늘려, 옮긴 값의 수가 방법마다 몇 배가 되는지 비교하십시오.
+3. **두 배씩**의 남은 용량이 가장 클 때의 넣은 값의 수를 찾으십시오. 남은 용량은 할당받았지만 아직 값을 저장하지 않은 공간입니다.
 
 **서술형**
 
-- `d1` 늘어나는 배열을 매번 100칸씩 늘리는 방법과 두 배씩 늘리는 방법을, 100만 개를 넣을 때의 복사 횟수로 비교하고 두 배씩 늘리는 방법의 단점을 쓰라.
+- `d1` 늘어나는 배열에 값 100만 개를 하나씩 추가한다. 용량을 매번 100씩 늘리는 방법과 두 배씩 늘리는 방법의 복사 횟수를 비교하고, 두 배씩 늘리는 방법의 단점을 서술하라.
 
 **참고 자료**
 
-- [Microsoft Learn · realloc](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/reference/realloc) — 자리를 옮기는 경우와 실패했을 때의 동작
+- [Microsoft Learn · realloc](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/reference/realloc) — 메모리의 위치가 바뀌는 경우와 실패했을 때의 동작
 - [Open Data Structures (영문)](https://opendatastructures.org/) — 배열로 만든 목록의 복사 횟수를 계산하는 무료 교재 (영문)
-- [Beej's Guide to C Programming · Manual Memory Allocation (영문)](https://beej.us/guide/bgc/html/split/manual-memory-allocation.html) — realloc으로 줄 단위 입력을 읽는 예 (영문)
+- [Beej's Guide to C Programming · Manual Memory Allocation (영문)](https://beej.us/guide/bgc/html/split/manual-memory-allocation.html) — realloc으로 길이를 모르는 한 줄을 읽는 예 (영문)
 
 <a id="lesson-c-linked-list"></a>
 
 ### 4. 연결 리스트
 
-핵심 · 35분 · [본문 원본](../../src/content/modules/c-structs-memory/c-linked-list.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-linked-list.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/c-structs-memory/c-linked-list.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-linked-list.ts)
 
-**학습 목표:** 다음 노드의 주소를 담은 구조체를 이어 넣고, 훑고, 지우며, 배열과 비교해 언제 쓸지 고른다.
+**학습 목표:** 값과 다음 원소의 주소를 함께 저장하는 구조체로 연결 리스트를 만든다. 원소를 추가하고, 차례로 읽고, 삭제하며, 배열과 연결 리스트 가운데 상황에 맞는 것을 선택한다.
 
-**쓰이는 곳:** 앞에 값을 하나 넣으려고 배열은 모든 값을 한 칸씩 민다. 연결 리스트는 주소 두 개만 바꾼다. 해시 테이블, 운영체제의 대기열, 파일 시스템이 모두 이 구조를 쓴다.
+**쓰이는 곳:** 배열은 값을 메모리에 연속으로 저장하므로, 맨 앞에 값을 하나 추가하려면 저장된 값을 모두 한 자리씩 뒤로 옮겨야 한다. 값이 10만 개이면 10만 번 옮긴다. 값마다 다음 값의 주소를 함께 저장하면, 저장된 값을 옮기지 않고 주소 두 개만 바꾸어 추가할 수 있다. 목록의 앞이나 가운데에서 추가와 삭제가 잦은 프로그램에 이 방법을 쓴다.
 
-**본문 절:** 다음을 가리키는 구조체 · 순서가 중요하다 · 가운데를 지울 때 · 배열과 비교한다
+**본문 절:** 값과 다음 원소의 주소를 함께 저장한다 · 새 노드를 맨 앞에 삽입한다 · 첫 노드부터 차례로 읽는다 · 주소를 바꾸는 순서를 지킨다 · 가운데 노드를 삭제한다 · 배열과 연결 리스트 가운데 선택한다
 
 **구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 1 · 그림 1
 
 **실습**
 
-- `ex1` 넣고, 세고, 해제하기 (C)
-- `ex2` 순서를 지켜 넣기 (C)
+- `ex1` 삽입하고, 개수를 세고, 해제하기 (C)
+- `ex2` 크기 순서에 맞는 위치에 삽입하기 (C)
 
 **브라우저 실험 · 연결을 바꾸는 순서**
 
-1. **맨 앞에 넣기**를 한 단계씩 실행하며 `next`와 `head`가 가리키는 곳을 따라가십시오.
-2. **맨 앞에 넣기(순서가 틀림)**를 실행해 나머지 노드에 닿을 수 없게 되는 줄을 찾으십시오.
-3. **가운데 지우기**의 두 가지를 비교해, 틀린 순서에서 어느 줄이 해제한 메모리를 읽는지 찾으십시오.
+1. **맨 앞에 삽입**을 한 단계씩 실행하면서 `next`와 `head`가 어느 노드를 가리키는지 확인하십시오.
+2. **맨 앞에 삽입(순서가 틀림)**을 실행해, 원래 첫 노드의 주소가 어디에도 남지 않게 되는 줄을 찾으십시오.
+3. **가운데 삭제**의 두 가지를 비교해, 틀린 순서에서 어느 줄이 해제한 메모리를 읽는지 찾으십시오.
 
 **서술형**
 
-- `d1` 연결 리스트를 모두 해제하는 반복을 쓰고, 다음 주소를 따로 적어 두는 까닭을 설명하라.
+- `d1` 연결 리스트의 첫 노드 주소가 `head`에 저장되어 있다. 모든 노드를 해제하는 반복문을 작성하고, 노드를 해제하기 전에 다음 노드의 주소를 별도의 변수에 저장해야 하는 이유를 설명하라.
 
 **참고 자료**
 
 - [Open Data Structures (영문)](https://opendatastructures.org/) — 연결 리스트의 연산과 비용을 다루는 무료 교재 (영문)
-- [Beej's Guide to C Programming · Structs II (영문)](https://beej.us/guide/bgc/html/split/structs-ii-more-fun-with-structs.html) — 자기 자신을 가리키는 구조체 (영문)
+- [Beej's Guide to C Programming · Structs II (영문)](https://beej.us/guide/bgc/html/split/structs-ii-more-fun-with-structs.html) — 같은 형식의 구조체를 가리키는 멤버를 설명하는 부분 (영문)
 - [MIT OCW · Practical Programming in C (영문)](https://ocw.mit.edu/courses/6-087-practical-programming-in-c-january-iap-2010/) — 연결 리스트와 트리를 다루는 공개 강의 (영문)
 
 <a id="lesson-c-memory-errors"></a>
 
 ### 5. 메모리 오류 찾기
 
-핵심 · 35분 · [본문 원본](../../src/content/modules/c-structs-memory/c-memory-errors.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-memory-errors.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/c-structs-memory/c-memory-errors.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-memory-errors.ts)
 
-**학습 목표:** 오류 메시지에서 할당·해제·사용한 줄을 읽어 메모리 오류의 종류를 가려내고, 원인이 되는 줄을 고친다.
+**학습 목표:** 오류 메시지에서 할당한 줄, 해제한 줄, 사용한 줄을 찾아 메모리 오류의 종류를 판단하고, 원인이 되는 줄을 고친다.
 
-**쓰이는 곳:** 메모리 오류는 실수한 줄이 아니라 한참 뒤의 엉뚱한 줄에서 드러나곤 한다. 큰 프로그램의 심각한 보안 결함 가운데 많은 수가 이 오류에서 나온다. 종류를 알면 어디를 봐야 할지 빨리 정할 수 있다.
+**쓰이는 곳:** 메모리를 잘못 사용한 프로그램은 실수한 줄에서 바로 멈추지 않는 경우가 많다. 한참 뒤의 다른 줄에서 틀린 값을 출력하거나 갑자기 종료된다. 큰 프로그램의 심각한 보안 결함 가운데 많은 수도 이런 실수에서 생긴다. 실수의 종류와 오류 메시지를 읽는 방법을 알면 원인이 되는 줄을 빨리 찾을 수 있다.
 
-**본문 절:** 다섯 가지 오류 · 메시지에서 세 줄을 찾는다 · 빠져나가는 길마다 확인한다 · 검사 도구를 켠다
+**본문 절:** 다섯 가지 메모리 오류 · 해제한 뒤에도 남아 있는 주소 · 오류 메시지에서 세 줄 찾기 · 모든 return에서 해제했는지 확인하기 · 메모리 오류 검사 도구
 
-**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 2
+**구성:** 확인 문제 5 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3
 
 **실습**
 
-- `ex1` 목록 복사하기의 오류 세 개 (C)
-- `ex2` 바뀌는 이름표 고치기 (C)
+- `ex1` 단어 목록을 복사하는 코드의 메모리 오류 고치기 (C)
+- `ex2` 이름을 바꾸는 함수의 메모리 오류 고치기 (C)
 
 **서술형**
 
-- `d1` “12번째 줄: 이미 해제한 메모리를 읽으려고 했습니다. 5번째 줄에서 할당한 16바이트이고 9번째 줄에서 해제했습니다.”라는 메시지를 보고 확인할 줄과 순서를 쓰라.
+- `d1` 프로그램을 실행했더니 “12번째 줄: 이미 해제한 메모리를 읽으려고 했습니다. 5번째 줄에서 할당한 16바이트이고 9번째 줄에서 해제했습니다.”라는 메시지가 나왔다. 원인을 찾으려면 어느 줄을 어떤 순서로 보아야 하는지, 각 줄에서 무엇을 확인하는지 쓰라.
 
 **참고 자료**
 
 - [AddressSanitizer · Clang documentation (영문)](https://clang.llvm.org/docs/AddressSanitizer.html) — 찾을 수 있는 오류의 목록과 켜는 방법 (영문)
 - [The Valgrind Quick Start Guide (영문)](https://valgrind.org/docs/manual/quick-start.html) — 메시지를 읽는 방법 (영문)
-- [SEI CERT · MEM30-C (영문)](https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory) — 해제한 메모리를 쓰지 않는 규칙과 예 (영문)
+- [SEI CERT · MEM30-C (영문)](https://wiki.sei.cmu.edu/confluence/display/c/MEM30-C.+Do+not+access+freed+memory) — 해제한 메모리를 사용하지 않아야 한다는 규칙과 코드 예 (영문)
 
 ## 보충 레슨
 
@@ -205,35 +207,35 @@
 
 ### 6. 열거형과 공용체
 
-보충 · 35분 · [본문 원본](../../src/content/modules/c-structs-memory/c-enum-union.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-enum-union.ts)
+보충 · 45분 · [본문 원본](../../src/content/modules/c-structs-memory/c-enum-union.ts) · [실습 원본](../../src/content/modules/c-structs-memory/labs/c-enum-union.ts)
 
-**학습 목표:** 정해진 몇 가지 값을 열거형으로 이름 짓고, 여러 자료형 가운데 하나를 담는 값을 종류 표시와 공용체로 만든다.
+**학습 목표:** 정해진 몇 가지 값에 열거형으로 이름을 붙이고, 여러 자료형 가운데 하나를 저장하는 값을 종류 표시와 공용체로 만든다.
 
-**쓰이는 곳:** 신호등의 상태를 0, 1, 2로 적으면 코드를 읽을 때마다 뜻을 떠올려야 한다. 표의 한 칸에 숫자나 글이 들어가는 프로그램에서는 지금 무엇이 들었는지도 함께 적어 두어야 한다. 앞의 문제는 열거형으로, 뒤의 문제는 공용체로 푼다.
+**쓰이는 곳:** 신호등의 상태를 0, 1, 2로 저장하면 코드를 읽을 때마다 각 수가 무엇을 뜻하는지 확인해야 한다. 또 표의 셀 하나에 숫자나 문자열이 저장되는 프로그램은 지금 저장된 값이 어느 쪽인지도 함께 기록해야 한다. 이 레슨에서는 정해진 수에 이름을 붙이는 방법과, 종류가 다른 값을 저장하면서 그 종류를 기록하는 방법을 배운다.
 
-**본문 절:** 정해진 값에 이름을 붙인다 · 여러 자료형 가운데 하나를 담는다
+**본문 절:** 정해진 값에 이름을 붙인다 · 처리하지 않은 값을 경고로 확인한다 · 여러 자료형 가운데 하나를 저장한다 · 저장한 값의 종류를 함께 기록한다 · 구조체와 공용체를 비교한다
 
 **구성:** 확인 문제 4 · 출력 예측 1 · 서술형 1 · 실습 2 · 코드 셀 3
 
 **실습**
 
-- `ex1` 문의 상태 바꾸기 (C)
-- `ex2` 숫자나 글을 담는 칸 (C)
+- `ex1` 문의 다음 상태 구하기 (C)
+- `ex2` 정수나 문자열을 저장하는 셀 (C)
 
 **서술형**
 
-- `d1` 공용체를 종류 표시 없이 쓰면 생기는 문제를 설명하고, 종류를 바꿀 때 함께 해야 할 일을 쓰라.
+- `d1` 정수나 문자열 가운데 하나를 저장하는 공용체가 있다. ① 저장한 값의 종류를 함께 기록하지 않으면 생기는 문제, ② 값을 읽기 전에 할 일, ③ 저장하는 값의 종류를 바꿀 때 할 일을 차례로 쓰라.
 
 **참고 자료**
 
-- [Microsoft Learn · C 열거형 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/c-enumeration-declarations) — 값이 정해지는 규칙
-- [Microsoft Learn · 공용 구조체 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/union-declarations) — 멤버가 자리를 함께 쓰는 자료형
-- [Beej's Guide to C Programming · Enumerated Types (영문)](https://beej.us/guide/bgc/html/split/enumerated-types-enum.html) — 열거형의 이름과 값 (영문)
+- [Microsoft Learn · C 열거형 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/c-enumeration-declarations) — 열거형의 문법과 값이 정해지는 규칙
+- [Microsoft Learn · 공용 구조체 선언](https://learn.microsoft.com/ko-kr/cpp/c-language/union-declarations) — 공용체를 선언하는 문법(이 문서는 공용체를 공용 구조체라고 쓴다)
+- [Beej's Guide to C Programming · Enumerated Types (영문)](https://beej.us/guide/bgc/html/split/enumerated-types-enum.html) — 열거형을 선언하는 방법과 값의 규칙 (영문)
 
 ## 백지 복습
 
-1. 구조체 변수와 구조체의 주소에서 멤버를 읽는 두 가지 방법을 쓰라.
-2. malloc으로 int n개를 받는 문장부터 해제까지의 네 단계를 순서대로 쓰라.
-3. 배열을 한 칸씩 늘릴 때와 두 배씩 늘릴 때의 복사 횟수를 비교하라.
-4. 연결 리스트의 가운데 노드를 지우는 순서와, 순서를 바꾸면 생기는 오류를 쓰라.
-5. 메모리 오류 다섯 가지의 이름을 쓰고 각각을 막는 습관을 하나씩 적으라.
+1. 구조체 변수에서 멤버를 읽는 방법과 구조체를 가리키는 포인터에서 멤버를 읽는 방법을 각각 쓰라.
+2. malloc으로 int n개를 저장할 메모리를 할당받는 문장부터 해제하는 문장까지 네 단계를 순서대로 쓰라.
+3. 배열의 용량을 1개씩 늘릴 때와 두 배씩 늘릴 때, 기존 원소를 복사하는 횟수를 비교하라.
+4. 연결 리스트의 중간에 있는 노드를 삭제하는 순서를 쓰고, 순서를 바꾸면 어떤 오류가 생기는지 설명하라.
+5. 메모리 오류 다섯 가지의 이름을 쓰고, 각 오류를 예방하는 방법을 하나씩 쓰라.

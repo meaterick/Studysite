@@ -39,6 +39,8 @@ const LANG_LABEL: Record<string, string> = {
 
 /** 여러 칸을 띄워 줄을 맞춘 글(표, 배열)인지 본다. */
 const ALIGNED = /\S {2,}\S/;
+/** 컴파일러가 바로 윗줄 코드의 어느 위치인지 나타낸 줄(예: "~~   ^~~~") */
+const CARET = /^\s*[~^][~^\s]*$/;
 
 export default function CodeBlock({
   lang,
@@ -61,7 +63,10 @@ export default function CodeBlock({
   const lines = highlightCode(code, lang);
   const showLineNumbers = lines.length > 3;
   // 문장으로 된 출력은 폭에 맞춰 줄을 바꾼다. 줄을 맞춘 출력은 모양이 무너지므로 코드처럼 옆으로 넘겨 본다.
-  const wrap = lang === "output" && !ALIGNED.test(code);
+  // 컴파일러의 메시지에서 코드와 그 아래의 위치 표시도 줄을 바꾸지 않는다.
+  const rows = code.split("\n");
+  const quoted = rows.map((row, i) => CARET.test(row) || CARET.test(rows[i + 1] ?? ""));
+  const wrap = lang === "output" && !rows.some((row, i) => !quoted[i] && ALIGNED.test(row));
   const body = (
     <pre className="overflow-x-auto py-4 text-[13px] leading-[1.7]">
       <code className="block font-mono text-ink">
@@ -72,7 +77,7 @@ export default function CodeBlock({
                 {i + 1}
               </span>
             )}
-            <span className={wrap ? "min-w-0 whitespace-pre-wrap break-keep break-words" : "whitespace-pre"}>
+            <span className={wrap && !quoted[i] ? "min-w-0 whitespace-pre-wrap break-keep break-words" : "whitespace-pre"}>
               {tokens.length === 0
                 ? "\u200b"
                 : tokens.map((t, j) => (

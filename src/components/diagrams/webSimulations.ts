@@ -174,12 +174,12 @@ export function eventLoopSteps(program: LoopOp[]): LoopStep[] {
         record(op.line, name, "출력한다.");
       } else if (op.kind === "task") {
         tasks.push(op);
-        record(op.line, name, "콜백을 태스크 큐에 넣고 다음 줄로 간다.");
+        record(op.line, name, "나중에 실행할 콜백을 태스크 큐에 추가한다.");
       } else if (op.kind === "micro") {
         micro.push(op);
-        record(op.line, name, "이어질 코드를 마이크로태스크 큐에 넣고 다음 줄로 간다.");
+        record(op.line, name, "나중에 이어서 실행할 코드를 마이크로태스크 큐에 추가한다.");
       } else {
-        record(op.line, name, `${op.text}을(를) 부른다.`);
+        record(op.line, name, `${op.text} 함수를 호출한다.`);
         run(op.body ?? [], op.text);
       }
     }
@@ -187,7 +187,7 @@ export function eventLoopSteps(program: LoopOp[]): LoopStep[] {
   const drain = () => {
     while (micro.length > 0) {
       const next = micro.shift()!;
-      record(null, next.text, "콜 스택이 비었으므로 마이크로태스크를 꺼낸다. 하나도 남지 않을 때까지 되풀이한다.");
+      record(null, next.text, "호출 스택이 비었으므로 마이크로태스크를 하나 꺼내 실행한다. 큐가 빌 때까지 반복한다.");
       run(next.body ?? [], next.text);
     }
   };
@@ -196,28 +196,28 @@ export function eventLoopSteps(program: LoopOp[]): LoopStep[] {
   drain();
   while (tasks.length > 0) {
     const next = tasks.shift()!;
-    record(null, next.text, "마이크로태스크가 없으므로 태스크를 하나 꺼낸다.");
+    record(null, next.text, "마이크로태스크가 없으므로 태스크를 하나 꺼내 실행한다.");
     run(next.body ?? [], next.text);
     drain();
   }
-  record(null, "", "큐가 모두 비었다. 새 이벤트를 기다린다.");
+  record(null, "", "두 큐가 모두 비었다. 새 이벤트가 발생할 때까지 대기한다.");
   return steps;
 }
 
 export const LOOP_PROGRAMS = {
-  "타이머와 약속": {
+  "타이머와 then": {
     code: `console.log("1 시작");
 setTimeout(() => {
   console.log("2 타이머");
 }, 0);
 Promise.resolve().then(() => {
-  console.log("3 약속");
+  console.log("3 then");
 });
 console.log("4 끝");`,
     ops: [
       { line: 0, kind: "log", text: "1 시작" },
       { line: 1, kind: "task", text: "타이머 콜백", body: [{ line: 2, kind: "log", text: "2 타이머" }] },
-      { line: 4, kind: "micro", text: "then 콜백", body: [{ line: 5, kind: "log", text: "3 약속" }] },
+      { line: 4, kind: "micro", text: "then 콜백", body: [{ line: 5, kind: "log", text: "3 then" }] },
       { line: 7, kind: "log", text: "4 끝" },
     ],
   },
@@ -230,24 +230,24 @@ console.log("4 끝");`,
 load();
 console.log("C 다음 줄");`,
     ops: [
-      { line: 5, kind: "call", text: "load()", body: [{ line: 1, kind: "log", text: "A 요청" }, { line: 2, kind: "micro", text: "load()의 나머지", body: [{ line: 3, kind: "log", text: "B 응답" }] }] },
+      { line: 5, kind: "call", text: "load()", body: [{ line: 1, kind: "log", text: "A 요청" }, { line: 2, kind: "micro", text: "load()의 남은 코드", body: [{ line: 3, kind: "log", text: "B 응답" }] }] },
       { line: 6, kind: "log", text: "C 다음 줄" },
     ],
   },
-  "안쪽에서 또 예약": {
+  "콜백 안에서 예약": {
     code: `setTimeout(() => {
   console.log("타이머 1");
-  Promise.resolve().then(() => console.log("약속 1"));
+  Promise.resolve().then(() => console.log("then 1"));
 }, 0);
 setTimeout(() => console.log("타이머 2"), 0);
 Promise.resolve().then(() => {
-  console.log("약속 2");
+  console.log("then 2");
   setTimeout(() => console.log("타이머 3"), 0);
 });`,
     ops: [
-      { line: 0, kind: "task", text: "타이머 1 콜백", body: [{ line: 1, kind: "log", text: "타이머 1" }, { line: 2, kind: "micro", text: "약속 1 콜백", body: [{ line: 2, kind: "log", text: "약속 1" }] }] },
+      { line: 0, kind: "task", text: "타이머 1 콜백", body: [{ line: 1, kind: "log", text: "타이머 1" }, { line: 2, kind: "micro", text: "then 1 콜백", body: [{ line: 2, kind: "log", text: "then 1" }] }] },
       { line: 4, kind: "task", text: "타이머 2 콜백", body: [{ line: 4, kind: "log", text: "타이머 2" }] },
-      { line: 5, kind: "micro", text: "약속 2 콜백", body: [{ line: 6, kind: "log", text: "약속 2" }, { line: 7, kind: "task", text: "타이머 3 콜백", body: [{ line: 7, kind: "log", text: "타이머 3" }] }] },
+      { line: 5, kind: "micro", text: "then 2 콜백", body: [{ line: 6, kind: "log", text: "then 2" }, { line: 7, kind: "task", text: "타이머 3 콜백", body: [{ line: 7, kind: "log", text: "타이머 3" }] }] },
     ],
   },
 } satisfies Record<string, { code: string; ops: LoopOp[] }>;
@@ -314,9 +314,9 @@ export function diffByKey(prev: string[], next: string[]): DiffCount {
 export type SameSite = "Strict" | "Lax" | "None";
 export const COOKIE_REQUESTS = [
   { name: "같은 사이트 안에서 이동하거나 fetch로 요청", crossSite: false, topLevelGet: true },
-  { name: "다른 사이트에 있는 링크를 눌러 들어옴", crossSite: true, topLevelGet: true },
-  { name: "다른 사이트의 폼이 POST로 제출됨", crossSite: true, topLevelGet: false },
-  { name: "다른 사이트의 이미지나 fetch가 보낸 요청", crossSite: true, topLevelGet: false },
+  { name: "다른 사이트의 링크를 눌러 이 사이트로 이동", crossSite: true, topLevelGet: true },
+  { name: "다른 사이트의 폼을 POST로 제출", crossSite: true, topLevelGet: false },
+  { name: "다른 사이트에서 이미지나 fetch로 요청", crossSite: true, topLevelGet: false },
 ] as const;
 
 /** 브라우저가 쿠키를 저장하는가. SameSite=None은 Secure가 있어야 한다. */
@@ -358,14 +358,14 @@ export function corsVerdict(c: CorsCase): CorsVerdict {
   const preflight = c.method === "DELETE" || (c.method === "POST" && c.json);
   const denied =
     c.allowOrigin === "없음"
-      ? "응답에 Access-Control-Allow-Origin이 없다."
+      ? "응답에 Access-Control-Allow-Origin 헤더가 없다."
       : c.credentials && c.allowOrigin === "*"
-        ? "쿠키를 함께 보내는 요청에는 *를 쓸 수 없다. 출처를 정확히 적어야 한다."
+        ? "쿠키를 함께 보내는 요청에는 *를 사용할 수 없다. 허용할 출처를 정확히 지정해야 한다."
         : c.credentials && !c.allowCredentials
-          ? "쿠키를 함께 보내려면 Access-Control-Allow-Credentials: true도 필요하다."
+          ? "쿠키를 함께 보내는 요청에는 Access-Control-Allow-Credentials: true 응답 헤더도 필요하다."
           : null;
   if (preflight && (denied || !c.allowRest))
-    return { preflight, sent: false, readable: false, reason: `사전 요청이 거절되어 본 요청을 보내지 않는다. ${denied ?? "사전 요청의 응답이 이 메서드나 헤더를 허락하지 않았다."}` };
+    return { preflight, sent: false, readable: false, reason: `사전 요청이 거부되어 본 요청을 보내지 않는다. ${denied ?? "사전 요청의 응답이 이 메서드나 헤더를 허락하지 않았다."}` };
   if (denied) return { preflight, sent: true, readable: false, reason: `요청은 서버에 도착해 처리되지만 스크립트가 응답을 읽지 못한다. ${denied}` };
-  return { preflight, sent: true, readable: true, reason: preflight ? "사전 요청이 통과한 뒤 본 요청을 보냈고, 응답도 읽을 수 있다." : "단순 요청이라 바로 보냈고, 서버가 허락했으므로 응답을 읽을 수 있다." };
+  return { preflight, sent: true, readable: true, reason: preflight ? "사전 요청이 허용된 뒤 본 요청을 보냈고, 응답도 읽을 수 있다." : "단순 요청이므로 사전 요청 없이 바로 보냈고, 서버가 이 출처를 허용했으므로 응답을 읽을 수 있다." };
 }

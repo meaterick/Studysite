@@ -157,9 +157,9 @@ void __ubsan_handle_type_mismatch_v1_abort(struct aegis_mismatch *data, uintptr_
     if (data->kind == 3) aegis_stop_at(&data->loc, "NULL 포인터로 구조체 멤버에 접근했습니다.");
     aegis_stop_at(&data->loc, "NULL 포인터가 가리키는 값을 읽으려고 했습니다.");
   }
-  if (address >= 0xFFFF0000u) aegis_stop_at(&data->loc, "초기화하지 않은 포인터를 사용했습니다. 가리킬 곳의 주소를 먼저 넣으십시오.");
+  if (address >= 0xFFFF0000u) aegis_stop_at(&data->loc, "초기화하지 않은 포인터를 사용했습니다. 사용하기 전에 주소를 저장하십시오.");
   if (address >= 0xCDCD0000u && address < 0xCDCF0000u)
-    aegis_stop_at(&data->loc, "malloc으로 받은 뒤 값을 넣지 않은 포인터를 사용했습니다. 쓰기 전에 주소나 NULL을 넣으십시오.");
+    aegis_stop_at(&data->loc, "malloc으로 할당한 뒤 값을 저장하지 않은 포인터를 사용했습니다. 사용하기 전에 주소나 NULL을 저장하십시오.");
   if (data->log_alignment && (address & ((1u << data->log_alignment) - 1)))
     aegis_stop_at(&data->loc, "정렬이 맞지 않는 주소입니다. %s에 접근하려면 주소가 %u의 배수여야 하는데 0x%x입니다.",
                   aegis_name(data->type), 1u << data->log_alignment, (unsigned)address);
@@ -200,8 +200,8 @@ void __ubsan_handle_shift_out_of_bounds_abort(struct aegis_shift *data, uintptr_
   aegis_busy = 1;
   long long value = aegis_value(data->left, a), count = aegis_value(data->right, b);
   unsigned bits = aegis_bits(data->left);
-  if (count < 0) aegis_stop_at(&data->loc, "시프트하는 칸 수가 음수(%lld)입니다.", count);
-  if (count >= (long long)bits) aegis_stop_at(&data->loc, "%u비트 값을 %lld칸 시프트했습니다. %u칸보다 적게 시프트해야 합니다.", bits, count, bits);
+  if (count < 0) aegis_stop_at(&data->loc, "시프트하는 비트 수가 음수(%lld)입니다.", count);
+  if (count >= (long long)bits) aegis_stop_at(&data->loc, "%u비트 값을 %lld비트 시프트했습니다. %u비트보다 적게 시프트해야 합니다.", bits, count, bits);
   if (value < 0) aegis_stop_at(&data->loc, "음수(%lld)를 왼쪽으로 시프트했습니다. 부호 없는 자료형으로 바꾸어 시프트하십시오.", value);
   aegis_stop_at(&data->loc, "%lld << %lld의 결과가 %s에 들어가지 않습니다. 1u나 (uint32_t)처럼 부호 없는 값으로 바꾸어 시프트하십시오.",
                 value, count, aegis_name(data->left));
@@ -224,11 +224,11 @@ void __ubsan_handle_vla_bound_not_positive_abort(struct aegis_overflow *data, ui
 void __ubsan_handle_pointer_overflow_abort(struct aegis_loc *loc, uintptr_t base, uintptr_t result) {
   (void)result;
   if (base == 0) aegis_stop_at(loc, "NULL 포인터로 주소를 계산했습니다.");
-  if (base >= 0xFFFF0000u) aegis_stop_at(loc, "초기화하지 않은 포인터로 주소를 계산했습니다. 가리킬 곳의 주소를 먼저 넣으십시오.");
+  if (base >= 0xFFFF0000u) aegis_stop_at(loc, "초기화하지 않은 포인터로 주소를 계산했습니다. 사용하기 전에 주소를 저장하십시오.");
   aegis_stop_at(loc, "포인터 계산이 메모리 범위를 벗어났습니다.");
 }
 void __ubsan_handle_builtin_unreachable(struct aegis_loc *loc) { aegis_stop_at(loc, "실행되면 안 되는 곳에 도달했습니다."); }
-void __ubsan_handle_invalid_builtin_abort(struct aegis_loc *loc) { aegis_stop_at(loc, "0을 넘기면 안 되는 내장 함수에 0을 넘겼습니다."); }
+void __ubsan_handle_invalid_builtin_abort(struct aegis_loc *loc) { aegis_stop_at(loc, "0을 전달하면 안 되는 내장 함수에 0을 전달했습니다."); }
 
 /* ─── 메모리 검사 ──────────────────────────────────────────────────── */
 #define STACK_LOW 0x800000u
@@ -346,17 +346,17 @@ static _Noreturn void aegis_wild(uintptr_t address, size_t size, int write, cons
   const char *act = write ? "쓰려고" : "읽으려고";
   char by[60] = "";
   aegis_busy = 1;
-  if (who) snprintf(by, sizeof by, "%s에 넘긴 주소가 올바르지 않습니다. ", who);
+  if (who) snprintf(by, sizeof by, "%s에 전달한 주소가 올바르지 않습니다. ", who);
   if (stack < STACK_LOW + 4096)
-    STOP("지역 변수를 두는 스택(1MB)을 모두 썼습니다. 재귀가 끝나는 조건과 큰 지역 배열을 확인하십시오.");
+    STOP("지역 변수를 저장하는 스택(1MB)을 모두 사용했습니다. 재귀의 종료 조건과 크기가 큰 지역 배열을 확인하십시오.");
   if (address >= STACK_LOW && address < STACK_HIGH && address < stack)
-    STOP("%s이미 끝난 함수의 지역 변수를 %s 했습니다. 지역 변수의 주소는 함수가 끝나면 쓸 수 없습니다.", by, act);
+    STOP("%s이미 끝난 함수의 지역 변수를 %s 했습니다. 지역 변수의 주소는 함수가 끝나면 사용할 수 없습니다.", by, act);
   if (address >= STACK_LOW && address < aegis_memory_end())
     STOP("%s%u바이트를 %s 했습니다. 크기가 너무 큽니다. 음수가 부호 없는 값으로 바뀌지 않았는지 확인하십시오.", by, (unsigned)size, act);
   if (address < 4096) STOP("%sNULL 포인터가 가리키는 곳을 %s 했습니다.", by, act);
   if (address >= 0xFFFF0000u) STOP("%s초기화하지 않은 포인터가 가리키는 곳을 %s 했습니다.", by, act);
   if (address >= 0xCDCD0000u && address < 0xCDCF0000u)
-    STOP("%smalloc으로 받은 뒤 값을 넣지 않은 포인터가 가리키는 곳을 %s 했습니다. 쓰기 전에 주소나 NULL을 넣으십시오.", by, act);
+    STOP("%smalloc으로 할당한 뒤 값을 저장하지 않은 포인터가 가리키는 곳을 %s 했습니다. 사용하기 전에 주소나 NULL을 저장하십시오.", by, act);
   STOP("%s프로그램이 쓰지 않는 주소(0x%x)를 %s 했습니다. 포인터에 주소가 아닌 값이 들어 있는지 확인하십시오.", by, (unsigned)address, act);
 }
 
@@ -393,7 +393,7 @@ static _Noreturn void aegis_outside(uintptr_t address, size_t size, uintptr_t ba
   }
   uintptr_t start = aegis_describe(bad, what, sizeof what, &bytes);
   if (!start) STOP("%s%s허용되지 않은 메모리를 %s 했습니다.", who ? who : "", who ? "이(가) " : "", act);
-  if (text) STOP("%s에 넘긴 %s(%u바이트)에 문자열의 끝을 나타내는 '\\0'이 없습니다.", who, what, (unsigned)bytes);
+  if (text) STOP("%s에 전달한 %s(%u바이트)에 문자열의 끝을 나타내는 '\\0'이 없습니다.", who, what, (unsigned)bytes);
   if (who) {
     if (address == start) STOP("%s에 필요한 공간은 %u바이트인데 %s의 크기는 %u바이트입니다.", who, (unsigned)size, what, (unsigned)bytes);
     STOP("%s에 필요한 공간은 %u바이트인데 %s에는 %d바이트만 남아 있습니다.", who, (unsigned)size, what, (int)(start + bytes - address));
@@ -415,7 +415,7 @@ static void aegis_check_literal(uintptr_t address) {
   size_t bytes;
   if (!aegis_find_global(address, what, sizeof what, &start, &bytes) || address < start || address >= start + bytes || strcmp(what, "문자열 상수") != 0) return;
   aegis_busy = 1;
-  STOP("문자열 상수는 고칠 수 없습니다. 고쳐 쓸 글은 char s[] = \"...\"처럼 배열에 담으십시오.");
+  STOP("문자열 상수는 변경할 수 없습니다. 변경할 문자열은 char s[] = \"...\"처럼 배열에 저장하십시오.");
 }
 
 /* 이 함수를 부른 함수의 스택 위치. 이보다 작은 스택 주소는 이미 끝난 함수가 쓰던 곳이다. */
@@ -540,15 +540,15 @@ static struct aegis_block *aegis_block_of(void *pointer, const char *who) {
   if (address % 16 == 0 && address > (uintptr_t)&__heap_base + sizeof *block && address < aegis_memory_end() && block->check == BLOCK_CHECK(block)) {
     if (!block->freed) return block;
     aegis_busy = 1;
-    STOP("이미 해제한 메모리를 %s에 다시 넘겼습니다. @A%u@%u바이트이고 @F%u@", who, block->allocated, (unsigned)block->size, block->freed);
+    STOP("이미 해제한 메모리를 %s에 다시 전달했습니다. @A%u@%u바이트이고 @F%u@", who, block->allocated, (unsigned)block->size, block->freed);
   }
   aegis_busy = 1;
-  if (address >= 0xFFFF0000u) STOP("초기화하지 않은 포인터를 %s에 넘겼습니다.", who);
-  if (address >= STACK_LOW && address < STACK_HIGH) STOP("지역 변수의 주소를 %s에 넘겼습니다. malloc, calloc, realloc이 돌려준 주소만 넘길 수 있습니다.", who);
+  if (address >= 0xFFFF0000u) STOP("초기화하지 않은 포인터를 %s에 전달했습니다.", who);
+  if (address >= STACK_LOW && address < STACK_HIGH) STOP("지역 변수의 주소를 %s에 전달했습니다. malloc, calloc, realloc이 반환한 주소만 전달할 수 있습니다.", who);
   struct aegis_block *near = aegis_near(&aegis_live, address, &distance);
   if (near && distance == 0)
-    STOP("malloc이 돌려준 주소가 아니라 %u바이트 뒤의 주소를 %s에 넘겼습니다. 처음 받은 주소를 따로 남겨 두십시오.", (unsigned)(address - aegis_data(near)), who);
-  STOP("malloc으로 받지 않은 주소를 %s에 넘겼습니다.", who);
+    STOP("malloc이 반환한 주소가 아니라 %u바이트 뒤의 주소를 %s에 전달했습니다. 처음 반환받은 주소를 따로 저장해 두십시오.", (unsigned)(address - aegis_data(near)), who);
+  STOP("malloc으로 할당하지 않은 주소를 %s에 전달했습니다.", who);
 }
 
 static void aegis_release(struct aegis_block *block) {
@@ -602,7 +602,7 @@ static size_t aegis_length(const char *text, size_t max, const char *who) {
   uintptr_t end = aegis_memory_end();
   if (max == 0) return 0;
   if (!aegis_busy) {
-    if (!text) { aegis_busy = 1; STOP("%s에 NULL을 넘겼습니다.", who); }
+    if (!text) { aegis_busy = 1; STOP("%s에 NULL을 전달했습니다.", who); }
     aegis_check(text, 1, 0, who);
   }
   for (size_t i = 0; i < max; i++) {
@@ -618,8 +618,8 @@ static size_t aegis_length(const char *text, size_t max, const char *who) {
 }
 static FILE *aegis_file(FILE *file, const char *who) {
   if (aegis_busy) return file;
-  if (!file) { aegis_busy = 1; STOP("%s에 넘긴 파일이 NULL입니다. fopen이 파일을 열지 못했는지 먼저 확인하십시오.", who); }
-  if (*SHADOW(file) == HEAP_FREED) { aegis_busy = 1; STOP("이미 닫은 파일을 %s에 넘겼습니다.", who); }
+  if (!file) { aegis_busy = 1; STOP("%s에 전달한 파일이 NULL입니다. fopen이 파일을 열지 못했는지 먼저 확인하십시오.", who); }
+  if (*SHADOW(file) == HEAP_FREED) { aegis_busy = 1; STOP("이미 닫은 파일을 %s에 전달했습니다.", who); }
   return file;
 }
 
@@ -648,7 +648,7 @@ WRAP(char *, strncat, char *to, const char *from, size_t size) {
 static int aegis_compare(const char *a, const char *b, size_t max, const char *who) {
   for (size_t i = 0; i < max; i++) {
     if (!aegis_busy) {
-      if (!a || !b) { aegis_busy = 1; STOP("%s에 NULL을 넘겼습니다.", who); }
+      if (!a || !b) { aegis_busy = 1; STOP("%s에 NULL을 전달했습니다.", who); }
       for (int k = 0; k < 2; k++) {
         const char *text = k ? b : a;
         if (i == 0) aegis_check(text, 1, 0, who);
@@ -785,7 +785,7 @@ int __wrap_vfscanf(FILE *f, const char *format, va_list args) {
       size_t size = is_text ? 1 : kind == 'c' ? (size_t)(width ? width : 1) : kind == 'p' ? 4
                   : strchr("fFeEgGaA", kind) ? (longs ? 8 : 4) : longs > 1 ? 8 : shorts > 1 ? 1 : shorts ? 2 : 4;
       if ((uintptr_t)target < STACK_LOW || (uintptr_t)target >= aegis_memory_end())
-        STOP("scanf에 주소가 아닌 값을 넘겼습니다. 변수 이름 앞에 &를 붙였는지 확인하십시오.");
+        STOP("scanf에 주소가 아닌 값을 전달했습니다. 변수 이름 앞에 &를 붙였는지 확인하십시오.");
       aegis_check(target, size, 1, "scanf");
       if (is_text) room = aegis_room(target, 1u << 20);
     }
@@ -821,7 +821,7 @@ int __wrap_vfscanf(FILE *f, const char *format, va_list args) {
         size_t bytes;
         aegis_busy = 1;
         aegis_describe((uintptr_t)target + room, what, sizeof what, &bytes);
-        STOP("scanf로 읽은 글이 %s(%u바이트)에 다 들어가지 않습니다. %%%us처럼 읽을 글자 수를 정하십시오.", what, (unsigned)bytes, (unsigned)(room - 1));
+        STOP("scanf로 읽은 문자열이 %s(%u바이트)보다 깁니다. %%%us처럼 읽을 문자 수를 지정하십시오.", what, (unsigned)bytes, (unsigned)(room - 1));
       }
     }
   }

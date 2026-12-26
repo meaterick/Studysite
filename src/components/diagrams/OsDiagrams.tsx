@@ -29,22 +29,22 @@ export function OsLayersDiagram() {
   const hardware = ["CPU", "메모리(RAM)", "SSD·HDD", "네트워크 카드"];
   return (
     <DiagramFrame
-      title="응용 프로그램 · 커널 · 하드웨어의 층 구조"
+      title="응용 프로그램 · 커널 · 하드웨어의 계층 구조"
       viewBox="0 0 640 318"
-      caption="응용 프로그램은 하드웨어를 직접 조작하지 않는다. 시스템 콜로 커널에 부탁하면, 커널이 장치 드라이버를 거쳐 하드웨어를 조작하고 결과를 돌려준다."
+      caption="응용 프로그램은 하드웨어를 직접 조작하지 않는다. 응용 프로그램이 시스템 콜로 커널에 작업을 요청하면, 커널이 장치 드라이버로 하드웨어를 조작하고 결과를 반환한다."
     >
       <Arrowhead id="os-layers-arr" />
       <Band x={14} y={8} w={612} h={96} label="사용자 모드" color={colors.blue} />
       {["웹 브라우저", "편집기", "Python 프로그램"].map((t, i) => (
         <Box key={t} x={30 + i * 196} y={34} w={188} h={28} label={t} fontSize={11.5} rx={6} />
       ))}
-      <Box x={30} y={68} w={580} h={26} label="라이브러리(libc 등): 시스템 콜을 함수로 감싼다" fontSize={11} rx={6} />
+      <Box x={30} y={68} w={580} h={26} label="라이브러리(libc 등): 시스템 콜을 함수로 제공" fontSize={11} rx={6} />
 
       <line x1="320" y1="104" x2="320" y2="138" stroke={inkSecondary} strokeWidth="1.6" markerStart="url(#os-layers-arr)" markerEnd="url(#os-layers-arr)" />
       <text x="334" y="125" fontSize="11" fontFamily={mono} fill={ink}>open · read · write · fork · mmap</text>
       <text x="306" y="125" textAnchor="end" fontSize="11" fontWeight="700" fill={colors.orange}>시스템 콜 인터페이스</text>
 
-      <Band x={14} y={142} w={612} h={96} label="커널 모드 (운영체제 커널)" color={colors.orange} />
+      <Band x={14} y={142} w={612} h={96} label="커널 모드(운영체제 커널)" color={colors.orange} />
       {kernel.map((t, i) => (
         <Box key={t} x={30 + i * 147} y={168} w={139} h={28} label={t} fontSize={11.5} rx={6} />
       ))}
@@ -63,9 +63,9 @@ export function OsLayersDiagram() {
 export function OsSyscallPathDiagram() {
   return (
     <DiagramFrame
-      title="read() 한 번이 지나가는 길"
+      title="read() 시스템 콜의 진행 순서"
       viewBox="0 0 640 232"
-      caption="①~⑤ 순서로 진행한다. CPU의 모드가 바뀌는 곳은 ②에서 내려가는 트랩과 ④에서 올라오는 복귀 두 군데뿐이다."
+      caption="read()는 파일의 데이터를 읽는 시스템 콜이며 ①~⑤ 순서로 진행된다. CPU의 모드는 ② 다음의 트랩과 ④ 다음의 복귀에서만 바뀐다."
     >
       <Arrowhead id="os-sys-arr" color={colors.orange} />
       <Band x={14} y={10} w={612} h={88} label="사용자 모드" color={colors.blue} />
@@ -100,7 +100,7 @@ export function OsContextSwitchDiagram() {
     <DiagramFrame
       title="프로세스 A에서 B로 바뀌는 문맥 교환"
       viewBox="0 0 640 322"
-      caption="시간은 위에서 아래로 흐른다. 굵은 세로줄이 CPU를 쓰는 구간이다. 가운데 커널 구간에서는 A와 B 중 누구의 일도 진행되지 않으므로 이 시간이 문맥 교환 비용이다."
+      caption="아래로 갈수록 나중 시각이다. 굵은 세로줄은 CPU를 사용하는 구간이다. 가운데의 커널 구간에서는 프로세스 A와 B의 명령이 실행되지 않으므로, 이 시간이 문맥 교환 비용이다. 커널은 프로세스의 정보를 PCB(프로세스 제어 블록)에 저장한다."
     >
       <Arrowhead id="os-ctx-arr" color={colors.orange} />
       <text x="96" y="20" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={colors.blue}>프로세스 A</text>
@@ -116,19 +116,19 @@ export function OsContextSwitchDiagram() {
 
       <line x1="104" y1="68" x2="210" y2="68" stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#os-ctx-arr)" />
       <text x="156" y="61" textAnchor="middle" fontSize="10.5" fill={inkSecondary}>타이머 인터럽트</text>
-      {step(56, "A의 레지스터를 PCB A에 저장")}
+      {step(56, "A의 레지스터 값을 PCB A에 저장")}
       {step(86, "스케줄러가 B를 선택")}
-      {step(116, "PCB B에서 레지스터를 복원")}
+      {step(116, "PCB B에서 레지스터 값을 복원")}
       <path d="M 424 128 L 480 128 L 480 160 L 536 160" fill="none" stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#os-ctx-arr)" />
       <text x="474" y="152" textAnchor="end" fontSize="10.5" fill={inkSecondary}>B로 복귀</text>
 
       <line x1="536" y1="192" x2="430" y2="192" stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#os-ctx-arr)" />
       <text x="484" y="208" textAnchor="middle" fontSize="10.5" fill={inkSecondary}>I/O 요청(시스템 콜)</text>
-      {step(180, "B의 레지스터를 PCB B에 저장")}
+      {step(180, "B의 레지스터 값을 PCB B에 저장")}
       {step(210, "스케줄러가 A를 선택")}
-      {step(240, "PCB A에서 레지스터를 복원")}
+      {step(240, "PCB A에서 레지스터 값을 복원")}
       <path d="M 216 252 L 160 252 L 160 288 L 104 288" fill="none" stroke={colors.orange} strokeWidth="1.8" markerEnd="url(#os-ctx-arr)" />
-      <text x="168" y="280" fontSize="10.5" fill={inkSecondary}>A는 멈췄던 명령어부터 계속</text>
+      <text x="168" y="280" fontSize="10.5" fill={inkSecondary}>A는 중단된 위치부터 실행 재개</text>
     </DiagramFrame>
   );
 }
@@ -137,16 +137,16 @@ export function OsContextSwitchDiagram() {
 
 export function OsProcessMemoryDiagram() {
   const parts = [
-    { y: 22, h: 46, name: "스택(stack)", color: colors.orange, what: "함수의 지역 변수와 돌아갈 주소", code: "int total = 0;  // 함수 안" },
-    { y: 128, h: 46, name: "힙(heap)", color: colors.aqua, what: "실행 중에 요청해 받은 메모리", code: "malloc(100)" },
+    { y: 22, h: 46, name: "스택(stack)", color: colors.orange, what: "함수의 지역 변수와 복귀할 주소", code: "int total = 0;  // 함수 안" },
+    { y: 128, h: 46, name: "힙(heap)", color: colors.aqua, what: "실행 중에 요청해 할당받은 메모리", code: "malloc(100)" },
     { y: 180, h: 38, name: "데이터(data)", color: colors.violet, what: "전역 변수와 정적 변수", code: "int count = 3;  // 함수 밖" },
     { y: 224, h: 38, name: "코드(text)", color: colors.blue, what: "기계어 명령어. 읽기와 실행만 허용", code: "main의 명령어" },
   ];
   return (
     <DiagramFrame
-      title="프로세스 하나가 보는 메모리"
+      title="프로세스 하나의 주소 공간"
       viewBox="0 0 640 288"
-      caption="아래가 낮은 주소, 위가 높은 주소다. 힙은 높은 주소 쪽으로, 스택은 낮은 주소 쪽으로 자란다. 실제 배치에는 공유 라이브러리와 커널 영역도 들어간다."
+      caption="주소 공간은 프로세스가 사용하는 메모리 주소의 범위다. 아래쪽이 낮은 주소, 위쪽이 높은 주소다. 힙은 높은 주소 방향으로, 스택은 낮은 주소 방향으로 커진다. 실제 주소 공간에는 공유 라이브러리와 커널 영역도 있다."
     >
       <Arrowhead id="os-mem-arr" />
       <text x="22" y="34" fontSize="10.5" fill={inkMuted}>높은 주소</text>
@@ -175,10 +175,10 @@ export function OsThreadMemoryDiagram() {
     <DiagramFrame
       title="한 프로세스 안의 스레드 세 개"
       viewBox="0 0 640 214"
-      caption="위쪽 상자는 모든 스레드가 함께 쓴다. 한 스레드가 전역 변수를 바꾸면 다른 스레드에도 바뀐 값이 보인다. 아래쪽 레지스터와 스택은 스레드마다 하나씩 있다."
+      caption="위쪽의 코드, 데이터, 힙, 열린 파일 목록은 모든 스레드가 공유한다. 한 스레드가 전역 변수의 값을 바꾸면 다른 스레드도 바뀐 값을 읽는다. 아래쪽의 레지스터와 스택은 스레드마다 따로 있다."
     >
       <rect x="14" y="10" width="612" height="194" rx="12" fill={cardBg} stroke={inkMuted} strokeWidth="1.4" />
-      <text x="28" y="30" fontSize="11.5" fontWeight="700" fill={ink}>프로세스 (PID 하나, 주소 공간 하나)</text>
+      <text x="28" y="30" fontSize="11.5" fontWeight="700" fill={ink}>프로세스(PID 하나, 주소 공간 하나)</text>
       {["코드", "데이터(전역 변수)", "힙", "열린 파일 목록"].map((t, i) => (
         <Box key={t} x={28 + i * 147} y={40} w={139} h={34} label={t} fontSize={12} stroke={colors.blue} />
       ))}
@@ -199,15 +199,15 @@ export function OsThreadMemoryDiagram() {
 
 export function OsMlfqDiagram() {
   const queues = [
-    { name: "큐 0 (맨 위, 가장 먼저 고른다)", q: "할당 시간 2", y: 34, jobs: ["새 작업", "대화형 작업"] },
+    { name: "큐 0(맨 위, 가장 먼저 선택)", q: "할당 시간 2", y: 34, jobs: ["새 작업", "대화형 작업"] },
     { name: "큐 1", q: "할당 시간 4", y: 96, jobs: ["중간 길이 작업"] },
-    { name: "큐 2 (맨 아래)", q: "할당 시간 8", y: 158, jobs: ["긴 계산 1", "긴 계산 2"] },
+    { name: "큐 2(맨 아래)", q: "할당 시간 8", y: 158, jobs: ["긴 계산 1", "긴 계산 2"] },
   ];
   return (
     <DiagramFrame
-      title="우선순위 큐 세 개로 만든 다단계 피드백 큐"
+      title="우선순위별 큐 세 개로 구성한 다단계 피드백 큐"
       viewBox="0 0 640 222"
-      caption="스케줄러는 비어 있지 않은 가장 높은 큐에서 작업을 고른다. 할당 시간을 다 쓴 작업은 한 단계 내려가고, 정해진 주기마다 모든 작업이 맨 위 큐로 돌아간다."
+      caption="스케줄러는 작업이 있는 큐 가운데 우선순위가 가장 높은 큐에서 작업을 선택한다. 할당 시간을 다 쓴 작업은 한 단계 아래 큐로 옮기고, 정해진 주기마다 모든 작업을 맨 위 큐로 옮긴다. 할당 시간의 숫자는 시간 단위의 수다."
     >
       <Arrowhead id="os-mlfq-arr" color={colors.orange} />
       <Arrowhead id="os-mlfq-boost-arr" color={colors.aqua} />
@@ -245,13 +245,13 @@ export function OsDeadlockGraphDiagram() {
   );
   return (
     <DiagramFrame
-      title="두 스레드와 두 잠금이 만든 순환 대기"
+      title="두 스레드와 두 잠금 사이의 순환 대기"
       viewBox="0 0 640 232"
-      caption="실선은 잠금을 가진 스레드를, 점선은 스레드가 기다리는 잠금을 가리킨다. 화살표를 따라가면 T1 → 잠금 B → T2 → 잠금 A → T1으로 돌아온다. 자원마다 하나씩만 있을 때 이 고리는 곧 교착 상태다."
+      caption="실선 화살표는 잠금에서 그 잠금을 보유한 스레드로, 점선 화살표는 스레드에서 그 스레드가 기다리는 잠금으로 이어진다. 화살표를 따라가면 T1 → 잠금 B → T2 → 잠금 A → T1으로 순환한다. 종류마다 자원이 하나뿐이면 이 순환은 교착 상태를 뜻한다."
     >
       <Arrowhead id="os-dead-arr" />
-      {node(120, 44, "스레드 T1", "A를 갖고 B를 기다림", true)}
-      {node(520, 188, "스레드 T2", "B를 갖고 A를 기다림", true)}
+      {node(120, 44, "스레드 T1", "A를 보유하고 B를 기다림", true)}
+      {node(520, 188, "스레드 T2", "B를 보유하고 A를 기다림", true)}
       {node(120, 188, "잠금 A", "하나뿐", false)}
       {node(520, 44, "잠금 B", "하나뿐", false)}
       <line x1="120" y1="164" x2="120" y2="72" stroke={inkSecondary} strokeWidth="2" markerEnd="url(#os-dead-arr)" />
@@ -274,7 +274,7 @@ export function OsMultilevelPageTableDiagram() {
     <DiagramFrame
       title="x86-64의 48비트 가상 주소와 4단계 페이지 테이블"
       viewBox="0 0 640 264"
-      caption="9비트 번호 네 개가 각 단계의 표(항목 512개, 4 KiB)에서 줄 하나씩을 고른다. 마지막 표가 물리 프레임 번호를 주고, 아래 12비트 오프셋을 그대로 붙이면 물리 주소가 된다."
+      caption="9비트 번호 네 개는 각 단계의 표(항목 512개, 크기 4 KiB)에서 읽을 항목의 번호다. 마지막 표의 항목에 물리 프레임 번호가 있고, 그 뒤에 가상 주소의 마지막 12비트인 오프셋을 그대로 붙이면 물리 주소가 된다."
     >
       <Arrowhead id="os-mlpt-arr" color={colors.blue} />
       {levels.map((name, i) => (
@@ -306,12 +306,12 @@ export function OsMultilevelPageTableDiagram() {
           </g>
         );
       })}
-      <text x="20" y="250" fontSize="10.5" fill={inkMuted}>CR3 레지스터가 1단계 표의 위치를 가리킨다. 인텔 문서는 네 표를 차례로 PML4, PDPT, PD, PT라 부른다.</text>
+      <text x="20" y="250" fontSize="10.5" fill={inkMuted}>CR3 레지스터에 1단계 표의 물리 주소가 있다. 인텔 문서에서는 네 표를 차례로 PML4, PDPT, PD, PT라 한다.</text>
       <rect x="500" y="96" width="104" height="110" rx="6" fill={cardBg} stroke={colors.orange} strokeWidth="1.8" />
       <text x="552" y="120" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={colors.orange}>물리 프레임</text>
       <text x="552" y="136" textAnchor="middle" fontSize="10.5" fill={inkSecondary}>4 KiB</text>
       <rect x="500" y="164" width="104" height="16" fill={card2Bg} stroke={colors.orange} strokeWidth="1.2" />
-      <text x="552" y="176" textAnchor="middle" fontSize="10" fill={ink}>찾던 바이트</text>
+      <text x="552" y="176" textAnchor="middle" fontSize="10" fill={ink}>접근할 바이트</text>
       <line x1="464" y1="129" x2="494" y2="129" stroke={colors.blue} strokeWidth="1.8" markerEnd="url(#os-mlpt-arr)" />
       <path d="M 616 56 L 616 172 L 608 172" fill="none" stroke={colors.orange} strokeWidth="1.6" strokeDasharray="4 3" />
     </DiagramFrame>
@@ -330,9 +330,9 @@ export function OsInodeBlocksDiagram() {
   const arrow = (x1: number, y1: number, x2: number, y2: number) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={inkSecondary} strokeWidth="1.4" markerEnd="url(#os-inode-arr)" />;
   return (
     <DiagramFrame
-      title="inode가 데이터 블록을 가리키는 네 가지 길"
+      title="inode가 데이터 블록을 가리키는 네 가지 방법"
       viewBox="0 0 640 264"
-      caption="블록 4 KiB, 포인터 4바이트이면 포인터 블록 하나에 번호 1,024개가 들어간다. 직접 포인터는 디스크를 한 번 읽어 데이터에 닿고, 간접 단계가 하나 늘 때마다 한 번씩 더 읽는다."
+      caption="블록이 4 KiB이고 포인터가 4바이트이면, 포인터 블록 하나에 블록 번호 1,024개를 저장한다. 직접 포인터를 사용하면 디스크를 한 번 읽어 데이터를 얻고, 간접 단계가 하나 늘 때마다 디스크를 한 번씩 더 읽는다."
     >
       <Arrowhead id="os-inode-arr" />
       <rect x="16" y="14" width="164" height="236" rx="8" fill={cardBg} stroke={colors.blue} strokeWidth="1.8" />

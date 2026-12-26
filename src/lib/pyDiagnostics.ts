@@ -5,7 +5,7 @@ type Explain = (m: RegExpMatchArray) => string;
 
 const shapeHint = () => "배열의 모양이 서로 맞지 않습니다. 두 배열의 shape를 출력해 비교하십시오.";
 const integerHint = () => "정수가 필요한 자리에 실수가 있습니다. / 대신 //를 쓰거나 int()로 바꾸십시오.";
-const argumentHint = () => "함수가 받는 인자의 개수와 넘긴 인자의 개수가 다릅니다. def 줄의 괄호 안을 확인하십시오.";
+const argumentHint = () => "함수가 받는 인자의 개수와 전달한 인자의 개수가 다릅니다. def 줄의 괄호 안을 확인하십시오.";
 
 /** "오류 종류: 메시지"를 앞에서부터 맞춰 보고 처음 맞는 설명을 쓴다. */
 const RULES: [RegExp, Explain][] = [
@@ -17,7 +17,7 @@ const RULES: [RegExp, Explain][] = [
   [/^\w*Error: unterminated (?:f-string|(?:triple-quoted )?string)/, () => "문자열을 닫는 따옴표가 없습니다."],
   [/^\w*Error: .*Maybe you meant '==' /, () => "값을 비교할 때는 =이 아니라 ==를 씁니다."],
   [/^\w*Error: .*Perhaps you forgot a comma/, () => "값과 값 사이에 쉼표가 빠졌을 수 있습니다."],
-  [/^\w*Error: cannot assign to/, () => "= 왼쪽에는 값을 담을 변수 이름을 적습니다."],
+  [/^\w*Error: cannot assign to/, () => "= 왼쪽에는 값을 저장할 변수의 이름을 씁니다."],
   [/^\w*Error: 'return' outside function/, () => "return이 함수 밖에 있습니다. 함수 안쪽으로 들여쓰십시오."],
   [/^\w*Error: expected an indented block/, () => "콜론(:)으로 끝난 줄의 다음 줄은 들여써야 합니다."],
   [/^\w*Error: unexpected indent/, () => "앞줄보다 더 들여썼습니다. 같은 묶음의 줄은 들여쓰기를 맞추십시오."],
@@ -25,7 +25,7 @@ const RULES: [RegExp, Explain][] = [
   [/^SyntaxError: invalid syntax/, () => "이 줄이나 바로 앞줄에 빠지거나 남는 괄호·쉼표·콜론이 없는지 확인하십시오."],
   // 이름과 None
   [/^NameError: name '(.+?)' is not defined/, (m) => `아직 만들지 않은 이름입니다: ${m[1]}. 철자가 맞는지, 이 줄보다 먼저 만들었는지 확인하십시오.`],
-  [/^UnboundLocalError: .*variable '(.+?)'/, (m) => `값을 넣기 전에 읽은 변수입니다: ${m[1]}. 모든 경우에 값이 들어가는지 확인하십시오.`],
+  [/^UnboundLocalError: .*variable '(.+?)'/, (m) => `값을 저장하기 전에 읽은 변수입니다: ${m[1]}. 모든 경우에 값이 저장되는지 확인하십시오.`],
   [/^(?:Type|Attribute)Error: .*NoneType/, () => "값이 None입니다. 함수에 return이 빠졌거나, 아직 채우지 않은 TODO가 남아 있을 때 생깁니다."],
   [/^AttributeError: '(.+?)' object has no attribute '(.+?)'/, (m) => `${m[1]} 자료형에는 없는 속성이나 메서드입니다: ${m[2]}. 철자와 자료형을 확인하십시오.`],
   [/^AttributeError: module '(.+?)' has no attribute '(.+?)'/, (m) => `${m[1]} 모듈에 없는 이름입니다: ${m[2]}. 철자를 확인하십시오.`],
@@ -42,7 +42,7 @@ const RULES: [RegExp, Explain][] = [
   [/^TypeError: unhashable type: '(\w+)'/, (m) => `${m[1]} 자료형은 딕셔너리의 키나 집합의 원소로 쓸 수 없습니다. 바꿀 수 없는 자료형인 튜플을 쓰십시오.`],
   // 값과 위치
   [/^IndexError: (?:list|tuple|string)(?: assignment)? index out of range/, () => "없는 위치입니다. 값이 모두 들어 있는지, 위치가 0부터 길이 - 1 사이인지 확인하십시오."],
-  [/^IndexError: pop from (?:an )?empty/, () => "비어 있는 목록에서 값을 꺼냈습니다. 비었는지 먼저 확인하십시오."],
+  [/^IndexError: pop from (?:an )?empty/, () => "비어 있는 목록에서 값을 읽거나 제거하려고 했습니다. 비어 있는지 먼저 확인하십시오."],
   [/^IndexError: (?:too many indices for array|invalid index to scalar)|AxisError: |^ValueError: axes don't match/, () => "배열의 차원 수가 예상과 다릅니다. shape를 출력해 확인하십시오."],
   [/^IndexError: index (-?\d+) is out of bounds for axis \d+ with size (\d+)/, (m) => `크기가 ${m[2]}인 축에서 ${m[1]}번 위치를 읽었습니다. 위치는 0부터 시작합니다.`],
   [/^KeyError: (.+)/, (m) => `없는 키입니다: ${m[1].replace(/ \(\d+번째 줄\)$/, "")}. 딕셔너리의 키나 표의 열 이름을 확인하십시오.`],
@@ -55,7 +55,7 @@ const RULES: [RegExp, Explain][] = [
   [/^ValueError: invalid literal for int\(\) with base 10: (.+?)(?: \(\d+번째 줄\))?$/, (m) => `정수로 바꿀 수 없는 문자열입니다: ${m[1]}.`],
   [/^ValueError: could not convert string to float: (.+?)(?: \(\d+번째 줄\))?$/, (m) => `실수로 바꿀 수 없는 문자열입니다: ${m[1]}.`],
   [/^ValueError: math domain error/, () => "이 함수에 넣을 수 없는 값입니다. log에는 양수만, sqrt에는 0 이상인 수만 넣을 수 있습니다."],
-  [/^RecursionError/, () => "함수가 자기 자신을 끝없이 부릅니다. 멈추는 조건이 있는지 확인하십시오."],
+  [/^RecursionError/, () => "함수가 자기 자신을 끝없이 호출합니다. 종료 조건이 있는지 확인하십시오."],
   [/^ModuleNotFoundError: No module named '(.+?)'/, (m) => `브라우저 실행 환경에 없는 모듈입니다: ${m[1]}.`],
 ];
 

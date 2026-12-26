@@ -4,14 +4,47 @@ export default defineExercises([
   {
     key: "ex3",
     lang: "c",
-    title: "포인터로 호출한 쪽의 변수 바꾸기",
+    title: "포인터를 전달받아 호출한 쪽의 변수를 바꾸는 함수",
     prompt: md`
-C 함수는 값의 복사본을 받습니다. 호출한 쪽의 변수를 바꾸려면 그 변수의 **주소**를 포인터로 받아야 합니다. 두 함수를 완성합니다.
+두 변수의 값을 맞바꾸는 함수와, 배열에서 최솟값과 최댓값을 함께 찾는 함수를 완성합니다.
 
-1. \`swap_u16(a, b)\`: \`a\`와 \`b\`가 가리키는 두 값을 맞바꿉니다.
-2. \`find_range(values, count, min, max)\`: 배열의 최솟값을 \`*min\`에, 최댓값을 \`*max\`에 쓰고 \`true\`를 돌려줍니다. \`count\`가 0이면 아무것도 쓰지 않고 \`false\`를 돌려줍니다.
+C에서 함수를 호출하면 함수는 전달된 값의 **복사본**을 받습니다. 복사본을 바꾸어도 호출한 쪽의 변수는 그대로입니다. 호출한 쪽의 변수를 바꾸려면 그 변수의 주소를 전달해야 합니다. 예를 들어 \`swap_u16(&low, &high)\`로 호출하면 함수 안의 \`a\`에는 \`low\`의 주소가 저장되고, \`*a\`로 \`low\`의 값을 읽고 쓸 수 있습니다.
 
-\`find_range\`처럼 **성공했는지는 반환값으로, 결과는 포인터로** 돌려주는 함수를 펌웨어에서 자주 씁니다. 함수가 돌려줄 수 있는 값이 하나뿐이기 때문입니다.
+| 함수 | 전달받는 값 | 반환하는 값 |
+| --- | --- | --- |
+| \`swap_u16(a, b)\` | 값을 맞바꿀 두 변수의 주소 \`a\`, \`b\` | 없음 |
+| \`find_range(values, count, min, max)\` | 배열 \`values\`, 원소의 개수 \`count\`, 결과를 저장할 두 변수의 주소 \`min\`, \`max\` | 결과를 저장했으면 \`true\`, 저장하지 않았으면 \`false\` |
+
+**규칙**
+
+1. \`swap_u16\`은 \`a\`가 가리키는 변수의 값과 \`b\`가 가리키는 변수의 값을 맞바꿉니다.
+2. \`find_range\`는 \`count\`가 0이면 \`*min\`과 \`*max\`에 아무것도 저장하지 않고 \`false\`를 반환합니다.
+3. \`count\`가 1 이상이면 배열의 최솟값을 \`*min\`에, 최댓값을 \`*max\`에 저장하고 \`true\`를 반환합니다.
+
+C 함수가 \`return\`으로 반환할 수 있는 값은 하나입니다. 그래서 \`find_range\`는 성공했는지를 반환값으로 알리고, 두 결과는 전달받은 주소에 저장합니다. 펌웨어에서 자주 쓰는 방식입니다.
+
+**입력과 결과의 예**
+
+| 호출하기 전 | 호출 | 호출한 뒤 |
+| --- | --- | --- |
+| \`low\`는 900, \`high\`는 100 | \`swap_u16(&low, &high)\` | \`low\`는 100, \`high\`는 900 |
+| \`samples\`는 \`{512, 498, 530, 505}\` | \`find_range(samples, 4, &min, &max)\` | \`true\`를 반환, \`min\`은 498, \`max\`는 530 |
+
+**코드에 나오는 표기**
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`uint16_t low = 900, high = 100;\` | 자료형이 같은 변수 두 개를 한 번에 만듭니다. |
+| \`bool\` | \`true\`(참)나 \`false\`(거짓)를 저장하는 자료형입니다. \`printf\`의 \`%d\`로 출력하면 1이나 0이 나옵니다. |
+| \`size_t\` | 개수나 크기를 저장하는 부호 없는 정수 자료형입니다. |
+| \`uint16_t samples[] = {512, 498};\` | 자료형이 같은 값을 메모리에 이어서 저장하는 배열을 만듭니다. 함수에 \`samples\`를 전달하면 첫 원소의 주소가 전달되므로 \`&\`를 붙이지 않습니다. |
+| \`values[i]\` | 배열 \`values\`의 \`i\`번 원소입니다. 번호는 0부터 시작하므로 \`values[0]\`이 첫 원소입니다. |
+| \`const uint16_t *values\` | 배열의 첫 원소를 가리키는 포인터입니다. \`const\`가 있으면 이 포인터로 값을 읽을 수만 있고 바꿀 수는 없습니다. |
+| \`if (count == 0) { … }\` | \`count\`가 0과 같을 때만 중괄호 안의 코드를 실행합니다. |
+| \`for (size_t i = 0; i < 3; i++) { … }\` | \`i\`가 0, 1, 2일 때 중괄호 안의 코드를 한 번씩 실행합니다. \`i++\`는 \`i\`를 1 늘립니다. |
+| \`printf("low=%u\n", low);\` | 큰따옴표 안의 문자열을 출력합니다. \`%u\` 자리에는 부호 없는 정수 \`low\`의 값이 나오고, \`\n\`에서 줄이 바뀝니다. |
+
+\`main\`은 프로그램을 시작할 때 실행되는 함수입니다. 시작 코드의 \`main\`은 두 함수를 호출하고 결과를 출력합니다. 출력에서 괄호 안의 수는 함수를 올바르게 완성했을 때 나오는 값입니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -20,11 +53,13 @@ C 함수는 값의 복사본을 받습니다. 호출한 쪽의 변수를 바꾸�
 #include <stdio.h>
 
 void swap_u16(uint16_t *a, uint16_t *b) {
-    // TODO: a와 b가 가리키는 두 값을 맞바꿉니다.
+    // TODO: a가 가리키는 변수의 값과 b가 가리키는 변수의 값을 맞바꿉니다.
 }
 
 bool find_range(const uint16_t *values, size_t count, uint16_t *min, uint16_t *max) {
-    // TODO: count가 0이면 false를 돌려주고, 아니면 최솟값과 최댓값을 *min과 *max에 씁니다.
+    // TODO: count가 0이면 false를 반환합니다.
+    // TODO: 0이 아니면 최솟값을 *min에, 최댓값을 *max에
+    // 저장하고 true를 반환합니다.
     return false;
 }
 
@@ -41,38 +76,38 @@ int main(void) {
 }
 `,
     tests: c`
-TEST("swap_u16: 900과 100이 서로 바뀐다") {
+TEST("swap_u16: 900과 100을 맞바꿉니다") {
     uint16_t a = 900, b = 100;
     swap_u16(&a, &b);
-    CHECK_EQ(a, 100, "swap_u16(&a, &b) 뒤의 a(처음 900)");
-    CHECK_EQ(b, 900, "swap_u16(&a, &b) 뒤의 b(처음 100)");
+    CHECK_EQ(a, 100, "swap_u16(&a, &b)를 호출한 뒤 a의 값(호출하기 전 900)");
+    CHECK_EQ(b, 900, "swap_u16(&a, &b)를 호출한 뒤 b의 값(호출하기 전 100)");
 }
 
-TEST("find_range: {512, 498, 530, 505}의 최솟값은 498, 최댓값은 530") {
+TEST("find_range: {512, 498, 530, 505}의 최솟값은 498, 최댓값은 530입니다") {
     uint16_t v[] = {512, 498, 530, 505}, min = 1, max = 1;
-    CHECK(find_range(v, 4, &min, &max), "값이 4개이므로 true를 돌려주어야 합니다.");
-    CHECK_EQ(min, 498, "*min");
-    CHECK_EQ(max, 530, "*max");
+    CHECK(find_range(v, 4, &min, &max), "원소가 4개이므로 true를 반환해야 합니다.");
+    CHECK_EQ(min, 498, "*min에 저장한 최솟값");
+    CHECK_EQ(max, 530, "*max에 저장한 최댓값");
 }
 
-TEST("find_range: 값이 하나면 최솟값과 최댓값이 같다") {
+TEST("find_range: 원소가 1개이면 최솟값과 최댓값이 같습니다") {
     uint16_t v[] = {77}, min = 1, max = 1;
-    CHECK(find_range(v, 1, &min, &max), "값이 1개이므로 true를 돌려주어야 합니다.");
-    CHECK_EQ(min, 77, "*min");
-    CHECK_EQ(max, 77, "*max");
+    CHECK(find_range(v, 1, &min, &max), "원소가 1개이므로 true를 반환해야 합니다.");
+    CHECK_EQ(min, 77, "원소가 77 하나일 때 *min에 저장한 값");
+    CHECK_EQ(max, 77, "원소가 77 하나일 때 *max에 저장한 값");
 }
 
-TEST("find_range: count가 0이면 false를 돌려주고 *min과 *max를 바꾸지 않는다") {
+TEST("find_range: count가 0이면 false를 반환하고 *min과 *max를 바꾸지 않습니다") {
     uint16_t v[] = {5}, min = 11, max = 22;
-    CHECK(!find_range(v, 0, &min, &max), "count가 0이면 false를 돌려주어야 합니다.");
-    CHECK_EQ(min, 11, "*min(처음 값 11)");
-    CHECK_EQ(max, 22, "*max(처음 값 22)");
+    CHECK(!find_range(v, 0, &min, &max), "count가 0이면 false를 반환해야 합니다.");
+    CHECK_EQ(min, 11, "count가 0일 때 *min의 값(호출하기 전 11)");
+    CHECK_EQ(max, 22, "count가 0일 때 *max의 값(호출하기 전 22)");
 }
 `,
     hints: [
-      "`a`는 주소이고 `*a`가 그 주소에 있는 값입니다. 맞바꾸려면 한쪽 값을 덮어쓰기 전에 다른 변수에 잠시 담아 두어야 합니다.",
-      "`find_range`에서는 `*min`과 `*max`에 첫 값 `values[0]`을 먼저 넣고, 나머지 값을 하나씩 비교해 바꿉니다. `count`가 0인지는 `values[0]`을 읽기 전에 확인합니다.",
-      "`swap_u16`은 `uint16_t old = *a;`, `*a = *b;`, `*b = old;` 세 줄입니다.",
+      "`swap_u16`부터 작성합니다. `a`는 주소이고, `*a`는 그 주소에 저장된 값입니다. `*a = *b;`를 먼저 실행하면 `*a`에 있던 값이 없어집니다. 그래서 덮어쓰기 전에 `*a`의 값을 새 변수에 저장해 둡니다.",
+      "`find_range`는 `count`가 0인지 먼저 확인합니다. 원소가 없으면 `values[0]`을 읽을 수 없기 때문입니다. 0이 아니면 `*min`과 `*max`에 첫 원소 `values[0]`을 저장합니다. 그다음 나머지 원소를 하나씩 비교해, `*min`보다 작으면 `*min`을, `*max`보다 크면 `*max`를 바꿉니다.",
+      "`swap_u16`은 `uint16_t old = *a;`, `*a = *b;`, `*b = old;` 세 줄입니다. `find_range`의 반복문은 `for (size_t i = 1; i < count; i++)`로 시작합니다. 반복문 안에서는 `if (values[i] < *min) { *min = values[i]; }`처럼 비교합니다. 최댓값도 같은 방법으로 비교하고, 반복이 끝나면 `return true;`를 실행합니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -121,19 +156,57 @@ int main(void) {
     lang: "c",
     title: "구조체 포인터로 외부 인터럽트 레지스터 설정하기",
     prompt: md`
-STM32의 **EXTI**는 핀의 전압이 바뀌는 순간을 알아차려 인터럽트를 요청하는 주변장치입니다. 선(line) 번호 \`n\`은 각 레지스터의 \`n\`번 비트에 대응합니다.
+버튼이 눌린 순간을 놓치지 않으려면, 핀의 전압이 바뀔 때 하드웨어가 CPU에 알려야 합니다. 이 실습에서는 그 하드웨어의 레지스터를 설정하고 확인하는 함수 세 개를 완성합니다.
+
+먼저 필요한 용어입니다.
+
+- **인터럽트(interrupt)**: CPU가 실행하던 코드를 잠시 멈추고, 미리 정한 함수를 먼저 실행하게 하는 요청입니다.
+- **EXTI(External Interrupt)**: STM32에서 핀의 전압이 바뀌는 순간을 감지해 인터럽트를 요청하는 주변장치입니다.
+- **선(line)**: EXTI가 감지하는 입력 신호 하나입니다. 0번 선, 1번 선처럼 번호로 구분합니다. 각 레지스터의 \`n\`번 비트가 \`n\`번 선에 대응합니다.
+- **상승 에지(rising edge)**: 전압이 LOW에서 HIGH로 바뀌는 순간입니다. 반대로 HIGH에서 LOW로 바뀌는 순간은 **하강 에지(falling edge)**입니다.
+- **보류(pending)**: 인터럽트 요청이 발생했고, 아직 그 표시를 지우지 않은 상태입니다.
+
+다음 표는 레지스터마다 비트 1의 뜻과 쓰는 방법이 어떻게 다른지 비교합니다. 구조체에 있는 \`EMR\`과 \`SWIER\`는 이 실습에서 쓰지 않습니다.
 
 | 레지스터 | 비트가 1일 때의 뜻 | 쓰는 방법 |
 | --- | --- | --- |
-| \`IMR\` | 이 선의 인터럽트를 켬 | 다른 비트를 그대로 두고 바꿈 |
-| \`RTSR\` · \`FTSR\` | 상승 에지 · 하강 에지에서 요청함 | 다른 비트를 그대로 두고 바꿈 |
-| \`PR\` | 요청이 보류 중임 | 1을 쓴 비트만 0으로 지워짐(W1C) |
+| \`IMR\` | 이 선의 인터럽트 요청을 허용함 | 다른 비트를 유지하고 해당 비트만 바꿈 |
+| \`RTSR\` | 상승 에지에서 요청함 | 다른 비트를 유지하고 해당 비트만 바꿈 |
+| \`FTSR\` | 하강 에지에서 요청함 | 다른 비트를 유지하고 해당 비트만 바꿈 |
+| \`PR\` | 이 선의 요청이 보류 중임 | 1을 쓴 비트만 0으로 지워짐(W1C). 0을 쓴 비트는 바뀌지 않음 |
 
-1. \`exti_enable_rising(exti, line)\`: \`IMR\`과 \`RTSR\`의 \`line\`번 비트를 1로, \`FTSR\`의 \`line\`번 비트를 0으로 만듭니다.
-2. \`exti_is_pending(exti, line)\`: \`PR\`의 \`line\`번 비트가 1이면 \`true\`를 돌려줍니다.
-3. \`exti_clear_pending(exti, line)\`: \`line\`번 보류만 지웁니다.
+**전달받는 값**: \`exti\`는 레지스터 구조체의 주소이고, \`line\`은 선 번호(0~31)입니다.
 
-브라우저에는 MCU가 없으므로 메모리에 만든 구조체 변수의 주소를 넘깁니다. 실제 펌웨어에서는 같은 함수에 \`(EXTI_TypeDef *)0x40013C00U\`를 넘깁니다.
+**규칙**
+
+1. \`exti_enable_rising(exti, line)\`은 \`IMR\`과 \`RTSR\`의 \`line\`번 비트를 1로, \`FTSR\`의 \`line\`번 비트를 0으로 바꿉니다. 다른 비트는 유지합니다. 반환하는 값은 없습니다.
+2. \`exti_is_pending(exti, line)\`은 \`PR\`의 \`line\`번 비트가 1이면 \`true\`, 0이면 \`false\`를 반환합니다.
+3. \`exti_clear_pending(exti, line)\`은 \`line\`번 선의 보류만 지웁니다. 다른 선의 보류는 지우지 않습니다. 반환하는 값은 없습니다.
+
+**입력과 결과의 예**
+
+| 호출하기 전 | 호출 | 결과 |
+| --- | --- | --- |
+| \`IMR\`·\`RTSR\`은 \`0x00\`, \`FTSR\`은 \`0x0F\` | \`exti_enable_rising(exti, 0)\` | \`IMR\`·\`RTSR\`은 \`0x01\`, \`FTSR\`은 \`0x0E\` |
+| \`PR\`은 \`0x0A\`(1번, 3번 비트가 1) | \`exti_is_pending(exti, 1)\` | \`true\`를 반환 |
+| \`PR\`은 \`0x0A\` | \`exti_clear_pending(exti, 1)\` | \`PR\`에 \`0x02\`를 씀 |
+
+브라우저에는 MCU가 없으므로, 레지스터 대신 메모리에 만든 구조체 변수의 주소를 전달합니다. 이 변수는 W1C로 동작하지 않고 쓴 값을 그대로 저장합니다. 그래서 채점은 \`PR\`에 **쓴 값**이 맞는지 확인합니다. 실제 하드웨어에서는 \`0x0A\`인 \`PR\`에 \`0x02\`를 쓰면 1번 비트만 지워져 \`0x08\`이 됩니다. 실제 펌웨어에서는 같은 함수에 \`(EXTI_TypeDef *)0x40013C00U\`를 전달합니다.
+
+**코드에 나오는 표기**
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`1u << line\` | 부호 없는 정수 1을 왼쪽으로 \`line\`비트 옮긴 값입니다. \`line\`이 3이면 \`0x08\`입니다. |
+| \`~bit\` | \`bit\`의 모든 비트를 뒤집은 값입니다. |
+| \`x &= y\` | \`x = x & y\`를 줄여 쓴 것입니다. |
+| \`x != 0\` | \`x\`가 0이 아니면 \`true\`, 0이면 \`false\`입니다. |
+| \`volatile\` | 컴파일러가 이 변수를 읽고 쓰는 동작을 생략하지 못하게 합니다. [[lesson:mmio-registers-volatile]]에서 자세히 배웁니다. |
+| \`const EXTI_TypeDef *exti\` | \`const\`가 있으면 이 포인터로 구조체를 읽을 수만 있고 바꿀 수는 없습니다. |
+| \`{.FTSR = 0x0F, .PR = 0x0A}\` | 구조체 변수를 만들 때 이름을 지정한 멤버에 그 값을 저장합니다. 지정하지 않은 멤버는 0이 됩니다. |
+| \`0x%02X\` | \`printf\`에서 값을 16진수 두 자리로 출력합니다. 한 자리이면 앞에 0을 붙입니다. |
+
+시작 코드의 \`main\`은 세 함수를 호출하고 결과를 출력합니다. 출력에서 괄호 안의 수는 함수를 올바르게 완성했을 때 나오는 값입니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -150,20 +223,23 @@ typedef struct {
 } EXTI_TypeDef;
 
 void exti_enable_rising(EXTI_TypeDef *exti, uint32_t line) {
-    // TODO: IMR과 RTSR의 비트는 1로, FTSR의 비트는 0으로 바꿉니다.
+    // TODO: IMR과 RTSR의 line번 비트를 1로, FTSR의 line번 비트를 0으로
+    // 바꿉니다. 다른 비트는 유지합니다.
 }
 
 bool exti_is_pending(const EXTI_TypeDef *exti, uint32_t line) {
-    // TODO: PR의 line번 비트를 확인합니다.
+    // TODO: PR의 line번 비트가 1이면 true, 0이면 false를 반환합니다.
     return false;
 }
 
 void exti_clear_pending(EXTI_TypeDef *exti, uint32_t line) {
-    // TODO: PR은 1을 쓴 비트가 지워집니다. line번 보류만 지웁니다.
+    // TODO: PR은 1을 쓴 비트가 0으로 지워집니다. line번 비트만
+    // 1인 값을 PR에 씁니다.
 }
 
 int main(void) {
-    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};      // 1번과 3번 선이 보류 중
+    // 1번과 3번 선이 보류 중
+    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};
     exti_enable_rising(&fake, 0);
     printf("IMR=0x%02X RTSR=0x%02X FTSR=0x%02X (01, 01, 0E)\n", fake.IMR, fake.RTSR, fake.FTSR);
     printf("1번 선 보류: %d (1)\n", exti_is_pending(&fake, 1));
@@ -173,45 +249,45 @@ int main(void) {
 }
 `,
     tests: c`
-TEST("exti_enable_rising: IMR과 RTSR의 비트를 켜고 FTSR의 비트를 끈다") {
+TEST("exti_enable_rising: IMR과 RTSR의 비트를 1로, FTSR의 비트를 0으로 바꿉니다") {
     EXTI_TypeDef r = {.FTSR = 0xFF};
     exti_enable_rising(&r, 3);
-    CHECK_HEX(r.IMR, 0x08, "exti_enable_rising(exti, 3) 뒤의 IMR");
-    CHECK_HEX(r.RTSR, 0x08, "exti_enable_rising(exti, 3) 뒤의 RTSR");
-    CHECK_HEX(r.FTSR, 0xF7, "exti_enable_rising(exti, 3) 뒤의 FTSR(처음 0xFF)");
+    CHECK_HEX(r.IMR, 0x08, "exti_enable_rising(exti, 3)을 호출한 뒤 IMR의 값(호출하기 전 0x00)");
+    CHECK_HEX(r.RTSR, 0x08, "exti_enable_rising(exti, 3)을 호출한 뒤 RTSR의 값(호출하기 전 0x00)");
+    CHECK_HEX(r.FTSR, 0xF7, "exti_enable_rising(exti, 3)을 호출한 뒤 FTSR의 값(호출하기 전 0xFF)");
 }
 
-TEST("exti_enable_rising: 다른 선의 설정은 그대로 둔다") {
+TEST("exti_enable_rising: 다른 선의 설정은 바꾸지 않습니다") {
     EXTI_TypeDef r = {.IMR = 0x30, .RTSR = 0x10, .FTSR = 0x20};
     exti_enable_rising(&r, 0);
-    CHECK_HEX(r.IMR, 0x31, "exti_enable_rising(exti, 0) 뒤의 IMR(처음 0x30)");
-    CHECK_HEX(r.RTSR, 0x11, "exti_enable_rising(exti, 0) 뒤의 RTSR(처음 0x10)");
-    CHECK_HEX(r.FTSR, 0x20, "exti_enable_rising(exti, 0) 뒤의 FTSR(처음 0x20)");
+    CHECK_HEX(r.IMR, 0x31, "exti_enable_rising(exti, 0)을 호출한 뒤 IMR의 값(호출하기 전 0x30)");
+    CHECK_HEX(r.RTSR, 0x11, "exti_enable_rising(exti, 0)을 호출한 뒤 RTSR의 값(호출하기 전 0x10)");
+    CHECK_HEX(r.FTSR, 0x20, "exti_enable_rising(exti, 0)을 호출한 뒤 FTSR의 값(호출하기 전 0x20)");
 }
 
-TEST("exti_enable_rising: 31번 선도 설정한다") {
+TEST("exti_enable_rising: 가장 높은 31번 비트도 설정합니다") {
     EXTI_TypeDef r = {0};
     exti_enable_rising(&r, 31);
-    CHECK_HEX(r.IMR, 0x80000000u, "exti_enable_rising(exti, 31) 뒤의 IMR");
+    CHECK_HEX(r.IMR, 0x80000000u, "exti_enable_rising(exti, 31)을 호출한 뒤 IMR의 값(호출하기 전 0x00)");
 }
 
-TEST("exti_is_pending: PR의 해당 비트가 1일 때만 true") {
+TEST("exti_is_pending: PR의 line번 비트가 1일 때만 true를 반환합니다") {
     EXTI_TypeDef r = {.PR = 0x0A};
-    CHECK(exti_is_pending(&r, 1), "PR이 0x0A이면 1번 선은 보류 중(true)입니다.");
-    CHECK(exti_is_pending(&r, 3), "PR이 0x0A이면 3번 선은 보류 중(true)입니다.");
-    CHECK(!exti_is_pending(&r, 0), "PR이 0x0A이면 0번 선은 보류 중이 아닙니다(false).");
+    CHECK(exti_is_pending(&r, 1), "PR이 0x0A이면 1번 비트가 1이므로 true를 반환해야 합니다.");
+    CHECK(exti_is_pending(&r, 3), "PR이 0x0A이면 3번 비트가 1이므로 true를 반환해야 합니다.");
+    CHECK(!exti_is_pending(&r, 0), "PR이 0x0A이면 0번 비트가 0이므로 false를 반환해야 합니다.");
 }
 
-TEST("exti_clear_pending: PR에 해당 비트만 1인 값을 쓴다") {
+TEST("exti_clear_pending: PR에 line번 비트만 1인 값을 씁니다") {
     EXTI_TypeDef r = {.PR = 0x0A};
     exti_clear_pending(&r, 1);
     CHECK_HEX(r.PR, 0x02, "PR이 0x0A일 때 exti_clear_pending(exti, 1)이 PR에 쓴 값");
 }
 `,
     hints: [
-      "`1u << line`은 `line`번 비트만 1인 값입니다. 비트를 1로 만들 때는 OR, 0으로 만들 때는 이 값을 뒤집은 것과 AND를 합니다.",
-      "`PR`에 `|=`를 쓰면 이미 1이던 다른 비트도 1로 다시 써져 함께 지워집니다. 읽지 말고 `=`로 필요한 비트만 씁니다.",
-      "`exti->IMR |= 1u << line;`, `exti->FTSR &= ~(1u << line);`, `exti->PR = 1u << line;`처럼 씁니다. 보류 확인은 `(exti->PR & (1u << line)) != 0`입니다.",
+      "`line`번 비트만 1인 값 `1u << line`을 먼저 만듭니다. 비트를 1로 바꿀 때는 이 값과 OR(`|`)합니다. 비트를 0으로 바꿀 때는 이 값을 `~`로 뒤집은 값과 AND(`&`)합니다. 두 방법 모두 다른 비트를 유지합니다.",
+      "`PR`에는 `|=`를 쓰지 않습니다. `|=`는 `PR`을 읽어 이미 1이던 다른 비트까지 1로 다시 쓰므로, 다른 선의 보류도 함께 지워집니다. `PR`을 읽지 말고 `=`로 `line`번 비트만 1인 값을 씁니다.",
+      "`IMR`은 `exti->IMR |= 1u << line;`으로, `FTSR`은 `exti->FTSR &= ~(1u << line);`으로 바꿉니다. `RTSR`은 `IMR`과 같은 방법입니다. 보류는 `(exti->PR & (1u << line)) != 0`으로 확인하고, `exti->PR = 1u << line;`으로 지웁니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -243,7 +319,8 @@ void exti_clear_pending(EXTI_TypeDef *exti, uint32_t line) {
 }
 
 int main(void) {
-    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};      // 1번과 3번 선이 보류 중
+    // 1번과 3번 선이 보류 중
+    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};
     exti_enable_rising(&fake, 0);
     printf("IMR=0x%02X RTSR=0x%02X FTSR=0x%02X (01, 01, 0E)\n", fake.IMR, fake.RTSR, fake.FTSR);
     printf("1번 선 보류: %d (1)\n", exti_is_pending(&fake, 1));

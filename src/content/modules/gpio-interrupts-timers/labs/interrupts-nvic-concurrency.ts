@@ -58,19 +58,51 @@ print(can_preempt(2, 0), can_preempt(2, 2))
   {
     key: "ex2",
     lang: "c",
-    title: "ISR과 메인 루프가 함께 쓰는 변수 지키기",
+    title: "ISR과 메인 루프가 함께 쓰는 변수 보호하기",
     prompt: md`
-버튼이 눌릴 때마다 ISR이 \`presses\`를 1 늘리고, 메인 루프는 \`take_presses()\`로 지금까지 눌린 횟수를 가져가며 0으로 되돌립니다. 읽는 문장과 0을 넣는 문장 **사이에** 인터럽트가 끼어들면 그 입력은 사라집니다.
+버튼이 눌린 횟수를 빠짐없이 세는 두 함수를 완성합니다.
 
-1. \`EXTI0_IRQHandler()\`: \`EXTI_PR\`에서 0번 보류만 지우고 \`presses\`를 1 늘립니다. \`EXTI_PR\`은 1을 쓴 비트가 지워지는 W1C 레지스터입니다.
-2. \`take_presses()\`: 인터럽트를 막은 상태에서 \`presses\`를 읽고 0으로 만든 뒤, 막기 전 상태로 되돌리고 읽은 값을 돌려줍니다.
+두 함수는 변수 \`presses\`를 함께 씁니다. \`presses\`에는 메인 루프가 아직 읽지 않은 횟수가 저장됩니다. 두 함수 모두 전달받는 값은 없습니다.
 
-| 함수 | 하는 일 |
+| 함수 | 실행되는 때 | 하는 일 | 반환하는 값 |
+| --- | --- | --- | --- |
+| \`EXTI0_IRQHandler()\` | 버튼이 눌려 인터럽트가 발생했을 때 | \`presses\`를 1 늘리는 ISR | 없음 |
+| \`take_presses()\` | 메인 루프가 횟수를 확인할 때 | 횟수를 읽고 \`presses\`를 0으로 되돌림 | 읽은 횟수 |
+
+\`presses\`를 읽는 문장과 0을 저장하는 문장 **사이에** 인터럽트가 발생하면 그 입력은 횟수에서 빠집니다. 아래 표에서는 버튼이 세 번 눌렸지만 2만 반환됩니다.
+
+| 순서 | 동작 | \`presses\` | 읽은 값 |
+| ---: | --- | ---: | ---: |
+| 1 | 두 번 눌린 뒤 \`take_presses()\`가 읽음 | 2 | 2 |
+| 2 | 버튼이 다시 눌려 ISR이 1 늘림 | 3 | 2 |
+| 3 | \`take_presses()\`가 0을 저장 | 0 | 2 |
+
+따라서 읽기와 0 저장을 임계 구역 안에서 실행해야 합니다. 임계 구역의 시작과 끝에는 시작 코드에 있는 다음 함수를 호출합니다.
+
+| 함수 | 동작 |
 | --- | --- |
-| \`irq_save()\` | 인터럽트를 막고, 막기 전 상태를 돌려줍니다. |
-| \`irq_restore(saved)\` | \`irq_save()\`가 돌려준 상태로 되돌립니다. 막힌 동안 들어온 인터럽트는 이때 실행됩니다. |
+| \`irq_save()\` | 인터럽트를 차단하고, 차단하기 전의 상태를 반환합니다. |
+| \`irq_restore(saved)\` | \`saved\`에 저장된 상태로 되돌립니다. 인터럽트가 다시 허용되면, 차단된 동안 발생한 인터럽트의 ISR이 이때 실행됩니다. |
 
-끝날 때 무조건 인터럽트를 켜지 않고 **이전 상태로 되돌리는** 까닭은, 이미 인터럽트를 막고 있던 코드가 이 함수를 부를 수도 있기 때문입니다.
+**규칙**
+
+1. \`EXTI0_IRQHandler()\`: \`EXTI_PR\`에서 0번 보류 비트만 지우고 \`presses\`를 1 늘립니다. \`EXTI_PR\`은 1을 쓴 비트가 지워지는 W1C 레지스터입니다.
+2. \`take_presses()\`: 인터럽트를 차단한 상태에서 \`presses\`를 읽고 0을 저장합니다. 차단하기 전의 상태로 되돌린 다음 읽은 값을 반환합니다.
+3. \`take_presses()\`의 마지막에서 인터럽트를 항상 허용하면 안 됩니다. 이 함수를 호출한 코드가 이미 인터럽트를 차단했다면, 차단된 상태로 되돌려야 하기 때문입니다.
+
+예를 들어 \`presses\`가 4일 때 \`take_presses()\`를 호출하면 4를 반환하고 \`presses\`는 0이 됩니다.
+
+두 함수를 작성할 때 쓰는 C 표기는 다음과 같습니다.
+
+| 표기 | 뜻 |
+| --- | --- |
+| \`uint32_t count = presses;\` | 부호 없는 32비트 정수 변수 \`count\`를 만들고 \`presses\`의 값을 저장합니다. |
+| \`uint32_t saved = irq_save();\` | 인터럽트를 차단하고, \`irq_save()\`가 반환한 상태를 변수 \`saved\`에 저장합니다. |
+| \`presses++;\` | \`presses\`의 값을 1 늘립니다. |
+| \`1u << 0\` | 0번 비트만 1인 값입니다. \`u\`는 부호 없는 정수라는 표시입니다. |
+| \`return count;\` | 함수를 끝내고 \`count\`의 값을 반환합니다. |
+
+시작 코드의 "가상 하드웨어"는 버튼과 인터럽트의 동작을 재현하는 부분이므로 읽거나 고치지 않아도 됩니다. \`main\`은 완성한 함수를 실행해 결과를 출력하며, 괄호 안의 수는 올바른 결과입니다.
 `,
     starter: c`
 #include <stdbool.h>
@@ -78,9 +110,10 @@ print(can_preempt(2, 0), can_preempt(2, 2))
 #include <stdio.h>
 
 // ── 가상 하드웨어: 고치지 않습니다 ──────────────────────────
-uint32_t EXTI_PR;                              // 보류 레지스터(W1C)
-bool irq_masked;                               // 인터럽트가 막혀 있는가
-int edges_before_mask, edges_while_masked;     // 막기 직전, 막힌 동안 들어올 입력 수
+uint32_t EXTI_PR;  // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
+bool irq_masked;   // true이면 인터럽트가 차단된 상태
+// 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+int edges_before_mask, edges_while_masked;
 
 void EXTI0_IRQHandler(void);
 
@@ -104,19 +137,20 @@ void irq_restore(uint32_t saved) {
 }
 // ────────────────────────────────────────────────────────────
 
-static volatile uint32_t presses;              // ISR과 메인 루프가 함께 쓰는 변수
+static volatile uint32_t presses;  // 메인 루프가 아직 읽지 않은 눌림 횟수
 
 void EXTI0_IRQHandler(void) {
-    // TODO: 0번 보류를 지우고 presses를 1 늘립니다.
+    // TODO: EXTI_PR에서 0번 보류 비트만 지우고, presses를 1 늘립니다.
 }
 
 uint32_t take_presses(void) {
-    // TODO: 인터럽트를 막은 채로 presses를 읽고 0으로 만듭니다.
+    // TODO: 인터럽트를 차단하고 presses를 읽은 뒤 0을 저장합니다.
+    //       차단하기 전의 상태로 되돌리고 읽은 값을 반환합니다.
     return 0;
 }
 
 int main(void) {
-    edges_before_mask = 3;                     // 버튼이 세 번 눌린 상황
+    edges_before_mask = 3;  // 버튼이 세 번 눌린 상황을 만듭니다.
     irq_restore(irq_save());
     printf("눌린 횟수: %u (3)\n", take_presses());
     printf("눌린 횟수: %u (0)\n", take_presses());
@@ -124,52 +158,52 @@ int main(void) {
 }
 `,
     tests: c`
-TEST("ISR: 불릴 때마다 presses가 1씩 늘어난다") {
+TEST("ISR: 호출될 때마다 presses가 1씩 늘어난다") {
     for (int i = 0; i < 3; i++) EXTI0_IRQHandler();
-    CHECK_EQ(presses, 3, "ISR을 세 번 부른 뒤의 presses");
+    CHECK_EQ(presses, 3, "ISR을 세 번 호출한 뒤의 presses");
 }
 
 TEST("ISR: EXTI_PR에 0번 비트만 1인 값을 쓴다") {
     EXTI_PR = 0x09;
     EXTI0_IRQHandler();
-    CHECK_HEX(EXTI_PR, 0x01, "EXTI_PR이 0x09(0번과 3번 보류)일 때 ISR이 EXTI_PR에 쓴 값");
+    CHECK_HEX(EXTI_PR, 0x01, "EXTI_PR이 0x09(0번과 3번 비트가 보류 상태)일 때 ISR이 EXTI_PR에 쓴 값");
 }
 
-TEST("take_presses: 횟수를 돌려주고 0으로 되돌린다") {
+TEST("take_presses: 횟수를 반환하고 presses를 0으로 되돌린다") {
     presses = 4;
-    CHECK_EQ(take_presses(), 4, "presses가 4일 때 take_presses()");
-    CHECK_EQ(presses, 0, "take_presses() 뒤의 presses");
+    CHECK_EQ(take_presses(), 4, "presses가 4일 때 take_presses()의 반환값");
+    CHECK_EQ(presses, 0, "take_presses()를 호출한 뒤의 presses");
 }
 
-TEST("take_presses: 막기 직전에 들어온 입력을 잃지 않는다") {
+TEST("take_presses: 인터럽트를 차단하기 직전의 입력도 횟수에 포함한다") {
     presses = 2;
     edges_before_mask = 1;
     uint32_t first = take_presses();
-    CHECK(edges_before_mask == 0, "irq_save()를 부르지 않았습니다.");
-    CHECK_EQ(first + take_presses(), 3, "눌린 횟수는 모두 3번인데 take_presses()를 두 번 불러 얻은 합");
+    CHECK(edges_before_mask == 0, "irq_save()를 호출하지 않았습니다. presses를 읽기 전에 인터럽트를 차단해야 합니다.");
+    CHECK_EQ(first + take_presses(), 3, "버튼이 모두 3번 눌렸을 때 take_presses()를 두 번 호출해 얻은 반환값의 합");
 }
 
-TEST("take_presses: 막힌 동안 들어온 입력은 다음 호출에서 나온다") {
+TEST("take_presses: 인터럽트가 차단된 동안의 입력은 다음 호출에서 반환한다") {
     presses = 2;
     edges_while_masked = 1;
     uint32_t first = take_presses();
-    CHECK(edges_while_masked == 0, "irq_restore()를 부르지 않아 밀린 인터럽트가 실행되지 않았습니다.");
-    CHECK_EQ(first, 2, "첫 번째 take_presses()");
-    CHECK_EQ(take_presses(), 1, "두 번째 take_presses()");
+    CHECK(edges_while_masked == 0, "irq_restore()를 호출하지 않아, 차단된 동안 발생한 인터럽트의 ISR이 실행되지 않았습니다.");
+    CHECK_EQ(first, 2, "첫 번째 take_presses()의 반환값");
+    CHECK_EQ(take_presses(), 1, "두 번째 take_presses()의 반환값");
 }
 
-TEST("take_presses: 이미 막혀 있었으면 막힌 채로 돌려놓는다") {
+TEST("take_presses: 호출하기 전에 차단되어 있었으면 차단된 상태로 끝낸다") {
     uint32_t outer = irq_save();
     take_presses();
-    CHECK(irq_masked, "take_presses()를 부르기 전에 인터럽트가 막혀 있었는데, 돌아온 뒤에는 켜져 있습니다.");
+    CHECK(irq_masked, "take_presses()를 호출하기 전에 인터럽트가 차단되어 있었으므로, 끝난 뒤에도 차단된 상태여야 합니다.");
     irq_restore(outer);
-    CHECK(!irq_masked, "바깥에서 irq_restore()를 부른 뒤에는 인터럽트가 켜져 있어야 합니다.");
+    CHECK(!irq_masked, "take_presses()를 호출한 코드가 irq_restore()까지 호출한 뒤에는 인터럽트가 허용된 상태여야 합니다.");
 }
 `,
     hints: [
-      "`presses`를 읽는 문장과 0을 넣는 문장이 모두 `irq_save()`와 `irq_restore()` 사이에 있어야 합니다. 둘 중 하나라도 밖에 있으면 그 틈에 들어온 입력이 사라집니다.",
-      "`return` 뒤의 문장은 실행되지 않습니다. 읽은 값을 지역 변수에 담아 두고, 인터럽트 상태를 되돌린 다음에 돌려줍니다.",
-      "`uint32_t saved = irq_save();`로 막고, `uint32_t count = presses;`와 `presses = 0;` 다음에 `irq_restore(saved);`를 부릅니다.",
+      "`EXTI0_IRQHandler`부터 완성합니다. 필요한 문장은 두 개입니다. `EXTI_PR`에 0번 비트만 1인 값을 대입하고, `presses`를 1 늘립니다. `take_presses`는 인터럽트 차단, 읽기, 0 저장, 이전 상태로 되돌리기, 반환 순서로 작성합니다.",
+      "`presses`를 읽는 문장과 0을 저장하는 문장이 모두 `irq_save()`와 `irq_restore()` 사이에 있어야 합니다. 하나라도 밖에 있으면 두 문장 사이에 발생한 입력이 사라집니다. `return` 뒤의 문장은 실행되지 않으므로, 읽은 값을 변수에 저장하고 이전 상태로 되돌린 다음 반환합니다. ISR에서 `EXTI_PR |= 1u;`를 쓰면 이미 1인 다른 비트에도 1을 써서 그 보류까지 지웁니다.",
+      "ISR의 두 문장은 `EXTI_PR = 1u << 0;`과 `presses++;`입니다. `take_presses`는 `uint32_t saved = irq_save();`로 시작합니다. 이어서 `uint32_t count = presses;`와 `presses = 0;`을 작성합니다. 마지막 두 문장은 `irq_restore(saved);`와 `return count;`입니다.",
     ],
     solution: c`
 #include <stdbool.h>
@@ -177,9 +211,10 @@ TEST("take_presses: 이미 막혀 있었으면 막힌 채로 돌려놓는다") {
 #include <stdio.h>
 
 // ── 가상 하드웨어: 고치지 않습니다 ──────────────────────────
-uint32_t EXTI_PR;                              // 보류 레지스터(W1C)
-bool irq_masked;                               // 인터럽트가 막혀 있는가
-int edges_before_mask, edges_while_masked;     // 막기 직전, 막힌 동안 들어올 입력 수
+uint32_t EXTI_PR;  // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
+bool irq_masked;   // true이면 인터럽트가 차단된 상태
+// 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+int edges_before_mask, edges_while_masked;
 
 void EXTI0_IRQHandler(void);
 
@@ -203,7 +238,7 @@ void irq_restore(uint32_t saved) {
 }
 // ────────────────────────────────────────────────────────────
 
-static volatile uint32_t presses;              // ISR과 메인 루프가 함께 쓰는 변수
+static volatile uint32_t presses;  // 메인 루프가 아직 읽지 않은 눌림 횟수
 
 void EXTI0_IRQHandler(void) {
     EXTI_PR = 1u << 0;
@@ -219,7 +254,7 @@ uint32_t take_presses(void) {
 }
 
 int main(void) {
-    edges_before_mask = 3;                     // 버튼이 세 번 눌린 상황
+    edges_before_mask = 3;  // 버튼이 세 번 눌린 상황을 만듭니다.
     irq_restore(irq_save());
     printf("눌린 횟수: %u (3)\n", take_presses());
     printf("눌린 횟수: %u (0)\n", take_presses());

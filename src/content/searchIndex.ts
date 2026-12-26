@@ -99,11 +99,15 @@ export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "
   const words = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const q = words.map((word) => (Object.hasOwn(SPELLINGS, word) ? SPELLINGS[word] : word)).join(" ");
   if (!q) return [];
-  const tokens = q.split(" ").slice(0, 6);
+  // 뒤에 다른 낱말이 이어지는 영문자 하나("c 언어"의 c)는 홀로 쓰인 글자만 찾는다. "javascript"의 c와 맞지 않게 한다.
+  const tokens = q.split(" ").slice(0, 6).map((word, i, all) => {
+    const alone = /^[a-z]$/.test(word) && i < all.length - 1 ? new RegExp(`(?<![a-z0-9])${word}(?![a-z0-9])`) : null;
+    return (text: string) => (alone ? alone.test(text) : text.includes(word));
+  });
   const scored: { score: number; entry: SearchEntry }[] = [];
 
   for (const entry of INDEX) {
-    if (!tokens.every((t) => entry.searchText.includes(t))) continue;
+    if (!tokens.every((found) => found(entry.searchText))) continue;
     const titleLower = entry.title.toLowerCase();
     let score = 1;
     if (titleLower === q) score += 100;
@@ -111,8 +115,8 @@ export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "
     else if (titleLower.includes(q)) score += 30;
     if (entry.kind === "field") score += 15;
     else if (entry.kind === "module") score += 8;
-    for (const t of tokens) {
-      if (titleLower.includes(t)) score += 10;
+    for (const found of tokens) {
+      if (found(titleLower)) score += 10;
     }
     scored.push({ score, entry });
   }

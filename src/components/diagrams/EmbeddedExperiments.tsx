@@ -204,7 +204,7 @@ export function TimerPwmExperiment() {
   const periodMs = 1000 / fPwm;
 
   const left = 46;
-  const width = 380;
+  const width = 372;
   const yHigh = 44;
   const yLow = 136;
   const cycles = 2;

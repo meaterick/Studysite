@@ -252,7 +252,7 @@ export function openPage(host: HTMLElement, source: PageSource, handlers: PageHa
   const opened = follow(
     (receive, fail) => {
       link = connectFrame(frame, { mode: "run", ...pageJob(source) }, receive, () => {
-        report("페이지가 짧은 시간에 여러 번 새로 열려 중단했습니다. location을 바꾸는 코드가 되풀이되지 않는지 확인하십시오.");
+        report("페이지가 짧은 시간에 여러 번 새로 열려 중단했습니다. location을 바꾸는 코드가 반복되지 않는지 확인하십시오.");
         fail();
       });
       host.append(frame);

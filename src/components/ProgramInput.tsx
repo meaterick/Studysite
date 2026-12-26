@@ -26,7 +26,7 @@ export function StaticProgramInput({ text }: { text: string }) {
   );
 }
 
-/** 프로그램이 키보드에서 읽을 글과 실행 인자. 코드가 그것을 쓸 때만 칸이 나오고 실행에 넘어간다. */
+/** 프로그램이 키보드에서 읽을 글과 명령줄 인자. 코드가 그것을 쓸 때만 칸이 나오고 실행에 넘어간다. */
 export function useProgramInput(lang: CodeLang, code: string, initialInput = "", initialArgs = "") {
   const [input, setInput] = useState(initialInput);
   const [args, setArgs] = useState(initialArgs);
@@ -45,8 +45,8 @@ export default function ProgramInput({ program, onRun }: { program: ReturnType<t
   return (
     <>
       {needs.args && (
-        <Row label="실행 인자">
-          <input value={args} onChange={(e) => setArgs(e.target.value)} onKeyDown={onKeyDown} spellCheck={false} autoCapitalize="off" placeholder="빈칸으로 나누어 적습니다" className={FIELD} />
+        <Row label="명령줄 인자">
+          <input value={args} onChange={(e) => setArgs(e.target.value)} onKeyDown={onKeyDown} spellCheck={false} autoCapitalize="off" placeholder="공백으로 구분해 입력합니다" className={FIELD} />
         </Row>
       )}
       {needs.input && (

@@ -6,12 +6,33 @@ export default defineLesson({
   title: "보안 헤더와 CSP",
   tier: "supplement",
   requires: ["xss-escaping", "same-origin-cors"],
-  goal: "응답 헤더로 브라우저가 실행하고 불러올 것을 제한하고, 정책을 읽어 어떤 스크립트가 막히는지 판정한다.",
-  why: "이스케이프를 한 곳에서 빠뜨려도, 브라우저가 허락하지 않은 스크립트를 실행하지 않으면 사고로 이어지지 않는다.",
+  goal: "서버가 보낸 보안 정책을 읽어 어떤 스크립트가 실행되고 어떤 스크립트가 차단되는지 판정하고, 운영 중인 사이트에 정책을 적용하는 순서를 설명한다.",
+  why: "댓글에 섞여 들어온 공격자의 스크립트를 막으려면, 사용자가 입력한 내용을 표시하는 모든 곳에서 이스케이프해야 한다. 페이지가 많은 사이트에서는 한 곳을 빠뜨리기 쉽다. 실행해도 되는 스크립트를 서버가 브라우저에 미리 알려 두면, 빠뜨린 곳이 있어도 공격자의 스크립트가 실행되는 것을 막을 수 있다.",
   body: md`
-### 브라우저에게 규칙을 알린다
+### 실행해도 되는 스크립트를 브라우저에 알린다
 
-**CSP(콘텐츠 보안 정책)** 는 이 페이지에서 무엇을 어디서 불러와도 되는지 적은 응답 헤더다.
+이스케이프를 빠뜨린 페이지에 공격자의 스크립트가 들어가면 브라우저는 그 스크립트를 실행한다. 어느 스크립트가 운영자의 것이고 어느 것이 공격자의 것인지 구별할 정보가 없기 때문이다. 서버는 응답 헤더로 이 정보를 알릴 수 있다.
+
+**CSP(content security policy, 콘텐츠 보안 정책)**는 페이지에서 실행하거나 불러올 수 있는 스크립트와 파일의 출처를 서버가 제한하는 규칙이다. 서버가 \`Content-Security-Policy\` 헤더에 정책을 넣어 응답하면, 브라우저는 정책에 맞지 않는 스크립트와 파일을 차단한다. 가장 짧은 예는 다음과 같다.
+
+\`\`\`text
+Content-Security-Policy: script-src 'self' https://cdn.example
+\`\`\`
+
+\`script-src\`처럼 무엇을 제한할지 정하는 이름을 **지시어(directive)**라 한다. 지시어 뒤에는 허용할 출처를 공백으로 구분해 나열한다. 이 정책은 페이지와 같은 출처의 스크립트 파일, 그리고 \`https://cdn.example\`의 스크립트 파일만 실행하라는 뜻이다.
+
+허용할 출처는 다음 값으로 나타낸다. \`'self'\`와 \`'none'\`은 작은따옴표까지 써야 한다.
+
+| 값 | 허용하는 범위 |
+| --- | --- |
+| \`'self'\` | 이 페이지와 같은 출처 |
+| \`https://cdn.example\` | 그 출처 |
+| \`*\` | 모든 사이트 |
+| \`'none'\` | 아무것도 허용하지 않는다 |
+
+### 여러 지시어가 있는 정책을 읽는다
+
+지시어가 여러 개이면 세미콜론(\`;\`)으로 구분한다. 아래는 읽기 쉽게 줄을 나누어 표시한 정책이다. 실제 헤더는 한 줄이다.
 
 \`\`\`text
 Content-Security-Policy:
@@ -23,44 +44,96 @@ Content-Security-Policy:
   frame-ancestors 'none'
 \`\`\`
 
-- 지시어마다 허락할 곳을 적는다. \`script-src\`, \`style-src\`, \`img-src\`, \`connect-src\`(fetch), \`frame-src\` 등이 있다.
-- 적지 않은 지시어는 \`default-src\`를 따른다.
-- \`'self'\`는 이 페이지의 출처, \`'none'\`은 아무것도, \`*\`는 어디든이다. 이 낱말들에는 **따옴표**가 들어간다.
+지시어마다 제한하는 대상은 다음과 같다.
 
-\`script-src\`를 적으면 **HTML에 직접 쓴 스크립트**(\`<script>…</script>\`, \`onclick="…"\`, \`javascript:\` 주소)가 모두 막힌다. XSS로 끼워 넣은 코드가 대부분 이 모양이므로 이스케이프를 빠뜨린 곳이 있어도 실행되지 않는다.
+| 지시어 | 제한하는 대상 |
+| --- | --- |
+| \`script-src\` | 스크립트 |
+| \`style-src\` | CSS |
+| \`img-src\` | 이미지 |
+| \`connect-src\` | \`fetch\`로 요청을 보낼 주소 |
+| \`frame-src\` | 이 페이지 안에 \`<iframe>\` 태그로 표시할 다른 페이지 |
+| \`object-src\` | \`<object>\` 태그로 불러오는 파일 |
+| \`default-src\` | 이름이 \`-src\`로 끝나는 지시어 가운데 정책에 없는 것 |
+| \`base-uri\` | 상대 주소(\`app.js\`처럼 앞부분을 생략한 주소)의 기준을 바꾸는 \`<base>\` 태그의 주소 |
+| \`frame-ancestors\` | 이 페이지를 \`<iframe>\`으로 표시할 수 있는 다른 사이트 |
 
-### 직접 쓴 스크립트가 필요할 때
+\`script-src\`가 정책에 있으면 스크립트에는 \`script-src\`만 적용하고 \`default-src\`는 적용하지 않는다. \`base-uri\`와 \`frame-ancestors\`는 \`default-src\`로 대신할 수 없으므로 필요하면 따로 지정한다.
 
-- **nonce:** 응답마다 새로 만든 무작위 값을 헤더와 태그에 함께 적는다. \`script-src 'nonce-R4nd0m'\`과 \`<script nonce="R4nd0m">\`이 맞으면 실행한다. 공격자는 이번 값을 모른다.
-- **hash:** 스크립트 내용의 해시를 적는다. 내용이 바뀌지 않는 짧은 스크립트에 쓴다.
-- \`'unsafe-inline'\`은 직접 쓴 스크립트를 모두 허락한다. **넣으면 CSP를 둔 뜻이 거의 사라진다.**
+위의 정책을 \`https://shop.example\`의 페이지에 적용한 결과는 다음과 같다.
 
-:::warn 흔한 오해: CSP를 넣었으니 이스케이프하지 않아도 된다
-CSP가 막아도 끼워 넣은 HTML은 화면에 그대로 나온다. 가짜 로그인 폼을 만들거나 링크를 바꾸는 일은 스크립트가 필요 없다. 허락한 출처에 올려진 옛 라이브러리를 이용해 피해 가는 방법도 있다. 이스케이프가 첫째 층이고 CSP는 그다음 층이다.
+| 페이지에서 하려는 일 | 판정에 사용하는 값 | 결과 |
+| --- | --- | --- |
+| \`https://shop.example/app.js\` 실행 | \`script-src\`의 \`'self'\` | 허용 |
+| \`https://cdn.example/lib.js\` 실행 | \`script-src\`의 \`https://cdn.example\` | 허용 |
+| \`https://evil.example/x.js\` 실행 | \`script-src\`에 맞는 값이 없다 | 차단 |
+| \`https://photo.example/a.png\` 표시 | \`img-src\`의 \`*\` | 허용 |
+| \`https://api.example\`로 \`fetch\` | \`connect-src\`가 없어 \`default-src\`의 \`'self'\`를 적용한다 | 차단 |
+
+### HTML에 직접 쓴 스크립트는 따로 허용해야 한다
+
+파일로 불러오지 않고 HTML 안에 직접 쓴 스크립트를 **인라인 스크립트(inline script)**라 한다. \`<script>\` 태그 안에 쓴 코드, \`onclick="…"\` 같은 이벤트 속성의 코드, \`javascript:\`로 시작하는 주소가 여기에 속한다.
+
+정책에 \`script-src\`나 \`default-src\`가 있으면 인라인 스크립트는 모두 차단된다. \`'self'\`나 \`*\`가 있어도 마찬가지이다. XSS로 들어온 코드는 대부분 인라인 스크립트이므로, 이스케이프를 빠뜨린 곳이 있어도 실행되지 않는다.
+
+운영자가 작성한 인라인 스크립트가 꼭 필요하면 다음 방법으로 그 스크립트만 허용한다.
+
+**nonce**(논스)는 서버가 응답마다 새로 만드는 무작위 값이다. 서버는 같은 값을 헤더와 \`<script>\` 태그에 넣고, 브라우저는 두 값이 같은 스크립트만 실행한다. 아래에서 운영자가 작성한 첫째 스크립트는 실행되고, 공격자가 댓글로 넣은 둘째 스크립트는 차단된다.
+
+\`\`\`text
+Content-Security-Policy: script-src 'nonce-R4nd0m'
+\`\`\`
+
+\`\`\`html
+<script nonce="R4nd0m">startShop();</script>
+<script>sendToAttacker();</script>
+\`\`\`
+
+공격자는 댓글을 등록할 때 다음 응답의 nonce를 알 수 없으므로 태그에 맞는 값을 넣지 못한다. 응답마다 값을 바꾸지 않으면 공격자가 페이지를 열어 값을 확인한 뒤 사용할 수 있다.
+
+**해시(hash)**로 허용할 수도 있다. 해시는 내용을 정해진 방법으로 계산해 얻은 길이가 일정한 값이며, 내용이 조금만 달라도 값이 바뀐다. 스크립트 내용의 해시를 \`script-src 'sha256-…'\`처럼 지정하면 내용이 똑같은 스크립트만 실행된다. \`sha256\`은 해시를 계산하는 방법의 이름이다. 내용이 바뀌지 않는 짧은 스크립트에 사용한다.
+
+\`'unsafe-inline'\`은 인라인 스크립트를 모두 허용하는 값이다. **공격자의 인라인 스크립트도 실행되므로 CSP의 효과가 거의 없어진다.** 다만 같은 지시어에 nonce가 있으면 브라우저는 \`'unsafe-inline'\`을 무시하고 nonce로 판정한다.
+
+:::warn 흔한 오해: CSP를 적용했으니 이스케이프하지 않아도 된다
+CSP는 스크립트의 실행을 막지만, 공격자가 넣은 HTML이 화면에 표시되는 것은 막지 않는다. 공격자는 스크립트 없이도 가짜 로그인 폼을 표시하거나 링크의 주소를 바꿀 수 있다. 이스케이프를 먼저 하고, 빠뜨린 곳에 대비해 CSP를 함께 사용한다.
 :::
 
-### 함께 쓰는 헤더
+### 함께 사용하는 보안 헤더
 
-| 헤더 | 하는 일 |
+CSP 외에도 브라우저의 동작을 제한하는 응답 헤더가 있다. 표에서 헤더마다 막는 일을 확인한다.
+
+| 헤더 | 브라우저의 동작 |
 | --- | --- |
-| \`Strict-Transport-Security: max-age=31536000\` | 앞으로 https로만 접속하게 한다 |
-| \`X-Content-Type-Options: nosniff\` | 서버가 알린 형식을 믿고, 그림을 스크립트로 읽지 않는다 |
-| \`frame-ancestors 'none'\`(CSP) | 다른 사이트가 이 페이지를 투명하게 끼워 넣고 누르게 하는 것(클릭재킹)을 막는다 |
-| \`Referrer-Policy: strict-origin-when-cross-origin\` | 다른 사이트로 갈 때 주소의 경로와 검색어를 보내지 않는다 |
-| \`Permissions-Policy: camera=()\` | 쓰지 않는 기능을 끈다 |
+| \`Strict-Transport-Security: max-age=31536000\` | 지정한 시간(초 단위, 365일) 동안 이 사이트에 https로만 접속한다 |
+| \`X-Content-Type-Options: nosniff\` | 서버가 알린 파일 형식을 그대로 따른다. 이미지로 알린 파일을 스크립트로 실행하지 않는다 |
+| \`Referrer-Policy: strict-origin-when-cross-origin\` | 다른 출처로 요청을 보낼 때 현재 주소의 출처만 알리고, 경로와 쿼리 문자열은 보내지 않는다 |
+| \`Permissions-Policy: camera=()\` | 이 페이지에서 카메라를 사용할 수 없게 한다 |
 
-### 운영 중인 사이트에 넣기
+CSP의 \`frame-ancestors 'none'\`은 **클릭재킹(clickjacking)**을 막는다. 클릭재킹은 다른 사이트가 이 페이지를 자기 페이지 위에 투명하게 겹쳐 표시해, 사용자가 모르는 사이에 이 페이지의 버튼을 누르게 하는 공격이다.
 
-정책을 한 번에 넣으면 광고, 분석 도구, 글꼴이 막혀 화면이 깨진다. 먼저 \`Content-Security-Policy-Report-Only\`로 넣는다. 막지는 않고 **무엇이 막혔을지**만 콘솔과 지정한 주소로 알린다. 알림을 보며 허락할 곳을 채우고, 조용해지면 진짜 헤더로 바꾼다.
+### 운영 중인 사이트에 적용하는 순서
 
-다른 사이트의 스크립트를 넣을 때는 그 스크립트가 내 페이지의 모든 권한을 가진다는 것을 기억한다. 되도록 내 서버에 두고, 외부 주소를 쓰면 \`integrity="sha384-…"\`로 내용이 바뀌지 않았는지 확인한다. 설치한 패키지는 \`npm audit\`으로 알려진 취약점을 확인한다.
+이미 운영 중인 사이트에 정책을 바로 적용하면, 정책에 넣지 않은 광고나 글꼴이 차단되어 화면이 제대로 표시되지 않을 수 있다. 그래서 다음 순서로 적용한다.
+
+1. 정책을 \`Content-Security-Policy-Report-Only\` 헤더로 보낸다. 브라우저는 아무것도 차단하지 않는다. 대신 정책에 맞지 않는 항목을 개발자 도구의 콘솔에 표시하고, 정책에 지정한 주소로 보고한다.
+2. 보고를 확인해 필요한 출처를 정책에 추가하고, 인라인 스크립트는 파일로 옮기거나 nonce를 붙인다.
+3. 필요한 항목이 더 보고되지 않으면 헤더의 이름을 \`Content-Security-Policy\`로 바꾼다. 이때부터 실제로 차단된다.
+
+### 다른 사이트의 스크립트를 사용할 때
+
+**라이브러리(library)**는 다른 프로그램에서 불러와 쓰도록 만들어 둔 코드이다. 다른 사이트의 라이브러리도 내 페이지에서 실행되면 내가 작성한 스크립트와 권한이 같다. 화면의 내용을 읽고 바꾸며, 로그인한 사용자의 쿠키로 요청을 보낼 수 있다. 그래서 다음을 지킨다.
+
+- 되도록 파일을 내 서버에 저장해 사용한다.
+- 다른 사이트의 주소를 사용하면 \`<script>\` 태그에 \`integrity="sha384-…"\`를 지정한다. 이 값은 파일 내용의 해시이다. 받은 파일의 해시가 이 값과 다르면 브라우저가 실행하지 않는다. 브라우저가 다른 출처의 파일을 검사할 수 있도록 \`crossorigin="anonymous"\`도 함께 지정한다.
+- 라이브러리를 설치하는 프로그램인 npm을 사용하면 \`npm audit\` 명령으로 확인한다. 설치한 라이브러리 가운데 보안 결함이 이미 알려진 것을 찾아 표시하는 명령이다.
 `,
   exercises,
   predicts: [
     {
       key: "p1",
       lang: "javascript",
-      question: "정책에서 지시어를 찾습니다. 출력되는 두 줄을 적으십시오.",
+      question: "CSP 정책의 문자열을 지시어별로 나누어 `rules` 객체에 저장하고, 지시어에 적용되는 값을 `sourcesFor`로 찾습니다. `const [name, ...sources]`는 배열의 첫 원소를 `name`에, 나머지 원소를 배열 `sources`에 저장합니다. `Object.fromEntries`는 `[이름, 값]` 모양의 배열을 모아 객체로 만드는 함수입니다. `a ?? b`는 `a`가 `undefined`나 `null`이면 `b`를 사용하는 식입니다. 출력되는 두 줄을 입력하십시오.",
       code: js`
 const policy = "default-src 'self'; img-src *; script-src 'self' https://cdn.example";
 const rules = Object.fromEntries(
@@ -75,75 +148,77 @@ console.log(sourcesFor("script-src").length, sourcesFor("img-src")[0]);
 console.log(sourcesFor("connect-src").join(" "));
 `,
       expected: "2 *\n'self'",
-      explanation: "`connect-src`는 적혀 있지 않아 `default-src`를 따른다. 그래서 `fetch`는 같은 출처로만 보낼 수 있다. `img-src`는 따로 적혀 있어 `default-src`를 보지 않는다.",
+      explanation: "`script-src`의 값은 `'self'`와 `https://cdn.example`의 두 개이므로 `length`가 2이다. `img-src`의 첫째 값은 `*`이다. 두 지시어는 정책에 있으므로 `default-src`를 사용하지 않는다. `connect-src`는 정책에 없어 `rules[\"connect-src\"]`가 `undefined`이다. 그래서 `??` 뒤의 `default-src` 값인 `'self'`가 출력된다. 이 정책에서는 `fetch`로 같은 출처에만 요청을 보낼 수 있다.",
     },
   ],
   descriptive: [
     {
       key: "d1",
-      question: "CSP를 넣었더니 콘솔에 오류가 쏟아져 동료가 `script-src * 'unsafe-inline' 'unsafe-eval'`로 바꾸어 조용하게 만들었다. 이 정책의 문제와 다시 도입하는 순서를 쓰라.",
+      question: "사이트에 CSP를 적용하자 콘솔에 차단 오류가 많이 표시되었다. 동료가 정책을 `script-src * 'unsafe-inline' 'unsafe-eval'`로 바꾸었더니 오류가 사라졌다. `'unsafe-eval'`은 문자열을 코드로 실행하는 함수 `eval`을 허용하는 값이다. 이 정책의 문제를 설명하고, CSP를 다시 적용하는 순서를 쓰라.",
       answer: md`
-어디서든 스크립트를 불러올 수 있고 직접 쓴 스크립트와 \`eval\`까지 모두 허락하므로, 헤더가 없는 것과 거의 같다. XSS로 끼워 넣은 \`onerror\`가 그대로 실행된다.
+\`*\`는 모든 사이트의 스크립트 파일을, \`'unsafe-inline'\`은 모든 인라인 스크립트를, \`'unsafe-eval'\`은 \`eval\`을 허용한다. 거의 모든 스크립트를 허용하므로 헤더가 없는 것과 거의 같다. XSS로 들어온 \`onerror\` 속성의 코드도 그대로 실행된다. 오류가 사라진 것은 문제를 해결해서가 아니라 차단하지 않기 때문이다.
 
-1. \`Content-Security-Policy-Report-Only\`로 목표 정책(\`script-src 'self' 'nonce-…'\`)을 넣어 막지 않고 알림만 모은다.
-2. 알림을 보고 필요한 출처만 하나씩 적는다. HTML에 직접 쓴 이벤트 속성은 파일로 옮겨 \`addEventListener\`로 바꾸고, 남겨야 하는 스크립트에는 nonce를 붙인다.
-3. 알림이 멈추면 진짜 헤더로 바꾸고, 알림은 계속 받아 새로 생기는 문제를 본다.
+다시 적용하는 순서는 다음과 같다.
+
+1. 목표로 하는 정책(예: \`script-src 'self' 'nonce-…'\`)을 \`Content-Security-Policy-Report-Only\` 헤더로 보낸다. 차단하지 않고 위반 보고만 받는다.
+2. 보고를 확인해 필요한 출처만 하나씩 추가한다. HTML의 이벤트 속성에 쓴 코드는 스크립트 파일로 옮겨 \`addEventListener\`로 등록한다. HTML에 남겨야 하는 스크립트에는 nonce를 붙인다.
+3. 필요한 항목이 더 보고되지 않으면 \`Content-Security-Policy\` 헤더로 바꾼다. 그 뒤에도 보고를 계속 받아 새로 생긴 문제를 확인한다.
 `,
       keyPoints: [
-        "거의 모두 허락해 막는 힘이 없다고 썼다.",
-        "`Report-Only`로 먼저 살핀다고 썼다.",
-        "직접 쓴 스크립트를 옮기거나 `nonce`를 붙인다고 썼다.",
+        "거의 모든 스크립트를 허용해 공격자의 스크립트를 차단하지 못한다고 썼다.",
+        "먼저 `Report-Only` 헤더로 보내 차단하지 않고 위반 보고를 확인한다고 썼다.",
+        "인라인 스크립트를 파일로 옮기거나 nonce를 붙인다고 썼다.",
       ],
     },
   ],
   checks: [
     {
       key: "c1",
-      question: "`script-src 'self'`인 페이지에서 실행되는 것은?",
+      question: "`https://shop.example`의 페이지에 `script-src 'self'` 정책을 적용했다. 이 페이지에서 실행되는 것은?",
       choices: [
-        "`<img onerror=\"…\">`에 적힌 코드",
-        "`<script>…</script>`로 HTML에 직접 쓴 코드",
-        "같은 출처의 `/app.js`",
-        "`https://cdn.example/lib.js`",
+        "`<img onerror=\"…\">`의 `onerror` 속성에 쓴 코드",
+        "HTML의 `<script>` 태그 안에 직접 쓴 코드",
+        "같은 출처의 파일 `/app.js`",
+        "다른 출처의 파일 `https://cdn.example/lib.js`",
       ],
       answer: 2,
-      explanation: "`'self'`는 이 페이지와 같은 출처의 파일만 허락한다. 직접 쓴 스크립트와 이벤트 속성은 `'unsafe-inline'`이나 `nonce`가 없으면 막힌다.",
+      explanation: "`'self'`는 이 페이지와 같은 출처의 파일만 허용하므로 `/app.js`가 실행된다. `https://cdn.example`은 출처가 다르고 정책에도 없어 차단된다. `<script>` 태그 안의 코드와 `onerror` 속성의 코드는 인라인 스크립트이다. 인라인 스크립트는 `'unsafe-inline'`이나 nonce처럼 따로 허용하는 값이 없으면 차단된다.",
     },
     {
       key: "c2",
-      question: "`script-src 'nonce-abc123'`을 쓸 때 반드시 지켜야 할 것은?",
+      question: "정책 `script-src 'nonce-abc123'`으로 특정 인라인 스크립트만 허용하려고 한다. nonce를 만들 때 반드시 지켜야 할 것은?",
       choices: [
         "응답마다 새로운 무작위 값을 만든다.",
-        "값을 자바스크립트 파일에 적어 둔다.",
+        "값을 JavaScript 파일에 저장해 둔다.",
         "모든 페이지에서 같은 값을 쓴다.",
         "값을 사용자의 비밀번호로 정한다.",
       ],
       answer: 0,
-      explanation: "값이 그대로면 공격자가 페이지를 한 번 열어 보고 끼워 넣는 태그에 적을 수 있다. 이번 응답에서만 맞는 값이어야 한다.",
+      explanation: "nonce는 이번 응답에서만 맞는 값이어야 한다. 모든 페이지에서 같은 값을 쓰거나 파일에 저장해 두면, 공격자가 값을 확인한 뒤 자기가 넣는 `<script>` 태그에 그 값을 사용할 수 있다. 비밀번호도 응답마다 바뀌는 값이 아니며, HTML에 비밀번호가 그대로 드러나는 문제까지 생긴다.",
     },
     {
       key: "c3",
-      question: "정책이 `default-src 'self'; img-src *`일 때 다른 출처로 `fetch`를 보내면?",
+      question: "`https://shop.example` 페이지의 정책이 `default-src 'self'; img-src *`이다. 이 페이지의 스크립트가 `https://api.example`로 `fetch` 요청을 보내면 어떻게 되는가?",
       choices: [
-        "`img-src`가 `*`라서 허락된다.",
-        "`fetch`에는 CSP가 적용되지 않는다.",
+        "`img-src`가 `*`이므로 허용된다.",
+        "`fetch`에는 CSP가 적용되지 않으므로 허용된다.",
         "사전 요청만 보내고 멈춘다.",
-        "`connect-src`가 없어 `default-src`를 따르므로 막힌다.",
+        "`connect-src`가 없어 `default-src`가 적용되므로 차단된다.",
       ],
       answer: 3,
-      explanation: "`fetch`는 `connect-src`가 정하고, 적혀 있지 않으면 `default-src`를 따른다. `img-src`는 그림에만 적용된다. CORS의 허락이 있어도 CSP가 먼저 막는다.",
+      explanation: "`fetch`를 제한하는 지시어는 `connect-src`이다. 정책에 `connect-src`가 없으므로 `default-src`의 `'self'`가 적용되고, 다른 출처인 `https://api.example`은 차단된다. `img-src`는 이미지에만 적용된다. 차단은 요청을 보내기 전에 이루어지므로 사전 요청도 보내지 않는다. 상대 서버가 CORS로 허용했더라도 결과는 같다.",
     },
     {
       key: "c4",
-      question: "운영 중인 사이트에 CSP를 처음 넣을 때 알맞은 첫걸음은?",
+      question: "운영 중인 사이트에 CSP를 처음 적용하려고 한다. 가장 먼저 할 일로 알맞은 것은?",
       choices: [
         "가장 엄격한 정책을 바로 적용한다.",
-        "`Report-Only` 헤더로 무엇이 막힐지 살핀다.",
-        "`'unsafe-inline'`과 `*`를 넣어 시작하고 그대로 둔다.",
+        "`Content-Security-Policy-Report-Only` 헤더로 무엇이 차단될지 확인한다.",
+        "`'unsafe-inline'`과 `*`를 넣은 정책을 적용하고 바꾸지 않는다.",
         "사용자가 적은 때에 하루만 적용한다.",
       ],
       answer: 1,
-      explanation: "막지 않고 알림만 받으면 필요한 출처를 빠짐없이 찾을 수 있다. 바로 적용하면 잊고 있던 스크립트가 막혀 화면이 깨진다.",
+      explanation: "`Report-Only` 헤더를 사용하면 화면에 영향을 주지 않고 차단될 항목을 보고받아, 필요한 출처를 정책에 추가할 수 있다. 엄격한 정책을 바로 적용하면 확인하지 못한 스크립트가 차단되어 기능이 동작하지 않을 수 있다. `'unsafe-inline'`과 `*`를 그대로 두면 공격자의 스크립트도 허용된다. 하루만 적용하면 그날 사용하지 않은 기능의 문제를 찾지 못하고, 그동안 접속한 사용자는 차단된 화면을 보게 된다.",
     },
   ],
   references: [
