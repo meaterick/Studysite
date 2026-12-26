@@ -731,6 +731,9 @@ test("catalog search finds Korean and English topics across all fields", () => {
   for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"]]) {
     assert.equal(searchCatalog(query)[0]?.fieldSlug, field, `the first hit for ${query}`);
   }
+  // "c 언어"의 c가 "javascript"의 일부와 맞으면 안 된다.
+  assert.ok(searchCatalog("C 언어", 6).every((hit) => ["c", "embedded"].includes(hit.fieldSlug)), "only C material at the top for C 언어");
+  assert.ok(searchCatalog("C 언어", 6).some((hit) => hit.fieldSlug === "c" && hit.kind !== "field"), "finds a C module or lesson for C 언어");
   for (const query of ["포인터", "malloc", "연결 리스트", "해시 테이블"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "c"), `finds a C lesson for ${query}`);
   }
