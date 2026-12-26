@@ -441,6 +441,7 @@ import {
 } from "./LogicCircuitExperiments";
 import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
 import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
+import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
@@ -528,6 +529,13 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "logic-shift-steps": ShiftRegisterExperiment,
   "logic-counter": CounterExperiment,
   "logic-setup-timing": SetupTimingExperiment,
+  "logic-state-diagram": StateDiagram,
+  "logic-fsm-structure": FsmStructureDiagram,
+  "logic-fsm-detector": FsmDetectorExperiment,
+  "logic-fsm-encoding": FsmEncodingExperiment,
+  "logic-memory-cells": MemoryCellsDiagram,
+  "logic-ram": RamExperiment,
+  "logic-lut": LutExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

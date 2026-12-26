@@ -1,4 +1,4 @@
-// 이 사이트 실습 코드(Python, C, 웹 언어, bash)만 예쁘게 칠하면 되는
+// 이 사이트 실습 코드(Python, C, 웹 언어, bash, Verilog, RISC-V 어셈블리)만 예쁘게 칠하면 되는
 // 아주 작은 구문 강조기입니다. shiki 같은 완전한 라이브러리를 쓰는 대신
 // markdown.ts와 같은 방식으로 필요한 만큼만 손으로 짰습니다 — 배포 서버가
 // RAM 1GB짜리 OCI 인스턴스라 무거운 문법 데이터베이스를 올리지 않기 위함.
@@ -32,6 +32,13 @@ const KEYWORDS: Record<string, Set<string>> = {
     "const let var function return if else for while do in of import from export default class extends super static get set new this async await true false null undefined typeof instanceof delete void try catch finally throw break continue switch case yield".split(" ")
   ),
   c: C_KEYWORDS,
+  verilog: new Set(
+    "module endmodule input output inout wire reg logic integer parameter localparam assign always initial begin end if else case endcase default for posedge negedge or".split(" ")
+  ),
+  // RISC-V(RV32I와 M 확장)의 명령어와 자주 쓰는 의사 명령어
+  asm: new Set(
+    "add sub and or xor sll srl sra slt sltu addi andi ori xori slli srli srai slti sltiu lw lh lhu lb lbu sw sh sb beq bne blt bge bltu bgeu jal jalr lui auipc ecall fence mul mulh mulhu mulhsu div divu rem remu nop li la mv not neg j jr ret call bgt ble beqz bnez bltz bgez seqz snez".split(" ")
+  ),
 };
 KEYWORDS.py = KEYWORDS.python;
 // 브라우저(Pyodide)에 없는 패키지(torch·transformers 등)를 쓰는 코드는 실행
@@ -50,6 +57,12 @@ const BUILTINS = new Set([
   ...C_TYPE_NAMES,
 ]);
 
+/** RISC-V 레지스터의 번호(x0~x31)와 쓰임에 따른 이름 */
+const REGISTERS = new Set([
+  ..."zero ra sp gp tp fp pc".split(" "),
+  ...[["x", 32], ["t", 7], ["s", 12], ["a", 8]].flatMap(([name, count]) => Array.from({ length: Number(count) }, (_, i) => `${name}${i}`)),
+]);
+
 /** C 전처리기 줄(#include, #define). 줄 끝의 주석은 빼고 읽는다. */
 export const C_DIRECTIVE = /^#(?:(?!\/\/|\/\*).)*/;
 
@@ -60,15 +73,16 @@ const COMMENT_CHAR: Record<string, string> = {
   bash: "#",
   sh: "#",
   shell: "#",
+  asm: "#",
 };
 
 function lineCommentChar(lang: string): string | undefined {
   if (lang in COMMENT_CHAR) return COMMENT_CHAR[lang];
-  if (["javascript", "js", "typescript", "ts", "c", "c-run", "cpp"].includes(lang)) return "//";
+  if (["javascript", "js", "typescript", "ts", "c", "c-run", "cpp", "verilog"].includes(lang)) return "//";
   return undefined;
 }
 
-const TOKEN_RE = /(#.*$)|(\/\/.*$)|(\/\*[\s\S]*?\*\/)|('''[\s\S]*?'''|"""[\s\S]*?""")|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(@\w+)|(\b0[xX][0-9A-Fa-f_]+[uUlL]*\b|\b0[bB][01_]+[uUlL]*\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
+const TOKEN_RE = /(#.*$)|(\/\/.*$)|(\/\*[\s\S]*?\*\/)|('''[\s\S]*?'''|"""[\s\S]*?""")|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(@\w+)|(\b\d+'[bdho][\dA-Fa-f_xz]+\b|\b0[xX][0-9A-Fa-f_]+[uUlL]*\b|\b0[bB][01_]+[uUlL]*\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
 
 // 콘텐츠(code)는 빌드에 포함된 상수라 매 요청마다 다시 토큰화할 필요가 없다.
 const highlightCache = new Map<string, Token[][]>();
@@ -236,6 +250,7 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
     return splitLines(tokens);
   }
   const keywords = KEYWORDS[language];
+  const builtins = language === "asm" ? REGISTERS : BUILTINS;
   const commentChar = lineCommentChar(language);
 
   return code.split("\n").map((line) => {
@@ -286,7 +301,7 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
         tokens.push({ kind: "call", text: call });
       } else if (word !== undefined) {
         if (keywords?.has(word)) tokens.push({ kind: "keyword", text: word });
-        else if (BUILTINS.has(word)) tokens.push({ kind: "builtin", text: word });
+        else if (builtins.has(word)) tokens.push({ kind: "builtin", text: word });
         else tokens.push({ kind: "plain", text: word });
       } else if (space !== undefined) {
         tokens.push({ kind: "plain", text: space });

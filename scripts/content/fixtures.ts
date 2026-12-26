@@ -583,6 +583,55 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ],
     ],
   },
+  "gate-level-multiplier": {
+    "gates-code": [
+      ["    # TODO: 게이트 다섯 개로 합과 자리올림을 구합니다.\n    return 0, 0", `    h = XOR(a, b)
+    return XOR(h, c), OR(AND(a, b), AND(h, c))`],
+      ["    # TODO: 낮은 자리부터 전가산기를 차례로 연결합니다.", `    for x, y in zip(a, b):
+        s, carry = full_adder(x, y, carry)
+        total.append(s)`],
+      ["    # TODO: 비트마다 d0과 d1 가운데 하나를 고릅니다.\n    return list(d0)", `    n = NOT(s)
+    return [OR(AND(x, n), AND(y, s)) for x, y in zip(d0, d1)]`],
+    ],
+    "datapath-code": [
+      ["        # TODO: 지금 확인할 승수의 비트를 반환합니다.\n        return 0", "        return self.p[0]"],
+      ["        # TODO: count가 7이면 1을 반환합니다.\n        return 0", "        return AND(AND(self.count[0], self.count[1]), self.count[2])"],
+      ["        # TODO: 레지스터 세 개의 다음 값을 구한 뒤 함께 저장합니다.\n        pass", `        total, carry = ripple_add(self.p[8:16], self.m)
+        p = mux2_word(self.p, self.p[:8] + total + [carry], add)
+        p = mux2_word(p, p[1:] + [0], shift)
+        p = mux2_word(p, bits(b, 8) + [0] * 9, load)
+        up, _ = ripple_add(self.count, [1, 0, 0, 0])
+        count = mux2_word(mux2_word(self.count, up, shift), [0] * 4, load)
+        m = mux2_word(self.m, bits(a, 8), load)
+        self.p, self.count, self.m = p, count, m`],
+    ],
+    "control-code": [
+      ["    # TODO: 상태표에 따라 (다음 상태, load, add, shift)를\n    # 반환합니다.\n    return state, 0, 0, 0", `    if state == "대기":
+        return ("덧셈" if start else "대기"), start, 0, 0
+    if state == "덧셈":
+        return "이동", 0, q0, 0
+    if state == "이동":
+        return ("완료" if last else "덧셈"), 0, 0, 1
+    return "대기", 0, 0, 0`],
+      ["        # TODO: 제어 신호를 구해 데이터패스에 전달하고 상태를 바꿉니다.\n        pass", `        following, load, add, shift = self.controller(self.state, start, self.data.q0(), self.data.last())
+        self.data.tick(load, add, shift, a, b)
+        self.state = following`],
+      ["    # TODO: start를 1로 하여 시작하고, 완료될 때까지 반복합니다.\n    return 0, 0", `    unit.tick(1, a, b)
+    clocks = 1
+    while unit.state != "완료":
+        unit.tick(0, 0, 0)
+        clocks += 1
+    return number(unit.data.p[:16]), clocks`],
+    ],
+    "speed-code": [
+      ["    # TODO: 덧셈과 이동을 한 클록에 처리하는 상태표를 작성합니다.\n    return state, 0, 0, 0", `    if state == "대기":
+        return ("계산" if start else "대기"), start, 0, 0
+    if state == "계산":
+        return ("완료" if last else "계산"), 0, q0, 1
+    return "대기", 0, 0, 0`],
+      ["    # TODO: 최장 경로의 지연을 모두 더합니다.\n    return 0.0", "    return round(0.5 + 7 + 4 * (width - 1) + 3 * 4 + 0.6, 1)"],
+    ],
+  },
   "html-css-event-page": {
     "page-html": [
       [`<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로
