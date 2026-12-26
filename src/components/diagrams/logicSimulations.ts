@@ -103,3 +103,17 @@ export function noisyTransmission(sent: readonly Bit[], amplitude: number) {
   });
   return { samples, reads };
 }
+
+// ─── CMOS 게이트의 스위치 ─────────────────────────────────────────────────────
+
+export const CMOS_GATES = ["NOT", "NAND", "NOR"] as const;
+export type CmosGate = (typeof CMOS_GATES)[number];
+
+/** pMOS는 입력이 0일 때, nMOS는 입력이 1일 때 전류가 흐른다. 직렬이면 모두, 병렬이면 하나라도 켜져야 연결된다. */
+export function cmosSwitches(gate: CmosGate, inputs: readonly Bit[]) {
+  const pmos = inputs.map((v) => v === 0);
+  const nmos = inputs.map((v) => v === 1);
+  const up = gate === "NOR" ? pmos.every(Boolean) : pmos.some(Boolean);
+  const down = gate === "NOR" ? nmos.some(Boolean) : nmos.every(Boolean);
+  return { pmos, nmos, up, down, output: (up ? 1 : 0) as Bit };
+}

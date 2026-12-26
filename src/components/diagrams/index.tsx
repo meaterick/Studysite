@@ -431,7 +431,16 @@ import {
   StructPaddingExperiment,
 } from "./CExperiments";
 import { AdditionOverflowExperiment, NoiseWaveformExperiment, NumberConverterExperiment } from "./LogicExperiments";
-import { TwosComplementWheelDiagram } from "./LogicDiagrams";
+import {
+  AdderCircuitExperiment,
+  CmosSwitchExperiment,
+  EquivalenceExperiment,
+  ExpressionCircuitExperiment,
+  GateExplorer,
+  NandConversionExperiment,
+} from "./LogicCircuitExperiments";
+import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
+import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
@@ -488,6 +497,18 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "logic-number-converter": NumberConverterExperiment,
   "logic-adder-overflow": AdditionOverflowExperiment,
   "logic-twos-wheel": TwosComplementWheelDiagram,
+  "logic-gate-symbols": GateSymbolsDiagram,
+  "logic-gate-explorer": GateExplorer,
+  "logic-circuit-explorer": ExpressionCircuitExperiment,
+  "logic-equivalence": EquivalenceExperiment,
+  "logic-canonical-forms": CanonicalFormExperiment,
+  "logic-cmos-switches": CmosSwitchExperiment,
+  "logic-kmap-majority": MajorityMapDiagram,
+  "logic-kmap-digit": DigitMapDiagram,
+  "logic-kmap-three": ThreeVariableMapExperiment,
+  "logic-kmap-four": FourVariableMapExperiment,
+  "logic-nand-conversion": NandConversionExperiment,
+  "logic-adder-circuits": AdderCircuitExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,
