@@ -442,6 +442,7 @@ import {
 import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
 import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
 import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
+import { AluExperiment, AluStructure, BoothExperiment, FloatAdditionExperiment, FloatExplorer, FloatFormat, FloatSpacing, MultiplierExperiment } from "./ArchitectureArithmeticExperiments";
 import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
 import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
 import { InstructionEncoderExperiment, RiscvArithmeticExperiment, RiscvBranchExperiment, RiscvMemoryExperiment, RiscvStackExperiment } from "./ArchitectureIsaExperiments";
@@ -551,6 +552,14 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "arch-riscv-stack": RiscvStackExperiment,
   "arch-instruction-formats": InstructionFormats,
   "arch-instruction-encoder": InstructionEncoderExperiment,
+  "arch-alu-structure": AluStructure,
+  "arch-alu": AluExperiment,
+  "arch-multiplier": MultiplierExperiment,
+  "arch-booth": BoothExperiment,
+  "arch-float-format": FloatFormat,
+  "arch-float-spacing": FloatSpacing,
+  "arch-float-explorer": FloatExplorer,
+  "arch-float-addition": FloatAdditionExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,
