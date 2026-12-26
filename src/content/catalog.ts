@@ -19,7 +19,8 @@ export type FieldSlug =
   | "html-css"
   | "javascript"
   | "web"
-  | "c";
+  | "c"
+  | "logic-circuits";
 
 export interface FieldSpec {
   slug: FieldSlug;
@@ -214,6 +215,18 @@ const FIELD_SPECS: FieldSpec[] = [
     studyGuide: "프로그래밍이 처음이어도 C-1부터 순서대로 배울 수 있습니다. 실행하기 전에 출력을 먼저 예상하고, 오류가 발생하면 첫 번째 오류의 줄 번호부터 확인하십시오. C 코드를 실행 파일로 변환하는 컴파일러(약 22MB)는 처음 한 번만 내려받으며 브라우저 안에서 실행됩니다. 배열의 범위를 벗어나거나 할당한 메모리를 해제하지 않으면 실행 환경이 해당 줄을 알려 줍니다. 포인터가 어려우면 C-3의 실험에서 문장을 하나씩 실행하며 주소와 값을 확인하십시오. 마지막 모듈에서 수입과 지출을 파일에 저장하는 가계부 프로그램을 완성합니다. 이후에는 임베디드 시스템 분야에서 하드웨어를 제어하는 C를, 운영체제 분야의 선택 실습에서 운영체제의 일부를 구현하는 C를 이어서 배울 수 있습니다.",
     moduleSlugs: FIELD_MODULE_SLUGS.c,
   },
+  {
+    slug: "logic-circuits",
+    code: "LC",
+    title: "논리회로",
+    summary: "컴퓨터와 디지털 장치를 이루는 논리회로를 배웁니다. 이진수와 논리 게이트에서 시작해 덧셈기와 멀티플렉서, 값을 저장하는 플립플롭과 카운터, 유한 상태 기계까지 진리표와 논리식으로 설계하고, 실험과 Python 코드로 동작을 확인합니다.",
+    description: "전자회로를 배운 적이 없어도 전압을 0과 1로 해석하는 규칙부터 시작할 수 있습니다. 이진수와 2의 보수로 수를 표현하고, 논리 게이트와 불 대수로 논리식을 만든 뒤 카르노 맵으로 게이트 수를 줄입니다. 이어서 덧셈기·디코더·멀티플렉서처럼 현재 입력만으로 출력이 정해지는 조합 논리 회로와, 플립플롭·레지스터·카운터처럼 이전 값을 저장하는 순차 논리 회로를 설계합니다. 마지막에는 유한 상태 기계와 메모리를 배우고, 논리 게이트로 구성한 8비트 곱셈 장치를 Python으로 완성합니다.",
+    topics: ["이진수 · 2의 보수 · 오버플로", "논리 게이트 · 불 대수 · 카르노 맵", "덧셈기 · 디코더 · 멀티플렉서", "플립플롭 · 카운터 · 상태 기계 · 메모리"],
+    color: "var(--track-logic)",
+    recommendedPrerequisites: ["python"],
+    studyGuide: "전자회로나 디지털 부품을 다룬 적이 없어도 LC-1부터 순서대로 배울 수 있습니다. 진리표와 단계표를 먼저 손으로 작성한 뒤 실험의 결과와 비교하고, 같은 회로를 Python 함수로 작성해 자동 채점으로 확인하십시오. 실습 코드에 나오는 Python 문법은 레슨 안에서 표로 설명합니다. 컴퓨터 구조론을 배우려면 LC-1, LC-2, LC-4, LC-5의 핵심 레슨을 먼저 학습하십시오.",
+    moduleSlugs: FIELD_MODULE_SLUGS["logic-circuits"],
+  },
 ];
 
 function buildFields(): Field[] {
@@ -286,6 +299,7 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   javascript: "javascript",
   web: "web",
   c: "c",
+  logic: "logic-circuits",
 };
 
 /** 모듈이 분야 안에서 갖는 표시 번호 (예: "PY-1", "ES-3") */

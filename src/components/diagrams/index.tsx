@@ -430,6 +430,8 @@ import {
   StringBufferExperiment,
   StructPaddingExperiment,
 } from "./CExperiments";
+import { AdditionOverflowExperiment, NoiseWaveformExperiment, NumberConverterExperiment } from "./LogicExperiments";
+import { TwosComplementWheelDiagram } from "./LogicDiagrams";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,
@@ -482,6 +484,10 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "os-address-translation": PagingTranslationExperiment,
   "os-page-replacement": PageReplacementExperiment,
   "os-disk-scheduling": DiskSchedulingExperiment,
+  "logic-noise-waveform": NoiseWaveformExperiment,
+  "logic-number-converter": NumberConverterExperiment,
+  "logic-adder-overflow": AdditionOverflowExperiment,
+  "logic-twos-wheel": TwosComplementWheelDiagram,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

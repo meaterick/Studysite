@@ -102,7 +102,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "html", "javascript", "web", "c"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "html", "javascript", "web", "c", "logic"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -690,8 +690,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 14-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 14);
+test("equal 15-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 15);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {

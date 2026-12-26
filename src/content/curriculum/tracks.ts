@@ -174,6 +174,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "logic",
+    number: -1,
+    code: "LC",
+    title: "논리회로",
+    summary: "이진수와 2의 보수, 논리 게이트와 불 대수, 카르노 맵, 덧셈기와 멀티플렉서, 플립플롭과 카운터, 유한 상태 기계와 메모리.",
+    why: "프로세서와 메모리를 비롯한 디지털 장치는 모두 0과 1을 처리하는 논리회로로 이루어져 있다. 논리식을 회로로 바꾸는 방법과 회로가 값을 저장하는 원리를 알면, 컴퓨터가 계산하고 저장하는 과정을 부품 수준에서 설명하고 직접 설계할 수 있다.",
+    color: "var(--track-logic)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));
