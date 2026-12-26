@@ -35,7 +35,8 @@ const cart = [
 ];
 
 function setCount(cart, id, count) {
-  // TODO: 아래 코드는 원본의 상품을 직접 바꿉니다. 새 배열을 만들어 반환하도록 고칩니다.
+  // TODO: 아래 코드는 원본의 상품을 직접 바꿉니다.
+  // 새 배열을 만들어 반환하도록 고칩니다.
   for (const item of cart) {
     if (item.id === id) item.count = count;
   }
@@ -145,7 +146,8 @@ function countTags(posts) {
 }
 
 function topTag(posts) {
-  // TODO: countTags의 결과를 Object.entries로 반복하면서 횟수가 가장 큰 태그를 찾습니다.
+  // TODO: countTags의 결과를 Object.entries로 반복하면서 횟수가
+  // 가장 큰 태그를 찾습니다.
   return null;
 }
 

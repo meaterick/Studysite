@@ -75,10 +75,10 @@ export default defineLesson({
 const routes = ["/", "/products", "/products/:id"];
 
 function match(pattern, path) {
-  const want = pattern.split("/");      // 형식의 조각
-  const have = path.split("/");         // 주소의 조각
+  const want = pattern.split("/");  // 형식의 조각
+  const have = path.split("/");     // 주소의 조각
   if (want.length !== have.length) return null;
-  const params = {};                    // 주소에서 읽은 값을 저장할 객체
+  const params = {};                // 주소에서 읽은 값을 저장할 객체
   for (let i = 0; i < want.length; i++) {
     if (want[i].startsWith(":")) params[want[i].slice(1)] = decodeURIComponent(have[i]);
     else if (want[i] !== have[i]) return null;

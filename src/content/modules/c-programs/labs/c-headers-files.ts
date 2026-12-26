@@ -157,7 +157,8 @@ int main(void) {
 #ifndef VOLUME_H
 #define VOLUME_H
 
-int current_volume = 50;    // TODO: 변수의 정의입니다. 헤더에 두어도 되는지 확인합니다.
+// TODO: 변수의 정의입니다. 헤더에 두어도 되는지 확인합니다.
+int current_volume = 50;
 
 void change_volume(int amount);
 int get_volume(void);

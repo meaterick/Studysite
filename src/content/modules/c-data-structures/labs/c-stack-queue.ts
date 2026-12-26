@@ -216,7 +216,8 @@ typedef struct {
 } Waiting;
 
 int take_ticket(Waiting *w) {
-    // TODO: 빈 의자가 있으면 다음 번호를 큐에 추가하고 그 번호를 반환합니다.
+    // TODO: 빈 의자가 있으면 다음 번호를
+    // 큐에 추가하고 그 번호를 반환합니다.
     return 0;
 }
 
@@ -237,9 +238,10 @@ int main(void) {
     }
     printf("\n");
     int first = call_next(&w), second = call_next(&w), third = call_next(&w);
-    printf("부른 번호: %d %d %d\n", first, second, third);    // 부른 번호: 1 2 3
-    printf("새 번호: %d\n", take_ticket(&w));                  // 새 번호: 6
-    printf("6번 앞에 %d명\n", people_ahead(&w, 6));            // 6번 앞에 2명
+    // 출력: 부른 번호: 1 2 3
+    printf("부른 번호: %d %d %d\n", first, second, third);
+    printf("새 번호: %d\n", take_ticket(&w));        // 새 번호: 6
+    printf("6번 앞에 %d명\n", people_ahead(&w, 6));  // 6번 앞에 2명
     return 0;
 }
 `,
@@ -346,9 +348,10 @@ int main(void) {
     }
     printf("\n");
     int first = call_next(&w), second = call_next(&w), third = call_next(&w);
-    printf("부른 번호: %d %d %d\n", first, second, third);    // 부른 번호: 1 2 3
-    printf("새 번호: %d\n", take_ticket(&w));                  // 새 번호: 6
-    printf("6번 앞에 %d명\n", people_ahead(&w, 6));            // 6번 앞에 2명
+    // 출력: 부른 번호: 1 2 3
+    printf("부른 번호: %d %d %d\n", first, second, third);
+    printf("새 번호: %d\n", take_ticket(&w));        // 새 번호: 6
+    printf("6번 앞에 %d명\n", people_ahead(&w, 6));  // 6번 앞에 2명
     return 0;
 }
 `,

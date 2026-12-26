@@ -35,7 +35,8 @@ export default defineExercises([
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>제목 없음</title>
-  <!-- TODO: html의 언어와 위의 제목을 고치고, 여기에 설명, 공유 카드, 대표 주소, 아이콘을 추가합니다. -->
+  <!-- TODO: html의 언어와 위의 제목을 고치고, 여기에 설명, 공유
+       카드, 대표 주소, 아이콘을 추가합니다. -->
 </head>
 <body>
   <h1>주말 도자기 교실</h1>

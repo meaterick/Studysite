@@ -23,14 +23,17 @@ export default defineExercises([
 `,
     starter: py`
 def waits_for(owner, waiting):
-    # TODO: 스레드마다 기다리는 잠금을 읽고, 그 잠금을 가진 스레드를 owner에서 찾습니다.
+    # TODO: 스레드마다 기다리는 잠금을 읽고, 그 잠금을 가진
+    # 스레드를 owner에서 찾습니다.
     return {}
 
 def find_deadlock(graph):
     for start in graph:
         path, node = [], start
-        # TODO: 기다리는 상대를 따라가다 path에 이미 있는 스레드가 나오면 순환입니다.
-        #       path에서 그 스레드의 위치부터 끝까지가 순환에 속한 스레드입니다.
+        # TODO: 기다리는 상대를 따라가다 path에 이미 있는
+        # 스레드가 나오면 순환입니다.
+        #       path에서 그 스레드의 위치부터 끝까지가
+        #       순환에 속한 스레드입니다.
         pass
     return []
 
@@ -123,14 +126,17 @@ def fits(need, free):
 def safe_order(available, allocation, maximum):
     free, order = list(available), []
     while len(order) < len(allocation):
-        # TODO: 더 필요한 양(maximum - allocation)이 free 이하인 프로세스를 찾습니다.
+        # TODO: 더 필요한 양(maximum - allocation)이
+        # free 이하인 프로세스를 찾습니다.
 
-        # TODO: 없으면 None을 반환하고, 있으면 가진 자원을 free에 더한 뒤 order에 추가합니다.
+        # TODO: 없으면 None을 반환하고, 있으면 가진 자원을 free에 더한
+        # 뒤 order에 추가합니다.
         return None
     return order
 
 def can_grant(available, allocation, maximum, pid, request):
-    # TODO: 더 필요한 양과 남은 양을 넘는지 확인하고, 허용한 뒤의 상태를 safe_order로 검사합니다.
+    # TODO: 더 필요한 양과 남은 양을 넘는지 확인하고, 허용한 뒤의 상태를
+    # safe_order로 검사합니다.
     return False
 
 print(safe_order(AVAILABLE, ALLOCATION, MAXIMUM))

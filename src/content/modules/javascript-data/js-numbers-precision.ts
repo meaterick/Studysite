@@ -180,9 +180,9 @@ console.log(price + 500, Number(price) + 500, Number(""), -7 % 3, Math.trunc(-2.
 소수 계산을 하지 않으려면 문자열을 점에서 나누어 달러와 센트를 각각 정수로 바꾼다.
 
 \`\`\`js
-const parts = "19.99".split(".");                       // ["19", "99"]
-const cents = (parts[1] ?? "").padEnd(2, "0");          // "99"
-const total = Number(parts[0]) * 100 + Number(cents);   // 1999
+const parts = "19.99".split(".");  // ["19", "99"]
+const cents = (parts[1] ?? "").padEnd(2, "0");  // "99"
+const total = Number(parts[0]) * 100 + Number(cents);  // 1999
 \`\`\`
 
 \`split(".")\`은 문자열을 점에서 나눈 배열을 반환한다. \`parts[1] ?? ""\`는 점이 없어 둘째 원소가 없으면 빈 문자열을 쓴다는 뜻이다. \`padEnd(2, "0")\`은 문자열의 길이가 2가 될 때까지 뒤에 \`0\`을 붙이므로, \`"19.9"\`의 \`9\`는 90센트가 된다.

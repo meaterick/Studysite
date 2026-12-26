@@ -159,7 +159,8 @@ console.log(pay(12000));
     starter: js`
 function makeWallet(start = 0) {
   const wallet = {
-    money: start,   // TODO: 바깥 코드가 바꿀 수 없도록 makeWallet 안의 변수로 옮깁니다.
+    // TODO: 바깥 코드가 바꿀 수 없도록 makeWallet 안의 변수로 옮깁니다.
+    money: start,
     balance() {
       return this.money;
     },

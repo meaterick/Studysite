@@ -34,14 +34,16 @@ const button = document.querySelector("#open");
 const menu = document.querySelector("#menu");
 
 function setOpen(open) {
-  // TODO: open이 true이면 메뉴를 표시하고 false이면 숨깁니다. aria-expanded도 함께 바꿉니다.
+  // TODO: open이 true이면 메뉴를 표시하고 false이면 숨깁니다.
+  // aria-expanded도 함께 바꿉니다.
 }
 
 button.addEventListener("click", () => {
   // TODO: 열려 있으면 닫습니다. 닫혀 있으면 열고 첫 링크로 초점을 옮깁니다.
 });
 
-// TODO: document에 keydown(Escape 키)과 click(메뉴의 바깥) 이벤트 리스너를 등록합니다.
+// TODO: document에 keydown(Escape 키)과 click(메뉴의 바깥)
+// 이벤트 리스너를 등록합니다.
 `,
     page: {
       html: `<nav>
@@ -168,7 +170,8 @@ let now = 0;
 
 function select(index) {
   now = index;
-  // TODO: 탭마다 aria-selected와 tabindex를, 내용마다 hidden을 지정합니다.
+  // TODO: 탭마다 aria-selected와 tabindex를,
+  // 내용마다 hidden을 지정합니다.
 }
 
 // TODO: .tabs에 click과 keydown 이벤트 리스너를 등록합니다.
@@ -270,7 +273,8 @@ list.addEventListener("click", (event) => {
 });
 
 list.addEventListener("keydown", (event) => {
-  // 누른 키의 이름으로 이동할 번호를 찾습니다. 목록에 없는 키이면 undefined입니다.
+  // 누른 키의 이름으로 이동할 번호를 찾습니다. 목록에 없는
+  // 키이면 undefined입니다.
   const next = {
     ArrowRight: (now + 1) % tabs.length,
     ArrowLeft: (now - 1 + tabs.length) % tabs.length,

@@ -36,7 +36,7 @@ const input = document.querySelector("#q");
 const results = document.querySelector("#results");
 const status = document.querySelector("#status");
 
-function show(words) {   // 단어의 배열을 전달받아 목록과 개수를 표시합니다.
+function show(words) {  // 단어의 배열을 전달받아 목록과 개수를 표시합니다.
   results.replaceChildren(...words.map((word) => {
     const li = document.createElement("li");
     li.textContent = word;
@@ -50,7 +50,8 @@ async function search(word) {
   show(await response.json());
 }
 
-// TODO: 입력이 멈춘 뒤에 보내고, 앞의 요청을 취소하고, 빈 검색어와 실패를 처리합니다.
+// TODO: 입력이 멈춘 뒤에 보내고, 앞의 요청을 취소하고,
+// 빈 검색어와 실패를 처리합니다.
 input.addEventListener("input", () => search(input.value));
 `,
     page: {
@@ -224,7 +225,8 @@ input.addEventListener("input", () => {
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function getJson(path, times = 3) {
-  // TODO: 실패의 종류를 구분하고, 다시 보낼 실패이면 간격을 늘려 가며 다시 보냅니다.
+  // TODO: 실패의 종류를 구분하고, 다시 보낼 실패이면 간격을
+  // 늘려 가며 다시 보냅니다.
   const response = await fetch(path);
   return response.json();
 }

@@ -100,11 +100,12 @@ vm
 이 규칙을 Python 함수 \`finish\`로 작성해 세 요청이 끝나는 시각을 비교한다. \`work\`는 필요한 CPU 시간, \`elapsed\`는 지나간 시간이다. \`while work > quota:\`는 \`work\`가 \`quota\`보다 큰 동안 아래에 들여 쓴 줄을 반복하라는 뜻이다. \`work -= quota\`는 \`work\`에서 \`quota\`를 뺀 값을 다시 \`work\`에 저장한다.
 
 \`\`\`python
-def finish(work, quota, period):              # 단위는 ms, 스레드 하나, 주기의 처음에 시작한다
+# 단위는 ms, 스레드 하나, 주기의 처음에 시작한다
+def finish(work, quota, period):
     elapsed = 0
     while work > quota:
-        work -= quota                         # 이번 주기의 할당량을 모두 쓴다
-        elapsed += period                     # 다음 주기가 시작될 때까지 기다린다
+        work -= quota      # 이번 주기의 할당량을 모두 쓴다
+        elapsed += period  # 다음 주기가 시작될 때까지 기다린다
     return elapsed + work
 
 for work in [30, 60, 200]:

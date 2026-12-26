@@ -36,7 +36,8 @@ export default defineExercises([
     starter: js`
 function h(tag, props, ...children) {
   const el = document.createElement(tag);
-  // TODO: props의 속성을 규칙대로 지정하고, children을 규칙대로 걸러서 추가합니다.
+  // TODO: props의 속성을 규칙대로 지정하고, children을
+  // 규칙대로 걸러서 추가합니다.
   el.append(...children);
   return el;
 }
@@ -168,7 +169,7 @@ const products = [
   { id: 1, name: "머그컵", price: 9000 },
   { id: 2, name: "접시", price: 12000 },
 ];
-let counts = {};            // 상품 id마다 담은 수량. { 1: 2 }는 머그컵 두 개
+let counts = {};  // 상품 id마다 담은 수량. { 1: 2 }는 머그컵 두 개
 
 function setCount(id, count) {
   counts = { ...counts, [id]: count };
@@ -176,7 +177,8 @@ function setCount(id, count) {
 }
 
 function ProductCard({ product, count, onAdd, onRemove }) {
-  // TODO: 이름과 담기 버튼을 만들고, count가 1 이상이면 담은 수와 빼기 버튼도 만듭니다.
+  // TODO: 이름과 담기 버튼을 만들고, count가 1 이상이면 담은
+  // 수와 빼기 버튼도 만듭니다.
   return h("article", { class: "card" }, h("h3", null, product.name));
 }
 
@@ -273,7 +275,7 @@ const products = [
   { id: 1, name: "머그컵", price: 9000 },
   { id: 2, name: "접시", price: 12000 },
 ];
-let counts = {};            // 상품 id마다 담은 수량. { 1: 2 }는 머그컵 두 개
+let counts = {};  // 상품 id마다 담은 수량. { 1: 2 }는 머그컵 두 개
 
 function setCount(id, count) {
   counts = { ...counts, [id]: count };

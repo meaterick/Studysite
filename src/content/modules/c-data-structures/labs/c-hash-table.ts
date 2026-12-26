@@ -49,12 +49,14 @@ unsigned hash_text(const char *text) {
 }
 
 int get_count(const Table *table, const char *word) {
-    // TODO: 버킷 번호를 구하고, 그 버킷의 연결 리스트에서 같은 단어를 찾습니다.
+    // TODO: 버킷 번호를 구하고,
+    // 그 버킷의 연결 리스트에서 같은 단어를 찾습니다.
     return 0;
 }
 
 int add_word(Table *table, const char *word) {
-    // TODO: 단어가 있으면 횟수를 1 늘리고, 없으면 새 항목을 버킷의 맨 앞에 추가합니다.
+    // TODO: 단어가 있으면 횟수를 1 늘리고, 없으면 새 항목을
+    // 버킷의 맨 앞에 추가합니다.
     return 0;
 }
 
@@ -310,12 +312,14 @@ void table_free(Table *table) {
 }
 
 void clean(char *word) {
-    // TODO: 대문자를 소문자로 바꾸고, 문자열의 끝에 있는 쉼표와 마침표를 제거합니다.
+    // TODO: 대문자를 소문자로 바꾸고, 문자열의 끝에 있는
+    // 쉼표와 마침표를 제거합니다.
 }
 
 const Entry *most_common(const Table *table) {
     const Entry *best = NULL;
-    // TODO: 모든 버킷의 모든 항목을 비교해 횟수가 가장 많은 항목의 주소를 best에 저장합니다.
+    // TODO: 모든 버킷의 모든 항목을 비교해 횟수가 가장 많은 항목의
+    // 주소를 best에 저장합니다.
     return best;
 }
 

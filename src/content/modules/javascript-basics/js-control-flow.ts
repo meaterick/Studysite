@@ -90,9 +90,9 @@ switch (region) {
 
 \`\`\`js
 function discount(member, total) {
-  if (!member) return 0;             // 회원이 아니면 여기서 끝난다
-  if (total < 30000) return 0;       // 3만 원보다 적으면 여기서 끝난다
-  return total * 0.1;                // 회원이고 3만 원 이상일 때만 실행한다
+  if (!member) return 0;        // 회원이 아니면 여기서 끝난다
+  if (total < 30000) return 0;  // 3만 원보다 적으면 여기서 끝난다
+  return total * 0.1;           // 회원이고 3만 원 이상일 때만 실행한다
 }
 \`\`\`
 

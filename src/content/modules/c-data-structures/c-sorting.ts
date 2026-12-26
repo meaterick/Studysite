@@ -44,7 +44,7 @@ void selection_sort(int values[], int n) {
         values[i] = values[smallest];
         values[smallest] = kept;
 
-        for (int k = 0; k < n; k++) {      // 단계가 끝날 때마다 출력한다
+        for (int k = 0; k < n; k++) {  // 단계가 끝날 때마다 출력한다
             printf("%d ", values[k]);
         }
         printf("\n");
@@ -115,16 +115,16 @@ int main(void) {
 void merge(const int a[], int na, const int b[], int nb, int out[]) {
     int i = 0, j = 0, k = 0;
     while (i < na && j < nb) {
-        if (a[i] <= b[j]) {            // 같으면 앞 배열의 값을 먼저 저장한다
+        if (a[i] <= b[j]) {  // 같으면 앞 배열의 값을 먼저 저장한다
             out[k++] = a[i++];
         } else {
             out[k++] = b[j++];
         }
     }
-    while (i < na) {                   // 앞 배열에 남은 값을 저장한다
+    while (i < na) {         // 앞 배열에 남은 값을 저장한다
         out[k++] = a[i++];
     }
-    while (j < nb) {                   // 뒤 배열에 남은 값을 저장한다
+    while (j < nb) {         // 뒤 배열에 남은 값을 저장한다
         out[k++] = b[j++];
     }
 }
@@ -186,7 +186,7 @@ typedef struct {
 } Item;
 
 int by_price(const void *a, const void *b) {
-    const Item *x = a, *y = b;                       // Item의 주소로 바꾸어 저장한다
+    const Item *x = a, *y = b;  // Item의 주소로 바꾸어 저장한다
     return (x->price > y->price) - (x->price < y->price);
 }
 

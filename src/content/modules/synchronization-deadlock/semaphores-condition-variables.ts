@@ -58,7 +58,7 @@ def try_connect(name):
 
 for name in ["A", "B", "C"]:
     try_connect(name)
-pool.release()                                      # A가 연결을 반납한다
+pool.release()  # A가 연결을 반납한다
 try_connect("C")
 \`\`\`
 
@@ -140,16 +140,16 @@ import threading
 from collections import deque
 
 buffer = deque()
-capacity = 2                                # 저장할 수 있는 최대 개수
-cond = threading.Condition()                # 뮤텍스와 조건 변수를 함께 만든다
+capacity = 2                  # 저장할 수 있는 최대 개수
+cond = threading.Condition()  # 뮤텍스와 조건 변수를 함께 만든다
 
 def producer(items):
     for item in items:
-        with cond:                          # 잠금을 얻는다
+        with cond:  # 잠금을 얻는다
             while len(buffer) == capacity:  # 가득 차 있는 동안
-                cond.wait()                 # 잠금을 반납하고 대기 상태가 된다
+                cond.wait()  # 잠금을 반납하고 대기 상태가 된다
             buffer.append(item)
-            cond.notify_all()               # 버퍼가 바뀌었음을 알린다
+            cond.notify_all()  # 버퍼가 바뀌었음을 알린다
 
 def consumer(count, got):
     for _ in range(count):

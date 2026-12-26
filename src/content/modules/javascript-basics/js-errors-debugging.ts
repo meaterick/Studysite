@@ -21,7 +21,7 @@ function showName(user) {
 }
 
 const users = [{ id: 1, name: "민지" }];
-const found = users.find((u) => u.id === 9);   // 맞는 원소가 없어 undefined
+const found = users.find((u) => u.id === 9);  // 없으므로 undefined
 showName(found);
 \`\`\`
 
@@ -104,8 +104,8 @@ console.log("합계:", total, typeof total);          // 여기부터 틀렸다
 \`\`\`js-run
 function readTheme(text) {
   try {
-    const settings = JSON.parse(text);     // 형식이 틀리면 예외가 발생한다
-    return settings.theme ?? "light";      // theme이 없으면 "light"
+    const settings = JSON.parse(text);  // 형식이 틀리면 예외가 발생한다
+    return settings.theme ?? "light";   // theme이 없으면 "light"
   } catch (error) {
     console.log("읽지 못함:", error.name);
     return "light";

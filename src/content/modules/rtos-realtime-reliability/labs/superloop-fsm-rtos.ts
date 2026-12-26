@@ -167,7 +167,7 @@ typedef enum { RELEASED, PRESSING, PRESSED, RELEASING } button_state_t;
 
 typedef struct {
     button_state_t state;
-    uint32_t since_ms;                 // PRESSING이나 RELEASING으로 바뀐 시각(ms)
+    uint32_t since_ms;  // PRESSING이나 RELEASING으로 바뀐 시각(ms)
 } button_t;
 
 bool button_update(button_t *b, bool down, uint32_t now) {
@@ -179,26 +179,30 @@ bool button_update(button_t *b, bool down, uint32_t now) {
         }
         break;
     case PRESSING:
-        // TODO: 떼면 RELEASED로 바꿉니다. 눌린 채 DEBOUNCE_MS가 지나면 PRESSED로 바꾸고 true를 반환합니다.
+        // TODO: 떼면 RELEASED로 바꿉니다. 눌린 채 DEBOUNCE_MS가 지나면
+        // PRESSED로 바꾸고 true를 반환합니다.
         break;
     case PRESSED:
         // TODO: 떼면 RELEASING으로 바꾸고 since_ms에 now를 저장합니다.
         break;
     case RELEASING:
-        // TODO: 다시 눌리면 PRESSED로 바꿉니다. 뗀 채 DEBOUNCE_MS가 지나면 RELEASED로 바꿉니다.
+        // TODO: 다시 눌리면 PRESSED로 바꿉니다. 뗀 채 DEBOUNCE_MS가
+        // 지나면 RELEASED로 바꿉니다.
         break;
     }
     return false;
 }
 
 int main(void) {
-    // 5 ms마다 읽은 버튼 값(1은 눌림, 0은 뗌). 누를 때와 뗄 때 바운스가 있습니다.
+    // 5 ms마다 읽은 버튼 값(1은 눌림, 0은 뗌). 누를 때와
+    // 뗄 때 바운스가 있습니다.
     const char *samples = "0101111111010000001111110000";
     button_t button = {0};
     int presses = 0;
     for (int i = 0; samples[i] != '\0'; i++) {
         if (button_update(&button, samples[i] == '1', i * 5)) {
-            printf("%d ms: 눌림 확정\n", i * 5);   // 35 ms와 110 ms에 출력
+            // 35 ms와 110 ms에 출력
+            printf("%d ms: 눌림 확정\n", i * 5);
             presses++;
         }
     }
@@ -281,7 +285,7 @@ typedef enum { RELEASED, PRESSING, PRESSED, RELEASING } button_state_t;
 
 typedef struct {
     button_state_t state;
-    uint32_t since_ms;                 // PRESSING이나 RELEASING으로 바뀐 시각(ms)
+    uint32_t since_ms;  // PRESSING이나 RELEASING으로 바뀐 시각(ms)
 } button_t;
 
 bool button_update(button_t *b, bool down, uint32_t now) {
@@ -318,13 +322,15 @@ bool button_update(button_t *b, bool down, uint32_t now) {
 }
 
 int main(void) {
-    // 5 ms마다 읽은 버튼 값(1은 눌림, 0은 뗌). 누를 때와 뗄 때 바운스가 있습니다.
+    // 5 ms마다 읽은 버튼 값(1은 눌림, 0은 뗌). 누를 때와
+    // 뗄 때 바운스가 있습니다.
     const char *samples = "0101111111010000001111110000";
     button_t button = {0};
     int presses = 0;
     for (int i = 0; samples[i] != '\0'; i++) {
         if (button_update(&button, samples[i] == '1', i * 5)) {
-            printf("%d ms: 눌림 확정\n", i * 5);   // 35 ms와 110 ms에 출력
+            // 35 ms와 110 ms에 출력
+            printf("%d ms: 눌림 확정\n", i * 5);
             presses++;
         }
     }

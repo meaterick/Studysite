@@ -23,7 +23,7 @@ export default defineLesson({
 
 bool divide(int a, int b, int *quotient, int *remainder) {
     if (b == 0) {
-        return false;                  // 결과를 저장하지 않고 실패를 알린다
+        return false;  // 결과를 저장하지 않고 실패를 알린다
     }
     *quotient = a / b;
     *remainder = a % b;

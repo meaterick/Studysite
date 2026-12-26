@@ -32,19 +32,22 @@ export default defineExercises([
 from itertools import combinations
 
 def orders(n, m):
-    # TODO: n + m개의 자리에서 A가 실행할 n개의 자리를 선택하는 모든 경우를 만듭니다.
+    # TODO: n + m개의 자리에서 A가 실행할 n개의 자리를
+    # 선택하는 모든 경우를 만듭니다.
     return []
 
 def run(order, balance, amounts):
     step = {"A": 0, "B": 0}    # 스레드별로 끝낸 단계의 수
     enough = {}                # 스레드별 확인 결과(True 또는 False)
     for who in order:
-        # TODO: step[who]가 0이면 확인 결과를 기록하고, 1이면 그 결과에 따라 출금합니다.
+        # TODO: step[who]가 0이면 확인 결과를 기록하고,
+        # 1이면 그 결과에 따라 출금합니다.
         step[who] += 1
     return balance
 
 def has_race(balance, amounts):
-    # TODO: 모든 순서의 결과 가운데 "AABB"와 "BBAA"의 결과가 아닌 값이 있는지 확인합니다.
+    # TODO: 모든 순서의 결과 가운데 "AABB"와 "BBAA"의 결과가 아닌
+    # 값이 있는지 확인합니다.
     return False
 
 print(orders(2, 2))

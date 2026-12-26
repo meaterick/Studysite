@@ -21,7 +21,8 @@ export default defineLesson({
 - \`배열[Symbol.iterator]()\`: 대괄호 안의 값이 이름인 메서드를 호출한다. 그 배열의 반복자가 반환된다.
 
 \`\`\`js-run
-const letters = ["가", "나"][Symbol.iterator]();   // 배열의 반복자를 얻는다
+// 배열의 반복자를 얻는다
+const letters = ["가", "나"][Symbol.iterator]();
 console.log(letters.next());
 console.log(letters.next());
 console.log(letters.next());
@@ -95,7 +96,7 @@ function* count(from = 1) {
 for (const n of count()) {
   if (n * n > 50) {
     console.log("제곱이 50을 넘는 첫 수:", n);
-    break;                                     // 반복을 끝내면 count도 더 실행되지 않는다
+    break;  // 반복을 끝내면 count도 더 실행되지 않는다
   }
 }
 

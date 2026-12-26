@@ -74,8 +74,9 @@ HTML에 '아이디' 입력 칸, '비밀번호' 입력 칸, '로그인' 버튼이
   const more = document.querySelector("#more");
   const panel = document.querySelector("#panel");
   more.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;                        // 숨김 상태를 반대로 바꾼다
-    more.setAttribute("aria-expanded", !panel.hidden);   // 보이면 "true", 숨겨졌으면 "false"
+    panel.hidden = !panel.hidden;  // 숨김 상태를 반대로 바꾼다
+    // 보이면 "true", 숨겨졌으면 "false"
+    more.setAttribute("aria-expanded", !panel.hidden);
   });
 </script>
 \`\`\`
@@ -105,10 +106,11 @@ Escape 키로 닫으려면 \`keydown\` 이벤트를 처리한다. \`keydown\`은
 
 \`\`\`js
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !panel.hidden) {   // 펼쳐져 있을 때만 처리한다
+  // 펼쳐져 있을 때만 처리한다
+  if (event.key === "Escape" && !panel.hidden) {
     panel.hidden = true;
     more.setAttribute("aria-expanded", false);
-    more.focus();                                  // 초점을 버튼으로 옮긴다
+    more.focus();  // 초점을 버튼으로 옮긴다
   }
 });
 \`\`\`

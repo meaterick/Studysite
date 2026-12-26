@@ -66,7 +66,8 @@ void free_tree(Node *root) {
 }
 
 bool contains(const Node *root, int key) {
-    // TODO: key와 root->key를 비교해 왼쪽이나 오른쪽 한쪽으로만 내려갑니다.
+    // TODO: key와 root->key를 비교해 왼쪽이나 오른쪽
+    // 한쪽으로만 내려갑니다.
     return false;
 }
 
@@ -88,8 +89,10 @@ int main(void) {
     }
     int max = 0;
     max_key(root, &max);
-    printf("30: %d, 35: %d\n", contains(root, 30), contains(root, 35));    // 30: 1, 35: 0
-    printf("높이 %d, 가장 큰 값 %d\n", height(root), max);                    // 높이 3, 가장 큰 값 60
+    // 출력: 30: 1, 35: 0
+    printf("30: %d, 35: %d\n", contains(root, 30), contains(root, 35));
+    // 출력: 높이 3, 가장 큰 값 60
+    printf("높이 %d, 가장 큰 값 %d\n", height(root), max);
     free_tree(root);
     return 0;
 }
@@ -224,8 +227,10 @@ int main(void) {
     }
     int max = 0;
     max_key(root, &max);
-    printf("30: %d, 35: %d\n", contains(root, 30), contains(root, 35));    // 30: 1, 35: 0
-    printf("높이 %d, 가장 큰 값 %d\n", height(root), max);                    // 높이 3, 가장 큰 값 60
+    // 출력: 30: 1, 35: 0
+    printf("30: %d, 35: %d\n", contains(root, 30), contains(root, 35));
+    // 출력: 높이 3, 가장 큰 값 60
+    printf("높이 %d, 가장 큰 값 %d\n", height(root), max);
     free_tree(root);
     return 0;
 }
@@ -281,12 +286,14 @@ void free_tree(Node *root) {
 }
 
 Node *build_balanced(const int values[], int n) {
-    // TODO: 가운데 값을 루트로 하고, 앞의 원소와 뒤의 원소로 두 서브트리를 만듭니다.
+    // TODO: 가운데 값을 루트로 하고, 앞의 원소와 뒤의 원소로
+    // 두 서브트리를 만듭니다.
     return NULL;
 }
 
 int to_array(const Node *root, int out[]) {
-    // TODO: 왼쪽 서브트리, 자신, 오른쪽 서브트리 순서로 저장하고 개수를 반환합니다.
+    // TODO: 왼쪽 서브트리, 자신, 오른쪽 서브트리 순서로
+    // 저장하고 개수를 반환합니다.
     return 0;
 }
 
@@ -297,7 +304,7 @@ int main(void) {
     int n = to_array(root, out);
     printf("%d개:", n);
     for (int i = 0; i < n; i++) {
-        printf(" %d", out[i]);                               // 7개: 1 2 3 4 5 6 7
+        printf(" %d", out[i]);  // 7개: 1 2 3 4 5 6 7
     }
     printf("\n");
     free_tree(root);
@@ -426,7 +433,7 @@ int main(void) {
     int n = to_array(root, out);
     printf("%d개:", n);
     for (int i = 0; i < n; i++) {
-        printf(" %d", out[i]);                               // 7개: 1 2 3 4 5 6 7
+        printf(" %d", out[i]);  // 7개: 1 2 3 4 5 6 7
     }
     printf("\n");
     free_tree(root);

@@ -55,7 +55,8 @@ int list_length(const Node *head) {
 }
 
 void list_free(Node *head) {
-    // TODO: 다음 노드의 주소를 저장한 뒤 현재 노드를 해제하는 일을 반복합니다.
+    // TODO: 다음 노드의 주소를 저장한 뒤 현재 노드를
+    // 해제하는 일을 반복합니다.
 }
 
 int main(void) {
@@ -214,7 +215,8 @@ typedef struct Node {
 } Node;
 
 Node *insert_sorted(Node *head, int value) {
-    // TODO: 새 노드를 만들고, 맨 앞에 삽입하는 경우와 그 밖의 경우를 나누어 연결합니다.
+    // TODO: 새 노드를 만들고, 맨 앞에 삽입하는 경우와 그 밖의
+    // 경우를 나누어 연결합니다.
     return head;
 }
 

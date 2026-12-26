@@ -78,11 +78,13 @@ HTML에 작성한 제목은 \`머그컵\`, 버튼은 \`담기\`다. 스크립트
   const card = document.querySelector(".card");
   const button = card.querySelector("button");
 
-  card.querySelector(".title").textContent = "빨간 머그컵";  // 텍스트를 바꾼다
-  card.classList.add("soldout");                              // 클래스를 추가한다
-  button.disabled = true;                                     // 누를 수 없게 한다
+  // 텍스트를 바꾼다
+  card.querySelector(".title").textContent = "빨간 머그컵";
+  card.classList.add("soldout");  // 클래스를 추가한다
+  button.disabled = true;         // 누를 수 없게 한다
   button.textContent = "품절";
-  console.log(card.dataset.id, typeof card.dataset.id);       // data-id의 값과 종류
+  // data-id의 값과 종류
+  console.log(card.dataset.id, typeof card.dataset.id);
 </script>
 \`\`\`
 
@@ -125,14 +127,14 @@ HTML에 작성한 제목은 \`머그컵\`, 버튼은 \`담기\`다. 스크립트
   const notes = document.querySelector("#notes");
 
   const item = document.createElement("li");
-  item.textContent = "<b>둘째</b> 메모";       // 태그도 문자 그대로 표시된다
-  notes.append(item);                          // 맨 뒤에 추가한다
+  item.textContent = "<b>둘째</b> 메모";  // 태그도 문자 그대로 표시된다
+  notes.append(item);                    // 맨 뒤에 추가한다
 
   const first = document.createElement("li");
   first.textContent = "맨 앞 메모";
   notes.prepend(first);                        // 맨 앞에 추가한다
 
-  notes.append(first);                         // 이미 있는 요소이므로 이동한다
+  notes.append(first);  // 이미 있는 요소이므로 이동한다
   console.log([...notes.children].map((li) => li.textContent));
 </script>
 \`\`\`

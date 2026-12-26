@@ -147,21 +147,24 @@ int main(void) {
 #include <stdio.h>
 
 int *find(int values[], int n, int target) {
-    // TODO: target과 같은 첫 번째 원소를 찾으면 그 원소의 주소를 반환합니다.
+    // TODO: target과 같은 첫 번째 원소를
+    // 찾으면 그 원소의 주소를 반환합니다.
     return NULL;
 }
 
 bool replace_first(int values[], int n, int from, int to) {
     int *found = find(values, n, from);
-    // TODO: found가 NULL이 아니면 찾은 원소에 to를 저장하고 true를 반환합니다.
+    // TODO: found가 NULL이 아니면 찾은 원소에 to를
+    // 저장하고 true를 반환합니다.
     return false;
 }
 
 int main(void) {
     int stock[] = {5, 0, 12, 0};
-    printf("%d\n", replace_first(stock, 4, 0, 20));                       // 1
-    printf("%d %d %d %d\n", stock[0], stock[1], stock[2], stock[3]);      // 5 20 12 0
-    printf("%d\n", replace_first(stock, 4, 99, 1));                       // 0
+    printf("%d\n", replace_first(stock, 4, 0, 20));  // 1
+    // 출력: 5 20 12 0
+    printf("%d %d %d %d\n", stock[0], stock[1], stock[2], stock[3]);
+    printf("%d\n", replace_first(stock, 4, 99, 1));  // 0
     return 0;
 }
 `,
@@ -221,9 +224,10 @@ bool replace_first(int values[], int n, int from, int to) {
 
 int main(void) {
     int stock[] = {5, 0, 12, 0};
-    printf("%d\n", replace_first(stock, 4, 0, 20));                       // 1
-    printf("%d %d %d %d\n", stock[0], stock[1], stock[2], stock[3]);      // 5 20 12 0
-    printf("%d\n", replace_first(stock, 4, 99, 1));                       // 0
+    printf("%d\n", replace_first(stock, 4, 0, 20));  // 1
+    // 출력: 5 20 12 0
+    printf("%d %d %d %d\n", stock[0], stock[1], stock[2], stock[3]);
+    printf("%d\n", replace_first(stock, 4, 99, 1));  // 0
     return 0;
 }
 `,

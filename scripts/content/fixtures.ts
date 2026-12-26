@@ -463,7 +463,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
   "mini-os-simulator": {
     "cpu-code": [
       [
-        "    # TODO: 도착한 작업을 queue에 추가하고, 맨 앞 작업을 최대 q만큼 실행하는 과정을 반복합니다.",
+        "    # TODO: 도착한 작업을 queue에 추가하고, 맨 앞 작업을 최대 q만큼\n    # 실행하는 과정을 반복합니다.",
         `    while incoming or queue:
         if not queue:
             now = max(now, jobs[incoming[0]][0])
@@ -481,7 +481,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
             queue.append(name)`,
       ],
       [
-        "    # TODO: 작업마다 처음 시작한 시각과 마지막으로 끝난 시각을 구해 세 지표를 계산합니다.\n    return {\"turnaround\": 0.0, \"response\": 0.0, \"cpu\": 0.0}",
+        "    # TODO: 작업마다 처음 시작한 시각과 마지막으로 끝난 시각을\n    # 구해 세 지표를 계산합니다.\n    return {\"turnaround\": 0.0, \"response\": 0.0, \"cpu\": 0.0}",
         `    first, last = {}, {}
     for name, start, end in slices:
         first.setdefault(name, start)
@@ -495,7 +495,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
     ],
     "memory-code": [
       [
-        "        # TODO: 적중과 폴트를 처리해 프레임 번호를 구하고, 페이지를 self.table의 맨 뒤에 둡니다.\n        frame = 0",
+        "        # TODO: 적중과 폴트를 처리해 프레임 번호를 구하고, 페이지를\n        # self.table의 맨 뒤에 둡니다.\n        frame = 0",
         `        key = (pid, page)
         if key in self.table:
             frame = self.table.pop(key)
@@ -514,7 +514,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
             self.dirty.add(key)`,
       ],
       [
-        "        # TODO: 이 프로세스의 페이지를 self.table과 self.dirty에서 지우고, 프레임을 self.free에 추가합니다.\n        pass",
+        "        # TODO: 이 프로세스의 페이지를 self.table과 self.dirty에서\n        # 지우고, 프레임을 self.free에 추가합니다.\n        pass",
         `        for key in [k for k in self.table if k[0] == pid]:
             self.free.append(self.table.pop(key))
             self.dirty.discard(key)`,
@@ -522,7 +522,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
     ],
     "fs-code": [
       [
-        "        # TODO: 빈 블록의 수를 확인하고, 새 블록에 쓴 뒤 inode를 만들거나 수정합니다.\n        pass",
+        "        # TODO: 빈 블록의 수를 확인하고,\n        # 새 블록에 쓴 뒤 inode를 만들거나 수정합니다.\n        pass",
         `        pieces = [text[i:i + self.block_size] for i in range(0, len(text), self.block_size)]
         if len(pieces) > self.free():
             raise OSError("빈 블록이 모자랍니다")
@@ -540,7 +540,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
             self.next_inode += 1`,
       ],
       [
-        "        # TODO: 읽을 범위가 포함된 블록만 읽어 이어 붙인 뒤, 필요한 부분만 잘라 반환합니다.\n        return \"\"",
+        "        # TODO: 읽을 범위가 포함된 블록만 읽어 이어 붙인 뒤,\n        # 필요한 부분만 잘라 반환합니다.\n        return \"\"",
         `        node = self.inodes[self.names[name]]
         end = node["size"] if length is None else min(node["size"], offset + length)
         if offset >= end:
@@ -552,12 +552,12 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
         return "".join(self.data[b] for b in blocks)[start:start + end - offset]`,
       ],
       [
-        "        # TODO: old와 같은 inode를 가리키는 이름 new를 추가하고, 링크 수를 늘립니다.\n        pass",
+        "        # TODO: old와 같은 inode를 가리키는 이름 new를\n        # 추가하고, 링크 수를 늘립니다.\n        pass",
         `        self.names[new] = self.names[old]
         self.inodes[self.names[old]]["links"] += 1`,
       ],
       [
-        "        # TODO: 이름을 지우고 링크 수를 줄입니다. 링크 수가 0이면 블록을 비우고 inode를 지웁니다.\n        pass",
+        "        # TODO: 이름을 지우고 링크 수를 줄입니다. 링크 수가 0이면 블록을\n        # 비우고 inode를 지웁니다.\n        pass",
         `        number = self.names.pop(name)
         node = self.inodes[number]
         node["links"] -= 1
@@ -569,7 +569,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
     ],
     "system-code": [
       [
-        "    # TODO: 실행 구간마다 주소에 접근하고, 끝난 프로그램의 프레임을 반납한 뒤 폴트 수를 파일에 저장합니다.",
+        "    # TODO: 실행 구간마다 주소에 접근하고,\n    # 끝난 프로그램의 프레임을 반납한 뒤 폴트 수를 파일에 저장합니다.",
         `    jobs = {name: (arrival, len(refs)) for name, (arrival, refs) in programs.items()}
     for name, start, end in round_robin(jobs, q):
         refs, before = programs[name][1], memory.faults
@@ -585,7 +585,8 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
   },
   "html-css-event-page": {
     "page-html": [
-      [`<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로 이동하는 메뉴를 추가합니다. -->
+      [`<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로
+     이동하는 메뉴를 추가합니다. -->
 <div class="site-header">
   <span class="brand">예제 도서관</span>
 </div>
@@ -606,14 +607,16 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
 <main class="page">
   <section id="about">
     <h1>겨울 책 축제</h1>`],
-      [`    <!-- TODO: 대체 텍스트와 크기를 지정합니다. 그림에는 책장에 꽂힌 책이 그려져 있습니다. -->
+      [`    <!-- TODO: 대체 텍스트와 크기를 지정합니다. 그림에는 책장에 꽂힌
+         책이 그려져 있습니다. -->
     <img src=`, `    <img alt="책장에 꽂힌 여러 색의 책" width="640" height="240" src=`],
       [`    <!-- TODO: 날짜, 장소, 요금을 이름과 값의 목록(dl)으로 작성합니다. -->
   </div>
 
   <div id="schedule">
     <div>시간표</div>
-    <!-- TODO: class가 scroll인 div를 추가하고 그 안에 표를 작성합니다. -->
+    <!-- TODO: class가 scroll인 div를
+         추가하고 그 안에 표를 작성합니다. -->
   </div>
 
   <div id="apply">
@@ -694,7 +697,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
   --on-accent: #ffffff;
   --error: #b91c1c;
 }`],
-      ["/* TODO: 글꼴, 소개 문단의 글자 크기와 줄 높이, 제목의 글자 크기를 정합니다. */", `body { font-family: system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+      ["/* TODO: 글꼴, 소개 문단의 글자 크기와 줄 높이,\n   제목의 글자 크기를 정합니다. */", `body { font-family: system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; }
 h1 { font-size: clamp(1.75rem, 1rem + 3vw, 2.75rem); line-height: 1.25; margin: 0 0 1rem; }
 h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 0.75rem; }
 #about p { max-width: 40em; margin: 0 0 1rem; }
@@ -738,13 +741,13 @@ fieldset { min-width: 0; margin: 0 0 1rem; padding: 0; border: 0; }
 fieldset label { display: inline-block; margin-right: 1rem; }`],
     ],
     "states-css": [
-      ["/* TODO: 마우스 포인터를 올렸을 때, 초점을 받았을 때, 잘못 입력했을 때의 모양을 정합니다. */", `.site-header a { text-decoration: none; }
+      ["/* TODO: 마우스 포인터를 올렸을 때, 초점을 받았을 때,\n   잘못 입력했을 때의 모양을 정합니다. */", `.site-header a { text-decoration: none; }
 .site-header a:hover { text-decoration: underline; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, .scroll:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .error { display: none; margin: 0; color: var(--error); }
 .field:has(:user-invalid) .error { display: block; }
 .field :user-invalid { border-color: var(--error); }`],
-      ["/* TODO: 움직임을 추가하고, 동작 줄이기를 설정한 사용자에게는 적용하지 않습니다. */", `@media (prefers-reduced-motion: no-preference) {
+      ["/* TODO: 움직임을 추가하고,\n   동작 줄이기를 설정한 사용자에게는 적용하지 않습니다. */", `@media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   #apply-form button { transition: transform 150ms ease-out; }
   #apply-form button:hover { transform: translateY(-2px); }
@@ -762,7 +765,7 @@ const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]);`],
   } catch {
     return null;
   }`],
-      ["function parseInline(text) {\n  // TODO: 표시를 찾아 노드의 배열로 바꿉니다. 안쪽 텍스트는 parseInline을 다시 호출합니다.\n  return [{ type: \"text\", text }];\n}", `const MARKS = /\`([^\`]+)\`|\\*\\*([^\\s*](?:.*?\\S)?)\\*\\*|\\*([^\\s*](?:.*?[^\\s*])?)\\*|\\[([^\\]]+)\\]\\(([^()\\s]+)\\)/g;
+      ["function parseInline(text) {\n  // TODO: 표시를 찾아 노드의 배열로 바꿉니다. 안쪽 텍스트는\n  // parseInline을 다시 호출합니다.\n  return [{ type: \"text\", text }];\n}", `const MARKS = /\`([^\`]+)\`|\\*\\*([^\\s*](?:.*?\\S)?)\\*\\*|\\*([^\\s*](?:.*?[^\\s*])?)\\*|\\[([^\\]]+)\\]\\(([^()\\s]+)\\)/g;
 
 function parseInline(text) {
   const nodes = [];
@@ -793,7 +796,7 @@ function parseInline(text) {
       ["  // TODO: 표시의 기호를 뺀 텍스트만 문자열 하나로 연결합니다.\n  return \"\";", '  return nodes.map((node) => node.text ?? inlineText(node.children)).join("");'],
     ],
     "blocks-code": [
-      ["function* readBlocks(source) {\n  // TODO: 문서를 줄로 나누고, 줄의 모양에 맞는 블록을 하나씩 yield로 내보냅니다.\n  yield { type: \"paragraph\", text: source };\n}", `const HEADING = /^(#{1,6})\\s+(.+)$/;
+      ["function* readBlocks(source) {\n  // TODO: 문서를 줄로 나누고, 줄의 모양에 맞는 블록을\n  // 하나씩 yield로 내보냅니다.\n  yield { type: \"paragraph\", text: source };\n}", `const HEADING = /^(#{1,6})\\s+(.+)$/;
 const BULLET = /^-\\s+(.+)$/;
 const NUMBER = /^\\d+\\.\\s+(.+)$/;
 const FENCE = /^\`\`\`(\\S*)\\s*$/;
@@ -835,7 +838,7 @@ function* readBlocks(source) {
 }`],
     ],
     "render-code": [
-      ["  // TODO: 이미 사용한 id를 기억하면서, 텍스트를 겹치지 않는 id로 바꾸는 함수를 반환합니다.\n  return (text) => text;", `  const used = new Set();
+      ["  // TODO: 이미 사용한 id를 기억하면서, 텍스트를 겹치지 않는 id로\n  // 바꾸는 함수를 반환합니다.\n  return (text) => text;", `  const used = new Set();
   return (text) => {
     const base = text.toLowerCase().replace(/[^\\p{L}\\p{N}\\s_-]/gu, "").trim().replace(/\\s+/g, "-") || "section";
     let name = base;
@@ -852,10 +855,10 @@ function* readBlocks(source) {
     parents.push(node);
   }
   return root.children;`],
-      ["  // TODO: 목록의 HTML을 만듭니다. children에 제목이 있으면 tocHtml을 다시 호출합니다.\n  return \"\";", `  if (nodes.length === 0) return "";
+      ["  // TODO: 목록의 HTML을 만듭니다. children에 제목이 있으면\n  // tocHtml을 다시 호출합니다.\n  return \"\";", `  if (nodes.length === 0) return "";
   const items = nodes.map((node) => \`<li><a href="#\${escapeHtml(node.id)}">\${escapeHtml(node.text)}</a>\${tocHtml(node.children)}</li>\`);
   return \`<ul>\${items.join("")}</ul>\`;`],
-      ["function convert(source) {\n  // TODO: 블록마다 HTML을 만들어 연결하고, 인용 밖의 제목을 모아 차례를 만듭니다.\n  return { html: \"\", toc: [] };\n}", `const RENDER = {
+      ["function convert(source) {\n  // TODO: 블록마다 HTML을 만들어 연결하고, 인용 밖의\n  // 제목을 모아 차례를 만듭니다.\n  return { html: \"\", toc: [] };\n}", `const RENDER = {
   heading: ({ level, text }, slug) => {
     const nodes = parseInline(text);
     return \`<h\${level} id="\${escapeHtml(slug(inlineText(nodes)))}">\${inlineHtml(nodes)}</h\${level}>\`;
@@ -882,7 +885,7 @@ function convert(source) {
 }`],
     ],
     "stats-code": [
-      ["function readStats(source) {\n  // TODO: 표시의 기호를 뺀 텍스트에서 문자와 단어를 세어 { letters, words, minutes, top }을 반환합니다.\n  return null;\n}", `const plainText = (blocks) =>
+      ["function readStats(source) {\n  // TODO: 표시의 기호를 뺀 텍스트에서 문자와 단어를\n  // 세어 { letters, words, minutes, top }을 반환합니다.\n  return null;\n}", `const plainText = (blocks) =>
   Array.from(blocks, (block) => {
     if (block.type === "code") return "";
     if (block.type === "quote") return plainText(block.blocks);
@@ -905,7 +908,8 @@ function readStats(source) {
   "web-todo-app": {
     "markup-html": [
       ["  <!-- TODO: 아래의 div를 h1으로 바꿉니다. -->\n  <div>할 일</div>", "  <h1>할 일</h1>"],
-      [`  <!-- TODO: 바깥쪽 div는 form으로, 추가를 감싼 div는 제출 버튼으로 바꿉니다. 입력 칸에는 화면에 보이는 label을 연결합니다. -->
+      [`  <!-- TODO: 바깥쪽 div는 form으로, 추가를 감싼 div는 제출 버튼으로
+       바꿉니다. 입력 칸에는 화면에 보이는 label을 연결합니다. -->
   <div id="add-form" class="row">
     <input id="new-todo" type="text" maxlength="100" autocomplete="off">
     <div>추가</div>
@@ -915,13 +919,13 @@ function readStats(source) {
     <button type="submit">추가</button>
   </form>`],
       ["  <!-- TODO: 버튼 묶음의 역할(role)과 이름(aria-label)을 추가합니다. -->\n  <div id=\"filters\" class=\"row\">", '  <div id="filters" class="row" role="group" aria-label="보기">'],
-      ["  <!-- TODO: 텍스트가 바뀔 때마다 스크린 리더가 읽도록 역할(role)을 추가합니다. -->\n  <p id=\"summary\"></p>", '  <p id="summary" role="status"></p>'],
+      ["  <!-- TODO: 텍스트가 바뀔 때마다 스크린 리더가 읽도록\n       역할(role)을 추가합니다. -->\n  <p id=\"summary\"></p>", '  <p id="summary" role="status"></p>'],
     ],
     "markup-css": [
-      ["/* TODO: .row 안의 요소를 한 줄에 8px 간격으로 놓습니다. 너비가 부족하면 다음 줄로 넘깁니다. */", ".row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }\n#add-form label { flex-basis: 100%; }"],
+      ["/* TODO: .row 안의 요소를 한 줄에 8px 간격으로 놓습니다.\n   너비가 부족하면 다음 줄로 넘깁니다. */", ".row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }\n#add-form label { flex-basis: 100%; }"],
       ["/* TODO: 입력 칸(#new-todo)이 줄에서 남는 너비를 모두 차지하게 합니다. */", "#new-todo { flex: 1; min-width: 0; padding: 0 12px; }"],
       ["/* TODO: 모든 버튼의 높이를 44px 이상으로 합니다. */", 'button { min-height: 44px; padding: 0 16px; }\n[aria-pressed="true"] { font-weight: 700; }'],
-      ["/* TODO: #todos의 li마다 삭제 버튼을 오른쪽 끝에 놓고, 긴 텍스트의 줄을 바꾸고, 끝낸 일에 취소선을 표시합니다. */", `#todos li { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
+      ["/* TODO: #todos의 li마다 삭제 버튼을 오른쪽 끝에 놓고, 긴 텍스트의 줄을\n   바꾸고, 끝낸 일에 취소선을 표시합니다. */", `#todos li { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
 #todos label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #todos button { flex: none; }
 #todos .done span { text-decoration: line-through; }`],
@@ -970,7 +974,7 @@ function readStats(source) {
   });
   li.classList.toggle("done", todo.done);
   li.append(label, button);`],
-      ["  // TODO: 목록, 요약, 할 일이 없다는 안내(#empty), 보기 버튼을 현재 상태에 맞게 바꿉니다.", `  const shown = visibleTodos(state);
+      ["  // TODO: 목록, 요약, 할 일이 없다는 안내(#empty), 보기 버튼을\n  // 현재 상태에 맞게 바꿉니다.", `  const shown = visibleTodos(state);
   document.querySelector("#todos").replaceChildren(...shown.map(TodoItem));
   document.querySelector("#summary").textContent = summaryText(state);
   document.querySelector("#empty").hidden = shown.length > 0;
@@ -1000,7 +1004,7 @@ document.querySelector("#filters").addEventListener("click", (event) => {
     return [];
   }`],
       ["  // TODO: version과 todos를 JSON 문자열로 변환하여 저장합니다.", "  localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, todos }));"],
-      ["// TODO: save를 listeners에 추가하고, load()의 결과를 dispatch로 전달합니다.", 'dispatch({ type: "loaded", todos: load() });\nlisteners.push(save);'],
+      ["// TODO: save를 listeners에 추가하고, load()의 결과를\n// dispatch로 전달합니다.", 'dispatch({ type: "loaded", todos: load() });\nlisteners.push(save);'],
     ],
   },
   "c-ledger": {
@@ -1049,7 +1053,8 @@ ParseResult parse_record(const char *line, Record *out) {
     snprintf(out->memo, sizeof(out->memo), "%.*s", memo_length, memo);
     return PARSE_OK;
 }`],
-      [`    // TODO: 지금은 날짜만 출력합니다. 종류, 금액, 메모도 출력하도록 고칩니다.
+      [`    // TODO: 지금은 날짜만 출력합니다.
+    // 종류, 금액, 메모도 출력하도록 고칩니다.
     fprintf(out, "%s\\n", record->date);`, `    fprintf(out, "%s %s %d", record->date, record->category, record->amount);
     if (record->memo[0] != '\\0') {
         fprintf(out, " %s", record->memo);
@@ -1057,7 +1062,8 @@ ParseResult parse_record(const char *line, Record *out) {
     fprintf(out, "\\n");`],
     ],
     "ledger-c": [
-      [`    // TODO: 빈 공간이 없으면 배열의 용량을 늘리고, 마지막 지출 다음에 *record를 복사합니다.
+      [`    // TODO: 빈 공간이 없으면 배열의 용량을 늘리고, 마지막 지출 다음에
+    // *record를 복사합니다.
     return false;`, `    if (ledger->length == ledger->capacity) {
         int capacity = ledger->capacity == 0 ? 8 : ledger->capacity * 2;
         Record *bigger = realloc(ledger->records, capacity * sizeof(*bigger));
@@ -1069,7 +1075,8 @@ ParseResult parse_record(const char *line, Record *out) {
     }
     ledger->records[ledger->length++] = *record;
     return true;`],
-      [`    // TODO: 번호를 확인하고, 지울 지출보다 뒤에 있는 지출을 한 위치씩 앞으로 옮깁니다.
+      [`    // TODO: 번호를 확인하고, 지울 지출보다 뒤에
+    // 있는 지출을 한 위치씩 앞으로 옮깁니다.
     return false;
 }`, `    if (number < 1 || number > ledger->length) {
         return false;
@@ -1088,7 +1095,8 @@ static int by_amount(const void *a, const void *b) {
     }
     return strcmp(x->category, y->category);
 }`],
-      [`    // TODO: 새 배열에 종류별 합계를 저장하고, 정렬한 뒤 배열의 주소를 반환합니다.
+      [`    // TODO: 새 배열에 종류별 합계를 저장하고,
+    // 정렬한 뒤 배열의 주소를 반환합니다.
     *count = 0;
     return NULL;
 }`, `    *count = 0;
@@ -1132,7 +1140,8 @@ static int by_amount(const void *a, const void *b) {
     }
     return fclose(out) == 0 ? STORE_OK : STORE_FAILED;
 }`],
-      [`    // TODO: 새로 선언한 빈 장부에 읽고, 끝까지 성공했을 때만 *ledger를 바꿉니다.
+      [`    // TODO: 새로 선언한 빈 장부에 읽고, 끝까지 성공했을
+    // 때만 *ledger를 바꿉니다.
     return STORE_NO_FILE;
 }`, `    FILE *in = fopen(file_name, "r");
     if (in == NULL) {
@@ -1190,7 +1199,8 @@ static void month_command(const Ledger *ledger, const char *month) {
 int main(int argc, char *argv[]) {
 `],
       [`
-    // TODO: 반환값을 확인합니다. 파일을 읽지 못했으면 이유를 출력하고 종료 코드 1로 끝냅니다.
+    // TODO: 반환값을 확인합니다. 파일을 읽지 못했으면 이유를 출력하고
+    // 종료 코드 1로 끝냅니다.
     ledger_load(&ledger, file_name, &bad_line);
 `, `    StoreResult loaded = ledger_load(&ledger, file_name, &bad_line);
     if (loaded == STORE_BAD_LINE) {
@@ -1202,14 +1212,15 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 `],
-      [`        } else {                                    // TODO: 이 줄 앞에 remove와 month를 추가합니다.
+      [`        } else {  // TODO: 이 줄 앞에 remove와 month를 추가합니다.
 `, `        } else if (strncmp(line, "remove ", 7) == 0) {
             remove_command(&ledger, line + 7);
         } else if (strncmp(line, "month ", 6) == 0) {
             month_command(&ledger, line + 6);
         } else {
 `],
-      [`    // TODO: 반환값을 확인합니다. 저장하지 못했으면 이유를 출력하고 종료 코드 1로 끝냅니다.
+      [`    // TODO: 반환값을 확인합니다. 저장하지 못했으면 이유를 출력하고
+    // 종료 코드 1로 끝냅니다.
     ledger_save(&ledger, file_name);
     ledger_free(&ledger);
 `, `    StoreResult saved = ledger_save(&ledger, file_name);

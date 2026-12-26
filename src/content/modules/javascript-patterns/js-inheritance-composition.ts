@@ -71,8 +71,8 @@ true true
 \`\`\`js-run
 class AppError extends Error {
   constructor(message, options) {
-    super(message, options);          // options에 cause가 있으면 함께 저장된다
-    this.name = new.target.name;      // new와 함께 호출한 클래스의 이름
+    super(message, options);  // options에 cause가 있으면 함께 저장된다
+    this.name = new.target.name;  // new와 함께 호출한 클래스의 이름
   }
 }
 class NotFoundError extends AppError {
@@ -117,10 +117,11 @@ true true false
 
 \`\`\`js
 try {
-  showPost(3);                                              // 3번 게시글을 표시하는 함수
+  showPost(3);  // 3번 게시글을 표시하는 함수
 } catch (e) {
-  if (e instanceof NotFoundError) showMessage(e.message);   // 처리할 수 있는 오류이므로 안내 문구를 표시한다
-  else throw e;                                             // 나머지는 다시 던진다
+  // 처리할 수 있는 오류이므로 안내 문구를 표시한다
+  if (e instanceof NotFoundError) showMessage(e.message);
+  else throw e;  // 나머지는 다시 던진다
 }
 \`\`\`
 
@@ -130,11 +131,11 @@ try {
 
 \`\`\`js-run
 class Panel {
-  constructor() { this.render(); }                 // 부모의 생성자가 먼저 실행된다
+  constructor() { this.render(); }  // 부모의 생성자가 먼저 실행된다
   render() { this.text = "빈 화면"; }
 }
 class Chart extends Panel {
-  color = "파랑";                                   // 부모의 생성자가 끝난 뒤에 저장된다
+  color = "파랑";                    // 부모의 생성자가 끝난 뒤에 저장된다
   render() { this.text = \`\${this.color} 그래프\`; }
 }
 
@@ -167,7 +168,7 @@ undefined 그래프
 
 \`\`\`js-run
 class Stack {
-  #items = [];                              // 클래스 밖에서 읽을 수 없는 비공개 필드
+  #items = [];  // 클래스 밖에서 읽을 수 없는 비공개 필드
   push(item) { this.#items.push(item); }
   pop() { return this.#items.pop(); }
 }

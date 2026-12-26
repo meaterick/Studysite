@@ -49,9 +49,11 @@ int main(void) {
     for (int i = 1; i <= 6; i++) {
         list_push(&list, i * 10);
     }
-    printf("길이 %d, 용량 %d\n", list.length, list.capacity);    // 길이 6, 용량 8
+    // 출력: 길이 6, 용량 8
+    printf("길이 %d, 용량 %d\n", list.length, list.capacity);
     list_free(&list);
-    printf("길이 %d, 용량 %d\n", list.length, list.capacity);    // 길이 0, 용량 0
+    // 출력: 길이 0, 용량 0
+    printf("길이 %d, 용량 %d\n", list.length, list.capacity);
     return 0;
 }
 `,
@@ -145,7 +147,8 @@ bool list_push(IntList *list, int value) {
 
 void list_free(IntList *list) {
     free(list->data);
-    *list = (IntList){0};    // 모든 멤버를 0으로 바꿉니다. 포인터는 NULL이 됩니다.
+    // 모든 멤버를 0으로 바꿉니다. 포인터는 NULL이 됩니다.
+    *list = (IntList){0};
 }
 
 int main(void) {
@@ -153,9 +156,11 @@ int main(void) {
     for (int i = 1; i <= 6; i++) {
         list_push(&list, i * 10);
     }
-    printf("길이 %d, 용량 %d\n", list.length, list.capacity);    // 길이 6, 용량 8
+    // 출력: 길이 6, 용량 8
+    printf("길이 %d, 용량 %d\n", list.length, list.capacity);
     list_free(&list);
-    printf("길이 %d, 용량 %d\n", list.length, list.capacity);    // 길이 0, 용량 0
+    // 출력: 길이 0, 용량 0
+    printf("길이 %d, 용량 %d\n", list.length, list.capacity);
     return 0;
 }
 `,
@@ -210,12 +215,14 @@ bool list_push(IntList *list, int value) {
 }
 
 bool list_insert(IntList *list, int index, int value) {
-    // TODO: 인덱스를 확인하고, 길이를 1 늘린 뒤, 맨 뒤의 값부터 차례로 뒤로 옮깁니다.
+    // TODO: 인덱스를 확인하고, 길이를 1 늘린 뒤, 맨 뒤의
+    // 값부터 차례로 뒤로 옮깁니다.
     return false;
 }
 
 bool list_remove(IntList *list, int index) {
-    // TODO: 인덱스를 확인하고, 뒤에 있는 값을 차례로 앞으로 옮긴 뒤, 길이를 1 줄입니다.
+    // TODO: 인덱스를 확인하고, 뒤에 있는 값을 차례로 앞으로 옮긴
+    // 뒤, 길이를 1 줄입니다.
     return false;
 }
 

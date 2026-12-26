@@ -68,9 +68,10 @@ TAS로 잠금을 만들 수 있다. TAS가 0을 반환하면 아무도 보유하
 다음 C 코드에서 \`atomic_flag_test_and_set(&flag)\`은 \`flag\`에 TAS를 실행한다. \`atomic_flag_clear(&flag)\`는 \`flag\`에 0을 쓴다. C의 조건에서 0은 거짓, 1은 참이므로, \`while\`은 이전 값이 1인 동안 반복하고 0이 반환되면 끝난다.
 
 \`\`\`c
-while (atomic_flag_test_and_set(&flag)) { }   // 이전 값이 0일 때까지 반복한다
-counter++;                                     // 임계 구역
-atomic_flag_clear(&flag);                      // 0을 써서 잠금을 반납한다
+// 이전 값이 0일 때까지 반복한다
+while (atomic_flag_test_and_set(&flag)) { }
+counter++;                 // 임계 구역
+atomic_flag_clear(&flag);  // 0을 써서 잠금을 반납한다
 \`\`\`
 
 두 스레드가 동시에 TAS를 실행해도 하드웨어가 한 번에 하나씩 처리한다. 먼저 처리된 스레드는 0을, 나중에 처리된 스레드는 1을 반환받으므로 잠금을 얻는 스레드는 하나뿐이다.
@@ -84,16 +85,16 @@ CAS를 쓰면 잠금 없이도 값을 안전하게 갱신할 수 있다. 읽은 
 \`\`\`python
 memory = {"counter": 10}
 
-def compare_and_swap(key, expected, new):    # 실제로는 CPU 명령 하나다
+def compare_and_swap(key, expected, new):  # 실제로는 CPU 명령 하나다
     if memory[key] == expected:
         memory[key] = new
         return True
     return False
 
-old = memory["counter"]                      # 이 스레드가 10을 읽는다
-memory["counter"] = 11                       # 그사이 다른 스레드가 11로 바꾼다
+old = memory["counter"]  # 이 스레드가 10을 읽는다
+memory["counter"] = 11   # 그사이 다른 스레드가 11로 바꾼다
 print(compare_and_swap("counter", old, old + 1), memory["counter"])
-old = memory["counter"]                      # 실패했으므로 다시 읽는다
+old = memory["counter"]  # 실패했으므로 다시 읽는다
 print(compare_and_swap("counter", old, old + 1), memory["counter"])
 \`\`\`
 
@@ -181,14 +182,15 @@ import threading
 
 lock = threading.Lock()
 try:
-    with lock:                            # 들어갈 때 얻고 나올 때 반납한다
+    with lock:  # 들어갈 때 얻고 나올 때 반납한다
         raise ValueError("계산 실패")
 except ValueError:
     print("with를 쓴 뒤:", lock.locked())
 
 try:
     lock.acquire()
-    raise ValueError("계산 실패")          # 여기서 이동하므로 release를 호출하지 못한다
+    # 여기서 이동하므로 release를 호출하지 못한다
+    raise ValueError("계산 실패")
 except ValueError:
     print("직접 잠근 뒤:", lock.locked())
 \`\`\`

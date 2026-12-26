@@ -43,7 +43,8 @@ function render() {
   // TODO: count의 값에 맞게 수량, 합계, 두 버튼의 disabled를 바꿉니다.
 }
 
-// TODO: 두 버튼에 click 이벤트 리스너를 등록합니다. count를 바꾼 뒤 render를 호출합니다.
+// TODO: 두 버튼에 click 이벤트 리스너를 등록합니다. count를 바꾼
+// 뒤 render를 호출합니다.
 
 render();
 `,
@@ -164,7 +165,8 @@ const result = document.querySelector("#result");
 
 function render() {
   const word = input.value;
-  // TODO: 항목마다 word가 들어 있는지 확인해 표시하거나 숨기고, 보이는 항목의 수를 표시합니다.
+  // TODO: 항목마다 word가 들어 있는지 확인해 표시하거나 숨기고,
+  // 보이는 항목의 수를 표시합니다.
 }
 
 // TODO: 입력 칸에 input 이벤트와 keydown 이벤트의 리스너를 등록합니다.

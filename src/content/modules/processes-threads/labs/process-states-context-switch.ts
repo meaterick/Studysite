@@ -42,7 +42,8 @@ MOVES = {
 
 def replay(events):
     states = ["생성"]
-    # TODO: 사건마다 MOVES에서 다음 상태를 찾아 states에 추가합니다. 없으면 ValueError를 발생시킵니다.
+    # TODO: 사건마다 MOVES에서 다음 상태를 찾아 states에 추가합니다.
+    # 없으면 ValueError를 발생시킵니다.
     return states
 
 def time_in_states(log):
@@ -50,7 +51,8 @@ def time_in_states(log):
     return {}
 
 def diagnose(log):
-    # TODO: time_in_states(log)의 결과에서 준비 시간과 대기 시간을 읽어 비교합니다.
+    # TODO: time_in_states(log)의 결과에서 준비 시간과 대기
+    # 시간을 읽어 비교합니다.
     return ""
 
 print(replay(["승인", "디스패치", "I/O 요청", "I/O 완료"]))

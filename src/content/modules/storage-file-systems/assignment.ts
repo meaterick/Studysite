@@ -74,15 +74,20 @@ export default defineAssignment({
 from collections import deque
 
 def round_robin(jobs, q, switch=0):
-    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))   # 아직 도착하지 않은 작업의 이름(도착 순서)
-    left = {name: burst for name, (_arrival, burst) in jobs.items()}   # 작업마다 남은 실행 시간
-    # queue: 준비 큐, slices: 실행 구간, now: 현재 시각, last: 바로 앞에 실행한 작업의 이름
+    # 아직 도착하지 않은 작업의 이름(도착 순서)
+    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))
+    # 작업마다 남은 실행 시간
+    left = {name: burst for name, (_arrival, burst) in jobs.items()}
+    # queue: 준비 큐, slices: 실행 구간, now: 현재 시각, last: 바로
+    # 앞에 실행한 작업의 이름
     queue, slices, now, last = deque(), [], 0, None
-    # TODO: 도착한 작업을 queue에 추가하고, 맨 앞 작업을 최대 q만큼 실행하는 과정을 반복합니다.
+    # TODO: 도착한 작업을 queue에 추가하고, 맨 앞 작업을 최대 q만큼
+    # 실행하는 과정을 반복합니다.
     return slices
 
 def summary(jobs, slices):
-    # TODO: 작업마다 처음 시작한 시각과 마지막으로 끝난 시각을 구해 세 지표를 계산합니다.
+    # TODO: 작업마다 처음 시작한 시각과 마지막으로 끝난 시각을
+    # 구해 세 지표를 계산합니다.
     return {"turnaround": 0.0, "response": 0.0, "cpu": 0.0}
 
 jobs = {"A": (0, 5), "B": (1, 3), "C": (2, 1)}
@@ -150,19 +155,23 @@ for q in (2, 5):
 class Memory:
     def __init__(self, frames, page_size=4096):
         self.page_size = page_size
-        self.free = list(range(frames))      # 빈 프레임 번호
-        self.table = {}                      # (pid, 페이지 번호) -> 프레임 번호. 뒤에 있을수록 최근에 사용한 페이지
-        self.dirty = set()                   # 수정된 페이지의 (pid, 페이지 번호)
+        self.free = list(range(frames))  # 빈 프레임 번호
+        # (pid, 페이지 번호) -> 프레임 번호.
+        # 뒤에 있을수록 최근에 사용한 페이지
+        self.table = {}
+        self.dirty = set()  # 수정된 페이지의 (pid, 페이지 번호)
         self.faults = self.writebacks = 0
 
     def access(self, pid, address, write=False):
         page, offset = divmod(address, self.page_size)
-        # TODO: 적중과 폴트를 처리해 프레임 번호를 구하고, 페이지를 self.table의 맨 뒤에 둡니다.
+        # TODO: 적중과 폴트를 처리해 프레임 번호를 구하고, 페이지를
+        # self.table의 맨 뒤에 둡니다.
         frame = 0
         return frame * self.page_size + offset
 
     def release(self, pid):
-        # TODO: 이 프로세스의 페이지를 self.table과 self.dirty에서 지우고, 프레임을 self.free에 추가합니다.
+        # TODO: 이 프로세스의 페이지를 self.table과 self.dirty에서
+        # 지우고, 프레임을 self.free에 추가합니다.
         pass
 
 ram = Memory(frames=2)
@@ -227,28 +236,34 @@ for pid, address in [("A", 0), ("A", 4100), ("B", 0), ("A", 4100)]:
 class FileSystem:
     def __init__(self, blocks, block_size):
         self.block_size = block_size
-        self.data = [None] * blocks          # 블록의 내용. None이면 빈 블록
-        self.inodes = {}                     # inode 번호 -> {"size": 크기, "links": 링크 수, "blocks": 블록 번호의 리스트}
-        self.names = {}                      # 파일 이름 -> inode 번호
+        self.data = [None] * blocks  # 블록의 내용. None이면 빈 블록
+        # inode 번호 -> {"size": 크기, "links": 링크 수, "blocks":
+        # 블록 번호의 리스트}
+        self.inodes = {}
+        self.names = {}  # 파일 이름 -> inode 번호
         self.next_inode, self.reads = 1, 0
 
     def free(self):
         return self.data.count(None)
 
     def write(self, name, text):
-        # TODO: 빈 블록의 수를 확인하고, 새 블록에 쓴 뒤 inode를 만들거나 수정합니다.
+        # TODO: 빈 블록의 수를 확인하고,
+        # 새 블록에 쓴 뒤 inode를 만들거나 수정합니다.
         pass
 
     def read(self, name, offset=0, length=None):
-        # TODO: 읽을 범위가 포함된 블록만 읽어 이어 붙인 뒤, 필요한 부분만 잘라 반환합니다.
+        # TODO: 읽을 범위가 포함된 블록만 읽어 이어 붙인 뒤,
+        # 필요한 부분만 잘라 반환합니다.
         return ""
 
     def link(self, old, new):
-        # TODO: old와 같은 inode를 가리키는 이름 new를 추가하고, 링크 수를 늘립니다.
+        # TODO: old와 같은 inode를 가리키는 이름 new를
+        # 추가하고, 링크 수를 늘립니다.
         pass
 
     def unlink(self, name):
-        # TODO: 이름을 지우고 링크 수를 줄입니다. 링크 수가 0이면 블록을 비우고 inode를 지웁니다.
+        # TODO: 이름을 지우고 링크 수를 줄입니다. 링크 수가 0이면 블록을
+        # 비우고 inode를 지웁니다.
         pass
 
 disk = FileSystem(blocks=8, block_size=4)
@@ -289,9 +304,10 @@ print(disk.read("b.txt"), disk.inodes, "빈 블록", disk.free())
           starter: py`
 def run_system(programs, q, frames):
     memory, files = Memory(frames), FileSystem(blocks=64, block_size=16)
-    done = {name: 0 for name in programs}         # 지금까지 접근한 주소의 수
+    done = {name: 0 for name in programs}  # 지금까지 접근한 주소의 수
     faults = {name: 0 for name in programs}
-    # TODO: 실행 구간마다 주소에 접근하고, 끝난 프로그램의 프레임을 반납한 뒤 폴트 수를 파일에 저장합니다.
+    # TODO: 실행 구간마다 주소에 접근하고,
+    # 끝난 프로그램의 프레임을 반납한 뒤 폴트 수를 파일에 저장합니다.
     return memory, files
 
 def loop(pages, times):
@@ -478,7 +494,8 @@ def clock_faults(refs, frames):
     pages, used = [None] * frames, [0] * frames
     hand = faults = 0
     for page in refs:
-        # TODO: 적중이면 참조 비트만 1로 바꿉니다. 폴트이면 hand를 옮기면서 교체할 프레임을 찾습니다.
+        # TODO: 적중이면 참조 비트만 1로 바꿉니다. 폴트이면 hand를 옮기면서
+        # 교체할 프레임을 찾습니다.
         pass
     return faults
 
@@ -563,7 +580,8 @@ print(clock_faults([7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1],
 `,
       starter: py`
 def plan(updates):
-    # TODO: 지금은 원래 위치에 바로 쓰므로 중간에 전원이 꺼지면 일부만 바뀝니다. 저널을 사용하는 순서로 고칩니다.
+    # TODO: 지금은 원래 위치에 바로 쓰므로 중간에 전원이 꺼지면 일부만
+    # 바뀝니다. 저널을 사용하는 순서로 고칩니다.
     return [("home", block, text) for block, text in updates.items()]
 
 def recover(home, journal):

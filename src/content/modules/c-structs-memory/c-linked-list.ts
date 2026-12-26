@@ -50,11 +50,11 @@ typedef struct Node {
 Node *push_front(Node *head, int value) {
     Node *node = malloc(sizeof(*node));
     if (node == NULL) {
-        return head;              // 할당받지 못하면 원래 head를 반환한다
+        return head;    // 할당받지 못하면 원래 head를 반환한다
     }
     node->value = value;
-    node->next = head;            // 새 노드의 다음은 지금의 첫 노드다
-    return node;                  // 새 노드가 첫 노드가 된다
+    node->next = head;  // 새 노드의 다음은 지금의 첫 노드다
+    return node;        // 새 노드가 첫 노드가 된다
 }
 
 int main(void) {
@@ -67,8 +67,9 @@ int main(void) {
     }
     printf("\n");
 
-    while (head != NULL) {        // 모든 노드를 해제한다
-        Node *next = head->next;  // 해제하기 전에 다음 노드의 주소를 저장한다
+    while (head != NULL) {  // 모든 노드를 해제한다
+        // 해제하기 전에 다음 노드의 주소를 저장한다
+        Node *next = head->next;
         free(head);
         head = next;
     }

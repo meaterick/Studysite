@@ -73,8 +73,9 @@ weight = {"A(nice 0)": 1024, "B(nice 5)": 335}
 vruntime = dict.fromkeys(weight, 0.0)
 ran = dict.fromkeys(weight, 0)
 
-for _ in range(1000):                              # 3 ms씩 실행하는 일을 1,000번 반복한다
-    name = min(vruntime, key=vruntime.get)         # vruntime이 가장 작은 작업을 선택한다
+for _ in range(1000):  # 3 ms씩 실행하는 일을 1,000번 반복한다
+    # vruntime이 가장 작은 작업을 선택한다
+    name = min(vruntime, key=vruntime.get)
     ran[name] += 3
     vruntime[name] += 3 * 1024 / weight[name]
 

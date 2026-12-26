@@ -27,10 +27,10 @@
 | 순서 | 레슨 | 구분 | 예상 시간 | 개념 |
 | ---: | --- | --- | ---: | --- |
 | 1 | [주소 변환과 메모리 단편화](#lesson-address-translation-fragmentation) | 핵심 | 30분 | — |
-| 2 | [페이징과 TLB](#lesson-paging-tlb) | 핵심 | 45분 | — |
+| 2 | [페이징과 TLB](#lesson-paging-tlb) | 핵심 | 50분 | — |
 | 3 | [요구 페이징과 페이지 폴트](#lesson-demand-paging-faults) | 핵심 | 40분 | — |
 | 4 | [페이지 교체와 스래싱](#lesson-page-replacement-thrashing) | 핵심 | 45분 | — |
-| 5 | [다단계 페이지 테이블과 큰 페이지](#lesson-multilevel-page-tables) | 심화 | 25분 | — |
+| 5 | [다단계 페이지 테이블과 큰 페이지](#lesson-multilevel-page-tables) | 심화 | 30분 | — |
 
 ## 핵심 레슨
 
@@ -66,7 +66,7 @@
 
 ### 2. 페이징과 TLB
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/memory-management/paging-tlb.ts) · [실습 원본](../../src/content/modules/memory-management/labs/paging-tlb.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/memory-management/paging-tlb.ts) · [실습 원본](../../src/content/modules/memory-management/labs/paging-tlb.ts)
 
 **학습 목표:** 가상 주소를 페이지 번호와 오프셋으로 나누어 물리 주소로 바꾸고, TLB 적중률로 메모리에 접근하는 평균 시간을 계산한다.
 
@@ -168,7 +168,7 @@
 
 ### 5. 다단계 페이지 테이블과 큰 페이지
 
-심화 · 25분 · [본문 원본](../../src/content/modules/memory-management/multilevel-page-tables.ts) · [실습 원본](../../src/content/modules/memory-management/labs/multilevel-page-tables.ts)
+심화 · 30분 · [본문 원본](../../src/content/modules/memory-management/multilevel-page-tables.ts) · [실습 원본](../../src/content/modules/memory-management/labs/multilevel-page-tables.ts)
 
 **학습 목표:** 48비트 가상 주소를 네 단계의 번호와 오프셋으로 나누어 물리 주소를 구한다. 필요한 페이지 테이블의 크기와, 큰 페이지를 쓸 때 TLB로 변환할 수 있는 주소 범위를 계산한다.
 

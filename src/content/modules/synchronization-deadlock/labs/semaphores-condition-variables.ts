@@ -34,7 +34,8 @@ class Semaphore:
         return True
 
     def signal(self):
-        # TODO: 준비 상태로 바꾼 스레드의 이름을 반환합니다. 없으면 값을 늘립니다.
+        # TODO: 준비 상태로 바꾼 스레드의 이름을 반환합니다.
+        # 없으면 값을 늘립니다.
         return None
 
 pool = Semaphore(2)
@@ -143,17 +144,18 @@ def run(threads, seed):
         elif action == "notify_all":
             ready += asleep
             asleep.clear()
-    return len(asleep)                # 끝까지 대기 상태로 남은 스레드의 수
+    return len(asleep)  # 끝까지 대기 상태로 남은 스레드의 수
 
 def producer(buffer, capacity, items):
     for item in items:
-        # TODO: 가득 차 있는 동안 기다립니다. 지금은 확인하지 않고 저장합니다.
+        # TODO: 가득 차 있는 동안 기다립니다.
+        # 지금은 확인하지 않고 저장합니다.
         buffer.append(item)
         yield "notify_all"
 
 def consumer(buffer, count, got):
     for _ in range(count):
-        if not buffer:                # TODO: 대기가 끝난 뒤에도 다시 확인하게 고칩니다.
+        if not buffer:  # TODO: 대기가 끝난 뒤에도 다시 확인하게 고칩니다.
             yield "wait"
         got.append(buffer.pop(0))
         yield "notify_all"

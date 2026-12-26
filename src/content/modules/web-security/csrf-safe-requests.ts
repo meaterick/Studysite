@@ -71,9 +71,12 @@ const MINE = "https://shop.example";
 const isSafe = (method) => ["GET", "HEAD", "OPTIONS"].includes(method);
 const accept = ({ method, origin }) => isSafe(method) || origin === MINE;
 
-console.log(accept({ method: "GET", origin: undefined }));                 // 링크를 눌러 보낸 요청
-console.log(accept({ method: "POST", origin: "https://shop.example" }));   // 쇼핑몰의 폼이 보낸 요청
-console.log(accept({ method: "POST", origin: "https://event.example" }));  // 다른 사이트의 폼이 보낸 요청
+// 링크를 눌러 보낸 요청
+console.log(accept({ method: "GET", origin: undefined }));
+// 쇼핑몰의 폼이 보낸 요청
+console.log(accept({ method: "POST", origin: "https://shop.example" }));
+// 다른 사이트의 폼이 보낸 요청
+console.log(accept({ method: "POST", origin: "https://event.example" }));
 \`\`\`
 
 \`\`\`output

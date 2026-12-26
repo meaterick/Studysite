@@ -42,7 +42,8 @@ export default defineExercises([
     starter: c`
 #include <stdio.h>
 
-// TODO: 먼저 실행해 실패 메시지를 읽고, 아래 세 함수의 오류를 하나씩 수정합니다.
+// TODO: 먼저 실행해 실패 메시지를 읽고, 아래 세 함수의
+// 오류를 하나씩 수정합니다.
 int largest(const int *a, int n) {
     int best = 0;
     for (int i = 0; i < n; i++) {
@@ -201,7 +202,8 @@ bool passes_all(char (*grade)(int score)) {
         {95, 'A'},
         // TODO: 틀린 구현을 걸러 낼 점수와 기대한 등급을 추가합니다.
     };
-    // TODO: 모든 경우를 검사하고, 하나라도 기대한 등급과 다르면 false를 반환합니다.
+    // TODO: 모든 경우를 검사하고, 하나라도 기대한 등급과
+    // 다르면 false를 반환합니다.
     return true;
 }
 
@@ -216,8 +218,10 @@ char strict_grade(int score) {
 }
 
 int main(void) {
-    printf("바른 구현: %s\n", passes_all(good_grade) ? "통과" : "걸러 냄");      // 통과
-    printf("틀린 구현: %s\n", passes_all(strict_grade) ? "통과" : "걸러 냄");    // 걸러 냄
+    // 출력: 통과
+    printf("바른 구현: %s\n", passes_all(good_grade) ? "통과" : "걸러 냄");
+    // 출력: 걸러 냄
+    printf("틀린 구현: %s\n", passes_all(strict_grade) ? "통과" : "걸러 냄");
     return 0;
 }
 `,
@@ -301,8 +305,10 @@ char strict_grade(int score) {
 }
 
 int main(void) {
-    printf("바른 구현: %s\n", passes_all(good_grade) ? "통과" : "걸러 냄");      // 통과
-    printf("틀린 구현: %s\n", passes_all(strict_grade) ? "통과" : "걸러 냄");    // 걸러 냄
+    // 출력: 통과
+    printf("바른 구현: %s\n", passes_all(good_grade) ? "통과" : "걸러 냄");
+    // 출력: 걸러 냄
+    printf("틀린 구현: %s\n", passes_all(strict_grade) ? "통과" : "걸러 냄");
     return 0;
 }
 `,

@@ -35,7 +35,8 @@ changeCount(1, -1) → 1    0을 1로 제한함
 \`\`\`
 `,
     starter: js`
-// TODO: min과 max의 기본값을 정하고, value가 범위를 벗어나면 min이나 max를 반환합니다.
+// TODO: min과 max의 기본값을 정하고, value가 범위를 벗어나면
+// min이나 max를 반환합니다.
 function clamp(value, min, max) {
   return value;
 }
@@ -134,7 +135,8 @@ isStrong("abcdef 12")                 → false   공백이 있음
     starter: js`
 function countIf(text, test) {
   let count = 0;
-  // TODO: text의 문자를 하나씩 test에 전달하고, 결과가 참이면 count에 1을 더합니다.
+  // TODO: text의 문자를 하나씩 test에 전달하고, 결과가 참이면
+  // count에 1을 더합니다.
   return count;
 }
 

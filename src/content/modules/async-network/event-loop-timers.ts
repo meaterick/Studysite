@@ -78,13 +78,13 @@ console.log("4 끝");
 
 \`\`\`js-run
 const id = setTimeout(() => console.log("보이지 않는다"), 50);
-clearTimeout(id);                                  // 실행되기 전에 취소한다
+clearTimeout(id);  // 실행되기 전에 취소한다
 
 let count = 0;
 const timer = setInterval(() => {
   count += 1;
   console.log("반복", count);
-  if (count === 3) clearInterval(timer);           // 멈추지 않으면 계속된다
+  if (count === 3) clearInterval(timer);  // 멈추지 않으면 계속된다
 }, 20);
 \`\`\`
 \`\`\`output
@@ -114,7 +114,7 @@ let part = 1;
 function next() {
   console.log("계산", part);
   part += 1;
-  if (part <= 3) setTimeout(next, 0);              // 남은 계산을 예약한다
+  if (part <= 3) setTimeout(next, 0);  // 남은 계산을 예약한다
 }
 next();
 setTimeout(() => console.log("클릭 처리"), 0);

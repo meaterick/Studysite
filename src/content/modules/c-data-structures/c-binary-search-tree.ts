@@ -67,12 +67,13 @@ export default defineLesson({
 
 typedef struct Node {
     int key;
-    struct Node *left, *right;                       // 두 자식의 주소
+    struct Node *left, *right;  // 두 자식의 주소
 } Node;
 
 Node *insert(Node *root, int key) {
-    if (root == NULL) {                              // 빈 위치이면 새 노드를 만든다
-        Node *node = calloc(1, sizeof(*node));       // left와 right는 NULL이 된다
+    if (root == NULL) {  // 빈 위치이면 새 노드를 만든다
+        // left와 right는 NULL이 된다
+        Node *node = calloc(1, sizeof(*node));
         if (node != NULL) {
             node->key = key;
         }
@@ -83,16 +84,16 @@ Node *insert(Node *root, int key) {
     } else if (key > root->key) {
         root->right = insert(root->right, key);
     }
-    return root;                                     // 같은 값은 추가하지 않는다
+    return root;  // 같은 값은 추가하지 않는다
 }
 
 void print_in_order(const Node *root) {
     if (root == NULL) {
         return;
     }
-    print_in_order(root->left);                      // 더 작은 값을 모두 출력한다
-    printf("%d ", root->key);                        // 자신의 값을 출력한다
-    print_in_order(root->right);                     // 더 큰 값을 모두 출력한다
+    print_in_order(root->left);   // 더 작은 값을 모두 출력한다
+    printf("%d ", root->key);     // 자신의 값을 출력한다
+    print_in_order(root->right);  // 더 큰 값을 모두 출력한다
 }
 
 void free_tree(Node *root) {
@@ -101,7 +102,7 @@ void free_tree(Node *root) {
     }
     free_tree(root->left);
     free_tree(root->right);
-    free(root);                                      // 두 서브트리를 해제한 뒤 자신을 해제한다
+    free(root);  // 두 서브트리를 해제한 뒤 자신을 해제한다
 }
 
 int main(void) {

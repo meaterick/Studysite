@@ -35,7 +35,8 @@ export default defineLesson({
     padding: 12px;
     background: whitesmoke;
   }
-  .bar .login { margin-left: auto; }  /* 남는 너비가 모두 왼쪽 여백이 된다 */
+  /* 남는 너비가 모두 왼쪽 여백이 된다 */
+  .bar .login { margin-left: auto; }
 </style>
 
 <div class="bar">
@@ -101,7 +102,8 @@ export default defineLesson({
 <style>
   .page {
     display: grid;
-    grid-template-columns: 120px 1fr;   /* 사이드바는 120px, 본문은 나머지 */
+    /* 사이드바는 120px, 본문은 나머지 */
+    grid-template-columns: 120px 1fr;
     gap: 12px;
   }
   .page > * { background: whitesmoke; padding: 12px; }

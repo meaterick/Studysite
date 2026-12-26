@@ -57,8 +57,10 @@ uint16_t buffer[N];                    // DMA가 반복해서 채우는 배열
 volatile uint32_t DMA_ISR;             // 플래그의 상태(읽기 전용)
 volatile uint32_t DMA_IFCR;            // 1을 쓴 플래그가 지워집니다.
 
-static volatile int ready_half = NONE; // 처리할 절반의 번호(0 앞쪽, 1 뒤쪽)
-static volatile uint32_t overruns;     // 이전 절반을 처리하기 전에 다음 절반이 채워진 횟수
+// 처리할 절반의 번호(0 앞쪽, 1 뒤쪽)
+static volatile int ready_half = NONE;
+// 이전 절반을 처리하기 전에 다음 절반이 채워진 횟수
+static volatile uint32_t overruns;
 
 void DMA_IRQHandler(void) {
     // TODO: DMA_HT와 DMA_TC를 각각 확인합니다.
@@ -66,7 +68,8 @@ void DMA_IRQHandler(void) {
 }
 
 bool process_half(uint32_t *average) {
-    // TODO: 처리할 절반이 있으면 평균을 *average에 저장하고 true를 반환합니다.
+    // TODO: 처리할 절반이 있으면 평균을 *average에
+    // 저장하고 true를 반환합니다.
     return false;
 }
 
@@ -75,12 +78,12 @@ int main(void) {
     for (int i = 0; i < N; i++) buffer[i] = samples[i];
 
     uint32_t average = 0;
-    DMA_ISR = DMA_HT;                  // 앞쪽 절반이 채워진 상황을 만듭니다.
+    DMA_ISR = DMA_HT;  // 앞쪽 절반이 채워진 상황을 만듭니다.
     DMA_IRQHandler();
     process_half(&average);
     printf("앞쪽 평균 %u (25)\n", average);
 
-    DMA_ISR = DMA_TC;                  // 뒤쪽 절반까지 채워진 상황을 만듭니다.
+    DMA_ISR = DMA_TC;  // 뒤쪽 절반까지 채워진 상황을 만듭니다.
     DMA_IRQHandler();
     process_half(&average);
     printf("뒤쪽 평균 %u (250)\n", average);
@@ -176,8 +179,10 @@ uint16_t buffer[N];                    // DMA가 반복해서 채우는 배열
 volatile uint32_t DMA_ISR;             // 플래그의 상태(읽기 전용)
 volatile uint32_t DMA_IFCR;            // 1을 쓴 플래그가 지워집니다.
 
-static volatile int ready_half = NONE; // 처리할 절반의 번호(0 앞쪽, 1 뒤쪽)
-static volatile uint32_t overruns;     // 이전 절반을 처리하기 전에 다음 절반이 채워진 횟수
+// 처리할 절반의 번호(0 앞쪽, 1 뒤쪽)
+static volatile int ready_half = NONE;
+// 이전 절반을 처리하기 전에 다음 절반이 채워진 횟수
+static volatile uint32_t overruns;
 
 static void half_filled(int half) {
     if (ready_half != NONE) {
@@ -216,12 +221,12 @@ int main(void) {
     for (int i = 0; i < N; i++) buffer[i] = samples[i];
 
     uint32_t average = 0;
-    DMA_ISR = DMA_HT;                  // 앞쪽 절반이 채워진 상황을 만듭니다.
+    DMA_ISR = DMA_HT;  // 앞쪽 절반이 채워진 상황을 만듭니다.
     DMA_IRQHandler();
     process_half(&average);
     printf("앞쪽 평균 %u (25)\n", average);
 
-    DMA_ISR = DMA_TC;                  // 뒤쪽 절반까지 채워진 상황을 만듭니다.
+    DMA_ISR = DMA_TC;  // 뒤쪽 절반까지 채워진 상황을 만듭니다.
     DMA_IRQHandler();
     process_half(&average);
     printf("뒤쪽 평균 %u (250)\n", average);

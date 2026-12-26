@@ -54,7 +54,8 @@ int main(void) {
         door = next_state(door, commands[i]);
         printf("%s → %s\n", commands[i], names[door]);
     }
-    // close → 닫힘, lock → 잠김, open → 잠김, unlock → 닫힘, open → 열림
+    // close → 닫힘, lock → 잠김, open → 잠김, unlock → 닫힘,
+    // open → 열림
     return 0;
 }
 `,
@@ -125,7 +126,8 @@ int main(void) {
         door = next_state(door, commands[i]);
         printf("%s → %s\n", commands[i], names[door]);
     }
-    // close → 닫힘, lock → 잠김, open → 잠김, unlock → 닫힘, open → 열림
+    // close → 닫힘, lock → 잠김, open → 잠김, unlock → 닫힘,
+    // open → 열림
     return 0;
 }
 `,
@@ -183,7 +185,8 @@ int main(void) {
         cells[i] = make_cell(inputs[i]);
         printf("\"%s\" → %s\n", inputs[i], names[cells[i].kind]);
     }
-    // milk → 문자열, 2500 → 정수, 빈 문자열 → 빈 셀, 3 → 정수, 12kg → 문자열
+    // milk → 문자열, 2500 → 정수, 빈 문자열 → 빈 셀,
+    // 3 → 정수, 12kg → 문자열
     printf("합계 %d\n", sum_cells(cells, 5));    // 합계 2503
     return 0;
 }
@@ -276,7 +279,8 @@ int main(void) {
         cells[i] = make_cell(inputs[i]);
         printf("\"%s\" → %s\n", inputs[i], names[cells[i].kind]);
     }
-    // milk → 문자열, 2500 → 정수, 빈 문자열 → 빈 셀, 3 → 정수, 12kg → 문자열
+    // milk → 문자열, 2500 → 정수, 빈 문자열 → 빈 셀,
+    // 3 → 정수, 12kg → 문자열
     printf("합계 %d\n", sum_cells(cells, 5));    // 합계 2503
     return 0;
 }

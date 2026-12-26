@@ -129,7 +129,8 @@ export default defineAssignment({
           label: "index.html",
           lang: "html",
           starter: html`
-<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로 이동하는 메뉴를 추가합니다. -->
+<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로
+     이동하는 메뉴를 추가합니다. -->
 <div class="site-header">
   <span class="brand">예제 도서관</span>
 </div>
@@ -138,14 +139,16 @@ export default defineAssignment({
   <div id="about">
     <div>겨울 책 축제</div>
     <p>책을 읽고 이야기를 나누는 이틀 동안의 행사입니다. 작가와의 만남, 책 만들기, 헌책 장터를 준비했습니다. 처음 오시는 분도 신청할 수 있습니다.</p>
-    <!-- TODO: 대체 텍스트와 크기를 지정합니다. 그림에는 책장에 꽂힌 책이 그려져 있습니다. -->
+    <!-- TODO: 대체 텍스트와 크기를 지정합니다. 그림에는 책장에 꽂힌
+         책이 그려져 있습니다. -->
     <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 240'%3E%3Crect width='640' height='240' fill='%23dbe4f0'/%3E%3Cpath fill='%23a16207' d='M0 200h640v12H0z'/%3E%3Cpath fill='%231e3a8a' d='M90 70h40v130H90zM240 60h46v140h-46zM420 80h40v120h-40z'/%3E%3Cpath fill='%23b45309' d='M138 90h34v110h-34zM300 84h38v116h-38zM470 60h30v140h-30z'/%3E%3Cpath fill='%23475569' d='M182 78h48v122h-48zM348 96h60v104h-60zM510 100h50v100h-50z'/%3E%3C/svg%3E">
     <!-- TODO: 날짜, 장소, 요금을 이름과 값의 목록(dl)으로 작성합니다. -->
   </div>
 
   <div id="schedule">
     <div>시간표</div>
-    <!-- TODO: class가 scroll인 div를 추가하고 그 안에 표를 작성합니다. -->
+    <!-- TODO: class가 scroll인 div를
+         추가하고 그 안에 표를 작성합니다. -->
   </div>
 
   <div id="apply">
@@ -209,7 +212,8 @@ body { margin: 0; }
 :root {
 }
 
-/* TODO: 글꼴, 소개 문단의 글자 크기와 줄 높이, 제목의 글자 크기를 정합니다. */
+/* TODO: 글꼴, 소개 문단의 글자 크기와 줄 높이,
+   제목의 글자 크기를 정합니다. */
 
 /* TODO: 배경, 텍스트, 링크, 버튼, 표의 색을 변수로 지정합니다. */
 `,
@@ -314,9 +318,11 @@ body { margin: 0; }
           label: "states.css",
           lang: "css",
           starter: css`
-/* TODO: 마우스 포인터를 올렸을 때, 초점을 받았을 때, 잘못 입력했을 때의 모양을 정합니다. */
+/* TODO: 마우스 포인터를 올렸을 때, 초점을 받았을 때,
+   잘못 입력했을 때의 모양을 정합니다. */
 
-/* TODO: 움직임을 추가하고, 동작 줄이기를 설정한 사용자에게는 적용하지 않습니다. */
+/* TODO: 움직임을 추가하고,
+   동작 줄이기를 설정한 사용자에게는 적용하지 않습니다. */
 `,
         },
         {

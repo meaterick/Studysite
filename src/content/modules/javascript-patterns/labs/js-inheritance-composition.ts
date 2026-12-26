@@ -188,12 +188,14 @@ function memoryStore() {
     get: (key) => data.get(key),
     set: (key, value) => { data.set(key, value); },
     remove: (key) => { data.delete(key); },
-    keys: () => [...data.keys()],      // 저장된 키의 배열. 채점과 확인에만 사용합니다
+    // 저장된 키의 배열. 채점과 확인에만 사용합니다
+    keys: () => [...data.keys()],
   };
 }
 
 function withPrefix(store, prefix) {
-  // TODO: 키 앞에 prefix를 붙여 store의 메서드를 호출하는 객체를 반환합니다.
+  // TODO: 키 앞에 prefix를 붙여 store의 메서드를
+  // 호출하는 객체를 반환합니다.
   return store;
 }
 
@@ -282,7 +284,8 @@ function memoryStore() {
     get: (key) => data.get(key),
     set: (key, value) => { data.set(key, value); },
     remove: (key) => { data.delete(key); },
-    keys: () => [...data.keys()],      // 저장된 키의 배열. 채점과 확인에만 사용합니다
+    // 저장된 키의 배열. 채점과 확인에만 사용합니다
+    keys: () => [...data.keys()],
   };
 }
 

@@ -43,7 +43,8 @@ function deepFreeze(value) {
 }
 
 function readonlyView(object) {
-  // TODO: Proxy를 반환합니다. set과 deleteProperty는 오류를 던지고, get은 안쪽 객체도 감싸 반환합니다.
+  // TODO: Proxy를 반환합니다. set과 deleteProperty는 오류를 던지고,
+  // get은 안쪽 객체도 감싸 반환합니다.
   return object;
 }
 
@@ -189,8 +190,10 @@ console.log(view.user.name);
     starter: js`
 function observe(target, onChange, parent = "") {
   return new Proxy(target, {
-    // TODO: get을 추가해 안쪽 객체를 감싸고, deleteProperty를 추가합니다.
-    // TODO: 아래 set은 값을 쓰기 전에 onChange를 호출합니다. 순서를 바꾸고 이전 값도 전달합니다.
+    // TODO: get을 추가해 안쪽 객체를 감싸고,
+    // deleteProperty를 추가합니다.
+    // TODO: 아래 set은 값을 쓰기 전에 onChange를 호출합니다.
+    // 순서를 바꾸고 이전 값도 전달합니다.
     set(object, key, value, receiver) {
       onChange(parent + key, value);
       return Reflect.set(object, key, value, receiver);

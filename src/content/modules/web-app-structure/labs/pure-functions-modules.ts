@@ -35,7 +35,8 @@ export default defineExercises([
     starter: js`
 const DAY = 24 * 60 * 60 * 1000;
 
-// TODO: 네 함수를 순수 함수로 고칩니다. isOverdue와 label에는 필요한 매개변수도 추가합니다.
+// TODO: 네 함수를 순수 함수로 고칩니다. isOverdue와 label에는
+// 필요한 매개변수도 추가합니다.
 function addTodo(todos, todo) {
   todos.push(todo);
   return todos;
@@ -159,15 +160,16 @@ console.log(label({ text: "보고서", due: now + 3 * DAY, done: false }, now, "
 \`\`\`js
 const store = createStore(1);
 const stop = store.subscribe((s) => console.log("상태", s));
-store.update((s) => s + 1);   // 상태가 2로 바뀌어 "상태 2"를 출력합니다
-stop();                       // 구독을 취소합니다
-store.update((s) => s + 1);   // 상태는 3이 되지만 아무것도 출력하지 않습니다
+store.update((s) => s + 1);  // 상태가 2로 바뀌어 "상태 2"를 출력합니다
+stop();                      // 구독을 취소합니다
+store.update((s) => s + 1);  // 상태는 3이 되지만 아무것도 출력하지 않습니다
 \`\`\`
 `,
     starter: js`
 function createStore(initial) {
   let state = initial;
-  // TODO: 구독한 함수를 저장할 배열이나 Set을 만들고, update와 subscribe를 완성합니다.
+  // TODO: 구독한 함수를 저장할 배열이나 Set을 만들고, update와
+  // subscribe를 완성합니다.
   return {
     get() { return state; },
     update(fn) { state = fn(state); },

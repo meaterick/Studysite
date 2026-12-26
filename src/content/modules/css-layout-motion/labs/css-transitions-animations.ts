@@ -19,14 +19,16 @@ export default defineExercises([
     starter: css`
 .card { width: 160px; padding: 16px; box-shadow: 0 1px 4px rgb(0 0 0 / 30%); }
 
-/* TODO: 다른 요소의 배치를 바꾸지 않는 속성으로 옮기고, 마우스를 뗄 때도 전환이 적용되게 고칩니다. */
+/* TODO: 다른 요소의 배치를 바꾸지 않는 속성으로 옮기고, 마우스를 뗄 때도
+   전환이 적용되게 고칩니다. */
 .card:hover {
   margin-top: -4px;
   box-shadow: 0 8px 20px rgb(0 0 0 / 30%);
   transition: all 1s;
 }
 
-/* TODO: 움직임을 줄이도록 설정한 사용자에게는 카드를 옮기지 않고, 전환도 적용하지 않습니다. */
+/* TODO: 움직임을 줄이도록 설정한 사용자에게는 카드를 옮기지 않고,
+   전환도 적용하지 않습니다. */
 `,
     page: {
       html: html`
@@ -149,7 +151,8 @@ test("움직임 줄이기: 전환도 적용하지 않는다", () => {
 
 /* TODO: 키프레임 두 개를 만들고, 두 요소의 animation 속성에 지정합니다. */
 
-/* TODO: 움직임을 줄이도록 설정한 사용자에게는 애니메이션을 적용하지 않습니다. */
+/* TODO: 움직임을 줄이도록 설정한 사용자에게는
+   애니메이션을 적용하지 않습니다. */
 `,
     page: {
       html: html`

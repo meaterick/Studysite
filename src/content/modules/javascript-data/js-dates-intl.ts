@@ -36,12 +36,15 @@ JavaScript에서는 \`Date\` 객체로 시각을 다룬다. \`Date\`는 1970년 
 - \`60_000\`: 60000과 같은 수다. 밑줄은 자릿수를 읽기 쉽게 나누는 표시일 뿐이다.
 
 \`\`\`js-run
-const start = new Date("2027-01-16T09:30:00+09:00");   // 서울의 오전 9시 30분
-const end = new Date("2027-01-16T11:00:00+09:00");     // 서울의 오전 11시
+// 서울의 오전 9시 30분
+const start = new Date("2027-01-16T09:30:00+09:00");
+// 서울의 오전 11시
+const end = new Date("2027-01-16T11:00:00+09:00");
 
-console.log(start.getTime());           // 1970년 1월 1일 0시(UTC)부터 흐른 밀리초
-console.log(start.toISOString());       // UTC로 나타낸 문자열
-console.log((end - start) / 60_000);    // 밀리초를 분으로 바꾼 값
+// 1970년 1월 1일 0시(UTC)부터 흐른 밀리초
+console.log(start.getTime());
+console.log(start.toISOString());     // UTC로 나타낸 문자열
+console.log((end - start) / 60_000);  // 밀리초를 분으로 바꾼 값
 \`\`\`
 
 \`\`\`output
@@ -97,7 +100,7 @@ console.log((end - start) / 60_000);    // 밀리초를 분으로 바꾼 값
 - \`Date.UTC(연, 월, 일)\`: UTC로 그 날짜의 0시를 밀리초로 반환한다. 여기서도 월은 0부터 센다.
 
 \`\`\`js-run
-const DAY = 86_400_000;                                  // 하루의 밀리초: 24 × 60 × 60 × 1000
+const DAY = 86_400_000;  // 하루의 밀리초: 24 × 60 × 60 × 1000
 const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / DAY;
 const addDays = (date, n) => new Date(Date.parse(date) + n * DAY).toISOString().slice(0, 10);
 

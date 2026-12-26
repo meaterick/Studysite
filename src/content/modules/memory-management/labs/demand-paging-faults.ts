@@ -30,7 +30,8 @@ export default defineExercises([
 `,
     starter: py`
 def effective(p, memory, fault):
-    # TODO: 폴트가 없을 때의 시간에 (1 - p)를, 있을 때의 시간에 p를 곱해 더합니다.
+    # TODO: 폴트가 없을 때의 시간에 (1 - p)를, 있을 때의
+    # 시간에 p를 곱해 더합니다.
     return 0.0
 
 def max_rate(memory, fault, slowdown):
@@ -38,11 +39,13 @@ def max_rate(memory, fault, slowdown):
     return 0.0
 
 def count_faults(addresses, page_size):
-    # TODO: 주소를 페이지 번호로 바꾸고, 서로 다른 페이지 번호의 수를 셉니다.
+    # TODO: 주소를 페이지 번호로 바꾸고,
+    # 서로 다른 페이지 번호의 수를 셉니다.
     return 0
 
 print(effective(1 / 1000, 200, 8_000_000))
-# :.2e는 작은 수를 2.50e-06처럼 출력합니다. 2.50에 0.000001을 곱한 수, 곧 0.0000025입니다.
+# :.2e는 작은 수를 2.50e-06처럼 출력합니다. 2.50에 0.000001을 곱한
+# 수, 곧 0.0000025입니다.
 print(f"40만 번에 한 번 = {1 / 400_000:.2e}, 한도 = {max_rate(200, 8_000_000, 1.1):.2e}")
 print(count_faults(range(0, 64 * 1024, 1000), 4096))
 `,
@@ -123,11 +126,13 @@ class Memory:
         return self.frames[table[page]]
 
     def fork(self, table):
-        # TODO: 프레임마다 refs를 1 늘리고, 페이지 테이블의 복사본을 반환합니다.
+        # TODO: 프레임마다 refs를 1 늘리고, 페이지
+        # 테이블의 복사본을 반환합니다.
         return table
 
     def write(self, table, page, value):
-        # TODO: refs가 2 이상이면 새 프레임을 만들어 저장하고 True를 반환합니다.
+        # TODO: refs가 2 이상이면 새 프레임을 만들어
+        # 저장하고 True를 반환합니다.
         self.frames[table[page]] = value
         return False
 

@@ -35,21 +35,27 @@ export default defineExercises([
 `,
     starter: py`
 def translate(va, base, limit):
-    # TODO: va가 0보다 작거나 limit 이상이면 ValueError를 일으키고, 아니면 물리 주소를 반환합니다.
+    # TODO: va가 0보다 작거나 limit 이상이면 ValueError를 일으키고,
+    # 아니면 물리 주소를 반환합니다.
     return va
 
 def allocate(holes, size, how):
-    fit = [h for h in holes if h[1] >= size]      # 크기(h[1])가 size 이상인 빈 구역의 리스트
-    # TODO: fit이 비어 있으면 (None, holes의 복사본)을 반환하고, 아니면 how에 따라 하나를 선택합니다.
+    # 크기(h[1])가 size 이상인 빈 구역의 리스트
+    fit = [h for h in holes if h[1] >= size]
+    # TODO: fit이 비어 있으면 (None, holes의 복사본)을 반환하고,
+    # 아니면 how에 따라 하나를 선택합니다.
 
-    # TODO: 선택한 구역만 남은 부분으로 바꾼 새 목록을 만듭니다. 남은 크기가 0이면 제외합니다.
+    # TODO: 선택한 구역만 남은 부분으로 바꾼 새 목록을 만듭니다.
+    # 남은 크기가 0이면 제외합니다.
     return None, list(holes)
 
 def release(holes, start, size):
-    merged = []                                   # 합친 결과를 저장할 새 목록
-    # 해제한 구역까지 시작 주소 순서로 정렬해, 시작 주소 s와 크기 n을 하나씩 읽습니다.
+    merged = []  # 합친 결과를 저장할 새 목록
+    # 해제한 구역까지 시작 주소 순서로 정렬해, 시작 주소 s와
+    # 크기 n을 하나씩 읽습니다.
     for s, n in sorted([*holes, (start, size)]):
-        # TODO: merged의 마지막 구역이 s에서 끝나면 두 구역을 합치고, 아니면 (s, n)을 추가합니다.
+        # TODO: merged의 마지막 구역이 s에서 끝나면 두 구역을 합치고,
+        # 아니면 (s, n)을 추가합니다.
         merged.append((s, n))
     return merged
 
@@ -191,33 +197,38 @@ C 프로그램은 실행 중에 메모리가 필요하면 \`malloc\` 함수를 �
 #include <stdio.h>
 
 typedef struct {
-    uint32_t size;                     // 헤더 뒤에 이어지는 데이터 공간의 바이트 수
-    uint32_t used;                     // 사용 중이면 1, 비어 있으면 0
+    uint32_t size;  // 헤더 뒤에 이어지는 데이터 공간의 바이트 수
+    uint32_t used;  // 사용 중이면 1, 비어 있으면 0
 } block_t;
 
-_Alignas(8) static uint8_t pool[128];  // 시작 주소가 8의 배수인 128바이트 배열
+// 시작 주소가 8의 배수인 128바이트 배열
+_Alignas(8) static uint8_t pool[128];
 
 void pool_init(void) {
     *(block_t *)pool = (block_t){.size = sizeof pool - sizeof(block_t), .used = 0};
 }
 
-// b의 바로 뒤에 있는 블록의 주소를 반환합니다. b가 마지막 블록이면 NULL을 반환합니다.
+// b의 바로 뒤에 있는 블록의 주소를 반환합니다. b가 마지막
+// 블록이면 NULL을 반환합니다.
 block_t *next_block(block_t *b) {
-    uint8_t *end = (uint8_t *)(b + 1) + b->size;      // b + 1은 헤더 바로 뒤의 주소
+    // b + 1은 헤더 바로 뒤의 주소
+    uint8_t *end = (uint8_t *)(b + 1) + b->size;
     return end < pool + sizeof pool ? (block_t *)end : NULL;
 }
 
 void *pool_alloc(uint32_t size) {
-    size = (size + 7) & ~7u;           // 8의 배수로 올립니다(20은 24가 됩니다).
+    size = (size + 7) & ~7u;  // 8의 배수로 올립니다(20은 24가 됩니다).
     for (block_t *b = (block_t *)pool; b != NULL; b = next_block(b)) {
         // TODO: b가 비어 있고 크기가 충분하면 b를 할당합니다.
-        //       남는 공간이 16바이트 이상이면 둘로 나누고, used를 1로 바꾼 뒤 헤더 바로 뒤의 주소를 반환합니다.
+        //       남는 공간이 16바이트 이상이면 둘로 나누고, used를 1로
+        //       바꾼 뒤 헤더 바로 뒤의 주소를 반환합니다.
     }
     return NULL;
 }
 
 void pool_free(void *ptr) {
-    // TODO: ptr이 NULL이면 바로 끝냅니다. 아니면 ptr 바로 앞에 있는 헤더의 used를 0으로 바꿉니다.
+    // TODO: ptr이 NULL이면 바로 끝냅니다. 아니면 ptr 바로 앞에 있는
+    // 헤더의 used를 0으로 바꿉니다.
     // TODO: 첫 블록부터 차례로 확인하면서 이어진 빈 블록을 합칩니다.
 }
 
@@ -331,8 +342,8 @@ TEST("pool_free: NULL을 전달하면 아무것도 바꾸지 않는다") {
 #include <stdio.h>
 
 typedef struct {
-    uint32_t size;                     // 헤더 뒤에 이어지는 데이터 공간의 바이트 수
-    uint32_t used;                     // 사용 중이면 1, 비어 있으면 0
+    uint32_t size;  // 헤더 뒤에 이어지는 데이터 공간의 바이트 수
+    uint32_t used;  // 사용 중이면 1, 비어 있으면 0
 } block_t;
 
 _Alignas(8) static uint8_t pool[128];
@@ -341,14 +352,16 @@ void pool_init(void) {
     *(block_t *)pool = (block_t){.size = sizeof pool - sizeof(block_t), .used = 0};
 }
 
-// b의 바로 뒤에 있는 블록의 주소를 반환합니다. b가 마지막 블록이면 NULL을 반환합니다.
+// b의 바로 뒤에 있는 블록의 주소를 반환합니다. b가 마지막
+// 블록이면 NULL을 반환합니다.
 block_t *next_block(block_t *b) {
-    uint8_t *end = (uint8_t *)(b + 1) + b->size;      // b + 1은 헤더 바로 뒤의 주소
+    // b + 1은 헤더 바로 뒤의 주소
+    uint8_t *end = (uint8_t *)(b + 1) + b->size;
     return end < pool + sizeof pool ? (block_t *)end : NULL;
 }
 
 void *pool_alloc(uint32_t size) {
-    size = (size + 7) & ~7u;           // 8의 배수로 올립니다(20은 24가 됩니다).
+    size = (size + 7) & ~7u;  // 8의 배수로 올립니다(20은 24가 됩니다).
     for (block_t *b = (block_t *)pool; b != NULL; b = next_block(b)) {
         if (b->used || b->size < size) {
             continue;
@@ -374,7 +387,8 @@ void pool_free(void *ptr) {
     while (b != NULL) {
         block_t *next = next_block(b);
         if (next != NULL && !b->used && !next->used) {
-            b->size += sizeof(block_t) + next->size;   // 합친 뒤 b를 바꾸지 않고 다음 블록과 다시 비교합니다.
+            // 합친 뒤 b를 바꾸지 않고 다음 블록과 다시 비교합니다.
+            b->size += sizeof(block_t) + next->size;
         } else {
             b = next;
         }

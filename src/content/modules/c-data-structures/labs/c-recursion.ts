@@ -37,7 +37,8 @@ export default defineExercises([
 #include <stdio.h>
 
 int digit_sum(int n) {
-    // TODO: 한 자리 수이면 n을 반환하고, 아니면 앞자리들의 합에 마지막 자리 숫자를 더해 반환합니다.
+    // TODO: 한 자리 수이면 n을 반환하고, 아니면 앞자리들의 합에 마지막 자리
+    // 숫자를 더해 반환합니다.
     return 0;
 }
 
@@ -133,7 +134,8 @@ int main(void) {
 #include <stdio.h>
 
 int count_ways(const int prices[], int n, int budget) {
-    // TODO: 상품이 없을 때의 결과를 먼저 정합니다. 그다음 첫 상품을 사지 않는 방법의 수와 사는 방법의 수를 더해 반환합니다.
+    // TODO: 상품이 없을 때의 결과를 먼저 정합니다. 그다음 첫 상품을 사지
+    // 않는 방법의 수와 사는 방법의 수를 더해 반환합니다.
     return 0;
 }
 

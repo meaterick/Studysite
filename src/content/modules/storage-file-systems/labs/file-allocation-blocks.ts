@@ -34,16 +34,18 @@ export default defineExercises([
 `,
     starter: py`
 def path(offset, block, pointer):
-    per = block // pointer               # 포인터 블록 하나에 들어가는 번호의 수
-    n = offset // block                  # 파일의 몇 번 블록인가(0부터 센다)
+    per = block // pointer  # 포인터 블록 하나에 들어가는 번호의 수
+    n = offset // block     # 파일의 몇 번 블록인가(0부터 센다)
     if n < 12:
         return [n]
     n -= 12
-    # TODO: 단일, 이중, 삼중 간접의 순서로 n이 그 범위 안에 있는지 확인하고 번호를 계산합니다.
+    # TODO: 단일, 이중, 삼중 간접의 순서로 n이 그 범위 안에 있는지
+    # 확인하고 번호를 계산합니다.
     raise ValueError(offset)
 
 def max_size(block, pointer):
-    # TODO: 네 종류의 포인터가 가리키는 블록 수를 더하고 블록의 크기를 곱합니다.
+    # TODO: 네 종류의 포인터가 가리키는 블록 수를 더하고
+    # 블록의 크기를 곱합니다.
     return 12 * block
 
 print(path(10_000, 4096, 4))
@@ -140,13 +142,15 @@ def find_run(bitmap, n):
     return None
 
 def allocate(bitmap, n):
-    # TODO: 이어진 구간을 먼저 찾고, 없으면 앞에서부터 빈 블록을 n개 선택합니다.
+    # TODO: 이어진 구간을 먼저 찾고,
+    # 없으면 앞에서부터 빈 블록을 n개 선택합니다.
     return [], list(bitmap)
 
 def to_extents(blocks):
     extents = []
     for b in blocks:
-        # TODO: 앞 구간의 바로 다음 번호이면 길이를 늘리고, 아니면 새 구간을 만듭니다.
+        # TODO: 앞 구간의 바로 다음 번호이면 길이를 늘리고,
+        # 아니면 새 구간을 만듭니다.
         extents.append((b, 1))
     return extents
 
@@ -282,7 +286,8 @@ int count_free(const uint8_t *map, int count) {
 }
 
 int main(void) {
-    uint8_t map[2] = {0x07, 0x00};                          // 블록 12개 가운데 0, 1, 2번이 사용 중
+    // 블록 12개 가운데 0, 1, 2번이 사용 중
+    uint8_t map[2] = {0x07, 0x00};
     printf("빈 블록 %d (9)\n", count_free(map, 12));
     int first = alloc_block(map, 12);
     printf("할당한 블록 %d (3), 비트맵 %02X (0F)\n", first, map[0]);
@@ -379,7 +384,8 @@ int count_free(const uint8_t *map, int count) {
 }
 
 int main(void) {
-    uint8_t map[2] = {0x07, 0x00};                          // 블록 12개 가운데 0, 1, 2번이 사용 중
+    // 블록 12개 가운데 0, 1, 2번이 사용 중
+    uint8_t map[2] = {0x07, 0x00};
     printf("빈 블록 %d (9)\n", count_free(map, 12));
     int first = alloc_block(map, 12);
     printf("할당한 블록 %d (3), 비트맵 %02X (0F)\n", first, map[0]);

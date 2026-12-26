@@ -89,8 +89,8 @@ MMU는 먼저 가상 주소가 0 이상이고 한계보다 작은지 확인한�
 - \`any(h >= request for h in holes)\`: \`holes\`의 값을 하나씩 \`h\`에 저장하며 요청한 크기 이상인지 확인한다. 하나라도 맞으면 \`True\`(참), 모두 아니면 \`False\`(거짓)가 된다.
 
 \`\`\`python
-holes = [100, 176, 200, 300, 183]     # 세 요청을 할당한 뒤 남은 빈 구역(KiB)
-request = 426                         # 할당하지 못한 요청의 크기(KiB)
+holes = [100, 176, 200, 300, 183]  # 세 요청을 할당한 뒤 남은 빈 구역(KiB)
+request = 426                      # 할당하지 못한 요청의 크기(KiB)
 
 print("빈 구역의 합:", sum(holes), "KiB")
 print("가장 큰 구역:", max(holes), "KiB")
@@ -139,11 +139,12 @@ print("할당할 수 있는가:", any(h >= request for h in holes))
 def fill(pick):
     holes = [5, 4]
     for size in [2, 3, 3]:
-        fit = [h for h in holes if h >= size]     # 요청한 크기 이상인 구역
+        # 요청한 크기 이상인 구역
+        fit = [h for h in holes if h >= size]
         if not fit:
             return holes, "실패"
         chosen = pick(fit)
-        holes[holes.index(chosen)] -= size        # 선택한 구역의 크기를 줄임
+        holes[holes.index(chosen)] -= size  # 선택한 구역의 크기를 줄임
     return holes, "성공"
 
 print(fill(lambda fit: fit[0]))     # 최초 적합: fit의 첫 번째 값

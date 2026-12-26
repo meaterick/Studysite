@@ -33,7 +33,8 @@ export default defineExercises([
 #include <stdlib.h>
 #include <string.h>
 
-// TODO: 실행해서 나온 메시지를 읽고, 두 함수에서 메모리 오류 세 개를 고칩니다.
+// TODO: 실행해서 나온 메시지를 읽고,
+// 두 함수에서 메모리 오류 세 개를 고칩니다.
 char **copy_words(const char *words[], int n) {
     char **copies = malloc(n);
     if (copies == NULL) {
@@ -62,7 +63,8 @@ int main(void) {
         return 1;
     }
     copies[0][0] = 'A';
-    printf("%s %s %s\n", copies[0], copies[1], copies[2]);    // Apple pear fig
+    // 출력: Apple pear fig
+    printf("%s %s %s\n", copies[0], copies[1], copies[2]);
     free_words(copies, 3);
     return 0;
 }
@@ -137,7 +139,8 @@ int main(void) {
         return 1;
     }
     copies[0][0] = 'A';
-    printf("%s %s %s\n", copies[0], copies[1], copies[2]);    // Apple pear fig
+    // 출력: Apple pear fig
+    printf("%s %s %s\n", copies[0], copies[1], copies[2]);
     free_words(copies, 3);
     return 0;
 }
@@ -191,7 +194,8 @@ void person_free(Person *person) {
 }
 
 bool rename_person(Person *person, const char *name) {
-    // TODO: 새 이름을 새 메모리에 복사하고, 이전 이름을 해제하고, 할당에 실패하면 false를 반환합니다.
+    // TODO: 새 이름을 새 메모리에 복사하고, 이전 이름을 해제하고,
+    // 할당에 실패하면 false를 반환합니다.
     person->name = (char *)name;
     return true;
 }

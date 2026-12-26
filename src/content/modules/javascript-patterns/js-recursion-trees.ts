@@ -47,9 +47,11 @@ const trip = {
 };
 
 function totalSize(node) {
-  if (!node.children) return node.size;                          // ① 파일이면 크기를 바로 반환한다
+  // ① 파일이면 크기를 바로 반환한다
+  if (!node.children) return node.size;
   let sum = 0;
-  for (const child of node.children) sum += totalSize(child);    // ② 자식의 전체 크기를 구해 더한다
+  // ② 자식의 전체 크기를 구해 더한다
+  for (const child of node.children) sum += totalSize(child);
   return sum;
 }
 
@@ -105,9 +107,10 @@ const photos = { name: "사진", children: [{ name: "바다.jpg" }, { name: "산
 const trip = { name: "여행", children: [photos, { name: "일정.txt" }] };
 
 function filePaths(node, parent = "") {
-  const path = \`\${parent}/\${node.name}\`;                          // 자식에게 인자로 전달할 값
+  const path = \`\${parent}/\${node.name}\`;  // 자식에게 인자로 전달할 값
   if (!node.children) return [path];
-  return node.children.flatMap((child) => filePaths(child, path));  // 부모에게 반환할 값
+  // 부모에게 반환할 값
+  return node.children.flatMap((child) => filePaths(child, path));
 }
 
 console.log(filePaths(trip));
@@ -225,9 +228,10 @@ function find(list, id) {
   for (const c of list) {
     if (c.id === id) return c;
     const found = find(c.replies, id);
-    if (found) return found;       // 찾았을 때만 반환하고, 아니면 다음 댓글을 확인한다
+    // 찾았을 때만 반환하고, 아니면 다음 댓글을 확인한다
+    if (found) return found;
   }
-  return null;                     // 모든 댓글을 확인했지만 찾지 못했다
+  return null;  // 모든 댓글을 확인했지만 찾지 못했다
 }
 \`\`\`
 

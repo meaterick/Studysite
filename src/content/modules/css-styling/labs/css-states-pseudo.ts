@@ -27,7 +27,8 @@ export default defineExercises([
     starter: css`
 .button { padding: 10px 16px; border: 0; background: #1d4ed8; color: white; }
 
-/* TODO: 상태마다 규칙을 작성합니다. 초점 표시를 없애는 아래 규칙은 삭제합니다. */
+/* TODO: 상태마다 규칙을 작성합니다. 초점 표시를 없애는
+   아래 규칙은 삭제합니다. */
 .button:focus { outline: none; }
 `,
     page: {
@@ -114,7 +115,8 @@ test("누를 수 없는 버튼: 배경색이 회색이고 마우스를 올려도
 
 /* TODO: 기본 번호를 없애고 카운터로 "1단계", "2단계"를 표시합니다. */
 
-/* TODO: 아래 두 규칙은 제목까지 세고, 마지막 주문에도 선을 표시합니다. 선택자를 고칩니다. */
+/* TODO: 아래 두 규칙은 제목까지 세고, 마지막 주문에도 선을 표시합니다.
+   선택자를 고칩니다. */
 .order:nth-child(even) { background: whitesmoke; }
 .order { border-bottom: 1px solid lightgray; }
 `,

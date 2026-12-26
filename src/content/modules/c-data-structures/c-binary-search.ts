@@ -34,7 +34,7 @@ export default defineLesson({
 #include <stdio.h>
 
 int binary_search(const int values[], int n, int target) {
-    int lo = 0, hi = n;                        // 찾을 범위: 인덱스 lo부터 hi - 1까지
+    int lo = 0, hi = n;    // 찾을 범위: 인덱스 lo부터 hi - 1까지
     while (lo < hi) {
         int mid = lo + (hi - lo) / 2;
         printf("[%d, %d) → 인덱스 %d의 값 %d\n", lo, hi, mid, values[mid]);
@@ -42,12 +42,12 @@ int binary_search(const int values[], int n, int target) {
             return mid;
         }
         if (values[mid] < target) {
-            lo = mid + 1;                      // mid와 그 왼쪽을 제외한다
+            lo = mid + 1;  // mid와 그 왼쪽을 제외한다
         } else {
-            hi = mid;                          // mid와 그 오른쪽을 제외한다
+            hi = mid;      // mid와 그 오른쪽을 제외한다
         }
     }
-    return -1;                                 // 범위에 남은 원소가 없다
+    return -1;             // 범위에 남은 원소가 없다
 }
 
 int main(void) {

@@ -105,7 +105,7 @@ const isOverdue = (todo, now) => !todo.done && todo.due < now;
 
 \`\`\`js
 // todos.js
-const MAX_LENGTH = 50;                       // export가 없으므로 이 파일에서만 쓴다
+const MAX_LENGTH = 50;  // export가 없으므로 이 파일에서만 쓴다
 
 export function isValid(text) {
   return text.trim().length > 0 && text.length <= MAX_LENGTH;
@@ -117,8 +117,10 @@ export const countLeft = (todos) => todos.filter((t) => !t.done).length;
 
 \`\`\`js
 // app.js
-import { countLeft, isValid } from "./todos.js";      // export한 이름으로 가져온다
-import render from "./view.js";                      // export default로 내보낸 것을 가져온다
+// export한 이름으로 가져온다
+import { countLeft, isValid } from "./todos.js";
+// export default로 내보낸 것을 가져온다
+import render from "./view.js";
 \`\`\`
 
 HTML에서는 처음 실행할 파일 하나만 지정한다. \`type="module"\`은 이 파일을 모듈로 실행하라는 뜻이다. \`app.js\`가 가져오는 다른 파일은 브라우저가 이어서 요청한다.

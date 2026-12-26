@@ -149,8 +149,8 @@ int main(void) {
     int *data = malloc(2 * sizeof(*data));
     data[0] = 1;
     data[1] = 2;
-    int *first = &data[0];                          // 첫 원소의 주소를 저장한다
-    data = realloc(data, 100 * sizeof(*data));      // 새 메모리로 옮겨질 수 있다
+    int *first = &data[0];  // 첫 원소의 주소를 저장한다
+    data = realloc(data, 100 * sizeof(*data));  // 위치가 바뀔 수 있다
     printf("%d\n", *first);
     free(data);
     return 0;

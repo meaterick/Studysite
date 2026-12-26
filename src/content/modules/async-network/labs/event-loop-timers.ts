@@ -31,7 +31,8 @@ export default defineExercises([
     starter: js`
 function countdown(seconds, onTick, onDone) {
   onTick(seconds);
-  // TODO: 1초마다 남은 초를 구해 onTick에 전달합니다. 0이 되면 반복을 멈추고 onDone을 호출합니다.
+  // TODO: 1초마다 남은 초를 구해 onTick에 전달합니다.
+  // 0이 되면 반복을 멈추고 onDone을 호출합니다.
   // TODO: 타이머를 멈추는 함수를 반환합니다.
 }
 
@@ -140,7 +141,8 @@ const stop = countdown(3, (left) => console.log("남은 시간", left), () => co
 `,
     starter: js`
 function processInChunks(items, work, onDone, size = 100) {
-  // TODO: 지금은 한 번에 모두 처리합니다. size개씩 처리하고 나머지는 setTimeout으로 예약합니다.
+  // TODO: 지금은 한 번에 모두 처리합니다. size개씩 처리하고 나머지는
+  // setTimeout으로 예약합니다.
   for (const item of items) work(item);
   onDone();
 }

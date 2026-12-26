@@ -34,7 +34,8 @@ export default defineExercises([
 #include <stdio.h>
 
 bool min_max(const int values[], int n, int *min, int *max) {
-    // TODO: 원소가 없으면 false를 반환합니다. 있으면 두 값을 저장하고 true를 반환합니다.
+    // TODO: 원소가 없으면 false를 반환합니다. 있으면 두 값을
+    // 저장하고 true를 반환합니다.
     return false;
 }
 
@@ -157,7 +158,8 @@ int main(void) {
 
 bool parse_setting(const char *line, char name[], size_t size, int *value) {
     const char *equal = strchr(line, '=');
-    // TODO: '='의 위치, 이름의 길이, 값을 차례로 확인한 뒤 결과를 저장합니다.
+    // TODO: '='의 위치, 이름의 길이, 값을 차례로
+    // 확인한 뒤 결과를 저장합니다.
     return false;
 }
 

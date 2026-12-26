@@ -56,29 +56,31 @@ FCFS에서는 P3이 처음 실행되기까지 27초가 걸렸다. RR에서는 7�
 \`\`\`python
 from collections import deque
 
-def round_robin(jobs, q):                # jobs = {이름: 실행 시간}, 모두 0초에 도착
-    left = dict(jobs)                    # 작업마다 남은 실행 시간
-    queue = deque(jobs)                  # 준비 큐: 작업의 이름을 도착 순서로 저장
-    t, slices = 0, []                    # 현재 시각, 실행 기록
-    while queue:                         # 준비 큐에 작업이 있는 동안 반복한다
-        name = queue.popleft()           # 맨 앞 작업을 선택한다
-        run = min(q, left[name])         # 남은 시간이 더 짧으면 그만큼만 실행한다
-        slices.append((name, t, t + run))   # (이름, 시작 시각, 끝 시각)을 기록한다
+def round_robin(jobs, q):  # jobs = {이름: 실행 시간}, 모두 0초에 도착
+    left = dict(jobs)  # 작업마다 남은 실행 시간
+    queue = deque(jobs)  # 준비 큐: 작업의 이름을 도착 순서로 저장
+    t, slices = 0, []  # 현재 시각, 실행 기록
+    while queue:  # 준비 큐에 작업이 있는 동안 반복한다
+        name = queue.popleft()  # 맨 앞 작업을 선택한다
+        # 남은 시간이 더 짧으면 그만큼만 실행한다
+        run = min(q, left[name])
+        # (이름, 시작 시각, 끝 시각)을 기록한다
+        slices.append((name, t, t + run))
         t += run
         left[name] -= run
         if left[name] > 0:
-            queue.append(name)           # 끝나지 않았으면 맨 뒤에 추가한다
+            queue.append(name)  # 끝나지 않았으면 맨 뒤에 추가한다
     return slices
 
 jobs = {"P1": 24, "P2": 3, "P3": 3}
 for q in [1, 4, 8, 24]:
-    first, finish = {}, {}               # 작업마다 처음 실행된 시각, 완료 시각
-    switches, before = 0, "P1"           # 문맥 교환 횟수, 직전에 실행한 작업
+    first, finish = {}, {}      # 작업마다 처음 실행된 시각, 완료 시각
+    switches, before = 0, "P1"  # 문맥 교환 횟수, 직전에 실행한 작업
     for name, start, end in round_robin(jobs, q):
-        if name not in first:            # 처음 실행된 작업이면 시작 시각을 저장한다
+        if name not in first:   # 처음 실행된 작업이면 시작 시각을 저장한다
             first[name] = start
-        finish[name] = end               # 마지막에 저장된 값이 완료 시각이다
-        if name != before:               # 실행하는 작업이 바뀌었으면 1을 더한다
+        finish[name] = end      # 마지막에 저장된 값이 완료 시각이다
+        if name != before:      # 실행하는 작업이 바뀌었으면 1을 더한다
             switches += 1
         before = name
     response = sum(first[name] for name in jobs) / 3
@@ -165,13 +167,14 @@ RR은 모든 작업에 같은 시간을 할당한다. 그러나 키보드 입력
 - 이 함수는 \`(유효 우선순위, 도착 시간)\`을 반환한다. 앞의 값부터 비교하고, 앞의 값이 같을 때만 뒤의 값을 비교한다.
 
 \`\`\`python
-def run(aging, seconds=8):                    # seconds를 전달하지 않으면 8이다
-    ready = [("L", 10, 0)]                    # 준비 큐: (이름, 우선순위, 도착 시간)
-    log = []                                  # 실행한 작업의 이름
-    for t in range(seconds):                  # t는 현재 시각(0~7초)
-        ready.append((f"S{t}", 5, t))         # 우선순위 5인 작업이 매초 도착한다
+def run(aging, seconds=8):    # seconds를 전달하지 않으면 8이다
+    ready = [("L", 10, 0)]    # 준비 큐: (이름, 우선순위, 도착 시간)
+    log = []                  # 실행한 작업의 이름
+    for t in range(seconds):  # t는 현재 시각(0~7초)
+        # 우선순위 5인 작업이 매초 도착한다
+        ready.append((f"S{t}", 5, t))
         pick = min(ready, key=lambda j: (j[1] - aging * (t - j[2]), j[2]))
-        ready.remove(pick)                    # 선택한 작업을 준비 큐에서 제거한다
+        ready.remove(pick)  # 선택한 작업을 준비 큐에서 제거한다
         log.append(pick[0])
     return log
 

@@ -33,7 +33,8 @@ export default defineExercises([
 bool is_strong(const char password[]) {
     int length = 0;
     bool has_digit = false, has_letter = false;
-    // TODO: 널 문자를 만날 때까지 문자를 하나씩 확인하고, 규칙을 모두 지켰는지 반환합니다.
+    // TODO: 널 문자를 만날 때까지 문자를 하나씩 확인하고,
+    // 규칙을 모두 지켰는지 반환합니다.
     return false;
 }
 
@@ -130,7 +131,8 @@ int main(void) {
 
 void keep_digits(char text[]) {
     int out = 0;    // 다음 숫자를 저장할 인덱스
-    // TODO: 숫자만 앞에서부터 저장하고, 마지막 숫자 뒤에 널 문자를 저장합니다.
+    // TODO: 숫자만 앞에서부터 저장하고, 마지막 숫자
+    // 뒤에 널 문자를 저장합니다.
 }
 
 int main(void) {

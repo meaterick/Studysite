@@ -39,13 +39,15 @@ export default defineExercises([
 `,
     starter: js`
 function splitEvenly(total, people) {
-  // TODO: 한 사람의 몫을 정수로 구하고, 남은 금액을 앞사람부터 1원씩 더합니다.
+  // TODO: 한 사람의 몫을 정수로 구하고, 남은 금액을
+  // 앞사람부터 1원씩 더합니다.
   // Array(3).fill(x)는 x가 세 번 들어 있는 배열 [x, x, x]를 만듭니다.
   return Array(people).fill(total / people);
 }
 
 function splitByRatio(total, ratios) {
-  // TODO: 비율에 따라 나눈 몫을 버림하고, 남은 금액을 앞에서부터 1원씩 더합니다.
+  // TODO: 비율에 따라 나눈 몫을 버림하고, 남은 금액을
+  // 앞에서부터 1원씩 더합니다.
   return ratios;
 }
 
@@ -92,7 +94,8 @@ test("addTax: 부가세를 반올림한 정수", () => {
     ],
     solution: js`
 function splitEvenly(total, people) {
-  return splitByRatio(total, Array(people).fill(1));   // 모든 사람의 비율이 1입니다.
+  // 모든 사람의 비율이 1입니다.
+  return splitByRatio(total, Array(people).fill(1));
 }
 
 function splitByRatio(total, ratios) {

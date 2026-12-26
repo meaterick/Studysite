@@ -29,8 +29,9 @@ export default defineLesson({
 #include <stdlib.h>
 
 int main(void) {
-    int n = 5;                                      // 실행 중에 정해진 개수라고 가정한다
-    int *squares = malloc(n * sizeof(*squares));    // int 5개를 저장할 20바이트
+    int n = 5;  // 실행 중에 정해진 개수라고 가정한다
+    // int 5개를 저장할 20바이트
+    int *squares = malloc(n * sizeof(*squares));
     if (squares == NULL) {
         printf("메모리를 할당받지 못했습니다\n");
         return 1;
@@ -39,7 +40,7 @@ int main(void) {
         squares[i] = i * i;
     }
     printf("%d %d\n", squares[0], squares[4]);
-    free(squares);                                  // 할당받은 메모리를 해제한다
+    free(squares);  // 할당받은 메모리를 해제한다
     return 0;
 }
 \`\`\`
@@ -101,10 +102,10 @@ int main(void) {
 
 /* text의 복사본을 새 메모리에 만들어 주소를 반환한다. 호출한 쪽이 free해야 한다. */
 char *copy_text(const char *text) {
-    size_t size = strlen(text) + 1;      // 널 문자까지 저장할 바이트 수
+    size_t size = strlen(text) + 1;  // 널 문자까지 저장할 바이트 수
     char *copy = malloc(size);
     if (copy != NULL) {
-        memcpy(copy, text, size);        // 널 문자까지 size바이트를 복사한다
+        memcpy(copy, text, size);    // 널 문자까지 size바이트를 복사한다
     }
     return copy;
 }
@@ -154,7 +155,7 @@ int main(void) {
     }
     data[0] = 7;
     printf("%d\n", data[0]);
-    return 0;                            // free(data)를 호출하지 않았다
+    return 0;  // free(data)를 호출하지 않았다
 }
 \`\`\`
 

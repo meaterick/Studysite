@@ -51,7 +51,8 @@ const actions = [
   { type: "toggled", id: 1 },
   { type: "removed", id: 2 },
 ];
-console.log(actions.reduce(reducer, []));      // 빈 배열에서 시작해 액션을 차례로 처리한다
+// 빈 배열에서 시작해 액션을 차례로 처리한다
+console.log(actions.reduce(reducer, []));
 \`\`\`
 
 \`\`\`output

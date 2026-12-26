@@ -70,7 +70,7 @@ export default defineLesson({
 \`\`\`html-run
 <style>
   section { min-height: 160px; }
-  :target { background: lightyellow; }   /* 주소의 #과 id가 같은 요소 */
+  :target { background: lightyellow; }  /* 주소의 #과 id가 같은 요소 */
 </style>
 
 <nav>

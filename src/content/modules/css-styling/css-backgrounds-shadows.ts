@@ -57,9 +57,10 @@ export default defineLesson({
 \`\`\`css
 .hero {
   background:
-    linear-gradient(rgb(0 0 0 / 55%), rgb(0 0 0 / 55%)),   /* 맨 위: 반투명한 검은색 */
-    url("street.jpg") center / cover no-repeat,            /* 가운데: 사진 */
-    #1f2933;                                               /* 맨 아래: 배경색 */
+    /* 맨 위: 반투명한 검은색 */
+    linear-gradient(rgb(0 0 0 / 55%), rgb(0 0 0 / 55%)),
+    url("street.jpg") center / cover no-repeat,  /* 가운데: 사진 */
+    #1f2933;                                     /* 맨 아래: 배경색 */
 }
 \`\`\`
 
@@ -110,9 +111,11 @@ export default defineLesson({
 다음 코드는 자주 쓰는 세 가지 모양이다.
 
 \`\`\`css
-.pill   { border-radius: 999px; }                               /* 왼쪽과 오른쪽 끝이 반원인 버튼 */
-.avatar { width: 64px; aspect-ratio: 1; border-radius: 50%; }   /* 원 모양의 프로필 사진 */
-.card   { box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }             /* 아래쪽에 흐린 그림자가 있는 카드 */
+.pill   { border-radius: 999px; }  /* 왼쪽과 오른쪽 끝이 반원인 버튼 */
+/* 원 모양의 프로필 사진 */
+.avatar { width: 64px; aspect-ratio: 1; border-radius: 50%; }
+/* 아래쪽에 흐린 그림자가 있는 카드 */
+.card   { box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }
 \`\`\`
 
 - \`999px\`은 버튼의 높이보다 훨씬 크다. 브라우저는 이 값을 요소의 크기에 맞게 줄이므로 양 끝이 반원이 된다.

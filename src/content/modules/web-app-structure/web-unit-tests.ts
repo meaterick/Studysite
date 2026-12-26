@@ -106,7 +106,8 @@ test("6세까지 무료", () => equal(fare(6), 0));
 // getHour는 지금 몇 시인지 0부터 23까지의 정수로 반환하는 함수다
 const greeting = (getHour) => (getHour() < 12 ? "오전" : "오후");
 
-const realHour = () => new Date().getHours();   // 실제 시각. 앱에서는 greeting(realHour)로 호출한다
+// 실제 시각. 앱에서는 greeting(realHour)로 호출한다
+const realHour = () => new Date().getHours();
 console.log(greeting(() => 11), greeting(() => 12));
 \`\`\`
 
@@ -134,7 +135,8 @@ async function test(name, fn) {
   }
 }
 
-const load = async () => { throw new Error("응답 없음"); };   // 언제나 실패하는 async 함수
+// 언제나 실패하는 async 함수
+const load = async () => { throw new Error("응답 없음"); };
 await test("날씨를 받는다", load);
 \`\`\`
 

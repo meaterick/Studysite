@@ -71,7 +71,8 @@ console.log(JSON.stringify(clean));
 \`\`\`js-run
 function splitName(file) {
   const dot = file.lastIndexOf(".");
-  if (dot <= 0) return { base: file, ext: "" };   // 점이 없거나(-1) 맨 앞에 있다(0)
+  // 점이 없거나(-1) 맨 앞에 있다(0)
+  if (dot <= 0) return { base: file, ext: "" };
   return { base: file.slice(0, dot), ext: file.slice(dot + 1).toLowerCase() };
 }
 
@@ -84,7 +85,7 @@ console.log(splitName("README"), splitName(".gitignore"));
 { base: "README", ext: "" } { base: ".gitignore", ext: "" }
 \`\`\`
 
-\`보고서.최종.PDF\`에는 점이 두 개 있지만 마지막 점을 기준으로 나누었다. \`README\`에는 점이 없어 \`dot\`이 -1이고, \`.gitignore\`는 점으로 시작해 \`dot\`이 0이다. 두 이름에는 확장자가 없으므로 함수의 둘째 줄에 있는 조건문에서 바로 반환한다.
+\`보고서.최종.PDF\`에는 점이 두 개 있지만 마지막 점을 기준으로 나누었다. \`README\`에는 점이 없어 \`dot\`이 -1이고, \`.gitignore\`는 점으로 시작해 \`dot\`이 0이다. 두 이름에는 확장자가 없으므로 조건문 \`if (dot <= 0)\`에서 바로 반환한다.
 
 이 조건문이 없으면 \`README\`에서 \`file.slice(0, -1)\`을 호출한다. -1은 마지막 문자의 위치이므로 결과는 \`READM\`이다. 오류가 발생하지 않아 잘못을 알아채기 어렵다.
 
@@ -196,7 +197,8 @@ console.log(gap, gap % 28);
 
 \`\`\`js-run
 const files = ["파일10", "파일2", "파일1"];
-const order = new Intl.Collator("ko", { numeric: true });   // 문자열 속의 숫자를 수로 비교한다
+// 문자열 속의 숫자를 수로 비교한다
+const order = new Intl.Collator("ko", { numeric: true });
 
 console.log(files.toSorted());
 console.log(files.toSorted(order.compare));

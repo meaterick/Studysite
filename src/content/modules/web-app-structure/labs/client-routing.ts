@@ -180,12 +180,15 @@ function el(tag, text, attributes = {}) {
 }
 
 function render() {
-  const path = location.hash.slice(1) || "/";     // "#/products/2" → "/products/2"
-  // TODO: path에 맞는 제목과 요소를 표시하고, document.title과 메뉴의 aria-current를 바꿉니다.
+  // "#/products/2" → "/products/2"
+  const path = location.hash.slice(1) || "/";
+  // TODO: path에 맞는 제목과 요소를 표시하고, document.title과 메뉴의
+  // aria-current를 바꿉니다.
   view.replaceChildren(el("h1", "첫 화면"));
 }
 
-// TODO: 해시가 바뀔 때도 render를 호출합니다. 아래 줄은 처음 열 때의 호출입니다.
+// TODO: 해시가 바뀔 때도 render를 호출합니다. 아래 줄은
+// 처음 열 때의 호출입니다.
 render();
 `,
     page: {

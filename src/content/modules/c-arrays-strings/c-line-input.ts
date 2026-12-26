@@ -35,8 +35,8 @@ int main(void) {
         printf("입력이 없습니다\n");
         return 1;
     }
-    printf("[%s]\n", line);              // 줄바꿈 문자까지 저장되어 있다
-    line[strcspn(line, "\n")] = '\0';    // 줄바꿈 문자를 널 문자로 바꾼다
+    printf("[%s]\n", line);            // 줄바꿈 문자까지 저장되어 있다
+    line[strcspn(line, "\n")] = '\0';  // 줄바꿈 문자를 널 문자로 바꾼다
     printf("[%s]\n", line);
     return 0;
 }
@@ -95,7 +95,7 @@ apple box
 #include <stdlib.h>
 
 void show(const char text[]) {
-    char *end;                           // 읽기를 멈춘 위치를 저장할 변수
+    char *end;  // 읽기를 멈춘 위치를 저장할 변수
     long value = strtol(text, &end, 10);
     printf("\"%s\" → 값 %ld, 남은 문자열 \"%s\"\n", text, value, end);
 }

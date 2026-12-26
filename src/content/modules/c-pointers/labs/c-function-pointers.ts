@@ -33,7 +33,8 @@ bool is_round(int n) {
 }
 
 int keep_if(int values[], int n, bool (*keep)(int)) {
-    // TODO: keep이 true를 반환한 원소만 앞쪽에 모으고, 그 개수를 반환합니다.
+    // TODO: keep이 true를 반환한 원소만 앞쪽에 모으고,
+    // 그 개수를 반환합니다.
     return n;
 }
 

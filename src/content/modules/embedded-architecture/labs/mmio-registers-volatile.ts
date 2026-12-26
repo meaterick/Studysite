@@ -78,15 +78,18 @@ typedef struct {
     volatile uint32_t PUPDR;    // 0x0C
     volatile uint32_t IDR;      // 0x10 핀의 입력 값
     volatile uint32_t ODR;      // 0x14 핀의 출력 값
-    volatile uint32_t BSRR;     // 0x18 0~15번 비트에 1을 쓰면 HIGH, 16~31번 비트에 1을 쓰면 LOW
+    // 0x18 0~15번 비트에 1을 쓰면 HIGH, 16~31번 비트에 1을 쓰면 LOW
+    volatile uint32_t BSRR;
 } GPIO_TypeDef;
 
 void gpio_set_mode(GPIO_TypeDef *port, uint32_t pin, uint32_t mode) {
-    // TODO: MODER에서 이 핀의 2비트를 0으로 지운 뒤 그 자리에 mode를 저장합니다. 다른 핀의 비트는 유지합니다.
+    // TODO: MODER에서 이 핀의 2비트를 0으로 지운 뒤 그 자리에 mode를
+    // 저장합니다. 다른 핀의 비트는 유지합니다.
 }
 
 void gpio_write(GPIO_TypeDef *port, uint32_t pin, bool high) {
-    // TODO: high가 true이면 pin번 비트만, false이면 pin + 16번 비트만 1인 값을 BSRR에 씁니다.
+    // TODO: high가 true이면 pin번 비트만, false이면 pin + 16번 비트만
+    // 1인 값을 BSRR에 씁니다.
 }
 
 bool gpio_read(const GPIO_TypeDef *port, uint32_t pin) {

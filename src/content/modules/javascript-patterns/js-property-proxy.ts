@@ -107,7 +107,8 @@ const watched = new Proxy(settings, {
   },
   set(target, key, value, receiver) {
     console.log("씀:", key, value);
-    return Reflect.set(target, key, value, receiver);   // 성공하면 true를 반환한다
+    // 성공하면 true를 반환한다
+    return Reflect.set(target, key, value, receiver);
   },
 });
 
@@ -210,8 +211,9 @@ console.log(keys.length, keys[1], keys[2], list.length);
 
 \`\`\`js
 set(target, key, value, receiver) {
-  const done = Reflect.set(target, key, value, receiver);  // 먼저 값을 쓴다
-  render();                                                // 새 값으로 화면을 그린다
+  // 먼저 값을 쓴다
+  const done = Reflect.set(target, key, value, receiver);
+  render();  // 새 값으로 화면을 그린다
   return done;
 }
 \`\`\`

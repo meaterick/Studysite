@@ -74,7 +74,8 @@ export default defineAssignment({
   <!-- TODO: 아래의 div를 h1으로 바꿉니다. -->
   <div>할 일</div>
 
-  <!-- TODO: 바깥쪽 div는 form으로, 추가를 감싼 div는 제출 버튼으로 바꿉니다. 입력 칸에는 화면에 보이는 label을 연결합니다. -->
+  <!-- TODO: 바깥쪽 div는 form으로, 추가를 감싼 div는 제출 버튼으로
+       바꿉니다. 입력 칸에는 화면에 보이는 label을 연결합니다. -->
   <div id="add-form" class="row">
     <input id="new-todo" type="text" maxlength="100" autocomplete="off">
     <div>추가</div>
@@ -87,7 +88,8 @@ export default defineAssignment({
     <button type="button" data-filter="done">끝낸 것</button>
   </div>
 
-  <!-- TODO: 텍스트가 바뀔 때마다 스크린 리더가 읽도록 역할(role)을 추가합니다. -->
+  <!-- TODO: 텍스트가 바뀔 때마다 스크린 리더가 읽도록
+       역할(role)을 추가합니다. -->
   <p id="summary"></p>
 
   <ul id="todos">
@@ -112,13 +114,15 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; }
 input, button { font: inherit; }
 #todos { padding: 0; list-style: none; }
 
-/* TODO: .row 안의 요소를 한 줄에 8px 간격으로 놓습니다. 너비가 부족하면 다음 줄로 넘깁니다. */
+/* TODO: .row 안의 요소를 한 줄에 8px 간격으로 놓습니다.
+   너비가 부족하면 다음 줄로 넘깁니다. */
 
 /* TODO: 입력 칸(#new-todo)이 줄에서 남는 너비를 모두 차지하게 합니다. */
 
 /* TODO: 모든 버튼의 높이를 44px 이상으로 합니다. */
 
-/* TODO: #todos의 li마다 삭제 버튼을 오른쪽 끝에 놓고, 긴 텍스트의 줄을 바꾸고, 끝낸 일에 취소선을 표시합니다. */
+/* TODO: #todos의 li마다 삭제 버튼을 오른쪽 끝에 놓고, 긴 텍스트의 줄을
+   바꾸고, 끝낸 일에 취소선을 표시합니다. */
 `,
         },
       ],
@@ -289,7 +293,8 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
           lang: "javascript",
           starter: js`
 let state = initialState;
-const listeners = [];                       // 상태가 바뀔 때마다 호출할 함수의 배열(넷째 과제에서 사용합니다)
+// 상태가 바뀔 때마다 호출할 함수의 배열(넷째 과제에서 사용합니다)
+const listeners = [];
 
 function dispatch(action) {
   state = reducer(state, action);
@@ -304,7 +309,8 @@ function TodoItem(todo) {
 }
 
 function render() {
-  // TODO: 목록, 요약, 할 일이 없다는 안내(#empty), 보기 버튼을 현재 상태에 맞게 바꿉니다.
+  // TODO: 목록, 요약, 할 일이 없다는 안내(#empty), 보기 버튼을
+  // 현재 상태에 맞게 바꿉니다.
 }
 
 // TODO: 폼, 목록, 보기 버튼에 이벤트 리스너를 등록합니다.
@@ -382,7 +388,8 @@ function save({ todos }) {
   // TODO: version과 todos를 JSON 문자열로 변환하여 저장합니다.
 }
 
-// TODO: save를 listeners에 추가하고, load()의 결과를 dispatch로 전달합니다.
+// TODO: save를 listeners에 추가하고, load()의 결과를
+// dispatch로 전달합니다.
 `,
         },
         {
@@ -639,7 +646,8 @@ equal($$("#todos li span").map(text), ["남길 것"], "새로고침한 뒤의 �
 `,
       starter: js`
 function highlight(element, text, query) {
-  // TODO: 아래 줄을 지우고, 일치하지 않는 부분은 문자열로, 일치하는 부분은 <mark> 요소로 차례로 추가합니다.
+  // TODO: 아래 줄을 지우고, 일치하지 않는 부분은 문자열로, 일치하는 부분은
+  // <mark> 요소로 차례로 추가합니다.
   element.innerHTML = text.replace(query, "<mark>" + query + "</mark>");
 }
 
@@ -767,10 +775,12 @@ function createTodoStore(todos, api, onError) {
   return {
     list: () => items,
     async toggle(id) {
-      // TODO: 목록의 done을 먼저 바꾸고 api.save를 호출합니다. 실패하면 이 변경만 되돌립니다.
+      // TODO: 목록의 done을 먼저 바꾸고 api.save를 호출합니다.
+      // 실패하면 이 변경만 되돌립니다.
     },
     async remove(id) {
-      // TODO: 목록에서 먼저 제외하고 api.remove를 호출합니다. 실패하면 원래 위치에 다시 추가합니다.
+      // TODO: 목록에서 먼저 제외하고 api.remove를 호출합니다.
+      // 실패하면 원래 위치에 다시 추가합니다.
     },
   };
 }

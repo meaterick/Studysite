@@ -56,7 +56,8 @@ export default defineExercises([
     <td>국어</td>
     <td>체육</td>
   </tr>
-  <!-- TODO: 1교시 행의 셀을 병합하고, 2교시, 점심, 3교시 행을 작성합니다. -->
+  <!-- TODO: 1교시 행의 셀을 병합하고, 2교시, 점심,
+       3교시 행을 작성합니다. -->
 </table>
 `,
     page: { css: "table { border-collapse: collapse; } td, th { border: 1px solid #999; padding: 8px 14px; text-align: center; }" },

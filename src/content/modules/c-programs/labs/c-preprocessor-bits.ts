@@ -53,7 +53,8 @@ enum { READ = 4, WRITE = 2, EXEC = 1 };
 enum { OTHER = 0, GROUP = 3, OWNER = 6 };
 
 bool can(unsigned mode, int who, unsigned bit) {
-    // TODO: bit를 왼쪽으로 who자리 옮겨 마스크를 만들고, mode의 그 비트가 1인지 확인합니다.
+    // TODO: bit를 왼쪽으로 who자리 옮겨 마스크를 만들고,
+    // mode의 그 비트가 1인지 확인합니다.
     return false;
 }
 
@@ -68,7 +69,8 @@ unsigned deny(unsigned mode, int who, unsigned bit) {
 }
 
 void mode_text(unsigned mode, char out[10]) {
-    // TODO: 8번 비트(소유자의 읽기)부터 0번 비트까지 문자 아홉 개로 저장하고, 끝에 널 문자를 저장합니다.
+    // TODO: 8번 비트(소유자의 읽기)부터 0번 비트까지 문자 아홉 개로
+    // 저장하고, 끝에 널 문자를 저장합니다.
     out[0] = '\0';
 }
 
@@ -201,7 +203,8 @@ int main(void) {
 #include <stdint.h>
 #include <stdio.h>
 
-// TODO: 오른쪽 8비트만 남기고, 인자에 식을 입력해도 올바르게 계산하도록 괄호를 칩니다.
+// TODO: 오른쪽 8비트만 남기고, 인자에 식을 입력해도 올바르게
+// 계산하도록 괄호를 칩니다.
 #define CHANNEL(color, shift) color >> shift
 
 uint32_t rgb(unsigned r, unsigned g, unsigned b) {
@@ -216,9 +219,9 @@ uint32_t mix(uint32_t a, uint32_t b) {
 
 int main(void) {
     uint32_t orange = rgb(255, 165, 0);
-    printf("%06X\n", (unsigned)orange);                      // FFA500
-    printf("%u\n", (unsigned)CHANNEL(orange, 8));            // 165
-    printf("%06X\n", (unsigned)mix(0xFF0000, 0x0000FF));     // 7F007F
+    printf("%06X\n", (unsigned)orange);                   // FFA500
+    printf("%u\n", (unsigned)CHANNEL(orange, 8));         // 165
+    printf("%06X\n", (unsigned)mix(0xFF0000, 0x0000FF));  // 7F007F
     return 0;
 }
 `,
@@ -276,9 +279,9 @@ uint32_t mix(uint32_t a, uint32_t b) {
 
 int main(void) {
     uint32_t orange = rgb(255, 165, 0);
-    printf("%06X\n", (unsigned)orange);                      // FFA500
-    printf("%u\n", (unsigned)CHANNEL(orange, 8));            // 165
-    printf("%06X\n", (unsigned)mix(0xFF0000, 0x0000FF));     // 7F007F
+    printf("%06X\n", (unsigned)orange);                   // FFA500
+    printf("%u\n", (unsigned)CHANNEL(orange, 8));         // 165
+    printf("%06X\n", (unsigned)mix(0xFF0000, 0x0000FF));  // 7F007F
     return 0;
 }
 `,

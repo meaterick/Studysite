@@ -26,7 +26,7 @@ const names = Array.from({ length: 1000 }, (_, i) => "회원" + i);
 let pairs = 0;
 for (let i = 0; i < names.length; i++) {
   for (let j = i + 1; j < names.length; j++) {
-    pairs++;                                  // 두 이름을 비교할 때마다 1을 더한다
+    pairs++;  // 두 이름을 비교할 때마다 1을 더한다
     if (names[i] === names[j]) console.log("중복");
   }
 }
@@ -34,7 +34,7 @@ for (let i = 0; i < names.length; i++) {
 let looks = 0;
 const seen = new Set();
 for (const name of names) {
-  looks++;                                    // Set을 확인할 때마다 1을 더한다
+  looks++;  // Set을 확인할 때마다 1을 더한다
   if (seen.has(name)) console.log("중복");
   seen.add(name);
 }
@@ -87,7 +87,8 @@ Map과 Set은 키로 저장 위치를 바로 계산하므로 자료가 많아도
 // 방법 1: 신청자마다 참석자 배열을 앞에서부터 확인한다. O(n × m)
 const absent = registered.filter((name) => !attended.includes(name));
 
-// 방법 2: 참석자를 Set에 한 번 저장하고, 신청자마다 Set을 확인한다. O(n + m)
+// 방법 2: 참석자를 Set에 한 번 저장하고, 신청자마다 Set을 확인한다.
+// O(n + m)
 const come = new Set(attended);
 const absentFast = registered.filter((name) => !come.has(name));
 \`\`\`
@@ -104,12 +105,14 @@ const absentFast = registered.filter((name) => !come.has(name));
 
 \`\`\`js-run
 function lowerBound(sorted, target) {
-  let low = 0, high = sorted.length;          // 답은 low 이상 high 이하의 인덱스다
+  // 답은 low 이상 high 이하의 인덱스다
+  let low = 0, high = sorted.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
     console.log(\`\${low}~\${high}, 가운데 \${mid}번은 \${sorted[mid]}\`);
-    if (sorted[mid] < target) low = mid + 1;  // mid번까지는 모두 target보다 작다
-    else high = mid;                          // mid번도 답일 수 있으므로 남긴다
+    // mid번까지는 모두 target보다 작다
+    if (sorted[mid] < target) low = mid + 1;
+    else high = mid;  // mid번도 답일 수 있으므로 남긴다
   }
   return low;
 }
@@ -193,8 +196,10 @@ console.log(index, missing, calls);
 ② 상품의 \`id\`를 키로, 상품을 값으로 저장한 Map을 한 번 만들고 주문마다 \`get\`으로 찾는다.
 
 \`\`\`js
-const byId = new Map(products.map((p) => [p.id, p]));          // 상품마다 한 번: 1만 번
-const names = orders.map((o) => byId.get(o.productId)?.name);  // 주문마다 한 번: 2만 번
+// 상품마다 한 번: 1만 번
+const byId = new Map(products.map((p) => [p.id, p]));
+// 주문마다 한 번: 2만 번
+const names = orders.map((o) => byId.get(o.productId)?.name);
 \`\`\`
 
 Map은 \`orders.map\`의 밖에서 만들어야 한다. 안에서 만들면 주문마다 상품 1만 개를 다시 저장하므로 횟수가 줄지 않는다.

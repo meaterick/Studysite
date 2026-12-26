@@ -43,7 +43,7 @@ export default defineLesson({
       if (name === "onClick") el.addEventListener("click", value);
       else el.setAttribute(name, value);
     }
-    el.append(...children);                       // 문자열은 텍스트로 추가된다
+    el.append(...children);  // 문자열은 텍스트로 추가된다
     return el;
   }
 

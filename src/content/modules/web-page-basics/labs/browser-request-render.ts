@@ -30,7 +30,8 @@ export default defineExercises([
     starter: html`
 <h1>빨간 머그컵</h1>
 
-<!-- TODO: href의 큰따옴표 안에 주소를 입력합니다. 이 페이지의 주소는 https://shop.example/items/3 입니다. -->
+<!-- TODO: href의 큰따옴표 안에 주소를 입력합니다. 이 페이지의 주소는
+     https://shop.example/items/3 입니다. -->
 <nav>
   <a id="cart" href="">장바구니</a>
   <a id="next" href="">다음 상품</a>
@@ -119,7 +120,8 @@ test("같은 웹 사이트의 링크에는 https://shop.example을 쓰지 않는
   <meta charset="utf-8">
   <title>빨간 머그컵 - 예제 상점</title>
   <!-- TODO: body에 있는 style.css의 link 요소를 이 자리로 옮깁니다. -->
-  <!-- TODO: 스크립트마다 defer와 async 가운데 알맞은 것을 하나씩 추가합니다. -->
+  <!-- TODO: 스크립트마다 defer와 async 가운데 알맞은
+       것을 하나씩 추가합니다. -->
   <script src="app.js"></script>
   <script src="visit.js"></script>
 </head>

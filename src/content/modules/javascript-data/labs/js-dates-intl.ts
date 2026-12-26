@@ -50,7 +50,8 @@ function addDays(date, n) {
 }
 
 function isRealDate(text) {
-  // TODO: 형식이 맞으면 날짜로 바꿨다가 다시 문자열로 만들어 text와 비교합니다.
+  // TODO: 형식이 맞으면 날짜로 바꿨다가 다시 문자열로
+  // 만들어 text와 비교합니다.
   return /^\d{4}-\d{2}-\d{2}$/.test(text);
 }
 
@@ -171,7 +172,8 @@ console.log(addDays("2027-01-31", 1), isRealDate("2027-02-30"));
 function dateIn(iso, timeZone) {
   const format = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
   const parts = format.formatToParts(new Date(iso));
-  // TODO: parts에서 type이 year, month, day인 원소의 value를 찾아 "-"로 연결합니다.
+  // TODO: parts에서 type이 year, month, day인 원소의 value를
+  // 찾아 "-"로 연결합니다.
   return iso.slice(0, 10);
 }
 

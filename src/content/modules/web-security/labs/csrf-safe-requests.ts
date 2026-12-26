@@ -48,7 +48,8 @@ let orders = [
 function handle({ method, path, origin, user }) {
   const id = Number(path.split("/")[2]);
   const order = orders.find((o) => o.id === id);
-  // TODO: 규칙 1번부터 차례로 확인합니다. 지금은 누구나 모든 주문을 조회하고 삭제할 수 있습니다.
+  // TODO: 규칙 1번부터 차례로 확인합니다. 지금은 누구나 모든 주문을
+  // 조회하고 삭제할 수 있습니다.
   if (method === "DELETE") {
     orders = orders.filter((o) => o !== order);
     return { status: 204 };
@@ -193,7 +194,8 @@ const products = [
 ];
 
 function createOrder(body, user, products) {
-  // TODO: 받은 값을 확인하고 필요한 속성만 저장합니다. 지금은 body의 속성을 모두 저장합니다.
+  // TODO: 받은 값을 확인하고 필요한 속성만 저장합니다.
+  // 지금은 body의 속성을 모두 저장합니다.
   return { status: 201, order: { userId: user.id, ...body } };
 }
 

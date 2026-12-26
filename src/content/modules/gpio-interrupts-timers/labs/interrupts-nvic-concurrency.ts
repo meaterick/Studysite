@@ -110,9 +110,10 @@ print(can_preempt(2, 0), can_preempt(2, 2))
 #include <stdio.h>
 
 // ── 가상 하드웨어: 고치지 않습니다 ──────────────────────────
-uint32_t EXTI_PR;                              // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
-bool irq_masked;                               // true이면 인터럽트가 차단된 상태
-int edges_before_mask, edges_while_masked;     // 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+uint32_t EXTI_PR;  // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
+bool irq_masked;   // true이면 인터럽트가 차단된 상태
+// 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+int edges_before_mask, edges_while_masked;
 
 void EXTI0_IRQHandler(void);
 
@@ -136,7 +137,7 @@ void irq_restore(uint32_t saved) {
 }
 // ────────────────────────────────────────────────────────────
 
-static volatile uint32_t presses;              // 메인 루프가 아직 읽지 않은 눌림 횟수
+static volatile uint32_t presses;  // 메인 루프가 아직 읽지 않은 눌림 횟수
 
 void EXTI0_IRQHandler(void) {
     // TODO: EXTI_PR에서 0번 보류 비트만 지우고, presses를 1 늘립니다.
@@ -149,7 +150,7 @@ uint32_t take_presses(void) {
 }
 
 int main(void) {
-    edges_before_mask = 3;                     // 버튼이 세 번 눌린 상황을 만듭니다.
+    edges_before_mask = 3;  // 버튼이 세 번 눌린 상황을 만듭니다.
     irq_restore(irq_save());
     printf("눌린 횟수: %u (3)\n", take_presses());
     printf("눌린 횟수: %u (0)\n", take_presses());
@@ -210,9 +211,10 @@ TEST("take_presses: 호출하기 전에 차단되어 있었으면 차단된 상�
 #include <stdio.h>
 
 // ── 가상 하드웨어: 고치지 않습니다 ──────────────────────────
-uint32_t EXTI_PR;                              // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
-bool irq_masked;                               // true이면 인터럽트가 차단된 상태
-int edges_before_mask, edges_while_masked;     // 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+uint32_t EXTI_PR;  // 보류 레지스터(1을 쓴 비트가 지워지는 W1C)
+bool irq_masked;   // true이면 인터럽트가 차단된 상태
+// 차단하기 직전과 차단된 동안 발생할 버튼 입력 수
+int edges_before_mask, edges_while_masked;
 
 void EXTI0_IRQHandler(void);
 
@@ -236,7 +238,7 @@ void irq_restore(uint32_t saved) {
 }
 // ────────────────────────────────────────────────────────────
 
-static volatile uint32_t presses;              // 메인 루프가 아직 읽지 않은 눌림 횟수
+static volatile uint32_t presses;  // 메인 루프가 아직 읽지 않은 눌림 횟수
 
 void EXTI0_IRQHandler(void) {
     EXTI_PR = 1u << 0;
@@ -252,7 +254,7 @@ uint32_t take_presses(void) {
 }
 
 int main(void) {
-    edges_before_mask = 3;                     // 버튼이 세 번 눌린 상황을 만듭니다.
+    edges_before_mask = 3;  // 버튼이 세 번 눌린 상황을 만듭니다.
     irq_restore(irq_save());
     printf("눌린 횟수: %u (3)\n", take_presses());
     printf("눌린 횟수: %u (0)\n", take_presses());

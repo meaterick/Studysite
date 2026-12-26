@@ -32,7 +32,8 @@ wake({"batch": 10000, "editor": 20}, "editor", 6) → 9994
 시작 코드의 \`10_000\`은 10000과 같은 수입니다. Python에서는 수를 읽기 쉽게 하려고 숫자 사이에 밑줄을 넣을 수 있습니다.
 `,
     starter: py`
-WEIGHT = {-5: 3121, 0: 1024, 1: 820, 5: 335, 10: 110, 19: 15}   # nice 값: 가중치
+# nice 값: 가중치
+WEIGHT = {-5: 3121, 0: 1024, 1: 820, 5: 335, 10: 110, 19: 15}
 
 def shares(nices):
     # TODO: 각 작업의 가중치를 모든 작업의 가중치 합으로 나눕니다.
@@ -41,11 +42,13 @@ def shares(nices):
 def fair_run(tasks, slice_ms, count):
     vruntime = {name: 0.0 for name in tasks}
     ran = {name: 0 for name in tasks}
-    # TODO: vruntime이 가장 작은 작업을 선택해 실행하는 일을 count번 반복합니다.
+    # TODO: vruntime이 가장 작은 작업을 선택해 실행하는
+    # 일을 count번 반복합니다.
     return ran
 
 def wake(vruntimes, name, bonus):
-    # TODO: 나머지 작업의 가장 작은 vruntime에서 bonus를 뺀 값과 비교해 큰 값을 반환합니다.
+    # TODO: 나머지 작업의 가장 작은 vruntime에서 bonus를 뺀 값과
+    # 비교해 큰 값을 반환합니다.
     return vruntimes[name]
 
 print([round(s, 3) for s in shares([0, 0, 5])])

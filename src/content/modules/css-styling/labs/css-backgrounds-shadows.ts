@@ -32,7 +32,8 @@ body { margin: 0; }
   padding: 16px;
   box-sizing: border-box;
   /* TODO: 너비와 높이의 비율을 정합니다. */
-  /* TODO: 아래의 배경을 세 가지(반투명한 검은색, 사진, 배경색)로 바꿉니다. */
+  /* TODO: 아래의 배경을
+     세 가지(반투명한 검은색, 사진, 배경색)로 바꿉니다. */
   background: var(--photo);
 }
 `,

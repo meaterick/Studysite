@@ -173,7 +173,8 @@ char hex_digit(uint8_t nibble) {
 }
 
 void byte_to_hex(uint8_t value, char out[3]) {
-    // TODO: 위쪽 4비트의 문자, 아래쪽 4비트의 문자, 문자열의 끝을 차례로 저장합니다.
+    // TODO: 위쪽 4비트의 문자, 아래쪽 4비트의 문자, 문자열의
+    // 끝을 차례로 저장합니다.
     out[0] = '?';
     out[1] = '\0';
 }

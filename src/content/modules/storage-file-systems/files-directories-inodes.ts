@@ -42,7 +42,7 @@ inodes = {
 }
 
 def resolve(path):
-    number = 2                                       # 루트에서 시작한다
+    number = 2  # 루트에서 시작한다
     for name in path.strip("/").split("/"):
         print(f"inode {number}의 목록에서 {name} 찾기 -> {inodes[number]['entries'][name]}")
         number = inodes[number]["entries"][name]
@@ -149,8 +149,8 @@ links=0 size=67108864 blocks=131072
 예를 들어 권한 \`640\`은 소유자 6, 그룹 4, 나머지 0이다. 소유자는 $4 + 2 = 6$이므로 읽고 쓸 수 있다. 그룹은 읽기만 할 수 있고, 나머지는 아무것도 할 수 없다. 다음 코드로 각 자리의 권한을 구한다.
 
 \`\`\`python
-mode = 0o640                       # 0o는 8진수(자리마다 0~7을 쓰는 수)라는 표시
-for shift in [6, 3, 0]:            # 소유자, 그룹, 나머지 순서
+mode = 0o640             # 0o는 8진수(자리마다 0~7을 쓰는 수)라는 표시
+for shift in [6, 3, 0]:  # 소유자, 그룹, 나머지 순서
     digit = (mode >> shift) & 7
     print(digit, "읽기", bool(digit & 4), "쓰기", bool(digit & 2))
 \`\`\`
@@ -191,12 +191,12 @@ names = {"a.txt"}
 def freed():
     return inode["links"] == 0 and inode["opened"] == 0
 
-names.add("b.txt"); inode["links"] += 1          # 하드 링크를 만든다
-inode["opened"] += 1                             # 다른 프로그램이 연다
+names.add("b.txt"); inode["links"] += 1       # 하드 링크를 만든다
+inode["opened"] += 1                          # 다른 프로그램이 연다
 for name in ["a.txt", "b.txt"]:
-    names.discard(name); inode["links"] -= 1     # 이름을 지운다
+    names.discard(name); inode["links"] -= 1  # 이름을 지운다
 print(len(names), inode["links"], freed())
-inode["opened"] -= 1                             # 프로그램이 닫는다
+inode["opened"] -= 1                          # 프로그램이 닫는다
 print(freed())
 `,
       expected: "0 0 False\nTrue",

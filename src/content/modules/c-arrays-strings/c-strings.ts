@@ -75,7 +75,8 @@ int count_char(const char text[], char target) {
 
 int main(void) {
     printf("%d\n", count_char("banana", 'a'));
-    printf("%d\n", count_char("", 'a'));        // 빈 문자열: 첫 문자가 '\0'이다
+    // 빈 문자열: 첫 문자가 '\0'이다
+    printf("%d\n", count_char("", 'a'));
     return 0;
 }
 \`\`\`
@@ -123,7 +124,8 @@ void to_upper(char text[]) {
 }
 
 int main(void) {
-    char title[] = "c is fun, 2026";    // 크기는 문자 14개와 널 문자를 더한 15다
+    // 크기는 문자 14개와 널 문자를 더한 15다
+    char title[] = "c is fun, 2026";
     to_upper(title);
     printf("%s\n", title);
     return 0;

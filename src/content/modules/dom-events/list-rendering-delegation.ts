@@ -25,11 +25,13 @@ export default defineLesson({
   ];
 
   function render() {
-    // 배열의 원소마다 함수를 실행하고, 함수가 반환한 li를 모아 새 배열을 만든다
+    // 배열의 원소마다 함수를 실행하고, 함수가 반환한
+    // li를 모아 새 배열을 만든다
     const items = todos.map((todo) => {
       const li = document.createElement("li");
-      li.dataset.id = todo.id;                                   // data-id="1"처럼 번호를 저장한다
-      li.textContent = \`\${todo.done ? "✓ " : ""}\${todo.text}\`;   // 완료했으면 앞에 ✓를 표시한다
+      li.dataset.id = todo.id;  // data-id="1"처럼 번호를 저장한다
+      // 완료했으면 앞에 ✓를 표시한다
+      li.textContent = \`\${todo.done ? "✓ " : ""}\${todo.text}\`;
       return li;
     });
     // ul 안의 이전 항목을 모두 제거하고 새 항목을 넣는다
@@ -37,7 +39,8 @@ export default defineLesson({
   }
 
   render();
-  todos = [...todos, { id: 3, text: "책 읽기", done: false }];   // 기존 원소 뒤에 하나를 추가한 새 배열
+  // 기존 원소 뒤에 하나를 추가한 새 배열
+  todos = [...todos, { id: 3, text: "책 읽기", done: false }];
   render();
   console.log(document.querySelectorAll("#todos li").length);
 </script>
@@ -69,11 +72,14 @@ export default defineLesson({
 
 \`\`\`js
 list.addEventListener("click", (event) => {
-  // 누른 요소부터 바깥쪽 부모로 차례로 확인해, 조건에 맞는 첫 요소를 찾는다. 없으면 null이다
+  // 누른 요소부터 바깥쪽 부모로 차례로 확인해, 조건에 맞는 첫 요소를
+  // 찾는다. 없으면 null이다
   const button = event.target.closest("button.remove");
-  if (!button) return;                                 // 삭제 버튼이 아닌 곳을 눌렀으면 끝낸다
-  const id = Number(button.closest("li").dataset.id);  // 버튼이 있는 li의 번호 "2"를 수 2로 변환한다
-  todos = todos.filter((todo) => todo.id !== id);      // 번호가 2가 아닌 할 일만 모아 새 배열을 만든다
+  if (!button) return;  // 삭제 버튼이 아닌 곳을 눌렀으면 끝낸다
+  // 버튼이 있는 li의 번호 "2"를 수 2로 변환한다
+  const id = Number(button.closest("li").dataset.id);
+  // 번호가 2가 아닌 할 일만 모아 새 배열을 만든다
+  todos = todos.filter((todo) => todo.id !== id);
   render();
 });
 \`\`\`

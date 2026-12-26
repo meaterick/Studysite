@@ -71,7 +71,8 @@ const reverse = (compare) => (a, b) => compare(b, a);
 const chain = (...compares) => (a, b) => {
   for (const compare of compares) {
     const order = compare(a, b);
-    if (order !== 0) return order;     // 순서가 정해지면 다음 기준은 실행하지 않는다
+    // 순서가 정해지면 다음 기준은 실행하지 않는다
+    if (order !== 0) return order;
   }
   return 0;
 };

@@ -29,7 +29,8 @@ export default defineLesson({
 
 int main(void) {
     int t[] = {3, 1, 4, 1, 5};
-    printf("%d %d\n", DOUBLE_BAD(5) * 3, DOUBLE(5) * 3);    // 5 + 5 * 3
+    // DOUBLE_BAD(5) * 3은 5 + 5 * 3이 된다
+    printf("%d %d\n", DOUBLE_BAD(5) * 3, DOUBLE(5) * 3);
     printf("%zu\n", COUNT(t));
     return 0;
 }
@@ -122,7 +123,8 @@ int main(void) {
 \`\`\`c-run
 #include <stdio.h>
 
-enum { READ = 1 << 0, WRITE = 1 << 1, EXEC = 1 << 2 };    // 001, 010, 100
+// 001, 010, 100
+enum { READ = 1 << 0, WRITE = 1 << 1, EXEC = 1 << 2 };
 
 int main(void) {
     unsigned mode = READ | WRITE;       // 011
@@ -177,7 +179,7 @@ int main(void) {
     printf("%u %u %u\n", red, green, blue);
 
     green = 255;
-    color = (red << 16) | (green << 8) | blue;      // 세 값을 다시 묶는다
+    color = (red << 16) | (green << 8) | blue;  // 세 값을 다시 묶는다
     printf("%06X\n", (unsigned)color);
     return 0;
 }

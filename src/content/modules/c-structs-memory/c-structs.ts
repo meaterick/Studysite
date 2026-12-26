@@ -28,7 +28,8 @@ typedef struct {
 
 int main(void) {
     Item a = {"milk", 2500, 3};
-    Item b = {.name = "bread", .count = 1};   // 지정하지 않은 price는 0이 된다
+    // 지정하지 않은 price는 0이 된다
+    Item b = {.name = "bread", .count = 1};
     b.price = 3200;
 
     Item copy = a;                            // 모든 멤버가 복사된다

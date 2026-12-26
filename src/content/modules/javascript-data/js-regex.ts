@@ -97,7 +97,8 @@ console.log(date, level, message);
 
 \`\`\`js-run
 for (const m of "a=1&b=22".matchAll(/(\w+)=(\w+)/g)) {
-  console.log(m[1], m[2], m.index);        // 첫째 그룹, 둘째 그룹, 일치한 부분이 시작하는 위치
+  // 첫째 그룹, 둘째 그룹, 일치한 부분이 시작하는 위치
+  console.log(m[1], m[2], m.index);
 }
 \`\`\`
 

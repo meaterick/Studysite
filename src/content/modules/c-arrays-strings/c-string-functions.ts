@@ -34,8 +34,10 @@ int main(void) {
     if (strcmp(answer, "yes") == 0) {
         printf("내용이 같다\n");
     }
-    printf("%d\n", strcmp("apple", "banana") < 0);    // apple이 앞이므로 참
-    printf("%d\n", strcmp("Zoo", "apple") < 0);       // Z의 문자 코드가 a보다 작으므로 참
+    // apple이 앞이므로 참
+    printf("%d\n", strcmp("apple", "banana") < 0);
+    // Z의 문자 코드가 a보다 작으므로 참
+    printf("%d\n", strcmp("Zoo", "apple") < 0);
     return 0;
 }
 \`\`\`

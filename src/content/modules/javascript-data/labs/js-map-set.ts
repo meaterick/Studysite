@@ -40,7 +40,8 @@ function countWords(text) {
 }
 
 function topWords(text, n) {
-  // TODO: countWords의 결과를 배열로 바꿔 횟수가 많은 순서로 정렬하고, 앞의 n개를 반환합니다.
+  // TODO: countWords의 결과를 배열로 바꿔 횟수가 많은 순서로 정렬하고,
+  // 앞의 n개를 반환합니다.
   return [];
 }
 
@@ -135,12 +136,14 @@ console.log(topWords(text, 2));
 `,
     starter: js`
 function compareLists(registered, attended) {
-  // TODO: 두 명단을 Set으로 바꾸고, has로 있는지 확인해 세 배열을 만듭니다.
+  // TODO: 두 명단을 Set으로 바꾸고, has로 있는지
+  // 확인해 세 배열을 만듭니다.
   return { present: [], absent: [], walkIn: [] };
 }
 
 function attachNames(orders, products) {
-  // TODO: 상품의 id가 키이고 name이 값인 Map을 만들고, 주문마다 이름을 추가한 새 객체를 만듭니다.
+  // TODO: 상품의 id가 키이고 name이 값인 Map을 만들고, 주문마다 이름을
+  // 추가한 새 객체를 만듭니다.
   return orders;
 }
 

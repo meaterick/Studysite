@@ -52,7 +52,8 @@ def split(va, page_size):
 
 def access(va, table, page_size, write=False):
     page, offset = split(va, page_size)
-    # TODO: 표에 있는지, 쓰기가 허용되는지, 메모리에 있는지 차례로 확인합니다.
+    # TODO: 표에 있는지, 쓰기가 허용되는지, 메모리에
+    # 있는지 차례로 확인합니다.
 
     # TODO: 프레임 번호와 오프셋으로 물리 주소를 계산해 반환합니다.
     return va
@@ -172,11 +173,12 @@ print(hex(access(0x1A2F, table, 4096)))
 from collections import OrderedDict
 
 def hit_rate(addresses, page_size, entries):
-    tlb, hits = OrderedDict(), 0          # 뒤에 있을수록 최근에 쓴 페이지
+    tlb, hits = OrderedDict(), 0  # 뒤에 있을수록 최근에 쓴 페이지
     for va in addresses:
         page = va // page_size
         # TODO: tlb에 있으면 적중으로 세고 맨 뒤로 옮깁니다.
-        #       없으면 추가합니다. 가득 차 있으면 먼저 맨 앞의 페이지를 지웁니다.
+        #       없으면 추가합니다.
+        #       가득 차 있으면 먼저 맨 앞의 페이지를 지웁니다.
         pass
     return hits / len(addresses)
 
@@ -184,7 +186,7 @@ def access_time(h, tlb_ns, mem_ns):
     # TODO: 적중할 때와 실패할 때의 시간에 각각의 비율을 곱해 더합니다.
     return 0.0
 
-N = 64                                    # 8바이트 원소의 64행 64열 배열
+N = 64  # 8바이트 원소의 64행 64열 배열
 by_row = [(r * N + c) * 8 for r in range(N) for c in range(N)]
 by_col = [(r * N + c) * 8 for c in range(N) for r in range(N)]
 for name, order in (("행", by_row), ("열", by_col)):
@@ -305,7 +307,8 @@ for name, order in (("행", by_row), ("열", by_col)):
 typedef enum { OK, PAGE_FAULT, PROTECTION_FAULT } result_t;
 
 uint32_t make_pte(uint32_t frame, uint32_t flags) {
-    // TODO: 프레임 번호를 12번 비트부터 저장되도록 옮기고 flags와 합칩니다.
+    // TODO: 프레임 번호를 12번 비트부터 저장되도록
+    // 옮기고 flags와 합칩니다.
     return 0;
 }
 
@@ -314,7 +317,8 @@ result_t access_page(uint32_t *table, uint32_t pages, uint32_t va, bool write, u
     uint32_t offset = va & OFFSET_MASK;
     // TODO: 페이지 번호의 범위, 쓰기 권한, 존재 비트를 차례로 확인합니다.
 
-    // TODO: 항목의 참조 비트와 변경 비트를 바꾸고 *pa에 물리 주소를 저장합니다.
+    // TODO: 항목의 참조 비트와 변경 비트를 바꾸고 *pa에
+    // 물리 주소를 저장합니다.
     return OK;
 }
 

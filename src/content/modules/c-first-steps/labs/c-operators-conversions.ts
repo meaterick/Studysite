@@ -120,7 +120,8 @@ double average(int total, int count) {
 }
 
 int percent(int part, int whole) {
-    // TODO: 100을 먼저 곱하고 나중에 나눕니다. 곱한 값은 int의 범위를 넘을 수 있습니다.
+    // TODO: 100을 먼저 곱하고 나중에 나눕니다. 곱한 값은 int의
+    // 범위를 넘을 수 있습니다.
     return part / whole * 100;
 }
 

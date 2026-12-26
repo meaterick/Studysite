@@ -100,9 +100,10 @@ key로 비교해 요소를 고치려면 이전 요소를 key로 찾을 수 있�
 이미 문서에 있는 요소를 \`insertBefore\`에 전달하면 복사본을 만들지 않고 그 요소를 옮긴다. 아래 코드는 셋째 자식인 달걀을 맨 앞으로 옮긴다.
 
 \`\`\`js
-const list = document.querySelector("#foods"); // 자식 요소: 우유, 빵, 달걀
-const egg = list.children[2];                  // 0부터 세어 2번인 달걀 요소
-list.insertBefore(egg, list.children[0]);      // 0번인 우유 앞에 넣는다
+// 자식 요소: 우유, 빵, 달걀
+const list = document.querySelector("#foods");
+const egg = list.children[2];              // 0부터 세어 2번인 달걀 요소
+list.insertBefore(egg, list.children[0]);  // 0번인 우유 앞에 넣는다
 \`\`\`
 
 실행한 뒤의 순서는 달걀, 우유, 빵이고 자식의 수는 그대로 3이다. 요소는 문서의 한 곳에만 있을 수 있으므로 원래 자리에서는 제거된다. 같은 요소를 옮긴 것이므로 입력한 메모도 남는다.
@@ -165,8 +166,8 @@ key가 바뀌면 React는 다른 항목이라고 판정해, 이전 요소와 상
       question: "식품 목록의 줄마다 메모 입력 칸이 있습니다. 첫째 줄의 우유를 지웠을 때 남은 항목과 메모를 `이름:메모` 형식으로 출력하는 코드입니다. `byIndex`는 같은 자리끼리 비교한 결과이고, `byKey`는 이름을 key로 써서 비교한 결과입니다.\n\n`before.slice(1)`은 첫 원소를 뺀 새 배열을 반환합니다. `before.indexOf(name)`은 `before`에서 `name`이 몇 번째인지를 0부터 세어 반환합니다. 출력되는 두 줄을 쓰십시오.",
       code: js`
 const before = ["우유", "빵", "달걀"];
-const memo = ["저지방", "", "10구"];     // 첫째 줄부터 차례로 입력한 메모
-const after = before.slice(1);          // 우유를 지운 새 목록
+const memo = ["저지방", "", "10구"];  // 첫째 줄부터 차례로 입력한 메모
+const after = before.slice(1);       // 우유를 지운 새 목록
 
 const byIndex = after.map((name, i) => name + ":" + memo[i]);
 const byKey = after.map((name) => name + ":" + memo[before.indexOf(name)]);

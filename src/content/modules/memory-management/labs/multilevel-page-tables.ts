@@ -43,25 +43,30 @@ export default defineExercises([
 `,
     starter: py`
 def indexes(va):
-    # TODO: va의 아래 39, 30, 21, 12비트를 버린 값에서 각각 아래 9비트만 남깁니다.
+    # TODO: va의 아래 39, 30, 21, 12비트를 버린 값에서 각각
+    # 아래 9비트만 남깁니다.
     return [0, 0, 0, 0]
 
 def map_page(root, va, frame):
     *upper, last = indexes(va)
     table = root
-    # TODO: upper의 번호로 4단계 표까지 이동하며 없는 표를 만들고, 4단계 표의 last번에 frame을 저장합니다.
+    # TODO: upper의 번호로 4단계 표까지 이동하며 없는 표를 만들고,
+    # 4단계 표의 last번에 frame을 저장합니다.
 
 def walk(root, va):
     table = root
-    # TODO: 네 단계의 번호로 프레임 번호를 찾아 물리 주소를 반환합니다. 번호가 없으면 None을 반환합니다.
+    # TODO: 네 단계의 번호로 프레임 번호를 찾아 물리 주소를 반환합니다.
+    # 번호가 없으면 None을 반환합니다.
     return None
 
 def count_tables(table, depth=1):
-    # TODO: 4단계 표는 아래에 표가 없으므로 1을 반환합니다. 1~3단계 표는 1에 아래 단계 표의 수를 더합니다.
+    # TODO: 4단계 표는 아래에 표가 없으므로 1을 반환합니다.
+    # 1~3단계 표는 1에 아래 단계 표의 수를 더합니다.
     return 1
 
 root = {}
-for frame, va in enumerate([0x555555555189, 0x5555555592A0, 0x7FFFFFFFB75C]):  # frame은 차례로 0, 1, 2입니다.
+# frame은 차례로 0, 1, 2입니다.
+for frame, va in enumerate([0x555555555189, 0x5555555592A0, 0x7FFFFFFFB75C]):
     map_page(root, va, frame)
 print(indexes(0x7FFFFFFFB75C))
 print(walk(root, 0x5555555592A0), "표", count_tables(root), "장")
@@ -117,16 +122,19 @@ def map_page(root, va, frame):
     *upper, last = indexes(va)
     table = root
     for i in upper:
-        table = table.setdefault(i, {})  # 표가 없으면 만들고, 아래 단계의 표로 이동합니다.
+        # 표가 없으면 만들고, 아래 단계의 표로 이동합니다.
+        table = table.setdefault(i, {})
     table[last] = frame
 
 def walk(root, va):
     table = root
     for i in indexes(va):
-        if i not in table:  # 프레임 번호 0과 구분하도록 번호가 있는지 확인합니다.
+        # 프레임 번호 0과 구분하도록 번호가 있는지 확인합니다.
+        if i not in table:
             return None
         table = table[i]
-    return table * 4096 + (va & 0xFFF)  # 반복이 끝나면 table에는 프레임 번호가 있습니다.
+    # 반복이 끝나면 table에는 프레임 번호가 있습니다.
+    return table * 4096 + (va & 0xFFF)
 
 def count_tables(table, depth=1):
     if depth == 4:  # 4단계 표의 아래에는 표가 없습니다.

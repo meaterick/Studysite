@@ -117,12 +117,12 @@ QUANTUM = 2                      # 할당 시간(명령 수)
 while ready:
     name = ready.pop(0)
     code = programs[name]
-    pc = saved_pc[name]                    # 저장한 PC를 복원한다
-    end = min(pc + QUANTUM, len(code))     # 이번 차례에 중단할 위치
+    pc = saved_pc[name]                 # 저장한 PC를 복원한다
+    end = min(pc + QUANTUM, len(code))  # 이번 차례에 중단할 위치
     ran = code[pc:end]
-    if end < len(code):                    # 명령이 남았으면 타이머 인터럽트로 중단된다
-        saved_pc[name] = end               # PC를 저장하고
-        ready.append(name)                 # 목록의 맨 뒤에 추가한다
+    if end < len(code):       # 명령이 남았으면 타이머 인터럽트로 중단된다
+        saved_pc[name] = end  # PC를 저장하고
+        ready.append(name)    # 목록의 맨 뒤에 추가한다
         print(name, ran, "타이머, 저장한 PC =", end)
     else:
         print(name, ran, "종료")
@@ -152,9 +152,10 @@ SSD에서 읽는 데 100 µs가 걸린다고 하자. 1 µs(마이크로초)는 1
 발생 횟수를 늘리며 같은 비율을 계산한다. \`for per_second in [...]:\`는 목록의 값을 \`per_second\`에 차례로 저장하면서 들여 쓴 줄을 반복하라는 뜻이다. \`1_000\`의 밑줄은 자릿수를 구분하는 표시이며 1000과 같다. \`:>9,\`는 쉼표를 넣어 9자리 너비로 오른쪽에 맞추고, \`:.1%\`는 백분율로 표시하라는 뜻이다.
 
 \`\`\`python
-COST_US = 2                                    # 인터럽트 한 번을 처리하는 시간(µs)
+COST_US = 2  # 인터럽트 한 번을 처리하는 시간(µs)
 for per_second in [1_000, 100_000, 1_000_000]:
-    busy = per_second * COST_US / 1_000_000    # 1초 가운데 처리에 쓰는 비율
+    # 1초 가운데 처리에 쓰는 비율
+    busy = per_second * COST_US / 1_000_000
     print(f"초당 {per_second:>9,}회 -> CPU {busy:.1%}")
 \`\`\`
 

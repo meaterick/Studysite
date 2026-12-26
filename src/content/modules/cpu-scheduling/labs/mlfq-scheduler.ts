@@ -51,17 +51,21 @@ mlfq({"A": (0, 12), "B": (5, 2), "C": (7, 5)})
 from collections import deque
 
 def mlfq(jobs, quanta=(2, 4, 8), boost=None):
-    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))    # 아직 도착하지 않은 작업(도착 순서)
-    left = {name: burst for name, (_, burst) in jobs.items()}   # 남은 실행 시간
-    used = {name: 0 for name in jobs}            # 현재 큐에서 사용한 시간의 합
+    # 아직 도착하지 않은 작업(도착 순서)
+    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))
+    # 남은 실행 시간
+    left = {name: burst for name, (_, burst) in jobs.items()}
+    used = {name: 0 for name in jobs}  # 현재 큐에서 사용한 시간의 합
     queues = [deque() for _ in quanta]
     slices, t = [], 0
     while any(left.values()):
         while incoming and jobs[incoming[0]][0] <= t:
             queues[0].append(incoming.popleft())  # 규칙 3
-        # TODO: 규칙 5 - t가 0보다 큰 boost의 배수이면 모든 작업을 큐 0으로 올립니다.
+        # TODO: 규칙 5 - t가 0보다 큰 boost의 배수이면
+        # 모든 작업을 큐 0으로 올립니다.
 
-        level = next((i for i, q in enumerate(queues) if q), None)   # 규칙 1: 작업이 있는 가장 위의 큐
+        # 규칙 1: 작업이 있는 가장 위의 큐
+        level = next((i for i, q in enumerate(queues) if q), None)
         if level is None:
             t += 1
             continue
@@ -73,7 +77,8 @@ def mlfq(jobs, quanta=(2, 4, 8), boost=None):
         else:
             slices.append((name, t, t + 1, level))
         t += 1
-        # TODO: 규칙 4 - 완료되지 않았고 할당 시간을 모두 사용한 작업을 아래 큐로 옮깁니다.
+        # TODO: 규칙 4 - 완료되지 않았고 할당 시간을 모두 사용한
+        # 작업을 아래 큐로 옮깁니다.
         if left[name] == 0:
             queues[level].popleft()
     return slices
@@ -123,7 +128,8 @@ def mlfq(jobs, quanta=(2, 4, 8), boost=None):
     while any(left.values()):
         while incoming and jobs[incoming[0]][0] <= t:
             queues[0].append(incoming.popleft())
-        if boost and t > 0 and t % boost == 0:       # 규칙 5: 주기마다 모두 올립니다
+        # 규칙 5: 주기마다 모두 올립니다
+        if boost and t > 0 and t % boost == 0:
             for q in queues[1:]:
                 queues[0].extend(q)
                 q.clear()
@@ -143,7 +149,8 @@ def mlfq(jobs, quanta=(2, 4, 8), boost=None):
         t += 1
         if left[name] == 0:
             queues[level].popleft()
-        elif used[name] == quanta[level]:             # 규칙 4: 할당 시간을 모두 사용했습니다
+        # 규칙 4: 할당 시간을 모두 사용했습니다
+        elif used[name] == quanta[level]:
             queues[level].popleft()
             used[name] = 0
             queues[min(level + 1, len(quanta) - 1)].append(name)

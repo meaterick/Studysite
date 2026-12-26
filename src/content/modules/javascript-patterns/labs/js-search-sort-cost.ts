@@ -38,7 +38,8 @@ function lowerBound(sorted, target) {
 }
 
 function countBetween(sorted, from, to) {
-  // TODO: 배열을 반복하지 않고, lowerBound를 두 번 호출한 결과로 계산합니다.
+  // TODO: 배열을 반복하지 않고, lowerBound를 두 번
+  // 호출한 결과로 계산합니다.
   return sorted.filter((x) => x >= from && x <= to).length;
 }
 

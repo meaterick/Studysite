@@ -51,7 +51,8 @@ function parsePolicy(text) {
 }
 
 function allowsScript(policy, script, pageUrl) {
-  // TODO: 적용할 지시어를 찾아 스크립트가 실행되는지 판정합니다. 지금은 모두 허용합니다.
+  // TODO: 적용할 지시어를 찾아 스크립트가 실행되는지 판정합니다.
+  // 지금은 모두 허용합니다.
   return true;
 }
 

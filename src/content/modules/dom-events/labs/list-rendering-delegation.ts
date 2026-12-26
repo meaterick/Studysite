@@ -45,10 +45,12 @@ let nextId = 4;
 const list = document.querySelector("#todos");
 
 function render() {
-  // TODO: todos의 할 일마다 li를 만들어 list에 넣고, #left에 남은 할 일의 수를 표시합니다.
+  // TODO: todos의 할 일마다 li를 만들어 list에 넣고, #left에 남은
+  // 할 일의 수를 표시합니다.
 }
 
-// TODO: list에 click 리스너를 한 번만 등록해 완료 버튼과 삭제 버튼을 처리합니다.
+// TODO: list에 click 리스너를 한 번만 등록해 완료 버튼과
+// 삭제 버튼을 처리합니다.
 
 document.querySelector("#add").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -212,11 +214,14 @@ const products = [
   { name: "접시", price: 12000, sold: 35 },
 ];
 
-let sortKey = null;   // 정렬 기준인 속성 이름입니다. null이면 아직 정렬하지 않은 상태입니다.
-let ascending = true; // true이면 작은 것부터, false이면 큰 것부터 정렬합니다.
+// 정렬 기준인 속성 이름입니다. null이면 아직 정렬하지 않은 상태입니다.
+let sortKey = null;
+// true이면 작은 것부터, false이면 큰 것부터 정렬합니다.
+let ascending = true;
 
 function render() {
-  // TODO: products를 정렬한 새 배열을 만들고, 아래의 products 대신 그 배열로 행을 만듭니다.
+  // TODO: products를 정렬한 새 배열을 만들고, 아래의 products 대신
+  // 그 배열로 행을 만듭니다.
   const rows = products.map((p) => {
     const tr = document.createElement("tr");
     for (const value of [p.name, p.price, p.sold]) {
@@ -228,10 +233,12 @@ function render() {
   });
   document.querySelector("tbody").replaceChildren(...rows);
 
-  // TODO: 정렬한 열의 th에는 aria-sort를 지정하고, 다른 th에서는 제거합니다.
+  // TODO: 정렬한 열의 th에는 aria-sort를 지정하고,
+  // 다른 th에서는 제거합니다.
 }
 
-// TODO: thead에 click 리스너를 등록해 sortKey와 ascending을 바꾸고 render를 호출합니다.
+// TODO: thead에 click 리스너를 등록해 sortKey와 ascending을
+// 바꾸고 render를 호출합니다.
 
 render();
 `,

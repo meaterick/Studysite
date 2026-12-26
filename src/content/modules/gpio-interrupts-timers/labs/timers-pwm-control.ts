@@ -123,12 +123,14 @@ bool elapsed(uint32_t now, uint32_t start, uint32_t period) {
 }
 
 uint32_t pwm_ccr(uint32_t arr, uint32_t percent) {
-    // TODO: percent를 100 이하로 제한하고, 곱셈을 한 다음 나눗셈을 합니다.
+    // TODO: percent를 100 이하로 제한하고, 곱셈을
+    // 한 다음 나눗셈을 합니다.
     return 0;
 }
 
 bool blinker_update(blinker_t *b, uint32_t now) {
-    // TODO: period_ms가 지났으면 on을 반대 값으로 바꾸고 last_ms에 period_ms를 더합니다.
+    // TODO: period_ms가 지났으면 on을 반대 값으로 바꾸고 last_ms에
+    // period_ms를 더합니다.
     return b->on;
 }
 
@@ -139,7 +141,8 @@ int main(void) {
     blinker_t led = {.period_ms = 500};
     uint32_t calls[] = {499, 503, 999, 1000, 1500};
     for (int i = 0; i < 5; i++) {
-        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 차례로 0 1 1 0 1
+        // 차례로 0 1 1 0 1
+        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));
     }
     return 0;
 }
@@ -228,7 +231,8 @@ int main(void) {
     blinker_t led = {.period_ms = 500};
     uint32_t calls[] = {499, 503, 999, 1000, 1500};
     for (int i = 0; i < 5; i++) {
-        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));   // 차례로 0 1 1 0 1
+        // 차례로 0 1 1 0 1
+        printf("%4u ms: %d\n", calls[i], blinker_update(&led, calls[i]));
     }
     return 0;
 }

@@ -129,7 +129,8 @@ function allFree(cart) {
   return false;
 }
 
-// TODO: 지금까지 찾은 가장 비싼 상품을 변수에 저장하고, 다음 상품과 가격을 비교합니다.
+// TODO: 지금까지 찾은 가장 비싼 상품을 변수에 저장하고,
+// 다음 상품과 가격을 비교합니다.
 function mostExpensive(cart) {
   return null;
 }

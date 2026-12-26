@@ -49,7 +49,8 @@ typedef struct {
 } Numbers;
 
 LoadResult load_numbers(const char *file_name, Numbers *out) {
-    // TODO: 파일 열기 → 개수 읽기 → 메모리 할당 → 정수 읽기 순서로 작성합니다.
+    // TODO: 파일 열기 → 개수 읽기 → 메모리 할당 → 정수
+    // 읽기 순서로 작성합니다.
     // 실패하면 파일과 메모리를 정리하고 실패의 종류를 반환합니다.
     return LOAD_NO_FILE;
 }
@@ -57,7 +58,8 @@ LoadResult load_numbers(const char *file_name, Numbers *out) {
 int main(void) {
     Numbers numbers = {NULL, 0};
     LoadResult result = load_numbers("data.txt", &numbers);
-    printf("결과 %d, %d개:", result, numbers.count);    // 결과 0, 3개: 10 20 30
+    // 출력: 결과 0, 3개: 10 20 30
+    printf("결과 %d, %d개:", result, numbers.count);
     for (int i = 0; i < numbers.count; i++) {
         printf(" %d", numbers.data[i]);
     }
@@ -177,7 +179,7 @@ LoadResult load_numbers(const char *file_name, Numbers *out) {
     }
     out->data = data;
     out->count = count;
-    data = NULL;            // 호출한 코드가 해제할 배열이므로 아래의 free에서 제외한다
+    data = NULL;  // 호출한 코드가 해제할 배열이므로 아래의 free에서 제외한다
     result = LOAD_OK;
 
 done:
@@ -189,7 +191,8 @@ done:
 int main(void) {
     Numbers numbers = {NULL, 0};
     LoadResult result = load_numbers("data.txt", &numbers);
-    printf("결과 %d, %d개:", result, numbers.count);    // 결과 0, 3개: 10 20 30
+    // 출력: 결과 0, 3개: 10 20 30
+    printf("결과 %d, %d개:", result, numbers.count);
     for (int i = 0; i < numbers.count; i++) {
         printf(" %d", numbers.data[i]);
     }
@@ -245,9 +248,12 @@ int main(void) {
 #include <string.h>
 
 int main(int argc, char *argv[]) {
-    printf("인자 %d개를 받았습니다\n", argc - 1);    // 실행해 확인한 뒤 이 줄을 지웁니다
-    // TODO: 명령줄 인자가 두 개가 아니면 사용법을 표준 오류에 출력하고 2를 반환합니다.
-    // TODO: 파일을 열고, argv[1]이 들어 있는 줄을 줄 번호와 함께 출력합니다.
+    // 실행해 확인한 뒤 이 줄을 지웁니다
+    printf("인자 %d개를 받았습니다\n", argc - 1);
+    // TODO: 명령줄 인자가 두 개가 아니면 사용법을 표준 오류에
+    // 출력하고 2를 반환합니다.
+    // TODO: 파일을 열고, argv[1]이 들어 있는 줄을 줄
+    // 번호와 함께 출력합니다.
     return 0;
 }
 // ===== scores.txt =====

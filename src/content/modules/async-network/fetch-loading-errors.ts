@@ -54,8 +54,8 @@ export default defineLesson({
       users = await response.json();
       if (!Array.isArray(users)) throw new Error("받은 데이터가 배열이 아닙니다.");
     } catch (error) {
-      console.error(error);          // 개발자가 확인할 원인을 콘솔에 남긴다
-      show({ status: "error" });     // 사용자에게 실패를 알린다
+      console.error(error);       // 개발자가 확인할 원인을 콘솔에 남긴다
+      show({ status: "error" });  // 사용자에게 실패를 알린다
       return;
     }
     show({ status: "ready", users });
@@ -109,18 +109,18 @@ export default defineLesson({
 \`\`\`js
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  button.disabled = true;                  // 보내는 동안 버튼을 누를 수 없게 한다
-  message.textContent = "";                // 이전 안내를 지운다
+  button.disabled = true;      // 보내는 동안 버튼을 누를 수 없게 한다
+  message.textContent = "";    // 이전 안내를 지운다
   try {
     const todo = await addTodo(input.value);
-    todos = [...todos, todo];              // 서버가 저장한 할 일을 추가한다
+    todos = [...todos, todo];  // 서버가 저장한 할 일을 추가한다
     render();
-    input.value = "";                      // 성공한 뒤에만 입력 칸을 비운다
+    input.value = "";          // 성공한 뒤에만 입력 칸을 비운다
   } catch (error) {
     console.error(error);
     message.textContent = "저장하지 못했습니다. 다시 시도해 주세요.";
   } finally {
-    button.disabled = false;               // 성공과 실패 모두에서 실행된다
+    button.disabled = false;   // 성공과 실패 모두에서 실행된다
   }
 });
 \`\`\`
@@ -137,14 +137,14 @@ form.addEventListener("submit", async (event) => {
 다음은 할 일을 삭제할 때 화면에서 먼저 제거하는 코드다. \`id\`는 삭제할 할 일의 번호이고, \`removeTodo(id)\`는 서버에 삭제를 요청하는 함수라고 가정한다. \`filter\`는 조건이 참인 원소만 모은 새 배열을 반환한다. 그래서 \`todos\`에는 \`id\`가 다른 할 일만 남는다.
 
 \`\`\`js
-const before = todos;                      // 1. 바꾸기 전의 상태를 저장한다
+const before = todos;    // 1. 바꾸기 전의 상태를 저장한다
 todos = todos.filter((todo) => todo.id !== id);
-render();                                  // 2. 응답을 기다리지 않고 화면을 바꾼다
+render();                // 2. 응답을 기다리지 않고 화면을 바꾼다
 try {
-  await removeTodo(id);                    // 3. 서버에 요청을 보낸다
+  await removeTodo(id);  // 3. 서버에 요청을 보낸다
 } catch (error) {
   console.error(error);
-  todos = before;                          // 4. 실패하면 저장해 둔 상태로 되돌린다
+  todos = before;        // 4. 실패하면 저장해 둔 상태로 되돌린다
   render();
   message.textContent = "삭제하지 못했습니다. 다시 시도해 주세요.";
 }

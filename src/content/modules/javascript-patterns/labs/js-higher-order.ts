@@ -43,13 +43,15 @@ const collator = new Intl.Collator("ko", { numeric: true });
 
 function by(pick, order = "asc") {
   return (a, b) => {
-    // TODO: 빈 값(null, undefined), 문자열, 수를 나누어 비교하고 정렬 방향을 적용합니다.
+    // TODO: 빈 값(null, undefined), 문자열, 수를 나누어 비교하고
+    // 정렬 방향을 적용합니다.
     return pick(a) - pick(b);
   };
 }
 
 function chain(...compares) {
-  // TODO: 기준을 차례로 실행해 처음으로 0이 아닌 결과를 반환하는 비교 함수를 반환합니다.
+  // TODO: 기준을 차례로 실행해 처음으로 0이 아닌 결과를 반환하는
+  // 비교 함수를 반환합니다.
   return compares[0];
 }
 
@@ -110,7 +112,8 @@ function by(pick, order = "asc") {
   const sign = order === "desc" ? -1 : 1;
   return (a, b) => {
     const x = pick(a), y = pick(b);
-    if (isEmpty(x) || isEmpty(y)) return Number(isEmpty(x)) - Number(isEmpty(y)); // 빈 값은 1, 아니면 0
+    // 빈 값은 1, 아니면 0
+    if (isEmpty(x) || isEmpty(y)) return Number(isEmpty(x)) - Number(isEmpty(y));
     return sign * (typeof x === "string" ? collator.compare(x, y) : x - y);
   };
 }
@@ -168,12 +171,14 @@ function mustMatch(pattern, message) {
 }
 
 function validator(...rules) {
-  // TODO: 규칙을 차례로 적용해 처음 나온 안내 문장을 반환하는 함수를 반환합니다.
+  // TODO: 규칙을 차례로 적용해 처음 나온 안내 문장을
+  // 반환하는 함수를 반환합니다.
   return (value) => null;
 }
 
 function memoize(fn, keyOf = (first) => first) {
-  // TODO: 결과를 Map에 저장하고, 같은 키이면 저장한 결과를 반환하는 함수를 반환합니다.
+  // TODO: 결과를 Map에 저장하고, 같은 키이면 저장한 결과를
+  // 반환하는 함수를 반환합니다.
   return fn;
 }
 

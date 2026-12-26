@@ -119,12 +119,14 @@ print(hex(c), verify_frame(payload + [c]), verify_frame([0x14, 0x32, 0x56, c]))
 
 uint8_t crc8(const uint8_t *data, size_t length, uint8_t poly, uint8_t init) {
     uint8_t crc = init;
-    // TODO: 바이트마다 CRC와 XOR하고, 최상위 비트를 확인하며 한 비트씩 8번 옮깁니다.
+    // TODO: 바이트마다 CRC와 XOR하고, 최상위 비트를 확인하며
+    // 한 비트씩 8번 옮깁니다.
     return crc;
 }
 
 bool frame_ok(const uint8_t *frame, size_t length) {
-    // TODO: length를 먼저 확인하고, 데이터로 계산한 CRC를 마지막 바이트와 비교합니다.
+    // TODO: length를 먼저 확인하고, 데이터로 계산한 CRC를
+    // 마지막 바이트와 비교합니다.
     return false;
 }
 

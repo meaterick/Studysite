@@ -171,7 +171,8 @@ int count_mines(const char board[ROWS][COLS + 1], int r, int c) {
     int count = 0;
     for (int dr = -1; dr <= 1; dr++) {
         for (int dc = -1; dc <= 1; dc++) {
-            // TODO: 가운데 칸과 게임판의 범위를 벗어난 위치를 빼고 지뢰를 셉니다.
+            // TODO: 가운데 칸과 게임판의 범위를 벗어난 위치를
+            // 빼고 지뢰를 셉니다.
         }
     }
     return count;

@@ -32,9 +32,11 @@ for (const card of cards) {
   const stock = Number(card.dataset.stock);
   const button = card.querySelector("button");
 
-  // TODO: stock이 0이면 카드와 버튼을 품절로 바꾸고, soldout을 1 늘립니다.
+  // TODO: stock이 0이면 카드와 버튼을 품절로 바꾸고,
+  // soldout을 1 늘립니다.
 
-  // TODO: stock이 1 이상 3 이하이면 카드 안의 .stock에 남은 수를 표시합니다.
+  // TODO: stock이 1 이상 3 이하이면
+  // 카드 안의 .stock에 남은 수를 표시합니다.
 
 }
 
@@ -147,7 +149,8 @@ const reviews = [
 const list = document.querySelector("#reviews");
 
 for (const review of reviews) {
-  // TODO: li, strong, p를 만들어 텍스트를 대입하고, 최근 후기가 위에 오도록 추가합니다.
+  // TODO: li, strong, p를 만들어 텍스트를 대입하고, 최근 후기가
+  // 위에 오도록 추가합니다.
   // 아래 세 줄은 내용을 HTML로 해석하고 맨 뒤에 추가하므로 고쳐야 합니다.
   const item = document.createElement("li");
   item.innerHTML = review.body;

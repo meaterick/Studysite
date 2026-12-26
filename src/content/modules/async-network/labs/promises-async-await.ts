@@ -32,7 +32,8 @@ export default defineExercises([
 `,
     starter: js`
 async function loadDashboard(api) {
-  // TODO: 지금은 네 요청을 하나씩 기다립니다. 서로의 결과가 필요 없는 요청은 함께 시작합니다.
+  // TODO: 지금은 네 요청을 하나씩 기다립니다. 서로의 결과가 필요 없는
+  // 요청은 함께 시작합니다.
   // TODO: 날씨 요청이 실패하면 weather를 null로 합니다.
   const user = await api.user();
   const team = await api.team(user.teamId);
@@ -41,7 +42,8 @@ async function loadDashboard(api) {
   return { user, team, notices, weather };
 }
 
-// 서버의 응답을 대신하는 함수입니다. ms밀리초 뒤에 value로 이행되는 Promise를 반환합니다.
+// 서버의 응답을 대신하는 함수입니다. ms밀리초 뒤에 value로
+// 이행되는 Promise를 반환합니다.
 const later = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
 const api = {
   user: () => later(20, { name: "민지", teamId: 10 }),
@@ -161,7 +163,8 @@ console.log("걸린 시간(밀리초)", Date.now() - start);
     starter: js`
 async function mapLimit(items, limit, work) {
   const results = [];
-  // TODO: work를 동시에 limit개까지만 실행하고, 결과를 items의 순서대로 results에 저장합니다.
+  // TODO: work를 동시에 limit개까지만 실행하고, 결과를 items의 순서대로
+  // results에 저장합니다.
   return results;
 }
 

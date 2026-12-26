@@ -64,10 +64,11 @@ export default defineLesson({
 
 \`\`\`python
 PAGE = 4096
-table = {0: 5, 1: 12, 2: 3}                       # 페이지 번호: 프레임 번호
+table = {0: 5, 1: 12, 2: 3}  # 페이지 번호: 프레임 번호
 
 def translate(va):
-    page, offset = va // PAGE, va % PAGE          # va >> 12, va & 0xFFF와 같다
+    # va >> 12, va & 0xFFF와 같다
+    page, offset = va // PAGE, va % PAGE
     return table[page] * PAGE + offset
 
 for va in [0x1A2F, 0x1FFF, 0x2000]:

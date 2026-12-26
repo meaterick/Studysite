@@ -34,14 +34,14 @@ export default defineLesson({
 #include <stdio.h>
 
 int main(void) {
-    FILE *out = fopen("scores.txt", "w");       // 쓰기 모드로 연다
+    FILE *out = fopen("scores.txt", "w");  // 쓰기 모드로 연다
     if (out == NULL) {
         printf("파일을 열 수 없습니다\n");
         return 1;
     }
     fprintf(out, "mina 80\n");
     fprintf(out, "jun 95\n");
-    fclose(out);                                // 닫아야 모든 내용이 파일에 저장된다
+    fclose(out);  // 닫아야 모든 내용이 파일에 저장된다
 
     FILE *in = fopen("scores.txt", "r");        // 읽기 모드로 연다
     if (in == NULL) {
@@ -50,9 +50,10 @@ int main(void) {
     }
     char line[64];
     int number = 0;
-    while (fgets(line, sizeof(line), in) != NULL) {   // 읽을 줄이 없으면 NULL
+    // 읽을 줄이 없으면 NULL
+    while (fgets(line, sizeof(line), in) != NULL) {
         number++;
-        printf("%d: %s", number, line);         // line의 끝에 \n이 들어 있다
+        printf("%d: %s", number, line);  // line의 끝에 \n이 들어 있다
     }
     fclose(in);
     return 0;

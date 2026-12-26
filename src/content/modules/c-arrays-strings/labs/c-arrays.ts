@@ -37,7 +37,8 @@ export default defineExercises([
 
 int warmest_day(const int temps[], int n) {
     int best = 0;    // 지금까지 찾은 최고 기온의 인덱스
-    // TODO: 나머지 원소와 비교해, 더 높은 기온을 찾으면 그 인덱스를 best에 저장합니다.
+    // TODO: 나머지 원소와 비교해,
+    // 더 높은 기온을 찾으면 그 인덱스를 best에 저장합니다.
     return best;
 }
 
@@ -49,8 +50,10 @@ int count_below(const int temps[], int n, int limit) {
 int main(void) {
     int january[] = {-3, -7, 5, -1, 5, -10};
     int n = sizeof(january) / sizeof(january[0]);
-    printf("가장 따뜻한 날 %d번\n", warmest_day(january, n));   // 완성하면 2번
-    printf("영하인 날 %d일\n", count_below(january, n, 0));     // 완성하면 4일
+    // 완성하면 2번
+    printf("가장 따뜻한 날 %d번\n", warmest_day(january, n));
+    // 완성하면 4일
+    printf("영하인 날 %d일\n", count_below(january, n, 0));
     return 0;
 }
 `,
@@ -111,8 +114,8 @@ int count_below(const int temps[], int n, int limit) {
 int main(void) {
     int january[] = {-3, -7, 5, -1, 5, -10};
     int n = sizeof(january) / sizeof(january[0]);
-    printf("가장 따뜻한 날 %d번\n", warmest_day(january, n));   // 2번
-    printf("영하인 날 %d일\n", count_below(january, n, 0));     // 4일
+    printf("가장 따뜻한 날 %d번\n", warmest_day(january, n));  // 2번
+    printf("영하인 날 %d일\n", count_below(january, n, 0));   // 4일
     return 0;
 }
 `,
@@ -154,7 +157,8 @@ int main(void) {
 #include <stdio.h>
 
 void histogram(const int scores[], int n, int bins[11]) {
-    // TODO: bins의 모든 원소를 0으로 만든 뒤, 점수마다 해당 구간의 원소에 1을 더합니다.
+    // TODO: bins의 모든 원소를 0으로 만든 뒤, 점수마다 해당
+    // 구간의 원소에 1을 더합니다.
 }
 
 int main(void) {
@@ -162,7 +166,8 @@ int main(void) {
     int bins[11] = {0};
     histogram(scores, 8, bins);
     for (int i = 5; i < 11; i++) {
-        printf("%3d점대 %d명\n", i * 10, bins[i]);   // 완성하면 차례로 1 1 1 3 1 1명
+        // 완성하면 차례로 1 1 1 3 1 1명
+        printf("%3d점대 %d명\n", i * 10, bins[i]);
     }
     return 0;
 }

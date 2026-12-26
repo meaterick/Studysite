@@ -44,10 +44,12 @@ function setState(changes) {
 }
 
 function render() {
-  // TODO: state만 읽어 목록, 남은 일의 수, 필터 버튼, 안내 문구를 그립니다.
+  // TODO: state만 읽어 목록, 남은 일의 수,
+  // 필터 버튼, 안내 문구를 그립니다.
 }
 
-// TODO: #filters와 #todos에 click 이벤트 리스너를 등록합니다. 화면을 직접 고치지 않고 setState만 호출합니다.
+// TODO: #filters와 #todos에 click 이벤트 리스너를 등록합니다.
+// 화면을 직접 고치지 않고 setState만 호출합니다.
 
 render();
 `,
@@ -218,7 +220,8 @@ render();
 const PAGE_SIZE = 3;
 
 function view({ products, query, sort, page }) {
-  // TODO: 검색어로 거르기 → 정렬 → 쪽 번호 맞추기 → 그 쪽의 상품 추출하기 순서로 작성합니다.
+  // TODO: 검색어로 거르기 → 정렬 → 쪽 번호 맞추기 → 그 쪽의 상품
+  // 추출하기 순서로 작성합니다.
   return { rows: products, page, pageCount: 1, message: "" };
 }
 

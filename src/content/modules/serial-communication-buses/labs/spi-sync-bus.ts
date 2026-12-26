@@ -131,7 +131,7 @@ void cs_write(int level) {
 void sck_write(int level) {
     int rising = !sck && level, falling = sck && !level;
     sck = level != 0;
-    if (cs) return;                                            // CS가 HIGH이면 센서는 SCK의 변화를 무시합니다.
+    if (cs) return;  // CS가 HIGH이면 센서는 SCK의 변화를 무시합니다.
     if (rising) {
         received = (received << 1 | mosi) & 0xFF;
         bits++;
@@ -143,12 +143,14 @@ void sck_write(int level) {
 // ────────────────────────────────────────────────────────────
 
 uint8_t spi_transfer(uint8_t out) {
-    // TODO: 7번 비트부터 0번 비트까지 8번 반복하며 한 비트씩 보내고 받습니다.
+    // TODO: 7번 비트부터 0번 비트까지
+    // 8번 반복하며 한 비트씩 보내고 받습니다.
     return 0;
 }
 
 uint8_t sensor_read(uint8_t reg) {
-    // TODO: CS를 LOW로 바꾸고 레지스터 번호와 더미 바이트를 차례로 보냅니다.
+    // TODO: CS를 LOW로 바꾸고 레지스터 번호와 더미
+    // 바이트를 차례로 보냅니다.
     //       CS를 HIGH로 바꾸고 받은 값을 반환합니다.
     return 0;
 }
@@ -212,7 +214,7 @@ void cs_write(int level) {
 void sck_write(int level) {
     int rising = !sck && level, falling = sck && !level;
     sck = level != 0;
-    if (cs) return;                                            // CS가 HIGH이면 센서는 SCK의 변화를 무시합니다.
+    if (cs) return;  // CS가 HIGH이면 센서는 SCK의 변화를 무시합니다.
     if (rising) {
         received = (received << 1 | mosi) & 0xFF;
         bits++;

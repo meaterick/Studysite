@@ -75,9 +75,11 @@ export default defineLesson({
 다음 코드에서 부모의 너비가 \`1000px\`이면 \`.main\`의 너비는 1000 − 240, 곧 \`760px\`이다. \`--space\`가 \`16px\`이면 \`.card\`의 안쪽 여백은 \`32px\`이다. \`--depth\`가 \`2\`이면 \`.level\`의 \`padding-left\`(왼쪽 안쪽 여백)는 \`40px\`이다.
 
 \`\`\`css
-.main  { width: calc(100% - 240px); }         /* 부모의 너비에서 240px을 뺀다 */
-.card  { padding: calc(var(--space) * 2); }   /* 변수에 수를 곱한다 */
-.level { padding-left: calc(var(--depth) * 20px); }   /* 단위 없는 수에 길이를 곱한다 */
+/* 부모의 너비에서 240px을 뺀다 */
+.main  { width: calc(100% - 240px); }
+.card  { padding: calc(var(--space) * 2); }  /* 변수에 수를 곱한다 */
+/* 단위 없는 수에 길이를 곱한다 */
+.level { padding-left: calc(var(--depth) * 20px); }
 \`\`\`
 
 식을 작성할 때는 다음 규칙을 지킨다. 어기면 그 선언은 적용되지 않는다.
@@ -147,9 +149,10 @@ JavaScript에서 막대의 값을 바꿀 때는 \`meter.style.setProperty("--val
 변수의 값에도 \`calc()\`와 다른 변수를 사용할 수 있다. 이때 계산은 **그 변수를 정한 요소에서** 이루어지고, 자식 요소는 계산된 결과를 상속받는다. 다음 코드에서 \`.compact\` 안에 있는 카드의 안쪽 여백을 확인한다.
 
 \`\`\`css
-:root    { --space: 16px; --double: calc(var(--space) * 2); }   /* --double은 32px */
-.compact { --space: 6px; }                                      /* --double은 그대로 32px */
-.card    { padding: var(--double); }                            /* 어디에 있어도 32px */
+/* --double은 32px */
+:root    { --space: 16px; --double: calc(var(--space) * 2); }
+.compact { --space: 6px; }            /* --double은 그대로 32px */
+.card    { padding: var(--double); }  /* 어디에 있어도 32px */
 \`\`\`
 
 \`--double\`은 \`:root\`에서 $16 \times 2$, 곧 \`32px\`로 계산되었다. \`.compact\`에서 \`--space\`를 \`6px\`로 바꾸어도 \`--double\`은 다시 계산되지 않으므로 안쪽 여백은 \`12px\`이 아니라 \`32px\`이다. 구역마다 결과가 달라져야 하면 \`padding: calc(var(--space) * 2)\`처럼 값을 사용하는 규칙에 계산식을 작성한다.

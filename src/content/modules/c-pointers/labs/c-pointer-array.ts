@@ -33,12 +33,14 @@ export default defineExercises([
 #include <stdio.h>
 
 int sum_range(const int *first, const int *last) {
-    // TODO: first가 가리키는 원소부터 last 바로 앞의 원소까지 더해 반환합니다.
+    // TODO: first가 가리키는 원소부터 last 바로 앞의
+    // 원소까지 더해 반환합니다.
     return 0;
 }
 
 const int *max_in(const int *first, const int *last) {
-    // TODO: 빈 범위이면 NULL을 반환하고, 아니면 가장 큰 원소의 주소를 찾아 반환합니다.
+    // TODO: 빈 범위이면 NULL을 반환하고, 아니면 가장 큰 원소의
+    // 주소를 찾아 반환합니다.
     return NULL;
 }
 
@@ -48,7 +50,8 @@ int main(void) {
     printf("%d\n", sum_range(rain + 1, rain + 4));      // 26
     const int *wettest = max_in(rain, rain + 6);
     if (wettest != NULL) {
-        printf("%d번 날 %dmm\n", (int)(wettest - rain), *wettest);   // 2번 날 17mm
+        // 출력: 2번 날 17mm
+        printf("%d번 날 %dmm\n", (int)(wettest - rain), *wettest);
     }
     return 0;
 }
@@ -116,7 +119,8 @@ int main(void) {
     printf("%d\n", sum_range(rain + 1, rain + 4));      // 26
     const int *wettest = max_in(rain, rain + 6);
     if (wettest != NULL) {
-        printf("%d번 날 %dmm\n", (int)(wettest - rain), *wettest);   // 2번 날 17mm
+        // 출력: 2번 날 17mm
+        printf("%d번 날 %dmm\n", (int)(wettest - rain), *wettest);
     }
     return 0;
 }
@@ -156,10 +160,11 @@ int main(void) {
 #include <string.h>
 
 char *trim(char *text) {
-    // TODO: text가 공백이 아닌 첫 문자를 가리킬 때까지 다음 문자로 이동합니다.
+    // TODO: text가 공백이 아닌 첫 문자를 가리킬 때까지
+    // 다음 문자로 이동합니다.
     char *end = text + strlen(text);    // 널 문자가 있는 위치
-    // TODO: end 바로 앞의 문자가 공백인 동안 end를 한 문자씩 앞으로 이동한 뒤,
-    //       end가 가리키는 위치에 널 문자를 저장합니다.
+    // TODO: end 바로 앞의 문자가 공백인 동안 end를 한 문자씩 앞으로 이동한
+    // 뒤, end가 가리키는 위치에 널 문자를 저장합니다.
     return text;
 }
 

@@ -74,7 +74,7 @@ def recover(disk, journal):
         elif record[0] == "write":
             pending[record[1]] = record[2]
         elif record[0] == "commit":
-            disk.update(pending)                 # 커밋된 묶음만 반영한다
+            disk.update(pending)  # 커밋된 묶음만 반영한다
     return disk
 
 disk = {"inode": "크기 1", "bitmap": "1000"}
@@ -147,13 +147,14 @@ import os
 
 def save(path, data):
     temp = path + ".tmp"
-    with open(temp, "wb") as f:        # 임시 파일을 연다. 이 구역이 끝나면 닫힌다
+    # 임시 파일을 연다. 이 구역이 끝나면 닫힌다
+    with open(temp, "wb") as f:
         f.write(data)
-        f.flush()                      # Python의 버퍼에 있는 내용을 커널로 보낸다
-        os.fsync(f.fileno())           # 페이지 캐시의 내용을 디스크에 저장한다
-    os.replace(temp, path)             # 임시 파일의 이름을 path로 바꾼다
+        f.flush()             # Python의 버퍼에 있는 내용을 커널로 보낸다
+        os.fsync(f.fileno())  # 페이지 캐시의 내용을 디스크에 저장한다
+    os.replace(temp, path)    # 임시 파일의 이름을 path로 바꾼다
     folder = os.open(os.path.dirname(path) or ".", os.O_RDONLY)
-    os.fsync(folder)                   # 변경된 디렉터리의 목록을 디스크에 저장한다
+    os.fsync(folder)  # 변경된 디렉터리의 목록을 디스크에 저장한다
     os.close(folder)
 \`\`\`
 

@@ -17,7 +17,8 @@ export default defineLesson({
 
 \`\`\`css
 .cards      { display: flex; flex-wrap: wrap; gap: 20px; }
-.cards > *  { flex: 1 1 200px; }   /* 기준 너비는 200px이고, 남는 너비가 있으면 늘어난다 */
+/* 기준 너비는 200px이고, 남는 너비가 있으면 늘어난다 */
+.cards > *  { flex: 1 1 200px; }
 \`\`\`
 
 부모의 너비가 700 px이고 자식이 다섯이면 브라우저는 다음 순서로 배치한다.
@@ -52,8 +53,9 @@ export default defineLesson({
   .photo { width: 50px; height: 50px; background: lightsteelblue; }
   .name  { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
 
-  .good .photo { flex: none; }              /* 늘어나지도 줄어들지도 않는다 */
-  .good .text  { flex: 1; min-width: 0; }   /* 남는 너비를 쓰고, 내용보다 좁아질 수 있다 */
+  .good .photo { flex: none; }  /* 늘어나지도 줄어들지도 않는다 */
+  /* 남는 너비를 쓰고, 내용보다 좁아질 수 있다 */
+  .good .text  { flex: 1; min-width: 0; }
 </style>
 
 <div class="row">
@@ -93,7 +95,8 @@ export default defineLesson({
 
 \`\`\`css
 .card        { display: flex; flex-direction: column; }
-.card button { margin-block-start: auto; }   /* 남는 높이가 모두 버튼의 위쪽 여백이 된다 */
+/* 남는 높이가 모두 버튼의 위쪽 여백이 된다 */
+.card button { margin-block-start: auto; }
 \`\`\`
 
 예를 들어 카드의 안쪽 높이가 200 px이고 이름, 설명, 버튼의 높이가 차례로 24 px, 72 px, 30 px이라고 하자. 남는 높이는 $200 - (24 + 72 + 30) = 74$ px이고, 이 값이 버튼의 위쪽 여백이 된다. 설명이 24 px인 카드에서는 여백이 122 px이 된다. 두 카드 모두 버튼의 아래쪽이 카드의 안쪽 끝에 닿으므로 버튼의 위치가 같다.

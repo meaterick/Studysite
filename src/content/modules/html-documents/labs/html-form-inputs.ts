@@ -119,7 +119,8 @@ menu=latte&size=m&shop=gangnam&member=silver
 `,
     starter: html`
 <form action="/order" method="post">
-  <!-- TODO: "음료"라는 이름의 묶음으로 만들고, 둘 가운데 하나만 선택되게 합니다. -->
+  <!-- TODO: "음료"라는 이름의 묶음으로 만들고, 둘 가운데
+       하나만 선택되게 합니다. -->
   <p>음료</p>
   <label><input type="radio" name="latte"> 라떼</label>
   <label><input type="radio" name="greentea"> 녹차</label>

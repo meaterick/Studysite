@@ -44,13 +44,13 @@ export default defineLesson({
 
 \`\`\`html-run
 <style>
-  @layer reset, lib, app;          /* 뒤에 있는 레이어가 우선 적용된다 */
+  @layer reset, lib, app;  /* 뒤에 있는 레이어가 우선 적용된다 */
 
   @layer lib {
-    #pay.btn { background: teal; color: white; }   /* 명시도 1-1-0 */
+    #pay.btn { background: teal; color: white; }  /* 명시도 1-1-0 */
   }
   @layer app {
-    .button { background: royalblue; }             /* 명시도 0-1-0 */
+    .button { background: royalblue; }            /* 명시도 0-1-0 */
   }
 </style>
 
@@ -88,12 +88,12 @@ export default defineLesson({
 .card {
   padding: 16px;
 
-  .title { font-weight: 700; }              /* .card .title */
-  &:hover { box-shadow: 0 2px 8px gray; }   /* .card:hover */
-  &.sold { opacity: 0.6; }                  /* .card.sold: 불투명도를 60%로 낮춘다 */
+  .title { font-weight: 700; }  /* .card .title */
+  &:hover { box-shadow: 0 2px 8px gray; }  /* .card:hover */
+  &.sold { opacity: 0.6; }  /* .card.sold: 불투명도를 60%로 낮춘다 */
 
   @media (min-width: 600px) {
-    padding: 24px;                          /* 화면의 너비가 600px 이상일 때 .card의 여백 */
+    padding: 24px;  /* 화면의 너비가 600px 이상일 때 .card의 여백 */
   }
 }
 \`\`\`

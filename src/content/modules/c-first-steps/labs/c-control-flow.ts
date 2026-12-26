@@ -37,7 +37,8 @@ export default defineExercises([
 #include <stdio.h>
 
 int electric_fee(int kwh) {
-    // TODO: kwh가 속한 구간의 요금을 계산해 반환합니다. 아래의 return 0;도 고칩니다.
+    // TODO: kwh가 속한 구간의 요금을 계산해 반환합니다.
+    // 아래의 return 0;도 고칩니다.
     return 0;
 }
 
@@ -137,9 +138,10 @@ int count_primes(int limit) {
 }
 
 int main(void) {
-    printf("%d %d %d\n", is_prime(1), is_prime(2), is_prime(9));   // 0 1 0
-    printf("%d\n", count_primes(10));                              // 4
-    printf("%d\n", count_primes(100));                             // 25
+    // 출력: 0 1 0
+    printf("%d %d %d\n", is_prime(1), is_prime(2), is_prime(9));
+    printf("%d\n", count_primes(10));   // 4
+    printf("%d\n", count_primes(100));  // 25
     return 0;
 }
 `,
@@ -207,9 +209,10 @@ int count_primes(int limit) {
 }
 
 int main(void) {
-    printf("%d %d %d\n", is_prime(1), is_prime(2), is_prime(9));   // 0 1 0
-    printf("%d\n", count_primes(10));                              // 4
-    printf("%d\n", count_primes(100));                             // 25
+    // 출력: 0 1 0
+    printf("%d %d %d\n", is_prime(1), is_prime(2), is_prime(9));
+    printf("%d\n", count_primes(10));   // 4
+    printf("%d\n", count_primes(100));  // 25
     return 0;
 }
 `,

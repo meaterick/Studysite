@@ -181,11 +181,13 @@ console.log(serializeCookie("sid", "8f3c", { maxAge: 86400, path: "/", httpOnly:
 `,
     starter: js`
 const MINUTE = 60 * 1000;
-const IDLE = 30 * MINUTE;            // 마지막으로 사용한 뒤 만료될 때까지의 시간
-const LIFE = 24 * 60 * MINUTE;       // 로그인한 뒤 만료될 때까지의 시간
+const IDLE = 30 * MINUTE;  // 마지막으로 사용한 뒤 만료될 때까지의 시간
+const LIFE = 24 * 60 * MINUTE;  // 로그인한 뒤 만료될 때까지의 시간
 
 function createAuth({ check, now, newId }) {
-  const sessions = new Map();        // 세션 번호 → { name(이름), started(로그인한 시각), used(마지막으로 사용한 시각) }
+  // 세션 번호 → { name(이름), started(로그인한 시각),
+  // used(마지막으로 사용한 시각) }
+  const sessions = new Map();
   return {
     login(name, password, oldId) {
       // TODO: 비밀번호를 확인하고, 새 세션을 저장한 뒤 번호를 반환합니다.
@@ -278,11 +280,13 @@ test("로그아웃하면 그 세션만 삭제한다", () => {
     ],
     solution: js`
 const MINUTE = 60 * 1000;
-const IDLE = 30 * MINUTE;            // 마지막으로 사용한 뒤 만료될 때까지의 시간
-const LIFE = 24 * 60 * MINUTE;       // 로그인한 뒤 만료될 때까지의 시간
+const IDLE = 30 * MINUTE;  // 마지막으로 사용한 뒤 만료될 때까지의 시간
+const LIFE = 24 * 60 * MINUTE;  // 로그인한 뒤 만료될 때까지의 시간
 
 function createAuth({ check, now, newId }) {
-  const sessions = new Map();        // 세션 번호 → { name(이름), started(로그인한 시각), used(마지막으로 사용한 시각) }
+  // 세션 번호 → { name(이름), started(로그인한 시각),
+  // used(마지막으로 사용한 시각) }
+  const sessions = new Map();
   return {
     login(name, password, oldId) {
       if (!check(name, password)) return null;

@@ -26,9 +26,10 @@ export default defineExercises([
 `,
     starter: py`
 def lru(refs, frames):
-    memory, faults = [], 0              # 뒤에 있을수록 최근에 접근한 페이지
+    memory, faults = [], 0  # 뒤에 있을수록 최근에 접근한 페이지
     for page in refs:
-        # TODO: 메모리에 있으면 맨 뒤로 옮깁니다. 없으면 폴트를 세고, 빈 프레임이 없을 때 하나를 내보낸 뒤 추가합니다.
+        # TODO: 메모리에 있으면 맨 뒤로 옮깁니다. 없으면 폴트를 세고,
+        # 빈 프레임이 없을 때 하나를 내보낸 뒤 추가합니다.
         pass
     return faults
 
@@ -39,8 +40,10 @@ def next_use(refs, i, page):
 
 def opt(refs, frames):
     memory, faults = [], 0
-    for i, page in enumerate(refs):      # i는 0부터 세는 위치, page는 그 위치의 페이지 번호
-        # TODO: 메모리에 없으면 폴트를 세고, 빈 프레임이 없을 때 next_use가 가장 큰 페이지를 내보낸 뒤 추가합니다.
+    # i는 0부터 세는 위치, page는 그 위치의 페이지 번호
+    for i, page in enumerate(refs):
+        # TODO: 메모리에 없으면 폴트를 세고, 빈 프레임이 없을 때
+        # next_use가 가장 큰 페이지를 내보낸 뒤 추가합니다.
         pass
     return faults
 
@@ -139,12 +142,14 @@ print("LRU", lru(refs, 3), "OPT", opt(refs, 3))
 `,
     starter: py`
 def working_set(refs, t, window):
-    # TODO: refs에서 위치 t까지의 최근 참조 window개를 잘라 집합으로 반환합니다.
+    # TODO: refs에서 위치 t까지의 최근 참조 window개를
+    # 잘라 집합으로 반환합니다.
     return set()
 
 def admit(demands, frames):
     running, waiting = [], []
-    # TODO: 작업 집합의 합이 frames 이하이면 running에, 넘으면 waiting에 이름을 추가합니다.
+    # TODO: 작업 집합의 합이 frames 이하이면 running에, 넘으면
+    # waiting에 이름을 추가합니다.
     return running, waiting
 
 refs = [1, 2, 1, 3, 4, 4, 4, 3, 4]

@@ -33,10 +33,11 @@ export default defineLesson({
 const user = { name: "하나", address: { city: "부산" }, tags: ["새 회원", "학생", "부산"] };
 
 const {
-  name: userName,                 // user.name을 변수 userName에 대입
-  level = 1,                      // user.level이 없으므로 1을 대입
-  address: { city },              // user.address.city를 변수 city에 대입
-  tags: [firstTag, ...otherTags], // 첫 원소와 나머지 원소를 나누어 대입
+  name: userName,     // user.name을 변수 userName에 대입
+  level = 1,          // user.level이 없으므로 1을 대입
+  address: { city },  // user.address.city를 변수 city에 대입
+  // 첫 원소와 나머지 원소를 나누어 대입
+  tags: [firstTag, ...otherTags],
 } = user;
 
 console.log(userName, level, city);
@@ -72,7 +73,8 @@ console.log(firstTag, otherTags);
 const response = { address: null };
 
 try {
-  const { address: { city } = {} } = response;     // null이므로 = {}가 쓰이지 않는다
+  // null이므로 = {}가 쓰이지 않는다
+  const { address: { city } = {} } = response;
   console.log(city);
 } catch (error) {
   console.log(error.name);
@@ -165,8 +167,8 @@ let [left, right] = ["가", "나"];
 console.log(left, right);
 
 const options = { retry: 0 };
-options.retry ??= 3;                    // 0은 값이 있는 것이므로 그대로다
-options.timeout ??= 5000;               // 없는 속성이므로 5000을 대입한다
+options.retry ??= 3;       // 0은 값이 있는 것이므로 그대로다
+options.timeout ??= 5000;  // 없는 속성이므로 5000을 대입한다
 console.log(options);
 \`\`\`
 

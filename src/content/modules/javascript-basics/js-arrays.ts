@@ -18,17 +18,19 @@ export default defineLesson({
 배열에는 원소를 추가하거나 찾는 함수가 속해 있다. 이렇게 어떤 값에 속한 함수를 **메서드(method)**라 하며, \`배열.메서드(인자)\`로 호출한다. 아래 코드의 \`at\`, \`push\`, \`includes\`, \`indexOf\`가 메서드다. 주석의 설명과 출력을 한 줄씩 비교한다.
 
 \`\`\`js-run
-const tags = ["웹", "디자인", "보안"];   // 대괄호 안에 값을 쉼표로 구분해 만든다
-console.log(tags[0]);                  // 인덱스 0의 원소, 곧 첫 원소
-console.log(tags.length);              // 원소의 개수. 메서드가 아니므로 괄호가 없다
-console.log(tags.at(-1));              // 뒤에서 첫 번째 원소, 곧 마지막 원소
-console.log(tags[3]);                  // 없는 원소를 읽으면 오류가 아니라 undefined
+// 대괄호 안에 값을 쉼표로 구분해 만든다
+const tags = ["웹", "디자인", "보안"];
+console.log(tags[0]);      // 인덱스 0의 원소, 곧 첫 원소
+console.log(tags.length);  // 원소의 개수. 메서드가 아니므로 괄호가 없다
+console.log(tags.at(-1));  // 뒤에서 첫 번째 원소, 곧 마지막 원소
+console.log(tags[3]);      // 없는 원소를 읽으면 오류가 아니라 undefined
 
-tags.push("서버");                      // 배열의 끝에 값을 추가한다
+tags.push("서버");  // 배열의 끝에 값을 추가한다
 console.log(tags);
-console.log(tags.includes("서버"));     // 같은 값이 있으면 true, 없으면 false
-console.log(tags.indexOf("서버"));      // 같은 값이 처음 나오는 인덱스
-console.log(tags.indexOf("게임"));      // 같은 값이 없으면 -1
+// 같은 값이 있으면 true, 없으면 false
+console.log(tags.includes("서버"));
+console.log(tags.indexOf("서버"));  // 같은 값이 처음 나오는 인덱스
+console.log(tags.indexOf("게임"));  // 같은 값이 없으면 -1
 \`\`\`
 
 \`\`\`output
@@ -118,9 +120,9 @@ console.log(total);
 수의 크기로 정렬하려면 **비교 함수(compare function)**를 전달한다. 비교 함수는 두 원소 \`a\`, \`b\`를 전달받아 순서를 수로 반환하는 함수다. 음수이면 \`a\`가 앞에, 양수이면 \`a\`가 뒤에 놓이고, 0이면 원래 순서를 유지한다. \`a\`가 9, \`b\`가 10이면 \`a - b\`는 -1이므로 9가 앞이다.
 
 \`\`\`js-run
-console.log([10, 9, 1].toSorted());                  // 문자열로 비교한다
-console.log([10, 9, 1].toSorted((a, b) => a - b));   // 작은 수부터
-console.log([10, 9, 1].toSorted((a, b) => b - a));   // 큰 수부터
+console.log([10, 9, 1].toSorted());                 // 문자열로 비교한다
+console.log([10, 9, 1].toSorted((a, b) => a - b));  // 작은 수부터
+console.log([10, 9, 1].toSorted((a, b) => b - a));  // 큰 수부터
 console.log(["나비", "가위", "다리"].toSorted((a, b) => a.localeCompare(b, "ko")));
 \`\`\`
 
@@ -145,7 +147,8 @@ const top = scores
   .map((s) => \`\${s}점\`);        // ["95점", "88점", "72점"]
 
 console.log(top);
-console.log(top.join(", "));    // 원소 사이에 ", "를 넣어 문자열 하나로 만든다
+// 원소 사이에 ", "를 넣어 문자열 하나로 만든다
+console.log(top.join(", "));
 \`\`\`
 
 \`\`\`output
@@ -171,14 +174,15 @@ console.log(top.join(", "));    // 원소 사이에 ", "를 넣어 문자열 하
 
 \`\`\`js-run
 const list = [3, 1, 2];
-console.log([...list, 9]);                     // 원소 3, 1, 2를 펼치고 9를 추가한 새 배열
-console.log(list.slice(0, 2));                 // 인덱스 0부터 2 바로 앞까지 복사한 새 배열
-console.log(list.toSorted((a, b) => a - b));   // 정렬한 새 배열
-console.log(list);                             // 원본은 그대로다
+console.log([...list, 9]);  // 원소 3, 1, 2를 펼치고 9를 추가한 새 배열
+// 인덱스 0부터 2 바로 앞까지 복사한 새 배열
+console.log(list.slice(0, 2));
+console.log(list.toSorted((a, b) => a - b));  // 정렬한 새 배열
+console.log(list);                            // 원본은 그대로다
 
-const sorted = list.sort((a, b) => a - b);     // 원본을 정렬한다
-console.log(list);                             // 원본의 순서가 바뀌었다
-console.log(sorted === list);                  // 두 변수가 같은 배열이면 true
+const sorted = list.sort((a, b) => a - b);  // 원본을 정렬한다
+console.log(list);  // 원본의 순서가 바뀌었다
+console.log(sorted === list);  // 두 변수가 같은 배열이면 true
 \`\`\`
 
 \`\`\`output

@@ -45,12 +45,14 @@ DMA가 없으면 CPU가 장치의 레지스터에서 데이터를 조금씩 읽�
 다음 코드는 4 KiB를 1,000번 읽는 시간을 두 경우로 나누어 계산한다. \`scattered\`는 데이터가 디스크 곳곳에 흩어진 경우, \`together\`는 한곳에 이어진 경우다. \`60_000\`은 60000과 같은 수이고, \`:.2f\`는 소수점 아래 두 자리까지 출력하라는 뜻이다.
 
 \`\`\`python
-SEEK, RPM, RATE = 8.0, 7200, 200                 # 탐색 ms, 분당 회전수, 초당 MB
-rotation = 60_000 / RPM / 2                      # 반 바퀴 도는 시간(ms)
-transfer = 4096 / (RATE * 1_000_000) * 1000      # 4 KiB를 읽는 시간(ms)
+SEEK, RPM, RATE = 8.0, 7200, 200  # 탐색 ms, 분당 회전수, 초당 MB
+rotation = 60_000 / RPM / 2  # 반 바퀴 도는 시간(ms)
+transfer = 4096 / (RATE * 1_000_000) * 1000  # 4 KiB를 읽는 시간(ms)
 
-scattered = 1000 * (SEEK + rotation + transfer)  # 흩어진 4 KiB를 1,000번
-together = SEEK + rotation + 1000 * transfer     # 이어진 4 KiB를 1,000번
+# 흩어진 4 KiB를 1,000번
+scattered = 1000 * (SEEK + rotation + transfer)
+# 이어진 4 KiB를 1,000번
+together = SEEK + rotation + 1000 * transfer
 print(f"흩어진 위치: {scattered / 1000:.2f}초")
 print(f"이어진 위치: {together / 1000:.2f}초")
 \`\`\`

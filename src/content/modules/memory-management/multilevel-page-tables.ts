@@ -82,8 +82,9 @@ CPU에서 주소를 변환하는 장치인 MMU는 다음 순서로 물리 주소
 
 \`\`\`python
 def split(va):
-    offset = va & 0xFFF                                    # 아래 12비트
-    indexes = [(va >> shift) & 0x1FF for shift in (39, 30, 21, 12)]   # 9비트씩 네 개
+    offset = va & 0xFFF  # 아래 12비트
+    # 9비트씩 네 개
+    indexes = [(va >> shift) & 0x1FF for shift in (39, 30, 21, 12)]
     return indexes, offset
 
 for name, va in [("코드", 0x555555555189), ("힙", 0x5555555592A0), ("스택", 0x7FFFFFFFB75C)]:

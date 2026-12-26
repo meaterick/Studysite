@@ -43,11 +43,11 @@ C 언어로 작성한 코드에서 각 줄이 어느 영역을 사용하는지 �
 \`\`\`c
 int count = 3;                   // 데이터: 전역 변수
 
-int main(void) {                 // 코드: main의 명령
-    int total = 0;               // 스택: 지역 변수
-    char *p = malloc(100);       // 힙: 실행 중에 할당받은 100바이트
-    free(p);                     // 할당받은 힙 메모리를 해제한다
-    return total;                // 함수가 끝나면 total의 공간도 없어진다
+int main(void) {            // 코드: main의 명령
+    int total = 0;          // 스택: 지역 변수
+    char *p = malloc(100);  // 힙: 실행 중에 할당받은 100바이트
+    free(p);                // 할당받은 힙 메모리를 해제한다
+    return total;           // 함수가 끝나면 total의 공간도 없어진다
 }
 \`\`\`
 
@@ -138,7 +138,8 @@ log_b = [(0, "준비"), (3, "실행"), (8, "종료")]
 
 def time_in_states(log):
     total = {}
-    for (start, state), (end, _) in zip(log, log[1:]):   # 이웃한 두 기록을 짝짓는다
+    # 이웃한 두 기록을 짝짓는다
+    for (start, state), (end, _) in zip(log, log[1:]):
         total[state] = total.get(state, 0) + (end - start)
     return total
 

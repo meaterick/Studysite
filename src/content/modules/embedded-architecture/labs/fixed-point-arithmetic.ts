@@ -133,7 +133,8 @@ Q8.8은 실제 값에 256을 곱한 정수를 저장합니다. 1.0은 256이고,
 #include <stdio.h>
 
 int16_t sat16(int32_t x) {
-    // TODO: x가 INT16_MAX보다 크면 INT16_MAX를, INT16_MIN보다 작으면 INT16_MIN을 반환합니다.
+    // TODO: x가 INT16_MAX보다 크면 INT16_MAX를, INT16_MIN보다 작으면
+    // INT16_MIN을 반환합니다.
     return (int16_t)x;
 }
 
@@ -143,21 +144,26 @@ int16_t q8_add(int16_t a, int16_t b) {
 }
 
 int16_t q8_mul(int16_t a, int16_t b) {
-    // TODO: 두 값을 32비트로 곱하고 128을 더합니다. 오른쪽으로 8비트 시프트한 뒤 sat16으로 포화시켜 반환합니다.
+    // TODO: 두 값을 32비트로 곱하고 128을 더합니다. 오른쪽으로 8비트
+    // 시프트한 뒤 sat16으로 포화시켜 반환합니다.
     return 0;
 }
 
 int16_t p_control(int16_t target, int16_t measured, int16_t kp) {
-    // TODO: 오차 target - measured를 32비트로 계산해 sat16으로 포화시킨 뒤, q8_mul로 kp를 곱해 반환합니다.
+    // TODO: 오차 target - measured를 32비트로 계산해 sat16으로 포화시킨
+    // 뒤, q8_mul로 kp를 곱해 반환합니다.
     return 0;
 }
 
 int main(void) {
-    int16_t a = 832, b = -640;                           // 실제 값 3.25, -2.5
-    printf("합 %d (192)\n", q8_add(a, b));               // 3.25 + (-2.5) = 0.75
-    printf("곱 %d (-2080)\n", q8_mul(a, b));             // 3.25 * (-2.5) = -8.125
-    printf("포화 %d (32767)\n", q8_add(25600, 12800));   // 100 + 50 = 150, 범위를 벗어남
-    printf("조작량 %d (640)\n", p_control(5120, 4864, 640));  // (20 - 19) * 2.5 = 2.5
+    int16_t a = 832, b = -640;              // 실제 값 3.25, -2.5
+    printf("합 %d (192)\n", q8_add(a, b));  // 3.25 + (-2.5) = 0.75
+    // 3.25 * (-2.5) = -8.125
+    printf("곱 %d (-2080)\n", q8_mul(a, b));
+    // 100 + 50 = 150, 범위를 벗어남
+    printf("포화 %d (32767)\n", q8_add(25600, 12800));
+    // (20 - 19) * 2.5 = 2.5
+    printf("조작량 %d (640)\n", p_control(5120, 4864, 640));
     return 0;
 }
 `,
@@ -236,11 +242,12 @@ int16_t p_control(int16_t target, int16_t measured, int16_t kp) {
 }
 
 int main(void) {
-    int16_t a = 832, b = -640;                           // 3.25, -2.5
-    printf("합 %d (192)\n", q8_add(a, b));               // 0.75
-    printf("곱 %d (-2080)\n", q8_mul(a, b));             // -8.125
-    printf("포화 %d (32767)\n", q8_add(25600, 12800));   // 100 + 50
-    printf("조작량 %d (640)\n", p_control(5120, 4864, 640));  // (20 - 19) * 2.5
+    int16_t a = 832, b = -640;                         // 3.25, -2.5
+    printf("합 %d (192)\n", q8_add(a, b));              // 0.75
+    printf("곱 %d (-2080)\n", q8_mul(a, b));            // -8.125
+    printf("포화 %d (32767)\n", q8_add(25600, 12800));  // 100 + 50
+    // (20 - 19) * 2.5
+    printf("조작량 %d (640)\n", p_control(5120, 4864, 640));
     return 0;
 }
 `,

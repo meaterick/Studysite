@@ -52,8 +52,8 @@ int main(void) {
     cart[0] = make_item("milk", 2500, 3);
     cart[1] = make_item("bread", 3200, 1);
     apply_discount(&cart[1], 10);
-    printf("%s %d원\n", cart[1].name, cart[1].price);    // bread 2880원
-    printf("합계 %d원\n", cart_total(cart, 2));           // 합계 10380원
+    printf("%s %d원\n", cart[1].name, cart[1].price);  // bread 2880원
+    printf("합계 %d원\n", cart_total(cart, 2));         // 합계 10380원
     return 0;
 }
 `,
@@ -128,8 +128,8 @@ int main(void) {
     cart[0] = make_item("milk", 2500, 3);
     cart[1] = make_item("bread", 3200, 1);
     apply_discount(&cart[1], 10);
-    printf("%s %d원\n", cart[1].name, cart[1].price);    // bread 2880원
-    printf("합계 %d원\n", cart_total(cart, 2));           // 합계 10380원
+    printf("%s %d원\n", cart[1].name, cart[1].price);  // bread 2880원
+    printf("합계 %d원\n", cart_total(cart, 2));         // 합계 10380원
     return 0;
 }
 `,
@@ -191,7 +191,7 @@ int main(void) {
     printf("%s\n", best == NULL ? "없음" : best->name);      // sora
     Runner *jun = find_runner(list, 3, "jun");
     if (jun != NULL) {
-        jun->finished = true;                                 // 배열에 저장된 jun의 완주 여부를 바꾼다
+        jun->finished = true;  // 배열에 저장된 jun의 완주 여부를 바꾼다
     }
     best = fastest(list, 3);
     printf("%s\n", best == NULL ? "없음" : best->name);      // jun
@@ -268,7 +268,7 @@ int main(void) {
     printf("%s\n", best == NULL ? "없음" : best->name);      // sora
     Runner *jun = find_runner(list, 3, "jun");
     if (jun != NULL) {
-        jun->finished = true;                                 // 배열에 저장된 jun의 완주 여부를 바꾼다
+        jun->finished = true;  // 배열에 저장된 jun의 완주 여부를 바꾼다
     }
     best = fastest(list, 3);
     printf("%s\n", best == NULL ? "없음" : best->name);      // jun

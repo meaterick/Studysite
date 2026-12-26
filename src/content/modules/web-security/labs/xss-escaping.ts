@@ -46,8 +46,10 @@ function escapeHtml(value) {
   return String(value);
 }
 
-// strings는 \${} 바깥에 작성한 문자열의 배열, values는 \${} 안에 든 값의 배열입니다.
-// html\`<p>\${a}와 \${b}</p>\`이면 strings는 ["<p>", "와 ", "</p>"], values는 [a, b]입니다.
+// strings는 \${} 바깥에 작성한 문자열의 배열, values는 \${}
+// 안에 든 값의 배열입니다.
+// html\`<p>\${a}와 \${b}</p>\`이면 strings는 ["<p>", "와 ", "</p>"],
+// values는 [a, b]입니다.
 function html(strings, ...values) {
   // TODO: 문자열과 값을 번갈아 이어 붙입니다. 값은 규칙에 따라 처리합니다.
   return new Html(strings.join(""));
@@ -158,7 +160,8 @@ const comments = [
 ];
 
 function showComment({ name, site, text }) {
-  // TODO: HTML 문자열을 이어 붙이지 않고 요소를 만들어 추가합니다. 주소(site)도 확인합니다.
+  // TODO: HTML 문자열을 이어 붙이지 않고 요소를 만들어 추가합니다.
+  // 주소(site)도 확인합니다.
   document.querySelector("#comments").insertAdjacentHTML(
     "beforeend",
     \`<li><strong><a href="\${site}">\${name}</a></strong><p>\${text}</p></li>\`,

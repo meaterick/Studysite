@@ -156,7 +156,7 @@ int main(void) {
     printf("반으로 %d번\n", steps);
 
     int value = 0, digits = 0;
-    do {                                // 먼저 한 번 실행하고 조건을 본다
+    do {  // 먼저 한 번 실행하고 조건을 본다
         value = value / 10;
         digits++;
     } while (value > 0);

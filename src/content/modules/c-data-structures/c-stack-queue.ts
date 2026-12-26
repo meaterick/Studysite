@@ -138,15 +138,16 @@ int main(void) {
 
 typedef struct {
     int data[MAX];
-    int head;                                        // 가장 먼저 추가한 값의 위치
-    int count;                                       // 저장된 값의 개수
+    int head;   // 가장 먼저 추가한 값의 위치
+    int count;  // 저장된 값의 개수
 } Queue;
 
 bool enqueue(Queue *q, int value) {
     if (q->count == MAX) {
         return false;
     }
-    q->data[(q->head + q->count) % MAX] = value;     // 마지막 값의 다음 위치
+    // 마지막 값의 다음 위치
+    q->data[(q->head + q->count) % MAX] = value;
     q->count++;
     return true;
 }

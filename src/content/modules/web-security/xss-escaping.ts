@@ -34,8 +34,10 @@ export default defineLesson({
   // 다른 사용자가 댓글 입력 칸에 입력한 문자열
   const comment = '<img src="없는그림" onerror="document.body.style.background = \'mistyrose\'">안녕하세요';
 
-  document.querySelector("#danger").innerHTML = comment;     // HTML로 해석한다
-  document.querySelector("#safe").textContent = comment;     // 텍스트로 넣는다
+  // HTML로 해석한다
+  document.querySelector("#danger").innerHTML = comment;
+  // 텍스트로 넣는다
+  document.querySelector("#safe").textContent = comment;
 
   console.log(document.querySelector("#danger").children.length);
   console.log(document.querySelector("#safe").children.length);

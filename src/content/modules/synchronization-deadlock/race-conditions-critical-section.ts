@@ -29,7 +29,8 @@ void *add(void *arg) {
         counter++;
     return NULL;
 }
-// main에서 add를 실행하는 스레드 두 개를 만들고, 끝나기를 기다린 뒤 counter를 출력한다
+// main에서 add를 실행하는 스레드 두 개를 만들고, 끝나기를
+// 기다린 뒤 counter를 출력한다
 \`\`\`
 
 올바른 결과는 2,000,000이다. 코어가 4개인 리눅스 컴퓨터에서 세 번 실행한 결과는 다음과 같다.
@@ -91,22 +92,23 @@ mov  %rax, counter      레지스터의 값을 메모리에 쓴다
 \`\`\`python
 from itertools import combinations
 
-def run(order):                              # order 예: "AABBAB"
-    counter = 0                              # 메모리의 counter
-    register = {}                            # 스레드별 레지스터의 값
-    step = {"A": 0, "B": 0}                  # 스레드별로 끝낸 단계의 수
+def run(order):                      # order 예: "AABBAB"
+    counter = 0                      # 메모리의 counter
+    register = {}                    # 스레드별 레지스터의 값
+    step = {"A": 0, "B": 0}          # 스레드별로 끝낸 단계의 수
     for who in order:
         if step[who] == 0:
-            register[who] = counter          # 읽기
+            register[who] = counter  # 읽기
         elif step[who] == 1:
-            register[who] += 1               # 더하기
+            register[who] += 1       # 더하기
         else:
-            counter = register[who]          # 쓰기
+            counter = register[who]  # 쓰기
         step[who] += 1
     return counter
 
 results = {}
-for spots in combinations(range(6), 3):      # 여섯 자리 가운데 A가 실행할 세 자리
+# 여섯 자리 가운데 A가 실행할 세 자리
+for spots in combinations(range(6), 3):
     order = "".join("A" if i in spots else "B" for i in range(6))
     results.setdefault(run(order), []).append(order)
 for value, orders in sorted(results.items()):

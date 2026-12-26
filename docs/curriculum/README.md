@@ -147,7 +147,7 @@
 | [OS-2 프로세스와 스레드](OS-2-processes-threads.md) | 3 | 1 | 0 | 120분 | — |
 | [OS-3 CPU 스케줄링](OS-3-cpu-scheduling.md) | 3 | 0 | 1 | 135분 | — |
 | [OS-4 동기화와 교착 상태](OS-4-synchronization-deadlock.md) | 4 | 1 | 0 | 160분 | — |
-| [OS-5 메모리 관리](OS-5-memory-management.md) | 4 | 0 | 1 | 160분 | — |
+| [OS-5 메모리 관리](OS-5-memory-management.md) | 4 | 0 | 1 | 165분 | — |
 | [OS-6 파일 시스템과 저장 장치](OS-6-storage-file-systems.md) | 4 | 0 | 1 | 170분 | 미니 운영체제 시뮬레이터 |
 
 ### 트랙 HC. HTML·CSS
@@ -167,7 +167,7 @@ JavaScript는 모든 웹 브라우저가 실행할 수 있는 프로그래밍 �
 
 | 모듈 | 핵심 | 보충 | 심화 | 핵심 레슨 시간 | 과제 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [JS-1 JavaScript 기초](JS-1-javascript-basics.md) | 6 | 1 | 1 | 285분 | — |
+| [JS-1 JavaScript 기초](JS-1-javascript-basics.md) | 6 | 1 | 1 | 290분 | — |
 | [JS-2 자료 다루기](JS-2-javascript-data.md) | 6 | 0 | 0 | 290분 | — |
 | [JS-3 함수와 알고리즘](JS-3-javascript-patterns.md) | 4 | 1 | 1 | 200분 | 마크다운 변환기 |
 

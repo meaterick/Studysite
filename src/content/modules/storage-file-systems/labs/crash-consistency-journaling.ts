@@ -33,7 +33,8 @@ def recover(disk, journal):
     result, pending = dict(disk), {}
     for record in journal:
         kind, number = record[0], record[1]
-        # TODO: write의 내용은 번호별로 pending에 저장하고, commit이면 그 번호의 내용을 result에 반영합니다.
+        # TODO: write의 내용은 번호별로 pending에 저장하고,
+        # commit이면 그 번호의 내용을 result에 반영합니다.
     return result
 
 def lost(journal):
@@ -162,7 +163,8 @@ class CrashFS:
         self.disk[new], self.cache[new] = self.disk.pop(old), self.cache.pop(old)
 
 def safe_save(fs, name, text):
-    # TODO: 지금은 write 직후에 전원이 꺼지면 빈 파일이 남습니다. 임시 파일을 사용하도록 고칩니다.
+    # TODO: 지금은 write 직후에 전원이 꺼지면 빈 파일이 남습니다.
+    # 임시 파일을 사용하도록 고칩니다.
     fs.write(name, text)
     fs.fsync(name)
 

@@ -38,7 +38,8 @@ export default defineExercises([
 #include <stdio.h>
 
 bool safe_add(int a, int b, int *out) {
-    // TODO: 더하기 전에 범위를 확인합니다. b가 양수일 때와 음수일 때의 조건이 다릅니다.
+    // TODO: 더하기 전에 범위를 확인합니다. b가 양수일 때와
+    // 음수일 때의 조건이 다릅니다.
     return false;
 }
 
@@ -189,7 +190,8 @@ int main(void) {
     starter: c`
 #include <stdio.h>
 
-// TODO: 실행해서 프로그램이 멈춘 줄과 안내문을 확인하고, 네 함수를 하나씩 고칩니다.
+// TODO: 실행해서 프로그램이 멈춘 줄과 안내문을 확인하고,
+// 네 함수를 하나씩 고칩니다.
 int middle(int low, int high) {
     return (low + high) / 2;
 }
@@ -218,11 +220,12 @@ char first_digit(const char *s) {
 
 int main(void) {
     int a[] = {4, 7, 10};
-    printf("%d\n", middle(2, 9));                        // 5
-    printf("%d\n", middle(2000000000, 2100000000));      // 2050000000
-    printf("%u %u\n", bit(3), bit(40));                  // 8 0
-    printf("%d\n", count_even(a, 3));                    // 2
-    printf("%c%c\n", first_digit("room 42"), first_digit("none"));    // 4?
+    printf("%d\n", middle(2, 9));                    // 5
+    printf("%d\n", middle(2000000000, 2100000000));  // 2050000000
+    printf("%u %u\n", bit(3), bit(40));              // 8 0
+    printf("%d\n", count_even(a, 3));                // 2
+    // 출력: 4?
+    printf("%c%c\n", first_digit("room 42"), first_digit("none"));
     return 0;
 }
 `,
@@ -297,11 +300,12 @@ char first_digit(const char *s) {
 
 int main(void) {
     int a[] = {4, 7, 10};
-    printf("%d\n", middle(2, 9));                        // 5
-    printf("%d\n", middle(2000000000, 2100000000));      // 2050000000
-    printf("%u %u\n", bit(3), bit(40));                  // 8 0
-    printf("%d\n", count_even(a, 3));                    // 2
-    printf("%c%c\n", first_digit("room 42"), first_digit("none"));    // 4?
+    printf("%d\n", middle(2, 9));                    // 5
+    printf("%d\n", middle(2000000000, 2100000000));  // 2050000000
+    printf("%u %u\n", bit(3), bit(40));              // 8 0
+    printf("%d\n", count_even(a, 3));                // 2
+    // 출력: 4?
+    printf("%c%c\n", first_digit("room 42"), first_digit("none"));
     return 0;
 }
 `,

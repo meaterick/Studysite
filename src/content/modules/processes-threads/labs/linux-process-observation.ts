@@ -46,7 +46,8 @@ SAMPLE = """  PID  PPID STAT COMMAND
 """
 
 def parse_ps(text):
-    # TODO: 줄마다 열 이름과 값을 짝지은 딕셔너리를 만들어 리스트에 추가합니다.
+    # TODO: 줄마다 열 이름과 값을 짝지은 딕셔너리를
+    # 만들어 리스트에 추가합니다.
     return []
 
 def zombie_parents(rows):

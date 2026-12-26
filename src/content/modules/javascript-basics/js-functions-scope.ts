@@ -55,8 +55,9 @@ function withTax(price, rate = 0.1) {
   return price + price * rate;
 }
 
-console.log(withTax(1000));      // rate에 전달한 값이 없으므로 0.1을 사용한다
-console.log(withTax(1000, 0));   // 0을 전달했으므로 0을 사용한다
+// rate에 전달한 값이 없으므로 0.1을 사용한다
+console.log(withTax(1000));
+console.log(withTax(1000, 0));  // 0을 전달했으므로 0을 사용한다
 \`\`\`
 
 \`\`\`output
@@ -95,9 +96,11 @@ undefined
 \`\`\`js
 function double1(x) { return x * 2; }
 
-const double2 = (x) => { return x * 2; };   // 중괄호를 쓰면 return도 작성한다
+// 중괄호를 쓰면 return도 작성한다
+const double2 = (x) => { return x * 2; };
 
-const double3 = (x) => x * 2;               // 중괄호가 없으면 => 뒤의 계산 결과를 반환한다
+// 중괄호가 없으면 => 뒤의 계산 결과를 반환한다
+const double3 = (x) => x * 2;
 \`\`\`
 
 화살표 함수는 보통 \`const\`로 선언한 변수에 저장하고, 그 변수의 이름으로 호출한다. \`double3(5)\`는 10이다. 매개변수가 없으면 \`() => 결과\`처럼 빈 괄호를 작성한다.
@@ -121,8 +124,9 @@ function repeat(times, action) {
 
 const printTurn = (n) => console.log(n, "번째");
 
-repeat(2, printTurn);                     // 변수에 저장한 함수를 전달한다
-repeat(2, (n) => console.log(n * 100));   // 그 자리에서 만든 함수를 전달한다
+repeat(2, printTurn);  // 변수에 저장한 함수를 전달한다
+// 그 자리에서 만든 함수를 전달한다
+repeat(2, (n) => console.log(n * 100));
 \`\`\`
 
 \`\`\`output
@@ -166,7 +170,8 @@ function checkout(total) {
     const message = "무료 배송";
     console.log(message, total);
   } else {
-    console.log("배송비", shipping);   // 함수 바깥에서 선언한 변수를 사용한다
+    // 함수 바깥에서 선언한 변수를 사용한다
+    console.log("배송비", shipping);
   }
 }
 

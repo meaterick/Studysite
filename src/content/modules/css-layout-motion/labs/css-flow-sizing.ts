@@ -110,7 +110,8 @@ test("배지: 텍스트가 길어도 넘치지 않는다", async () => {
 **결과의 예**: 화면의 높이가 \`600px\`이고 머리말과 꼬리말이 \`48px\`씩이면, 내용이 짧을 때 \`main\`의 높이는 \`504px\`입니다.
 `,
     starter: css`
-/* TODO: body가 화면의 높이를 채우고, 남는 높이를 main이 차지하게 합니다. */
+/* TODO: body가 화면의 높이를 채우고, 남는 높이를
+   main이 차지하게 합니다. */
 body { font: 16px/24px sans-serif; height: 100%; }
 
 header, footer { padding: 12px 16px; background: whitesmoke; }

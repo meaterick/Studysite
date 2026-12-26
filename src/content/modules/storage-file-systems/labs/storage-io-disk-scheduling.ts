@@ -32,20 +32,24 @@ export default defineExercises([
 `,
     starter: py`
 def access_ms(seek_ms, rpm, size, mb_per_s):
-    # TODO: 평균 회전 지연(반 바퀴)과 전송 시간을 ms로 계산해 seek_ms에 더합니다.
+    # TODO: 평균 회전 지연(반 바퀴)과 전송 시간을 ms로
+    # 계산해 seek_ms에 더합니다.
     return seek_ms
 
 def movement(head, order):
-    # TODO: 지금 위치에서 다음 요청까지의 거리를 더하고, 지금 위치를 그 요청으로 바꿉니다.
+    # TODO: 지금 위치에서 다음 요청까지의 거리를 더하고,
+    # 지금 위치를 그 요청으로 바꿉니다.
     return 0
 
 def c_look(requests, head):
-    # TODO: head 이상인 요청과 head보다 작은 요청으로 나누고, 각각 정렬해 이어 붙입니다.
+    # TODO: head 이상인 요청과 head보다 작은 요청으로 나누고,
+    # 각각 정렬해 이어 붙입니다.
     return list(requests)
 
 def sstf(requests, head):
     left, order = list(requests), []
-    # TODO: left가 빌 때까지, 가장 가까운 요청을 left에서 제거해 order에 추가합니다.
+    # TODO: left가 빌 때까지, 가장 가까운 요청을 left에서
+    # 제거해 order에 추가합니다.
     return order
 
 queue = [98, 183, 37, 122, 14, 124, 65, 67]

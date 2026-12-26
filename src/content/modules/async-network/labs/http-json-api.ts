@@ -39,12 +39,14 @@ export default defineExercises([
 `,
     starter: js`
 async function request(method, path, data) {
-  // TODO: 메서드와 본문을 지정해 요청을 보냅니다. 실패하면 오류를 던지고, 성공하면 본문을 읽어 반환합니다.
+  // TODO: 메서드와 본문을 지정해 요청을 보냅니다. 실패하면 오류를 던지고,
+  // 성공하면 본문을 읽어 반환합니다.
   const response = await fetch(path);
   return response.json();
 }
 
-// TODO: 전달받은 done과 title을 주소나 본문에 넣어 request를 호출합니다. 지금은 빠져 있습니다.
+// TODO: 전달받은 done과 title을 주소나 본문에 넣어 request를 호출합니다.
+// 지금은 빠져 있습니다.
 const listTodos = (done) => request("GET", "/api/todos");
 const addTodo = (title) => request("POST", "/api/todos");
 const setDone = (id, done) => request("PATCH", \`/api/todos/\${id}\`);
@@ -144,7 +146,8 @@ console.log(await listTodos());
 `,
     starter: js`
 function toUrl({ q, page, tags }) {
-  // TODO: URLSearchParams에 값을 추가해 쿼리 문자열을 만듭니다. 직접 이어 붙이면 &가 들어 있는 값을 잘못 읽게 됩니다.
+  // TODO: URLSearchParams에 값을 추가해 쿼리 문자열을 만듭니다.
+  // 직접 이어 붙이면 &가 들어 있는 값을 잘못 읽게 됩니다.
   return \`/products?q=\${q}&page=\${page}\`;
 }
 

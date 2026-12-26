@@ -75,7 +75,7 @@ class Timer {
 
   tick(by = 1) {
     this.#seconds += by;
-    return this;                      // 같은 객체를 반환해 메서드를 이어서 호출하게 한다
+    return this;  // 같은 객체를 반환해 메서드를 이어서 호출하게 한다
   }
 
   get text() {                        // study.text로 읽으면 실행된다
@@ -129,15 +129,16 @@ class Animal {
 }
 class Cat extends Animal {
   constructor(name) {
-    super();                          // 상위 클래스의 생성자를 먼저 호출한다
+    super();                 // 상위 클래스의 생성자를 먼저 호출한다
     this.name = name;
   }
-  sound() { return "야옹"; }           // 상위 클래스의 sound 대신 실행된다
+  sound() { return "야옹"; }  // 상위 클래스의 sound 대신 실행된다
 }
 
 const nabi = new Cat("나비");
 console.log(nabi.speak());
-console.log(nabi.speak === new Cat("봄이").speak);          // 두 객체의 speak가 같은 함수인가?
+// 두 객체의 speak가 같은 함수인가?
+console.log(nabi.speak === new Cat("봄이").speak);
 console.log(nabi instanceof Animal, Object.hasOwn(nabi, "speak"));
 \`\`\`
 

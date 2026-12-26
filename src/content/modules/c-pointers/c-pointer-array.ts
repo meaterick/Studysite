@@ -41,10 +41,10 @@ export default defineLesson({
 
 int main(void) {
     int a[4] = {10, 20, 30, 40};
-    int *p = a;                               // p에 a[0]의 주소를 저장한다
-    printf("%d %d\n", *p, *(p + 2));          // a[0]과 a[2]의 값
-    printf("%d %d\n", p[1], a[1]);            // 둘 다 a[1]의 값
-    p++;                                      // p에 a[1]의 주소를 저장한다
+    int *p = a;                       // p에 a[0]의 주소를 저장한다
+    printf("%d %d\n", *p, *(p + 2));  // a[0]과 a[2]의 값
+    printf("%d %d\n", p[1], a[1]);    // 둘 다 a[1]의 값
+    p++;                              // p에 a[1]의 주소를 저장한다
     printf("%d, a[0]보다 원소 %d개 뒤\n", *p, (int)(p - a));
     return 0;
 }
@@ -87,7 +87,7 @@ int main(void) {
 int main(void) {
     int a[4] = {10, 20, 30, 40};
     int sum = 0;
-    const int *end = a + 4;                   // 마지막 원소의 다음 위치
+    const int *end = a + 4;  // 마지막 원소의 다음 위치
     for (const int *p = a; p < end; p++) {
         sum += *p;
     }
@@ -134,9 +134,9 @@ int main(void) {
     char mail[] = "mina@example.com";
     char *at = strchr(mail, '@');
     if (at != NULL) {
-        printf("%s\n", at + 1);                         // @ 다음 문자부터 출력한다
+        printf("%s\n", at + 1);  // @ 다음 문자부터 출력한다
         printf("@ 앞의 문자 수: %d\n", (int)(at - mail));
-        *at = '\0';                                     // @를 널 문자로 바꾼다
+        *at = '\0';              // @를 널 문자로 바꾼다
         printf("%s\n", mail);
     }
     return 0;

@@ -52,13 +52,13 @@ export default defineLesson({
 \`\`\`c
 int x = 10;
 pid_t pid = fork();
-if (pid == 0) {                       // 자식: fork()가 0을 반환했다
+if (pid == 0) {            // 자식: fork()가 0을 반환했다
     x += 5;
     printf("자식: fork()=%d, x=%d\n", pid, x);
-    return 7;                         // 종료 코드 7을 남기고 끝난다
+    return 7;              // 종료 코드 7을 남기고 끝난다
 }
-int status;                           // 부모: fork()가 자식의 PID를 반환했다
-waitpid(pid, &status, 0);             // 자식이 끝날 때까지 기다린다
+int status;                // 부모: fork()가 자식의 PID를 반환했다
+waitpid(pid, &status, 0);  // 자식이 끝날 때까지 기다린다
 printf("부모: 자식의 종료 코드=%d, x=%d\n", WEXITSTATUS(status), x);
 \`\`\`
 
@@ -101,9 +101,9 @@ printf("부모: 자식의 종료 코드=%d, x=%d\n", WEXITSTATUS(status), x);
 \`\`\`python
 def count(remaining):
     if remaining == 0:
-        return 1                       # 호출할 fork가 없으면 자신 하나뿐이다
-    parent = count(remaining - 1)      # 부모가 이어서 실행해 생기는 수
-    child = count(remaining - 1)       # 자식이 이어서 실행해 생기는 수
+        return 1                   # 호출할 fork가 없으면 자신 하나뿐이다
+    parent = count(remaining - 1)  # 부모가 이어서 실행해 생기는 수
+    child = count(remaining - 1)   # 자식이 이어서 실행해 생기는 수
     return parent + child
 
 for n in range(5):
@@ -134,14 +134,14 @@ fork 4번 -> 프로세스 16개
 
 \`\`\`c
 pid_t pid = fork();
-if (pid == 0) {                        // 자식만 실행한다
+if (pid == 0) {                // 자식만 실행한다
     int fd = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    dup2(fd, 1);                       // 1번이 out.txt를 가리키게 한다
-    close(fd);                         // 더 쓰지 않는 번호를 닫는다
-    execlp("ls", "ls", NULL);          // 성공하면 반환되지 않는다
-    _exit(127);                        // exec가 실패했을 때만 실행된다
+    dup2(fd, 1);               // 1번이 out.txt를 가리키게 한다
+    close(fd);                 // 더 쓰지 않는 번호를 닫는다
+    execlp("ls", "ls", NULL);  // 성공하면 반환되지 않는다
+    _exit(127);                // exec가 실패했을 때만 실행된다
 }
-waitpid(pid, NULL, 0);                 // 부모는 자식이 끝날 때까지 기다린다
+waitpid(pid, NULL, 0);         // 부모는 자식이 끝날 때까지 기다린다
 \`\`\`
 
 - \`open\`의 둘째 인자는 쓰기 전용으로 열고, 파일이 없으면 만들고, 있으면 내용을 지우라는 뜻이다. \`0644\`는 만든 파일을 소유자만 고칠 수 있고 다른 사용자는 읽기만 할 수 있게 하는 권한이다.

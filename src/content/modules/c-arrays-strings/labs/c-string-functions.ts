@@ -31,7 +31,8 @@ export default defineExercises([
 #include <stdio.h>
 
 int command_id(const char text[]) {
-    // TODO: 문자열의 내용을 비교하도록 고치고, list, ls, quit도 추가합니다.
+    // TODO: 문자열의 내용을 비교하도록 고치고, list,
+    // ls, quit도 추가합니다.
     if (text == "add") {
         return 1;
     }
@@ -133,7 +134,8 @@ bool join(char out[], size_t size, const char *words[], int n) {
     size_t used = 0;    // 지금까지 저장한 길이
     out[0] = '\0';
     for (int i = 0; i < n; i++) {
-        // TODO: used번 원소부터 쉼표와 단어를 저장하고, 잘렸으면 false를 반환합니다.
+        // TODO: used번 원소부터 쉼표와 단어를 저장하고,
+        // 잘렸으면 false를 반환합니다.
     }
     return true;
 }
@@ -196,7 +198,8 @@ TEST("크기가 많이 부족해도 배열 밖에 쓰지 않는다") {
 bool join(char out[], size_t size, const char *words[], int n) {
     size_t used = 0;
     out[0] = '\0';
-    for (int i = 0; i < n; i++) {    // 첫 단어 앞에는 쉼표 대신 빈 문자열을 쓴다
+    // 첫 단어 앞에는 쉼표 대신 빈 문자열을 쓴다
+    for (int i = 0; i < n; i++) {
         int need = snprintf(&out[used], size - used, "%s%s", i == 0 ? "" : ",", words[i]);
         if ((size_t)need >= size - used) {
             return false;

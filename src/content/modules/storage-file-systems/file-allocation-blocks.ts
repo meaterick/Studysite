@@ -86,7 +86,7 @@ export default defineLesson({
 - \`{offset:>11,}\`은 천 단위마다 쉼표를 넣고, 11자리 너비에서 오른쪽에 맞추어 출력하라는 뜻이다.
 
 \`\`\`python
-BLOCK, PER = 4096, 1024                  # 블록 크기, 포인터 블록 하나에 들어가는 번호의 수
+BLOCK, PER = 4096, 1024  # 블록 크기, 포인터 블록 하나에 들어가는 번호의 수
 
 def locate(offset):
     n = offset // BLOCK                  # 파일에서 몇 번째 블록인가

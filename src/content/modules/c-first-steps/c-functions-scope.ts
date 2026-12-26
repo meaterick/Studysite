@@ -161,8 +161,9 @@ printf("%d\n", total);   // 바깥 total을 출력하므로 0
 int visits = 0;             // 전역 변수: 모든 함수가 사용할 수 있다
 
 void visit(void) {
-    int today = 0;          // 지역 변수: 호출할 때마다 새로 만들어진다
-    static int total = 0;   // static 지역 변수: 한 번만 만들어지고 값이 남는다
+    int today = 0;  // 지역 변수: 호출할 때마다 새로 만들어진다
+    // static 지역 변수: 한 번만 만들어지고 값이 남는다
+    static int total = 0;
     today++;
     total++;
     visits++;

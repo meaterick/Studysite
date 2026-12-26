@@ -43,7 +43,8 @@ function finalIndex(word) {
 }
 
 function josa(word, pair) {
-  const [withFinal, withoutFinal] = pair.split("/");   // "을/를"이면 차례로 "을", "를"
+  // "을/를"이면 차례로 "을", "를"
+  const [withFinal, withoutFinal] = pair.split("/");
   // TODO: finalIndex(word)의 결과에 맞는 조사를 붙여 반환합니다.
   return word + withoutFinal;
 }
@@ -86,15 +87,18 @@ test("josa: 완성된 한글이 아니면 두 조사를 모두 붙인다", () =>
     ],
     solution: js`
 function finalIndex(word) {
-  const gap = word.charCodeAt(word.length - 1) - 0xac00;   // '가'와의 코드 포인트 차이
+  // '가'와의 코드 포인트 차이
+  const gap = word.charCodeAt(word.length - 1) - 0xac00;
   return gap >= 0 && gap < 11172 ? gap % 28 : -1;
 }
 
 function josa(word, pair) {
   const [withFinal, withoutFinal] = pair.split("/");
   const n = finalIndex(word);
-  if (n === -1) return \`\${word}\${withFinal}(\${withoutFinal})\`;   // 완성된 한글이 아닌 경우
-  const noFinal = n === 0 || (n === 8 && pair === "으로/로");   // 뒤의 조사를 붙이는 경우
+  // 완성된 한글이 아닌 경우
+  if (n === -1) return \`\${word}\${withFinal}(\${withoutFinal})\`;
+  // 뒤의 조사를 붙이는 경우
+  const noFinal = n === 0 || (n === 8 && pair === "으로/로");
   return word + (noFinal ? withoutFinal : withFinal);
 }
 
@@ -202,7 +206,8 @@ function countLetters(text) {
 function shorten(text, max) {
   const all = letters(text.trim());
   if (all.length <= max) return all.join("");
-  return all.slice(0, max - 1).join("").trimEnd() + "…";   // trimEnd는 끝의 공백만 없앤다
+  // trimEnd는 끝의 공백만 없앤다
+  return all.slice(0, max - 1).join("").trimEnd() + "…";
 }
 
 function sameText(a, b) {

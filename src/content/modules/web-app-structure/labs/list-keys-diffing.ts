@@ -42,7 +42,8 @@ export default defineExercises([
 `,
     starter: js`
 function syncList(parent, items, { key, create, update }) {
-  // TODO: 아래 줄은 요소를 모두 새로 만듭니다. key가 같은 요소는 다시 사용하고, 필요한 요소만 만들고 옮기고 제거하도록 고치십시오.
+  // TODO: 아래 줄은 요소를 모두 새로 만듭니다. key가 같은 요소는 다시
+  // 사용하고, 필요한 요소만 만들고 옮기고 제거하도록 고치십시오.
   parent.replaceChildren(...items.map(create));
 }
 
@@ -160,7 +161,8 @@ test("화면: 입력한 메모가 같은 항목의 줄에 남는다", async () =
     ],
     solution: js`
 function syncList(parent, items, { key, create, update }) {
-  // 새 목록에 있는 key를 모읍니다. dataset의 값은 문자열이므로 key도 문자열로 바꿉니다.
+  // 새 목록에 있는 key를 모읍니다. dataset의 값은 문자열이므로
+  // key도 문자열로 바꿉니다.
   const wanted = new Set(items.map((item) => String(key(item))));
   // 계속 쓸 요소는 Map에 저장하고, 새 목록에 없는 요소는 제거합니다.
   const old = new Map();

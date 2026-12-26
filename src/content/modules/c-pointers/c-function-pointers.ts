@@ -33,10 +33,11 @@ int add(int a, int b) { return a + b; }
 int multiply(int a, int b) { return a * b; }
 
 int main(void) {
-    int (*operation)(int, int) = add;     // 함수 이름 뒤에 괄호를 붙이지 않는다
-    printf("%d\n", operation(3, 4));      // add(3, 4)를 호출한다
+    // 함수 이름 뒤에 괄호를 붙이지 않는다
+    int (*operation)(int, int) = add;
+    printf("%d\n", operation(3, 4));  // add(3, 4)를 호출한다
     operation = multiply;
-    printf("%d\n", operation(3, 4));      // multiply(3, 4)를 호출한다
+    printf("%d\n", operation(3, 4));  // multiply(3, 4)를 호출한다
     return 0;
 }
 \`\`\`
@@ -144,9 +145,9 @@ int count_if(const int values[], int n, Condition matches);
 #include <stdlib.h>
 
 int by_value(const void *left, const void *right) {
-    int a = *(const int *)left;           // 실제 자료형의 포인터로 변환해 읽는다
+    int a = *(const int *)left;  // 실제 자료형의 포인터로 변환해 읽는다
     int b = *(const int *)right;
-    return (a > b) - (a < b);             // a가 크면 1, 같으면 0, 작으면 -1
+    return (a > b) - (a < b);    // a가 크면 1, 같으면 0, 작으면 -1
 }
 
 int main(void) {

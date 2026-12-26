@@ -200,7 +200,8 @@ function showTodo(todo) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  // TODO: 요청을 보냅니다. 보내는 동안의 버튼, 성공한 경우, 두 종류의 실패를 처리합니다.
+  // TODO: 요청을 보냅니다.
+  // 보내는 동안의 버튼, 성공한 경우, 두 종류의 실패를 처리합니다.
 });
 `,
     page: {

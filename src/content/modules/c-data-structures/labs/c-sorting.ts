@@ -38,7 +38,8 @@ int insertion_sort(int values[], int n) {
     int moves = 0;
     for (int i = 1; i < n; i++) {
         int value = values[i];
-        // TODO: value보다 큰 앞의 원소를 한 위치씩 뒤로 옮기고, 멈춘 위치에 value를 저장합니다.
+        // TODO: value보다 큰 앞의 원소를 한 위치씩 뒤로 옮기고,
+        // 멈춘 위치에 value를 저장합니다.
     }
     return moves;
 }
@@ -158,7 +159,8 @@ typedef struct {
 
 int by_score(const void *a, const void *b) {
     const Student *x = a, *y = b;
-    // TODO: 점수가 높은 학생이 앞에 오고, 점수가 같으면 이름이 사전 순서로 앞인 학생이 앞에 옵니다.
+    // TODO: 점수가 높은 학생이 앞에 오고, 점수가 같으면 이름이 사전 순서로
+    // 앞인 학생이 앞에 옵니다.
     return 0;
 }
 
@@ -315,7 +317,8 @@ void merge(const int a[], int na, const int b[], int nb, int out[]) {
 }
 
 void merge_sort(int values[], int n, int buffer[]) {
-    // TODO: 절반으로 나누어 각각 정렬하고, 합친 결과를 buffer에 저장한 뒤 values로 복사합니다.
+    // TODO: 절반으로 나누어 각각 정렬하고, 합친 결과를 buffer에 저장한
+    // 뒤 values로 복사합니다.
 }
 
 int main(void) {

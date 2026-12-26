@@ -84,8 +84,10 @@ test("rotate: 원본을 바꾸지 않는다", () => {
     solution: js`
 function toCard(response) {
   const { name, address, tags } = response.user;
-  const { city } = address ?? {};              // 없거나 null이면 빈 객체에서 읽습니다.
-  const [firstTag, ...others] = tags ?? [];    // 없거나 null이면 빈 배열을 나눕니다.
+  // 없거나 null이면 빈 객체에서 읽습니다.
+  const { city } = address ?? {};
+  // 없거나 null이면 빈 배열을 나눕니다.
+  const [firstTag, ...others] = tags ?? [];
   return {
     name: name ?? "이름 없음",
     city: city ?? "지역 없음",
@@ -147,7 +149,8 @@ function createSettings(options) {
 }
 
 function updateSettings(settings, patch) {
-  // TODO: 값이 undefined인 속성을 제외하고, notify는 안쪽 객체까지 합칩니다.
+  // TODO: 값이 undefined인 속성을 제외하고, notify는
+  // 안쪽 객체까지 합칩니다.
   return { ...settings, ...patch };
 }
 

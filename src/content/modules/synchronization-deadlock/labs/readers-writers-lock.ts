@@ -29,17 +29,20 @@ export default defineExercises([
     starter: py`
 class RWLock:
     def __init__(self):
-        self.mode = None       # 지금 잠금의 종류: "읽기", "쓰기", None(가진 스레드 없음)
-        self.holders = []      # 잠금을 가진 스레드의 이름
-        self.queue = []        # 대기 큐: (이름, 종류)를 도착한 순서로 저장
+        # 지금 잠금의 종류: "읽기", "쓰기", None(가진 스레드 없음)
+        self.mode = None
+        self.holders = []  # 잠금을 가진 스레드의 이름
+        self.queue = []    # 대기 큐: (이름, 종류)를 도착한 순서로 저장
 
     def acquire(self, name, mode):
-        # TODO: 잠금을 얻을 수 있는 두 경우를 확인하고, 아니면 대기 큐에 추가합니다.
+        # TODO: 잠금을 얻을 수 있는 두 경우를 확인하고, 아니면
+        # 대기 큐에 추가합니다.
         return True
 
     def release(self, name):
         self.holders.remove(name)
-        # TODO: 가진 스레드가 없으면 대기 큐의 맨 앞 요청부터 잠금을 얻게 합니다.
+        # TODO: 가진 스레드가 없으면 대기 큐의 맨 앞
+        # 요청부터 잠금을 얻게 합니다.
         return []
 
 lock = RWLock()

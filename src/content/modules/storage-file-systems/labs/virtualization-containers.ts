@@ -58,23 +58,28 @@ class Overlay:
         self.layers, self.upper = layers, {}
 
     def read(self, path):
-        # TODO: self.upper를 먼저 찾고, 이어서 self.layers를 마지막 층부터 찾습니다.
+        # TODO: self.upper를 먼저 찾고, 이어서 self.layers를
+        # 마지막 층부터 찾습니다.
         raise FileNotFoundError(path)
 
     def write(self, path, text):
-        # TODO: self.upper에만 저장합니다. self.layers는 바꾸지 않습니다.
+        # TODO: self.upper에만 저장합니다.
+        # self.layers는 바꾸지 않습니다.
         pass
 
     def delete(self, path):
-        # TODO: 보이는 파일인지 확인한 뒤 self.upper에 DELETED를 저장합니다.
+        # TODO: 보이는 파일인지 확인한 뒤 self.upper에
+        # DELETED를 저장합니다.
         pass
 
     def listing(self):
-        # TODO: 모든 층의 경로 가운데 read로 읽을 수 있는 것만 정렬해 반환합니다.
+        # TODO: 모든 층의 경로 가운데 read로 읽을 수 있는
+        # 것만 정렬해 반환합니다.
         return []
 
 def throttled(work, quota, period, threads=1):
-    # TODO: 할당량을 모두 쓰고도 작업이 남은 주기마다 period - quota / threads만큼 멈춥니다.
+    # TODO: 할당량을 모두 쓰고도 작업이 남은 주기마다
+    # period - quota / threads만큼 멈춥니다.
     return 0
 
 image = [{"/bin/sh": "셸", "/etc/app": "v1"}, {"/etc/app": "v2"}]

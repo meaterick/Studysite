@@ -27,7 +27,8 @@ export default defineLesson({
 // 잘못된 방법: 화면에 표시된 수를 읽어 다음 수를 정한다
 removeButton.addEventListener("click", () => {
   li.remove();
-  count.textContent = Number(count.textContent) - 1;   // 무엇을 지우든 1을 뺀다
+  // 무엇을 지우든 1을 뺀다
+  count.textContent = Number(count.textContent) - 1;
 });
 \`\`\`
 
@@ -77,7 +78,7 @@ const state = {
     { id: 2, text: "운동하기", done: true },
     { id: 3, text: "책 읽기", done: false },
   ],
-  filter: "all",          // "all"(전체), "active"(남은 일), "done"(끝낸 일)
+  filter: "all",  // "all"(전체), "active"(남은 일), "done"(끝낸 일)
 };
 
 // 필터에 맞는 할 일의 배열
@@ -141,7 +142,8 @@ function render() {
 
 \`\`\`js
 function setState(changes) {
-  state = { ...state, ...changes };     // 바꿀 속성만 새 값인 새 객체를 만든다
+  // 바꿀 속성만 새 값인 새 객체를 만든다
+  state = { ...state, ...changes };
   localStorage.setItem("todos", JSON.stringify(state.todos));
   render();
 }
@@ -167,8 +169,8 @@ React, Vue, Svelte는 화면을 만드는 코드를 미리 작성해 둔 도구�
       question: "상품 목록에서 id가 2인 상품을 선택한 뒤, 그 상품의 가격을 1,500원으로 바꾸는 코드입니다. 출력되는 두 줄을 순서대로 쓰십시오.",
       code: js`
 let products = [{ id: 1, price: 1000 }, { id: 2, price: 2000 }];
-const copied = { ...products[1] };     // 선택한 상품의 객체를 복사해 저장한다
-const selectedId = 2;                  // 선택한 상품의 id만 저장한다
+const copied = { ...products[1] };  // 선택한 상품의 객체를 복사해 저장한다
+const selectedId = 2;               // 선택한 상품의 id만 저장한다
 
 products = products.map((p) => (p.id === 2 ? { ...p, price: 1500 } : p));
 

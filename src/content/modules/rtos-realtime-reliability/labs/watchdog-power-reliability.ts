@@ -115,20 +115,23 @@ print(estimate_battery_days(10_000, 50, 20.0, 0.01, 1000.0))
 #define TASK_CONTROL (1u << 2)
 #define ALL_TASKS    (TASK_SENSOR | TASK_COMM | TASK_CONTROL)
 
-volatile uint32_t IWDG_KR;             // 0xAAAA를 쓰면 워치독의 카운터가 시작 값으로 되돌아갑니다.
-static volatile uint32_t checkins;     // 체크인한 태스크의 비트가 1입니다.
+// 0xAAAA를 쓰면 워치독의 카운터가 시작 값으로 되돌아갑니다.
+volatile uint32_t IWDG_KR;
+static volatile uint32_t checkins;  // 체크인한 태스크의 비트가 1입니다.
 
 void task_checkin(uint32_t task) {
     // TODO: checkins에서 이 태스크의 비트를 1로 만듭니다.
 }
 
 uint32_t missing_tasks(void) {
-    // TODO: ALL_TASKS의 비트 가운데 체크인하지 않은 비트만 1인 값을 반환합니다.
+    // TODO: ALL_TASKS의 비트 가운데 체크인하지 않은
+    // 비트만 1인 값을 반환합니다.
     return 0;
 }
 
 bool watchdog_service(void) {
-    // TODO: 모두 체크인했을 때만 워치독을 갱신하고, checkins에 0을 저장합니다.
+    // TODO: 모두 체크인했을 때만 워치독을 갱신하고,
+    // checkins에 0을 저장합니다.
     return false;
 }
 
@@ -200,8 +203,9 @@ TEST("missing_tasks: 체크인하지 않은 태스크의 비트만 1인 값을 �
 #define TASK_CONTROL (1u << 2)
 #define ALL_TASKS    (TASK_SENSOR | TASK_COMM | TASK_CONTROL)
 
-volatile uint32_t IWDG_KR;             // 0xAAAA를 쓰면 워치독의 카운터가 시작 값으로 되돌아갑니다.
-static volatile uint32_t checkins;     // 체크인한 태스크의 비트가 1입니다.
+// 0xAAAA를 쓰면 워치독의 카운터가 시작 값으로 되돌아갑니다.
+volatile uint32_t IWDG_KR;
+static volatile uint32_t checkins;  // 체크인한 태스크의 비트가 1입니다.
 
 void task_checkin(uint32_t task) {
     checkins |= task;

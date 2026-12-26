@@ -128,7 +128,7 @@ int read_or_zero(const int *p) {
 
 /* b를 더해도 INT_MAX를 넘지 않으면 true (b는 0 이상) */
 bool fits(int a, int b) {
-    return a <= INT_MAX - b;        // a + b <= INT_MAX와 뜻이 같은 식
+    return a <= INT_MAX - b;  // a + b <= INT_MAX와 뜻이 같은 식
 }
 
 int main(void) {

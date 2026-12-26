@@ -76,8 +76,8 @@ C의 2차원 배열은 한 행의 원소를 모두 이어서 저장한 뒤 그�
 #define SLOTS 512                       // 64바이트 × 512개 = 32KB
 
 static int grid[N][N];
-static uintptr_t cached[SLOTS];         // 자리마다 저장된 캐시 라인의 번호
-static int misses;                      // 메모리에서 가져온 횟수
+static uintptr_t cached[SLOTS];  // 자리마다 저장된 캐시 라인의 번호
+static int misses;               // 메모리에서 가져온 횟수
 
 /* 주소 p의 캐시 라인이 캐시에 없으면 저장하고 misses를 1 늘린다 */
 static void touch(const int *p) {

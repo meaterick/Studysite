@@ -28,7 +28,7 @@ JavaScript는 웹 페이지에서 계산하고 화면의 내용을 바꾸는 데
 | 1 | [값과 변수](#lesson-js-values-variables) | 핵심 | 45분 | — |
 | 2 | [조건문과 반복문](#lesson-js-control-flow) | 핵심 | 45분 | — |
 | 3 | [함수와 스코프](#lesson-js-functions-scope) | 핵심 | 50분 | — |
-| 4 | [배열과 배열 메서드](#lesson-js-arrays) | 핵심 | 45분 | — |
+| 4 | [배열과 배열 메서드](#lesson-js-arrays) | 핵심 | 50분 | — |
 | 5 | [객체와 참조](#lesson-js-objects-references) | 핵심 | 55분 | — |
 | 6 | [오류 처리와 디버깅](#lesson-js-errors-debugging) | 핵심 | 45분 | — |
 | 7 | [클로저와 this](#lesson-js-closures-this) | 보충 | 50분 | — |
@@ -125,7 +125,7 @@ JavaScript는 웹 페이지에서 계산하고 화면의 내용을 바꾸는 데
 
 ### 4. 배열과 배열 메서드
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/javascript-basics/js-arrays.ts) · [실습 원본](../../src/content/modules/javascript-basics/labs/js-arrays.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/javascript-basics/js-arrays.ts) · [실습 원본](../../src/content/modules/javascript-basics/labs/js-arrays.ts)
 
 **학습 목표:** 배열에서 원하는 원소를 읽고, map·filter·toSorted·reduce를 연결해 목록에서 필요한 결과를 만든다. 원본 배열을 변경하는 메서드와 새 배열을 만드는 메서드를 구분한다.
 

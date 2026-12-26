@@ -37,7 +37,8 @@ export default defineExercises([
 int main(int argc, char *argv[]) {
     // TODO: 명령줄 인자가 없으면 사용법을 출력하고 1을 반환합니다.
     long sum = 0;
-    // TODO: argv[1]부터 strtol로 변환해 더합니다. 정수가 아니면 알리고 1을 반환합니다.
+    // TODO: argv[1]부터 strtol로 변환해 더합니다. 정수가 아니면
+    // 알리고 1을 반환합니다.
     printf("합계 %ld\n", sum);
     return 0;
 }
@@ -127,7 +128,8 @@ int main(int argc, char *argv[]) {
 
 bool next_word(const char **cursor, char word[], size_t size) {
     const char *p = *cursor;
-    // TODO: 앞의 공백을 제외하고, 단어의 길이를 세고, 호출한 쪽의 포인터를 바꿉니다.
+    // TODO: 앞의 공백을 제외하고, 단어의 길이를 세고, 호출한
+    // 쪽의 포인터를 바꿉니다.
     return false;
 }
 

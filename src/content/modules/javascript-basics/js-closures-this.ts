@@ -19,8 +19,8 @@ export default defineLesson({
 
 \`\`\`js-run
 function makeTicket(start) {
-  let number = start;          // makeTicket 안에서만 사용할 수 있는 변수
-  return () => number++;       // 현재 번호를 반환하고 number를 1 늘리는 함수
+  let number = start;     // makeTicket 안에서만 사용할 수 있는 변수
+  return () => number++;  // 현재 번호를 반환하고 number를 1 늘리는 함수
 }
 
 const ticketA = makeTicket(1);
@@ -132,9 +132,10 @@ const player = {
   play() { return this === undefined ? "this가 없다" : this.title; },
 };
 
-console.log(player.play());      // 점 앞에 객체를 적어 호출한다
-const play = player.play;        // 괄호가 없으므로 호출하지 않고 함수만 저장한다
-console.log(play());             // 점과 객체 없이 호출한다
+console.log(player.play());  // 점 앞에 객체를 적어 호출한다
+// 괄호가 없으므로 호출하지 않고 함수만 저장한다
+const play = player.play;
+console.log(play());  // 점과 객체 없이 호출한다
 \`\`\`
 
 \`\`\`output

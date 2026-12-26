@@ -60,7 +60,7 @@ def fifo(refs, frames):
         if page not in memory:
             faults += 1
             if len(memory) == frames:
-                memory.popleft()              # 가장 먼저 들어온 페이지를 내보낸다
+                memory.popleft()  # 가장 먼저 들어온 페이지를 내보낸다
             memory.append(page)
     return faults
 

@@ -38,7 +38,8 @@ def speedup(f, n):
 
 def cores_needed(f, target):
     # TODO: 도달할 수 없는 목표이면 None을 반환합니다.
-    # 도달할 수 있으면 코어 수를 1부터 늘리며 target 이상이 되는 첫 수를 찾습니다.
+    # 도달할 수 있으면 코어 수를 1부터 늘리며 target 이상이
+    # 되는 첫 수를 찾습니다.
     return None
 
 def split_range(total, workers):

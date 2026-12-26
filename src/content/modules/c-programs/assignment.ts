@@ -115,13 +115,15 @@ export default defineAssignment({
 /* ── record.c: 지출 한 건 ── */
 
 typedef struct {
-    char date[11];          // 날짜: 2026-12-24 (문자 10개와 널 문자)
-    char category[16];      // 종류: 식비 (15바이트까지와 널 문자)
-    int amount;             // 금액: 8500
-    char memo[64];          // 메모: 준과 점심 (63바이트까지와 널 문자, 없으면 빈 문자열)
+    char date[11];      // 날짜: 2026-12-24 (문자 10개와 널 문자)
+    char category[16];  // 종류: 식비 (15바이트까지와 널 문자)
+    int amount;         // 금액: 8500
+    // 메모: 준과 점심 (63바이트까지와 널 문자, 없으면 빈 문자열)
+    char memo[64];
 } Record;
 
-// parse_record의 결과: 성공, 잘못된 날짜, 잘못된 종류, 잘못된 금액, 너무 긴 메모
+// parse_record의 결과: 성공, 잘못된 날짜, 잘못된 종류,
+// 잘못된 금액, 너무 긴 메모
 typedef enum { PARSE_OK, PARSE_BAD_DATE, PARSE_BAD_CATEGORY, PARSE_BAD_AMOUNT, PARSE_LONG_MEMO } ParseResult;
 
 ParseResult parse_record(const char *line, Record *out);
@@ -140,8 +142,10 @@ typedef struct {
 } Total;
 
 bool ledger_add(Ledger *ledger, const Record *record);
-bool ledger_remove(Ledger *ledger, int number);             // number는 1부터 시작하는 번호
-Total *ledger_totals(const Ledger *ledger, int *count);     // 반환한 배열은 호출한 함수가 free로 해제
+// number는 1부터 시작하는 번호
+bool ledger_remove(Ledger *ledger, int number);
+// 반환한 배열은 호출한 함수가 free로 해제
+Total *ledger_totals(const Ledger *ledger, int *count);
 void ledger_free(Ledger *ledger);
 
 /* ── storage.c: 파일 ── */
@@ -173,7 +177,8 @@ ParseResult parse_record(const char *line, Record *out) {
 }
 
 void print_record(FILE *out, const Record *record) {
-    // TODO: 지금은 날짜만 출력합니다. 종류, 금액, 메모도 출력하도록 고칩니다.
+    // TODO: 지금은 날짜만 출력합니다.
+    // 종류, 금액, 메모도 출력하도록 고칩니다.
     fprintf(out, "%s\n", record->date);
 }
 `,
@@ -261,17 +266,20 @@ void print_record(FILE *out, const Record *record) {
 #include "ledger.h"
 
 bool ledger_add(Ledger *ledger, const Record *record) {
-    // TODO: 빈 공간이 없으면 배열의 용량을 늘리고, 마지막 지출 다음에 *record를 복사합니다.
+    // TODO: 빈 공간이 없으면 배열의 용량을 늘리고, 마지막 지출 다음에
+    // *record를 복사합니다.
     return false;
 }
 
 bool ledger_remove(Ledger *ledger, int number) {
-    // TODO: 번호를 확인하고, 지울 지출보다 뒤에 있는 지출을 한 위치씩 앞으로 옮깁니다.
+    // TODO: 번호를 확인하고, 지울 지출보다 뒤에
+    // 있는 지출을 한 위치씩 앞으로 옮깁니다.
     return false;
 }
 
 Total *ledger_totals(const Ledger *ledger, int *count) {
-    // TODO: 새 배열에 종류별 합계를 저장하고, 정렬한 뒤 배열의 주소를 반환합니다.
+    // TODO: 새 배열에 종류별 합계를 저장하고,
+    // 정렬한 뒤 배열의 주소를 반환합니다.
     *count = 0;
     return NULL;
 }
@@ -348,7 +356,8 @@ StoreResult ledger_save(const Ledger *ledger, const char *file_name) {
 }
 
 StoreResult ledger_load(Ledger *ledger, const char *file_name, int *bad_line) {
-    // TODO: 새로 선언한 빈 장부에 읽고, 끝까지 성공했을 때만 *ledger를 바꿉니다.
+    // TODO: 새로 선언한 빈 장부에 읽고, 끝까지 성공했을
+    // 때만 *ledger를 바꿉니다.
     return STORE_NO_FILE;
 }
 `,
@@ -428,7 +437,8 @@ StoreResult ledger_load(Ledger *ledger, const char *file_name, int *bad_line) {
 
 /* add 명령. text는 "add " 다음부터의 문자열 */
 static void add_command(Ledger *ledger, const char *text) {
-    // [PARSE_BAD_DATE] = "…"은 인덱스가 PARSE_BAD_DATE인 원소의 초깃값을 지정하는 문법
+    // [PARSE_BAD_DATE] = "…"은 인덱스가 PARSE_BAD_DATE인 원소의
+    // 초깃값을 지정하는 문법
     static const char *reasons[] = {
         [PARSE_BAD_DATE] = "날짜는 2026-12-24처럼 적습니다",
         [PARSE_BAD_CATEGORY] = "종류는 15바이트(한글 다섯 글자)까지입니다",
@@ -473,12 +483,13 @@ int main(int argc, char *argv[]) {
     const char *file_name = argc > 1 ? argv[1] : "ledger.txt";
     Ledger ledger = {0};
     int bad_line = 0;
-    // TODO: 반환값을 확인합니다. 파일을 읽지 못했으면 이유를 출력하고 종료 코드 1로 끝냅니다.
+    // TODO: 반환값을 확인합니다. 파일을 읽지 못했으면 이유를 출력하고
+    // 종료 코드 1로 끝냅니다.
     ledger_load(&ledger, file_name, &bad_line);
 
     char line[200];
     while (fgets(line, sizeof(line), stdin) != NULL) {
-        line[strcspn(line, "\n")] = '\0';           // 줄 끝의 줄바꿈을 없앰
+        line[strcspn(line, "\n")] = '\0';  // 줄 끝의 줄바꿈을 없앰
         if (strcmp(line, "quit") == 0) {
             break;
         } else if (strncmp(line, "add ", 4) == 0) {
@@ -487,12 +498,13 @@ int main(int argc, char *argv[]) {
             list_command(&ledger);
         } else if (strcmp(line, "sum") == 0) {
             sum_command(&ledger);
-        } else {                                    // TODO: 이 줄 앞에 remove와 month를 추가합니다.
+        } else {  // TODO: 이 줄 앞에 remove와 month를 추가합니다.
             printf("모르는 명령입니다: %s\n", line);
         }
     }
 
-    // TODO: 반환값을 확인합니다. 저장하지 못했으면 이유를 출력하고 종료 코드 1로 끝냅니다.
+    // TODO: 반환값을 확인합니다. 저장하지 못했으면 이유를 출력하고
+    // 종료 코드 1로 끝냅니다.
     ledger_save(&ledger, file_name);
     ledger_free(&ledger);
     return 0;
@@ -843,7 +855,8 @@ CSV 한 줄을 필드로 나누는 함수 \`split_csv(line, fields, max)\`를 �
 
 int split_csv(char *line, char *fields[], int max) {
     // TODO: 아래 코드는 빈 필드와 큰따옴표를 처리하지 못합니다.
-    // 읽을 위치와 쓸 위치를 서로 다른 포인터에 저장하고, 문자를 하나씩 옮기도록 고칩니다.
+    // 읽을 위치와 쓸 위치를 서로 다른 포인터에 저장하고, 문자를
+    // 하나씩 옮기도록 고칩니다.
     int count = 0;
     for (char *field = strtok(line, ",\n"); field != NULL && count < max; field = strtok(NULL, ",\n")) {
         fields[count++] = field;
@@ -931,7 +944,7 @@ int split_csv(char *line, char *fields[], int max) {
                     return -1;
                 }
                 if (*read == '"') {
-                    read++;                 // "" 가운데 첫 번째는 옮기지 않는다
+                    read++;  // "" 가운데 첫 번째는 옮기지 않는다
                 }
                 *write++ = *read++;
             }
@@ -941,7 +954,7 @@ int split_csv(char *line, char *fields[], int max) {
                 *write++ = *read++;
             }
         }
-        char end = *read;                   // 널 문자로 덮어쓰기 전에 저장해 둔다
+        char end = *read;    // 널 문자로 덮어쓰기 전에 저장해 둔다
         if (end != ',' && end != '\n' && end != '\0') {
             return -1;
         }
@@ -1035,13 +1048,15 @@ static Header *header_at(const Pool *pool, int at) {
 }
 
 bool pool_init(Pool *pool, int size) {
-    // TODO: size바이트를 할당받고, 맨 앞에 머리말을 저장해 전체를 빈 블록 하나로 만듭니다.
+    // TODO: size바이트를 할당받고, 맨 앞에 머리말을 저장해 전체를
+    // 빈 블록 하나로 만듭니다.
     *pool = (Pool){NULL, 0};
     return false;
 }
 
 void *pool_alloc(Pool *pool, int size) {
-    // TODO: 앞의 블록부터 확인해 크기가 충분한 빈 블록을 찾고, 크기가 남으면 둘로 나눕니다.
+    // TODO: 앞의 블록부터 확인해 크기가 충분한 빈 블록을 찾고,
+    // 크기가 남으면 둘로 나눕니다.
     return NULL;
 }
 
@@ -1068,11 +1083,11 @@ int main(void) {
     pool_init(&pool, 256);
     void *a = pool_alloc(&pool, 100);
     void *b = pool_alloc(&pool, 20);
-    pool_print(&pool);      // 256바이트: [104 사용][24 사용][104 빈 자리]
+    pool_print(&pool);  // 256바이트: [104 사용][24 사용][104 빈 자리]
     pool_free(&pool, a);
     pool_free(&pool, b);
     pool_alloc(&pool, 200);
-    pool_print(&pool);      // 256바이트: [200 사용][40 빈 자리]
+    pool_print(&pool);  // 256바이트: [200 사용][40 빈 자리]
     pool_destroy(&pool);
     return 0;
 }
@@ -1203,14 +1218,16 @@ void *pool_alloc(Pool *pool, int size) {
             continue;
         }
         int next = at + HEADER + h->size;
-        while (next < pool->size && !header_at(pool, next)->used) {     // 뒤의 빈 블록을 합친다
+        // 뒤의 빈 블록을 합친다
+        while (next < pool->size && !header_at(pool, next)->used) {
             h->size += HEADER + header_at(pool, next)->size;
             next = at + HEADER + h->size;
         }
         if (h->size < size) {
             continue;
         }
-        if (h->size - size >= HEADER + 8) {                             // 남은 부분을 새 빈 블록으로 만든다
+        // 남은 부분을 새 빈 블록으로 만든다
+        if (h->size - size >= HEADER + 8) {
             *header_at(pool, at + HEADER + size) = (Header){h->size - size - HEADER, false};
             h->size = size;
         }
@@ -1246,11 +1263,11 @@ int main(void) {
     pool_init(&pool, 256);
     void *a = pool_alloc(&pool, 100);
     void *b = pool_alloc(&pool, 20);
-    pool_print(&pool);      // 256바이트: [104 사용][24 사용][104 빈 자리]
+    pool_print(&pool);  // 256바이트: [104 사용][24 사용][104 빈 자리]
     pool_free(&pool, a);
     pool_free(&pool, b);
     pool_alloc(&pool, 200);
-    pool_print(&pool);      // 256바이트: [200 사용][40 빈 자리]
+    pool_print(&pool);  // 256바이트: [200 사용][40 빈 자리]
     pool_destroy(&pool);
     return 0;
 }

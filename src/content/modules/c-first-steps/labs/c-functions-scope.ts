@@ -36,8 +36,9 @@ bool is_leap(int year);
 int days_in_month(int year, int month);
 
 int main(void) {
-    printf("%d %d\n", is_leap(2024), is_leap(1900));                   // 1 0
-    printf("%d %d\n", days_in_month(2024, 2), days_in_month(2023, 2)); // 29 28
+    printf("%d %d\n", is_leap(2024), is_leap(1900));  // 1 0
+    // 출력: 29 28
+    printf("%d %d\n", days_in_month(2024, 2), days_in_month(2023, 2));
     return 0;
 }
 
@@ -91,8 +92,9 @@ bool is_leap(int year);
 int days_in_month(int year, int month);
 
 int main(void) {
-    printf("%d %d\n", is_leap(2024), is_leap(1900));                   // 1 0
-    printf("%d %d\n", days_in_month(2024, 2), days_in_month(2023, 2)); // 29 28
+    printf("%d %d\n", is_leap(2024), is_leap(1900));  // 1 0
+    // 출력: 29 28
+    printf("%d %d\n", days_in_month(2024, 2), days_in_month(2023, 2));
     return 0;
 }
 
@@ -143,7 +145,8 @@ int days_in_month(int year, int month) {
 int next_ticket(void) {
     int last = 0;
     last = last + 1;
-    // TODO: 호출할 때마다 다음 번호가 되게 고치고, 99 다음은 1이 되게 합니다.
+    // TODO: 호출할 때마다 다음 번호가 되게 고치고,
+    // 99 다음은 1이 되게 합니다.
     return last;
 }
 

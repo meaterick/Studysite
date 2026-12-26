@@ -126,13 +126,14 @@ form.addEventListener("submit", (event) => {
 
 \`\`\`js
 button.addEventListener("click", save);
-button.removeEventListener("click", save);          // 같은 함수이므로 해제된다
+button.removeEventListener("click", save);  // 같은 함수이므로 해제된다
 
 button.addEventListener("click", () => save());
-button.removeEventListener("click", () => save());  // 다른 함수이므로 해제되지 않는다
+// 다른 함수이므로 해제되지 않는다
+button.removeEventListener("click", () => save());
 \`\`\`
 
-화살표 함수를 작성하면 그때마다 새 함수가 만들어진다. 위 코드의 마지막 두 줄에 있는 \`() => save()\`는 내용이 같아도 서로 다른 함수다. 전달받은 함수가 등록된 함수와 다르면 브라우저는 아무것도 해제하지 않고, 오류도 표시하지 않는다.
+화살표 함수를 작성하면 그때마다 새 함수가 만들어진다. 위 코드에 두 번 적은 \`() => save()\`는 내용이 같아도 서로 다른 함수다. 전달받은 함수가 등록된 함수와 다르면 브라우저는 아무것도 해제하지 않고, 오류도 표시하지 않는다.
 
 등록할 때 알아 둘 규칙이 세 가지 더 있다.
 

@@ -26,7 +26,8 @@ export default defineExercises([
 .bar {
   padding: 16px;
   background: whitesmoke;
-  /* TODO: 자식을 한 줄에 놓고, 세로 방향의 가운데에 맞추고, 간격을 정합니다. */
+  /* TODO: 자식을 한 줄에 놓고, 세로 방향의 가운데에
+     맞추고, 간격을 정합니다. */
 }
 
 .menu {

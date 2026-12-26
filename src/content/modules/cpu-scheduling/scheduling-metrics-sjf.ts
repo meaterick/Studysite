@@ -76,14 +76,14 @@ CPU 코어 하나는 한순간에 프로세스 하나만 실행한다. CPU를 �
 출력의 마지막 값이 평균 대기 시간이다.
 
 \`\`\`python
-jobs = {"P1": 24, "P2": 3, "P3": 3}      # 이름: 실행 시간. 모두 0초에 도착
+jobs = {"P1": 24, "P2": 3, "P3": 3}  # 이름: 실행 시간. 모두 0초에 도착
 
-def waiting(order):                      # 실행 순서 order를 전달받는 함수
-    t = 0                                # 현재 시각
-    waits = {}                           # 이름: 대기 시간
+def waiting(order):      # 실행 순서 order를 전달받는 함수
+    t = 0                # 현재 시각
+    waits = {}           # 이름: 대기 시간
     for name in order:
-        waits[name] = t                  # 0초에 도착했으므로 시작 시각이 대기 시간이다
-        t += jobs[name]                  # 실행 시간을 더하면 다음 작업의 시작 시각이 된다
+        waits[name] = t  # 0초에 도착했으므로 시작 시각이 대기 시간이다
+        t += jobs[name]  # 실행 시간을 더하면 다음 작업의 시작 시각이 된다
     return waits, sum(waits.values()) / len(waits)
 
 print("FCFS", waiting(["P1", "P2", "P3"]))
@@ -139,12 +139,13 @@ jobs = {"P1": (0, 8), "P2": (1, 4), "P3": (2, 9), "P4": (3, 5)}
 srtf = [("P1", 0, 1), ("P2", 1, 5), ("P4", 5, 10), ("P1", 10, 17), ("P3", 17, 26)]
 
 waits = []
-for name, (arrival, burst) in jobs.items():   # 작업마다 이름, 도착 시간, 실행 시간을 저장하며 반복
+# 작업마다 이름, 도착 시간, 실행 시간을 저장하며 반복
+for name, (arrival, burst) in jobs.items():
     mine = [(start, end) for who, start, end in srtf if who == name]
-    turnaround = mine[-1][1] - arrival        # 마지막 구간의 끝 - 도착 시간
-    waiting = turnaround - burst              # 반환 시간 - 실행 시간
-    response = mine[0][0] - arrival           # 첫 구간의 시작 - 도착 시간
-    waits.append(waiting)                     # 리스트 waits의 끝에 추가
+    turnaround = mine[-1][1] - arrival  # 마지막 구간의 끝 - 도착 시간
+    waiting = turnaround - burst        # 반환 시간 - 실행 시간
+    response = mine[0][0] - arrival     # 첫 구간의 시작 - 도착 시간
+    waits.append(waiting)               # 리스트 waits의 끝에 추가
     print(name, "반환", turnaround, "대기", waiting, "응답", response)
 print("평균 대기", sum(waits) / len(waits))
 \`\`\`

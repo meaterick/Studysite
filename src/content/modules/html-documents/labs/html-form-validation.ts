@@ -138,7 +138,8 @@ test("예약: 비어 있으면 제출되지 않는다", async () => {
     <input id="user" name="user">
   </p>
 
-  <!-- TODO: 형식, 휴대폰 자판, 자동 완성을 지정하고 아래의 설명을 연결합니다. -->
+  <!-- TODO: 형식, 휴대폰 자판, 자동 완성을 지정하고
+       아래의 설명을 연결합니다. -->
   <p>
     <label for="zip">우편번호</label>
     <input id="zip" name="zip">

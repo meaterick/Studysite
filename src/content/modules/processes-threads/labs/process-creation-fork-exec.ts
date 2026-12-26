@@ -37,11 +37,13 @@ export default defineExercises([
 def trace(program):
     printed = []
     processes = 1
-    waiting = [(0, "parent")]     # (다음에 실행할 문장 번호, 역할)
-    while waiting:                # 실행할 프로세스가 남아 있는 동안 반복합니다.
-        pc, role = waiting.pop(0) # 맨 앞의 프로세스를 읽고 목록에서 제거합니다.
+    waiting = [(0, "parent")]  # (다음에 실행할 문장 번호, 역할)
+    while waiting:  # 실행할 프로세스가 남아 있는 동안 반복합니다.
+        # 맨 앞의 프로세스를 읽고 목록에서 제거합니다.
+        pc, role = waiting.pop(0)
         # TODO: pc번 문장부터 끝까지 실행합니다.
-        #       fork를 실행하면 자식을 waiting에 추가하고, 자신의 역할을 "parent"로 바꿉니다.
+        #       fork를 실행하면 자식을 waiting에 추가하고, 자신의 역할을
+        #       "parent"로 바꿉니다.
         pass
     return {"printed": printed, "processes": processes}
 
@@ -156,7 +158,8 @@ def process_table(events):
     table = {1: [0, "running"], 100: [1, "running"]}
     for event in events:
         kind = event[0]
-        # TODO: kind가 "fork", "exit", "wait"인 경우를 나누어 규칙 1~3대로 처리합니다.
+        # TODO: kind가 "fork", "exit", "wait"인 경우를 나누어
+        # 규칙 1~3대로 처리합니다.
 
         # TODO: 규칙 4대로 부모 PID가 1인 좀비를 모두 지웁니다.
     return table

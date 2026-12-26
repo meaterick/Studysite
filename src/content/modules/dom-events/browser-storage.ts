@@ -56,13 +56,14 @@ null
 \`\`\`js-run
 const user = { name: "민지", tags: ["웹", "음악"] };
 
-localStorage.setItem("user", user);                   // 객체를 그대로 저장
+localStorage.setItem("user", user);  // 객체를 그대로 저장
 console.log(localStorage.getItem("user"));
 
-localStorage.setItem("user", JSON.stringify(user));   // JSON 문자열로 바꾸어 저장
+// JSON 문자열로 바꾸어 저장
+localStorage.setItem("user", JSON.stringify(user));
 const saved = localStorage.getItem("user");
 console.log(saved);
-console.log(JSON.parse(saved).tags[0]);               // 객체로 되돌린 뒤 읽기
+console.log(JSON.parse(saved).tags[0]);  // 객체로 되돌린 뒤 읽기
 \`\`\`
 
 \`\`\`output
@@ -95,7 +96,7 @@ function load(key, fallback) {
 }
 
 localStorage.setItem("size", "20");
-localStorage.setItem("broken", "{ version: 1,");   // 중간에 끊긴 문자열
+localStorage.setItem("broken", "{ version: 1,");  // 중간에 끊긴 문자열
 
 console.log(load("size", 16), load("none", 16), load("broken", 16));
 \`\`\`

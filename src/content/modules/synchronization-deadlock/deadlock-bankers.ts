@@ -95,11 +95,11 @@ def waits_for(rule):
     owner, want = {}, {}
     for i in range(N):
         first, second = rule(i)
-        if first in owner:               # 첫 번째 포크를 다른 철학자가 가지고 있다
+        if first in owner:    # 첫 번째 포크를 다른 철학자가 가지고 있다
             want[i] = first
         else:
             owner[first] = i
-            want[i] = second             # 포크 하나를 가진 채 두 번째 포크를 기다린다
+            want[i] = second  # 포크 하나를 가진 채 두 번째 포크를 기다린다
     return {i: owner.get(fork) for i, fork in want.items()}
 
 print("왼쪽 먼저     ", waits_for(left_first))

@@ -217,7 +217,8 @@ function safeHref(address) {
 }
 
 function parseInline(text) {
-  // TODO: 표시를 찾아 노드의 배열로 바꿉니다. 안쪽 텍스트는 parseInline을 다시 호출합니다.
+  // TODO: 표시를 찾아 노드의 배열로 바꿉니다. 안쪽 텍스트는
+  // parseInline을 다시 호출합니다.
   return [{ type: "text", text }];
 }
 
@@ -292,7 +293,8 @@ function inlineText(nodes) {
           lang: "javascript",
           starter: js`
 function* readBlocks(source) {
-  // TODO: 문서를 줄로 나누고, 줄의 모양에 맞는 블록을 하나씩 yield로 내보냅니다.
+  // TODO: 문서를 줄로 나누고, 줄의 모양에 맞는 블록을
+  // 하나씩 yield로 내보냅니다.
   yield { type: "paragraph", text: source };
 }
 `,
@@ -371,7 +373,9 @@ HTML의 \`id\`는 한 페이지에서 요소 하나를 구별하는 이름을 �
 convert("# **큰** 제목");
 // {
 //   html: '<h1 id="큰-제목"><strong>큰</strong> 제목</h1>',
-//   toc: [{ level: 1, text: "큰 제목", id: "큰-제목", children: [] }],
+//   toc: [
+//     { level: 1, text: "큰 제목", id: "큰-제목", children: [] },
+//   ],
 // }
 \`\`\`
 `,
@@ -383,7 +387,8 @@ convert("# **큰** 제목");
           lang: "javascript",
           starter: js`
 function createSlugger() {
-  // TODO: 이미 사용한 id를 기억하면서, 텍스트를 겹치지 않는 id로 바꾸는 함수를 반환합니다.
+  // TODO: 이미 사용한 id를 기억하면서, 텍스트를 겹치지 않는 id로
+  // 바꾸는 함수를 반환합니다.
   return (text) => text;
 }
 
@@ -393,12 +398,14 @@ function buildToc(headings) {
 }
 
 function tocHtml(nodes) {
-  // TODO: 목록의 HTML을 만듭니다. children에 제목이 있으면 tocHtml을 다시 호출합니다.
+  // TODO: 목록의 HTML을 만듭니다. children에 제목이 있으면
+  // tocHtml을 다시 호출합니다.
   return "";
 }
 
 function convert(source) {
-  // TODO: 블록마다 HTML을 만들어 연결하고, 인용 밖의 제목을 모아 차례를 만듭니다.
+  // TODO: 블록마다 HTML을 만들어 연결하고, 인용 밖의
+  // 제목을 모아 차례를 만듭니다.
   return { html: "", toc: [] };
 }
 `,
@@ -444,7 +451,8 @@ function convert(source) {
           lang: "javascript",
           starter: js`
 function readStats(source) {
-  // TODO: 표시의 기호를 뺀 텍스트에서 문자와 단어를 세어 { letters, words, minutes, top }을 반환합니다.
+  // TODO: 표시의 기호를 뺀 텍스트에서 문자와 단어를
+  // 세어 { letters, words, minutes, top }을 반환합니다.
   return null;
 }
 `,

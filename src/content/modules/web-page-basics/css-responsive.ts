@@ -38,11 +38,12 @@ export default defineLesson({
 .cards { display: grid; gap: 12px; }              /* 기본: 한 열 */
 
 @media (min-width: 600px) {
-  .cards { grid-template-columns: 1fr 1fr; }      /* 600px부터 두 열 */
+  .cards { grid-template-columns: 1fr 1fr; }  /* 600px부터 두 열 */
 }
 
 @media (min-width: 900px) {
-  .cards { grid-template-columns: repeat(3, 1fr); } /* 900px부터 세 열 */
+  /* 900px부터 세 열 */
+  .cards { grid-template-columns: repeat(3, 1fr); }
 }
 \`\`\`
 

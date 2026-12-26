@@ -122,7 +122,7 @@ except OSError as e:
     print(type(e).__name__, errno.errorcode[e.errno])
 
 try:
-    os.read(999, 10)                            # 연 적이 없는 fd 999를 읽는다
+    os.read(999, 10)  # 연 적이 없는 fd 999를 읽는다
 except OSError as e:
     print(type(e).__name__, errno.errorcode[e.errno])
 \`\`\`
@@ -210,14 +210,14 @@ for size in [1, 64, 4096, 65536]:
 
 \`\`\`python
 def count_calls(file_size, buffer_size):
-    calls = 0                                # read 시스템 콜을 호출한 횟수
-    in_buffer = 0                            # 버퍼에 남은 바이트 수
-    for position in range(file_size):        # 파일을 1바이트씩 끝까지 읽는다
-        if in_buffer == 0:                   # 버퍼가 비었을 때만 시스템 콜을 호출한다
+    calls = 0  # read 시스템 콜을 호출한 횟수
+    in_buffer = 0  # 버퍼에 남은 바이트 수
+    for position in range(file_size):  # 파일을 1바이트씩 끝까지 읽는다
+        if in_buffer == 0:  # 버퍼가 비었을 때만 시스템 콜을 호출한다
             calls += 1
             in_buffer = min(buffer_size, file_size - position)
-        in_buffer -= 1                       # 버퍼에서 1바이트를 읽는다
-    return calls + 1                         # 파일 끝을 확인하는 호출을 더한다
+        in_buffer -= 1  # 버퍼에서 1바이트를 읽는다
+    return calls + 1    # 파일 끝을 확인하는 호출을 더한다
 
 print("버퍼 없음:", count_calls(10_000, 1))
 print("4,096바이트 버퍼:", count_calls(10_000, 4096))

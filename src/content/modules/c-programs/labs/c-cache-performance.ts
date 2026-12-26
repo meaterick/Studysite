@@ -57,9 +57,12 @@ int misses_for_stride(int count, unsigned stride) {
 }
 
 int main(void) {
-    printf("%d\n", misses_for_stride(64, 4));      // 간격이 4바이트일 때: 4
-    printf("%d\n", misses_for_stride(64, 16));     // 간격이 16바이트일 때: 16
-    printf("%d\n", misses_for_stride(64, 64));     // 간격이 64바이트일 때: 64
+    // 간격이 4바이트일 때: 4
+    printf("%d\n", misses_for_stride(64, 4));
+    // 간격이 16바이트일 때: 16
+    printf("%d\n", misses_for_stride(64, 16));
+    // 간격이 64바이트일 때: 64
+    printf("%d\n", misses_for_stride(64, 64));
     return 0;
 }
 `,
@@ -138,9 +141,12 @@ int misses_for_stride(int count, unsigned stride) {
 }
 
 int main(void) {
-    printf("%d\n", misses_for_stride(64, 4));      // 간격이 4바이트일 때: 4
-    printf("%d\n", misses_for_stride(64, 16));     // 간격이 16바이트일 때: 16
-    printf("%d\n", misses_for_stride(64, 64));     // 간격이 64바이트일 때: 64
+    // 간격이 4바이트일 때: 4
+    printf("%d\n", misses_for_stride(64, 4));
+    // 간격이 16바이트일 때: 16
+    printf("%d\n", misses_for_stride(64, 16));
+    // 간격이 64바이트일 때: 64
+    printf("%d\n", misses_for_stride(64, 64));
     return 0;
 }
 `,
@@ -179,7 +185,8 @@ int main(void) {
 
 typedef struct { int cell[N][N]; } Matrix;
 
-static uintptr_t recent[LINES];    // 최근에 사용한 순서로 저장한 캐시 라인의 번호
+// 최근에 사용한 순서로 저장한 캐시 라인의 번호
+static uintptr_t recent[LINES];
 static int misses;
 
 /* 원소의 주소를 반환한다. 그 캐시 라인이 캐시에 없으면 misses를 1 늘린다 */
@@ -193,7 +200,8 @@ static int *at(Matrix *m, int row, int col) {
     if (recent[i] != line) {
         misses++;
     }
-    memmove(recent + 1, recent, i * sizeof(recent[0]));    // 앞의 번호 i개를 한 위치씩 뒤로 옮긴다
+    // 앞의 번호 i개를 한 위치씩 뒤로 옮긴다
+    memmove(recent + 1, recent, i * sizeof(recent[0]));
     recent[0] = line;    // 방금 사용한 번호를 맨 앞에 저장한다
     return p;
 }
@@ -226,15 +234,18 @@ int main(void) {
     for (int r = 0; r < N; r++) {
         for (int c = 0; c < N; c++) {
             a.cell[r][c] = r + c;
-            b.cell[r][c] = r == c;              // r과 c가 같으면 1, 다르면 0. a와 곱하면 결과가 a와 같다
+            // r과 c가 같으면 1, 다르면 0. a와 곱하면 결과가 a와 같다
+            b.cell[r][c] = r == c;
         }
     }
     int sums[N];
     column_sums(&a, sums);
-    printf("첫 열의 합 %d, 가져온 횟수 %d\n", sums[0], misses);              // 496, 64
+    // 출력: 496, 64
+    printf("첫 열의 합 %d, 가져온 횟수 %d\n", sums[0], misses);
     misses = 0;
     multiply(&a, &b, &out);
-    printf("out[3][5] = %d, 가져온 횟수 %d\n", out.cell[3][5], misses);      // 8, 3000보다 작은 수
+    // out[3][5]는 8이고, 횟수는 3000보다 작다
+    printf("out[3][5] = %d, 가져온 횟수 %d\n", out.cell[3][5], misses);
     return 0;
 }
 `,
@@ -307,7 +318,8 @@ TEST("multiply: 메모리에서 가져오는 횟수를 3000번보다 적게 줄�
 
 typedef struct { int cell[N][N]; } Matrix;
 
-static uintptr_t recent[LINES];    // 최근에 사용한 순서로 저장한 캐시 라인의 번호
+// 최근에 사용한 순서로 저장한 캐시 라인의 번호
+static uintptr_t recent[LINES];
 static int misses;
 
 /* 원소의 주소를 반환한다. 그 캐시 라인이 캐시에 없으면 misses를 1 늘린다 */
@@ -357,15 +369,18 @@ int main(void) {
     for (int r = 0; r < N; r++) {
         for (int c = 0; c < N; c++) {
             a.cell[r][c] = r + c;
-            b.cell[r][c] = r == c;              // r과 c가 같으면 1, 다르면 0. a와 곱하면 결과가 a와 같다
+            // r과 c가 같으면 1, 다르면 0. a와 곱하면 결과가 a와 같다
+            b.cell[r][c] = r == c;
         }
     }
     int sums[N];
     column_sums(&a, sums);
-    printf("첫 열의 합 %d, 가져온 횟수 %d\n", sums[0], misses);              // 496, 64
+    // 출력: 496, 64
+    printf("첫 열의 합 %d, 가져온 횟수 %d\n", sums[0], misses);
     misses = 0;
     multiply(&a, &b, &out);
-    printf("out[3][5] = %d, 가져온 횟수 %d\n", out.cell[3][5], misses);      // 8, 3000보다 작은 수
+    // out[3][5]는 8이고, 횟수는 3000보다 작다
+    printf("out[3][5] = %d, 가져온 횟수 %d\n", out.cell[3][5], misses);
     return 0;
 }
 `,

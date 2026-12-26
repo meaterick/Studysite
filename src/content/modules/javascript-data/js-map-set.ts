@@ -80,7 +80,8 @@ Map을 쓸 때 주의할 점은 두 가지다.
 횟수가 많은 순서로 정렬하려면 \`[...counts]\`로 \`[키, 값]\` 배열을 모은 배열을 만든 뒤 배열의 메서드를 쓴다. 다음 코드에서 \`a[1]\`과 \`b[1]\`은 두 짝의 값, 곧 횟수다. \`toSorted\`는 원본을 바꾸지 않고 정렬한 새 배열을 반환한다.
 
 \`\`\`js
-const sorted = [...counts].toSorted((a, b) => b[1] - a[1]);   // 횟수가 많은 짝부터
+// 횟수가 많은 짝부터
+const sorted = [...counts].toSorted((a, b) => b[1] - a[1]);
 \`\`\`
 
 ### Set: 중복 없는 값을 저장한다
@@ -210,7 +211,8 @@ const total = new Map();
 for (const { id, qty } of rows) {
   total.set(id, (total.get(id) ?? 0) + qty);
 }
-for (const [id, qty] of total) console.log(id, qty);   // 처음 나온 순서, id는 수 그대로
+// 처음 나온 순서, id는 수 그대로
+for (const [id, qty] of total) console.log(id, qty);
 \`\`\`
 
 Map은 키를 저장한 순서대로 유지하고 자료형도 바꾸지 않으므로 두 문제가 모두 생기지 않는다.

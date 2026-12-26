@@ -26,11 +26,13 @@ let shown = "";
 async function search(word) {
   const response = await fetch(\`/api/search?q=\${encodeURIComponent(word)}\`);
   const words = await response.json();
-  shown = \`\${word}: \${words.join(", ")}\`;       // 응답이 도착할 때마다 표시할 내용을 바꾼다
+  // 응답이 도착할 때마다 표시할 내용을 바꾼다
+  shown = \`\${word}: \${words.join(", ")}\`;
   console.log(shown);
 }
 
-await Promise.all([search("가"), search("가위")]);   // "가"에 이어 "가위"를 검색한다
+// "가"에 이어 "가위"를 검색한다
+await Promise.all([search("가"), search("가위")]);
 console.log("마지막에 남은 화면 →", shown);
 \`\`\`
 
@@ -65,17 +67,19 @@ console.log("마지막에 남은 화면 →", shown);
 다음은 검색 함수에 취소를 추가한 코드다. \`url()\`은 검색 주소를 만들고, \`show()\`는 결과를, \`showError()\`는 실패 안내를 표시하는 함수라고 가정한다.
 
 \`\`\`js
-let controller = null;                          // 아직 보낸 요청이 없다
+let controller = null;  // 아직 보낸 요청이 없다
 
 async function search(word) {
-  controller?.abort();                          // 앞의 요청을 취소한다
-  controller = new AbortController();           // 이번 요청에 쓸 객체를 새로 만든다
+  controller?.abort();  // 앞의 요청을 취소한다
+  // 이번 요청에 쓸 객체를 새로 만든다
+  controller = new AbortController();
   try {
     const response = await fetch(url(word), { signal: controller.signal });
     if (!response.ok) throw new Error(\`요청 실패: \${response.status}\`);
     show(await response.json());
   } catch (error) {
-    if (error.name === "AbortError") return;    // 취소한 요청은 실패로 안내하지 않는다
+    // 취소한 요청은 실패로 안내하지 않는다
+    if (error.name === "AbortError") return;
     showError();
   }
 }
@@ -107,10 +111,11 @@ async function search(word) {
 
 \`\`\`js-run
 function debounce(fn, ms) {
-  let timer;                                    // 반환한 함수가 호출될 때마다 이 변수를 함께 쓴다
+  let timer;  // 반환한 함수가 호출될 때마다 이 변수를 함께 쓴다
   return (...args) => {
-    clearTimeout(timer);                        // 앞서 예약한 실행을 취소한다
-    timer = setTimeout(() => fn(...args), ms);  // 지금부터 ms밀리초 뒤로 다시 예약한다
+    clearTimeout(timer);  // 앞서 예약한 실행을 취소한다
+    // 지금부터 ms밀리초 뒤로 다시 예약한다
+    timer = setTimeout(() => fn(...args), ms);
   };
 }
 

@@ -31,7 +31,8 @@ export default defineExercises([
 int parse_count(const char text[]) {
     char *end;
     long value = strtol(text, &end, 10);
-    // TODO: 문자열 전체가 변환되었는지, 값이 0 이상 1000 이하인지 확인합니다.
+    // TODO: 문자열 전체가 변환되었는지, 값이 0 이상 1000 이하인지
+    // 확인합니다.
     //       하나라도 어긋나면 -1을 반환합니다.
     return value;
 }
@@ -136,9 +137,10 @@ int main(void) {
         number++;
         line[strcspn(line, "\n")] = '\0';
         // TODO: 빈 줄이면 다음 줄을 읽습니다.
-        //       옳은 줄이면 items와 total을 늘리고, 틀린 줄이면 줄 번호를 출력합니다.
+        //       옳은 줄이면 items와 total을 늘리고, 틀린 줄이면 줄
+        //       번호를 출력합니다.
     }
-    printf("품목 %d개, 수량 %d\n", items, total);    // 품목 3개, 수량 17
+    printf("품목 %d개, 수량 %d\n", items, total);  // 품목 3개, 수량 17
     return 0;
 }
 `,
@@ -193,7 +195,7 @@ int main(void) {
             printf("%d번째 줄을 읽을 수 없습니다\n", number);
         }
     }
-    printf("품목 %d개, 수량 %d\n", items, total);    // 품목 3개, 수량 17
+    printf("품목 %d개, 수량 %d\n", items, total);  // 품목 3개, 수량 17
     return 0;
 }
 `,

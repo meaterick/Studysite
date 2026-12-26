@@ -33,7 +33,8 @@ export default defineExercises([
     starter: js`
 function cartReducer(state, action) {
   switch (action.type) {
-    // TODO: 표의 네 가지 액션을 case로 나누어 처리합니다. default는 오류를 던지도록 바꿉니다.
+    // TODO: 표의 네 가지 액션을 case로 나누어 처리합니다.
+    // default는 오류를 던지도록 바꿉니다.
     default:
       return state;
   }
@@ -154,7 +155,8 @@ console.log(actions.reduce(cartReducer, []));
 function undoable(reducer, limit = 50) {
   return function (state, action) {
     const { past, present, future } = state;
-    // TODO: action.type이 undo인 경우, redo인 경우, 그 밖의 경우로 나누어 처리합니다.
+    // TODO: action.type이 undo인 경우, redo인 경우, 그 밖의
+    // 경우로 나누어 처리합니다.
     return { past, present: reducer(present, action), future };
   };
 }

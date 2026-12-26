@@ -36,7 +36,7 @@ export default defineLesson({
 \`\`\`c-run
 #include <stdio.h>
 
-unsigned hash_sum(const char *text) {              // 문자 코드를 모두 더한다
+unsigned hash_sum(const char *text) {  // 문자 코드를 모두 더한다
     unsigned h = 0;
     for (int i = 0; text[i] != '\0'; i++) {
         h += (unsigned char)text[i];
@@ -44,7 +44,7 @@ unsigned hash_sum(const char *text) {              // 문자 코드를 모두 �
     return h;
 }
 
-unsigned hash_text(const char *text) {             // 31을 곱하고 문자 코드를 더한다
+unsigned hash_text(const char *text) {  // 31을 곱하고 문자 코드를 더한다
     unsigned h = 0;
     for (int i = 0; text[i] != '\0'; i++) {
         h = h * 31 + (unsigned char)text[i];
@@ -125,7 +125,8 @@ unsigned hash_text(const char *text) {
 Entry *find(const Table *table, const char *key) {
     unsigned index = hash_text(key) % BUCKETS;
     for (Entry *entry = table->buckets[index]; entry != NULL; entry = entry->next) {
-        if (strcmp(entry->key, key) == 0) {     // 버킷이 같아도 키는 다를 수 있다
+        // 버킷이 같아도 키는 다를 수 있다
+        if (strcmp(entry->key, key) == 0) {
             return entry;
         }
     }

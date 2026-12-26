@@ -30,7 +30,8 @@ def metrics(jobs, slices):
     result = {}
     for name, (arrival, burst) in jobs.items():
         mine = [(start, end) for who, start, end in slices if who == name]
-        # TODO: mine(이 작업의 구간)의 첫 구간과 마지막 구간으로 세 가지 시간을 계산해 아래의 0 대신 저장합니다.
+        # TODO: mine(이 작업의 구간)의 첫 구간과 마지막 구간으로 세 가지
+        # 시간을 계산해 아래의 0 대신 저장합니다.
         result[name] = (0, 0, 0)
     return result
 
@@ -110,11 +111,14 @@ def srtf(jobs):
     current = None
     t = 0
     while any(left.values()):
-        # TODO: 이미 도착했고 끝나지 않은 작업을 모읍니다. 없으면 t만 1 늘리고 continue 합니다.
+        # TODO: 이미 도착했고 끝나지 않은 작업을 모읍니다.
+        # 없으면 t만 1 늘리고 continue 합니다.
 
-        # TODO: 남은 시간, 직전에 실행하던 작업인지, 도착 시간을 차례로 비교해 하나를 선택합니다.
+        # TODO: 남은 시간, 직전에 실행하던 작업인지, 도착 시간을 차례로
+        # 비교해 하나를 선택합니다.
 
-        # TODO: 1초 실행하고 구간을 기록합니다. 앞 구간과 같은 작업이 이어지면 끝만 늘립니다.
+        # TODO: 1초 실행하고 구간을 기록합니다. 앞 구간과 같은 작업이
+        # 이어지면 끝만 늘립니다.
         break
     return slices
 

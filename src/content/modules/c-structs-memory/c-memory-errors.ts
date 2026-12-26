@@ -62,7 +62,7 @@ C 언어는 실행 중에 이런 오류를 검사하도록 정하지 않았다. 
 
 int main(void) {
     const char *text = "hello";
-    char *copy = malloc(strlen(text));      // 널 문자를 저장할 공간이 없다
+    char *copy = malloc(strlen(text));  // 널 문자를 저장할 공간이 없다
     strcpy(copy, text);
     printf("%s\n", copy);
     free(copy);
@@ -128,7 +128,7 @@ int average_below(const int values[], int n, int limit) {
         }
     }
     if (count == 0) {
-        return 0;                           // kept를 해제하지 않고 함수가 끝난다
+        return 0;  // kept를 해제하지 않고 함수가 끝난다
     }
     for (int i = 0; i < count; i++) {
         sum += kept[i];

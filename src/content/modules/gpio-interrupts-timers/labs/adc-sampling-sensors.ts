@@ -146,7 +146,8 @@ int main(void) {
 
     ema_t filter = {0};
     for (int i = 0; i < 6; i++) {
-        printf("%u ", ema_update(&filter, samples[i]));   // 차례로 2048 2050 2048 2049 2048 2049
+        // 차례로 2048 2050 2048 2049 2048 2049
+        printf("%u ", ema_update(&filter, samples[i]));
     }
     printf("\n");
     return 0;
@@ -236,7 +237,8 @@ int main(void) {
 
     ema_t filter = {0};
     for (int i = 0; i < 6; i++) {
-        printf("%u ", ema_update(&filter, samples[i]));   // 차례로 2048 2050 2048 2049 2048 2049
+        // 차례로 2048 2050 2048 2049 2048 2049
+        printf("%u ", ema_update(&filter, samples[i]));
     }
     printf("\n");
     return 0;

@@ -32,7 +32,8 @@ export default defineExercises([
 `,
     starter: js`
 function normalizePhone(text) {
-  // TODO: 전체가 번호인지 확인하고, 뒤의 두 부분을 그룹으로 추출해 "010-"과 이어 반환합니다.
+  // TODO: 전체가 번호인지 확인하고, 뒤의 두 부분을 그룹으로 추출해
+  // "010-"과 이어 반환합니다.
   return text;
 }
 
@@ -129,7 +130,8 @@ function parseLine(line) {
 
 function summarize(text) {
   const result = { INFO: 0, WARN: 0, ERROR: 0, broken: 0 };
-  // TODO: 문자열을 줄로 나누고, 줄마다 parseLine의 결과에 맞는 항목을 1 늘립니다.
+  // TODO: 문자열을 줄로 나누고, 줄마다 parseLine의 결과에
+  // 맞는 항목을 1 늘립니다.
   return result;
 }
 

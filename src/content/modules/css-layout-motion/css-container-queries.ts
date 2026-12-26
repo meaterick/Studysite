@@ -34,7 +34,8 @@ export default defineLesson({
   .photo { height: 60px; background: lightsteelblue; }
 
   @container (min-width: 300px) {
-    .card { grid-template-columns: 100px 1fr; }   /* 자리가 넓으면 사진을 옆에 */
+    /* 자리가 넓으면 사진을 옆에 */
+    .card { grid-template-columns: 100px 1fr; }
   }
 </style>
 

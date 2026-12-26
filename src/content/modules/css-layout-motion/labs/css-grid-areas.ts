@@ -37,7 +37,8 @@ main { }
 aside { }
 footer { }
 
-/* TODO: 좁은 화면의 배치를 먼저 작성하고, 700px 이상의 배치는 미디어 쿼리 안에 작성합니다. */
+/* TODO: 좁은 화면의 배치를 먼저 작성하고, 700px 이상의 배치는
+   미디어 쿼리 안에 작성합니다. */
 .page { }
 `,
     page: {
@@ -166,7 +167,8 @@ footer { grid-area: foot; }
 /* TODO: 배너가 한 행의 모든 열을 차지하게 합니다. */
 .banner { background: gold; }
 
-/* TODO: 카드가 목록의 행 세 개를 차지하고, 그 행을 카드 안에서 그대로 쓰게 합니다. */
+/* TODO: 카드가 목록의 행 세 개를 차지하고, 그 행을 카드
+   안에서 그대로 쓰게 합니다. */
 .card { background: whitesmoke; }
 `,
     page: {

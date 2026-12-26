@@ -32,7 +32,8 @@ export default defineExercises([
 #include <stdio.h>
 
 bool average_score(const char *file_name, double *average) {
-    // TODO: 파일을 열어 한 줄씩 읽고, 읽은 점수의 합계와 개수로 평균을 구합니다.
+    // TODO: 파일을 열어 한 줄씩 읽고, 읽은 점수의 합계와
+    // 개수로 평균을 구합니다.
     return false;
 }
 

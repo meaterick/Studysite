@@ -148,16 +148,17 @@ UART로 받은 바이트를 메인 루프가 읽을 때까지 저장하는 링 �
 #include <stdint.h>
 #include <stdio.h>
 
-#define RING_SIZE 8                // 배열의 크기입니다. 바이트는 7개까지 저장합니다.
+#define RING_SIZE 8  // 배열의 크기입니다. 바이트는 7개까지 저장합니다.
 
 typedef struct {
     uint8_t data[RING_SIZE];
-    volatile uint8_t head;         // 다음에 저장할 위치의 번호(ISR만 바꿉니다)
-    volatile uint8_t tail;         // 다음에 읽을 위치의 번호(메인 루프만 바꿉니다)
+    volatile uint8_t head;  // 다음에 저장할 위치의 번호(ISR만 바꿉니다)
+    volatile uint8_t tail;  // 다음에 읽을 위치의 번호(메인 루프만 바꿉니다)
 } ring_t;
 
 bool ring_put(ring_t *rb, uint8_t byte) {
-    // TODO: 가득 찼는지 확인하고, 바이트를 저장한 다음 head를 다음 위치로 바꿉니다.
+    // TODO: 가득 찼는지 확인하고, 바이트를 저장한 다음
+    // head를 다음 위치로 바꿉니다.
     return false;
 }
 
@@ -167,7 +168,8 @@ bool ring_get(ring_t *rb, uint8_t *byte) {
 }
 
 uint8_t ring_count(const ring_t *rb) {
-    // TODO: 저장된 바이트 수를 반환합니다. head가 tail보다 작을 때도 맞아야 합니다.
+    // TODO: 저장된 바이트 수를 반환합니다. head가 tail보다
+    // 작을 때도 맞아야 합니다.
     return 0;
 }
 
@@ -250,12 +252,12 @@ TEST("ring_count: head가 tail보다 작을 때도 개수가 맞다") {
 #include <stdint.h>
 #include <stdio.h>
 
-#define RING_SIZE 8                // 배열의 크기입니다. 바이트는 7개까지 저장합니다.
+#define RING_SIZE 8  // 배열의 크기입니다. 바이트는 7개까지 저장합니다.
 
 typedef struct {
     uint8_t data[RING_SIZE];
-    volatile uint8_t head;         // 다음에 저장할 위치의 번호(ISR만 바꿉니다)
-    volatile uint8_t tail;         // 다음에 읽을 위치의 번호(메인 루프만 바꿉니다)
+    volatile uint8_t head;  // 다음에 저장할 위치의 번호(ISR만 바꿉니다)
+    volatile uint8_t tail;  // 다음에 읽을 위치의 번호(메인 루프만 바꿉니다)
 } ring_t;
 
 bool ring_put(ring_t *rb, uint8_t byte) {

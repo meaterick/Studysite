@@ -39,12 +39,13 @@ def run_threads(threads, seed):
 
 def unsafe_add(mem, times):
     for _ in range(times):
-        value = mem["counter"]        # 읽기
-        yield                         # 여기서 다른 스레드로 바뀔 수 있다
-        mem["counter"] = value + 1    # 쓰기
+        value = mem["counter"]      # 읽기
+        yield                       # 여기서 다른 스레드로 바뀔 수 있다
+        mem["counter"] = value + 1  # 쓰기
 
 def test_and_set(mem):
-    # TODO: mem["lock"]의 이전 값을 변수에 저장하고, 1을 쓴 뒤 이전 값을 반환합니다.
+    # TODO: mem["lock"]의 이전 값을 변수에 저장하고, 1을 쓴
+    # 뒤 이전 값을 반환합니다.
     return 0
 
 def compare_and_swap(mem, key, old, new):
@@ -61,7 +62,8 @@ def locked_add(mem, times):
 
 def cas_add(mem, times):
     for _ in range(times):
-        # TODO: 읽기, yield, compare_and_swap을 성공할 때까지 반복합니다.
+        # TODO: 읽기, yield, compare_and_swap을
+        # 성공할 때까지 반복합니다.
         yield
 
 for add in (unsafe_add, locked_add):
@@ -196,9 +198,10 @@ C의 원자적 명령으로 스핀락을 만들고, 잠금 없이 값을 더하�
 typedef struct { atomic_flag flag; } spinlock_t;
 
 // ── 다른 스레드의 동작을 모의 실행합니다: 고치지 않습니다 ──
-static spinlock_t *held_by_other;    // 다른 스레드가 보유한 잠금
-static int turns_left, relaxed;      // 그 스레드가 반납하기까지 남은 횟수, cpu_relax가 호출된 횟수
-static int intrusions;               // cas 직전에 다른 스레드가 100을 더할 횟수
+static spinlock_t *held_by_other;  // 다른 스레드가 보유한 잠금
+// 그 스레드가 반납하기까지 남은 횟수, cpu_relax가 호출된 횟수
+static int turns_left, relaxed;
+static int intrusions;  // cas 직전에 다른 스레드가 100을 더할 횟수
 
 void cpu_relax(void) {
     relaxed++;
@@ -220,7 +223,8 @@ bool spin_trylock(spinlock_t *lock) {
 }
 
 void spin_lock(spinlock_t *lock) {
-    // TODO: 잠금을 얻을 때까지 반복하고, 실패할 때마다 cpu_relax()를 호출합니다.
+    // TODO: 잠금을 얻을 때까지 반복하고, 실패할 때마다
+    // cpu_relax()를 호출합니다.
 }
 
 void spin_unlock(spinlock_t *lock) {
@@ -240,7 +244,7 @@ int main(void) {
     printf("반납한 뒤 %d (1)\n", spin_trylock(&lock));
 
     atomic_int counter = 10;
-    intrusions = 1;                  // cas 직전에 다른 스레드가 100을 한 번 더합니다.
+    intrusions = 1;  // cas 직전에 다른 스레드가 100을 한 번 더합니다.
     int before = add_with_cas(&counter, 5);
     printf("더하기 전 %d (110), 더한 뒤 %d (115)\n", before, atomic_load(&counter));
     return 0;
@@ -304,9 +308,10 @@ TEST("add_with_cas: 다른 스레드가 두 번 먼저 더해도 모든 덧셈�
 typedef struct { atomic_flag flag; } spinlock_t;
 
 // ── 다른 스레드의 동작을 모의 실행합니다: 고치지 않습니다 ──
-static spinlock_t *held_by_other;    // 다른 스레드가 보유한 잠금
-static int turns_left, relaxed;      // 그 스레드가 반납하기까지 남은 횟수, cpu_relax가 호출된 횟수
-static int intrusions;               // cas 직전에 다른 스레드가 100을 더할 횟수
+static spinlock_t *held_by_other;  // 다른 스레드가 보유한 잠금
+// 그 스레드가 반납하기까지 남은 횟수, cpu_relax가 호출된 횟수
+static int turns_left, relaxed;
+static int intrusions;  // cas 직전에 다른 스레드가 100을 더할 횟수
 
 void cpu_relax(void) {
     relaxed++;
@@ -352,7 +357,7 @@ int main(void) {
     printf("놓은 뒤 %d (1)\n", spin_trylock(&lock));
 
     atomic_int counter = 10;
-    intrusions = 1;                  // cas 직전에 다른 스레드가 100을 한 번 더합니다.
+    intrusions = 1;  // cas 직전에 다른 스레드가 100을 한 번 더합니다.
     int before = add_with_cas(&counter, 5);
     printf("더하기 전 %d (110), 더한 뒤 %d (115)\n", before, atomic_load(&counter));
     return 0;

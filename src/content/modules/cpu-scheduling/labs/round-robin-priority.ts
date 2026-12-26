@@ -40,18 +40,26 @@ export default defineExercises([
 from collections import deque
 
 def round_robin(jobs, q):
-    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))   # 아직 도착하지 않은 작업의 이름(도착 순서)
-    left = {name: burst for name, (_, burst) in jobs.items()}  # 작업마다 남은 실행 시간
-    queue, slices, t = deque(), [], 0                          # 준비 큐, 실행 기록, 현재 시각
+    # 아직 도착하지 않은 작업의 이름(도착 순서)
+    incoming = deque(sorted(jobs, key=lambda n: jobs[n][0]))
+    # 작업마다 남은 실행 시간
+    left = {name: burst for name, (_, burst) in jobs.items()}
+    queue, slices, t = deque(), [], 0  # 준비 큐, 실행 기록, 현재 시각
     while incoming or queue:
-        # TODO 1: t초까지 도착한 작업을 incoming에서 제거해 queue의 맨 뒤에 추가합니다.
+        # TODO 1: t초까지 도착한 작업을 incoming에서 제거해
+        # queue의 맨 뒤에 추가합니다.
 
-        # TODO 2: queue가 비어 있으면 t를 다음 작업의 도착 시간으로 바꾸고, continue로 다음 반복을 시작합니다.
+        # TODO 2: queue가 비어 있으면 t를 다음 작업의 도착 시간으로
+        # 바꾸고, continue로 다음 반복을 시작합니다.
 
-        # TODO 3: 맨 앞 작업을 min(q, 남은 시간)만큼 실행하고, slices에 (이름, 시작 시각, 끝 시각)을 추가합니다.
+        # TODO 3: 맨 앞 작업을 min(q, 남은 시간)만큼 실행하고,
+        # slices에 (이름, 시작 시각, 끝 시각)을 추가합니다.
 
-        # TODO 4: 실행하는 동안 도착한 작업을 먼저 추가하고, 끝나지 않은 작업을 그 뒤에 추가합니다.
-        break   # 끝없이 반복하지 않게 하는 임시 코드입니다. TODO를 모두 작성한 뒤 지웁니다.
+        # TODO 4: 실행하는 동안 도착한 작업을 먼저 추가하고, 끝나지 않은
+        # 작업을 그 뒤에 추가합니다.
+        # 끝없이 반복하지 않게 하는 임시 코드입니다.
+        # TODO를 모두 작성한 뒤 지웁니다.
+        break
     return slices
 
 print(round_robin({"P1": (0, 5), "P2": (1, 2), "P3": (2, 3)}, 2))
@@ -91,13 +99,14 @@ def round_robin(jobs, q):
     left = {name: burst for name, (_, burst) in jobs.items()}
     queue, slices, t = deque(), [], 0
 
-    def admit():                    # t초까지 도착한 작업을 준비 큐로 옮깁니다. 두 곳에서 호출합니다.
+    # t초까지 도착한 작업을 준비 큐로 옮깁니다. 두 곳에서 호출합니다.
+    def admit():
         while incoming and jobs[incoming[0]][0] <= t:
             queue.append(incoming.popleft())
 
     while incoming or queue:
         admit()
-        if not queue:               # 준비 큐가 비어 있으면 다음 도착 시간으로 바꿉니다.
+        if not queue:  # 준비 큐가 비어 있으면 다음 도착 시간으로 바꿉니다.
             t = jobs[incoming[0]][0]
             continue
         name = queue.popleft()
@@ -105,7 +114,7 @@ def round_robin(jobs, q):
         slices.append((name, t, t + run))
         t += run
         left[name] -= run
-        admit()                     # 실행하는 동안 도착한 작업을 먼저 추가합니다.
+        admit()        # 실행하는 동안 도착한 작업을 먼저 추가합니다.
         if left[name] > 0:
             queue.append(name)
     return slices
@@ -141,18 +150,24 @@ print(round_robin({"P1": (0, 5), "P2": (1, 2), "P3": (2, 3)}, 2))
 `,
     starter: py`
 def effective(priority, arrival, now, aging):
-    # TODO: 기다린 시간과 에이징 속도를 곱해 priority에서 뺀 값을 반환합니다.
+    # TODO: 기다린 시간과 에이징 속도를
+    # 곱해 priority에서 뺀 값을 반환합니다.
     return priority
 
 def schedule(jobs, aging):
     waiting = list(jobs)       # 아직 실행하지 않은 작업(jobs의 사본)
     order, t = [], 0           # 실행한 작업의 이름, 현재 시각
     while waiting:
-        # TODO 1: t초까지 도착한 작업을 모읍니다. 없으면 t를 가장 이른 도착 시간으로 바꾸고 continue로 다음 반복을 시작합니다.
+        # TODO 1: t초까지 도착한 작업을 모읍니다. 없으면 t를 가장 이른 도착
+        # 시간으로 바꾸고 continue로 다음 반복을 시작합니다.
 
-        # TODO 2: 유효 우선순위가 가장 작은 작업을 선택합니다. 같으면 먼저 도착한 작업을 선택합니다.
-        # TODO 3: 선택한 작업을 waiting에서 제거하고, order에 이름을 추가하고, t에 실행 시간을 더합니다.
-        break   # 끝없이 반복하지 않게 하는 임시 코드입니다. TODO를 모두 작성한 뒤 지웁니다.
+        # TODO 2: 유효 우선순위가 가장 작은 작업을 선택합니다.
+        # 같으면 먼저 도착한 작업을 선택합니다.
+        # TODO 3: 선택한 작업을 waiting에서 제거하고, order에 이름을
+        # 추가하고, t에 실행 시간을 더합니다.
+        # 끝없이 반복하지 않게 하는 임시 코드입니다.
+        # TODO를 모두 작성한 뒤 지웁니다.
+        break
     return order
 
 jobs = [("L", 10, 0, 1)] + [(f"S{t}", 5, t, 1) for t in range(8)]
@@ -245,20 +260,24 @@ typedef struct pcb {
 } pcb_t;
 
 typedef struct {
-    pcb_t *head, *tail;     // 맨 앞과 맨 뒤 PCB의 주소, 비어 있으면 둘 다 NULL
+    // 맨 앞과 맨 뒤 PCB의 주소, 비어 있으면 둘 다 NULL
+    pcb_t *head, *tail;
 } queue_t;
 
 void enqueue(queue_t *q, pcb_t *p) {
-    // TODO: p를 맨 뒤에 연결하고 tail이 p를 가리키게 합니다. 큐가 비어 있었으면 head도 바꿉니다.
+    // TODO: p를 맨 뒤에 연결하고 tail이 p를 가리키게 합니다.
+    // 큐가 비어 있었으면 head도 바꿉니다.
 }
 
 pcb_t *dequeue(queue_t *q) {
-    // TODO: 맨 앞 PCB를 제거해 반환하고, head가 그다음 PCB를 가리키게 합니다.
+    // TODO: 맨 앞 PCB를 제거해 반환하고, head가 그다음
+    // PCB를 가리키게 합니다.
     return NULL;
 }
 
 void run_rr(queue_t *q, int quantum) {
-    // TODO: 맨 앞 PCB를 제거해 최대 quantum초 실행하고, 남은 시간이 있으면 맨 뒤에 다시 추가합니다.
+    // TODO: 맨 앞 PCB를 제거해 최대 quantum초 실행하고, 남은 시간이
+    // 있으면 맨 뒤에 다시 추가합니다.
 }
 
 int main(void) {
@@ -266,7 +285,8 @@ int main(void) {
     queue_t ready = {0};    // head와 tail이 모두 NULL인 빈 큐
     for (int i = 0; i < 3; i++) enqueue(&ready, &p[i]);
     run_rr(&ready, 4);
-    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);   // 30, 7, 10
+    // 완료 시각은 차례로 30, 7, 10
+    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);
     return 0;
 }
 `,
@@ -342,7 +362,8 @@ typedef struct pcb {
 } pcb_t;
 
 typedef struct {
-    pcb_t *head, *tail;     // 맨 앞과 맨 뒤 PCB의 주소, 비어 있으면 둘 다 NULL
+    // 맨 앞과 맨 뒤 PCB의 주소, 비어 있으면 둘 다 NULL
+    pcb_t *head, *tail;
 } queue_t;
 
 void enqueue(queue_t *q, pcb_t *p) {
@@ -370,7 +391,8 @@ pcb_t *dequeue(queue_t *q) {
 void run_rr(queue_t *q, int quantum) {
     int now = 0;
     for (pcb_t *p = dequeue(q); p != NULL; p = dequeue(q)) {
-        int slice = p->left < quantum ? p->left : quantum;   // 둘 가운데 작은 값
+        // 둘 가운데 작은 값
+        int slice = p->left < quantum ? p->left : quantum;
         now += slice;
         p->left -= slice;
         if (p->left > 0) {
@@ -386,7 +408,8 @@ int main(void) {
     queue_t ready = {0};
     for (int i = 0; i < 3; i++) enqueue(&ready, &p[i]);
     run_rr(&ready, 4);
-    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);   // 30, 7, 10
+    // 완료 시각은 차례로 30, 7, 10
+    for (int i = 0; i < 3; i++) printf("%s %d\n", p[i].name, p[i].finish);
     return 0;
 }
 `,

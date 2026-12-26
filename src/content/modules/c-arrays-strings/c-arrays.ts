@@ -30,8 +30,9 @@ export default defineLesson({
 
 int main(void) {
     int scores[5] = {80, 95, 60, 75, 90};
-    printf("%d %d\n", scores[0], scores[4]);    // 첫 번째 원소와 마지막 원소
-    scores[2] = 65;                             // 세 번째 원소를 65로 바꾼다
+    // 첫 번째 원소와 마지막 원소
+    printf("%d %d\n", scores[0], scores[4]);
+    scores[2] = 65;  // 세 번째 원소를 65로 바꾼다
 
     int sum = 0;
     for (int i = 0; i < 5; i++) {               // i는 0, 1, 2, 3, 4
@@ -142,7 +143,7 @@ int main(void) {
 int main(void) {
     int scores[5] = {80, 95, 60, 75, 90};
     int sum = 0;
-    for (int i = 0; i <= 5; i++) {              // i가 5일 때 범위를 벗어난다
+    for (int i = 0; i <= 5; i++) {  // i가 5일 때 범위를 벗어난다
         sum += scores[i];
     }
     printf("%d\n", sum);

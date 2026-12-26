@@ -136,13 +136,15 @@ test("도움말: 바깥을 누르면 닫힌다", () => {
 `,
     starter: html`
 <div class="toolbar">
-  <!-- TODO: 세 요소를 버튼으로 바꾸고 스크린 리더가 읽을 이름을 지정합니다. -->
+  <!-- TODO: 세 요소를 버튼으로 바꾸고 스크린 리더가
+       읽을 이름을 지정합니다. -->
   <div id="like">♥</div>
   <div id="remove">🗑</div>
   <div id="close">×</div>
 </div>
 
-<!-- TODO: 대화 상자 요소로 바꾸고, 이름과 닫는 방법과 버튼의 값을 지정합니다. -->
+<!-- TODO: 대화 상자 요소로 바꾸고, 이름과 닫는 방법과
+     버튼의 값을 지정합니다. -->
 <div id="confirm">
   <h2 id="confirm-title">사진을 지울까요?</h2>
   <form>

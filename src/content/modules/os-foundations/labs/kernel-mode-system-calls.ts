@@ -56,15 +56,18 @@ class Kernel:
         return len(text)
 
     def sys_open(self, name):
-        # TODO: 없는 파일이면 -ENOENT를, 있으면 사용하지 않는 가장 작은 fd(3 이상)를 등록하고 반환합니다.
+        # TODO: 없는 파일이면 -ENOENT를, 있으면 사용하지 않는 가장 작은
+        # fd(3 이상)를 등록하고 반환합니다.
         return 0
 
     def sys_close(self, fd):
-        # TODO: 열려 있지 않으면 -EBADF를, 열려 있으면 self.fds에서 지우고 0을 반환합니다.
+        # TODO: 열려 있지 않으면 -EBADF를, 열려 있으면 self.fds에서
+        # 지우고 0을 반환합니다.
         return 0
 
     def syscall(self, number, *args):
-        # TODO: 표에 없는 번호이면 -ENOSYS를, 있으면 그 함수를 호출한 결과를 반환합니다.
+        # TODO: 표에 없는 번호이면 -ENOSYS를, 있으면 그 함수를
+        # 호출한 결과를 반환합니다.
         return 0
 
 k = Kernel({"memo.txt": "hello"})
@@ -197,10 +200,11 @@ enum { E_NOENT = 2, E_BADF = 9, E_MFILE = 24, E_NOSYS = 38 };
 #define MAX_FD 8
 
 typedef struct { const char *name, *data; } file_t;
-typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있는 원소는 file이 NULL
+// 비어 있는 원소는 file이 NULL
+typedef struct { const file_t *file; long pos; } fd_entry_t;
 
 static const file_t files[FILE_COUNT] = {{"memo.txt", "hello"}, {"todo.txt", "read"}};
-static fd_entry_t fds[MAX_FD];                                   // 0~2번은 사용하지 않습니다.
+static fd_entry_t fds[MAX_FD];  // 0~2번은 사용하지 않습니다.
 
 static bool is_open(long fd) {
     return fd >= 0 && fd < MAX_FD && fds[fd].file != NULL;
@@ -217,7 +221,8 @@ long sys_read(long fd, long buf, long count) {
 }
 
 long sys_open(long name, long b, long c) {
-    // TODO: 이름이 같은 파일을 찾아, 3번부터 비어 있는 첫 원소에 저장하고 번호를 반환합니다.
+    // TODO: 이름이 같은 파일을 찾아, 3번부터 비어 있는 첫 원소에
+    // 저장하고 번호를 반환합니다.
     return 0;
 }
 
@@ -227,11 +232,13 @@ long sys_close(long fd, long b, long c) {
 }
 
 typedef long (*syscall_fn)(long, long, long);
-static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 원소는 NULL
+// 1번 원소는 NULL
+static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};
 #define TABLE_SIZE ((long)(sizeof table / sizeof table[0]))
 
 long do_syscall(long number, long a, long b, long c) {
-    // TODO: 번호를 확인한 뒤 table에 저장된 함수를 호출한 결과를 반환합니다.
+    // TODO: 번호를 확인한 뒤 table에 저장된 함수를
+    // 호출한 결과를 반환합니다.
     return 0;
 }
 
@@ -313,10 +320,11 @@ enum { E_NOENT = 2, E_BADF = 9, E_MFILE = 24, E_NOSYS = 38 };
 #define MAX_FD 8
 
 typedef struct { const char *name, *data; } file_t;
-typedef struct { const file_t *file; long pos; } fd_entry_t;     // 비어 있는 원소는 file이 NULL
+// 비어 있는 원소는 file이 NULL
+typedef struct { const file_t *file; long pos; } fd_entry_t;
 
 static const file_t files[FILE_COUNT] = {{"memo.txt", "hello"}, {"todo.txt", "read"}};
-static fd_entry_t fds[MAX_FD];                                   // 0~2번은 사용하지 않습니다.
+static fd_entry_t fds[MAX_FD];  // 0~2번은 사용하지 않습니다.
 
 static bool is_open(long fd) {
     return fd >= 0 && fd < MAX_FD && fds[fd].file != NULL;
@@ -357,7 +365,8 @@ long sys_close(long fd, long b, long c) {
 }
 
 typedef long (*syscall_fn)(long, long, long);
-static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};   // 1번 원소는 NULL
+// 1번 원소는 NULL
+static const syscall_fn table[] = {[0] = sys_read, [2] = sys_open, [3] = sys_close};
 #define TABLE_SIZE ((long)(sizeof table / sizeof table[0]))
 
 long do_syscall(long number, long a, long b, long c) {

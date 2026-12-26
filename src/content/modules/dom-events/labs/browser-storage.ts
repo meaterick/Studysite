@@ -129,7 +129,8 @@ const body = document.querySelector("#body");
 const note = document.querySelector("#note");
 
 function loadDraft() {
-  // TODO: draft에 저장된 값을 객체로 되돌려 반환합니다. 쓸 수 없는 값이면 null을 반환합니다.
+  // TODO: draft에 저장된 값을 객체로 되돌려 반환합니다.
+  // 쓸 수 없는 값이면 null을 반환합니다.
   return null;
 }
 

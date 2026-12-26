@@ -45,14 +45,16 @@ SHIFT = {"owner": 6, "group": 3, "other": 0}
 BIT = {"r": 4, "w": 2, "x": 1}
 
 def allowed(mode, who, want):
-    # TODO: mode에서 who의 비트 3개를 구하고, want에 해당하는 비트가 1인지 확인합니다.
+    # TODO: mode에서 who의 비트 3개를 구하고, want에 해당하는
+    # 비트가 1인지 확인합니다.
     return True
 
 def resolve(inodes, path, who):
     number = 2
     for name in [part for part in path.split("/") if part]:
         node = inodes[number]
-        # TODO: 규칙 세 가지를 차례로 확인한 뒤, number를 name의 inode 번호로 바꿉니다.
+        # TODO: 규칙 세 가지를 차례로 확인한 뒤, number를 name의
+        # inode 번호로 바꿉니다.
     return number
 
 inodes = {
@@ -182,15 +184,18 @@ class TinyFS:
         self.next += 1
 
     def _release(self, number):
-        # TODO: 링크 수와 열린 횟수가 모두 0이면 블록 수를 self.free에 더하고 inode를 삭제합니다.
+        # TODO: 링크 수와 열린 횟수가 모두 0이면 블록 수를 self.free에
+        # 더하고 inode를 삭제합니다.
         pass
 
     def link(self, old, new):
-        # TODO: 아래 줄을 지우고, old와 같은 번호를 가리키는 이름 new를 추가해 링크 수를 늘립니다.
+        # TODO: 아래 줄을 지우고, old와 같은 번호를 가리키는 이름 new를
+        # 추가해 링크 수를 늘립니다.
         self.create(new, 0)
 
     def unlink(self, name):
-        # TODO: 아래 줄이 반환하는 inode 번호로 링크 수를 줄인 뒤 _release를 호출합니다.
+        # TODO: 아래 줄이 반환하는 inode 번호로
+        # 링크 수를 줄인 뒤 _release를 호출합니다.
         self.names.pop(name)
 
     def open(self, name):

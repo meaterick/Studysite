@@ -87,8 +87,8 @@ def queue_of(used):
     for level, q in enumerate(quanta):
         if used < q:
             return level
-        used -= q                           # 이 큐의 할당 시간을 다 썼으므로 내려간다
-    return len(quanta) - 1                  # 맨 아래 큐에서는 더 내려가지 않는다
+        used -= q           # 이 큐의 할당 시간을 다 썼으므로 내려간다
+    return len(quanta) - 1  # 맨 아래 큐에서는 더 내려가지 않는다
 
 for used in [0, 1, 2, 5, 6, 100]:
     print(f"CPU {used:>3}초 사용 -> 큐 {queue_of(used)}")

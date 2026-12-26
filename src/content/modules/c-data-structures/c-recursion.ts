@@ -23,9 +23,10 @@ export default defineLesson({
 int factorial(int n) {
     printf("factorial(%d) 시작\n", n);
     if (n <= 1) {
-        return 1;                            // 자기 자신을 더 호출하지 않는다
+        return 1;  // 자기 자신을 더 호출하지 않는다
     }
-    int result = n * factorial(n - 1);       // 1만큼 작은 값으로 자기 자신을 호출한다
+    // 1만큼 작은 값으로 자기 자신을 호출한다
+    int result = n * factorial(n - 1);
     printf("factorial(%d) = %d\n", n, result);
     return result;
 }
@@ -131,11 +132,14 @@ int sum_to(int n) {
 
 void hanoi(int n, char from, char spare, char to) {
     if (n == 0) {
-        return;                              // 종료 조건: 옮길 원판이 없다
+        return;  // 종료 조건: 옮길 원판이 없다
     }
-    hanoi(n - 1, from, to, spare);           // 1단계: 위의 n-1개를 spare로 옮긴다
-    printf("%d번: %c → %c\n", n, from, to);  // 2단계: 가장 큰 원판을 to로 옮긴다
-    hanoi(n - 1, spare, from, to);           // 3단계: n-1개를 spare에서 to로 옮긴다
+    // 1단계: 위의 n-1개를 spare로 옮긴다
+    hanoi(n - 1, from, to, spare);
+    // 2단계: 가장 큰 원판을 to로 옮긴다
+    printf("%d번: %c → %c\n", n, from, to);
+    // 3단계: n-1개를 spare에서 to로 옮긴다
+    hanoi(n - 1, spare, from, to);
 }
 
 int main(void) {

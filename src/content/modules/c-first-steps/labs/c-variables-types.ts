@@ -33,7 +33,8 @@ export default defineExercises([
 #include <stdio.h>
 
 void print_item(int number, double price, int count) {
-    // TODO: 서식 지정자를 고치고 필요한 문자를 추가해 정해진 형식으로 출력합니다.
+    // TODO: 서식 지정자를 고치고 필요한 문자를 추가해
+    // 정해진 형식으로 출력합니다.
     printf("%d %f %d\n", number, price, count);
 }
 

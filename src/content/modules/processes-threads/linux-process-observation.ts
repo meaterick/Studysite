@@ -152,7 +152,8 @@ output = """  PID  PPID STAT COMMAND
 header, *lines = output.splitlines()
 names = header.split()
 for line in lines:
-    row = dict(zip(names, line.split(None, len(names) - 1)))   # 마지막 열은 나누지 않는다
+    # 마지막 열은 나누지 않는다
+    row = dict(zip(names, line.split(None, len(names) - 1)))
     print(row["PID"], row["STAT"], row["COMMAND"])
 \`\`\`
 

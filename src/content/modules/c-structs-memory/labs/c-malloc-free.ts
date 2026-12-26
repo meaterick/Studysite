@@ -37,7 +37,8 @@ export default defineExercises([
 
 char *repeat(const char *text, int times) {
     size_t length = strlen(text);
-    // TODO: 널 문자까지 저장할 메모리를 할당받아 text를 times번 복사하고 주소를 반환합니다.
+    // TODO: 널 문자까지 저장할 메모리를 할당받아 text를 times번
+    // 복사하고 주소를 반환합니다.
     return NULL;
 }
 
@@ -158,7 +159,8 @@ int main(void) {
 
 int *pick_large(const int values[], int n, int limit, int *count) {
     *count = 0;
-    // TODO: limit 이상인 값의 개수를 세고, 그 크기만큼 할당받아, 값을 차례로 저장합니다.
+    // TODO: limit 이상인 값의 개수를 세고, 그 크기만큼 할당받아,
+    // 값을 차례로 저장합니다.
     return NULL;
 }
 

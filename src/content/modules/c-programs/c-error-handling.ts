@@ -42,15 +42,15 @@ ReadResult read_level(const char *file_name, int *level) {
         return READ_NO_FILE;
     }
     int value;
-    int got = fscanf(in, "%d", &value);     // 저장에 성공한 값의 개수
-    fclose(in);                             // 값을 검사하기 전에 파일을 닫는다
+    int got = fscanf(in, "%d", &value);  // 저장에 성공한 값의 개수
+    fclose(in);  // 값을 검사하기 전에 파일을 닫는다
     if (got != 1) {
         return READ_BAD_NUMBER;
     }
     if (value < 1 || value > 100) {
         return READ_OUT_OF_RANGE;
     }
-    *level = value;                         // 검사를 모두 통과했을 때만 저장한다
+    *level = value;  // 검사를 모두 통과했을 때만 저장한다
     return READ_OK;
 }
 
@@ -160,7 +160,7 @@ nothing.txt: No such file or directory
 /* 성공하면 0, 실패하면 -1을 반환한다 */
 int copy_file(const char *from, const char *to) {
     int result = -1;
-    FILE *in = NULL, *out = NULL;           // 아직 준비하지 않은 것은 NULL로 둔다
+    FILE *in = NULL, *out = NULL;  // 아직 준비하지 않은 것은 NULL로 둔다
     char *buffer = NULL;
 
     in = fopen(from, "rb");
@@ -171,14 +171,15 @@ int copy_file(const char *from, const char *to) {
     if (buffer == NULL) goto done;
 
     size_t n;
-    while ((n = fread(buffer, 1, 4096, in)) > 0) {      // n에 대입한 뒤 0과 비교한다
+    // n에 대입한 뒤 0과 비교한다
+    while ((n = fread(buffer, 1, 4096, in)) > 0) {
         if (fwrite(buffer, 1, n, out) != n) goto done;
     }
     if (ferror(in)) goto done;
-    result = 0;                             // 모든 단계에 성공했을 때만 실행된다
+    result = 0;  // 모든 단계에 성공했을 때만 실행된다
 
 done:
-    free(buffer);                           // free(NULL)은 아무 동작도 하지 않는다
+    free(buffer);  // free(NULL)은 아무 동작도 하지 않는다
     if (out != NULL && fclose(out) != 0) result = -1;
     if (in != NULL) fclose(in);
     return result;

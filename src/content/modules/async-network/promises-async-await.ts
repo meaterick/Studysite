@@ -173,10 +173,11 @@ const [detail, tags] = await Promise.all([loadPostWithComments(), loadTags()]);
 
 \`\`\`js
 for (const item of items) {
-  await save(item);                                   // 하나를 저장한 뒤 다음 항목으로 넘어간다
+  await save(item);  // 하나를 저장한 뒤 다음 항목으로 넘어간다
 }
 
-await Promise.all(items.map((item) => save(item)));   // 모든 항목을 함께 저장한다
+// 모든 항목을 함께 저장한다
+await Promise.all(items.map((item) => save(item)));
 \`\`\`
 
 요청이 수백 개이면 한꺼번에 보내지 않고 동시에 진행하는 수를 제한한다. 서버와 브라우저가 한 번에 처리할 양이 많아지면 응답이 늦어지거나 실패할 수 있기 때문이다.

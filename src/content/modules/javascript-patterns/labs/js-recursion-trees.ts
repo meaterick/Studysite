@@ -100,12 +100,14 @@ test("전달받은 댓글을 변경하지 않는다", () => {
     solution: js`
 function countReplies(comment) {
   let count = 0;
-  for (const reply of comment.replies) count += 1 + countReplies(reply); // 답글 자신 1개와 그 아래 답글의 수
+  // 답글 자신 1개와 그 아래 답글의 수
+  for (const reply of comment.replies) count += 1 + countReplies(reply);
   return count;
 }
 
 function depth(comment) {
-  return 1 + Math.max(0, ...comment.replies.map(depth)); // 답글이 없으면 1 + 0
+  // 답글이 없으면 1 + 0
+  return 1 + Math.max(0, ...comment.replies.map(depth));
 }
 
 function findComment(comments, id) {
@@ -154,7 +156,12 @@ buildTree([
   { id: 2, parentId: 1, name: "의자" },
   { id: 1, parentId: null, name: "가구" },
 ]);
-// 결과: [{ id: 1, name: "가구", children: [{ id: 2, name: "의자", children: [] }] }]
+// 결과:
+// [
+//   { id: 1, name: "가구", children: [
+//     { id: 2, name: "의자", children: [] },
+//   ] },
+// ]
 \`\`\`
 
 **2. \`outline(tree)\`**
@@ -171,12 +178,14 @@ buildTree([
 `,
     starter: js`
 function buildTree(rows) {
-  // TODO: 부모가 같은 항목끼리 묶은 뒤, 맨 위 항목부터 재귀 함수로 자식을 추가합니다.
+  // TODO: 부모가 같은 항목끼리 묶은 뒤, 맨 위 항목부터 재귀
+  // 함수로 자식을 추가합니다.
   return rows.filter((row) => row.parentId === null).map(({ id, name }) => ({ id, name, children: [] }));
 }
 
 function outline(tree, indent = "") {
-  // TODO: 항목의 줄 다음에 자식들의 줄을 추가합니다. 자식의 줄은 공백 두 개를 더 들여씁니다.
+  // TODO: 항목의 줄 다음에 자식들의 줄을 추가합니다. 자식의 줄은 공백
+  // 두 개를 더 들여씁니다.
   return tree.map((node) => node.name);
 }
 

@@ -58,7 +58,8 @@ void swap_u16(uint16_t *a, uint16_t *b) {
 
 bool find_range(const uint16_t *values, size_t count, uint16_t *min, uint16_t *max) {
     // TODO: count가 0이면 false를 반환합니다.
-    // TODO: 0이 아니면 최솟값을 *min에, 최댓값을 *max에 저장하고 true를 반환합니다.
+    // TODO: 0이 아니면 최솟값을 *min에, 최댓값을 *max에
+    // 저장하고 true를 반환합니다.
     return false;
 }
 
@@ -222,7 +223,8 @@ typedef struct {
 } EXTI_TypeDef;
 
 void exti_enable_rising(EXTI_TypeDef *exti, uint32_t line) {
-    // TODO: IMR과 RTSR의 line번 비트를 1로, FTSR의 line번 비트를 0으로 바꿉니다. 다른 비트는 유지합니다.
+    // TODO: IMR과 RTSR의 line번 비트를 1로, FTSR의 line번 비트를 0으로
+    // 바꿉니다. 다른 비트는 유지합니다.
 }
 
 bool exti_is_pending(const EXTI_TypeDef *exti, uint32_t line) {
@@ -231,11 +233,13 @@ bool exti_is_pending(const EXTI_TypeDef *exti, uint32_t line) {
 }
 
 void exti_clear_pending(EXTI_TypeDef *exti, uint32_t line) {
-    // TODO: PR은 1을 쓴 비트가 0으로 지워집니다. line번 비트만 1인 값을 PR에 씁니다.
+    // TODO: PR은 1을 쓴 비트가 0으로 지워집니다. line번 비트만
+    // 1인 값을 PR에 씁니다.
 }
 
 int main(void) {
-    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};      // 1번과 3번 선이 보류 중
+    // 1번과 3번 선이 보류 중
+    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};
     exti_enable_rising(&fake, 0);
     printf("IMR=0x%02X RTSR=0x%02X FTSR=0x%02X (01, 01, 0E)\n", fake.IMR, fake.RTSR, fake.FTSR);
     printf("1번 선 보류: %d (1)\n", exti_is_pending(&fake, 1));
@@ -315,7 +319,8 @@ void exti_clear_pending(EXTI_TypeDef *exti, uint32_t line) {
 }
 
 int main(void) {
-    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};      // 1번과 3번 선이 보류 중
+    // 1번과 3번 선이 보류 중
+    EXTI_TypeDef fake = {.FTSR = 0x0F, .PR = 0x0A};
     exti_enable_rising(&fake, 0);
     printf("IMR=0x%02X RTSR=0x%02X FTSR=0x%02X (01, 01, 0E)\n", fake.IMR, fake.RTSR, fake.FTSR);
     printf("1번 선 보류: %d (1)\n", exti_is_pending(&fake, 1));

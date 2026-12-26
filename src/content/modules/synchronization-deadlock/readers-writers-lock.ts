@@ -67,8 +67,8 @@ R3은 읽기 요청이므로 R1, R2와 동시에 읽을 수도 있었다. 그러
 \`\`\`python
 import zlib
 
-STRIPES = 4                                    # 묶음의 수
-def stripe(key):                               # 키가 같으면 묶음 번호도 항상 같다
+STRIPES = 4       # 묶음의 수
+def stripe(key):  # 키가 같으면 묶음 번호도 항상 같다
     return zlib.crc32(key.encode()) % STRIPES
 
 groups = {}

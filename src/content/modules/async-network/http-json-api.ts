@@ -97,13 +97,14 @@ JavaScript 코드에서 HTTP 요청을 보낼 때는 브라우저가 제공하�
 const response = await fetch("/api/todos");
 console.log(response.status, response.ok, response.headers.get("Content-Type"));
 
-const todos = await response.json();            // 본문의 JSON을 배열로 바꾼다
+const todos = await response.json();  // 본문의 JSON을 배열로 바꾼다
 console.log(todos.map((todo) => todo.title));
 
 const created = await fetch("/api/todos", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ title: "청소하기" }),   // 객체를 JSON 문자열로 바꾼다
+  // 객체를 JSON 문자열로 바꾼다
+  body: JSON.stringify({ title: "청소하기" }),
 });
 console.log(created.status, await created.json());
 \`\`\`

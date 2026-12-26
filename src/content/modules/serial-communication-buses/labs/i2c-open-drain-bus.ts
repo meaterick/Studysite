@@ -122,26 +122,30 @@ print(check_i2c_pullup(4700, 100, fast_mode=True))
 #include <stdio.h>
 
 // ── 가상 I2C 버스: 고치지 않습니다 ──────────────────────────
-static uint8_t tmp102_reg[2] = {0x19, 0x00};                   // 센서의 온도 레지스터
+static uint8_t tmp102_reg[2] = {0x19, 0x00};  // 센서의 온도 레지스터
 bool i2c_read(uint8_t address_byte, uint8_t *data, size_t count) {
-    if (address_byte != 0x91) return false;                    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    if (address_byte != 0x91) return false;
     for (size_t i = 0; i < count; i++) data[i] = tmp102_reg[i % 2];
     return true;
 }
 // ────────────────────────────────────────────────────────────
 
 uint8_t i2c_address_byte(uint8_t addr7, bool read) {
-    // TODO: 주소를 왼쪽으로 한 비트 옮기고, 0번 비트에 읽기 1 또는 쓰기 0을 저장합니다.
+    // TODO: 주소를 왼쪽으로 한 비트 옮기고, 0번 비트에 읽기
+    // 1 또는 쓰기 0을 저장합니다.
     return 0;
 }
 
 int32_t tmp102_centi(uint8_t msb, uint8_t lsb) {
-    // TODO: 두 바이트로 부호 있는 12비트 값을 만들고 0.01도 단위로 바꿉니다.
+    // TODO: 두 바이트로 부호 있는 12비트 값을 만들고
+    // 0.01도 단위로 바꿉니다.
     return 0;
 }
 
 bool read_temperature(uint8_t addr7, int32_t *centi) {
-    // TODO: 2바이트를 읽고, 센서가 응답했을 때만 *centi에 온도를 저장합니다.
+    // TODO: 2바이트를 읽고,
+    // 센서가 응답했을 때만 *centi에 온도를 저장합니다.
     return false;
 }
 
@@ -202,9 +206,10 @@ TEST("read_temperature: 응답이 없으면 false를 반환하고 *centi를 바�
 #include <stdio.h>
 
 // ── 가상 I2C 버스: 고치지 않습니다 ──────────────────────────
-static uint8_t tmp102_reg[2] = {0x19, 0x00};                   // 센서의 온도 레지스터
+static uint8_t tmp102_reg[2] = {0x19, 0x00};  // 센서의 온도 레지스터
 bool i2c_read(uint8_t address_byte, uint8_t *data, size_t count) {
-    if (address_byte != 0x91) return false;                    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    // 0x48번 장치의 읽기 주소 바이트가 아니면 NACK
+    if (address_byte != 0x91) return false;
     for (size_t i = 0; i < count; i++) data[i] = tmp102_reg[i % 2];
     return true;
 }

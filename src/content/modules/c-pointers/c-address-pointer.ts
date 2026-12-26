@@ -87,10 +87,10 @@ int main(void) {
 int main(void) {
     int a = 1, b = 2;
     int *p = &a;
-    *p = b;                      // a에 b의 값을 복사한다
+    *p = b;  // a에 b의 값을 복사한다
     printf("%d %d\n", a, b);
-    p = &b;                      // p가 b를 가리킨다. a와 b의 값은 그대로다
-    *p = 9;                      // b에 9를 저장한다
+    p = &b;  // p가 b를 가리킨다. a와 b의 값은 그대로다
+    *p = 9;  // b에 9를 저장한다
     printf("%d %d\n", a, b);
     return 0;
 }
@@ -122,7 +122,7 @@ int main(void) {
 #include <stdio.h>
 
 void swap(int *a, int *b) {
-    int kept = *a;               // a가 가리키는 변수의 값을 따로 저장한다
+    int kept = *a;  // a가 가리키는 변수의 값을 따로 저장한다
     *a = *b;
     *b = kept;
 }

@@ -48,21 +48,24 @@ export default defineLesson({
 \`\`\`c
 long partial[2];                 // 두 스레드가 공유하는 전역 배열
 
-void *add(void *arg) {           // 새 스레드가 실행할 함수
-    long id = (long)arg;         // 스레드 번호. 지역 변수이므로 스레드마다 따로 있다
+void *add(void *arg) {  // 새 스레드가 실행할 함수
+    // 스레드 번호. 지역 변수이므로 스레드마다 따로 있다
+    long id = (long)arg;
     long first = id * 500 + 1;   // 0번은 1, 1번은 501
     long last = (id + 1) * 500;  // 0번은 500, 1번은 1000
     for (long i = first; i <= last; i++)
-        partial[id] += i;        // 0번은 partial[0], 1번은 partial[1]에만 저장한다
+        // 0번은 partial[0], 1번은 partial[1]에만 저장한다
+        partial[id] += i;
     return NULL;
 }
 
 int main(void) {
     pthread_t t[2];
     for (long id = 0; id < 2; id++)
-        pthread_create(&t[id], NULL, add, (void *)id);   // 스레드를 만든다
+        // 스레드를 만든다
+        pthread_create(&t[id], NULL, add, (void *)id);
     for (int id = 0; id < 2; id++)
-        pthread_join(t[id], NULL);                       // 끝나기를 기다린다
+        pthread_join(t[id], NULL);  // 끝나기를 기다린다
     printf("%ld + %ld = %ld\n", partial[0], partial[1], partial[0] + partial[1]);
     return 0;
 }

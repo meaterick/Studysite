@@ -41,14 +41,17 @@ export default defineExercises([
 `,
     starter: py`
 def run(programs, quantum):
-    ready = list(programs)               # 실행 순서를 기다리는 프로그램의 이름
-    pc = {name: 0 for name in programs}  # 프로그램마다 다음에 실행할 명령의 번호
+    ready = list(programs)  # 실행 순서를 기다리는 프로그램의 이름
+    # 프로그램마다 다음에 실행할 명령의 번호
+    pc = {name: 0 for name in programs}
     log = []
-    # TODO: ready가 빌 때까지 맨 앞 프로그램을 실행하고, 중단될 때마다 log에 기록을 추가합니다.
+    # TODO: ready가 빌 때까지 맨 앞 프로그램을 실행하고, 중단될 때마다
+    # log에 기록을 추가합니다.
     return log
 
 def waited_before(log, name):
-    # TODO: log를 앞에서부터 읽으며, name이 나오기 전까지 실행한 명령 수를 더합니다.
+    # TODO: log를 앞에서부터 읽으며, name이 나오기 전까지
+    # 실행한 명령 수를 더합니다.
     return 0
 
 demo = {"loop": ["x"] * 6, "key": ["read", "yield", "draw"]}

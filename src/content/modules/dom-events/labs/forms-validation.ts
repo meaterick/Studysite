@@ -208,7 +208,8 @@ function readOrder(form) {
 }
 
 form.addEventListener("submit", (event) => {
-  // TODO: 기본 동작을 취소하고, 주문 객체를 JSON 문자열로 바꾸어 #json에 표시합니다.
+  // TODO: 기본 동작을 취소하고, 주문 객체를 JSON 문자열로
+  // 바꾸어 #json에 표시합니다.
 });
 `,
     page: {

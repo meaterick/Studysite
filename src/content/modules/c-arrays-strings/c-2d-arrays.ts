@@ -120,7 +120,8 @@ C의 문자열은 \`char\` 배열에 저장한다. 따라서 여러 문자열은
 #include <stdio.h>
 
 int main(void) {
-    char names[3][8] = {"kim", "lee", "park"};    // 이름 하나에 널 문자까지 8바이트
+    // 이름 하나에 널 문자까지 8바이트
+    char names[3][8] = {"kim", "lee", "park"};
     names[1][0] = 'L';
     for (int i = 0; i < 3; i++) {
         printf("%s\n", names[i]);
