@@ -445,6 +445,7 @@ import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutE
 import { AluExperiment, AluStructure, BoothExperiment, FloatAdditionExperiment, FloatExplorer, FloatFormat, FloatSpacing, MultiplierExperiment } from "./ArchitectureArithmeticExperiments";
 import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
 import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
+import { BranchFlush, BranchPredictorExperiment, ControlSignalExperiment, DatapathExperiment, ForwardingPaths, IssueScheduleExperiment, PipelineHazardExperiment, PipelineOverlap, PipelineStagesExperiment, SingleCycleDatapath } from "./ArchitecturePipelineExperiments";
 import { InstructionEncoderExperiment, RiscvArithmeticExperiment, RiscvBranchExperiment, RiscvMemoryExperiment, RiscvStackExperiment } from "./ArchitectureIsaExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
@@ -560,6 +561,16 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "arch-float-spacing": FloatSpacing,
   "arch-float-explorer": FloatExplorer,
   "arch-float-addition": FloatAdditionExperiment,
+  "arch-datapath": SingleCycleDatapath,
+  "arch-datapath-paths": DatapathExperiment,
+  "arch-control-signals": ControlSignalExperiment,
+  "arch-pipeline-overlap": PipelineOverlap,
+  "arch-pipeline-stages": PipelineStagesExperiment,
+  "arch-pipeline-hazards": PipelineHazardExperiment,
+  "arch-forwarding": ForwardingPaths,
+  "arch-branch-flush": BranchFlush,
+  "arch-branch-predictor": BranchPredictorExperiment,
+  "arch-issue-schedule": IssueScheduleExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

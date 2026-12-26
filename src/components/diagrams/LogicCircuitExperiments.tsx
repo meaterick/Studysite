@@ -10,10 +10,10 @@ import { CMOS_GATES, GATE_TYPES, cmosSwitches, type Bit, type CmosGate, type Gat
 type InputValues = Record<string, Bit>;
 
 /** 입력마다 0과 1을 바꾸는 단추 */
-export function InputToggles({ names, values, onToggle }: { names: string[]; values: InputValues; onToggle: (name: string) => void }) {
+export function InputToggles({ names, values, onToggle, label = "입력" }: { names: readonly string[]; values: InputValues; onToggle: (name: string) => void; label?: string }) {
   return (
     <div className="flex min-w-0 flex-1 basis-[180px] flex-col gap-1.5 text-xs">
-      <span className="font-semibold text-ink">입력(누르면 0과 1이 바뀝니다)</span>
+      <span className="font-semibold text-ink">{label}(누르면 0과 1이 바뀝니다)</span>
       <div className="flex flex-wrap gap-1.5">
         {names.map((name) => {
           const on = values[name] === 1;
@@ -22,7 +22,7 @@ export function InputToggles({ names, values, onToggle }: { names: string[]; val
               key={name}
               type="button"
               aria-pressed={on}
-              aria-label={`입력 ${name}, 현재 ${values[name]}`}
+              aria-label={`${label} ${name}, 현재 ${values[name]}`}
               onClick={() => onToggle(name)}
               className="min-w-14 rounded-md border px-2.5 py-1 font-mono text-[12.5px] font-bold transition"
               style={

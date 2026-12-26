@@ -16,7 +16,7 @@ export const FIELD_MODULES = [
   { slug: "web", code: "WEB", modules: ["dom-events", "async-network", "web-app-structure", "web-security"] },
   { slug: "c", code: "C", modules: ["c-first-steps", "c-arrays-strings", "c-pointers", "c-structs-memory", "c-data-structures", "c-programs"] },
   { slug: "logic-circuits", code: "LC", modules: ["digital-number-systems", "logic-gates-boolean-algebra", "logic-minimization", "combinational-circuits", "sequential-circuits", "state-machines-memory"] },
-  { slug: "computer-architecture", code: "CA", modules: ["computer-organization-performance", "instruction-set-architecture", "computer-arithmetic"] },
+  { slug: "computer-architecture", code: "CA", modules: ["computer-organization-performance", "instruction-set-architecture", "computer-arithmetic", "processor-datapath-pipeline"] },
 ] as const;
 
 export const FIELD_MODULE_SLUGS: Record<string, readonly string[]> = Object.fromEntries(
