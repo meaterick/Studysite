@@ -110,7 +110,8 @@ Python에서는 값이 0 또는 1인 정수에 다음 연산자를 사용한다.
 print("A B | AND OR NAND XOR")
 for a in [0, 1]:
     for b in [0, 1]:
-        print(a, b, "|", a & b, " ", a | b, "", 1 - (a & b), "  ", a ^ b)
+        nand = 1 - (a & b)
+        print(a, b, "|", a & b, " ", a | b, "", nand, "  ", a ^ b)
 \`\`\`
 
 \`\`\`output

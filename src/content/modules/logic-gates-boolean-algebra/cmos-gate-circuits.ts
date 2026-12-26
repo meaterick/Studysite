@@ -87,7 +87,8 @@ def switching_power(alpha, c, v, f):
     return alpha * c * v ** 2 * f
 
 for v in [1.2, 1.0, 0.8]:
-    print(v, "V:", round(switching_power(0.1, 10e-9, v, 2e9), 2), "W")
+    power = switching_power(0.1, 10e-9, v, 2e9)
+    print(v, "V:", round(power, 2), "W")
 \`\`\`
 
 \`\`\`output

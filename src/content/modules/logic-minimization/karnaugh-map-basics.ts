@@ -102,7 +102,7 @@ ones = [3, 5, 6, 7]
 for a in ones:
     for b in ones:
         if a < b and bin(a ^ b).count("1") == 1:
-            print(f"{a:03b}", f"{b:03b}", "다른 자리의 가중치:", a ^ b)
+            print(f"{a:03b} {b:03b} 다른 자리의 가중치:", a ^ b)
 \`\`\`
 
 \`\`\`output

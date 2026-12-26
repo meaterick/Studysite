@@ -71,10 +71,12 @@ paths = {"가산기": 5.2, "비교기": 3.1, "멀티플렉서": 1.4}
 period = 6.0
 for name, delay in paths.items():
     slack = period - (T_CQ + delay + T_SU)
-    print(f"{name}: 여유 {slack:.1f} ns", "" if slack >= 0 else "← 위반")
+    mark = "" if slack >= 0 else "← 위반"
+    print(f"{name}: 여유 {slack:.1f} ns", mark)
 
 shortest = T_CQ + max(paths.values()) + T_SU
-print(f"최소 주기 {shortest:.1f} ns, 최대 주파수 {1000 / shortest:.0f} MHz")
+print(f"최소 주기 {shortest:.1f} ns,",
+      f"최대 주파수 {1000 / shortest:.0f} MHz")
 \`\`\`
 
 \`\`\`output

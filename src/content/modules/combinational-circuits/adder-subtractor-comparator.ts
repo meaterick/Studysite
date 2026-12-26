@@ -88,7 +88,7 @@ def full_adder(a, b, c):
     return p ^ c, a & b | p & c
 
 def add_sub(a_bits, b_bits, m):
-    carries = [m]                       # 0번 자리의 자리올림 입력
+    carries = [m]                   # 0번 자리의 자리올림 입력
     result = []
     for a, b in zip(a_bits, b_bits):
         s, carry = full_adder(a, b ^ m, carries[-1])

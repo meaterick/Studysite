@@ -102,12 +102,13 @@ export default defineLesson({
 words = [0, 0, 0, 0]
 
 def tick(address, data, we):
-    select = [int(i == address) for i in range(4)]      # 2:4 디코더
+    select = [int(i == address) for i in range(4)]  # 2:4 디코더
     for i in range(4):
         if select[i] & we:
             words[i] = data
 
-for address, data, we in [(2, 9, 1), (0, 5, 1), (2, 7, 0), (2, 6, 1)]:
+steps = [(2, 9, 1), (0, 5, 1), (2, 7, 0), (2, 6, 1)]
+for address, data, we in steps:
     tick(address, data, we)
     print(f"주소 {address}, 데이터 {data}, WE={we} → {words}")
 \`\`\`

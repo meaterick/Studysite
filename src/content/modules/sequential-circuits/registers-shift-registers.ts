@@ -93,7 +93,8 @@ tx, rx = 0b1101, 0b0000
 for i in range(1, 5):
     bit = tx & 1
     tx, rx = tx >> 1, rx >> 1 | bit << 3
-    print(f"에지 {i}: 전송 {bit}  보내는 쪽 {tx:04b}  받는 쪽 {rx:04b}")
+    print(f"에지 {i}: 전송 {bit} ",
+          f"보내는 쪽 {tx:04b}  받는 쪽 {rx:04b}")
 \`\`\`
 
 \`\`\`output

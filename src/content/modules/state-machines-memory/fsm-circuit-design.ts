@@ -97,7 +97,8 @@ for state, (q1, q0) in CODE.items():
         d1, d0, z = logic(q1, q0, x)
         following, output = TABLE[state][x]
         same = (d1, d0) == CODE[following] and z == output
-        print(f"{state} X={x} → {d1}{d0} Z={z}", "일치" if same else "불일치")
+        mark = "일치" if same else "불일치"
+        print(f"{state} X={x} → {d1}{d0} Z={z}", mark)
 \`\`\`
 
 \`\`\`output

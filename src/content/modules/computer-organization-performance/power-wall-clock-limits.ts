@@ -75,7 +75,8 @@ $\alpha$는 한 클록에 값이 바뀌는 비율, $C$는 커패시턴스, $V$�
 def model(v, f, cores=1):
     power = cores * v ** 2 * f
     time = 1 / (cores * f)
-    return round(power, 2), round(time, 2), round(power * time, 2)
+    energy = power * time
+    return round(power, 2), round(time, 2), round(energy, 2)
 
 print("주파수만 절반    ", model(1, 0.5))
 print("전압과 주파수    ", model(0.6, 0.5))

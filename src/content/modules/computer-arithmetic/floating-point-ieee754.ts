@@ -119,7 +119,8 @@ for x in [-6.75, 0.1, 16777217.0]:
     print(b[0], b[1:9], b[9:], hex(bits_of(x)), stored(x))
 
 print(stored(0.375) == 0.375, stored(0.1) == 0.1)
-print(float("inf") - float("inf"), float("nan") == float("nan"))
+inf, nan = float("inf"), float("nan")
+print(inf - inf, nan == nan)
 \`\`\`
 
 \`\`\`output

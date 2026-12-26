@@ -82,10 +82,10 @@ Y = \overline{A} \cdot \overline{C} \cdot D + \overline{B} \cdot \overline{C} + 
 def merge(a, b):
     places = [i for i in range(len(a)) if a[i] != b[i]]
     if len(places) != 1:
-        return None                     # 다른 글자가 하나가 아니다
+        return None                   # 다른 글자가 하나가 아니다
     i = places[0]
     if "-" in (a[i], b[i]):
-        return None                     # -의 위치가 다르다
+        return None                   # -의 위치가 다르다
     return a[:i] + "-" + a[i + 1:]
 
 print(merge("0000", "1000"))

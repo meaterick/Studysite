@@ -106,7 +106,7 @@ Y = \overline{A \cdot B + C \cdot D} = (\overline{A} + \overline{B}) \cdot (\ove
 def five_or_more(a, b, c, d):
     return a | (b & d) | (b & c)
 
-for n in range(10):                       # 0부터 9까지만 검사한다
+for n in range(10):                     # 0부터 9까지만 검사한다
     a, b, c, d = n >> 3 & 1, n >> 2 & 1, n >> 1 & 1, n & 1
     y = five_or_more(a, b, c, d)
     print(n, y, "맞음" if y == int(n >= 5) else "틀림")

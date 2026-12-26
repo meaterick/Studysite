@@ -92,7 +92,8 @@ def effective_address(base, index, scale, displacement):
 
 print(hex(effective_address(0x1000, 3, 4, 8)))
 
-for name, count, cpi, clock in [("CISC", 8e8, 3, 2e9), ("RISC", 12e8, 1.25, 2.5e9)]:
+machines = [("CISC", 8e8, 3, 2e9), ("RISC", 12e8, 1.25, 2.5e9)]
+for name, count, cpi, clock in machines:
     print(name, round(count * cpi / clock, 2), "초")
 \`\`\`
 

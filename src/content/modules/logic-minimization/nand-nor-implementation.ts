@@ -116,11 +116,11 @@ def xor4(a, b):
 
 same = True
 for row in range(16):
-    a, b, c, d = row >> 3 & 1, row >> 2 & 1, row >> 1 & 1, row & 1
+    a, b, c, d = (row >> i & 1 for i in [3, 2, 1, 0])
     if (a & b | c & d) != nand(nand(a, b), nand(c, d)):
         same = False
 print("AND-OR와 NAND-NAND:", "같음" if same else "다름")
-print("XOR:", [xor4(a, b) for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]])
+print("XOR:", [xor4(a, b) for a in [0, 1] for b in [0, 1]])
 \`\`\`
 
 \`\`\`output

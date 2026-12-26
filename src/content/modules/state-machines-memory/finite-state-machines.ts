@@ -95,7 +95,8 @@ OUTPUT = {"S0": 0, "S1": 0, "S2": 0, "S3": 1}
 state = "S0"
 for clock, x in enumerate([1, 0, 1, 0, 1, 1], start=1):
     following = NEXT[state][x]
-    print(f"클록 {clock}: {state} X={x} Z={OUTPUT[state]} → {following}")
+    now = f"{state} X={x} Z={OUTPUT[state]}"
+    print(f"클록 {clock}: {now} → {following}")
     state = following
 print("다음 클록:", state, "Z =", OUTPUT[state])
 \`\`\`

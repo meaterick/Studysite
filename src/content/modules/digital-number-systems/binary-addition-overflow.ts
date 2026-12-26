@@ -105,12 +105,15 @@ A - B = A + (-B) = A + \overline{B} + 1
 def signed(u):
     return u - 16 if u >= 8 else u
 
-for a, b in [(0b0011, 0b0010), (0b1101, 0b0110), (0b0110, 0b0101), (0b1001, 0b1010)]:
+cases = [(0b0011, 0b0010), (0b1101, 0b0110),
+         (0b0110, 0b0101), (0b1001, 0b1010)]
+for a, b in cases:
     total = a + b
     result, carry = total & 15, total >> 4
-    exact = signed(a) + signed(b)          # 범위를 제한하지 않은 합
+    exact = signed(a) + signed(b)      # 범위를 제한하지 않은 합
     overflow = signed(result) != exact
-    print(f"{a:04b} + {b:04b} = {result:04b}  C={carry}  V={int(overflow)}")
+    print(f"{a:04b} + {b:04b} = {result:04b}",
+          f" C={carry}  V={int(overflow)}")
 \`\`\`
 
 \`\`\`output

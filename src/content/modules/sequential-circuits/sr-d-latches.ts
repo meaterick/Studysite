@@ -89,9 +89,9 @@ def sr_latch(s, r, q, nq):
     for _ in range(10):
         new_q, new_nq = nor(r, nq), nor(s, q)
         if (new_q, new_nq) == (q, nq):
-            return q, nq                # 더 바뀌지 않으므로 끝낸다
+            return q, nq              # 더 바뀌지 않으므로 끝낸다
         q, nq = new_q, new_nq
-    return None                         # 값이 정해지지 않는다
+    return None                       # 값이 정해지지 않는다
 
 state = (0, 1)
 for s, r in [(1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0)]:

@@ -88,7 +88,8 @@ export default defineLesson({
 
 \`\`\`python
 memory = [0b00011101, 0b00101110, 0b01001111, 0b00000000]
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 for address, word in enumerate(memory):
     opcode = word >> 4

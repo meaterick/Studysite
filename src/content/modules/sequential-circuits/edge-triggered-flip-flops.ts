@@ -92,7 +92,7 @@ class DFlipFlop:
 
 first, second = DFlipFlop(), DFlipFlop()
 for i, d in enumerate([1, 0, 0, 1], start=1):
-    before = first.q                    # 에지 직전의 출력을 먼저 읽는다
+    before = first.q              # 에지 직전의 출력을 먼저 읽는다
     first.tick(d)
     second.tick(before)
     print(f"에지 {i}: D={d} Q1={first.q} Q2={second.q}")

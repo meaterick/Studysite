@@ -65,11 +65,12 @@ export default defineLesson({
 
 \`\`\`python
 NEXT = {s: (s, (s + 1) % 6) for s in range(6)}
-group = {s: int(s % 3 == 0) for s in range(6)}      # 출력으로 나눈다
+group = {s: int(s % 3 == 0) for s in range(6)}  # 출력으로 나눈다
 
 while True:
     print([group[s] for s in range(6)])
-    keys = {s: (group[s], group[NEXT[s][0]], group[NEXT[s][1]]) for s in NEXT}
+    keys = {s: (group[s], group[a], group[b])
+            for s, (a, b) in NEXT.items()}
     order = sorted(set(keys.values()))
     new = {s: order.index(keys[s]) for s in NEXT}
     if len(order) == len(set(group.values())):

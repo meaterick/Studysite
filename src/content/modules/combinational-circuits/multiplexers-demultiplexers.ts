@@ -91,14 +91,16 @@ $D_0 D_1 D_2 D_3 = 0110$이면 XOR이고, 0001이면 AND다. **연결을 바꾸�
 \`\`\`python
 def mux4(d, s1, s0):
     n1, n0 = 1 - s1, 1 - s0
-    return n1 & n0 & d[0] | n1 & s0 & d[1] | s1 & n0 & d[2] | s1 & s0 & d[3]
+    return (n1 & n0 & d[0] | n1 & s0 & d[1]
+            | s1 & n0 & d[2] | s1 & s0 & d[3])
 
-tables = {"AND": [0, 0, 0, 1], "OR": [0, 1, 1, 1], "XOR": [0, 1, 1, 0]}
+tables = {"AND": [0, 0, 0, 1], "OR": [0, 1, 1, 1],
+          "XOR": [0, 1, 1, 0]}
 for name, data in tables.items():
-    outputs = [mux4(data, a, b) for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]]
-    print(name, outputs)
+    print(name, [mux4(data, a, b) for a in [0, 1] for b in [0, 1]])
 
-majority = [mux4([0, c, c, 1], a, b) for a in [0, 1] for b in [0, 1] for c in [0, 1]]
+majority = [mux4([0, c, c, 1], a, b)
+            for a in [0, 1] for b in [0, 1] for c in [0, 1]]
 print("다수결", majority)
 \`\`\`
 

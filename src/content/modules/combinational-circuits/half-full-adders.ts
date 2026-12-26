@@ -108,7 +108,8 @@ def full_adder(a, b, carry_in):
 for n in range(8):
     a, b, c = n >> 2 & 1, n >> 1 & 1, n & 1
     s, out = full_adder(a, b, c)
-    print(a, b, c, "| Cout S =", out, s, "| 맞음" if 2 * out + s == a + b + c else "| 틀림")
+    result = "맞음" if 2 * out + s == a + b + c else "틀림"
+    print(a, b, c, "| Cout S =", out, s, "|", result)
 \`\`\`
 
 \`\`\`output

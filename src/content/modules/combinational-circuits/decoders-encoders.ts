@@ -102,7 +102,8 @@ V &= D_3 + D_2 + D_1 + D_0
 \`\`\`python
 def decoder(bits, enable=1):
     number = int("".join(map(str, bits)), 2)
-    return [int(enable and i == number) for i in range(2 ** len(bits))]
+    size = 2 ** len(bits)
+    return [int(enable and i == number) for i in range(size)]
 
 print("5번 선택:", decoder([1, 0, 1]))
 print("비활성화:", decoder([1, 0, 1], enable=0))
