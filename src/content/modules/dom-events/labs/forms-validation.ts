@@ -188,7 +188,10 @@ form.addEventListener("submit", (event) => {
 예를 들어 처음 화면에서 크기를 '크게'로 바꾸고 올리브와 선물 포장을 더 선택하면, 다음 객체를 반환합니다.
 
 \`\`\`js
-{ name: "민지", count: 2, size: "large", toppings: ["치즈", "올리브"], gift: true }
+{
+  name: "민지", count: 2, size: "large",
+  toppings: ["치즈", "올리브"], gift: true
+}
 \`\`\`
 
 **2. 폼을 제출할 때 할 일**

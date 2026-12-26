@@ -623,8 +623,9 @@ export function DiskSchedulingExperiment() {
         const into = i > 0 ? Math.sign(p.x - points[i - 1].x) : 0;
         const out = i < points.length - 1 ? Math.sign(points[i + 1].x - p.x) : 0;
         const passing = into === out && i > 0;
-        const cramped = i === 0 && out > 0 && p.x < 90;
-        const right = i === 0 ? out <= 0 || cramped : into >= 0;
+        // 시작 위치가 그림의 가장자리에 가까우면 반대쪽 위에 적는다.
+        const cramped = i === 0 && (out > 0 ? p.x < 90 : p.x > 470);
+        const right = i === 0 ? out <= 0 !== cramped : into >= 0;
         return (
           <g key={i}>
             <circle cx={p.x} cy={p.y} r={i === 0 ? 5.5 : 4.5} fill={p.edge ? cardBg : i === 0 ? colors.orange : colors.blue} stroke={i === 0 ? colors.orange : colors.blue} strokeWidth="1.8" />

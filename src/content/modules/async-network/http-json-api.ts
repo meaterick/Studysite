@@ -20,20 +20,20 @@ export default defineLesson({
 다음은 할 일 하나를 추가하는 요청이다. \`←\` 뒤의 내용은 설명이며 실제 요청에는 없다.
 
 \`\`\`text
-POST /api/todos HTTP/1.1            ← 첫 줄: 요청의 종류, 주소, HTTP의 버전
-Content-Type: application/json      ← 헤더: 본문의 형식은 JSON이다
-                                    ← 빈 줄: 헤더가 끝났다
-{"title":"장보기"}                   ← 본문: 추가할 할 일
+POST /api/todos HTTP/1.1        ← 첫 줄: 요청의 종류, 주소, HTTP의 버전
+Content-Type: application/json  ← 헤더: 본문의 형식은 JSON이다
+                                ← 빈 줄: 헤더가 끝났다
+{"title":"장보기"}               ← 본문: 추가할 할 일
 \`\`\`
 
 서버는 할 일을 저장하고 다음과 같이 응답한다.
 
 \`\`\`text
-HTTP/1.1 201 Created                ← 첫 줄: 처리한 결과. 201은 새로 만들었다는 뜻이다
-Location: /api/todos/4              ← 헤더: 새로 만든 할 일의 주소
-Content-Type: application/json      ← 헤더: 본문의 형식은 JSON이다
-                                    ← 빈 줄: 헤더가 끝났다
-{"id":4,"title":"장보기","done":false}   ← 본문: 서버가 저장한 할 일
+HTTP/1.1 201 Created            ← 첫 줄: 처리한 결과. 201은 생성됨
+Location: /api/todos/4          ← 헤더: 새로 만든 할 일의 주소
+Content-Type: application/json  ← 헤더: 본문의 형식은 JSON이다
+                                ← 빈 줄: 헤더가 끝났다
+{"id":4,"title":"장보기","done":false}  ← 본문: 서버가 저장한 할 일
 \`\`\`
 
 두 본문은 모두 JSON이다. **JSON(JavaScript object notation)**은 객체와 배열을 문자열로 표현하는 형식이며, 속성 이름과 문자열을 큰따옴표로 감싼다. HTTP의 본문으로는 JavaScript 객체를 직접 보낼 수 없다. 그래서 보낼 때는 객체를 JSON 문자열로 바꾸고, 받은 뒤에는 문자열을 다시 객체로 바꾼다.

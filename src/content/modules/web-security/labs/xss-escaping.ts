@@ -147,7 +147,8 @@ console.log(String(html\`<ul>\${comments.map((c) => html\`<li>\${c.name}: \${c.t
 
 \`\`\`html
 <li>
-  <strong><a href="https://minji.example/blog" rel="nofollow noopener">민지</a></strong>
+  <strong><a href="https://minji.example/blog"
+             rel="nofollow noopener">민지</a></strong>
   <p>안녕</p>
 </li>
 \`\`\`

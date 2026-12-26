@@ -24,18 +24,25 @@ export default defineLesson({
 
 **세션(session)**은 서버가 여러 요청을 같은 사용자가 보낸 것으로 구분하는 기간과 그 기록이다. 로그인 세션은 로그인할 때 시작해 로그아웃하거나 만료될 때 끝난다. 서버는 로그인할 때마다 세션을 만들고, 추측할 수 없는 무작위 값을 붙인다. 이 값을 **세션 번호(session ID)**라 한다. 서버는 세션 번호와 사용자를 함께 저장하고, 브라우저는 세션 번호만 쿠키로 저장한다.
 
-다음은 민지가 로그인한 뒤 주문 목록을 볼 때 주고받는 내용이다. \`sid\`는 세션 번호를 저장한 쿠키의 이름이다. \`sid=8f3c…\` 뒤에 있는 \`HttpOnly\` 등은 바로 다음 절에서 설명한다.
+다음은 민지가 로그인한 뒤 주문 목록을 볼 때 주고받는 내용이다. \`sid\`는 세션 번호를 저장한 쿠키의 이름이다. \`sid=8f3c…\` 뒤에 있는 \`HttpOnly\` 등은 바로 다음 절에서 설명한다. \`Set-Cookie\`는 실제로는 한 줄이지만, 길어서 두 줄로 나누어 적었다.
 
 \`\`\`text
-① 브라우저 → 서버    POST /login   {"name":"minji","password":"…"}
+① 브라우저 → 서버
+   POST /login
+   {"name":"minji","password":"…"}
 
-② 서버 → 브라우저    200 OK
-                     Set-Cookie: sid=8f3c…; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400
+② 서버 → 브라우저
+   200 OK
+   Set-Cookie: sid=8f3c…; HttpOnly; Secure; SameSite=Lax;
+               Path=/; Max-Age=86400
 
-③ 브라우저 → 서버    GET /orders
-                     Cookie: sid=8f3c…
+③ 브라우저 → 서버
+   GET /orders
+   Cookie: sid=8f3c…
 
-④ 서버 → 브라우저    200 OK   (민지의 주문 목록)
+④ 서버 → 브라우저
+   200 OK
+   (민지의 주문 목록)
 \`\`\`
 
 1. 브라우저가 이름과 비밀번호를 보낸다.

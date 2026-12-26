@@ -85,18 +85,18 @@ console.log("조각      ", url.hash);
 아래는 \`https://shop.example/items/3?color=red&size=m#review\`를 열 때의 요청과 응답이다. 화살표 뒤는 설명이다. 첫 줄에 조각 \`#review\`가 없는 것을 확인한다.
 
 \`\`\`text
-GET /items/3?color=red&size=m HTTP/1.1      ← 요청 방식, 경로와 쿼리 문자열, HTTP 버전
-Host: shop.example                          ← 호스트
-Accept: text/html                           ← 받으려는 데이터의 종류
+GET /items/3?color=red&size=m HTTP/1.1  ← 요청 방식, 경로와 쿼리
+Host: shop.example                      ← 호스트
+Accept: text/html                       ← 받으려는 데이터의 종류
 
-HTTP/1.1 200 OK                             ← 여기부터 응답. 200은 상태 코드
-Content-Type: text/html; charset=utf-8      ← 보내는 데이터의 종류와 문자 저장 방식
+HTTP/1.1 200 OK                         ← 응답의 시작, 상태 코드
+Content-Type: text/html; charset=utf-8  ← 보내는 데이터의 종류
 
-<!doctype html>                             ← 여기부터 HTML
+<!doctype html>                         ← 여기부터 HTML
 <html lang="ko"> …
 \`\`\`
 
-\`GET\`은 문서를 보내 달라는 요청 방식이다. **상태 코드(status code)**는 처리 결과를 나타내는 번호이며, \`200\`은 정상으로 처리했다는 뜻이다.
+\`GET\`은 문서를 보내 달라는 요청 방식이다. **상태 코드(status code)**는 처리 결과를 나타내는 번호이며, \`200\`은 정상으로 처리했다는 뜻이다. \`HTTP/1.1\`은 HTTP의 버전이고, \`charset=utf-8\`은 문자를 UTF-8이라는 방식으로 저장했다는 뜻이다.
 
 ### HTML을 받은 뒤 화면이 나오기까지
 

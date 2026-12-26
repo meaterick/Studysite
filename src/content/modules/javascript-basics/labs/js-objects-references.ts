@@ -24,8 +24,12 @@ export default defineExercises([
 아래는 1번 상품이 머그컵 2개, 2번 상품이 접시 1개인 장바구니로 호출한 예입니다.
 
 \`\`\`text
-setCount(cart, 1, 5) → [{ id: 1, name: "머그컵", count: 5 }, { id: 2, name: "접시", count: 1 }]
-setCount(cart, 1, 0) → [{ id: 2, name: "접시", count: 1 }]
+setCount(cart, 1, 5)
+→ [{ id: 1, name: "머그컵", count: 5 },
+   { id: 2, name: "접시", count: 1 }]
+
+setCount(cart, 1, 0)
+→ [{ id: 2, name: "접시", count: 1 }]
 \`\`\`
 `,
     starter: js`
@@ -127,7 +131,8 @@ console.log("원본:", cart);
 아래는 게시글이 두 개일 때의 예입니다.
 
 \`\`\`text
-posts            = [{ title: "선택자", tags: ["CSS", "기초"] }, { title: "배열", tags: ["JS", "기초"] }]
+posts            = [{ title: "선택자", tags: ["CSS", "기초"] },
+                    { title: "배열", tags: ["JS", "기초"] }]
 countTags(posts) → { CSS: 1, 기초: 2, JS: 1 }
 topTag(posts)    → "기초"
 \`\`\`

@@ -84,10 +84,10 @@ int main(void) {
 자신의 컴퓨터에서는 터미널에 다음 명령을 입력한다. 왼쪽이 명령이고 오른쪽은 설명이다.
 
 \`\`\`text
-gcc -c main.c                    main.c를 컴파일해 main.o를 만든다
-gcc -c counter.c                 counter.c를 컴파일해 counter.o를 만든다
-gcc main.o counter.o -o app      두 목적 파일을 링크해 실행 파일 app을 만든다
-gcc main.c counter.c -o app      위의 세 단계를 한 번에 처리한다
+gcc -c main.c                 main.c를 main.o로 컴파일한다
+gcc -c counter.c              counter.c를 counter.o로 컴파일한다
+gcc main.o counter.o -o app   두 목적 파일을 링크해 app을 만든다
+gcc main.c counter.c -o app   위의 세 단계를 한 번에 처리한다
 \`\`\`
 
 \`-c\`는 링크하지 않고 컴파일까지만 하라는 뜻이고, \`-o\` 뒤에는 만들 파일의 이름을 지정한다. 헤더 파일은 소스 파일에 복사되어 함께 컴파일되므로 명령에 입력하지 않는다.

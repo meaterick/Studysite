@@ -24,7 +24,10 @@ export default defineExercises([
 **예**
 
 \`\`\`text
-[("all", "print", "시작"), ("all", "fork", None), ("child", "print", "자식"), ("all", "print", "끝")]
+[("all", "print", "시작"),
+ ("all", "fork", None),
+ ("child", "print", "자식"),
+ ("all", "print", "끝")]
 \`\`\`
 
 처음 프로세스가 "시작"과 "끝"을 출력한 뒤, 자식이 "자식"과 "끝"을 출력합니다. 결과는 다음과 같습니다.

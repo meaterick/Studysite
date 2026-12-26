@@ -29,7 +29,11 @@ export default defineExercises([
 예를 들어 \`{ id: 1, text: "장보기", done: false }\`는 다음 요소로 표시합니다.
 
 \`\`\`html
-<li data-id="1"><span>장보기</span><button class="toggle">완료</button><button class="remove">삭제</button></li>
+<li data-id="1">
+  <span>장보기</span>
+  <button class="toggle">완료</button>
+  <button class="remove">삭제</button>
+</li>
 \`\`\`
 
 처음 화면의 \`#left\`는 \`2개 남음\`입니다. 1번 할 일의 완료 버튼을 누르면 \`1개 남음\`이 되고, 다시 누르면 \`2개 남음\`으로 돌아옵니다.

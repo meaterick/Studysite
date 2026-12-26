@@ -128,7 +128,7 @@ for denominator in [1_000, 10_000, 400_000]:
 프로세스의 폴트 횟수는 다음 명령으로 확인한다. \`-o\` 뒤에는 출력할 항목을, \`-p\` 뒤에는 PID를 지정한다. \`min_flt\`는 가벼운 폴트, \`maj_flt\`는 무거운 폴트의 횟수이고 \`comm\`은 프로그램의 이름이다.
 
 \`\`\`bash
-ps -o pid,vsz,rss,min_flt,maj_flt,comm -p 4210     # 가벼운 폴트와 무거운 폴트의 횟수
+ps -o pid,vsz,rss,min_flt,maj_flt,comm -p 4210
 \`\`\`
 
 명령을 몇 초 간격으로 다시 실행했을 때 \`maj_flt\`가 계속 늘면, 저장 장치에서 페이지를 반복해서 읽고 있다는 뜻이다. 처리 순서의 3단계에서 어떤 페이지를 내보낼지는 [[lesson:page-replacement-thrashing]]에서 다룬다.

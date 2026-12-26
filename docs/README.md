@@ -29,6 +29,7 @@
 
 ## 검토 기록
 
+- 2026-12-26 · [새 분야의 초보자 읽기 검토](development/beginner-readability-review-2026-12-26.md)
 - 2026-12-24 · [코딩 실습 감사와 C 실습](development/lab-audit-2026-12-24.md)
 - 2026-12-12 · [학습자료 전문가 전수 검토 및 전면 보완](development/concept-audit-2026-12-12.md)
 - 2026-11-26 · [학습자료 개념 감사](development/concept-audit-2026-11-26.md)
