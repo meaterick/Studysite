@@ -26,7 +26,7 @@ I 형식과 S 형식은 12비트, B 형식은 13비트의 부호 있는 정수�
 | --- | --- | ---: |
 | \`addi t0, a1, -2\` | \`immediate(0xFFE58293)\` | $-2$ |
 | \`sw a1, 4(a0)\` | \`immediate(0x00B52223)\` | 4 |
-| \`beq\`, 20바이트 앞으로 | \`immediate(0xFE0006E3)\` | $-20$ |
+| \`beq x0, x0, -20\` | \`immediate(0xFE0006E3)\` | $-20$ |
 `,
     starter: py`
 def signed(value, bits):

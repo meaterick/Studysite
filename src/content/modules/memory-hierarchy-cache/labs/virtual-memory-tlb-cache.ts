@@ -23,7 +23,7 @@ PAGE = 4096
 class Tlb:
     def __init__(self, table, entries):
         self.table, self.entries = table, entries
-        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버린다.
+        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버립니다.
         self.stored = []
         self.hits = self.misses = self.faults = 0
 
@@ -89,7 +89,7 @@ PAGE = 4096
 class Tlb:
     def __init__(self, table, entries):
         self.table, self.entries = table, entries
-        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버린다.
+        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버립니다.
         self.stored = []
         self.hits = self.misses = self.faults = 0
 

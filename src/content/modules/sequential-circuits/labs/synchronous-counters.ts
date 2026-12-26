@@ -68,7 +68,7 @@ def _():
 `,
     hints: [
       "조건은 `lower`의 모든 비트가 `up`과 같은지로 한 번에 나타낼 수 있습니다. `lower`가 비어 있으면 조건이 참이어야 합니다.",
-      "`all(조건 for bit in lower)`는 `lower`가 빈 리스트이면 참입니다. 바로 아래 자리 하나만 확인하면 010 다음이 110이 되는 오류가 생깁니다.",
+      "`all(조건 for bit in lower)`는 `lower`가 빈 리스트이면 참입니다. 바로 아래 자리 하나만 확인하면 010 다음이 011이 아니라 111이 됩니다.",
       "`result.append(int(all(bit == up for bit in lower)))`와 `return [t ^ b for t, b in zip(toggles(q, up), q)]`를 작성합니다.",
     ],
     solution: py`

@@ -136,7 +136,7 @@ from riscv import run
 
 class Sensor:
     # 명령어를 period개 실행할 때마다 값 하나를 준비하고
-    # 인터럽트를 요청한다.
+    # 인터럽트를 요청합니다.
     def __init__(self, values, period):
         self.values, self.period = list(values), period
         self.now, self.data, self.interrupt = 0, 0, False
@@ -214,7 +214,7 @@ from riscv import run
 
 class Sensor:
     # 명령어를 period개 실행할 때마다 값 하나를 준비하고
-    # 인터럽트를 요청한다.
+    # 인터럽트를 요청합니다.
     def __init__(self, values, period):
         self.values, self.period = list(values), period
         self.now, self.data, self.interrupt = 0, 0, False

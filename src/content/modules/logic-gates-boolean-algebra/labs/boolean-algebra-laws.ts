@@ -58,7 +58,7 @@ def _():
     assert compare(lambda a: a, lambda a: 1 - a, 1) == ["0", "1"]
     assert compare(lambda a, b, c, d: a & b & c & d, lambda a, b, c, d: 0, 4) == ["1111"]
 
-@test("is_law: 분배 법칙과 흡수 법칙은 맞고 틀린 식은 거른다")
+@test("is_law: 분배 법칙과 흡수 법칙은 True, 틀린 식은 False다")
 def _():
     assert is_law(lambda a, b, c: a | (b & c), lambda a, b, c: (a | b) & (a | c), 3) is True
     assert is_law(lambda a, b: a | (a & b), lambda a, b: a, 2) is True

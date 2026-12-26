@@ -381,8 +381,8 @@ export type CircuitName = keyof typeof CIRCUITS;
 export const CIRCUIT_PAIRS = {
   "드모르간 ①": ["deMorganNand", "invertedOr"],
   "드모르간 ②": ["nor", "invertedAnd"],
-  분배법칙: ["factored", "distributed"],
-  흡수법칙: ["absorbed", "wireA"],
+  "분배 법칙": ["factored", "distributed"],
+  "흡수 법칙": ["absorbed", "wireA"],
   "틀린 변환": ["deMorganNand", "invertedAnd"],
 } satisfies Record<string, [CircuitName, CircuitName]>;
 

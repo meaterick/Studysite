@@ -171,7 +171,7 @@ def _():
 `,
     hints: [
       "먼저 모든 조합 가운데 조건에 맞는 것만 남깁니다. 그다음 입력의 위치마다 남은 값이 한 종류인지 두 종류인지 확인합니다.",
-      "`next_state(*values, q) == q_next`가 조건입니다. 남은 조합이 하나도 없으면 반복하기 전에 `None`을 반환합니다. 입력마다 따로 판단하므로 XXX이어도 모든 조합이 가능하다는 뜻은 아닙니다.",
+      "`next_state(*values, q) == q_next`가 조건입니다. 남은 조합이 하나도 없으면 반복하기 전에 `None`을 반환합니다. 입력마다 따로 판단하므로, 결과가 모두 `X`이어도 모든 조합이 가능하다는 뜻은 아닙니다.",
       "리스트 컴프리헨션에 `if next_state(*values, q) == q_next`를 추가하고, `if not found: return None`을 작성합니다. 반복 안에서는 `text += str(column.pop()) if len(column) == 1 else \"X\"`를 사용합니다.",
     ],
     solution: py`

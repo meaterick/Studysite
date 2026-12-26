@@ -24,7 +24,7 @@ from riscv import run, AsmError
 SQUARE = """
 square:
     mul  a0, a0, a0
-    li   t0, -1          # 임시 레지스터를 모두 바꾼다
+    li   t0, -1          # 임시 레지스터를 모두 바꿉니다
     mv   t1, t0
     mv   t2, t0
     mv   t3, t0
@@ -107,7 +107,7 @@ from riscv import run, AsmError
 SQUARE = """
 square:
     mul  a0, a0, a0
-    li   t0, -1          # 임시 레지스터를 모두 바꾼다
+    li   t0, -1          # 임시 레지스터를 모두 바꿉니다
     mv   t1, t0
     mv   t2, t0
     mv   t3, t0
@@ -185,7 +185,7 @@ from riscv import run, AsmError
 # TODO: ra와 s0을 스택에 저장하고, 돌아오기 전에 복원합니다.
 MAX3 = """
 max3:
-    mv   s0, a2          # 셋째 수를 보관한다
+    mv   s0, a2          # 셋째 수를 보관합니다
     call max2            # 앞의 두 수 가운데 큰 값
     mv   a1, s0
     call max2
@@ -255,7 +255,7 @@ max3:
     addi sp, sp, -16
     sw   ra, 12(sp)
     sw   s0, 8(sp)
-    mv   s0, a2          # 셋째 수를 보관한다
+    mv   s0, a2          # 셋째 수를 보관합니다
     call max2            # 앞의 두 수 가운데 큰 값
     mv   a1, s0
     call max2

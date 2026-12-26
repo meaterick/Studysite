@@ -164,7 +164,7 @@ def _():
     assert best_cores([2, 1], 2, 0) == 1, f"결과: {best_cores([2, 1], 2, 0)}"
 `,
     hints: [
-      "$f$는 `power / cores`의 세제곱근입니다. 파이썬에서는 `** (1 / 3)`으로 구합니다. 1을 넘으면 1로 제한합니다.",
+      "$f$는 `power / cores`의 세제곱근입니다. Python에서는 `** (1 / 3)`으로 구합니다. 1을 넘으면 1로 제한합니다.",
       "`p`가 0이면 코어를 늘려도 속도 향상이 1이므로 주파수를 낮춘 만큼 느려집니다. 같은 성능일 때 코어 수가 적은 것을 고르려면 비교 기준에 코어 수도 넣어야 합니다.",
       "`return min(1, (power / cores) ** (1 / 3))`, `return frequency(cores, power) / ((1 - p) + p / cores)`를 작성합니다. `best_cores`는 `min(options, key=lambda n: (-round(performance(n, power, p), 9), n))`을 반환합니다.",
     ],

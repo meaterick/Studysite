@@ -14,6 +14,7 @@ export default defineExercises([
 **3. \`required(p, target)\`**: 전체를 \`target\`배 빠르게 하는 데 필요한 $s$를 반환합니다.
 
 - 어떤 배수로도 이룰 수 없으면 \`None\`을 반환합니다. \`target\`이 상한과 같은 경우도 이룰 수 없습니다.
+- 실수 계산에는 작은 오차가 있습니다. $p = 0.8$의 상한은 5지만 Python에서는 5.000000000000001로 계산됩니다. 그래서 \`target\`이 \`limit(p) - 1e-9\` 이상이면 이룰 수 없는 것으로 판정합니다.
 - 식 $S = 1 / ((1 - p) + p / s)$를 $s$에 대해 풀면 다음과 같습니다.
 
 \`\`\`math
@@ -70,10 +71,12 @@ def _():
 def _():
     assert required(0.5, 3) is None, f"결과: {required(0.5, 3)}"
     assert required(0.5, 2) is None, "상한과 같은 목표도 이룰 수 없습니다"
+    assert required(0.8, 5) is None, f"상한을 계산할 때 생기는 오차를 고려해야 합니다. 결과: {required(0.8, 5)}"
+    assert required(0.8, 4.99) is not None, "상한보다 작은 목표는 이룰 수 있습니다"
 `,
     hints: [
       "`speedup`은 본문의 식을 그대로 작성합니다. `limit`에서는 `p == 1`인 경우를 먼저 처리해야 0으로 나누는 오류가 생기지 않습니다.",
-      "`required`에서는 `target >= limit(p)`이면 바로 `None`을 반환합니다. 이 확인이 없으면 분모가 0이나 음수가 되어 잘못된 배수가 나옵니다.",
+      "`required`에서는 `target >= limit(p) - 1e-9`이면 바로 `None`을 반환합니다. 이 확인이 없으면 분모가 0이나 음수, 또는 0에 매우 가까운 값이 되어 잘못된 배수가 나옵니다.",
       "`return 1 / ((1 - p) + p / s)`, `return p / (1 / target - (1 - p))`를 작성합니다.",
     ],
     solution: py`
@@ -84,7 +87,7 @@ def limit(p):
     return float("inf") if p == 1 else 1 / (1 - p)
 
 def required(p, target):
-    if target >= limit(p):
+    if target >= limit(p) - 1e-9:
         return None
     return p / (1 / target - (1 - p))
 

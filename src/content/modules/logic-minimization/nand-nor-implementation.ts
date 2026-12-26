@@ -7,7 +7,7 @@ export default defineLesson({
   tier: "core",
   requires: ["karnaugh-map-four-variables"],
   goal: "NAND 게이트만으로 기본 게이트를 만들고, 곱의 합 식을 NAND 회로로, 합의 곱 식을 NOR 회로로 바꾼다.",
-  why: "반도체 칩에서는 NAND와 NOR가 AND와 OR보다 트랜지스터를 적게 사용하고 더 빠르다. 한 종류의 게이트로 모든 회로를 만들 수 있으면 부품을 줄이고 제조와 검사를 단순하게 할 수 있다.",
+  why: "반도체 칩에서는 NAND와 NOR가 AND와 OR보다 트랜지스터를 적게 사용하고 더 빠르다. 한 종류의 게이트로 모든 회로를 만들 수 있으면 부품의 종류를 줄이고 제조와 검사를 단순하게 할 수 있다.",
   body: md`
 ### 게이트 한 종류로 모든 회로 만들기
 

@@ -61,8 +61,8 @@ def _():
 def _():
     load = {"load": 1, "rd": 5}
     got = [must_stall(load, 5, 11), must_stall(load, 11, 5), must_stall(load, 11, 12), must_stall(load, 5, None)]
-    assert got == [True, False, False, True] or got == [True, True, False, True], f"결과: {got}"
     assert must_stall(load, 11, 5) is True, "rs2로 읽는 경우에도 정지해야 합니다"
+    assert got == [True, True, False, True], f"결과: {got}"
 
 @test("must_stall: 적재 명령어가 아니거나 x0이면 정지하지 않는다")
 def _():
@@ -152,7 +152,7 @@ def _():
 
 @test("can_swap: 레지스터가 겹치지 않으면 바꿀 수 있다")
 def _():
-    assert can_swap(ADD("t0", "a0", "a1"), ADD("t1", "a0", "a2")) is True, "같은 레지스터를 읽기만 하는 것은 괜찮습니다"
+    assert can_swap(ADD("t0", "a0", "a1"), ADD("t1", "a0", "a2")) is True, "같은 레지스터를 읽기만 하는 두 명령어는 바꿀 수 있습니다"
     assert can_swap(LW("t0"), LW("t1")) is True, "적재끼리는 순서를 바꿀 수 있습니다"
     assert can_swap(LW("t0"), ADD("t1", "a1", "a2")) is True
 

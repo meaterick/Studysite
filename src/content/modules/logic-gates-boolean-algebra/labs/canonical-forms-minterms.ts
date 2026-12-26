@@ -168,7 +168,7 @@ def _():
 `,
     hints: [
       "`minterm`은 변수마다 값을 하나씩 만들어 `result`와 AND로 연결합니다. 하나라도 0이면 끝까지 0입니다. `evaluate`는 `result`를 0에서 시작해 OR로 연결합니다.",
-      "`want`와 `bit`가 같을 때 1이 되어야 합니다. `want`가 0이면 `1 - bit`를 사용하지 않으면 입력이 모두 1인 행에서만 1이 됩니다.",
+      "`want`와 `bit`가 같을 때 1이 되어야 합니다. `want`가 0일 때도 `bit`를 그대로 사용하면 입력이 모두 1일 때만 1이 됩니다.",
       "`result &= bit if want else 1 - bit`로 연결합니다. `evaluate`는 `for row in rows: result |= minterm(row, bits)`입니다. `maxterm_rows`는 `return [r for r in range(2 ** n) if r not in rows]`입니다.",
     ],
     solution: py`

@@ -152,7 +152,7 @@ SOURCE = """
     lw   t0, 0(a0)
 loop:
     addi a1, a1, -1
-    beqz a1, done          # 남은 원소가 없으면 끝낸다
+    beqz a1, done          # 남은 원소가 없으면 끝냅니다
     addi a0, a0, 4
     lw   t1, 0(a0)
     ble  t1, t0, loop      # 지금까지의 최댓값 이하이면 다음 원소로
@@ -197,7 +197,7 @@ def _():
     got = misses_by_branch(branches, 16)
     assert got == {8: 2, 20: 0}, f"결과: {got}"
 
-@test("misses_by_branch: 카운터가 하나이면 서로 방해한다")
+@test("misses_by_branch: 카운터가 하나이면 두 분기가 서로 영향을 준다")
 def _():
     branches = [(8, True), (20, False)] * 6
     got = misses_by_branch(branches, 1)
@@ -250,7 +250,7 @@ SOURCE = """
     lw   t0, 0(a0)
 loop:
     addi a1, a1, -1
-    beqz a1, done          # 남은 원소가 없으면 끝낸다
+    beqz a1, done          # 남은 원소가 없으면 끝냅니다
     addi a0, a0, 4
     lw   t1, 0(a0)
     ble  t1, t0, loop      # 지금까지의 최댓값 이하이면 다음 원소로
