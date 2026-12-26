@@ -37,7 +37,7 @@ const KEYWORDS: Record<string, Set<string>> = {
   ),
   // RISC-V(RV32I와 M 확장)의 명령어와 자주 쓰는 의사 명령어
   asm: new Set(
-    "add sub and or xor sll srl sra slt sltu addi andi ori xori slli srli srai slti sltiu lw lh lhu lb lbu sw sh sb beq bne blt bge bltu bgeu jal jalr lui auipc ecall fence mul mulh mulhu mulhsu div divu rem remu nop li la mv not neg j jr ret call bgt ble beqz bnez bltz bgez seqz snez".split(" ")
+    "add sub and or xor sll srl sra slt sltu addi andi ori xori slli srli srai slti sltiu lw lh lhu lb lbu sw sh sb beq bne blt bge bltu bgeu jal jalr lui auipc ecall fence mul mulh mulhu mulhsu div divu rem remu nop li la mv not neg j jr ret call bgt ble beqz bnez bltz bgez seqz snez mret amoadd lr sc vsetvli vle32 vse32 vadd vmsgt".split(" ")
   ),
 };
 KEYWORDS.py = KEYWORDS.python;
@@ -60,7 +60,7 @@ const BUILTINS = new Set([
 /** RISC-V 레지스터의 번호(x0~x31)와 쓰임에 따른 이름 */
 const REGISTERS = new Set([
   ..."zero ra sp gp tp fp pc".split(" "),
-  ...[["x", 32], ["t", 7], ["s", 12], ["a", 8]].flatMap(([name, count]) => Array.from({ length: Number(count) }, (_, i) => `${name}${i}`)),
+  ...[["x", 32], ["t", 7], ["s", 12], ["a", 8], ["v", 32]].flatMap(([name, count]) => Array.from({ length: Number(count) }, (_, i) => `${name}${i}`)),
 ]);
 
 /** C 전처리기 줄(#include, #define). 줄 끝의 주석은 빼고 읽는다. */
@@ -304,7 +304,12 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
       } else if (call !== undefined) {
         tokens.push({ kind: "call", text: call });
       } else if (word !== undefined) {
-        if (keywords?.has(word)) tokens.push({ kind: "keyword", text: word });
+        if (keywords?.has(word)) {
+          // vadd.vv, amoadd.w처럼 점이 들어 있는 명령어는 끝까지 읽는다.
+          const rest = language === "asm" ? (line.slice(TOKEN_RE.lastIndex).match(/^(?:\.\w+)+/)?.[0] ?? "") : "";
+          TOKEN_RE.lastIndex += rest.length;
+          tokens.push({ kind: "keyword", text: word + rest });
+        }
         else if (builtins.has(word)) tokens.push({ kind: "builtin", text: word });
         else tokens.push({ kind: "plain", text: word });
       } else if (space !== undefined) {

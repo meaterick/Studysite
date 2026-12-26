@@ -13,12 +13,18 @@ export const RISCV_PY = String.raw`"""RISC-V 어셈블리 코드를 실행하는
 
 명령어는 0x0000번지, .data 구역은 0x1000번지부터 저장한다. 스택은 0x8000번지에서 작은 주소 쪽으로 사용한다.
 마지막 명령어 다음으로 넘어가거나, 시작할 때 ra에 들어 있던 주소로 돌아가면 실행을 끝낸다.
+
+입출력 장치는 run(source, device=장치, handler="처리기의 레이블")로 연결한다. 0x10000번지부터는 장치의 레지스터다.
+
+    장치.read(offset), 장치.write(offset, value)   # 0x10000 + offset번지를 읽거나 쓸 때 호출한다
+    장치.tick()       # 명령어를 하나 실행할 때마다 호출한다(없어도 된다)
+    장치.interrupt    # True이면 처리기로 이동한다. 처리기는 mret으로 돌아간다(없어도 된다)
 """
 import re
 from collections import Counter
 
 MASK = 0xFFFFFFFF
-DATA, STACK = 0x1000, 0x8000
+DATA, STACK, IO = 0x1000, 0x8000, 0x10000
 NAMES = "zero ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6".split()
 REGISTERS = {name: i for i, name in enumerate(NAMES)} | {f"x{i}": i for i in range(32)} | {"fp": 8}
 
@@ -32,6 +38,7 @@ FORMS = {op: form for ops, form in [
     ("lui auipc", "rd, imm20"),
     ("jal", "rd, label"),
     ("jalr", "rd, offset(rs1)"),
+    ("mret", ""),
 ] for op in ops.split()}
 
 # 의사 명령어와, 어셈블러가 바꾸어 넣는 실제 명령어
@@ -126,7 +133,7 @@ def expand(op, args):
 
 def resolve(op, args, labels, address):
     """피연산자를 (rd, rs1, rs2, 즉시값)으로 바꾼다. 분기의 즉시값은 이동할 주소다."""
-    form = FORMS[op].split(", ")
+    form = FORMS[op].split(", ") if FORMS[op] else []
     if len(args) != len(form):
         raise AsmError(f"형식이 맞지 않습니다. 올바른 형식: {op} {FORMS[op]}")
     found = {"rd": 0, "rs1": 0, "rs2": 0, "imm": 0}
@@ -225,7 +232,7 @@ def assemble(source):
 class Machine:
     """실행을 마친 프로세서의 상태"""
 
-    def __init__(self, source, memory=None, limit=200_000, start=None, **registers):
+    def __init__(self, source, memory=None, limit=200_000, start=None, device=None, handler=None, **registers):
         self.code, self.labels, data = assemble(source)
         self.memory = bytearray(STACK)
         self.memory[DATA:DATA + len(data)] = data
@@ -240,8 +247,13 @@ class Machine:
         self.counts = Counter()  # 명령어의 이름마다 실행한 횟수
         self.accesses = []       # 메모리에 접근한 순서: ("읽기" 또는 "쓰기", 주소)
         self.branches = []       # 조건부 분기를 실행한 순서: (명령어의 주소, 이동했는지)
+        self.io = []             # 장치의 레지스터에 접근한 순서: ("읽기" 또는 "쓰기", 주소)
+        self.interrupts = 0      # 인터럽트를 처리한 횟수
         self.pc = self.labels[start] if start else 0
-        self._run(limit)
+        self.device = device
+        if handler and handler not in self.labels:
+            raise AsmError(f"없는 레이블입니다: {handler}")
+        self._run(limit, self.labels[handler] if handler else None)
 
     def __getitem__(self, name):
         return self.x[register(name)]
@@ -265,9 +277,28 @@ class Machine:
         self.accesses.append((kind, address))
         return address
 
-    def _run(self, limit):
-        x, end = self.x, 4 * len(self.code)
+    def _load(self, address, size, line):
+        if self.device and address >= IO:
+            self.io.append(("읽기", address))
+            return self.device.read(address - IO) & ((1 << 8 * size) - 1)
+        a = self._where(address, size, line, "읽기")
+        return int.from_bytes(self.memory[a:a + size], "little")
+
+    def _store(self, address, size, line, value):
+        if self.device and address >= IO:
+            self.io.append(("쓰기", address))
+            self.device.write(address - IO, value)
+            return
+        a = self._where(address, size, line, "쓰기")
+        self.memory[a:a + size] = value.to_bytes(size, "little")
+
+    def _run(self, limit, handler):
+        x, end, resume = self.x, 4 * len(self.code), None  # resume: 인터럽트를 처리한 뒤 돌아갈 주소
+        tick = getattr(self.device, "tick", None)
         while self.pc != end:
+            if handler is not None and resume is None and getattr(self.device, "interrupt", False):
+                resume, self.pc = self.pc, handler
+                self.interrupts += 1
             if self.pc % 4 or not 0 <= self.pc < end:
                 raise AsmError(f"PC의 주소에 명령어가 없습니다. PC: {self.pc & MASK:#x}")
             if self.count == limit:
@@ -282,13 +313,11 @@ class Machine:
                 pc = imm if taken else pc
             elif op[0] == "l" and op != "lui":
                 size = SIZE[op[1]]
-                a = self._where(x[rs1] + imm, size, line, "읽기")
-                value = int.from_bytes(self.memory[a:a + size], "little")
+                value = self._load(x[rs1] + imm & MASK, size, line)
                 value = value if op.endswith("u") else signed(value, 8 * size)
             elif op in ("sw", "sh", "sb"):
                 size = SIZE[op[1]]
-                a = self._where(x[rs1] + imm, size, line, "쓰기")
-                self.memory[a:a + size] = (x[rs2] & ((1 << 8 * size) - 1)).to_bytes(size, "little")
+                self._store(x[rs1] + imm & MASK, size, line, x[rs2] & ((1 << 8 * size) - 1))
             elif op == "lui":
                 value = imm << 12
             elif op == "auipc":
@@ -297,6 +326,10 @@ class Machine:
                 value, pc = pc, imm
             elif op == "jalr":
                 value, pc = pc, x[rs1] + imm & ~1
+            elif op == "mret":
+                if resume is None:
+                    raise AsmError(f"{line[0]}번째 줄 '{line[1]}': 인터럽트를 처리하는 중이 아니므로 mret을 실행할 수 없습니다.")
+                pc, resume = resume, None
             else:
                 value = ALU["sltu" if op == "sltiu" else op[:-1]](x[rs1], imm)
             if value is not None and rd:
@@ -304,6 +337,8 @@ class Machine:
             self.pc = pc
             self.count += 1
             self.counts[op] += 1
+            if tick:
+                tick()
 
 
 def run(source, **options):

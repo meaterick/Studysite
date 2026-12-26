@@ -18,6 +18,8 @@ export interface GraphEdge {
   bend?: number;
   /** 글을 놓는 위치. 0은 선의 시작, 1은 끝이며 생략하면 가운데다. */
   labelAt?: number;
+  /** 정해진 위치에서 글을 더 옮기는 거리. 긴 글이 선과 겹칠 때 쓴다. */
+  shift?: [x: number, y: number];
 }
 
 const unit = (x: number, y: number) => {
@@ -81,7 +83,7 @@ export function StateGraph({ nodes, edges, current, lastEdge, start, radius = 21
           <g key={i}>
             <path d={`M${a.x},${a.y} Q${c.x},${c.y} ${b.x - into.x * 3},${b.y - into.y * 3}`} fill="none" stroke={color} strokeWidth={width} />
             <Arrow x={b.x} y={b.y} d={into} color={color} size={5} />
-            <Label x={label.x + d.y * side * fontSize * 0.95} y={label.y - d.x * side * fontSize * 0.95} text={edge.label} active={active} fontSize={fontSize} />
+            <Label x={label.x + d.y * side * fontSize * 0.95 + (edge.shift?.[0] ?? 0)} y={label.y - d.x * side * fontSize * 0.95 + (edge.shift?.[1] ?? 0)} text={edge.label} active={active} fontSize={fontSize} />
           </g>
         );
       })}
