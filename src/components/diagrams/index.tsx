@@ -440,6 +440,7 @@ import {
   NandConversionExperiment,
 } from "./LogicCircuitExperiments";
 import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
+import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
@@ -517,6 +518,16 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "logic-mux": MuxDiagram,
   "logic-mux-select": MuxExperiment,
   "logic-hazard-waveform": HazardExperiment,
+  "logic-sr-latch": SrLatchDiagram,
+  "logic-sr-latch-state": SrLatchExperiment,
+  "logic-latch-flip-flop": LatchFlipFlopExperiment,
+  "logic-master-slave": MasterSlaveDiagram,
+  "logic-flip-flop-types": FlipFlopTypesExperiment,
+  "logic-register": RegisterDiagram,
+  "logic-shift-register": ShiftRegisterDiagram,
+  "logic-shift-steps": ShiftRegisterExperiment,
+  "logic-counter": CounterExperiment,
+  "logic-setup-timing": SetupTimingExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,
