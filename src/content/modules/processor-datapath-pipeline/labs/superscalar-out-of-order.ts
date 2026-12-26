@@ -170,7 +170,7 @@ def _():
     assert schedule(P, 2, True) == [1, 4, 1, 2, 5, 2, 5], f"폭 2의 결과: {schedule(P, 2, True)}"
     assert schedule(P, 4, True) == [1, 4, 1, 2, 5, 1, 4], f"폭 4의 결과: {schedule(P, 4, True)}"
 
-@test("schedule: 의존의 사슬은 발행 폭으로 줄일 수 없다")
+@test("schedule: 차례로 이어진 의존은 발행 폭을 늘려도 줄지 않는다")
 def _():
     chain = [("mul", f"p{i}", [f"p{i - 1}"]) for i in range(4)]
     assert schedule(chain, 8, True) == [1, 4, 7, 10], f"결과: {schedule(chain, 8, True)}"

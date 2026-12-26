@@ -11,7 +11,7 @@ export default defineModule({
   track: "architecture",
   order: 2,
   title: "명령어 집합 구조와 RISC-V",
-  summary: "RISC-V의 산술, 메모리, 분기 명령어로 프로그램을 작성하고 함수 호출과 32비트 기계어의 구조를 배웁니다.",
+  summary: "RISC-V의 산술, 메모리, 분기 명령어로 어셈블리 코드를 작성하고, 함수 호출과 32비트 기계어의 구조를 배운다.",
   anchor: md`
 앞 모듈의 예제 컴퓨터는 누산기 하나와 간단한 명령어만 사용했다. 이 모듈에서는 실제 제품에 쓰이는 명령어 집합인 RISC-V로 배열, 반복문, 함수를 작성한다.
 

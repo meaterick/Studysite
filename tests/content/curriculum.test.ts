@@ -768,7 +768,7 @@ test("catalog search finds Korean and English topics across all fields", () => {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "web"), `finds a web lesson for ${query}`);
   }
   // 화면의 표기와 다르게 적어도 그 분야가 맨 앞에 나온다.
-  for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"]]) {
+  for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"], ["컴퓨터구조", "computer-architecture"], ["불대수", "logic-circuits"]]) {
     assert.equal(searchCatalog(query)[0]?.fieldSlug, field, `the first hit for ${query}`);
   }
   // "c 언어"의 c가 "javascript"의 일부와 맞으면 안 된다.

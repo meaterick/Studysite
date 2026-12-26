@@ -10,7 +10,7 @@ export default defineModule({
   track: "architecture",
   order: 3,
   title: "컴퓨터의 산술 연산",
-  summary: "ALU와 곱셈기·나눗셈기의 구조, IEEE 754 부동소수점의 비트 구성과 반올림 오차를 배웁니다.",
+  summary: "ALU와 곱셈기·나눗셈기의 구조, IEEE 754 부동소수점의 비트 구성과 반올림 오차를 배운다.",
   anchor: md`
 앞 모듈에서는 산술 명령어를 사용해 프로그램을 작성했다. 이 모듈에서는 그 명령어를 실행하는 회로와, 소수를 저장하고 계산하는 방법을 다룬다.
 

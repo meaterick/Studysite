@@ -181,6 +181,8 @@ try {
   assert.ok(fieldsHtml.includes("운영체제"), "public /fields lists operating systems as 1st-class field");
   assert.ok(fieldsHtml.includes("웹 개발"), "public /fields lists web development as 1st-class field");
   assert.ok(fieldsHtml.includes("C 언어"), "public /fields lists the C language as 1st-class field");
+  assert.ok(fieldsHtml.includes("논리회로"), "public /fields lists logic circuits as 1st-class field");
+  assert.ok(fieldsHtml.includes("컴퓨터 구조론"), "public /fields lists computer architecture as 1st-class field");
 
   const searchRes = await request("/api/search?q=UART");
   assert.equal(searchRes.status, 200);
@@ -192,6 +194,10 @@ try {
   assert.ok(webSearch.results.some((r) => r.href.includes("/learn/web/")), "search API returns web development lesson");
   const cSearch = await (await request("/api/search?q=malloc")).json();
   assert.ok(cSearch.results.some((r) => r.href.includes("/learn/c/")), "search API returns C language lesson");
+  const logicSearch = await (await request(`/api/search?q=${encodeURIComponent("카르노 맵")}`)).json();
+  assert.ok(logicSearch.results.some((r) => r.href.includes("/learn/logic-circuits/")), "search API returns logic circuit lesson");
+  const architectureSearch = await (await request("/api/search?q=RISC-V")).json();
+  assert.ok(architectureSearch.results.some((r) => r.href.includes("/learn/computer-architecture/")), "search API returns computer architecture lesson");
 
   // Unauthenticated access to private learning lessons and non-whitelisted images is blocked.
   assert.equal((await request("/learn/data/numpy/numpy-arrays")).status, 307);

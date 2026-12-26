@@ -84,7 +84,7 @@ export function averageAccessTime(levels: readonly { time: number; miss: number 
   return levels.reduceRight((below, { time, miss }) => time + miss * below, memory);
 }
 
-/** 씨앗을 고정한 순열. 항상 같은 순서를 만든다. */
+/** 시드를 고정한 순열. 항상 같은 순서를 만든다. */
 function shuffled(count: number, seed: number): number[] {
   const order = Array.from({ length: count }, (_, i) => i);
   let state = seed;
