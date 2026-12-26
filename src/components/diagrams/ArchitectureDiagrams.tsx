@@ -46,3 +46,50 @@ export const ComputerOrganization = () => (
     <Part x={274} y={238} w={116} h={44} title="보조기억장치" sub="SSD · 하드 디스크" />
   </DiagramFrame>
 );
+
+// ─── RISC-V 명령어의 여섯 형식 ──────────────────────────────────────────────────
+
+const RD = ["rd", 5, colors.orange] as const;
+const RS1 = ["rs1", 5, colors.blue] as const;
+const RS2 = ["rs2", 5, colors.aqua] as const;
+const F3 = ["funct3", 3, colors.magenta] as const;
+const OP = ["opcode", 7, colors.violet] as const;
+/** 즉시값의 비트. 이름에는 비트 번호만 적는다. */
+const imm = (name: string, width: number) => [name, width, colors.green] as const;
+
+const FORMATS: [name: string, fields: (readonly [name: string, width: number, color: string])[]][] = [
+  ["R", [["funct7", 7, colors.magenta], RS2, RS1, F3, RD, OP]],
+  ["I", [imm("11:0", 12), RS1, F3, RD, OP]],
+  ["S", [imm("11:5", 7), RS2, RS1, F3, imm("4:0", 5), OP]],
+  ["B", [imm("12", 1), imm("10:5", 6), RS2, RS1, F3, imm("4:1", 4), imm("11", 1), OP]],
+  ["U", [imm("31:12", 20), RD, OP]],
+  ["J", [imm("20", 1), imm("10:1", 10), imm("11", 1), imm("19:12", 8), RD, OP]],
+];
+
+export const InstructionFormats = () => {
+  const [left, bit, height] = [24, 12.2, 26];
+  return (
+    <DiagramFrame title="RISC-V 명령어의 여섯 가지 형식" viewBox={`0 0 420 ${26 + FORMATS.length * 33}`} minWidth={330} maxWidth={620} caption="초록색 칸은 즉시값이고, 칸의 숫자는 그 칸에 저장하는 즉시값의 비트 번호다. rs1, rs2, rd, funct3, opcode는 어느 형식에서나 같은 위치에 있다.">
+      {[31, 25, 24, 20, 19, 15, 14, 12, 11, 7, 6, 0].map((n) => (
+        <text key={n} x={left + (31.5 - n) * bit} y={14} textAnchor="middle" fontSize="8.5" fill={inkMuted}>{n}</text>
+      ))}
+      {FORMATS.map(([name, fields], row) => {
+        const y = 21 + row * 33;
+        return (
+          <g key={name}>
+            <text x={10} y={y + 17.5} textAnchor="middle" fontSize="13" fontWeight="700" fill={ink}>{name}</text>
+            {fields.map(([label, width, color], i) => {
+              const x = left + fields.slice(0, i).reduce((sum, f) => sum + f[1], 0) * bit;
+              return (
+                <g key={label + i}>
+                  <rect x={x} y={y} width={width * bit} height={height} fill={`color-mix(in srgb, ${color} 17%, ${cardBg})`} stroke={color} strokeWidth={1.1} />
+                  <text x={x + (width * bit) / 2} y={y + 16.5} textAnchor="middle" fontSize={width === 1 ? 8.5 : 10} fontWeight="600" fill={ink}>{label}</text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </DiagramFrame>
+  );
+};

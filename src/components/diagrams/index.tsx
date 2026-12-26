@@ -442,8 +442,9 @@ import {
 import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
 import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
 import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
-import { ComputerOrganization } from "./ArchitectureDiagrams";
+import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
 import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
+import { InstructionEncoderExperiment, RiscvArithmeticExperiment, RiscvBranchExperiment, RiscvMemoryExperiment, RiscvStackExperiment } from "./ArchitectureIsaExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
@@ -544,6 +545,12 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "arch-cpu-time": CpuTimeExperiment,
   "arch-amdahl": AmdahlExperiment,
   "arch-power": PowerExperiment,
+  "arch-riscv-arithmetic": RiscvArithmeticExperiment,
+  "arch-riscv-memory": RiscvMemoryExperiment,
+  "arch-riscv-branch": RiscvBranchExperiment,
+  "arch-riscv-stack": RiscvStackExperiment,
+  "arch-instruction-formats": InstructionFormats,
+  "arch-instruction-encoder": InstructionEncoderExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,
