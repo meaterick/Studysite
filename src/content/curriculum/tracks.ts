@@ -185,6 +185,17 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "architecture",
+    number: -1,
+    code: "CA",
+    title: "컴퓨터 구조론",
+    summary: "컴퓨터의 구성과 성능, RISC-V 명령어, 산술 연산 장치, 데이터패스와 파이프라인, 캐시, 입출력과 멀티코어.",
+    why: "같은 일을 하는 두 프로그램의 실행 시간이 크게 다른 이유는 명령어 수, 파이프라인, 캐시에서 찾을 수 있다. 프로세서가 명령어를 실행하는 과정을 알면 실행 시간을 식으로 계산하고, 느려지는 원인을 찾아 줄일 수 있다.",
+    color: "var(--track-architecture)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));

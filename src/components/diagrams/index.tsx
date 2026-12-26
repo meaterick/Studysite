@@ -442,6 +442,8 @@ import {
 import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
 import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
 import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
+import { ComputerOrganization } from "./ArchitectureDiagrams";
+import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
@@ -536,6 +538,12 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "logic-memory-cells": MemoryCellsDiagram,
   "logic-ram": RamExperiment,
   "logic-lut": LutExperiment,
+  "arch-computer-organization": ComputerOrganization,
+  "arch-word-meaning": WordMeaningExperiment,
+  "arch-instruction-cycle": InstructionCycleExperiment,
+  "arch-cpu-time": CpuTimeExperiment,
+  "arch-amdahl": AmdahlExperiment,
+  "arch-power": PowerExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

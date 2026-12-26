@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, ink, inkMuted, inkSecondary } from "./DiagramFrame";
-import { Measurements, PresetButtons, rowClass, thClass } from "./controls";
+import { Measurements, PresetButtons, SmallButton, rowClass, thClass } from "./controls";
 import { InputToggles, Panel, useInputs } from "./LogicCircuitExperiments";
 import { Expr } from "./LogicCircuitView";
 import { minimalCover, sumOfProducts } from "./logicMinimize";
@@ -12,19 +12,6 @@ import { StateGraph, type GraphEdge, type GraphNode } from "./StateGraph";
 
 const HIGHLIGHT = { background: "color-mix(in srgb, var(--series-orange) 16%, transparent)" };
 const binary = (value: number, width: number) => value.toString(2).padStart(width, "0");
-
-/** 실험의 작은 단추 */
-function SmallButton({ children, onClick, plain = false }: { children: React.ReactNode; onClick: () => void; plain?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={plain ? "rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline" : "rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)]"}
-    >
-      {children}
-    </button>
-  );
-}
 
 // ─── 1. 상태 기계의 구조 ─────────────────────────────────────────────────────────
 

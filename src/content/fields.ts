@@ -64,6 +64,11 @@ const fieldInfo: Record<TrackId, { description: string; topics: string[]; studyG
     topics: ["이진수·2의 보수·오버플로", "논리 게이트·불 대수·카르노 맵", "덧셈기·디코더·멀티플렉서", "플립플롭·카운터·상태 기계·메모리"],
     studyGuide: "전자회로를 배운 적이 없어도 LC-1부터 순서대로 배울 수 있습니다. 진리표를 먼저 손으로 작성한 뒤 실험과 Python 코드의 결과와 비교하십시오.",
   },
+  architecture: {
+    description: "프로그램의 실행 시간을 명령어 수와 클록으로 계산하고, RISC-V 명령어와 산술 연산 장치, 데이터패스, 파이프라인, 캐시, 입출력과 멀티코어의 동작을 단계별로 배웁니다.",
+    topics: ["성능 식·암달의 법칙·RISC-V 명령어", "곱셈기·IEEE 754 부동소수점", "데이터패스·파이프라인·분기 예측", "캐시·입출력·멀티코어"],
+    studyGuide: "논리회로 분야의 LC-1, LC-2, LC-4, LC-5를 먼저 학습한 뒤 CA-1부터 순서대로 배우십시오. 단계표를 손으로 작성한 뒤 실험과 Python 시뮬레이터의 결과와 비교하십시오.",
+  },
 };
 
 export function learningField(id: TrackId) {

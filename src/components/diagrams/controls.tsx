@@ -138,6 +138,47 @@ export function StepButtons({ onNext, onReset, done }: { onNext: () => void; onR
   );
 }
 
+/** 실험의 작은 단추. plain은 테두리 없이 글자만 보인다. */
+export function SmallButton({ children, onClick, plain = false, disabled = false }: { children: ReactNode; onClick: () => void; plain?: boolean; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={plain ? "rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline disabled:opacity-45" : "rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45"}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** 여러 부분을 이어 그린 가로 막대. 부분에 이름이 있으면 아래에 색의 뜻을 적는다. */
+export function Bars({ rows, max }: { rows: { label: string; text: string; parts: { value: number; color: string; name?: string }[] }[]; max: number }) {
+  const legend = new Map(rows.flatMap((r) => r.parts.flatMap((p) => (p.name ? [[p.name, p.color] as const] : []))));
+  return (
+    <div className="space-y-2.5">
+      {rows.map((row) => (
+        <div key={row.label} className="text-xs">
+          <div className="mb-1 flex justify-between gap-3">
+            <span className="font-medium text-ink-secondary">{row.label}</span>
+            <span className="font-mono font-semibold tabular-nums text-ink">{row.text}</span>
+          </div>
+          <div className="flex h-5 overflow-hidden rounded bg-[var(--surface-card-2)]" aria-hidden="true">
+            {row.parts.map((p, i) => <div key={i} style={{ width: `${Math.min(100, (p.value / max) * 100)}%`, background: p.color }} />)}
+          </div>
+        </div>
+      ))}
+      {legend.size > 0 && (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-secondary">
+          {[...legend].map(([name, color]) => (
+            <span key={name} className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: color }} aria-hidden="true" />{name}</span>
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** 지금 실행한 줄을 표시하는 코드 */
 export function CodeLines({ lines, active, label }: { lines: string[]; active: number | null; label: string }) {
   return (

@@ -20,7 +20,8 @@ export type FieldSlug =
   | "javascript"
   | "web"
   | "c"
-  | "logic-circuits";
+  | "logic-circuits"
+  | "computer-architecture";
 
 export interface FieldSpec {
   slug: FieldSlug;
@@ -227,6 +228,18 @@ const FIELD_SPECS: FieldSpec[] = [
     studyGuide: "전자회로나 디지털 부품을 다룬 적이 없어도 LC-1부터 순서대로 배울 수 있습니다. 진리표와 단계표를 먼저 손으로 작성한 뒤 실험의 결과와 비교하고, 같은 회로를 Python 함수로 작성해 자동 채점으로 확인하십시오. 실습 코드에 나오는 Python 문법은 레슨 안에서 표로 설명합니다. 컴퓨터 구조론을 배우려면 LC-1, LC-2, LC-4, LC-5의 핵심 레슨을 먼저 학습하십시오.",
     moduleSlugs: FIELD_MODULE_SLUGS["logic-circuits"],
   },
+  {
+    slug: "computer-architecture",
+    code: "CA",
+    title: "컴퓨터 구조론",
+    summary: "프로그램이 하드웨어에서 실행되는 과정을 배웁니다. 컴퓨터의 구성과 성능 식에서 시작해 RISC-V 명령어, 산술 연산 장치, 데이터패스와 파이프라인, 캐시, 입출력과 멀티코어까지 단계별로 학습하고, 실험과 Python 코드로 동작을 확인합니다.",
+    description: "논리회로 분야에서 배운 덧셈기와 레지스터, 상태 기계를 연결해 명령어를 실행하는 프로세서를 구성합니다. 먼저 명령어 수와 CPI, 클록 주파수로 실행 시간을 계산하고, RISC-V 명령어로 반복문과 함수 호출을 작성합니다. 이어서 곱셈기와 부동소수점 표현, 한 클록에 명령어 하나를 실행하는 데이터패스, 여러 명령어를 겹쳐 실행하는 파이프라인을 배웁니다. 마지막에는 캐시의 구조와 적중률, 인터럽트와 DMA, 멀티코어의 캐시 일관성을 다루고, 실행 시간을 분석하는 RISC-V 시뮬레이터를 Python으로 완성합니다.",
+    topics: ["성능 식 · 암달의 법칙 · RISC-V 명령어", "곱셈기 · IEEE 754 부동소수점", "데이터패스 · 파이프라인 · 분기 예측", "캐시 · 입출력 · 멀티코어"],
+    color: "var(--track-architecture)",
+    recommendedPrerequisites: ["python", "logic-circuits"],
+    studyGuide: "논리회로 분야에서 LC-1, LC-2, LC-4, LC-5의 핵심 레슨을 먼저 학습한 뒤 CA-1부터 순서대로 배우십시오. 덧셈기와 멀티플렉서, 레지스터가 이후의 회로에 그대로 사용됩니다. 단계표를 손으로 작성한 뒤 실험의 결과와 비교하고, 같은 동작을 Python으로 작성해 자동 채점으로 확인하십시오. 운영체제 분야를 배웠다면 인터럽트와 가상 메모리를 하드웨어의 관점에서 다시 확인할 수 있습니다.",
+    moduleSlugs: FIELD_MODULE_SLUGS["computer-architecture"],
+  },
 ];
 
 function buildFields(): Field[] {
@@ -300,6 +313,7 @@ export const LEGACY_TRACK_TO_FIELD: Record<TrackId, FieldSlug> = {
   web: "web",
   c: "c",
   logic: "logic-circuits",
+  architecture: "computer-architecture",
 };
 
 /** 모듈이 분야 안에서 갖는 표시 번호 (예: "PY-1", "ES-3") */
