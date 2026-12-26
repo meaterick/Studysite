@@ -443,6 +443,7 @@ import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiag
 import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
 import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
 import { AluExperiment, AluStructure, BoothExperiment, FloatAdditionExperiment, FloatExplorer, FloatFormat, FloatSpacing, MultiplierExperiment } from "./ArchitectureArithmeticExperiments";
+import { AccessTimeExperiment, CacheOrganizations, CacheStructure, DirectMappedExperiment, LocalityExperiment, MemoryHierarchy, SetAssociativeExperiment, TlbBitsExperiment, TlbCachePath } from "./ArchitectureCacheExperiments";
 import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
 import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
 import { BranchFlush, BranchPredictorExperiment, ControlSignalExperiment, DatapathExperiment, ForwardingPaths, IssueScheduleExperiment, PipelineHazardExperiment, PipelineOverlap, PipelineStagesExperiment, SingleCycleDatapath } from "./ArchitecturePipelineExperiments";
@@ -571,6 +572,15 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "arch-branch-flush": BranchFlush,
   "arch-branch-predictor": BranchPredictorExperiment,
   "arch-issue-schedule": IssueScheduleExperiment,
+  "arch-memory-hierarchy": MemoryHierarchy,
+  "arch-locality": LocalityExperiment,
+  "arch-cache-structure": CacheStructure,
+  "arch-cache-direct": DirectMappedExperiment,
+  "arch-cache-organizations": CacheOrganizations,
+  "arch-cache-sets": SetAssociativeExperiment,
+  "arch-access-time": AccessTimeExperiment,
+  "arch-tlb-path": TlbCachePath,
+  "arch-tlb-bits": TlbBitsExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

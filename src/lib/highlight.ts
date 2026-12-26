@@ -285,7 +285,11 @@ function highlightCodeUncached(code: string, lang?: string): Token[][] {
         } else tokens.push({ kind: "plain", text: hashComment });
       } else if (slashComment !== undefined) {
         if (commentChar === "//") tokens.push({ kind: "comment", text: slashComment });
-        else tokens.push({ kind: "plain", text: slashComment });
+        else if (keywords === KEYWORDS.python) {
+          // Python의 //는 정수 나눗셈이다. 뒤에 나오는 코드와 주석을 계속 읽는다.
+          tokens.push({ kind: "plain", text: "//" });
+          TOKEN_RE.lastIndex = match.index + 2;
+        } else tokens.push({ kind: "plain", text: slashComment });
       } else if (blockComment !== undefined) {
         if (commentChar === "//") tokens.push({ kind: "comment", text: blockComment });
         else tokens.push({ kind: "plain", text: blockComment });
