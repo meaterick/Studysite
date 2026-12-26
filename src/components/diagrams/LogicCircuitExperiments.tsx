@@ -10,7 +10,7 @@ import { CMOS_GATES, GATE_TYPES, cmosSwitches, type Bit, type CmosGate, type Gat
 type InputValues = Record<string, Bit>;
 
 /** 입력마다 0과 1을 바꾸는 단추 */
-function InputToggles({ names, values, onToggle }: { names: string[]; values: InputValues; onToggle: (name: string) => void }) {
+export function InputToggles({ names, values, onToggle }: { names: string[]; values: InputValues; onToggle: (name: string) => void }) {
   return (
     <div className="flex min-w-0 flex-1 basis-[180px] flex-col gap-1.5 text-xs">
       <span className="font-semibold text-ink">입력(누르면 0과 1이 바뀝니다)</span>
@@ -40,7 +40,7 @@ function InputToggles({ names, values, onToggle }: { names: string[]; values: In
   );
 }
 
-function useInputs(names: string[], initial: InputValues) {
+export function useInputs(names: string[], initial: InputValues) {
   const [values, setValues] = useState<InputValues>(initial);
   const current = Object.fromEntries(names.map((name) => [name, values[name] ?? 0])) as InputValues;
   const toggle = (name: string) => setValues({ ...values, [name]: (current[name] ? 0 : 1) as Bit });
@@ -55,7 +55,7 @@ interface Column {
 }
 
 /** 진리표. 지금 입력에 해당하는 줄을 강조한다. */
-function TruthTable({ names, rows, columns, current, differs }: { names: string[]; rows: Signals[]; columns: Column[]; current: InputValues; differs?: (row: number) => boolean }) {
+export function TruthTable({ names, rows, columns, current, differs }: { names: string[]; rows: Signals[]; columns: Column[]; current: InputValues; differs?: (row: number) => boolean }) {
   const active = rows.findIndex((row) => names.every((name) => row[name] === current[name]));
   return (
     <div className="overflow-x-auto">
@@ -98,7 +98,7 @@ function TruthTable({ names, rows, columns, current, differs }: { names: string[
 }
 
 /** 회로 그림 하나를 화면 폭에 맞춰 놓는다. */
-function CircuitFigure({ spec, values, title }: { spec: CircuitSpec; values: Signals; title: string }) {
+export function CircuitFigure({ spec, values, title }: { spec: CircuitSpec; values: Signals; title: string }) {
   return (
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${spec.width} ${spec.height}`} role="img" aria-label={title} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: spec.width * 1.35 }}>
@@ -108,7 +108,7 @@ function CircuitFigure({ spec, values, title }: { spec: CircuitSpec; values: Sig
   );
 }
 
-function Panel({ title, controls, children, note }: { title: string; controls: React.ReactNode; children: React.ReactNode; note: string }) {
+export function Panel({ title, controls, children, note }: { title: string; controls: React.ReactNode; children: React.ReactNode; note: string }) {
   return (
     <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
@@ -159,7 +159,7 @@ export function GateExplorer() {
 
 // ─── 2. 회로와 논리식 ─────────────────────────────────────────────────────────
 
-function CircuitExplorer({ title, circuits, note }: { title: string; circuits: Record<string, CircuitName>; note?: string }) {
+export function CircuitExplorer({ title, circuits, note }: { title: string; circuits: Record<string, CircuitName>; note?: string }) {
   const options = Object.keys(circuits);
   const [name, setName] = useState(options[0]);
   const spec: CircuitSpec = CIRCUITS[circuits[name]];

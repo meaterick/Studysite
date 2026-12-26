@@ -117,3 +117,44 @@ export function cmosSwitches(gate: CmosGate, inputs: readonly Bit[]) {
   const down = gate === "NOR" ? nmos.some(Boolean) : nmos.every(Boolean);
   return { pmos, nmos, up, down, output: (up ? 1 : 0) as Bit };
 }
+
+// ─── 7세그먼트 표시 장치 ─────────────────────────────────────────────────────
+
+export const SEGMENT_NAMES = ["a", "b", "c", "d", "e", "f", "g"] as const;
+/** 숫자마다 켜는 선분. 10~15는 입력되지 않는 값이므로 모두 끈다. */
+const DIGIT_SEGMENTS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
+export const litSegments = (value: number) => DIGIT_SEGMENTS[value] ?? "";
+
+// ─── 지연이 있는 게이트의 파형 ─────────────────────────────────────────────────
+
+export interface TimedGate {
+  id: string;
+  type: GateType;
+  inputs: string[];
+  /** 입력이 바뀐 뒤 출력이 바뀔 때까지의 시간 간격 수 */
+  delay: number;
+}
+
+/** 시각 t의 출력은 delay만큼 앞선 시각의 입력으로 정해진다. 처음에는 입력이 오래 유지된 상태로 본다. */
+export function timedSignals(gates: readonly TimedGate[], inputs: Record<string, Bit[]>): Record<string, Bit[]> {
+  const waves: Record<string, Bit[]> = { ...inputs };
+  const length = Object.values(inputs)[0].length;
+  for (const gate of gates) {
+    waves[gate.id] = Array.from({ length }, (_, t) => gateOutput(gate.type, gate.inputs.map((id) => waves[id][Math.max(0, t - gate.delay)])));
+  }
+  return waves;
+}
+
+/** Y = A·B' + B·C에서 A = C = 1로 두고 B만 바꿀 때의 파형. consensus가 참이면 A·C를 더한다. */
+export function hazardWaves({ notDelay, consensus, rising }: { notDelay: number; consensus: boolean; rising: boolean }, length = 16) {
+  const B = Array.from({ length }, (_, t) => (t < 3 === rising ? 0 : 1) as Bit);
+  const one = Array.from({ length }, () => 1 as Bit);
+  const gates: TimedGate[] = [
+    { id: "n", type: "NOT", inputs: ["B"], delay: notDelay },
+    { id: "g1", type: "AND", inputs: ["A", "n"], delay: 2 },
+    { id: "g2", type: "AND", inputs: ["B", "C"], delay: 2 },
+    ...(consensus ? [{ id: "g3", type: "AND" as const, inputs: ["A", "C"], delay: 2 }] : []),
+    { id: "Y", type: "OR", inputs: ["g1", "g2", ...(consensus ? ["g3"] : [])], delay: 2 },
+  ];
+  return timedSignals(gates, { A: one, B, C: one });
+}

@@ -439,6 +439,7 @@ import {
   GateExplorer,
   NandConversionExperiment,
 } from "./LogicCircuitExperiments";
+import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
 import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
 
@@ -509,6 +510,13 @@ export const DIAGRAMS: Record<string, ComponentType> = {
   "logic-kmap-four": FourVariableMapExperiment,
   "logic-nand-conversion": NandConversionExperiment,
   "logic-adder-circuits": AdderCircuitExperiment,
+  "logic-ripple-adder": RippleAdderDiagram,
+  "logic-adder-subtractor": AdderSubtractorExperiment,
+  "logic-decoder": DecoderExperiment,
+  "logic-seven-segment": SevenSegmentExperiment,
+  "logic-mux": MuxDiagram,
+  "logic-mux-select": MuxExperiment,
+  "logic-hazard-waveform": HazardExperiment,
   "html-url-resolve": UrlResolveExperiment,
   "html-srcset": SrcsetExperiment,
   "html-form-data": FormDataExperiment,

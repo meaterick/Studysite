@@ -352,6 +352,27 @@ export const CIRCUITS = {
     ],
     trunks: { A: 76, B: 98, Cin: 216, p: 192, t: 298, g: 298 },
   },
+  // ─── 디코더와 인코더 ───
+  decoder: {
+    width: 350,
+    height: 268,
+    inputs: [{ id: "A1", y: 24 }, { id: "A0", y: 64 }],
+    gates: [
+      { id: "n1", type: "NOT", inputs: ["A1"], x: 86, y: 24 },
+      { id: "n0", type: "NOT", inputs: ["A0"], x: 86, y: 64 },
+      { id: "y0", type: "AND", inputs: ["n1", "n0"], x: 206, y: 106 },
+      { id: "y1", type: "AND", inputs: ["n1", "A0"], x: 206, y: 152 },
+      { id: "y2", type: "AND", inputs: ["A1", "n0"], x: 206, y: 198 },
+      { id: "y3", type: "AND", inputs: ["A1", "A0"], x: 206, y: 244 },
+    ],
+    outputs: [
+      { from: "y0", label: "Y0", expression: "A1'·A0'" },
+      { from: "y1", label: "Y1", expression: "A1'·A0" },
+      { from: "y2", label: "Y2", expression: "A1·A0'" },
+      { from: "y3", label: "Y3", expression: "A1·A0" },
+    ],
+    trunks: { A1: 60, A0: 73, n1: 150, n0: 172 },
+  },
 } satisfies Record<string, CircuitSpec>;
 
 export type CircuitName = keyof typeof CIRCUITS;
