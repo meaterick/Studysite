@@ -22,6 +22,7 @@ import os from "os";
 import path from "path";
 import { MODULES } from "../../src/content/course";
 import type { Block, Lesson } from "../../src/content/types";
+import { RISCV_PY } from "../../src/lib/riscvPy";
 
 const argv = process.argv.slice(2);
 const showAll = argv.includes("--all");
@@ -156,6 +157,8 @@ function audit(lesson: Lesson) {
   if (cells.length === 0) return [];
   const file = path.join(tmp, "audit-comments.py");
   fs.writeFileSync(file, PROGRAM);
+  // 브라우저에서 pyRunner.ts가 넣어 주는 모듈
+  fs.writeFileSync(path.join(tmp, "riscv.py"), RISCV_PY);
   const res = spawnSync(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), [file], {
     input: JSON.stringify(cells),
     encoding: "utf8",

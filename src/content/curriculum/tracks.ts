@@ -174,6 +174,28 @@ export const TRACKS: Track[] = [
     optional: true,
     standalone: true,
   },
+  {
+    id: "logic",
+    number: -1,
+    code: "LC",
+    title: "논리회로",
+    summary: "이진수와 2의 보수, 논리 게이트와 불 대수, 카르노 맵, 덧셈기와 멀티플렉서, 플립플롭과 카운터, 유한 상태 기계와 메모리.",
+    why: "프로세서와 메모리를 비롯한 디지털 장치는 모두 0과 1을 처리하는 논리회로로 이루어져 있다. 논리식을 회로로 바꾸는 방법과 회로가 값을 저장하는 원리를 알면, 컴퓨터가 계산하고 저장하는 과정을 부품 수준에서 설명하고 직접 설계할 수 있다.",
+    color: "var(--track-logic)",
+    optional: true,
+    standalone: true,
+  },
+  {
+    id: "architecture",
+    number: -1,
+    code: "CA",
+    title: "컴퓨터 구조론",
+    summary: "컴퓨터의 구성과 성능, RISC-V 명령어, 산술 연산 장치, 데이터패스와 파이프라인, 캐시, 입출력과 멀티코어.",
+    why: "같은 일을 하는 두 프로그램의 실행 시간이 크게 다른 이유는 명령어 수, 파이프라인, 캐시에서 찾을 수 있다. 프로세서가 명령어를 실행하는 과정을 알면 실행 시간을 식으로 계산하고, 느려지는 원인을 찾아 줄일 수 있다.",
+    color: "var(--track-architecture)",
+    optional: true,
+    standalone: true,
+  },
 ];
 
 const BY_ID = new Map(TRACKS.map((t) => [t.id, t]));

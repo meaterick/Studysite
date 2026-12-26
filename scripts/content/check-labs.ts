@@ -29,6 +29,7 @@ import { cAutoTests, cProjectFiles } from "../../src/lib/cHarness";
 import { composePage, composeProject, isWebLang, pageAutoTests, showsPage } from "../../src/lib/jsJob";
 import { buildAutoTestProgram, buildGradeProgram, normalizeOutput, parseAutoTestResults, parseGradeReport, type LabGradeReport } from "../../src/lib/labHarness";
 import { labTestNames } from "../../src/lib/labTests";
+import { RISCV_PY } from "../../src/lib/riscvPy";
 import { ASSIGNMENT_FIXTURES } from "./fixtures";
 import { closeC, gradeCProgram, runCProgram } from "./browser-c";
 import { OTHER_DEVICE, WebLabs, type WebRun } from "./web-labs";
@@ -43,6 +44,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aegis-labs-"));
 const courseDir = path.join(tmp, "course");
 fs.mkdirSync(courseDir);
 for (const doc of courseDocuments()) fs.writeFileSync(path.join(courseDir, path.basename(doc.path)), doc.content);
+// 브라우저에서 pyRunner.ts가 넣어 주는 모듈. 실행할 파일과 같은 폴더에 두면 불러올 수 있다.
+fs.writeFileSync(path.join(tmp, "riscv.py"), RISCV_PY);
 const webLabs = new WebLabs(tmp);
 const otherDevice = new WebLabs(path.join(tmp, "other"), OTHER_DEVICE);
 const ON_OTHER = "다른 기기(배율 125%, 어두운 테마, 동작 줄이기, 큰 글자, 뉴욕 시간대)에서";

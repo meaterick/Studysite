@@ -124,6 +124,21 @@ export function preloadPyodide() {
 }
 
 export function runPython(code: string, handlers?: RunHandlers, options?: RunOptions): Promise<RunResult> {
+  return usesRiscv(code) ? runWithRiscv(code, handlers, options) : post(code, handlers, options);
+}
+
+/** 컴퓨터 구조론의 실습처럼 사이트가 제공하는 riscv 모듈을 불러오는 코드인지 */
+const usesRiscv = (code: string) => /^\s*(?:from|import)\s+riscv\b/m.test(code);
+
+/** 모듈을 실행 환경의 작업 폴더에 써 둔 뒤 실행한다. 실행 환경이 새로 만들어졌을 수 있어 매번 쓴다. */
+async function runWithRiscv(code: string, handlers?: RunHandlers, options?: RunOptions): Promise<RunResult> {
+  const { RISCV_PY } = await import("./riscvPy");
+  handlers?.onStatus?.("loading-runtime");
+  const written = await writeRuntimeFiles([{ path: "/home/pyodide/riscv.py", content: RISCV_PY }]);
+  return written.ok ? post(code, handlers, options) : written;
+}
+
+function post(code: string, handlers?: RunHandlers, options?: RunOptions): Promise<RunResult> {
   return new Promise((resolve) => {
     const id = ++seq;
     const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;

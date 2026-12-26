@@ -93,6 +93,23 @@ const SPELLINGS: Record<string, string> = {
   넘파이: "numpy",
   판다스: "pandas",
   기계학습: "머신러닝",
+  컴퓨터구조: "컴퓨터 구조",
+  컴퓨터구조론: "컴퓨터 구조론",
+  폰노이만: "폰 노이만",
+  riscv: "risc-v",
+  어셈블리어: "어셈블리",
+  파이프라이닝: "파이프라인",
+  분기예측: "분기 예측",
+  캐쉬: "캐시",
+  부울: "불",
+  불대수: "불 대수",
+  부울대수: "불 대수",
+  논리게이트: "논리 게이트",
+  카르노맵: "카르노 맵",
+  "2의보수": "2의 보수",
+  오버플로우: "오버플로",
+  mux: "멀티플렉서",
+  상태기계: "상태 기계",
 };
 
 export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "searchText">[] {

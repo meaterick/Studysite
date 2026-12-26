@@ -67,6 +67,7 @@ import {
   type CorsCase,
 } from "../../src/components/diagrams/webSimulations";
 import { emptyRecord, readLessonState } from "../../src/lib/learningStore";
+import { highlightCode } from "../../src/lib/highlight";
 import { MODULE_FIELD_MAP } from "../../src/lib/routes";
 import { canOpenLesson, moduleStatus } from "../../src/lib/study";
 
@@ -102,7 +103,7 @@ test("optional tracks without standalone courses have explicit preparation guida
 
 test("optional tracks stay out of the required path, schedule and course documents", () => {
   const optional = MODULES.filter((m) => m.trackInfo.optional);
-  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "html", "javascript", "web", "c"]);
+  assert.deepEqual([...new Set(optional.map((m) => m.track))], ["devtools", "extension", "electromagnetism", "embedded", "os", "html", "javascript", "web", "c", "logic", "architecture"]);
   const docs = new Set(courseDocuments().map((d) => d.path));
   for (const mod of optional) {
     if (!mod.trackInfo.standalone) assert.ok(mod.lessons.every((l) => l.tier !== "core"), mod.slug);
@@ -370,6 +371,46 @@ test("C has a beginner entry point, core lessons that build only on earlier core
   );
 });
 
+test("logic circuits have a beginner entry point, core lessons that build only on earlier core lessons, and a project", () => {
+  checkField(
+    "logic",
+    [
+      ["digital-number-systems", ["digital-signals-bits", "number-base-conversion", "twos-complement", "binary-addition-overflow"]],
+      ["logic-gates-boolean-algebra", ["logic-gates-truth-tables", "boolean-expressions-circuits", "boolean-algebra-laws", "canonical-forms-minterms"]],
+      ["logic-minimization", ["karnaugh-map-basics", "karnaugh-map-four-variables", "nand-nor-implementation"]],
+      ["combinational-circuits", ["half-full-adders", "adder-subtractor-comparator", "decoders-encoders", "multiplexers-demultiplexers", "propagation-delay-hazards"]],
+      ["sequential-circuits", ["sr-d-latches", "edge-triggered-flip-flops", "jk-t-flip-flops", "registers-shift-registers", "synchronous-counters"]],
+      ["state-machines-memory", ["finite-state-machines", "fsm-circuit-design", "memory-circuits-rom-ram"]],
+    ],
+    "gate-level-multiplier"
+  );
+});
+
+test("computer architecture builds only on logic circuits and ends with a project", () => {
+  checkField(
+    "architecture",
+    [
+      ["computer-organization-performance", ["computer-components-stored-program", "instruction-cycle", "cpu-performance-equation", "amdahls-law"]],
+      ["instruction-set-architecture", ["isa-registers-arithmetic", "memory-load-store", "branches-loops-assembly", "procedure-calls-stack", "instruction-formats-encoding"]],
+      ["computer-arithmetic", ["alu-design-flags", "multiplication-division-hardware", "floating-point-ieee754", "floating-point-addition-rounding"]],
+      ["processor-datapath-pipeline", ["single-cycle-datapath", "control-unit-design", "pipelining-throughput", "data-hazards-forwarding", "control-hazards-branch-prediction"]],
+      ["memory-hierarchy-cache", ["memory-hierarchy-locality", "cache-direct-mapped", "cache-associativity-replacement", "cache-write-policy-amat"]],
+      ["io-parallel-architecture", ["io-bus-memory-mapped", "polling-interrupt-dma", "parallelism-flynn-simd", "multicore-cache-coherence"]],
+    ],
+    "riscv-performance-simulator",
+    ["logic"]
+  );
+});
+
+test("logic and architecture explanations name a choice by its content, not by its position", () => {
+  // 화면에서는 문항마다 선택지의 순서를 섞으므로 "첫째 보기"는 다른 선택지를 가리킨다.
+  const byPosition = /(첫째|둘째|셋째|넷째|[첫두세네] 번째|마지막) (보기|선택지|식|방법|설명)|(^|\. )(첫째|둘째|셋째|넷째)(와|는|은|의) |앞의 (두|세) (보기|식|방법|설명)/;
+  const found = [...modulesOfTrack("logic"), ...modulesOfTrack("architecture")].flatMap((m) =>
+    m.lessons.flatMap((l) => l.checks.filter((c) => byPosition.test(c.explanation)).map((c) => `${l.id}:${c.key}`)),
+  );
+  assert.deepEqual(found, []);
+});
+
 test("core lessons never require an optional lesson", () => {
   for (const mod of MODULES) {
     for (const lesson of mod.lessons) if (lesson.tier === "core") for (const p of prerequisitesOf(lesson)) assert.equal(p.tier, "core", `${lesson.id} -> ${p.id}`);
@@ -613,6 +654,14 @@ test("nested lists stay under their item and the outer numbering continues", () 
   ]);
 });
 
+test("code blocks highlight Verilog, RISC-V assembly and integer division in Python", () => {
+  const kinds = (code: string, lang: string) => highlightCode(code, lang).flat().filter((t) => t.kind !== "plain").map((t) => `${t.kind} ${t.text}`);
+  assert.deepEqual(kinds("assign y = a & 4'b1010; // 출력", "verilog"), ["keyword assign", "number 4'b1010", "comment // 출력"]);
+  assert.deepEqual(kinds("loop: lw t0, -4(a0)  # 읽기", "asm"), ["keyword lw", "builtin t0", "number 4", "builtin a0", "comment # 읽기"]);
+  assert.deepEqual(kinds("vadd.vv v1, v2, v3", "asm"), ["keyword vadd.vv", "builtin v1", "builtin v2", "builtin v3"]);
+  assert.deepEqual(kinds("block = address // 16  # 몫", "python"), ["number 16", "comment # 몫"]);
+});
+
 test("the Python track keeps only Python lessons; Git and Jupyter live in the standalone devtools track", () => {
   assert.equal(getModule("python-objects-tools")!.trackInfo.title, "Python");
   assert.equal(learningField("devtools").standalone, true);
@@ -690,8 +739,8 @@ test("assignment summaries describe self-checking instead of promising operator 
   }
 });
 
-test("equal 14-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
-  assert.equal(FIELDS.length, 14);
+test("equal 16-field catalog covers every module uniquely without orphans and stays synced with MODULE_FIELD_MAP", () => {
+  assert.equal(FIELDS.length, 16);
   assert.deepEqual(unmappedModules(), []);
   const seen = new Set<string>();
   for (const field of FIELDS) {
@@ -728,7 +777,7 @@ test("catalog search finds Korean and English topics across all fields", () => {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "web"), `finds a web lesson for ${query}`);
   }
   // 화면의 표기와 다르게 적어도 그 분야가 맨 앞에 나온다.
-  for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"]]) {
+  for (const [query, field] of [["HTML", "html-css"], ["css", "html-css"], ["자바스크립트", "javascript"], ["c언어", "c"], ["파이썬", "python"], ["웹개발", "web"], ["컴퓨터구조", "computer-architecture"], ["불대수", "logic-circuits"]]) {
     assert.equal(searchCatalog(query)[0]?.fieldSlug, field, `the first hit for ${query}`);
   }
   // "c 언어"의 c가 "javascript"의 일부와 맞으면 안 된다.
@@ -736,5 +785,11 @@ test("catalog search finds Korean and English topics across all fields", () => {
   assert.ok(searchCatalog("C 언어", 6).some((hit) => hit.fieldSlug === "c" && hit.kind !== "field"), "finds a C module or lesson for C 언어");
   for (const query of ["포인터", "malloc", "연결 리스트", "해시 테이블"]) {
     assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "c"), `finds a C lesson for ${query}`);
+  }
+  for (const query of ["카르노 맵", "플립플롭", "멀티플렉서", "2의 보수", "Verilog"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "logic-circuits"), `finds a logic circuit lesson for ${query}`);
+  }
+  for (const query of ["파이프라인", "RISC-V", "캐시", "MESI", "암달의 법칙", "부동소수점"]) {
+    assert.ok(searchCatalog(query).some((hit) => hit.fieldSlug === "computer-architecture"), `finds a computer architecture lesson for ${query}`);
   }
 });

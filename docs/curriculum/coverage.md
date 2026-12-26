@@ -67,4 +67,16 @@
 | [C-4](C-4-c-structs-memory.md) | 5 | 1 | 0 | 29 | 6 | 6 | 12 | 15 | 4 | 0 | 5 | 0 | 230분 |
 | [C-5](C-5-c-data-structures.md) | 5 | 1 | 0 | 29 | 6 | 6 | 13 | 15 | 3 | 0 | 5 | 0 | 240분 |
 | [C-6](C-6-c-programs.md) | 4 | 1 | 2 | 30 | 7 | 7 | 14 | 16 | 2 | 0 | 5 | 4 | 175분 |
-| 합계 | 234 | 51 | 35 | 1611 | 333 | 384 | 518 | 886 | 422 | 34 | 282 | 101 | 10350분 |
+| [LC-1](LC-1-digital-number-systems.md) | 4 | 1 | 0 | 24 | 5 | 4 | 10 | 5 | 5 | 0 | 4 | 0 | 165분 |
+| [LC-2](LC-2-logic-gates-boolean-algebra.md) | 4 | 1 | 0 | 23 | 4 | 4 | 9 | 5 | 6 | 0 | 4 | 0 | 160분 |
+| [LC-3](LC-3-logic-minimization.md) | 3 | 0 | 1 | 18 | 3 | 3 | 8 | 4 | 5 | 0 | 4 | 0 | 120분 |
+| [LC-4](LC-4-combinational-circuits.md) | 5 | 0 | 1 | 28 | 5 | 5 | 12 | 6 | 8 | 0 | 5 | 0 | 200분 |
+| [LC-5](LC-5-sequential-circuits.md) | 5 | 1 | 0 | 28 | 5 | 5 | 12 | 6 | 10 | 0 | 5 | 0 | 200분 |
+| [LC-6](LC-6-state-machines-memory.md) | 3 | 1 | 1 | 21 | 3 | 3 | 10 | 5 | 7 | 0 | 5 | 4 | 130분 |
+| [CA-1](CA-1-computer-organization-performance.md) | 4 | 1 | 0 | 23 | 4 | 4 | 10 | 5 | 6 | 0 | 4 | 0 | 165분 |
+| [CA-2](CA-2-instruction-set-architecture.md) | 5 | 1 | 0 | 29 | 5 | 6 | 12 | 6 | 6 | 0 | 4 | 0 | 200분 |
+| [CA-3](CA-3-computer-arithmetic.md) | 4 | 0 | 1 | 24 | 4 | 5 | 10 | 5 | 8 | 0 | 4 | 0 | 165분 |
+| [CA-4](CA-4-processor-datapath-pipeline.md) | 5 | 0 | 1 | 29 | 6 | 6 | 12 | 6 | 10 | 0 | 5 | 0 | 200분 |
+| [CA-5](CA-5-memory-hierarchy-cache.md) | 4 | 1 | 0 | 24 | 4 | 4 | 10 | 6 | 9 | 0 | 5 | 0 | 170분 |
+| [CA-6](CA-6-io-parallel-architecture.md) | 4 | 1 | 0 | 24 | 4 | 5 | 10 | 9 | 10 | 0 | 5 | 4 | 190분 |
+| 합계 | 284 | 59 | 40 | 1906 | 385 | 438 | 643 | 954 | 512 | 34 | 336 | 109 | 12415분 |
