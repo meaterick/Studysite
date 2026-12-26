@@ -81,7 +81,7 @@ def _():
     hints: [
       "`recover`부터 작성합니다. 커밋 표시를 읽기 전에는 그 트랜잭션을 반영할지 알 수 없습니다. 그래서 `write`의 내용을 트랜잭션 번호별로 `pending`에 저장해 둡니다. `begin`이면 그 번호의 빈 딕셔너리를 만들고, `write`이면 블록과 내용을 추가하고, `commit`이면 `result`에 반영합니다.",
       "`write`를 읽을 때 `result`를 바로 변경하면 커밋되지 않은 내용까지 반영됩니다. `begin`에서는 `pending[number] = {}`, `write`에서는 `pending[number][record[2]] = record[3]`만 실행합니다.",
-      "`commit`에서는 `result.update(pending.pop(number))`를 실행합니다. `pop`은 그 번호의 내용을 반환하면서 `pending`에서 삭제합니다. `lost`는 `begin`의 번호와 `commit`의 번호를 각각 집합으로 만든 뒤 `sorted(begun - committed)`를 반환합니다. 집합의 `-`는 앞에만 있는 값을 남깁니다.",
+      "`commit`에서는 `result.update(pending.pop(number))`를 실행합니다. `pop`은 그 번호의 내용을 반환하면서 `pending`에서 삭제합니다. `lost`는 `begun = {r[1] for r in journal if r[0] == \"begin\"}`으로 시작한 번호의 집합을 만듭니다. 커밋한 번호의 집합 `committed`도 같은 방법으로 만든 뒤 `sorted(begun - committed)`를 반환합니다. 집합의 `-`는 앞에만 있는 값을 남깁니다.",
     ],
     solution: py`
 def recover(disk, journal):
@@ -114,7 +114,7 @@ print(lost(journal))
     key: "ex2",
     title: "전원이 언제 꺼져도 안전한 저장",
     prompt: md`
-파일의 내용을 안전하게 바꾸는 함수 \`safe_save(fs, name, text)\`를 완성합니다. \`fs\`는 정해진 횟수의 연산을 실행한 뒤 전원이 꺼지는 상황을 재현하는 객체입니다. 이 객체를 만드는 클래스 \`CrashFS\`는 시작 코드에 있으며 수정하지 않습니다.
+파일의 내용을 안전하게 바꾸는 함수 \`safe_save(fs, name, text)\`를 완성합니다. \`fs\`는 정해진 횟수의 연산을 실행한 뒤 전원이 꺼지는 상황을 재현하는 객체(데이터와 함수를 묶은 값)입니다. 이 객체를 만드는 클래스 \`CrashFS\`는 시작 코드에 있으며 수정하지 않습니다.
 
 \`fs.disk\`는 디스크에 저장되어 다시 켰을 때 남는 내용이고, \`fs.cache\`는 전원이 꺼지면 사라지는 내용입니다. 사용할 수 있는 연산은 세 가지입니다.
 
@@ -122,7 +122,7 @@ print(lost(journal))
 | --- | --- |
 | \`fs.write(name, text)\` | 파일의 옛 내용이 지워져 빈 파일이 됩니다. 새 내용은 캐시에만 있습니다 |
 | \`fs.fsync(name)\` | 캐시에 있는 그 파일의 내용을 디스크에 저장합니다 |
-| \`fs.rename(old, new)\` | 파일의 이름을 \`old\`에서 \`new\`로 한 번에 바꿉니다. 캐시의 내용을 저장하지는 않습니다 |
+| \`fs.rename(old, new)\` | 파일의 이름을 \`old\`에서 \`new\`로 한 번에 바꿉니다. 캐시의 내용을 저장하지는 않습니다. 바뀐 이름은 디스크에 바로 저장되므로, 이 실습에서는 디렉터리의 \`fsync\`가 필요하지 않습니다 |
 
 **전달받는 값**: 위의 객체 \`fs\`, 파일의 이름 \`name\`, 새 내용 \`text\`
 

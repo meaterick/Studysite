@@ -115,7 +115,7 @@ TEST("list_free를 호출한 뒤에는 빈 목록이 되고 다시 추가할 수
     hints: [
       "`list_push`는 빈 공간이 있는지부터 확인합니다. `list->length == list->capacity`이면 새 용량을 지역 변수에 계산하고 `realloc`을 호출합니다. 반환값이 `NULL`이 아닌 것을 확인한 뒤 구조체의 `data`와 `capacity`를 바꿉니다. 값을 저장하는 일은 그다음입니다.",
       "`list->data = realloc(list->data, …)`처럼 반환값을 바로 대입하면, 실패했을 때 원래 주소가 `NULL`로 바뀝니다. 다른 변수에 먼저 저장하십시오. `realloc`에 전달하는 크기는 원소의 개수가 아니라 바이트 수이므로 `sizeof(*data)`를 곱해야 합니다.",
-      "메모리는 `int *data = realloc(list->data, capacity * sizeof(*data));`로 늘립니다. 바로 다음 줄에서 `if (data == NULL) { return false; }`로 확인합니다. 확인한 뒤 `list->data = data;`와 `list->capacity = capacity;`를 실행합니다.\n\n값은 `list->data[list->length] = value;`로 저장하고 `list->length++;`로 길이를 늘립니다. `list_free`에서는 `free(list->data);` 다음에 세 멤버를 바꿉니다. `*list = (IntList){0};` 한 줄로 세 멤버를 모두 0과 `NULL`로 바꿀 수 있습니다.",
+      "메모리는 `int *data = realloc(list->data, capacity * sizeof(*data));`로 늘립니다. 바로 다음 줄에서 `if (data == NULL) { return false; }`로 확인합니다. 확인한 뒤 `list->data = data;`와 `list->capacity = capacity;`를 실행합니다.\n\n값은 `list->data[list->length] = value;`로 저장하고 `list->length++;`로 길이를 늘립니다. `list_free`에서는 `free(list->data);` 다음에 `list->data = NULL;`, `list->length = 0;`, `list->capacity = 0;`을 실행합니다. `*list = (IntList){0};`은 모든 멤버가 0인 `IntList` 값을 만들어 대입하는 문장이며, 세 대입을 대신할 수 있습니다.",
     ],
     solution: c`
 #include <stdbool.h>

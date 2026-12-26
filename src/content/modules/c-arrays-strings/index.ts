@@ -21,7 +21,7 @@ export default defineModule({
     "fgets로 한 줄을 읽고 strtol로 정수로 변환하면서 잘못된 입력을 찾아낸다.",
     "2차원 배열에서 한 원소의 주변 원소를 확인할 때 배열의 범위를 벗어나지 않게 한다.",
   ],
-  checkpoint: "‘이름 개수’ 형식의 줄을 입력이 끝날 때까지 읽어, 형식이 틀린 줄은 줄 번호를 출력하고 올바른 줄의 개수만 더하는 프로그램을 만들었다.",
+  checkpoint: "‘이름 개수’ 형식의 줄을 입력이 끝날 때까지 읽어, 형식이 틀린 줄은 줄 번호를 출력하고 올바른 줄에 있는 개수만 더하는 프로그램을 만들었다.",
   lessons: [cArrays, cStrings, cStringFunctions, cLineInput, c2dArrays],
   recall: [
     { prompt: "원소가 n개인 배열에서 쓸 수 있는 인덱스의 범위를 쓰고, 범위를 벗어난 인덱스를 썼을 때 C가 어떻게 동작하는지 설명한다." },

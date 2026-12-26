@@ -69,10 +69,11 @@ export default defineLesson({
 
 컨테이너 안에 다른 컨테이너가 있으면 조건은 가장 가까운 컨테이너와 비교한다. 더 바깥쪽의 컨테이너와 비교하려면 컨테이너에 이름을 붙이고, \`@container\` 뒤에 그 이름을 쓴다.
 
-다음 코드에서 \`container\` 속성은 이름과 종류를 한 번에 지정한다. \`/\` 앞의 \`side\`가 이름이고, 뒤의 \`inline-size\`가 \`container-type\`의 값이다.
+다음 코드는 평소에 숨겨 둔 \`.badge\`를 사이드바의 너비가 300px 이상일 때만 표시한다. \`container\` 속성은 이름과 종류를 한 번에 지정한다. \`/\` 앞의 \`side\`가 이름이고, 뒤의 \`inline-size\`가 \`container-type\`의 값이다.
 
 \`\`\`css
 .sidebar { container: side / inline-size; }   /* 이름 / 종류 */
+.badge { display: none; }
 
 @container side (min-width: 300px) {
   .badge { display: inline; }

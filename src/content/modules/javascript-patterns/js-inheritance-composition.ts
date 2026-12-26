@@ -13,9 +13,9 @@ export default defineLesson({
 
 게시판 프로그램에 회원 클래스 \`Member\`가 있다. 여기에 담당 게시판 정보를 더한 관리자 클래스도 필요하다. \`Member\`의 코드를 복사해 고치면, 나중에 회원의 기능을 변경할 때 두 곳을 모두 수정해야 한다.
 
-이럴 때 **상속(inheritance)**을 사용한다. 상속은 이미 있는 클래스의 속성과 메서드를 새 클래스에서 사용하도록 정의하는 것이다. 이미 있는 클래스를 **부모 클래스(parent class)**, 새로 정의하는 클래스를 **자식 클래스(child class)**라 한다.
+이럴 때 [[lesson:js-classes-prototypes]]에서 배운 **상속(inheritance)**을 사용한다. 상속은 이미 있는 클래스의 속성과 메서드를 새 클래스에서 사용하도록 정의하는 것이다. 이미 있는 클래스를 **부모 클래스(parent class)**, 새로 정의하는 클래스를 **자식 클래스(child class)**라 한다.
 
-다음 코드는 \`Member\`를 상속한 \`Admin\`을 정의한다. **생성자(constructor)**는 \`new\`로 인스턴스를 만들 때 실행되는 메서드이다. 처음 나오는 문법의 뜻은 다음과 같다.
+다음 코드는 \`Member\`를 상속한 \`Admin\`을 정의한다. **생성자(constructor)**는 \`new\`로 인스턴스를 만들 때 실행되는 메서드이다. 코드에서 사용하는 문법의 뜻은 다음과 같다.
 
 | 문법 | 뜻 |
 | --- | --- |
@@ -119,7 +119,7 @@ true true false
 try {
   showPost(3);                                              // 3번 게시글을 표시하는 함수
 } catch (e) {
-  if (e instanceof NotFoundError) showMessage(e.message);   // 처리할 수 있는 오류
+  if (e instanceof NotFoundError) showMessage(e.message);   // 처리할 수 있는 오류이므로 안내 문구를 표시한다
   else throw e;                                             // 나머지는 다시 던진다
 }
 \`\`\`
@@ -157,7 +157,7 @@ undefined 그래프
 
 ### 상속의 문제 2: 필요 없는 메서드도 상속받는다
 
-**스택(stack)**은 마지막에 추가한 원소를 가장 먼저 제거하는 자료구조이다. 원소를 추가하고 제거하는 쪽의 끝을 맨 위라 한다. 배열에는 맨 끝에 추가하는 \`push\`와 맨 끝에서 제거하는 \`pop\`이 있으므로, \`class Stack extends Array\`로 스택을 정의할 수 있다.
+배열이나 Map처럼 자료를 저장하고 사용하는 방법을 **자료구조(data structure)**라 한다. **스택(stack)**은 마지막에 추가한 원소를 가장 먼저 제거하는 자료구조이다. 원소를 추가하고 제거하는 쪽의 끝을 맨 위라 한다. 배열에는 맨 끝에 추가하는 \`push\`와 맨 끝에서 제거하는 \`pop\`이 있으므로, \`class Stack extends Array\`로 스택을 정의할 수 있다.
 
 그러나 이 \`Stack\`은 배열의 다른 메서드도 모두 상속받는다. \`unshift\`는 맨 앞에 원소를 추가하고, \`splice\`는 중간의 원소를 제거하거나 추가한다. 이 메서드로 맨 위가 아닌 위치도 변경할 수 있으므로 스택의 규칙이 보장되지 않는다.
 
@@ -196,7 +196,7 @@ console.log(stack.pop(), stack.unshift);
 | \`withLog(store, write)\` | \`write\` 함수로 기록을 출력한 다음 \`store\`의 메서드를 호출한다. |
 | \`withDefault(store, fallback)\` | 없는 키를 읽으면 \`undefined\` 대신 \`fallback\`을 반환한다. |
 
-\`{ ...store, get: … }\`은 \`store\`의 메서드를 복사한 다음 \`get\`만 새 함수로 바꾼 객체이다. \`a ?? b\`의 값은 \`a\`가 \`null\`이나 \`undefined\`이면 \`b\`이고, 그 밖에는 \`a\`이다.
+\`{ ...store, get: … }\`은 \`store\`의 메서드를 복사한 다음 \`get\`만 새 함수로 바꾼 객체이다. 클래스의 인스턴스는 메서드가 \`prototype\`에 있어 \`...\`으로 복사되지 않으므로, 이때는 메서드를 하나씩 작성한다. \`a ?? b\`의 값은 \`a\`가 \`null\`이나 \`undefined\`이면 \`b\`이고, 그 밖에는 \`a\`이다.
 
 \`\`\`js-run
 function memoryStore() {
@@ -239,7 +239,7 @@ console.log(store.get("하트") + store.get("별"));
 
 마지막 줄은 3과 0을 더한 3이다.
 
-기능이 세 개이면 각각 사용하거나 사용하지 않는 조합은 $2 \times 2 \times 2 = 8$가지다. 상속으로 만들면 조합마다 클래스를 작성해야 하지만, 감싸는 방식은 함수 세 개로 모든 조합을 만든다. 테스트할 때는 실제 저장소 대신 \`memoryStore()\`를 전달할 수 있다.
+기능이 세 개이면 각각 사용하거나 사용하지 않는 조합은 $2 \times 2 \times 2 = 8$가지다. 클래스는 부모 클래스를 하나만 지정할 수 있으므로, 상속으로 만들면 조합마다 클래스를 작성해야 한다. 감싸는 방식은 함수 세 개로 모든 조합을 만든다. 테스트할 때는 실제 저장소 대신 \`memoryStore()\`를 전달할 수 있다.
 
 ### 상속과 합성 가운데 선택하기
 
@@ -290,20 +290,20 @@ console.log(c.label(), c instanceof Shape, Object.hasOwn(c, "name"));
       answer: md`
 (1) JavaScript의 클래스는 부모 클래스를 하나만 지정할 수 있으므로 \`LoggedCart\`와 \`SavedCart\`를 동시에 상속할 수 없다. 한쪽의 코드를 다른 쪽에 복사하거나 \`LoggedSavedCart\`를 새로 작성해야 한다. 기능마다 사용하는 경우와 사용하지 않는 경우가 있으므로, 기능이 하나 늘 때마다 조합의 수는 두 배가 된다.
 
-(2) 장바구니 객체를 전달받아 같은 메서드를 가진 새 객체를 반환하는 함수로 바꾼다. \`...cart\`로 메서드를 복사하고 \`add\`만 다시 정의한다. \`write\`는 기록을 출력하는 함수, \`save\`는 목록을 저장하는 함수이다.
+(2) 장바구니 객체를 전달받아 같은 메서드를 가진 새 객체를 반환하는 함수로 바꾼다. \`add\`에는 기능을 추가하고, \`items\`는 \`cart.items()\`의 결과를 그대로 반환한다. 클래스의 메서드는 \`prototype\`에 있어 \`...cart\`로 복사되지 않으므로 두 메서드를 모두 작성한다. \`write\`는 기록을 출력하는 함수, \`save\`는 목록을 저장하는 함수이다.
 
 \`\`\`js
 function withLog(cart, write) {
   return {
-    ...cart,
     add(item) { write("추가 " + item.name); cart.add(item); },
+    items() { return cart.items(); },
   };
 }
 
 function withSave(cart, save) {
   return {
-    ...cart,
     add(item) { cart.add(item); save(cart.items()); },
+    items() { return cart.items(); },
   };
 }
 \`\`\`
@@ -362,7 +362,7 @@ const cart = withLog(withSave(createCart(), saveToDisk), console.log);
     },
     {
       key: "c4",
-      question: "`withLog(store)`는 저장소 객체에 기록 기능을, `withExpiry(store)`는 만료 기능을 추가한 객체를 반환한다. 두 함수를 어떤 순서로든 함께 적용할 수 있으려면 어떤 조건이 필요한가?",
+      question: "`withLog(store)`는 저장소 객체에 기록 기능을, `withExpiry(store)`는 일정한 시간이 지난 값을 삭제하는 기능을 추가한 객체를 반환한다. 두 함수를 어떤 순서로든 함께 적용할 수 있으려면 어떤 조건이 필요한가?",
       choices: [
         "둘 다 같은 클래스를 상속해야 한다.",
         "둘 다 `store` 내부의 데이터를 직접 변경해야 한다.",

@@ -153,7 +153,7 @@ print(debounce_step(s, True, 120, t0))
 | --- | --- |
 | \`enum { RELEASED, PRESSING, … }\` | 이름마다 0부터 차례로 정수를 붙입니다. \`RELEASED\`는 0, \`PRESSED\`는 2입니다. |
 | \`switch (b->state) { … }\` | \`b->state\`의 값과 같은 \`case\`로 이동해 그 아래 문장을 실행합니다. |
-| \`break;\` | \`switch\` 문을 끝내고 닫는 중괄호 다음으로 이동합니다. |
+| \`break;\` | \`switch\` 문을 끝내고 닫는 중괄호 다음으로 이동합니다. \`break;\`가 없으면 다음 \`case\`의 문장도 이어서 실행합니다. |
 | \`if (!down) { … } else if (조건) { … }\` | 버튼이 떼어져 있으면 앞의 중괄호를 실행합니다. 눌려 있고 조건이 참이면 뒤의 중괄호를 실행합니다. |
 `,
     starter: c`
@@ -266,7 +266,7 @@ TEST("밀리초 카운터가 0으로 되돌아가도 지난 시간을 바르게 
 }
 `,
     hints: [
-      "규칙 표의 한 줄을 `if` 하나로 작성합니다. 가장 짧은 `PRESSED`부터 시작합니다. 작성되어 있는 `RELEASED`와 구조가 같고, 조건만 `!down`으로 바뀝니다. 줄이 두 개인 `PRESSING`과 `RELEASING`은 버튼 값이 바뀌었는지 먼저 확인하고, 바뀌지 않았으면 20 ms가 지났는지 확인합니다.",
+      "규칙 표의 한 줄을 `if` 하나로 작성합니다. 가장 짧은 `PRESSED`부터 시작합니다. 작성되어 있는 `RELEASED`와 구조가 같고, 조건은 `!down`, 다음 상태는 `RELEASING`으로 바뀝니다. 줄이 두 개인 `PRESSING`과 `RELEASING`은 버튼 값이 바뀌었는지 먼저 확인하고, 바뀌지 않았으면 20 ms가 지났는지 확인합니다.",
       "지난 시간은 `now - b->since_ms`로 구합니다. 두 값이 모두 `uint32_t`이므로 카운터가 0으로 되돌아간 뒤에도 결과가 맞습니다. `now >= b->since_ms + DEBOUNCE_MS`로 비교하면 덧셈 결과가 32비트를 넘을 때 잘못 판정합니다. `true`는 `PRESSING`에서 `PRESSED`로 바꿀 때만 반환합니다.",
       "`PRESSING`의 첫 조건은 `if (!down)`이고 `b->state = RELEASED;`를 실행합니다. 다음 조건은 `else if (now - b->since_ms >= DEBOUNCE_MS)`입니다. 여기서 `b->state = PRESSED;`와 `return true;`를 실행합니다. `RELEASING`은 `if (down)`이면 `PRESSED`로, 20 ms가 지났으면 `RELEASED`로 바꿉니다.",
     ],

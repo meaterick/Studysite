@@ -88,7 +88,7 @@ TEST("best_day: 전달받은 매장 수만큼만 더한다") {
     hints: [
       "`store_total`은 행 번호가 정해져 있으므로 열 번호만 0부터 `DAYS - 1`까지 바꾸며 더합니다. `best_day`는 열마다 합계를 구해야 합니다. 바깥쪽 반복문에서 열 번호를, 안쪽 반복문에서 행 번호를 바꿉니다.",
       "`best_day`의 합계 변수는 열이 바뀔 때마다 다시 0이 되어야 합니다. 그래서 바깥쪽 반복문 **안에** 선언합니다. 가장 큰 합계와 그 열 번호를 저장하는 변수는 바깥쪽 반복문 **앞에** 선언합니다. 합계가 더 클 때만(`>`) 바꾸면, 같은 값일 때 앞의 요일이 그대로 남습니다.",
-      "`best_day`는 `int best = 0, best_sum = 0;`으로 시작합니다. 바깥쪽 반복문은 `for (int day = 0; day < DAYS; day++)`이고, 그 안에서 먼저 `int sum = 0;`을 선언합니다. 안쪽 반복문 `for (int store = 0; store < stores; store++)`에서 `sum += sales[store][day];`를 실행합니다. 안쪽 반복문이 끝나면 `if (day == 0 || sum > best_sum) { best = day; best_sum = sum; }`으로 비교합니다. 마지막에 `best`를 반환합니다.",
+      "`best_day`는 `int best = 0, best_sum = 0;`으로 시작합니다. 바깥쪽 반복문은 `for (int day = 0; day < DAYS; day++)`이고, 그 안에서 먼저 `int sum = 0;`을 선언합니다. 안쪽 반복문 `for (int store = 0; store < stores; store++)`에서 `sum += sales[store][day];`를 실행합니다. 안쪽 반복문이 끝나면 `if (day == 0 || sum > best_sum) { best = day; best_sum = sum; }`으로 비교합니다. `day == 0`은 첫 요일의 합계를 처음 비교할 값으로 저장하기 위한 조건입니다. 마지막에 `best`를 반환합니다.",
     ],
     solution: c`
 #include <stdio.h>
@@ -155,8 +155,8 @@ int main(void) {
 | 행 | 게임판 | 출력 |
 | --- | --- | --- |
 | 0행 | \`*...*\` | \`*211*\` |
-| 1행 | \`.*...\` | \`2*221\` |
-| 2행 | \`...*.\` | \`221*1\` |
+| 1행 | \`.*...\` | \`2*222\` |
+| 2행 | \`...*.\` | \`222*1\` |
 | 3행 | \`*....\` | \`*1111\` |
 
 0행 1열의 둘레에서는 0행 0열과 1행 1열에 지뢰가 있으므로 2를 출력합니다.
@@ -192,7 +192,7 @@ int main(void) {
                 printf("%d", count_mines(board, r, c));
             }
         }
-        printf("\n");    // *211* / 2*221 / 221*1 / *1111
+        printf("\n");    // *211* / 2*222 / 222*1 / *1111
     }
     return 0;
 }
@@ -274,7 +274,7 @@ int main(void) {
                 printf("%d", count_mines(board, r, c));
             }
         }
-        printf("\n");    // *211* / 2*221 / 221*1 / *1111
+        printf("\n");    // *211* / 2*222 / 222*1 / *1111
     }
     return 0;
 }

@@ -103,7 +103,7 @@ test("allowsScript: nonce가 있으면 unsafe-inline을 무시한다", () => {
     hints: [
       "`parsePolicy`를 먼저 완성한 뒤 `allowsScript`를 작성합니다. `parsePolicy`에서는 `text.split(\";\")`로 정책을 지시어별로 나눕니다. 나눈 문자열마다 `trim()`으로 앞뒤 공백을 없애고, 남은 내용이 없으면 저장하지 않습니다. 그다음 `split(/\\s+/)`로 이름과 값을 나눕니다. `/\\s+/`는 공백이나 줄바꿈이 한 개 이상 이어진 부분을 뜻합니다.",
       "`allowsScript`에서는 적용할 값의 배열을 찾은 뒤, `script.inline`이 참인지에 따라 나누어 판정합니다. `*`는 파일로 불러오는 스크립트에만 적용되고 인라인 스크립트에는 적용되지 않습니다. 스크립트의 출처는 `new URL(script.url).origin`으로 구해 값과 전체가 같은지 비교합니다. `startsWith`로 비교하면 `https://cdn.example.evil.com`까지 허용하게 됩니다.",
-      "`allowsScript`의 처음 두 줄은 다음과 같습니다.\n\n`const sources = policy[\"script-src\"] ?? policy[\"default-src\"];`\n\n`if (!sources) return true;`\n\n`some`은 배열에 조건이 참인 원소가 하나라도 있으면 `true`를 반환합니다. 값에 nonce가 있는지는 `sources.some((s) => s.startsWith(\"'nonce-\"))`로 확인합니다. nonce가 있으면 `script.nonce`가 있고 `'nonce-값'`이 `sources`에 있을 때만 `true`를 반환합니다.",
+      "`allowsScript`의 처음 두 줄은 다음과 같습니다.\n\n`const sources = policy[\"script-src\"] ?? policy[\"default-src\"];`\n\n`if (!sources) return true;`\n\n`some`은 배열에 조건이 참인 원소가 하나라도 있으면 `true`를 반환합니다. 값에 nonce가 있는지는 `sources.some((s) => s.startsWith(\"'nonce-\"))`로 확인합니다. nonce가 있으면 `script.nonce`가 있고, 작은따옴표까지 포함한 문자열 `` `'nonce-${script.nonce}'` ``이 `sources`에 있을 때만 `true`를 반환합니다.",
     ],
     solution: js`
 function parsePolicy(text) {

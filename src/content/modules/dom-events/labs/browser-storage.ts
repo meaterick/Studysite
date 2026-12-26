@@ -82,7 +82,7 @@ test("저장된 값이 light도 dark도 아니면 light로 시작한다", async 
 `,
     hints: [
       "세 곳을 차례로 완성합니다. 먼저 `render`에서 버튼의 텍스트를 정합니다. 다음으로 버튼을 누를 때 실행되는 함수에서 `theme`을 저장하고, `console.log(localStorage.getItem(\"theme\"))`으로 저장된 값을 확인합니다. 마지막으로 맨 위에서 저장된 값을 읽어 `theme`의 초깃값으로 씁니다.",
-      "저장된 값을 검사하지 않고 쓰면 `null`이나 `blue`가 그대로 `data-theme`에 저장됩니다. 저장된 값이 `\"dark\"`와 같은지만 비교합니다. 같으면 `\"dark\"`, 같지 않으면 `\"light\"`로 정하면 값이 없는 경우와 잘못된 경우가 함께 처리됩니다.",
+      "저장된 값을 검사하지 않고 쓰면, 값이 없을 때의 `null`이나 `blue` 같은 잘못된 값이 그대로 `data-theme`에 저장됩니다. 저장된 값이 `\"dark\"`와 같은지만 비교합니다. 같으면 `\"dark\"`, 같지 않으면 `\"light\"`로 정하면 값이 없는 경우와 잘못된 경우가 함께 처리됩니다.",
       "`조건 ? 값1 : 값2`는 조건이 참이면 값1, 거짓이면 값2가 되는 식입니다. `theme`의 초깃값은 `localStorage.getItem(\"theme\") === \"dark\" ? \"dark\" : \"light\"`입니다. 버튼을 누를 때 실행되는 함수에는 `localStorage.setItem(\"theme\", theme);`을 추가합니다. `render`에는 `button.textContent = theme === \"dark\" ? \"밝게\" : \"어둡게\";`를 추가합니다.",
     ],
     solution: js`
@@ -115,7 +115,7 @@ render();
 
 **완성할 함수**: \`saveDraft()\`는 두 입력 칸의 현재 값을 저장하며, 반환하는 값은 없습니다. \`loadDraft()\`는 저장된 값을 객체로 되돌려 반환하고, 쓸 수 없는 값이면 \`null\`을 반환합니다.
 
-1. 제목이나 본문을 입력할 때마다 저장합니다.
+1. 제목이나 본문을 입력할 때마다 저장합니다. 저장하는 내용이 짧으므로 이 실습에서는 디바운스를 쓰지 않습니다.
 2. 페이지를 열 때 쓸 수 있는 값이 저장되어 있으면 두 입력 칸에 채우고, \`#note\`에 \`쓰던 글을 불러왔습니다\`를 표시합니다.
 3. 저장된 값이 없거나, JSON으로 읽을 수 없거나, \`version\`이 1이 아니면 쓸 수 없는 값입니다. 이때는 오류 없이 페이지가 열리고, 입력 칸과 \`#note\`는 비어 있어야 합니다.
 4. 폼을 제출하면 페이지를 새로 여는 기본 동작을 막습니다. 저장된 값을 지우고 \`#note\`에 \`올렸습니다\`를 표시합니다.
@@ -206,7 +206,7 @@ test("제출하면 저장된 값이 지워진다", async () => {
 `,
     hints: [
       "저장, 읽기, 제출의 순서로 완성합니다. 먼저 `saveDraft`에서 두 입력 칸의 값으로 객체를 만들고, JSON 문자열로 바꾸어 저장합니다. `console.log(localStorage.getItem(\"draft\"))`로 저장된 문자열을 확인합니다. 다음으로 `loadDraft`에서 그 문자열을 객체로 되돌려 반환하고, `if (draft)` 안에서 입력 칸을 채웁니다. 마지막으로 폼의 제출을 처리합니다.",
-      "틀리기 쉬운 점은 세 가지입니다. 첫째, 변수 `title`과 `body`는 입력 칸 요소입니다. 입력된 값은 `title.value`와 `body.value`로 읽습니다. 둘째, 저장한 적이 없으면 `JSON.parse`의 결과는 `null`입니다. `null`의 속성을 읽으면 오류가 발생하므로 `saved?.version`으로 읽습니다. 셋째, 제출할 때 빈 문자열을 저장하면 다음에 열 때 안내 문장이 다시 표시됩니다. `removeItem`으로 `draft`를 지웁니다.",
+      "틀리기 쉬운 점은 세 가지입니다. 첫째, 변수 `title`과 `body`는 입력 칸 요소입니다. 입력된 값은 `title.value`와 `body.value`로 읽습니다. 둘째, 저장한 적이 없으면 `JSON.parse`의 결과는 `null`입니다. `null`의 속성을 읽으면 오류가 발생하므로 `saved?.version`으로 읽습니다. 셋째, 제출할 때 제목과 본문만 빈 문자열로 바꾸어 저장하면 `version`이 1인 객체가 남습니다. 그러면 다음에 열 때 안내 문장이 다시 표시됩니다. `removeItem`으로 `draft`를 지웁니다.",
       "`saveDraft`에서 저장할 값은 `JSON.stringify({ version: 1, title: title.value, body: body.value })`입니다. `loadDraft`의 `try`에서는 `const saved = JSON.parse(localStorage.getItem(\"draft\"));`로 읽습니다. 다음 줄에 `return saved?.version === 1 ? saved : null;`을 쓰고, `catch`에는 `return null;`을 씁니다. 제출할 때 실행되는 함수에서는 `event.preventDefault();`와 `localStorage.removeItem(\"draft\");`를 호출합니다.",
     ],
     solution: js`

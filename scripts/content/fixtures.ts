@@ -657,7 +657,7 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
         <input id="name" name="name" autocomplete="name" required>
       </div>
       <div class="field">
-        <label for="email">전자우편</label>
+        <label for="email">이메일</label>
         <input id="email" type="email" name="email" autocomplete="email" required aria-describedby="email-error">
         <p class="error" id="email-error">hana@example.com처럼 적으십시오.</p>
       </div>
@@ -790,7 +790,7 @@ function parseInline(text) {
     const href = safeHref(node.href);
     return href === null ? inside : \`<a href="\${escapeHtml(href)}">\${inside}</a>\`;
   }).join("");`],
-      ["  // TODO: 표시를 뺀 텍스트만 문자열 하나로 연결합니다.\n  return \"\";", '  return nodes.map((node) => node.text ?? inlineText(node.children)).join("");'],
+      ["  // TODO: 표시의 기호를 뺀 텍스트만 문자열 하나로 연결합니다.\n  return \"\";", '  return nodes.map((node) => node.text ?? inlineText(node.children)).join("");'],
     ],
     "blocks-code": [
       ["function* readBlocks(source) {\n  // TODO: 문서를 줄로 나누고, 줄의 모양에 맞는 블록을 하나씩 yield로 내보냅니다.\n  yield { type: \"paragraph\", text: source };\n}", `const HEADING = /^(#{1,6})\\s+(.+)$/;
@@ -882,7 +882,7 @@ function convert(source) {
 }`],
     ],
     "stats-code": [
-      ["function readStats(source) {\n  // TODO: 표시를 뺀 텍스트에서 문자와 단어를 세어 { letters, words, minutes, top }을 반환합니다.\n  return null;\n}", `const plainText = (blocks) =>
+      ["function readStats(source) {\n  // TODO: 표시의 기호를 뺀 텍스트에서 문자와 단어를 세어 { letters, words, minutes, top }을 반환합니다.\n  return null;\n}", `const plainText = (blocks) =>
   Array.from(blocks, (block) => {
     if (block.type === "code") return "";
     if (block.type === "quote") return plainText(block.blocks);
@@ -952,7 +952,7 @@ function readStats(source) {
   return left === 0 ? "모두 끝냈습니다." : \`전체 \${total}개 가운데 \${left}개 남았습니다.\`;`],
     ],
     "view-code": [
-      ["  // TODO: 체크 상자, 할 일의 텍스트, 삭제 버튼을 만들어 li에 추가합니다.", `  const label = document.createElement("label");
+      ["  // TODO: 체크박스, 할 일의 텍스트, 삭제 버튼을 만들어 li에 추가합니다.", `  const label = document.createElement("label");
   const check = document.createElement("input");
   const span = document.createElement("span");
   const button = document.createElement("button");

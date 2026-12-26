@@ -100,7 +100,7 @@ test("시작 코드의 화면이 그려진다", async () => {
 });
 `,
     hints: [
-      "먼저 `Object.entries(props ?? {})`를 `for`로 반복하면서 속성을 하나씩 처리합니다. `if … else if …`로 네 경우를 차례로 확인합니다. 이벤트 리스너인지, 이름이 `aria-`로 시작하는지, 추가하지 않을 값인지, 나머지인지입니다. 속성을 모두 처리한 다음 자식을 처리합니다.",
+      "먼저 `Object.entries(props ?? {})`를 `for`로 반복하면서 속성을 하나씩 처리합니다. `if … else if …`로 다섯 경우를 차례로 확인합니다. 이벤트 리스너인지, 이름이 `aria-`로 시작하는지, 추가하지 않을 값인지, 값이 `true`인지, 나머지인지입니다. 속성을 모두 처리한 다음 자식을 처리합니다.",
       "이름이 `aria-`로 시작하는지는 값이 `false`인지보다 먼저 확인합니다. 순서가 바뀌면 `\"aria-expanded\": false`가 추가되지 않습니다. 자식은 배열 안에 배열이 있을 수 있으므로 `children.flat(Infinity)`를 먼저 호출합니다. 이 메서드는 안쪽 배열의 원소까지 모두 한 배열로 모아 반환합니다. 그다음 추가하지 않을 값을 걸러 냅니다.",
       "이벤트 리스너는 `name.startsWith(\"on\") && typeof value === \"function\"`으로 확인합니다. 이벤트 이름은 앞의 두 문자를 뺀 `name.slice(2).toLowerCase()`입니다. 값이 `true`이면 `el.setAttribute(name, \"\")`를 호출합니다. 자식은 `children.flat(Infinity)`의 결과에 `filter`를 호출해 거릅니다. 남기는 조건은 `c !== null && c !== undefined && typeof c !== \"boolean\"`입니다.",
     ],
@@ -256,7 +256,7 @@ test("App: 모두 빼면 처음 화면으로 돌아온다", async () => {
     hints: [
       "다른 컴포넌트를 사용하지 않는 `ProductCard`와 `Cart`부터 만들고, `App`은 마지막에 만듭니다. 두 컴포넌트는 전달받은 속성만 사용하므로 따로 호출해 확인할 수 있습니다. 예를 들어 `ProductCard({ product: products[0], count: 2 })`를 호출하면 두 개 담은 카드가 반환됩니다.",
       "`counts`에는 담은 적이 없는 상품의 id가 없습니다. 그래서 값이 없으면 0을 사용하도록 `counts[product.id] ?? 0`으로 읽습니다. 모두 뺀 상품의 수량은 0으로 남아 있습니다. 수량이 1 이상인 상품만 `Cart`에 전달해야, 모두 뺐을 때 비었다는 안내가 나옵니다.",
-      "수량은 `const count = counts[product.id] ?? 0;`으로 구합니다. 카드에는 `onAdd: () => setCount(product.id, count + 1)`을 전달하고, `onRemove`에서는 `count - 1`을 전달합니다. 조건이 있는 자식은 `count > 0 && h(\"span\", { class: \"count\" }, count, \"개 담음\")`으로 작성합니다. 합계는 `items.reduce((sum, { product, count }) => sum + product.price * count, 0)`으로 구합니다.",
+      "수량은 `const count = counts[product.id] ?? 0;`으로 구합니다. 카드에는 `onAdd: () => setCount(product.id, count + 1)`을 전달하고, `onRemove`에서는 `count - 1`을 전달합니다. 조건이 있는 자식은 `count > 0 && h(\"span\", { class: \"count\" }, count, \"개 담음\")`으로 작성합니다. `Cart`에 전달할 배열은 `products.map((product) => ({ product, count: counts[product.id] ?? 0 }))`으로 만든 뒤, `filter`로 `count`가 1 이상인 것만 남깁니다. 합계는 `items.reduce((sum, { product, count }) => sum + product.price * count, 0)`으로 구합니다.",
     ],
     solution: js`
 function h(tag, props, ...children) {

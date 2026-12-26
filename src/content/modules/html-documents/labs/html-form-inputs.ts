@@ -78,7 +78,7 @@ test("폼: 값을 주소에 포함하지 않고 /join으로 보낸다", () => {
 `,
     hints: [
       "먼저 입력 칸 일곱 개에 레이블을 모두 연결합니다. 텍스트와 입력 칸을 함께 `<label>`로 감싸면 `id`를 정하지 않아도 됩니다. 그다음 표의 '받을 값'을 보고 입력 칸마다 `type`을 지정합니다. 마지막으로 `<form>`의 `method`를 지정합니다.",
-      "휴대폰 번호를 `number`로 받으면 `010`의 앞자리 0과 `-`를 저장할 수 없습니다. 전화번호를 받는 종류를 선택합니다. 비밀번호를 화면에서 가리는 것은 입력 칸의 `type`이 정합니다. 비밀번호를 주소에 포함하지 않는 것은 `<form>`의 `method`가 정합니다.",
+      "휴대폰 번호를 `number`로 받으면 `010`의 앞자리 0이 사라질 수 있고, `-`를 넣은 번호는 수가 아니어서 받지 않습니다. 전화번호를 받는 종류를 선택합니다. 비밀번호를 화면에서 가리는 것은 입력 칸의 `type`이 정합니다. 비밀번호를 주소에 포함하지 않는 것은 `<form>`의 `method`가 정합니다.",
       "입력 칸은 `<label>이메일 <input name=\"email\" type=\"email\"></label>`처럼 작성합니다. 휴대폰 번호는 `type=\"tel\"`, 생일은 `type=\"date\"`입니다. 인원은 `type=\"number\"`, 비밀번호는 `type=\"password\"`입니다. 체크박스는 `<label><input type=\"checkbox\" name=\"news\"> 소식 받기</label>`로 작성합니다. 폼은 `<form action=\"/join\" method=\"post\">`로 시작합니다.",
     ],
     solution: html`
@@ -187,9 +187,9 @@ test("버튼: 주문하기만 폼을 제출한다", async () => {
 });
 `,
     hints: [
-      "전송되는 값에서 `=`의 왼쪽은 입력 칸의 `name`이고 오른쪽은 `value`입니다. 먼저 `menu`, `size`, `shop`, `member`가 각각 어느 입력 칸의 이름인지 찾습니다. 음료의 라디오 버튼 두 개는 `name`이 같고 `value`가 다릅니다.",
+      "전송되는 값에서 `=`의 왼쪽은 입력 칸의 `name`이고 오른쪽은 `value`입니다. 먼저 `menu`, `size`, `shop`, `member`가 각각 어느 입력 칸의 이름인지 찾습니다. 음료의 라디오 버튼 두 개에는 같은 `name`과 서로 다른 `value`를 지정합니다.",
       "`disabled`를 지정한 입력 칸은 전송되지 않습니다. 화면에 표시하지 않고 값을 보내는 `type`과, 화면에 표시하지만 고칠 수 없게 하는 속성이 따로 있습니다. `<option>`에 `value`가 없으면 화면의 텍스트인 \"보통\"이 전송됩니다.",
-      "음료는 `<input type=\"radio\" name=\"menu\" value=\"latte\" checked>`처럼 작성합니다. 두 라디오 버튼을 `<fieldset>`으로 감싸고 그 안의 첫 줄에 `<legend>음료</legend>`를 추가합니다. 크기는 `<option value=\"m\">보통</option>`처럼 작성하고, 시럽에는 `value=\"yes\"`를 추가합니다. 매장은 `<input type=\"hidden\" name=\"shop\" value=\"gangnam\">`입니다. 등급에는 `readonly`, \"매장 바꾸기\" 버튼에는 `type=\"button\"`을 지정합니다.",
+      "음료는 `<input type=\"radio\" name=\"menu\" value=\"latte\" checked>`처럼 작성합니다. 두 라디오 버튼을 `<fieldset>`으로 감싸고, `<p>음료</p>` 대신 그 안의 첫 줄에 `<legend>음료</legend>`를 작성합니다. 크기는 `<option value=\"m\">보통</option>`처럼 작성하고, 시럽에는 `value=\"yes\"`를 추가합니다. 매장은 `<input type=\"hidden\" name=\"shop\" value=\"gangnam\">`입니다. 등급에는 `readonly`, \"매장 바꾸기\" 버튼에는 `type=\"button\"`을 지정합니다.",
     ],
     solution: html`
 <form action="/order" method="post">

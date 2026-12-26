@@ -108,7 +108,7 @@ console.log(corsHeaders({ method: "GET", headers: { origin: "https://evil.exampl
 
 **전달받는 값**
 - \`pageUrl\`: 스크립트가 실행되는 페이지의 주소입니다.
-- \`request\`: 보내려는 요청 \`{ url, method, type, credentials }\`입니다. \`type\`은 본문의 형식이며, 본문이 없으면 \`undefined\`입니다. \`credentials\`는 쿠키를 포함하면 \`true\`입니다.
+- \`request\`: 보내려는 요청 \`{ url, method, type, credentials }\`입니다. \`type\`은 본문의 형식을 나타내는 \`Content-Type\` 헤더의 값이며, 본문이 없으면 \`undefined\`입니다. \`credentials\`는 쿠키를 포함하면 \`true\`입니다.
 - \`response\`: 서버가 응답하는 허용 정보 \`{ allowOrigin, allowCredentials, allowMethods, allowHeaders }\`입니다. \`allowMethods\`와 \`allowHeaders\`는 배열이며, 서버가 응답하지 않은 값은 \`undefined\`입니다.
 
 **반환하는 값**은 \`{ preflight, sent, readable }\`이며 셋 다 \`true\`나 \`false\`입니다. 차례로 사전 요청을 보내는지, 본 요청이 서버로 전송되는지, 스크립트가 응답을 읽을 수 있는지를 나타냅니다.
@@ -117,7 +117,7 @@ console.log(corsHeaders({ method: "GET", headers: { origin: "https://evil.exampl
 
 1. 페이지와 요청 주소가 **같은 출처**이면 \`{ preflight: false, sent: true, readable: true }\`를 반환합니다.
 2. **출처를 허용했는지** 확인합니다. \`credentials\`가 \`true\`가 아니면 \`allowOrigin\`이 \`*\`이거나 페이지의 출처와 같을 때 허용한 것입니다. \`credentials\`가 \`true\`이면 \`allowOrigin\`이 페이지의 출처와 같고 \`allowCredentials\`도 \`true\`일 때만 허용한 것입니다.
-3. **단순 요청인지** 확인합니다. 메서드가 \`GET\`, \`HEAD\`, \`POST\` 가운데 하나이고, \`type\`이 없거나 \`application/x-www-form-urlencoded\`, \`multipart/form-data\`, \`text/plain\` 가운데 하나이면 단순 요청입니다. 단순 요청은 사전 요청 없이 항상 전송되고, 출처를 허용했을 때만 읽을 수 있습니다.
+3. **단순 요청인지** 확인합니다. 메서드가 \`GET\`, \`HEAD\`, \`POST\` 가운데 하나이고, \`type\`이 없거나 폼으로 보낼 수 있는 세 형식 가운데 하나이면 단순 요청입니다. 세 형식은 \`application/x-www-form-urlencoded\`, \`multipart/form-data\`, \`text/plain\`입니다. 단순 요청은 사전 요청 없이 항상 전송되고, 출처를 허용했을 때만 읽을 수 있습니다.
 4. 단순 요청이 아니면 **사전 요청**을 보냅니다. 다음을 모두 만족하면 본 요청을 전송하고 응답도 읽을 수 있습니다. 하나라도 만족하지 못하면 전송하지 않습니다.
    - 출처를 허용했습니다.
    - 메서드가 3번의 세 가지 가운데 하나이거나 \`allowMethods\`에 있습니다.

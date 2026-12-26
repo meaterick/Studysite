@@ -41,7 +41,7 @@ export default defineAssignment({
       instructions: md`
 \`index.html\`을 고쳐 페이지의 내용과 구조를 완성합니다. 시작 코드는 대부분 \`<div>\`로 작성되어 있어 어느 부분이 제목이고 메뉴인지 알 수 없습니다. 내용의 의미에 맞는 요소로 바꾸고, 빠져 있는 메뉴, 행사 정보, 시간표, 신청 폼을 추가합니다.
 
-시작 코드의 \`class\`와 \`id\`는 다음 단계의 CSS와 자동 테스트에서 사용하므로 바꾸지 않습니다. 모양은 다음 단계에서 정하므로, 이 단계에서는 브라우저의 기본 모양으로 보이는 것이 정상입니다. 아래의 네 부분을 차례대로 작성합니다.
+\`index.html\`에는 \`<body>\` 안의 내용만 작성합니다. CSS 파일은 자동으로 연결되므로 \`<head>\`와 \`<link>\`는 작성하지 않습니다. 시작 코드의 \`class\`와 \`id\`는 다음 단계의 CSS와 자동 테스트에서 사용하므로 바꾸지 않습니다. 모양은 다음 단계에서 정하므로, 이 단계에서는 브라우저의 기본 모양으로 보이는 것이 정상입니다. 아래의 네 부분을 차례대로 작성합니다.
 
 **전체 구조**([[lesson:html-structure-semantics]], [[lesson:html-links-paths]])
 
@@ -67,10 +67,10 @@ export default defineAssignment({
 
 **소개 구역**([[lesson:html-images-media]])
 
-1. \`<img>\`에 그림의 내용을 설명하는 대체 텍스트(\`alt\`)를 작성합니다. 그림의 내용은 시작 코드의 주석에 있습니다.
+1. \`<img>\`에 그림의 내용을 설명하는 대체 텍스트(\`alt\`)를 4자 이상으로 작성합니다. 그림의 내용은 시작 코드의 주석에 있습니다. \`src\`의 긴 값은 파일의 주소 대신 그림의 데이터를 직접 작성한 것이므로 고치지 않습니다.
 2. 같은 \`<img>\`에 그림의 원래 크기인 \`640\`과 \`240\`을 \`width\`와 \`height\` 속성으로 지정합니다.
 3. 그림 아래에 행사 정보를 \`<dl class="facts">\`로 작성합니다. \`<dl>\`은 이름(\`<dt>\`)과 값(\`<dd>\`)을 짝지어 나열하는 목록입니다. 내용은 아래 표와 같습니다.
-4. 두 날짜는 각각 \`<time>\`으로 감싸고, \`datetime\` 속성에 \`2027-01-16\`처럼 연, 월, 일을 지정합니다.
+4. 두 날짜는 각각 \`<time>\`으로 감쌉니다. \`<time>\`은 날짜나 시각을 나타내는 요소입니다. \`datetime\` 속성에는 프로그램이 날짜를 읽을 수 있도록 \`2027-01-16\`처럼 연, 월, 일을 지정합니다.
 
 | 이름(\`<dt>\`) | 값(\`<dd>\`) |
 | --- | --- |
@@ -97,13 +97,13 @@ export default defineAssignment({
 **참가 신청 구역**([[lesson:html-form-inputs]], [[lesson:html-form-validation]])
 
 1. \`<form id="apply-form">\`을 추가하고, 아래 표의 순서대로 입력 칸을 작성합니다.
-2. 모든 입력 칸에 화면에 보이는 레이블(\`<label>\`)을 연결합니다. 라디오 버튼에는 하나마다 레이블을 연결합니다.
+2. 모든 입력 칸에 화면에 보이는 레이블(\`<label>\`)을 연결합니다. 라디오 버튼에는 하나마다 \`16일(토)\`처럼 날짜를 나타내는 레이블을 연결합니다.
 3. 폼의 마지막에 제출 버튼 \`신청하기\`를 추가합니다.
 
 | 레이블 | \`name\` | 조건 |
 | --- | --- | --- |
 | 이름 | \`name\` | 필수 입력입니다. 자동 완성의 값은 \`name\`입니다. |
-| 전자우편 | \`email\` | 필수 입력입니다. 전자우편 주소의 형식이어야 하고, 자동 완성의 값은 \`email\`입니다. |
+| 이메일 | \`email\` | 필수 입력입니다. 이메일 주소의 형식이어야 하고, 자동 완성의 값은 \`email\`입니다. |
 | 참가할 날 | \`day\` | 값이 \`16\`과 \`17\`인 라디오 버튼 두 개입니다. 하나를 반드시 선택해야 합니다. \`<fieldset>\`으로 묶고 \`<legend>\`에 \`참가할 날\`을 작성합니다. |
 | 인원 | \`people\` | 1부터 4까지의 수이고 초깃값은 1입니다. |
 | 남길 말 | \`memo\` | 여러 줄을 200자까지 입력합니다. 입력하지 않아도 됩니다. |
@@ -115,10 +115,10 @@ export default defineAssignment({
 <input id="name" name="name" autocomplete="name" required>
 \`\`\`
 
-완성한 폼은 이름 \`김하나\`, 전자우편 \`hana@example.com\`, 16일, 인원 2를 입력하면 제출됩니다. 다음 경우에는 제출되지 않아야 합니다.
+완성한 폼은 이름 \`김하나\`, 이메일 \`hana@example.com\`, 16일, 인원 2를 입력하면 제출됩니다. 다음 경우에는 제출되지 않아야 합니다.
 
 - 이름이 비어 있습니다.
-- 전자우편이 \`hana\`입니다.
+- 이메일이 \`hana\`입니다.
 - 참가할 날을 선택하지 않았습니다.
 - 인원이 0이거나 5입니다.
 `,
@@ -247,13 +247,13 @@ body { margin: 0; }
 
 **구역 안의 요소**([[lesson:css-flow-sizing]], [[lesson:css-forms-tables]])
 
-1. 그림은 원래 크기(640×240)보다 커지지 않고, 공간이 좁으면 비율을 유지하며 줄어듭니다. 너비 1,200px에서는 원래 크기로 보입니다.
+1. 그림은 원래 크기(너비 640px, 높이 240px)보다 커지지 않고, 공간이 좁으면 비율을 유지하며 줄어듭니다. 너비 1,200px에서는 원래 크기로 보입니다.
 2. 행사 정보(\`.facts\`)는 이름의 오른쪽에 값을 놓고, 세 값의 왼쪽 끝을 같은 위치에 맞춥니다.
 3. 시간표의 셀 안에서는 줄을 바꾸지 않습니다. 표가 화면보다 넓으면 \`.scroll\` 안에서 스크롤됩니다.
 4. 폼의 레이블은 입력 칸의 위에 놓습니다. 라디오 버튼을 제외한 입력 칸과 버튼은 폼의 안쪽 너비를 모두 사용하고, 높이는 \`44px\` 이상입니다.
 5. 너비 320px에서 글자 크기를 두 배로 키워도 페이지가 가로로 넘치지 않습니다. \`overflow-x: hidden\`으로 넘친 부분을 숨기지 않고, 넘친 원인을 고칩니다.
 
-너비 1,200px에서 그림이 원래 크기로 보이려면 왼쪽 열이 640px 이상이어야 합니다. 예를 들어 본문의 너비가 1,100px, 양쪽 안쪽 여백이 16px씩, 열의 간격이 32px이라고 합니다. 이때 왼쪽 열의 너비는 1,100 - 32 - 32 - 320 = 716px이므로 그림이 줄어들지 않습니다.
+너비 1,200px에서 그림이 원래 크기로 보이려면 왼쪽 열이 640px 이상이어야 합니다. 소개 구역에 안쪽 여백이나 테두리를 지정하면 그 너비만큼 더 넓어야 합니다. 예를 들어 본문의 너비가 1,100px, 양쪽 안쪽 여백이 16px씩, 열의 간격이 32px이라고 합니다. 신청 구역의 너비는 320px이므로 왼쪽 열의 너비는 1,100 - (16 + 16) - 32 - 320 = 716px입니다. 640px보다 넓으므로 그림이 줄어들지 않습니다.
 `,
       cells: [
         {
@@ -278,7 +278,7 @@ body { margin: 0; }
       title: "상태와 움직임, 설계 설명",
       tier: "supplement",
       instructions: md`
-\`states.css\`에서 사용자의 동작에 따라 바뀌는 모양과 움직임을 추가합니다([[lesson:css-states-pseudo]], [[lesson:css-transitions-animations]]). 전자우편의 오류 안내문은 \`index.html\`에도 추가합니다. 마지막으로 완성한 페이지의 설계를 설명합니다.
+\`states.css\`에서 사용자의 동작에 따라 바뀌는 모양과 움직임을 추가합니다([[lesson:css-states-pseudo]], [[lesson:css-transitions-animations]]). 이메일의 오류 안내문은 \`index.html\`에도 추가합니다. 마지막으로 완성한 페이지의 설계를 설명합니다.
 
 **마우스와 초점**
 
@@ -287,16 +287,16 @@ body { margin: 0; }
 3. 버튼에 지정하는 전환 시간은 모두 100~300ms입니다. 전환할 속성에는 버튼을 이동하는 데 사용한 \`transform\`이나 \`translate\`를 지정합니다. \`all\`은 사용하지 않습니다.
 4. 메뉴의 링크, 버튼, 입력 칸이 키보드로 초점을 받으면 두께가 \`2px\` 이상인 외곽선이 보입니다.
 
-**전자우편의 오류 안내문**
+**이메일의 오류 안내문**
 
-1. \`index.html\`의 전자우편 칸 아래에 \`<p class="error" id="email-error">\`를 추가하고, 올바른 형식을 알리는 문장을 작성합니다.
-2. 전자우편 칸에 \`aria-describedby="email-error"\`를 지정합니다. 입력 칸을 설명하는 요소의 \`id\`를 지정하는 속성입니다.
+1. \`index.html\`의 이메일 칸 아래에 \`<p class="error" id="email-error">\`를 추가하고, 올바른 형식을 알리는 문장을 작성합니다.
+2. 이메일 칸에 \`aria-describedby="email-error"\`를 지정합니다. 입력 칸을 설명하는 요소의 \`id\`를 지정하는 속성입니다. 스크린 리더는 입력 칸의 이름과 함께 이 설명을 읽습니다.
 3. 안내문은 처음에는 보이지 않습니다. 사용자가 **값을 입력하고 칸을 떠났는데 그 값이 조건에 맞지 않을 때만** 보입니다. 이 상태는 의사 클래스 \`:user-invalid\`로 선택합니다.
-4. 안내문이 보일 때는 전자우편 칸의 테두리 색도 바뀝니다.
+4. 안내문이 보일 때는 이메일 칸의 테두리 색도 바뀝니다.
 
-다음은 전자우편 칸의 상태에 따른 결과입니다.
+다음은 이메일 칸의 상태에 따른 결과입니다.
 
-| 전자우편 칸의 상태 | 안내문 | 테두리 색 |
+| 이메일 칸의 상태 | 안내문 | 테두리 색 |
 | --- | --- | --- |
 | 아직 입력하지 않았습니다. | 보이지 않음 | 원래 색 |
 | \`hana\`를 입력하고 다른 칸으로 이동했습니다. | 보임 | 바뀐 색 |
@@ -347,7 +347,7 @@ const tags = (list) => list.map((s) => document.querySelector(s)?.tagName);
 equal(tags([".site-header", ".page", ".site-footer"]), ["HEADER", "MAIN", "FOOTER"], "차례로 .site-header, .page, .site-footer의 요소입니다.");
 equal(tags(["#about", "#schedule", "#apply"]), ["SECTION", "SECTION", "SECTION"], "차례로 #about, #schedule, #apply의 요소입니다.");
 equal($$("h1, h2, h3").map((h) => h.tagName + " " + text(h)), ["H1 겨울 책 축제", "H2 시간표", "H2 참가 신청"], "문서에 있는 제목입니다.");
-equal($$("header nav ul > li > a").map((a) => [text(a), a.getAttribute("href")]), [["소개", "#about"], ["시간표", "#schedule"], ["신청", "#apply"]], "header 안의 nav에 목록으로 넣은 [링크의 글, 주소]입니다.");
+equal($$("header nav ul > li > a").map((a) => [text(a), a.getAttribute("href")]), [["소개", "#about"], ["시간표", "#schedule"], ["신청", "#apply"]], "header 안의 nav에 목록으로 작성한 [링크의 텍스트, 주소]입니다.");
 `,
       hint: "여는 태그의 이름을 바꾸면 닫는 태그의 이름도 함께 바꿉니다. 메뉴는 `<nav>` 안에 `<ul>`을 두고, 링크마다 `<li><a href=\"#about\">소개</a></li>`처럼 작성합니다.",
     },
@@ -357,7 +357,7 @@ equal($$("header nav ul > li > a").map((a) => [text(a), a.getAttribute("href")])
       title: "그림과 행사 정보",
       code: js`
 const img = $("#about img");
-ok((img.getAttribute("alt") ?? "").trim().length >= 4, "그림에 무엇이 그려져 있는지 alt에 적습니다. 지금: " + show(img.getAttribute("alt")));
+ok((img.getAttribute("alt") ?? "").trim().length >= 4, "그림의 내용을 설명하는 대체 텍스트를 alt에 4자 이상으로 작성합니다. 지금: " + show(img.getAttribute("alt")));
 equal([img.getAttribute("width"), img.getAttribute("height")], ["640", "240"], "그림의 [width, height] 속성입니다.");
 const facts = $$("dl.facts dt").map((dt) => [text(dt), dt.nextElementSibling?.tagName === "DD" ? text(dt.nextElementSibling) : "(dd 없음)"]);
 equal(facts.map(([name]) => name), ["날짜", "장소", "요금"], "행사 정보의 이름(dt)입니다.");
@@ -377,8 +377,8 @@ const wrap = $(".scroll");
 ok(table.caption && text(table.caption) !== "", "표의 설명(caption)이 없습니다.");
 equal([wrap.getAttribute("tabindex"), wrap.getAttribute("role")], ["0", "region"], ".scroll의 [tabindex, role]입니다.");
 ok((wrap.getAttribute("aria-label") ?? "").trim() !== "" || wrap.hasAttribute("aria-labelledby"), ".scroll에 이름(aria-label)이 없습니다.");
-equal(Array.from(table.rows, (r) => Array.from(r.cells, (c) => text(c))), [["시간", "16일(토)", "17일(일)"], ["10:00", "여는 말", "책 만들기"], ["14:00", "작가와의 만남", "낭독회"], ["16:00", "헌책 장터"]], "표의 글입니다.");
-equal(Array.from(table.querySelectorAll("th"), (th) => th.scope), ["col", "col", "col", "row", "row", "row"], "제목 칸(th)의 scope를 차례로 적은 것입니다.");
+equal(Array.from(table.rows, (r) => Array.from(r.cells, (c) => text(c))), [["시간", "16일(토)", "17일(일)"], ["10:00", "여는 말", "책 만들기"], ["14:00", "작가와의 만남", "낭독회"], ["16:00", "헌책 장터"]], "표의 셀에 있는 텍스트입니다.");
+equal(Array.from(table.querySelectorAll("th"), (th) => th.scope), ["col", "col", "col", "row", "row", "row"], "제목 셀(th)의 scope를 차례로 나열한 것입니다.");
 equal(table.rows[3].cells[1].colSpan, 2, "헌책 장터가 차지하는 열의 수입니다.");
 `,
       hint: "첫 행의 셀은 `<th scope=\"col\">`, 시각이 있는 셀은 `<th scope=\"row\">`입니다. 병합한 셀은 `<td colspan=\"2\">` 하나로 작성하고, 그 행에는 `<td>`를 더 추가하지 않습니다.",
@@ -396,12 +396,12 @@ const { name, email, people, memo } = form.elements;
 const days = $$('#apply-form input[name="day"]');
 const unlabelled = [name, email, people, memo, ...days].filter((el) => !el.labels.length || text(el.labels[0]) === "" || !visible(el.labels[0]));
 equal(unlabelled.map((el) => el.name), [], "보이는 레이블이 연결되지 않은 입력 칸입니다.");
-equal([name.autocomplete, email.autocomplete], ["name", "email"], "이름과 전자우편의 autocomplete입니다.");
+equal([name.autocomplete, email.autocomplete], ["name", "email"], "이름과 이메일의 autocomplete입니다.");
 equal(days.map((d) => [d.type, d.value]), [["radio", "16"], ["radio", "17"]], "참가할 날의 [type, value]입니다.");
 ok(days.every((d) => d.closest("fieldset")?.querySelector(":scope > legend")), "참가할 날의 라디오 버튼을 fieldset과 legend로 묶어야 합니다.");
-equal([people.value, memo.tagName, memo.maxLength], ["1", "TEXTAREA", 200], "차례로 인원의 처음 값, 남길 말의 요소와 최대 글자 수입니다.");
+equal([people.value, memo.tagName, memo.maxLength], ["1", "TEXTAREA", 200], "차례로 인원의 초깃값, 남길 말의 요소와 최대 문자 수입니다.");
 const button = $$("#apply-form button, #apply-form input[type=submit]").find((b) => b.type === "submit");
-equal(button && (text(button) || button.value), "신청하기", "제출 버튼의 글입니다.");
+equal(button && (text(button) || button.value), "신청하기", "제출 버튼의 텍스트입니다.");
 const passes = (change) => {
   form.reset();
   Object.assign(name, { value: "김하나" }); Object.assign(email, { value: "hana@example.com" }); Object.assign(people, { value: "2" });
@@ -409,28 +409,28 @@ const passes = (change) => {
   change();
   return form.checkValidity();
 };
-equal(passes(() => {}), true, "모두 바르게 적었을 때 제출할 수 있는지입니다.");
-const wrong = { "이름이 빈 값": () => { name.value = ""; }, "전자우편이 hana": () => { email.value = "hana"; }, "날을 고르지 않음": () => { days[0].checked = false; }, "인원이 0": () => { people.value = "0"; }, "인원이 5": () => { people.value = "5"; } };
-equal(Object.keys(wrong).filter((k) => passes(wrong[k])), [], "막아야 하는데 제출되는 경우입니다.");
+equal(passes(() => {}), true, "모두 바르게 입력했을 때 제출할 수 있는지입니다.");
+const wrong = { "이름이 빈 값": () => { name.value = ""; }, "이메일이 hana": () => { email.value = "hana"; }, "날을 고르지 않음": () => { days[0].checked = false; }, "인원이 0": () => { people.value = "0"; }, "인원이 5": () => { people.value = "5"; } };
+equal(Object.keys(wrong).filter((k) => passes(wrong[k])), [], "제출되지 않아야 하는데 제출되는 경우입니다.");
 passes(() => {});
-equal(Object.fromEntries(new FormData(form)), { name: "김하나", email: "hana@example.com", day: "16", people: "2", memo: "" }, "보내는 자료입니다.");
+equal(Object.fromEntries(new FormData(form)), { name: "김하나", email: "hana@example.com", day: "16", people: "2", memo: "" }, "폼을 제출할 때 보내는 데이터입니다.");
 `,
       hint: "레이블의 `for`와 입력 칸의 `id`가 같은지 먼저 확인합니다. 라디오 버튼은 둘 다 `name=\"day\"`이고, `required`는 하나에만 지정해도 됩니다. 인원은 `type=\"number\" min=\"1\" max=\"4\" value=\"1\"`입니다.",
     },
     {
       id: "t-colors",
       taskId: "theme",
-      title: "색은 변수로만 정한다",
+      title: "변수로 지정한 색",
       code: js`
 ${RULES}
 const isRoot = (r) => /^(?::root|html)\b/.test(r.selectorText ?? "");
 const vars = new Set(rules.filter(isRoot).flatMap((r) => Array.from(r.style)).filter((p) => p.startsWith("--")));
 const colorVars = Array.from(vars).filter((p) => CSS.supports("color", getComputedStyle(document.documentElement).getPropertyValue(p).trim()));
-ok(colorVars.length >= 4, ":root에 색을 담은 변수가 네 개 이상 있어야 합니다. 지금: " + colorVars.length + "개");
+ok(colorVars.length >= 4, ":root에 색을 저장한 변수가 네 개 이상 있어야 합니다. 지금: " + colorVars.length + "개");
 const plain = /^(?:transparent|currentcolor|inherit|initial|unset|revert|revert-layer)$/i;
 const written = (value) => (value.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "").replace(/url\((?:[^()]|\([^()]*\))*\)/g, "").match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b[a-z][a-z-]*\b/gi) ?? []).filter((t) => /^#|\($/.test(t) || (!plain.test(t) && CSS.supports("color", t)));
 const direct = rules.filter((r) => !isRoot(r)).flatMap((r) => r.style.cssText.split(";").map((d) => d.trim()).filter((d) => /^(?!--)[a-z-]*(?:color|background|border|shadow|outline|fill|stroke|decoration)[a-z-]*\s*:/.test(d) && written(d.slice(d.indexOf(":") + 1)).length).map((d) => r.selectorText + " { " + d + " }"));
-equal(direct, [], "변수를 거치지 않고 색을 적은 선언입니다.");
+equal(direct, [], "변수를 사용하지 않고 색을 직접 지정한 선언입니다.");
 `,
       hint: "`:root { --accent: #1e3a8a; }`처럼 변수를 만들고, 다른 규칙에서는 `background: var(--accent)`처럼 사용합니다. 그림자에 쓴 색도 변수로 만듭니다.",
     },
@@ -451,10 +451,10 @@ const backdrop = (el) => {
 const names = [".brand", "nav a", "h1", "h2", "#about p", "dt", "dd", "caption", "thead th", "tbody th, tr:nth-child(2) th", "td", "label", "legend", "#apply-form button", ".site-footer"];
 const low = names.map((s) => [s, contrast(css(s, "color"), backdrop($(s)))]).filter(([, ratio]) => ratio < 4.5);
 equal(low, [], "대비가 4.5보다 낮은 [요소, 대비]입니다.");
-ok(contrast(backdrop($(".site-header")), backdrop($("main"))) > 1.05, "머리말의 바탕이 본문의 바탕과 같습니다.");
+ok(contrast(backdrop($(".site-header")), backdrop($("main"))) > 1.05, "머리말과 본문의 배경색이 같거나 거의 같습니다. 두 배경색의 대비가 1.05보다 커야 합니다.");
 const button = $("#apply-form button");
 const ratio = contrast(backdrop(button), backdrop(button.parentElement));
-ok(ratio >= 3, "신청 버튼의 바탕과 주변 바탕의 대비: " + ratio);
+ok(ratio >= 3, "신청 버튼의 배경색과 주변 배경색의 대비: " + ratio);
 `,
       hint: "링크에는 브라우저가 정한 기본 글자색이 있으므로 색을 `<a>`에 직접 지정해야 바뀝니다. 배경을 어둡게 바꾼 요소에서는 글자색도 밝게 바꿉니다.",
     },
@@ -473,18 +473,18 @@ probe.remove();
 const px = (selector, property = "font-size") => parseFloat(css(selector, property)) / grown;
 await resize(1200);
 const size = px("#about p");
-ok(size >= 16 && size <= 20, "소개 글의 크기: " + size + "px");
-ok(px("#about p", "line-height") / size >= 1.5, "소개 글의 줄 간격: " + css("#about p", "line-height") + " (글자 크기 " + size + "px)");
+ok(size >= 16 && size <= 20, "소개 문단의 글자 크기: " + size + "px");
+ok(px("#about p", "line-height") / size >= 1.5, "소개 문단의 줄 높이: " + css("#about p", "line-height") + " (글자 크기 " + size + "px)");
 const letters = box("#about p").width / (size * grown);
-ok(letters <= 45.1, "너비 1200px 화면에서 소개 글 한 줄의 길이는 글자 크기의 " + Math.round(letters) + "배입니다.");
+ok(letters <= 45.1, "너비 1200px 화면에서 소개 문단 한 줄의 길이는 글자 크기의 " + Math.round(letters) + "배입니다.");
 ok(px("h1") >= 40, "너비 1200px 화면에서 h1의 크기: " + px("h1") + "px");
 await resize(320);
 ok(px("h1") <= 32, "너비 320px 화면에서 h1의 크기: " + px("h1") + "px");
-ok(px("h1") > px("h2") && px("h2") > size, "너비 320px 화면에서 h1, h2, 소개 글의 크기: " + [px("h1"), px("h2"), size].join(", ") + "px");
+ok(px("h1") > px("h2") && px("h2") > size, "너비 320px 화면에서 h1, h2, 소개 문단의 글자 크기: " + [px("h1"), px("h2"), size].join(", ") + "px");
 const fixed = rules.filter((r) => /^(?::root|html)$/.test(r.selectorText) && /px/.test(r.style.fontSize));
 equal(fixed.length, 0, "html의 글자 크기를 px로 정하면 사용자의 설정이 무시됩니다. 그런 규칙의 수입니다.");
 root.style.fontSize = 2 * parseFloat(getComputedStyle(root).fontSize) + "px";
-near(px("#about p") / size, 2, 0.01, "기본 글자를 두 배로 키웠을 때 소개 글이 커진 배수");
+near(px("#about p") / size, 2, 0.01, "기본 글자 크기를 두 배로 키웠을 때 소개 문단의 글자 크기가 커진 배수");
 `,
       hint: "글자 크기는 `rem`으로 지정합니다. `<h1>`은 `clamp(1.75rem, 1rem + 3vw, 2.75rem)`처럼 최솟값과 최댓값 사이에서 화면 너비에 따라 바뀌게 합니다. 소개 문단의 한 줄 길이는 `max-width: 40em`처럼 제한합니다.",
     },
@@ -501,9 +501,9 @@ ok(links.every((l) => l.top < brand.bottom && l.bottom > brand.top), "너비 900
 makeTall();
 scrollToY(700);
 const header = box(".site-header");
-near(header.top, 0, 0.5, "700px 내렸을 때 머리말의 위쪽 위치(px)");
+near(header.top, 0, 0.5, "아래로 700px 스크롤했을 때 머리말의 위쪽 위치(px)");
 const above = document.elementFromPoint(root.clientWidth / 2, header.bottom - 3);
-ok(above?.closest(".site-header"), "내려온 본문이 머리말 위에 그려집니다. 그 자리의 요소: " + above?.nodeName.toLowerCase());
+ok(above?.closest(".site-header"), "스크롤하면 본문이 머리말을 가립니다. 그 위치에 보이는 요소: " + above?.nodeName.toLowerCase());
 for (const id of ["schedule", "apply"]) {
   await resize(500);
   scrollToY(0);
@@ -511,10 +511,10 @@ for (const id of ["schedule", "apply"]) {
   await click('.site-header a[href="#' + id + '"]');
   await until(() => scrollY > 0);
   const title = box("#" + id + " h2");
-  ok(title.top >= box(".site-header").bottom - 1, "#" + id + "로 옮겨 가면 제목이 머리말에 가려집니다. 머리말의 아래쪽 " + Math.round(box(".site-header").bottom) + "px, 제목의 위쪽 " + Math.round(title.top) + "px");
+  ok(title.top >= box(".site-header").bottom - 1, "#" + id + "로 이동하면 제목이 머리말에 가려집니다. 머리말의 아래쪽 " + Math.round(box(".site-header").bottom) + "px, 제목의 위쪽 " + Math.round(title.top) + "px");
 }
 `,
-      hint: "`position: sticky`는 `top: 0`을 함께 지정해야 고정됩니다. 본문이 머리말 위에 그려지면 머리말에 `z-index`와 배경색을 지정합니다. 이동할 구역에는 `scroll-margin-top`을 지정합니다. 링크로 이동했을 때 구역의 위쪽에 남길 거리를 정하는 속성입니다.",
+      hint: "`position: sticky`는 `top: 0`을 함께 지정해야 고정됩니다. 본문이 머리말 위에 그려지면 머리말에 `z-index`와 배경색을 지정합니다. 이동할 구역에는 `scroll-margin-top`을 머리말의 높이보다 큰 값으로 지정합니다. 링크로 이동했을 때 구역의 위쪽에 남길 거리를 정하는 속성입니다. 좁은 화면에서 메뉴가 다음 줄로 넘어가면 머리말이 더 높아지므로, 이때의 높이를 기준으로 정합니다.",
     },
     {
       id: "t-columns",
@@ -549,16 +549,16 @@ await resize(1200);
 makeTall();
 const at = (y) => { scrollToY(y); return Math.round(box("#apply").top); };
 const seen = [700, 1000].map(at);
-equal(seen[0], seen[1], "700px과 1000px을 내렸을 때 신청의 위쪽 위치가 같아야 합니다. 700px일 때");
+equal(seen[0], seen[1], "아래로 700px과 1000px을 스크롤했을 때 신청 구역의 위쪽 위치가 같아야 합니다. 700px일 때의 위치(px)");
 const bottom = box(".site-header").bottom;
-ok(seen[0] >= bottom && seen[0] <= bottom + 60, "신청은 머리말 바로 아래에 붙어야 합니다. 머리말의 아래쪽 " + Math.round(bottom) + "px, 신청의 위쪽 " + seen[0] + "px");
+ok(seen[0] >= bottom && seen[0] <= bottom + 60, "신청 구역은 머리말 바로 아래에 고정되어야 합니다. 머리말의 아래쪽 " + Math.round(bottom) + "px, 신청의 위쪽 " + seen[0] + "px");
 await resize(500);
 scrollToY(0);
 const before = box("#apply").top;
 scrollToY(300);
-near(before - box("#apply").top, 300, 1, "너비 500px에서는 붙지 않고 함께 스크롤됩니다. 300px 내렸을 때 움직인 거리(px)");
+near(before - box("#apply").top, 300, 1, "너비 500px에서는 신청 구역이 고정되지 않고 페이지와 함께 스크롤되어야 합니다. 300px 스크롤했을 때 이동한 거리(px)");
 `,
-      hint: "그리드 항목은 기본으로 그리드 영역의 높이만큼 늘어나므로, 영역 안에서 이동할 공간이 없습니다. `align-self: start`를 지정하면 항목의 높이가 내용에 맞게 줄어들어 고정될 수 있습니다. `top`에는 머리말의 높이보다 큰 값을 지정합니다.",
+      hint: "두 열로 배치하는 미디어 쿼리 안에서 `#apply`에 `position: sticky`를 지정합니다. 그리드 항목은 기본으로 그리드 영역의 높이만큼 늘어나므로, 영역 안에서 이동할 공간이 없습니다. `align-self: start`를 지정하면 항목의 높이가 내용에 맞게 줄어들어 고정될 수 있습니다. `top`에는 머리말의 높이보다 큰 값을 지정합니다.",
     },
     {
       id: "t-overflow",
@@ -569,9 +569,9 @@ const root = document.documentElement;
 const check = (when) => {
   const over = $$("body *").filter((el) => !el.closest("table") && el.getBoundingClientRect().right > root.clientWidth + 1).map((el) => el.nodeName.toLowerCase() + (el.className ? "." + el.className : ""));
   equal(over, [], when + " 화면의 오른쪽 끝을 넘은 요소입니다.");
-  ok(root.scrollWidth <= root.clientWidth, when + " 페이지가 옆으로 " + (root.scrollWidth - root.clientWidth) + "px 넘칩니다.");
+  ok(root.scrollWidth <= root.clientWidth, when + " 페이지가 가로로 " + (root.scrollWidth - root.clientWidth) + "px 넘칩니다.");
 };
-equal(["html", "body", "main"].map((s) => css(s, "overflow-x")), ["visible", "visible", "visible"], "차례로 html, body, main의 overflow-x입니다. 넘친 것을 가리지 않습니다.");
+equal(["html", "body", "main"].map((s) => css(s, "overflow-x")), ["visible", "visible", "visible"], "차례로 html, body, main의 overflow-x입니다. 넘친 부분을 숨기지 않습니다.");
 for (const width of [320, 600, 900, 1200]) { await resize(width); check("너비 " + width + "px에서"); }
 equal([box("#about img").width, box("#about img").height].map(Math.round).join("×"), "640×240", "너비 1200px에서 그림의 크기입니다.");
 await resize(320);
@@ -579,10 +579,10 @@ const img = box("#about img");
 near(img.width / img.height, 640 / 240, 0.03, "너비 320px에서 그림의 너비를 높이로 나눈 값");
 root.style.fontSize = 2 * parseFloat(getComputedStyle(root).fontSize) + "px";
 check("너비 320px에서 글자를 두 배로 키우면");
-equal([css("td", "white-space"), css("thead th, tr:first-child th", "white-space")], ["nowrap", "nowrap"], "시간표의 칸은 줄을 바꾸지 않습니다. white-space");
+equal([css("td", "white-space"), css("thead th, tr:first-child th", "white-space")], ["nowrap", "nowrap"], "시간표의 셀 안에서는 줄을 바꾸지 않습니다. white-space의 값입니다.");
 ok($(".scroll").scrollWidth > $(".scroll").clientWidth && ["auto", "scroll"].includes(css(".scroll", "overflow-x")), "넘친 시간표는 .scroll 안에서 스크롤되어야 합니다.");
 `,
-      hint: "그리드의 열을 `minmax(0, 1fr)`로 지정해야 열이 내용의 최소 너비보다 좁아질 수 있습니다. 전자우편 주소처럼 공백이 없는 텍스트는 `overflow-wrap: anywhere`를 지정해 줄을 바꿉니다.",
+      hint: "그리드의 열을 `minmax(0, 1fr)`로 지정해야 열이 내용의 최소 너비보다 좁아질 수 있습니다. 이메일 주소처럼 공백이 없는 텍스트는 `overflow-wrap: anywhere`를 지정해 줄을 바꿉니다.",
     },
     {
       id: "t-parts",
@@ -600,7 +600,7 @@ for (const width of [320, 1200]) {
   const when = "너비 " + width + "px에서 ";
   const facts = $$("dl.facts dt").map((dt) => [box(dt), box(dt.nextElementSibling)]);
   ok(facts.every(([name, value]) => name.right <= value.left + 0.5 && name.top < value.bottom && name.bottom > value.top), when + "행사 정보의 이름과 값이 나란하지 않습니다.");
-  equal(new Set(facts.map(([, value]) => Math.round(value.left))).size, 1, when + "값이 시작하는 자리의 수입니다.");
+  equal(new Set(facts.map(([, value]) => Math.round(value.left))).size, 1, when + "행사 정보의 값이 시작하는 가로 위치의 수입니다. 세 값의 왼쪽 끝이 모두 같으면 1입니다.");
   const form = getComputedStyle($("#apply-form"));
   const inner = $("#apply-form").clientWidth - parseFloat(form.paddingLeft) - parseFloat(form.paddingRight);
   for (const el of $$('#apply-form input:not([type="radio"]), #apply-form textarea, #apply-form button')) {
@@ -611,7 +611,7 @@ for (const width of [320, 1200]) {
   }
 }
 `,
-      hint: "`<dl>`에 `display: grid`와 `grid-template-columns: auto 1fr`을 지정해 두 열을 만듭니다. `<dd>`에는 브라우저가 정한 왼쪽 바깥 여백이 있으므로 `margin: 0`으로 없앱니다. 입력 칸과 버튼에는 `width: 100%`와 `min-height: 44px`을 지정합니다.",
+      hint: "`<dl>`에 `display: grid`와 `grid-template-columns: auto 1fr`을 지정해 두 열을 만듭니다. `<dd>`에는 브라우저가 정한 왼쪽 바깥 여백이 있으므로 `margin: 0`으로 없앱니다. 라디오 버튼을 제외한 입력 칸과 버튼에는 `width: 100%`와 `min-height: 44px`을 지정합니다. `input:not([type=\"radio\"])`로 선택하면 라디오 버튼이 제외됩니다.",
     },
     {
       id: "t-states",
@@ -622,21 +622,21 @@ const look = (s) => ["background-color", "color", "box-shadow", "transform", "tr
 const targets = [".site-header nav a", "#apply-form button"];
 const before = targets.map(look);
 const error = document.querySelector("#email-error");
-ok(error && text(error) !== "", "전자우편 칸의 안내 글 #email-error가 없습니다.");
-equal($("#apply-form").elements.email.getAttribute("aria-describedby"), "email-error", "전자우편 칸의 aria-describedby입니다.");
-equal(visible(error), false, "아직 적지 않았을 때 안내 글이 보이는지입니다.");
+ok(error && text(error) !== "", "이메일 칸의 안내문 #email-error가 없습니다.");
+equal($("#apply-form").elements.email.getAttribute("aria-describedby"), "email-error", "이메일 칸의 aria-describedby입니다.");
+equal(visible(error), false, "아직 입력하지 않았을 때 안내문이 보이는지입니다.");
 const border = css('[name="email"]', "border-top-color");
 for (const s of targets) await pretend(":hover", s);
-targets.forEach((s, i) => ok(look(s) !== before[i], s + "에 마우스를 올려도 모양이 그대로입니다."));
+targets.forEach((s, i) => ok(look(s) !== before[i], s + "에 마우스 포인터를 올려도 모양이 그대로입니다."));
 for (const s of [".site-header nav a", "#apply-form button", '[name="email"]', '[name="memo"]']) {
   await pretend(":focus-visible", s);
   ok(css(s, "outline-style") !== "none" && parseFloat(css(s, "outline-width")) >= 2, s + "에 초점이 갔을 때의 외곽선: " + css(s, "outline-style") + " " + css(s, "outline-width"));
 }
 await pretend(":user-invalid", '[name="email"]');
-equal(visible(error), true, "전자우편을 잘못 적고 떠났을 때 안내 글이 보이는지입니다.");
-ok(css('[name="email"]', "border-top-color") !== border, "전자우편을 잘못 적어도 테두리의 색이 그대로입니다.");
+equal(visible(error), true, "이메일을 잘못 입력하고 칸을 떠났을 때 안내문이 보이는지입니다.");
+ok(css('[name="email"]', "border-top-color") !== border, "이메일을 잘못 입력해도 테두리의 색이 그대로입니다.");
 `,
-      hint: "안내문은 `.error { display: none; }`으로 숨기고, 전자우편 칸이 `:user-invalid` 상태일 때 다시 보이게 합니다. 안내문이 입력 칸과 부모가 같고 입력 칸보다 뒤에 있으면 `:user-invalid ~ .error`로 선택합니다. 입력 칸과 안내문을 `class=\"field\"`인 요소로 감쌌다면 `.field:has(:user-invalid) .error`로도 선택할 수 있습니다.",
+      hint: "마우스 포인터를 올린 상태는 `:hover`, 키보드로 초점을 받은 상태는 `:focus-visible`로 선택합니다. 안내문은 `.error { display: none; }`으로 숨기고, 이메일 칸이 `:user-invalid` 상태일 때 다시 보이게 합니다. 안내문이 이메일 칸과 부모가 같고 그 칸보다 뒤에 있으면 `[name=\"email\"]:user-invalid ~ .error`로 선택합니다. `[name=\"email\"]`을 빼면 이름 칸의 값이 조건에 맞지 않을 때도 안내문이 보일 수 있습니다. 입력 칸과 안내문을 `class=\"field\"`인 요소로 감쌌다면 `.field:has(:user-invalid) .error`로도 선택할 수 있습니다.",
     },
     {
       id: "t-motion",
@@ -650,11 +650,11 @@ const names = css(button, "transition-property").split(", ");
 ok(names.some((n) => ["transform", "translate"].includes(n)) && ms.every((t) => t >= 100 && t <= 300), "버튼의 전환: " + names.join(", ") + " / " + ms.join(", ") + "ms");
 equal(css("html", "scroll-behavior"), "smooth", "html의 scroll-behavior입니다.");
 await pretend(":hover", button);
-equal(lift(), -2, "올렸을 때 버튼이 위아래로 옮겨진 거리(px)입니다.");
+equal(lift(), -2, "마우스 포인터를 올렸을 때 버튼이 세로로 이동한 거리(px)입니다. 위로 이동하면 음수입니다.");
 await pretend("prefers-reduced-motion: reduce");
-equal([lift(), css("html", "scroll-behavior")], [0, "auto"], "움직임을 줄이도록 정했을 때의 [버튼이 옮겨진 거리, scroll-behavior]입니다.");
+equal([lift(), css("html", "scroll-behavior")], [0, "auto"], "동작 줄이기를 설정했을 때의 [버튼이 이동한 거리, scroll-behavior]입니다.");
 `,
-      hint: "전환할 속성에 `all`이 아니라 `transform`이나 `translate`를 지정했는지 먼저 확인합니다. 움직임에 관한 규칙을 모두 `@media (prefers-reduced-motion: no-preference)` 안에 작성합니다. 그러면 동작 줄이기를 설정한 사용자에게는 규칙이 적용되지 않으므로 따로 취소하지 않아도 됩니다.",
+      hint: "버튼은 `:hover` 규칙의 `transform: translateY(-2px)`로 위로 이동합니다. 전환할 속성에 `all`이 아니라 `transform`이나 `translate`를 지정했는지 확인합니다. 움직임에 관한 규칙을 모두 `@media (prefers-reduced-motion: no-preference)` 안에 작성합니다. 그러면 동작 줄이기를 설정한 사용자에게는 규칙이 적용되지 않으므로 따로 취소하지 않아도 됩니다.",
     },
   ],
   challenges: [
@@ -663,7 +663,7 @@ equal([lift(), css("html", "scroll-behavior")], [0, "auto"], "움직임을 줄�
       lang: "css",
       title: "기기의 설정과 선택한 테마",
       prompt: md`
-밝은 테마와 어두운 테마가 있는 화면을 만듭니다. 사용자가 테마를 선택하지 않으면 기기의 설정을 따르고, 선택하면 기기의 설정과 관계없이 선택한 테마를 사용합니다.
+밝은 테마와 어두운 테마가 있는 화면을 만듭니다. 사용자가 테마를 선택하지 않으면 기기의 설정을 따르고, 선택하면 기기의 설정과 관계없이 선택한 테마를 사용합니다. HTML은 고치지 않고 CSS만 작성합니다.
 
 **주어진 것**
 
@@ -849,7 +849,7 @@ body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font
 
 /* TODO: 토요일 날짜와 일요일 날짜의 글자색을 정합니다. */
 
-/* TODO: 행사가 있는 날의 셀에 점을 표시합니다. */
+/* TODO: 행사가 있는 날의 셀에 원을 표시합니다. */
 `,
       page: {
         html: html`
@@ -898,7 +898,7 @@ test("색: 토요일과 일요일만 다르다", () => {
 
 test("색: 날짜마다 번호를 적지 않는다", () => {
   const count = (source.replace(/\/\*[\s\S]*?\*\//g, "").match(/:nth-(?:last-)?child\(\s*\d+\s*\)/g) ?? []).length;
-  ok(count === 0, "번호 하나만 가리키는 :nth-child()가 " + count + "번 있습니다. 7일마다 되풀이되는 식을 씁니다.");
+  ok(count === 0, "번호 하나만 가리키는 :nth-child()가 " + count + "번 있습니다. 7일마다 반복되는 식을 씁니다.");
 });
 
 test("점: 행사가 있는 날의 오른쪽 위에 있다", () => {
@@ -914,8 +914,8 @@ test("점: 행사가 있는 날의 오른쪽 위에 있다", () => {
 `,
       hints: [
         "먼저 `.week`와 `.days`에 똑같은 그리드를 지정합니다. 그다음 첫 날짜가 시작하는 열만 정하면, 나머지 날짜는 그 뒤의 셀에 차례로 배치됩니다. 첫 날짜는 `:first-child`로 선택합니다.",
-        "열의 너비를 `minmax(0, 1fr)`로 지정하면 내용의 길이와 관계없이 일곱 열의 너비가 같습니다. 1일이 금요일이므로 토요일은 2, 9, 16, 23, 30일입니다. `:nth-child(7n + 2)`의 `n`에 0, 1, 2, 3, 4를 차례로 대입하면 이 번호가 됩니다. 점의 위치는 날짜의 셀을 기준으로 정해야 하므로 `.event`에 `position: relative`가 필요합니다.",
-        "두 목록에 `display: grid`, `grid-template-columns: repeat(7, minmax(0, 1fr))`, `gap: 4px`을 지정합니다. 첫 날짜에는 `grid-column-start: 5`, 모든 날짜에는 `aspect-ratio: 1`을 지정합니다. 토요일은 `.days li:nth-child(7n + 2)`, 일요일은 `.days li:nth-child(7n + 3)`으로 선택합니다. 점은 `.event::after`에 `content: \"\"`와 `position: absolute`를 지정해 만듭니다. 여기에 `top`, `right`, `width`, `height`, `background`와 `border-radius: 50%`를 더합니다.",
+        "열의 너비를 `minmax(0, 1fr)`로 지정하면 내용의 길이와 관계없이 일곱 열의 너비가 같습니다. 1일이 금요일이므로 토요일은 2, 9, 16, 23, 30일입니다. `:nth-child(7n + 2)`의 `n`에 0, 1, 2, 3, 4를 차례로 대입하면 이 번호가 됩니다. 원의 위치는 날짜의 셀을 기준으로 정해야 하므로 `.event`에 `position: relative`가 필요합니다.",
+        "두 목록에 `display: grid`, `grid-template-columns: repeat(7, minmax(0, 1fr))`, `gap: 4px`을 지정합니다. 첫 날짜에는 `grid-column-start: 5`, 모든 날짜에는 `aspect-ratio: 1`을 지정합니다. 토요일은 `.days li:nth-child(7n + 2)`, 일요일은 `.days li:nth-child(7n + 3)`으로 선택합니다. 원은 `.event::after`에 `content: \"\"`와 `position: absolute`를 지정해 만듭니다. 여기에 `top`, `right`, `width`, `height`, `background`와 `border-radius: 50%`를 더합니다.",
       ],
       solution: css`
 .calendar { width: 304px; }
@@ -942,8 +942,8 @@ test("점: 행사가 있는 날의 오른쪽 위에 있다", () => {
     },
   ],
   gradingNotes: md`
-- 자동 테스트는 색의 조화, 여백의 고름, 텍스트의 읽기 쉬움을 확인하지 못합니다. 너비 320px, 768px, 1,200px에서 화면을 열어 봅니다.
-- **r2**: 모든 텍스트의 대비가 충분해도 강조 색이 여러 개라 무엇이 버튼인지 알기 어려우면 감점합니다.
-- **r5**: "sticky를 써서 해결했다"처럼 이름만 작성한 답은 절반입니다. 어느 선언이 어느 요소의 무엇을 바꾸는지 설명해야 만점입니다.
+- 자동 테스트는 색이 서로 어울리는지, 여백이 일정한지, 텍스트를 읽기 쉬운지를 확인하지 못합니다. 너비 320px, 768px, 1,200px에서 화면을 열어 직접 확인합니다.
+- **r2(색과 텍스트)**: 모든 텍스트의 대비가 충분해도 강조 색이 여러 개라 무엇이 버튼인지 알기 어려우면 감점합니다.
+- **r5(설계 설명)**: "sticky를 써서 해결했다"처럼 이름만 작성한 답은 절반입니다. 어느 선언이 어느 요소의 무엇을 바꾸는지 설명해야 만점입니다.
 `,
 });

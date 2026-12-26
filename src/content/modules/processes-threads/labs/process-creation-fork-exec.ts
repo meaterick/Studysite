@@ -38,8 +38,8 @@ def trace(program):
     printed = []
     processes = 1
     waiting = [(0, "parent")]     # (다음에 실행할 문장 번호, 역할)
-    while waiting:
-        pc, role = waiting.pop(0)
+    while waiting:                # 실행할 프로세스가 남아 있는 동안 반복합니다.
+        pc, role = waiting.pop(0) # 맨 앞의 프로세스를 읽고 목록에서 제거합니다.
         # TODO: pc번 문장부터 끝까지 실행합니다.
         #       fork를 실행하면 자식을 waiting에 추가하고, 자신의 역할을 "parent"로 바꿉니다.
         pass
@@ -189,7 +189,7 @@ def _():
     hints: [
       "사건의 종류인 `kind`에 따라 `if`, `elif`, `else`로 나누어 규칙 1~3을 처리합니다. 그다음 규칙 4를 처리하는 코드를 `for event in events:` 반복 안의 마지막에 작성합니다. 그러면 사건을 하나 처리할 때마다 부모 PID가 1인 좀비가 지워집니다.",
       "틀리기 쉬운 점은 두 가지입니다. 첫째, `\"exit\"`에서 기록을 바로 지우지 않고 상태만 `\"zombie\"`로 바꿉니다. 둘째, 딕셔너리를 반복해서 읽는 도중에 항목을 지우면 오류가 발생합니다. 지울 PID를 리스트에 먼저 모은 뒤, 그 리스트로 반복하면서 `del table[p]`로 지웁니다.",
-      "`\"exit\"`에서는 `table[pid][1] = \"zombie\"`로 상태를 바꿉니다. 이어서 `for row in table.values():`로 반복하면서 `row[0] == pid`이면 `row[0] = 1`로 바꿉니다. 지울 좀비는 `[p for p, row in table.items() if row == [1, \"zombie\"]]`로 모읍니다. `\"wait\"`에서는 이 식의 `1`을 `event[1]`로 바꾸어 후보를 모으고, 후보가 있으면 가장 작은 PID를 `min`으로 구해 지웁니다.",
+      "`\"fork\"`에서는 `table[event[2]] = [event[1], \"running\"]`으로 자식을 추가합니다. `\"exit\"`에서는 `pid = event[1]`로 PID를 읽고 `table[pid][1] = \"zombie\"`로 상태를 바꿉니다. 이어서 `for row in table.values():`로 반복하면서 `row[0] == pid`이면 `row[0] = 1`로 바꿉니다. 지울 좀비는 `[p for p, row in table.items() if row == [1, \"zombie\"]]`로 모읍니다. `\"wait\"`에서는 이 식의 `1`을 `event[1]`로 바꾸어 후보를 모으고, 후보가 있으면 가장 작은 PID를 `min`으로 구해 지웁니다.",
     ],
     solution: py`
 def process_table(events):

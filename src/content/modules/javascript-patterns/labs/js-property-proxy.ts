@@ -6,7 +6,7 @@ export default defineExercises([
     lang: "javascript",
     title: "안쪽까지 고정하기와 읽기 전용 Proxy",
     prompt: md`
-객체가 바뀌지 않도록 보호하는 함수 두 개를 완성합니다. 하나는 객체를 안쪽까지 고정하고, 다른 하나는 원본은 그대로 두고 읽기만 가능한 Proxy를 만듭니다.
+객체가 바뀌지 않도록 보호하는 함수 두 개를 완성합니다. 하나는 객체를 안쪽까지 고정하고, 다른 하나는 원본은 그대로 두고 읽기만 가능한 Proxy를 만듭니다. 시작 코드의 \`Object.isFrozen(객체)\`는 객체가 고정되어 있으면 \`true\`를 반환합니다.
 
 **1. \`deepFreeze(value)\`**
 
@@ -114,7 +114,7 @@ test("readonlyView: 원본을 바꾸면 Proxy로 읽은 값도 바뀐다", () =>
 `,
     hints: [
       "`deepFreeze`부터 작성합니다. 먼저 값이 객체인지 확인하고, 객체가 아니면 바로 반환합니다. 객체이면 `Object.freeze`로 고정한 뒤, `Object.values(value)`로 안쪽 값을 하나씩 읽어 `deepFreeze`를 재귀로 호출합니다. `readonlyView`는 `get`, `set`, `deleteProperty`가 있는 `handler`로 Proxy를 만들어 반환합니다.",
-      "두 객체가 서로를 참조하면 재귀가 끝나지 않으므로, 이미 처리한 객체를 Set에 저장하고 다시 나오면 바로 반환합니다. `Object.isFrozen`으로 확인하면 바깥만 고정된 객체의 안쪽을 처리하지 못합니다. `typeof null`은 `\"object\"`이므로 객체인지 확인할 때 `null`을 따로 제외합니다. `readonlyView`에서는 `get`이 안쪽 객체를 그대로 반환하면 안쪽을 바꿀 수 있으므로, 안쪽 객체도 감싸 반환합니다.",
+      "두 객체가 서로를 참조하면 재귀가 끝나지 않으므로, 이미 처리한 객체를 Set에 저장하고 다시 나오면 바로 반환합니다. 이미 처리했는지를 `Object.isFrozen`으로 확인하면 바깥만 고정된 객체의 안쪽을 처리하지 못합니다. `typeof null`은 `\"object\"`이므로 객체인지 확인할 때 `null`을 따로 제외합니다. `readonlyView`에서는 `get`이 안쪽 객체를 그대로 반환하면 안쪽을 바꿀 수 있으므로, 안쪽 객체도 감싸 반환합니다.",
       "처리한 객체를 전달하도록 `function deepFreeze(value, seen = new Set())`으로 정의합니다. 첫 줄은 `if (typeof value !== \"object\" || value === null || seen.has(value)) return value;`입니다. 이어서 `seen.add(value); Object.freeze(value);`를 실행합니다. 안쪽은 `for (const v of Object.values(value)) deepFreeze(v, seen);`으로 처리하고 `value`를 반환합니다. `readonlyView`의 `get`은 `Reflect.get(target, key, receiver)`의 결과가 객체이면 `readonlyView(결과)`를, 아니면 결과를 그대로 반환합니다. `set`과 `deleteProperty`는 `throw new TypeError(\"읽기 전용입니다.\");`를 실행합니다.",
     ],
     solution: js`
@@ -177,7 +177,7 @@ console.log(view.user.name);
 3. 이전 값과 같은 값을 대입하면 호출하지 않습니다. \`NaN\`인 속성에 \`NaN\`을 대입할 때도 같은 값으로 봅니다.
 4. 속성을 삭제하면 \`value\`에 \`undefined\`를 전달합니다. 없는 속성을 삭제하면 호출하지 않습니다.
 
-다음은 \`state\`가 \`observe({ count: 0, user: { name: "하나" }, items: [{ done: false }] }, onChange)\`일 때의 예입니다.
+다음은 \`state\`가 \`observe({ count: 0, user: { name: "하나" }, items: [{ done: false }] }, onChange)\`일 때의 예입니다. 위에서부터 차례로 실행합니다.
 
 | 실행하는 코드 | \`onChange\`에 전달하는 값 |
 | --- | --- |
@@ -269,7 +269,7 @@ test("원본에도 새 값이 저장된다", () => {
     hints: [
       "`get`부터 추가합니다. 읽은 값이 객체이면 `observe`를 다시 호출해 감싼 Proxy를 반환하고, 아니면 값을 그대로 반환합니다. 다시 호출할 때 셋째 인자로 `parent`에 속성 이름과 점을 이은 문자열을 전달합니다. 그러면 안쪽의 `set`은 `parent + key`만으로 전체 경로를 만들 수 있습니다.",
       "이전 값은 원본에 새 값을 쓰기 **전에** 읽어 변수에 저장합니다. `NaN === NaN`은 `false`이므로 값이 같은지는 `Object.is(이전 값, 새 값)`으로 확인합니다. `push`는 인덱스에 쓴 다음 `length`에도 쓰지만, 인덱스에 쓸 때 배열의 길이가 이미 늘어났으므로 `length`의 이전 값과 새 값이 같습니다. 그래서 따로 처리하지 않아도 한 번만 호출됩니다.",
-      "`get`은 값이 객체이면 ``observe(value, onChange, `${parent}${key}.`)``를 반환합니다. `set`은 `const old = object[key];`로 이전 값을 읽고, `const done = Reflect.set(object, key, value, receiver);`로 새 값을 씁니다. 이어서 `if (!Object.is(old, value)) onChange(parent + key, value, old);`를 실행하고 `done`을 반환합니다. `deleteProperty`는 삭제하기 전에 `Object.hasOwn(object, key)`로 속성이 있는지 확인하고 이전 값을 읽습니다. 삭제한 뒤 속성이 있었던 경우에만 `onChange(parent + key, undefined, old)`를 호출합니다.",
+      "`get`은 값이 객체이면 ``observe(value, onChange, `${parent}${key}.`)``를 반환합니다. `set`은 `const old = object[key];`로 이전 값을 읽고, `const done = Reflect.set(object, key, value, receiver);`로 새 값을 씁니다. 이어서 `if (!Object.is(old, value)) onChange(parent + key, value, old);`를 실행하고 `done`을 반환합니다. `deleteProperty`는 삭제하기 전에 `Object.hasOwn(object, key)`로 속성이 있는지 확인하고 이전 값을 읽습니다. 그다음 `Reflect.deleteProperty(object, key)`로 삭제합니다. 속성이 있었던 경우에만 `onChange(parent + key, undefined, old)`를 호출하고, 삭제한 결과를 반환합니다.",
     ],
     solution: js`
 function observe(target, onChange, parent = "") {

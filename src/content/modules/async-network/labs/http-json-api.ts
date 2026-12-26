@@ -44,6 +44,7 @@ async function request(method, path, data) {
   return response.json();
 }
 
+// TODO: 전달받은 done과 title을 주소나 본문에 넣어 request를 호출합니다. 지금은 빠져 있습니다.
 const listTodos = (done) => request("GET", "/api/todos");
 const addTodo = (title) => request("POST", "/api/todos");
 const setDone = (id, done) => request("PATCH", \`/api/todos/\${id}\`);
@@ -120,7 +121,7 @@ console.log(await listTodos());
 
 **\`toUrl(state)\`**
 
-- 전달받는 값: 객체 \`{ q, page, tags }\`. \`q\`는 검색어, \`page\`는 쪽 번호, \`tags\`는 태그의 배열입니다.
+- 전달받는 값: 객체 \`{ q, page, tags }\`. \`q\`는 검색어, \`page\`는 쪽 번호, \`tags\`는 태그의 배열입니다. 시작 코드의 \`toUrl({ q, page, tags })\`는 전달받은 객체의 세 속성을 같은 이름의 변수에 저장하는 표기입니다.
 - 반환하는 값: \`/products\`로 시작하는 주소 문자열
 
 1. \`q\`는 앞뒤의 공백을 제거한 뒤 넣습니다. 제거한 결과가 빈 문자열이면 넣지 않습니다.
@@ -191,7 +192,7 @@ test("toUrl의 결과를 fromUrl에 전달하면 원래의 검색 조건과 같�
 });
 `,
     hints: [
-      "먼저 `toUrl`을 완성합니다. `new URLSearchParams()`로 빈 객체를 만들고 `q`, `page`, `tags`의 순서로 조건에 맞는 값만 추가합니다. 태그는 반복문으로 하나씩 추가합니다. 이름이 같은 항목을 여러 개 넣어야 하므로 `append`를 사용합니다. `set`은 이름이 같은 기존 항목을 교체하므로 알맞지 않습니다.",
+      "먼저 `toUrl`을 완성합니다. `new URLSearchParams()`로 빈 객체를 만들고 `q`, `page`, `tags`의 순서로 조건에 맞는 값만 추가합니다. 검색어의 앞뒤 공백은 `q.trim()`으로 제거합니다. 태그는 반복문으로 하나씩 추가합니다. 이름이 같은 항목을 여러 개 넣어야 하므로 `append`를 사용합니다. `set`은 이름이 같은 기존 항목을 교체하므로 알맞지 않습니다.",
       "넣은 값이 없을 때 물음표가 남지 않아야 합니다. `params.toString()`이 빈 문자열인지 확인한 뒤 주소를 만듭니다. `fromUrl`에서 태그를 `get`으로 읽으면 첫째 태그만 반환되므로 `getAll`을 사용합니다. `get`이 반환하는 값은 문자열이므로, 쪽 번호는 `Number`로 바꾼 뒤 확인합니다.",
       "`fromUrl`에서는 `const params = new URL(url, \"https://a.example\").searchParams;`로 쿼리 문자열을 읽습니다. 둘째 인자는 `/`로 시작하는 주소를 해석할 때 필요한 기준 주소입니다. 검색어는 `params.get(\"q\") ?? \"\"`입니다. `??`는 왼쪽 값이 `null`이거나 `undefined`이면 오른쪽 값을 사용합니다. 쪽 번호는 `const page = Number(params.get(\"page\"));`로 바꿉니다. 반환할 값은 `Number.isInteger(page) && page >= 1 ? page : 1`입니다.",
     ],

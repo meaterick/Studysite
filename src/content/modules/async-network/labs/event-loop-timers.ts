@@ -91,7 +91,7 @@ test("콜백이 늦게 실행되어도 실제 시각으로 계산한다", async 
 `,
     hints: [
       "먼저 끝나는 시각을 구해 변수 `end`에 저장합니다. 시작할 때의 `Date.now()`에 전체 시간을 밀리초로 바꾼 `seconds * 1000`을 더한 값입니다. 그다음 `setInterval`로 1초마다 실행할 콜백을 예약합니다. 콜백에서는 `end`와 현재 시각의 차이로 남은 초를 구해 `onTick`에 전달하고, 0이면 끝냅니다.",
-      "콜백이 늦게 실행되면 남은 시간이 음수가 될 수 있습니다. `Math.max(0, 값)`은 두 수 가운데 큰 수를 반환하므로 음수를 0으로 바꿉니다. 0이 되면 `onDone`보다 `clearInterval`을 먼저 호출해야 콜백이 다시 실행되지 않습니다. 마지막에는 `clearInterval`을 바로 호출하지 않고, `clearInterval`을 호출하는 함수를 반환합니다.",
+      "콜백이 늦게 실행되면 남은 시간이 음수가 될 수 있습니다. `Math.max(0, 값)`은 두 수 가운데 큰 수를 반환하므로 음수를 0으로 바꿉니다. 0이 되면 `clearInterval`을 `onDone`보다 먼저 호출합니다. 그래야 `onDone`에서 오류가 발생해도 반복이 멈춥니다. 마지막에는 `clearInterval`을 바로 호출하지 않고, `clearInterval`을 호출하는 함수를 반환합니다.",
       "콜백의 첫 줄은 `const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));`입니다. 이어서 `onTick(left);`를 실행합니다. `left === 0`이면 `clearInterval(timer);`와 `onDone();`을 차례로 실행합니다. `timer`는 `const timer = setInterval(…, 1000);`으로 저장한 번호입니다. `countdown`의 마지막 줄은 `return () => clearInterval(timer);`입니다.",
     ],
     solution: js`

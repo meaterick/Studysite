@@ -244,7 +244,7 @@ test("다른 키를 누르면 아무것도 바꾸지 않는다", async () => {
     hints: [
       "`select`를 먼저 완성합니다. 시작 코드의 마지막 줄을 잠시 `select(2)`로 바꾸어 실행하고, 셋째 탭과 그 내용만 선택되는지 확인합니다. 맞으면 `select(0)`으로 되돌립니다. 그다음 `.tabs`에 `click`, `keydown`의 순서로 이벤트 리스너를 등록합니다.",
       "`tabs.forEach((tab, i) => …)`에서 둘째 매개변수 `i`는 탭의 번호입니다. `i`가 `index`와 같은지에 따라 속성의 값을 정합니다. 왼쪽으로 이동할 때는 번호가 -1이 되지 않도록 개수를 더한 뒤 나머지를 구합니다. 화살표 키를 눌러도 브라우저는 탭의 초점을 옮기지 않으므로 `focus()`를 직접 호출합니다.",
-      "탭에는 `tab.setAttribute(\"aria-selected\", i === index);`와 `tab.tabIndex = i === index ? 0 : -1;`을 실행합니다. `조건 ? a : b`는 조건이 참이면 `a`, 거짓이면 `b`입니다. 내용에는 `panel.hidden = i !== index;`를 실행합니다. 누른 탭은 `event.target.closest(\".tab\")`으로 찾고, 번호는 `tabs.indexOf(tab)`으로 구합니다. 이동할 번호는 오른쪽이 `(now + 1) % tabs.length`, 왼쪽이 `(now - 1 + tabs.length) % tabs.length`입니다. `Home`은 0, `End`는 `tabs.length - 1`입니다. 번호를 `next`에 저장했다면 `select(next);`와 `tabs[next].focus();`를 실행합니다.",
+      "탭에는 `tab.setAttribute(\"aria-selected\", i === index);`와 `tab.tabIndex = i === index ? 0 : -1;`을 실행합니다. `조건 ? a : b`는 조건이 참이면 `a`, 거짓이면 `b`입니다. 내용에는 `panel.hidden = i !== index;`를 실행합니다. 누른 탭은 `const tab = event.target.closest(\".tab\");`으로 찾고, 번호는 `tabs.indexOf(tab)`으로 구합니다. 탭이 아닌 부분을 누르면 `tab`은 `null`이므로 선택을 바꾸지 않습니다. 이동할 번호는 오른쪽이 `(now + 1) % tabs.length`, 왼쪽이 `(now - 1 + tabs.length) % tabs.length`입니다. `Home`은 0, `End`는 `tabs.length - 1`입니다. 번호를 `next`에 저장했다면 `select(next);`와 `tabs[next].focus();`를 실행합니다.",
     ],
     solution: js`
 const tabs = [...document.querySelectorAll(".tab")];

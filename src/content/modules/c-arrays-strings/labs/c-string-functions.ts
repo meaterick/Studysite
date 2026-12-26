@@ -187,7 +187,7 @@ TEST("크기가 많이 부족해도 배열 밖에 쓰지 않는다") {
     hints: [
       "반복할 때마다 저장할 내용을 먼저 정합니다. 첫 단어는 단어만, 둘째 단어부터는 쉼표와 단어를 함께 저장합니다. 저장을 시작할 위치는 `&out[used]`이고, 남은 크기는 `size - used`입니다.",
       "`snprintf`의 반환값이 남은 크기 이상이면 문자열이 잘린 것입니다. `used`에 더하기 **전에** 확인하고 바로 `false`를 반환합니다. 먼저 더하면 다음 반복에서 `size - used`가 매우 큰 수가 되어 배열 밖에 쓸 수 있습니다.",
-      "`i == 0 ? \"\" : \",\"`는 `i`가 0이면 빈 문자열, 아니면 쉼표가 되는 식입니다. 반복문 안에 `int need = snprintf(&out[used], size - used, \"%s%s\", i == 0 ? \"\" : \",\", words[i]);`를 작성합니다. 다음 줄에서 `if ((size_t)need >= size - used) { return false; }`로 잘렸는지 확인합니다. 잘리지 않았으면 `used += need;`를 실행합니다.",
+      "`i == 0 ? \"\" : \",\"`는 `i`가 0이면 빈 문자열, 아니면 쉼표가 되는 식입니다. 반복문 안에 `int need = snprintf(&out[used], size - used, \"%s%s\", i == 0 ? \"\" : \",\", words[i]);`를 작성합니다. 다음 줄에서 `if ((size_t)need >= size - used) { return false; }`로 잘렸는지 확인합니다. `(size_t)need`는 `need`를 `size`, `used`와 같은 자료형으로 변환한 값입니다. 잘리지 않았으면 `used += need;`를 실행합니다.",
     ],
     solution: c`
 #include <stdbool.h>

@@ -16,7 +16,7 @@ export default defineExercises([
 | 문서의 제목 | \`주말 도자기 교실 - 예제 공방\` |
 | 대표 주소 | \`https://class.example/pottery\` |
 | 공유 카드의 제목 | \`주말 도자기 교실\` |
-| 공유 카드의 그림 | 같은 서버의 \`/img/pottery.jpg\` 파일 |
+| 공유 카드의 그림 | 대표 주소와 같은 서버의 \`/img/pottery.jpg\` 파일 |
 | 탭의 아이콘 | \`/icon.svg\` |
 
 **규칙**
@@ -78,9 +78,9 @@ test("원래 있던 정보와 본문은 그대로다", () => {
 });
 `,
     hints: [
-      "먼저 정보마다 어떤 태그를 쓸지 정합니다. 설명과 공유 카드처럼 문자열로 된 정보는 `<meta>`로, 대표 주소와 아이콘처럼 다른 주소나 파일을 가리키는 정보는 `<link>`로 작성합니다. 언어는 `<html>`의 `lang` 속성에 지정합니다.",
+      "먼저 정보마다 어떤 태그를 쓸지 정합니다. 설명과 공유 카드처럼 문자열로 된 정보는 `<meta>`로, 대표 주소와 아이콘처럼 다른 주소나 파일을 가리키는 정보는 `<link>`로 작성합니다. 언어는 `<html>`의 `lang` 속성에 지정하며, 한국어를 나타내는 값은 `ko`입니다.",
       "`<meta>`에서 이름을 지정하는 속성이 서로 다릅니다. `description`은 `name`에, `og:`로 시작하는 이름은 `property`에 지정합니다. `og:image`에는 경로 앞에 서버의 주소 `https://class.example`까지 붙인 절대 주소를 지정합니다.",
-      "설명은 `<meta name=\"description\" content=\"토요일에 배우는 4주 과정\">`처럼 작성합니다. 나머지는 다음과 같습니다.\n\n- 카드의 그림: `<meta property=\"og:image\" content=\"https://class.example/img/pottery.jpg\">`\n- 대표 주소: `<link rel=\"canonical\" href=\"https://class.example/pottery\">`\n- 아이콘: `<link rel=\"icon\" href=\"/icon.svg\" type=\"image/svg+xml\">`",
+      "설명은 `<meta name=\"description\" content=\"토요일에 배우는 4주 과정\">`처럼 작성합니다. 카드의 그림, 대표 주소, 아이콘은 다음과 같습니다. 카드의 제목(`og:title`)과 주소(`og:url`)는 카드의 그림과 같은 형식으로 작성합니다.\n\n- 카드의 그림: `<meta property=\"og:image\" content=\"https://class.example/img/pottery.jpg\">`\n- 대표 주소: `<link rel=\"canonical\" href=\"https://class.example/pottery\">`\n- 아이콘: `<link rel=\"icon\" href=\"/icon.svg\" type=\"image/svg+xml\">`",
     ],
     solution: html`
 <!doctype html>
@@ -173,7 +173,7 @@ test("글꼴: 파일을 미리 받는다", () => {
 });
 `,
     hints: [
-      "파일마다 \"화면의 요소나 다른 파일의 함수를 사용하는가?\"를 먼저 확인합니다. 사용하면 `defer`를, 사용하지 않으면 `async`를 지정합니다.",
+      "파일마다 두 가지를 확인합니다. 하나는 화면의 요소나 다른 파일의 함수를 사용하는지이고, 다른 하나는 다른 파일이 그 파일의 함수를 사용하는지입니다. 하나라도 해당하면 `defer`를, 둘 다 해당하지 않으면 `async`를 지정합니다.",
       "`defer`를 지정한 스크립트는 작성한 순서대로 실행됩니다. 지금은 `cart.js`가 `format.js`보다 앞에 있으므로, 함수를 호출하는 파일이 함수를 만드는 파일보다 먼저 실행됩니다. 글꼴을 미리 받는 `<link>`에는 `as`와 `crossorigin`도 필요합니다.",
       "`<script defer src=\"/format.js\"></script>`를 `cart.js`보다 앞에 두고, `cart.js`에도 `defer`를 지정합니다. `visits.js`에는 `async`를 지정합니다. 글꼴은 다음과 같이 작성합니다.\n\n`<link rel=\"preload\" href=\"/fonts/body.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>`",
     ],

@@ -126,7 +126,7 @@ test("버튼이나 할 일이 아닌 곳을 눌러도 오류가 나지 않는다
     hints: [
       "먼저 `render()`만 완성합니다. 보여 줄 할 일과 남은 일의 수를 계산한 다음 목록, 남은 일의 수, 필터 버튼, 안내 문구를 차례로 그립니다. 시작 코드의 `filter: \"all\"`을 `\"done\"`으로 바꾸어 실행하면 이벤트 리스너 없이도 `render()`가 맞는지 확인할 수 있습니다. 이벤트 리스너는 그다음에 등록합니다.",
       "틀리기 쉬운 점은 세 가지입니다. 첫째, 남은 일의 수는 필터에 맞는 목록이 아니라 `state.todos` 전체에서 셉니다. 둘째, `#empty`의 `hidden`에는 매번 `true`나 `false`를 대입합니다. 표시하는 코드만 있으면 한 번 나타난 안내가 다시 숨겨지지 않습니다. 셋째, `li.dataset.id`는 문자열이므로 `Number(li.dataset.id)`로 바꾸어야 할 일의 `id`와 비교할 수 있습니다.",
-      "보여 줄 할 일은 필터가 `\"active\"`이면 `state.todos.filter((t) => !t.done)`입니다. `\"done\"`이면 `state.todos.filter((t) => t.done)`이고, `\"all\"`이면 `state.todos`입니다. 안내는 `document.querySelector(\"#empty\").hidden = shown.length > 0;`으로 숨기거나 표시합니다. 할 일을 누르면 `state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))`로 새 배열을 만듭니다. 이 코드는 누른 할 일만 복사해 `done`을 반대로 바꿉니다. 새 배열은 `setState({ todos: 새 배열 })`로 전달합니다.",
+      "보여 줄 할 일은 필터가 `\"active\"`이면 `state.todos.filter((t) => !t.done)`입니다. `\"done\"`이면 `state.todos.filter((t) => t.done)`이고, `\"all\"`이면 `state.todos`입니다. 이 배열을 `items`에 저장했다면, 안내는 `document.querySelector(\"#empty\").hidden = items.length > 0;`으로 숨기거나 표시합니다. 필터 버튼은 `document.querySelectorAll(\"#filters button\")`으로 모두 찾습니다. 버튼마다 `button.setAttribute(\"aria-pressed\", button.dataset.filter === state.filter)`를 호출합니다. 할 일을 누르면 `state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))`로 새 배열을 만듭니다. 이 코드는 누른 할 일만 복사해 `done`을 반대로 바꿉니다. 새 배열은 `setState({ todos: 새 배열 })`로 전달합니다.",
     ],
     solution: js`
 let state = {
@@ -200,10 +200,10 @@ render();
 
 1. 이름에 \`query\`가 들어 있는 상품만 남깁니다. \`query\`의 앞뒤 공백은 제거하고, 영문 대소문자는 구별하지 않습니다.
 2. \`sort\`가 \`"price"\`이면 가격이 낮은 것부터, \`"name"\`이면 가나다순으로 정렬합니다. 가나다순은 두 문자열의 순서를 비교하는 메서드 \`localeCompare\`로 정합니다.
-3. \`pageCount\`는 전체 쪽 수입니다. 상품이 없어도 1입니다.
+3. \`pageCount\`는 검색 결과를 세 개씩 나눈 전체 쪽 수입니다. 검색 결과가 없어도 1입니다.
 4. 반환하는 \`page\`는 전달받은 쪽 번호를 **1 이상 \`pageCount\` 이하로** 맞춘 값입니다. 3쪽을 보다가 검색 결과가 한 쪽으로 줄면 1이 됩니다.
 5. \`rows\`는 그 쪽에 표시할 상품의 배열입니다.
-6. \`message\`는 상품이 없으면 \`"결과가 없습니다"\`입니다. 있으면 \`"5개 중 4~5번째"\`처럼 전체 개수와 그 쪽에 있는 상품의 순서를 나타냅니다.
+6. \`message\`는 검색 결과가 없으면 \`"결과가 없습니다"\`입니다. 있으면 \`"5개 중 4~5번째"\`처럼 검색 결과의 전체 개수와 그 쪽에 있는 상품의 순서를 나타냅니다.
 7. 전달받은 상태와 \`products\` 배열은 바꾸지 않습니다.
 
 **예**: 시작 코드의 상품 다섯 개를 가격순으로 정렬하면 결과는 다음과 같습니다.
@@ -282,7 +282,7 @@ test("상태를 바꾸지 않는다", () => {
     hints: [
       "단계마다 결과를 변수에 저장하면서 순서대로 계산합니다. 순서는 검색어로 거르기, 정렬하기, 전체 쪽 수 구하기, 쪽 번호 맞추기, 그 쪽의 상품 추출하기, 안내 문구 만들기입니다. 쪽 수는 검색어로 거른 뒤의 상품 수로 구합니다. 한 단계를 작성할 때마다 `console.log`로 결과를 확인합니다.",
       "틀리기 쉬운 점은 세 가지입니다. 첫째, 쪽 수는 상품 수를 3으로 나누어 올림(`Math.ceil`)한 값이며, 상품이 없을 때도 1이어야 합니다. 둘째, 쪽 번호가 1보다 작은 경우와 `pageCount`보다 큰 경우를 모두 처리합니다. 셋째, `products.sort`는 원래 배열의 순서를 바꾸므로, 정렬한 새 배열을 반환하는 `toSorted`를 사용합니다.",
-      "검색어는 `query.trim().toLowerCase()`로 바꾸고, `p.name.toLowerCase().includes(word)`로 확인합니다. 거르고 정렬한 배열이 `found`이면 쪽 수는 `Math.max(1, Math.ceil(found.length / PAGE_SIZE))`입니다. `Math.max`는 큰 값을, `Math.min`은 작은 값을 반환하므로 쪽 번호는 `Math.min(Math.max(1, page), pageCount)`로 맞춥니다. 맞춘 번호를 `now`라 하면 그 쪽의 시작 위치 `start`는 `(now - 1) * PAGE_SIZE`입니다. 상품은 `found.slice(start, start + PAGE_SIZE)`로 추출합니다. 안내 문구에는 `start + 1`부터 `start + rows.length`까지 표시합니다.",
+      "검색어는 `query.trim().toLowerCase()`로 바꾸고, `p.name.toLowerCase().includes(word)`로 확인합니다. 정렬할 때는 `toSorted`에 비교 함수를 전달합니다. 가격순이면 `(a, b) => a.price - b.price`, 가나다순이면 `(a, b) => a.name.localeCompare(b.name)`입니다. 거르고 정렬한 배열이 `found`이면 쪽 수는 `Math.max(1, Math.ceil(found.length / PAGE_SIZE))`입니다. `Math.max`는 큰 값을, `Math.min`은 작은 값을 반환하므로 쪽 번호는 `Math.min(Math.max(1, page), pageCount)`로 맞춥니다. 맞춘 번호를 `now`라 하면 그 쪽의 시작 위치 `start`는 `(now - 1) * PAGE_SIZE`입니다. 상품은 `found.slice(start, start + PAGE_SIZE)`로 추출합니다. 안내 문구에는 `start + 1`부터 `start + rows.length`까지 표시합니다.",
     ],
     solution: js`
 const PAGE_SIZE = 3;

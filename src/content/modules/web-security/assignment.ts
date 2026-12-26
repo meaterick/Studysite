@@ -5,7 +5,7 @@ export default defineAssignment({
   kind: "module",
   title: "할 일 앱",
   summary: md`
-할 일 앱은 해야 할 일을 목록에 추가하고, 끝낸 일을 표시하고, 필요 없는 일을 삭제하는 프로그램입니다. 이 분야에서 배운 HTML, CSS, 상태와 이벤트, 안전한 출력을 함께 사용하여 만듭니다.
+할 일 앱은 해야 할 일을 목록에 추가하고, 끝낸 일을 표시하고, 필요 없는 일을 삭제하는 프로그램입니다. 지금까지 배운 HTML과 CSS, 상태와 이벤트, 입력한 텍스트를 안전하게 표시하는 방법을 함께 사용하여 만듭니다.
 
 파일은 다섯 개이며, 다음 순서로 완성합니다.
 
@@ -41,7 +41,7 @@ export default defineAssignment({
 3. \`추가\`를 감싼 \`<div>\`를 \`<button type="submit">\`으로 바꿉니다. 이 버튼을 누르면 폼이 제출됩니다.
 4. 입력 칸 \`#new-todo\`에 \`<label>\` 요소를 연결합니다. \`새 할 일\`처럼 무엇을 입력하는지 알리는 텍스트를 쓰고, 화면에 보이게 합니다.
 5. \`#filters\`에 \`role="group"\`과 \`aria-label="보기"\`를 추가합니다. 스크린 리더는 버튼 세 개를 \`보기\`라는 이름의 묶음으로 알립니다.
-6. \`#summary\`에 \`role="status"\`를 추가합니다. 텍스트가 바뀔 때마다 스크린 리더가 새 텍스트를 읽습니다.
+6. \`#summary\`에 \`role="status"\`를 추가합니다. \`#summary\`는 셋째 과제에서 전체 할 일의 수와 남은 수를 표시할 요소입니다. \`role="status"\`가 있으면 텍스트가 바뀔 때마다 스크린 리더가 새 텍스트를 읽습니다.
 
 **style.css에서 할 일**
 1. \`row\` 클래스가 있는 요소는 안의 요소를 한 줄에 8px 간격으로 놓습니다. 너비가 부족하면 다음 줄로 넘깁니다.
@@ -61,7 +61,7 @@ export default defineAssignment({
 [v] 모양을 볼 예시               [삭제]
 \`\`\`
 
-목록에 있는 \`모양을 볼 예시\`는 배치를 확인하기 위한 할 일입니다. 셋째 과제를 완료하면 이 예시는 사라지고 상태에 있는 할 일이 표시됩니다.
+첫 줄은 \`<h1>\`, 둘째 줄은 \`<label>\`의 텍스트이고, \`[v]\`는 선택된 체크박스입니다. 목록에 있는 \`모양을 볼 예시\`는 배치를 확인하기 위한 할 일입니다. 셋째 과제를 완료하면 이 예시는 사라지고 상태에 있는 할 일이 표시됩니다.
 `,
       cells: [
         {
@@ -130,7 +130,7 @@ input, button { font: inherit; }
       instructions: md`
 둘째 과제에서는 상태를 다루는 순수 함수 세 개를 \`state.js\`에 완성합니다. 세 함수는 화면의 요소를 찾거나 바꾸지 않고, 전달받은 값만으로 결과를 만듭니다.
 
-관련 레슨은 [[lesson:state-driven-render]], [[lesson:pure-functions-modules]]입니다.
+관련 레슨은 [[lesson:state-driven-render]], [[lesson:pure-functions-modules]], [[lesson:reducer-undo]]입니다.
 
 **상태의 형식**
 
@@ -145,7 +145,7 @@ input, button { font: inherit; }
 
 **함수 1. \`reducer(state, action)\`**
 
-- 전달받는 값: \`state\`는 현재 상태이고, \`action\`은 무엇을 변경할지 나타내는 액션 객체입니다.
+- 전달받는 값: \`state\`는 현재 상태이고, \`action\`은 무슨 일이 일어났는지를 나타내는 액션 객체입니다.
 - 반환하는 값: 액션을 반영한 다음 상태입니다.
 
 규칙은 다음과 같습니다.
@@ -160,7 +160,7 @@ input, button { font: inherit; }
 | \`{ type: "removed", id }\` | \`id\`가 같은 할 일을 \`todos\`에서 제외합니다. |
 | \`{ type: "filterChanged", filter }\` | 상태의 \`filter\`를 액션의 \`filter\`로 바꿉니다. |
 | \`{ type: "loaded", todos }\` | 상태의 \`todos\` 전체를 액션의 \`todos\`로 바꿉니다. |
-| 그 밖의 \`type\` | 오류를 던집니다. 오류 메시지는 \`모르는 동작: \` 뒤에 \`type\`을 붙인 문자열입니다. |
+| 그 밖의 \`type\` | \`throw\`로 오류를 던집니다. 오류 메시지는 \`모르는 동작: \` 뒤에 \`type\`을 붙인 문자열입니다. |
 
 **함수 2. \`visibleTodos(state)\`**
 
@@ -225,7 +225,7 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
       title: "화면 표시와 이벤트 처리",
       tier: "core",
       instructions: md`
-셋째 과제에서는 \`app.js\`를 완성합니다. 상태를 화면에 표시하고, 사용자가 폼이나 버튼을 사용하면 상태를 변경합니다. \`state.js\`에서 만든 함수는 \`app.js\`에서 바로 호출할 수 있습니다.
+셋째 과제에서는 \`app.js\`를 완성합니다. 상태를 화면에 표시하고, 사용자가 폼이나 버튼을 사용하면 상태를 변경합니다. \`state.js\`에서 만든 함수는 \`import\` 없이 \`app.js\`에서 바로 호출할 수 있습니다.
 
 관련 레슨은 [[lesson:ui-components]], [[lesson:list-rendering-delegation]], [[lesson:xss-escaping]]입니다.
 
@@ -235,7 +235,7 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
 2. \`dispatch\`는 \`reducer\`로 다음 상태를 만들어 \`state\`에 저장하고 \`render()\`를 호출합니다.
 3. \`render()\`는 \`state\`를 읽어 화면을 바꿉니다.
 
-\`dispatch\`는 시작 코드에 완성되어 있습니다. 상태는 \`dispatch(action)\`으로만 변경합니다. 아래의 세 부분을 차례로 작성합니다.
+\`dispatch\`는 시작 코드에 완성되어 있습니다. 상태는 \`dispatch(action)\`으로만 변경합니다. 이 과제에서 액션을 전달한다는 말은 그 액션으로 \`dispatch\`를 호출한다는 뜻입니다. 아래의 세 부분을 차례로 작성합니다.
 
 **1. \`TodoItem(todo)\`: 할 일 하나를 표시하는 요소 만들기**
 
@@ -244,10 +244,10 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
 
 규칙은 다음과 같습니다.
 
-1. \`index.html\`의 예시와 같은 구조로 만듭니다. \`<li>\` 안에 \`<label>\`과 삭제 버튼이 있고, \`<label>\` 안에 체크 상자와 \`<span>\`이 있습니다.
+1. \`index.html\`의 예시와 같은 구조로 만듭니다. \`<li>\` 안에 \`<label>\`과 삭제 버튼이 있고, \`<label>\` 안에 체크박스와 \`<span>\`이 있습니다.
 2. \`<span>\`에는 \`todo.text\`를 **입력한 그대로** 표시합니다. 태그가 있어도 요소로 만들지 않고 문자로 표시합니다.
 3. 삭제 버튼의 \`aria-label\`은 \`장보기 삭제\`처럼 할 일의 텍스트 뒤에 \` 삭제\`를 붙인 문자열입니다.
-4. 끝낸 일이면 \`<li>\`에 \`done\` 클래스를 추가하고 체크 상자를 선택된 상태로 만듭니다.
+4. 끝낸 일이면 \`<li>\`에 \`done\` 클래스를 추가하고 체크박스를 선택된 상태로 만듭니다.
 
 **2. \`render()\`: 상태에 맞게 화면 바꾸기**
 
@@ -265,11 +265,11 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
 | 사용자의 조작 | 이벤트 | 처리할 일 |
 | --- | --- | --- |
 | 폼을 제출한다 | \`submit\` | 페이지가 새로 열리지 않게 기본 동작을 막고 \`added\` 액션을 전달합니다. 그다음 입력 칸을 비우고 초점을 입력 칸으로 옮깁니다. |
-| 체크 상자를 누른다 | \`change\` | \`toggled\` 액션을 전달합니다. |
+| 체크박스를 누른다 | \`change\` | \`toggled\` 액션을 전달합니다. |
 | 삭제 버튼을 누른다 | \`click\` | \`removed\` 액션을 전달하고 초점을 입력 칸으로 옮깁니다. |
 | 보기 버튼을 누른다 | \`click\` | 버튼의 \`data-filter\` 값을 담은 \`filterChanged\` 액션을 전달합니다. |
 
-새 할 일의 \`id\`는 \`added\` 액션을 만들 때 정합니다. 서로 겹치지 않으면 숫자와 문자열 가운데 어느 것이든 됩니다.
+새 할 일의 \`id\`는 \`added\` 액션을 만들 때 정합니다. 서로 겹치지 않으면 숫자와 문자열 가운데 어느 것이든 됩니다. 예를 들어 값이 1인 변수를 만들어 \`id\`로 사용하고, 할 일을 추가할 때마다 1씩 늘립니다.
 
 **조작과 결과의 예**
 
@@ -277,7 +277,7 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
 | --- | --- | --- | --- |
 | 1 | \`장보기\`를 입력하고 Enter 키를 누른다 | 장보기 | 전체 1개 가운데 1개 남았습니다. |
 | 2 | \`운동하기\`를 입력하고 추가 버튼을 누른다 | 장보기, 운동하기 | 전체 2개 가운데 2개 남았습니다. |
-| 3 | 운동하기의 체크 상자를 누른다 | 장보기, 운동하기(취소선) | 전체 2개 가운데 1개 남았습니다. |
+| 3 | 운동하기의 체크박스를 누른다 | 장보기, 운동하기(취소선) | 전체 2개 가운데 1개 남았습니다. |
 | 4 | 남은 것 버튼을 누른다 | 장보기 | 전체 2개 가운데 1개 남았습니다. |
 | 5 | 장보기의 삭제 버튼을 누른다 | 없음(\`#empty\`가 보임) | 모두 끝냈습니다. |
 `,
@@ -289,7 +289,7 @@ console.log(reducer(initialState, { type: "added", id: 1, text: " 장보기 " })
           lang: "javascript",
           starter: js`
 let state = initialState;
-const listeners = [];                       // 상태가 바뀔 때마다 호출할 함수의 배열(저장 과제에서 사용합니다)
+const listeners = [];                       // 상태가 바뀔 때마다 호출할 함수의 배열(넷째 과제에서 사용합니다)
 
 function dispatch(action) {
   state = reducer(state, action);
@@ -299,7 +299,7 @@ function dispatch(action) {
 
 function TodoItem(todo) {
   const li = document.createElement("li");
-  // TODO: 체크 상자, 할 일의 텍스트, 삭제 버튼을 만들어 li에 추가합니다.
+  // TODO: 체크박스, 할 일의 텍스트, 삭제 버튼을 만들어 li에 추가합니다.
   return li;
 }
 
@@ -325,7 +325,7 @@ render();
 
 **저장하는 형식**
 
-키는 \`web-todo-app\`이고 시작 코드의 \`STORAGE_KEY\`에 들어 있습니다. 값은 다음과 같은 JSON 문자열입니다. \`version\`은 저장 형식의 번호이며 항상 1입니다. 보기(\`filter\`)는 저장하지 않습니다.
+키는 \`web-todo-app\`이고 시작 코드의 \`STORAGE_KEY\`에 들어 있습니다. 값은 다음과 같은 JSON 문자열입니다. \`version\`은 저장 형식의 번호이며 이 과제에서는 항상 1입니다. 나중에 형식을 바꾸면 번호를 올려 이전 형식의 데이터와 구별합니다. 보기(\`filter\`)는 저장하지 않습니다.
 
 \`\`\`text
 {"version":1,"todos":[{"id":1,"text":"장보기","done":false}]}
@@ -343,9 +343,9 @@ render();
 
 규칙은 다음과 같습니다.
 
-1. 저장된 값이 없거나 JSON으로 변환할 수 없으면 빈 배열을 반환합니다.
+1. 저장된 값이 없거나 올바른 JSON이 아니면 빈 배열을 반환합니다.
 2. \`version\`이 1이 아니거나 \`todos\`가 배열이 아니면 빈 배열을 반환합니다.
-3. \`todos\`의 원소 가운데 형식이 맞지 않는 것은 제외합니다. \`id\`가 없거나, \`text\`가 문자열이 아니거나, \`done\`이 \`true\`나 \`false\`가 아닌 원소입니다.
+3. \`todos\`의 원소 가운데 형식이 맞지 않는 것은 제외합니다. 제외할 원소는 \`null\`이거나, \`id\`가 없거나, \`text\`가 문자열이 아니거나, \`done\`이 \`true\`나 \`false\`가 아닌 것입니다.
 
 | 저장된 값 | \`load()\`의 결과 |
 | --- | --- |
@@ -362,7 +362,7 @@ render();
 
 **\`id\`가 겹치지 않는지 확인하기**
 
-새로고침하면 \`app.js\`의 변수는 초깃값으로 돌아갑니다. \`id\`를 1부터 차례로 정했다면 새 할 일의 \`id\`가 저장된 할 일의 \`id\`와 같아질 수 있습니다. 이때만 \`app.js\`에서 \`id\`를 정하는 코드를 고칩니다. 그 밖의 \`app.js\` 코드는 고치지 않습니다.
+새로고침하면 \`app.js\`의 변수는 초깃값으로 돌아갑니다. \`id\`를 1부터 차례로 정했다면 새 할 일의 \`id\`가 저장된 할 일의 \`id\`와 같아질 수 있습니다. 그러면 체크박스 하나를 눌러도 \`id\`가 같은 할 일이 모두 바뀝니다. 이 경우에만 \`app.js\`에서 \`id\`를 정하는 코드를 고칩니다. 그 밖의 \`app.js\` 코드는 고치지 않습니다.
 `,
       cells: [
         {
@@ -388,7 +388,7 @@ function save({ todos }) {
         {
           kind: "text",
           id: "storage-answer",
-          prompt: "완성한 앱의 설계를 다음 세 가지로 나누어 설명해 주십시오. 자신이 작성한 코드의 함수나 변수의 이름을 사용하여 구체적으로 작성합니다.\n\n(1) 상태에 저장하지 않고 상태에서 계산하여 표시한 값 두 가지와, 그 값을 상태에 저장하지 않은 이유를 설명합니다.\n\n(2) 할 일에 `<img src=x onerror=…>`를 입력해도 `onerror`의 코드가 실행되지 않는 이유를 설명합니다. 자신의 코드에서 어느 줄이 실행을 막는지 밝힙니다.\n\n(3) 키보드로 체크 상자를 누르면 화면을 다시 표시하면서 초점이 사라질 수 있습니다. 초점이 사라지는 이유와 고치는 방법을 설명합니다.",
+          prompt: "완성한 앱의 설계를 다음 세 가지로 나누어 설명해 주십시오. 자신이 작성한 코드의 함수나 변수의 이름을 사용하여 구체적으로 작성합니다.\n\n(1) 상태에 저장하지 않고 상태에서 계산하여 표시한 값 두 가지와, 그 값을 상태에 저장하지 않은 이유를 설명합니다.\n\n(2) 할 일에 `<img src=x onerror=…>`를 입력해도 `onerror`의 코드가 실행되지 않는 이유를 설명합니다. 자신의 코드에서 어느 줄이 실행을 막는지 밝힙니다.\n\n(3) 키보드로 체크박스를 누르면 화면을 다시 표시하면서 초점이 사라질 수 있습니다. 초점이 사라지는 이유와 고치는 방법을 설명합니다.",
           minChars: 250,
           template: "1. 상태에서 계산하여 표시한 값 두 가지와 이유:\n\n2. 태그가 실행되지 않는 이유와 실행을 막는 줄:\n\n3. 초점이 사라지는 이유와 고치는 방법:",
         },
@@ -409,7 +409,7 @@ function save({ todos }) {
       taskId: "markup",
       title: "제목, 폼, 입력 칸의 label, 역할",
       code: js`
-equal($$("h1").map(text), ["할 일"], "h1의 글입니다.");
+equal($$("h1").map(text), ["할 일"], "h1의 텍스트입니다.");
 equal($("#add-form").tagName, "FORM", "#add-form의 요소입니다.");
 equal($("#add-form button").type, "submit", "추가 버튼의 type입니다.");
 equal($$("#add-form button").map(text), ["추가"]);
@@ -418,7 +418,7 @@ ok(label && text(label) !== "" && visible(label), "입력 칸에 연결된, 화�
 equal([$("#filters").getAttribute("role"), $("#filters").getAttribute("aria-label")], ["group", "보기"], "#filters의 [role, aria-label]입니다.");
 equal($("#summary").getAttribute("role"), "status", "#summary의 role입니다.");
 `,
-      hint: "`<label for=\"new-todo\">`처럼 `for`에 입력 칸의 `id`를 지정하면 `<label>`과 입력 칸이 연결됩니다. 점검 결과에 나오는 '이름표'는 이 `<label>`을 뜻합니다. 요소를 바꿀 때는 여는 태그와 닫는 태그를 함께 바꿉니다.",
+      hint: "`<label for=\"new-todo\">`처럼 `for`에 입력 칸의 `id`를 지정하면 `<label>`과 입력 칸이 연결됩니다. 자동 테스트의 결과에 나오는 '레이블'은 이 `<label>`을 뜻합니다. 요소를 바꿀 때는 여는 태그와 닫는 태그를 함께 바꿉니다.",
     },
     {
       id: "t-style",
@@ -446,19 +446,19 @@ ok(css("#todos li.done span", "text-decoration-line").includes("line-through"), 
     {
       id: "t-reducer",
       taskId: "state",
-      title: "reducer: 추가, 끝냄 변경, 삭제, 보기 변경, 전체 바꾸기",
+      title: "reducer: 추가, done 변경, 삭제, 보기 변경, 전체 바꾸기",
       code: js`
 const freeze = (s) => Object.freeze({ ...s, todos: Object.freeze(s.todos.map(Object.freeze)) });
 const s = freeze({ todos: [{ id: 1, text: "장보기", done: false }, { id: 2, text: "운동하기", done: true }], filter: "all" });
 equal(reducer(s, { type: "added", id: 3, text: "  책 읽기 " }).todos.at(-1), { id: 3, text: "책 읽기", done: false });
-ok(reducer(s, { type: "added", id: 3, text: "   " }) === s, "빈 글을 추가하면 받은 상태를 그대로 돌려주어야 합니다.");
+ok(reducer(s, { type: "added", id: 3, text: "   " }) === s, "공백만 있는 텍스트를 추가하면 전달받은 상태를 그대로 반환해야 합니다.");
 equal(reducer(s, { type: "toggled", id: 2 }).todos.map((t) => t.done), [false, false], "2번을 바꾼 뒤의 done입니다.");
 equal(reducer(s, { type: "removed", id: 1 }).todos.map((t) => t.id), [2]);
 equal(reducer(s, { type: "filterChanged", filter: "done" }), { todos: s.todos, filter: "done" });
 equal(reducer({ ...s, filter: "active" }, { type: "loaded", todos: [] }), { todos: [], filter: "active" }, "loaded는 보기를 바꾸지 않습니다.");
 throws(() => reducer(s, { type: "add" }), "모르는 동작: add");
 `,
-      hint: "이 점검은 수정할 수 없게 만든 상태를 전달합니다. `push`나 `todo.done = …`으로 전달받은 값을 직접 수정하면 오류가 나거나 값이 바뀌지 않습니다. `{ ...state, todos: 새 배열 }`로 새 상태를 만듭니다. 새 배열을 만들 때 추가는 `[...state.todos, 새 할 일]`, 끝냄 변경은 `map`, 삭제는 `filter`를 사용할 수 있습니다.",
+      hint: "이 테스트는 수정할 수 없게 만든 상태를 전달합니다. `push`나 `todo.done = …`으로 전달받은 값을 직접 수정하면 오류가 나거나 값이 바뀌지 않습니다. `{ ...state, todos: 새 배열 }`로 새 상태를 만듭니다. 새 배열을 만들 때 추가는 `[...state.todos, 새 할 일]`, `done` 변경은 `map`, 삭제는 `filter`를 사용할 수 있습니다.",
     },
     {
       id: "t-derive",
@@ -484,14 +484,14 @@ ok(visible("#empty"), "할 일이 없을 때 안내가 보이지 않습니다.")
 await type("#new-todo", "장보기");
 await press("#new-todo", "Enter");
 ok(!left(), "폼을 제출할 때 페이지가 새로 열립니다.");
-equal([$("#new-todo").value, document.activeElement === $("#new-todo")], ["", true], "추가한 뒤 [입력 칸의 글, 초점이 입력 칸에 있는가]입니다.");
+equal([$("#new-todo").value, document.activeElement === $("#new-todo")], ["", true], "추가한 뒤 [입력 칸의 값, 초점이 입력 칸에 있는가]입니다.");
 await type("#new-todo", "   ");
 await submit("#add-form");
 await type("#new-todo", "운동하기");
 await click("#add-form button");
 equal($$("#todos li span").map(text), ["장보기", "운동하기"]);
 equal(text("#summary"), "전체 2개 가운데 2개 남았습니다.");
-ok(!visible("#empty"), "할 일이 있는데 빈 안내가 보입니다.");
+ok(!visible("#empty"), "할 일이 있는데 할 일이 없다는 안내(#empty)가 보입니다.");
 `,
       hint: "폼의 `submit` 이벤트에 리스너를 등록하고, 리스너에서 `event.preventDefault()`를 가장 먼저 호출합니다. 호출하지 않으면 페이지가 새로 열려 상태가 사라집니다. `submit` 이벤트는 추가 버튼을 누를 때와 입력 칸에서 Enter 키를 누를 때 모두 발생합니다.",
     },
@@ -503,7 +503,7 @@ ok(!visible("#empty"), "할 일이 있는데 빈 안내가 보입니다.");
 for (const value of ["장보기", "운동하기", "책 읽기"]) { await type("#new-todo", value); await submit("#add-form"); }
 const shown = () => $$("#todos li").map((li) => [text(li.querySelector("span")), li.querySelector("input").checked, li.classList.contains("done")]);
 await click("#todos li:nth-child(2) input");
-equal(shown(), [["장보기", false, false], ["운동하기", true, true], ["책 읽기", false, false]], "운동하기를 끝낸 뒤 [글, 체크, done 클래스]입니다.");
+equal(shown(), [["장보기", false, false], ["운동하기", true, true], ["책 읽기", false, false]], "운동하기를 끝낸 일로 바꾼 뒤 [텍스트, 체크박스가 선택되었는가, done 클래스가 있는가]입니다.");
 equal(text("#summary"), "전체 3개 가운데 2개 남았습니다.");
 await click('#todos button[aria-label="장보기 삭제"]');
 equal(shown().map((x) => x[0]), ["운동하기", "책 읽기"], "장보기를 지운 뒤입니다.");
@@ -524,7 +524,7 @@ const pressed = () => $$("#filters button").map((b) => b.getAttribute("aria-pres
 const names = () => $$("#todos li span").map(text);
 equal(pressed(), ["true", "false", "false"], "처음의 aria-pressed입니다.");
 await click('[data-filter="active"]');
-equal([names(), pressed()], [["나", "다"], ["false", "true", "false"]], "남은 것을 볼 때 [글, aria-pressed]입니다.");
+equal([names(), pressed()], [["나", "다"], ["false", "true", "false"]], "남은 것을 볼 때 [텍스트, aria-pressed]입니다.");
 await click("#todos li:nth-child(1) input");
 equal(names(), ["다"], "남은 것을 보면서 하나를 끝내면 목록에서 빠져야 합니다.");
 await click('[data-filter="done"]');
@@ -532,7 +532,7 @@ equal(names(), ["가", "나"]);
 equal(text("#summary"), "전체 3개 가운데 1개 남았습니다.");
 await click("#todos li:nth-child(1) button");
 await click("#todos li:nth-child(1) button");
-ok(visible("#empty"), "끝낸 것을 모두 지웠을 때 빈 안내가 보이지 않습니다.");
+ok(visible("#empty"), "끝낸 것을 모두 삭제했을 때 할 일이 없다는 안내(#empty)가 보이지 않습니다.");
 `,
       hint: "`render`에서 `#filters`의 버튼마다 `button.dataset.filter === state.filter`인지 비교합니다. 비교한 결과를 `String()`으로 문자열로 변환하고, `button.setAttribute(\"aria-pressed\", 변환한 값)`으로 지정합니다.",
     },
@@ -545,8 +545,8 @@ const evil = '<img src=x onerror="window.hacked=1">"\'<b>굵게</b>&amp;';
 await type("#new-todo", evil);
 await submit("#add-form");
 await wait(120);
-equal(window.hacked, undefined, "할 일에 적은 코드가 실행되었습니다.");
-equal($("#todos li span").textContent, evil, "화면에 보이는 글입니다.");
+equal(window.hacked, undefined, "할 일에 입력한 코드가 실행되었습니다.");
+equal($("#todos li span").textContent, evil, "화면에 표시된 텍스트입니다.");
 equal($("#todos li button").getAttribute("aria-label"), evil + " 삭제", "삭제 버튼의 이름입니다.");
 equal($$("#todos img, #todos b").length, 0);
 `,
@@ -560,9 +560,9 @@ equal($$("#todos img, #todos b").length, 0);
 dispatch({ type: "loaded", todos: [{ id: 7, text: "불러온 일", done: true }, { id: 9, text: "남은 일", done: false }] });
 equal($$("#todos li").map((li) => [text(li.querySelector("span")), li.querySelector("input").checked]), [["불러온 일", true], ["남은 일", false]], "dispatch로 상태를 바꾼 뒤의 화면입니다.");
 await click("#todos li:nth-child(1) input");
-equal(state.todos, [{ id: 7, text: "불러온 일", done: false }, { id: 9, text: "남은 일", done: false }], "체크 상자를 누른 뒤의 상태입니다.");
+equal(state.todos, [{ id: 7, text: "불러온 일", done: false }, { id: 9, text: "남은 일", done: false }], "체크박스를 누른 뒤의 상태입니다.");
 dispatch({ type: "loaded", todos: [] });
-equal([$$("#todos li").length, text("#summary"), visible("#empty")], [0, "", true], "빈 상태의 [줄의 수, 요약, 빈 안내]입니다.");
+equal([$$("#todos li").length, text("#summary"), visible("#empty")], [0, "", true], "할 일이 없을 때 [li의 수, 요약, #empty가 보이는가]입니다.");
 `,
       hint: "이벤트 리스너에서 목록이나 요약을 직접 바꾸지 말고 `dispatch`를 호출합니다. `dispatch`가 상태를 변경한 뒤 `render`를 호출하므로, 목록과 요약은 `render`에서만 바꿉니다.",
     },
@@ -576,10 +576,10 @@ await click("#todos li:nth-child(2) input");
 const saved = JSON.parse(storage.getItem("web-todo-app"));
 equal([saved?.version, saved?.todos?.map((t) => [t.text, t.done])], [1, [["장보기", false], ["운동하기", true]]], "저장한 [version, 할 일]입니다.");
 await reload();
-equal($$("#todos li").map((li) => [text(li.querySelector("span")), li.querySelector("input").checked]), [["장보기", false], ["운동하기", true]], "새로 고친 뒤의 화면입니다.");
+equal($$("#todos li").map((li) => [text(li.querySelector("span")), li.querySelector("input").checked]), [["장보기", false], ["운동하기", true]], "새로고침한 뒤의 화면입니다.");
 for (const value of ["가", "나", "다"]) { await type("#new-todo", value); await submit("#add-form"); }
 await click("#todos li:nth-child(5) input");
-equal($$("#todos li input").map((el) => el.checked), [false, true, false, false, true], "새로 고친 뒤 추가한 마지막 할 일만 끝낸 화면입니다. 다른 것도 바뀌었으면 id가 겹친 것입니다.");
+equal($$("#todos li input").map((el) => el.checked), [false, true, false, false, true], "새로고침한 뒤 할 일 세 개를 추가하고 마지막 체크박스를 누른 화면입니다. 다른 할 일도 바뀌었으면 id가 겹친 것입니다.");
 `,
       hint: "`listeners.push(save)`로 저장 함수를 추가하고, `dispatch({ type: \"loaded\", todos: load() })`로 저장된 할 일을 상태에 반영합니다. `id`가 겹치면 현재 있는 가장 큰 번호보다 1 큰 수로 정합니다. `crypto.randomUUID()`가 반환하는 문자열을 `id`로 사용해도 됩니다. 이 함수는 호출할 때마다 다른 문자열을 만듭니다.",
     },
@@ -591,14 +591,14 @@ equal($$("#todos li input").map((el) => el.checked), [false, true, false, false,
 const good = { id: 1, text: "남길 것", done: false };
 for (const value of ["{깨진 글", "null", "[]", '{"version":2,"todos":[]}', '{"version":1,"todos":"글"}']) {
   storage.setItem("web-todo-app", value);
-  equal(load(), [], "저장된 글이 " + value + "일 때 load()의 결과입니다.");
+  equal(load(), [], "저장된 문자열이 " + value + "일 때 load()의 결과입니다.");
 }
 storage.removeItem("web-todo-app");
 equal(load(), [], "저장된 것이 없을 때입니다.");
 storage.setItem("web-todo-app", JSON.stringify({ version: 1, todos: [good, null, { id: 2, text: 3, done: false }, { text: "id 없음", done: true }, { id: 4, text: "done 없음" }] }));
-equal(load().map((t) => t.text), ["남길 것"], "모양이 맞는 것만 남겨야 합니다.");
+equal(load().map((t) => t.text), ["남길 것"], "형식이 맞는 할 일만 남겨야 합니다.");
 await reload();
-equal($$("#todos li span").map(text), ["남길 것"], "새로 고친 뒤의 화면입니다.");
+equal($$("#todos li span").map(text), ["남길 것"], "새로고침한 뒤의 화면입니다.");
 `,
       hint: "`JSON.parse`는 JSON이 아닌 문자열을 전달받으면 오류를 던지므로 `try`와 `catch`로 처리합니다. `null`도 올바른 JSON이므로 변환한 결과가 `null`일 수 있습니다. `saved?.version`처럼 `?.`를 사용하면 `saved`가 `null`이어도 오류 없이 `undefined`가 됩니다. 배열의 원소도 `null`일 수 있으므로 `t?.id`로 확인합니다.",
     },
@@ -856,7 +856,7 @@ test("없는 id이면 부르지 않는다", async () => {
       hints: [
         "두 함수 모두 `items`에서 `id`가 같은 할 일을 찾고, 없으면 끝냅니다. 있으면 목록을 변경한 뒤 `api`의 함수를 호출합니다. 실패했을 때 변경하기 전의 목록 전체를 다시 대입하면 기다리는 동안 이루어진 다른 변경까지 사라집니다. 현재 목록에서 실패한 할 일 하나만 되돌립니다.",
         "되돌릴 때 필요한 값을 목록을 변경하기 전에 저장합니다. `toggle`은 원래의 `done`을, `remove`는 삭제할 객체와 그 인덱스를 저장합니다. `await`로 `api`의 함수를 기다리는 코드는 `try` 안에 작성합니다. Promise가 거부되면 `catch`의 코드가 실행되므로, 그 안에서 변경을 되돌리고 `onError`를 호출합니다.",
-        "`toggle`을 되돌리는 코드는 `items = items.map((t) => (t.id === id ? { ...t, done: before } : t));`입니다. `before`는 원래의 `done`입니다. 삭제된 할 일은 현재 배열에 없으므로 `map`을 실행해도 다시 추가되지 않습니다. `remove`를 되돌리는 코드는 `items = items.toSpliced(index, 0, removed);`입니다. `toSpliced`는 원래 배열을 수정하지 않고, `index` 위치에 `removed`를 추가한 새 배열을 반환합니다.",
+        "`toggle`을 되돌리는 코드는 `items = items.map((t) => (t.id === id ? { ...t, done: before } : t));`입니다. `before`는 원래의 `done`입니다. 삭제된 할 일은 현재 배열에 없으므로 `map`을 실행해도 다시 추가되지 않습니다. `remove`를 되돌리는 코드는 `items = items.toSpliced(index, 0, removed);`입니다. `toSpliced`는 원래 배열을 수정하지 않고, `index` 위치에 `removed`를 추가한 새 배열을 반환합니다. 둘째 인자 0은 제거할 원소의 수입니다.",
       ],
       solution: js`
 function createTodoStore(todos, api, onError) {
@@ -900,7 +900,7 @@ console.log(store.list());
   ],
   gradingNotes: md`
 - 자동 테스트가 확인하지 않는 것: 초점이 있는 요소의 테두리가 보이는지, 텍스트와 배경의 대비, 코드의 이름과 함수를 나눈 방법.
-- 키보드만으로 추가(Tab, Enter), 끝낸 일로 표시(Space), 삭제(Enter)를 해 봅니다. 체크 상자를 누른 뒤 초점이 사라지는 것은 감점하지 않되, 설계 설명의 3번에서 이유를 알고 있는지 봅니다.
+- 키보드만으로 추가(Tab, Enter), 끝낸 일로 표시(Space), 삭제(Enter)를 해 봅니다. 체크박스를 누른 뒤 초점이 사라지는 것은 감점하지 않되, 설계 설명의 3번에서 이유를 알고 있는지 봅니다.
 - 설계 설명 1번의 예: 남은 수, 보기에 맞는 목록, \`#empty\`의 표시 여부. 상태에 함께 저장하면 두 값이 서로 달라질 수 있다는 이유가 있어야 합니다.
 - 설계 설명 2번은 \`textContent\`와 \`setAttribute\`를 사용한 줄을 밝혀야 합니다. "태그를 지웠다"는 답은 틀린 이해입니다.
 - 설계 설명 3번은 요소를 새로 만들어 바꾸는 것이 원인이라는 설명과, 화면을 표시한 뒤 초점을 되돌리거나 key로 같은 요소를 다시 사용하는 방법 가운데 하나가 있으면 됩니다.

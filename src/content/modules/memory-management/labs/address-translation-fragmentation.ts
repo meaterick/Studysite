@@ -195,7 +195,7 @@ typedef struct {
     uint32_t used;                     // 사용 중이면 1, 비어 있으면 0
 } block_t;
 
-_Alignas(8) static uint8_t pool[128];
+_Alignas(8) static uint8_t pool[128];  // 시작 주소가 8의 배수인 128바이트 배열
 
 void pool_init(void) {
     *(block_t *)pool = (block_t){.size = sizeof pool - sizeof(block_t), .used = 0};

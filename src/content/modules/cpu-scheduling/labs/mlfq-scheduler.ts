@@ -25,7 +25,7 @@ export default defineExercises([
 | \`used[name]\` | 작업이 현재 큐에서 사용한 시간의 합 |
 | \`queues[level]\` | 번호가 \`level\`인 큐 |
 
-큐는 \`deque\`로 만듭니다. \`deque\`는 양 끝에서 값을 추가하거나 제거할 수 있는 파이썬의 자료 구조입니다. 큐 \`q\`에 다음 기능을 사용합니다.
+큐는 \`deque\`로 만듭니다. \`deque\`는 양 끝에서 값을 추가하거나 제거할 수 있는 Python의 자료 구조입니다. 큐 \`q\`에 다음 기능을 사용합니다.
 
 - \`q.append(x)\`: \`x\`를 맨 뒤에 추가합니다.
 - \`q.popleft()\`: 맨 앞의 값을 제거하고 반환합니다.
@@ -107,9 +107,9 @@ def _():
     assert ran(mlfq(jobs, boost=20), "L", 100) == 10, f"결과: {ran(mlfq(jobs, boost=20), 'L', 100)}초"
 `,
     hints: [
-      "규칙 4부터 작성합니다. 작업이 완료된 경우를 처리하는 `if`가 이미 있으므로, 그 아래에 `elif`를 추가해 할당 시간을 모두 사용한 경우를 처리합니다. 이때 할 일은 세 가지입니다. 현재 큐에서 제거하고, `used[name]`을 0으로 바꾸고, 다음 큐의 맨 뒤에 추가합니다.",
-      "맨 아래 큐에는 다음 큐가 없습니다. 큐 번호가 맨 아래 큐의 번호를 넘지 않도록 `min(level + 1, len(quanta) - 1)`로 구합니다. 규칙 5에서는 시각 0에 올리지 않도록 `t > 0`도 확인합니다. `used`는 옮긴 작업뿐 아니라 큐 0에 있던 작업의 값도 0으로 바꿔야 합니다.",
-      "규칙 4는 `elif used[name] == quanta[level]:` 아래에 세 줄을 작성합니다. `queues[level].popleft()`, `used[name] = 0`, `queues[min(level + 1, len(quanta) - 1)].append(name)`입니다.\n\n규칙 5는 `if boost and t > 0 and t % boost == 0:` 아래에 작성합니다. `for q in queues[1:]:`로 반복하며 `queues[0].extend(q)`와 `q.clear()`를 실행합니다. 이어서 `for name in used:`로 반복하며 `used[name] = 0`을 실행합니다.",
+      "규칙 4부터 작성합니다. 작업이 완료된 경우를 처리하는 `if`가 이미 있으므로, 그 아래에 `elif`를 추가해 할당 시간을 모두 사용한 경우를 처리합니다. `elif`는 앞의 `if` 조건이 거짓일 때만 확인하는 조건입니다. 이때 할 일은 세 가지입니다. 현재 큐에서 제거하고, `used[name]`을 0으로 바꾸고, 다음 큐의 맨 뒤에 추가합니다.",
+      "맨 아래 큐에는 다음 큐가 없습니다. 큐 번호가 맨 아래 큐의 번호를 넘지 않도록 `min(level + 1, len(quanta) - 1)`로 구합니다. 규칙 5에서 `t`가 `boost`의 배수인지는 `t % boost == 0`으로 확인합니다. `%`는 나눗셈의 나머지를 구합니다. 시각 0에 올리지 않도록 `t > 0`도 확인합니다. `used`는 옮긴 작업뿐 아니라 큐 0에 있던 작업의 값도 0으로 바꿔야 합니다.",
+      "규칙 4는 `elif used[name] == quanta[level]:` 아래에 세 줄을 작성합니다. `queues[level].popleft()`, `used[name] = 0`, `queues[min(level + 1, len(quanta) - 1)].append(name)`입니다.\n\n규칙 5는 `if boost and t > 0 and t % boost == 0:` 아래에 작성합니다. `boost`가 `None`이면 이 조건은 거짓입니다. `queues[1:]`은 큐 1부터 맨 아래 큐까지입니다. `for q in queues[1:]:`로 반복하며 `queues[0].extend(q)`와 `q.clear()`를 실행합니다. 이어서 `for name in used:`로 반복하며 `used[name] = 0`을 실행합니다.",
     ],
     solution: py`
 from collections import deque

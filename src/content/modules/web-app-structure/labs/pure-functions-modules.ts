@@ -140,7 +140,7 @@ console.log(label({ text: "보고서", due: now + 3 * DAY, done: false }, now, "
     lang: "javascript",
     title: "상태를 관리하는 저장소 만들기",
     prompt: md`
-상태를 한곳에 저장하고, 상태가 바뀌면 등록된 함수를 호출하는 저장소(store)를 만드는 함수 \`createStore(initial)\`을 완성합니다. 상태가 바뀔 때 호출할 함수를 등록하는 것을 **구독(subscribe)**이라 합니다. 화면을 다시 그리는 함수를 구독해 두면 상태가 바뀔 때마다 화면도 바뀝니다.
+상태를 한곳에 저장하고, 상태가 바뀌면 등록된 함수를 호출하는 객체를 **저장소(store)**라 합니다. 본문에서 다룬 \`localStorage\`와는 다릅니다. 이 저장소를 만드는 함수 \`createStore(initial)\`을 완성합니다. 상태가 바뀔 때 호출할 함수를 등록하는 것을 **구독(subscribe)**이라 합니다. 화면을 다시 그리는 함수를 구독해 두면 상태가 바뀔 때마다 화면도 바뀝니다.
 
 **전달받는 값**: \`initial\`은 상태의 초깃값입니다. 수나 객체 등 어떤 값이든 전달할 수 있습니다.
 
@@ -238,9 +238,9 @@ test("저장소마다 상태가 따로 있다", () => {
 });
 `,
     hints: [
-      "먼저 구독한 함수를 저장할 배열이나 `Set`을 `state` 변수 아래에 만듭니다. `Set`은 같은 값을 한 번만 저장하는 자료 구조입니다. `createStore`를 호출할 때마다 새로 만들어지므로 저장소끼리 섞이지 않습니다. 그다음 `subscribe`, `update` 순서로 완성합니다.",
+      "먼저 구독한 함수를 저장할 배열이나 `Set`을 `state` 변수 아래에 만듭니다. `Set`은 같은 값을 한 번만 저장하는 자료 구조이며, `const listeners = new Set();`으로 만듭니다. `createStore`를 호출할 때마다 새로 만들어지므로 저장소끼리 섞이지 않습니다. 그다음 `subscribe`, `update` 순서로 완성합니다.",
       "배열을 반복하는 도중에 원소를 삭제하면 뒤의 원소가 한 자리씩 앞으로 이동해 다음 함수가 호출되지 않습니다. 함수를 호출하기 전에 `[...listeners]`로 복사본을 만들고 복사본을 반복합니다. 현재 상태와 같은지는 새 값을 저장하기 전에 비교합니다.",
-      "`update`는 `const next = fn(state);`로 새 값을 구하고, `if (next === state) return;`으로 같은 값이면 끝냅니다. 다르면 `state = next;`로 저장하고 `for (const listener of [...listeners]) listener(state);`로 호출합니다. `subscribe`는 `listeners.add(listener);`로 등록하고 `return () => listeners.delete(listener);`로 구독을 취소하는 함수를 반환합니다.",
+      "`update`는 `const next = fn(state);`로 새 값을 구하고, `if (next === state) return;`으로 같은 값이면 끝냅니다. 다르면 `state = next;`로 저장하고 `for (const listener of [...listeners]) listener(state);`로 호출합니다. `listeners`가 `Set`이면 `subscribe`는 `listeners.add(listener);`로 함수를 등록합니다. 그다음 `return () => listeners.delete(listener);`로 구독을 취소하는 함수를 반환합니다.",
     ],
     solution: js`
 function createStore(initial) {

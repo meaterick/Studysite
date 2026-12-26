@@ -19,7 +19,7 @@ export default defineExercises([
 | --- | --- |
 | 정수를 모두 읽었다. | \`LOAD_OK\` |
 | 파일을 열 수 없다. | \`LOAD_NO_FILE\` |
-| 개수를 읽을 수 없다. 개수가 1보다 작거나 1000보다 크다. 정수가 개수보다 적다. | \`LOAD_BAD_FORMAT\` |
+| 개수를 읽을 수 없거나, 개수가 1보다 작거나 1000보다 크거나, 정수가 개수보다 적다. | \`LOAD_BAD_FORMAT\` |
 | 메모리를 할당받지 못했다. | \`LOAD_NO_MEMORY\` |
 
 **규칙**
@@ -144,9 +144,9 @@ TEST("성공하든 실패하든 파일을 닫고, 실패하면 메모리를 해�
 }
 `,
     hints: [
-      "다음 순서로 작성합니다. ① `fopen`으로 파일을 엽니다. ② `fscanf`로 개수를 읽고 범위를 확인합니다. ③ `malloc`으로 배열을 할당받습니다. ④ 반복문으로 정수를 읽습니다. ⑤ `*out`에 저장합니다. ②~④에서 실패하면 함수 끝의 정리 코드로 이동합니다.\n\n반환할 값을 저장하는 변수 `result`를 `LOAD_BAD_FORMAT`으로 초기화해 두면, 메모리 할당에 실패했을 때와 성공했을 때만 `result`를 바꾸면 됩니다.",
+      "다음 순서로 작성합니다. ① `fopen`으로 파일을 엽니다. ② `fscanf`로 개수를 읽고 범위를 확인합니다. ③ `malloc`으로 배열을 할당받습니다. ④ 반복문으로 정수를 읽습니다. ⑤ `*out`에 저장합니다. ①에서 실패하면 정리할 대상이 없으므로 바로 `LOAD_NO_FILE`을 반환합니다. ②~④에서 실패하면 함수 끝의 정리 코드로 이동합니다.\n\n반환할 값을 저장하는 변수 `result`를 `LOAD_BAD_FORMAT`으로 초기화해 두면, 메모리 할당에 실패했을 때와 성공했을 때만 `result`를 바꾸면 됩니다.",
       "성공했을 때는 파일만 닫고 배열은 해제하지 않아야 합니다. 배열의 주소를 `out->data`에 저장한 뒤 지역 변수 `data`에 `NULL`을 대입합니다. 그러면 정리 코드의 `free(data)`는 아무 동작도 하지 않습니다. `data`는 처음부터 `NULL`로 초기화해 두어야 합니다.",
-      "개수는 `if (fscanf(in, \"%d\", &count) != 1 || count < 1 || count > 1000) goto done;`으로 확인합니다. 배열은 `data = malloc(count * sizeof(*data));`로 할당받고 `NULL`인지 확인합니다. 정수는 `if (fscanf(in, \"%d\", &data[i]) != 1) goto done;`을 반복해 읽습니다.\n\n모두 읽으면 `out->data = data;`와 `out->count = count;`를 실행합니다. 이어서 `data = NULL;`과 `result = LOAD_OK;`를 실행합니다. `done:` 다음에는 `free(data);`, `fclose(in);`, `return result;`를 작성합니다.",
+      "개수는 `if (fscanf(in, \"%d\", &count) != 1 || count < 1 || count > 1000) goto done;`으로 확인합니다. 배열은 `data = malloc(count * sizeof(*data));`로 할당받습니다. `data`가 `NULL`이면 `result = LOAD_NO_MEMORY;`와 `goto done;`을 실행합니다. 정수는 `if (fscanf(in, \"%d\", &data[i]) != 1) goto done;`을 반복해 읽습니다.\n\n모두 읽으면 `out->data = data;`와 `out->count = count;`를 실행합니다. 이어서 `data = NULL;`과 `result = LOAD_OK;`를 실행합니다. `done:` 다음에는 `free(data);`, `fclose(in);`, `return result;`를 작성합니다.",
     ],
     solution: c`
 #include <stdio.h>

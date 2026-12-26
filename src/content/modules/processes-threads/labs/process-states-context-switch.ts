@@ -84,9 +84,9 @@ def _():
     assert diagnose([(0, "실행"), (5, "종료")]) == "뚜렷하지 않음", "준비와 대기가 모두 0초이면 '뚜렷하지 않음'을 반환해야 합니다"
 `,
     hints: [
-      "`replay`부터 완성합니다. 사건을 하나씩 반복하면서 지금 상태와 사건을 묶은 키가 `MOVES`에 있는지 확인하고, 있으면 다음 상태를 `states`에 추가합니다. `time_in_states`는 본문의 코드처럼 이웃한 두 기록을 짝지어 시각 차이를 더합니다. `diagnose`는 `time_in_states(log)`의 결과에서 두 시간을 읽어 비교합니다.",
+      "`replay`부터 완성합니다. `for event in events:`로 사건을 하나씩 읽으면서 지금 상태와 사건을 묶은 키가 `MOVES`에 있는지 확인하고, 있으면 다음 상태를 `states`에 추가합니다. `time_in_states`는 본문의 코드처럼 이웃한 두 기록을 짝지어 시각 차이를 더합니다. `diagnose`는 `time_in_states(log)`의 결과에서 두 시간을 읽어 비교합니다.",
       "지금 상태는 항상 `states`의 마지막 항목인 `states[-1]`입니다. 이웃한 두 기록의 시각 차이는 뒤 기록이 아니라 앞 기록의 상태로 보낸 시간입니다. 딕셔너리에 없는 키를 `total[\"준비\"]`처럼 읽으면 오류가 발생하므로 `total.get(\"준비\", 0)`으로 읽습니다.",
-      "`replay`의 반복문에서는 `key = (states[-1], event)`를 만들고, `if key not in MOVES:` 아래에서 `raise ValueError(\"일어날 수 없는 전이입니다\")`를 실행합니다. 그다음 줄에서 `states.append(MOVES[key])`로 상태를 추가합니다. `time_in_states`의 반복문은 `for (start, state), (end, _) in zip(log, log[1:]):`입니다.",
+      "`replay`의 반복문에서는 먼저 `key = (states[-1], event)`를 만듭니다. `if key not in MOVES:` 아래에서는 `raise ValueError(\"일어날 수 없는 전이입니다\")`를 실행합니다. 그다음 줄에서 `states.append(MOVES[key])`로 상태를 추가합니다. `time_in_states`의 반복문은 `for (start, state), (end, _) in zip(log, log[1:]):`입니다. `diagnose`에서는 두 시간을 `if`, `elif`, `else`로 비교해 세 문자열 가운데 하나를 반환합니다.",
     ],
     solution: py`
 MOVES = {

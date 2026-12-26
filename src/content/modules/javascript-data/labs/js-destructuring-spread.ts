@@ -79,7 +79,7 @@ test("rotate: 원본을 바꾸지 않는다", () => {
     hints: [
       "먼저 `response.user`에서 `name`, `address`, `tags`만 변수에 대입합니다. 구조 분해의 기본값은 `undefined`일 때만 쓰이므로 `null`은 처리하지 못합니다. 대입한 값에 `??`를 써서 없거나 `null`인 경우를 처리합니다.",
       "안쪽의 값은 다음 문장에서 따로 읽습니다. `address ?? {}`에서 `city`를, `tags ?? []`에서 첫 태그와 나머지 태그를 대입합니다. `rotate`에서 빈 배열을 나누면 첫 원소가 `undefined`입니다. 결과가 `[undefined]`가 되지 않도록 빈 배열인지 먼저 확인합니다.",
-      "`const { name, address, tags } = response.user;`로 바깥쪽 값을 대입합니다. `const { city } = address ?? {};`로 지역을, `const [firstTag, ...others] = tags ?? [];`로 태그를 읽습니다. 반환할 객체에는 `name: name ?? \"이름 없음\"`처럼 빠진 값을 채우고, `moreTags`에는 `others.length`를 씁니다. `rotate`는 빈 배열이면 `[]`를 반환합니다. 아니면 `const [first, ...rest] = list;`로 나누고 `[...rest, first]`를 반환합니다.",
+      "`const { name, address, tags } = response.user;`로 바깥쪽 값을 대입합니다. `const { city } = address ?? {};`로 지역을, `const [firstTag, ...others] = tags ?? [];`로 태그를 읽습니다. 반환할 객체에는 `name: name ?? \"이름 없음\"`, `city: city ?? \"지역 없음\"`, `firstTag: firstTag ?? null`, `moreTags: others.length`를 씁니다. `rotate`는 빈 배열이면 `[]`를 반환합니다. 아니면 `const [first, ...rest] = list;`로 나누고 `[...rest, first]`를 반환합니다.",
     ],
     solution: js`
 function toCard(response) {
@@ -129,7 +129,7 @@ console.log(rotate([1, 2, 3]));
 
 1. \`patch\`에 있는 속성만 바꿉니다.
 2. \`notify\`는 안쪽 객체의 속성까지 합칩니다. \`patch\`에 \`notify\`가 없으면 그대로 둡니다.
-3. 값이 \`undefined\`인 속성은 \`patch\`에 없는 것으로 취급합니다.
+3. 값이 \`undefined\`인 속성은 \`patch\`에 없는 것으로 취급합니다. \`patch.notify\` 안의 속성도 같습니다.
 
 예: 위의 기본값에 \`{ notify: { sms: true } }\`를 적용하면 \`notify\`는 \`{ email: true, sms: true }\`가 됩니다.
 
@@ -201,7 +201,7 @@ test("omit: 전달한 이름의 속성을 모두 제외한다", () => {
     hints: [
       "`createSettings`부터 완성합니다. 본문의 `openDialog`처럼 매개변수를 구조 분해하고 속성마다 기본값을 정합니다. `updateSettings`는 `patch`에서 값이 `undefined`인 속성을 먼저 제외하고 전개 구문으로 합칩니다. `omit`도 조건에 맞는 속성만 남기는 작업이므로 같은 방법을 쓸 수 있습니다.",
       "안쪽 객체에도 기본값이 필요하므로 `notify: { email = true, sms = false } = {}`로 씁니다. 기본값 객체를 함수 밖에 두고 그대로 반환하면 여러 설정이 같은 객체를 참조합니다. 속성을 조건으로 남기려면 `Object.entries(object)`로 `[이름, 값]` 배열의 목록을 만들어 `filter`를 씁니다. `Object.fromEntries(목록)`은 그 목록을 다시 객체로 바꿉니다.",
-      "매개변수는 `{ theme = \"light\", size = 16, notify: { email = true, sms = false } = {} } = {}`입니다. `undefined`는 `const list = Object.entries(object ?? {});`로 목록을 만들어 제외합니다. `Object.fromEntries(list.filter(([key, value]) => value !== undefined))`가 그 결과입니다. `updateSettings`에서는 합친 `notify`를 맨 뒤에 씁니다. `omit`은 `filter`의 조건을 `!keys.includes(key)`로 바꿉니다.",
+      "`createSettings`의 매개변수는 `{ theme = \"light\", size = 16, notify: { email = true, sms = false } = {} } = {}`이고, 반환값은 `{ theme, size, notify: { email, sms } }`입니다.\n\n값이 `undefined`인 속성을 제외하는 함수를 따로 만듭니다. `const defined = (object) => Object.fromEntries(Object.entries(object ?? {}).filter(([key, value]) => value !== undefined));`입니다. `object ?? {}`는 `patch`에 `notify`가 없을 때 빈 객체를 대신 씁니다. `updateSettings`는 `{ ...settings, ...defined(patch), notify: { ...settings.notify, ...defined(patch.notify) } }`를 반환합니다.\n\n`omit`은 `Object.entries(object)`에서 `!keys.includes(key)`가 참인 속성만 `filter`로 남기고, `Object.fromEntries`로 다시 객체를 만듭니다.",
     ],
     solution: js`
 // keep(이름, 값)이 참인 속성만 남긴 새 객체를 만듭니다.

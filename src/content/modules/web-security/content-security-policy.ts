@@ -50,12 +50,12 @@ Content-Security-Policy:
 | --- | --- |
 | \`script-src\` | 스크립트 |
 | \`style-src\` | CSS |
-| \`img-src\` | 그림 |
+| \`img-src\` | 이미지 |
 | \`connect-src\` | \`fetch\`로 요청을 보낼 주소 |
 | \`frame-src\` | 이 페이지 안에 \`<iframe>\` 태그로 표시할 다른 페이지 |
 | \`object-src\` | \`<object>\` 태그로 불러오는 파일 |
 | \`default-src\` | 이름이 \`-src\`로 끝나는 지시어 가운데 정책에 없는 것 |
-| \`base-uri\` | 상대 주소의 기준을 바꾸는 \`<base>\` 태그의 주소 |
+| \`base-uri\` | 상대 주소(\`app.js\`처럼 앞부분을 생략한 주소)의 기준을 바꾸는 \`<base>\` 태그의 주소 |
 | \`frame-ancestors\` | 이 페이지를 \`<iframe>\`으로 표시할 수 있는 다른 사이트 |
 
 \`script-src\`가 정책에 있으면 스크립트에는 \`script-src\`만 적용하고 \`default-src\`는 적용하지 않는다. \`base-uri\`와 \`frame-ancestors\`는 \`default-src\`로 대신할 수 없으므로 필요하면 따로 지정한다.
@@ -78,7 +78,7 @@ Content-Security-Policy:
 
 운영자가 작성한 인라인 스크립트가 꼭 필요하면 다음 방법으로 그 스크립트만 허용한다.
 
-**nonce**(논스)는 서버가 응답마다 새로 만드는 무작위 값이다. 서버는 같은 값을 헤더와 \`<script>\` 태그에 넣고, 브라우저는 두 값이 같은 스크립트만 실행한다. 아래에서 첫째 스크립트는 실행되고 둘째 스크립트는 차단된다.
+**nonce**(논스)는 서버가 응답마다 새로 만드는 무작위 값이다. 서버는 같은 값을 헤더와 \`<script>\` 태그에 넣고, 브라우저는 두 값이 같은 스크립트만 실행한다. 아래에서 운영자가 작성한 첫째 스크립트는 실행되고, 공격자가 댓글로 넣은 둘째 스크립트는 차단된다.
 
 \`\`\`text
 Content-Security-Policy: script-src 'nonce-R4nd0m'
@@ -91,7 +91,7 @@ Content-Security-Policy: script-src 'nonce-R4nd0m'
 
 공격자는 댓글을 등록할 때 다음 응답의 nonce를 알 수 없으므로 태그에 맞는 값을 넣지 못한다. 응답마다 값을 바꾸지 않으면 공격자가 페이지를 열어 값을 확인한 뒤 사용할 수 있다.
 
-**해시(hash)**로 허용할 수도 있다. 해시는 내용을 정해진 방법으로 계산해 얻은 길이가 일정한 값이며, 내용이 조금만 달라도 값이 바뀐다. 스크립트 내용의 해시를 \`script-src 'sha256-…'\`처럼 지정하면 내용이 똑같은 스크립트만 실행된다. 내용이 바뀌지 않는 짧은 스크립트에 사용한다.
+**해시(hash)**로 허용할 수도 있다. 해시는 내용을 정해진 방법으로 계산해 얻은 길이가 일정한 값이며, 내용이 조금만 달라도 값이 바뀐다. 스크립트 내용의 해시를 \`script-src 'sha256-…'\`처럼 지정하면 내용이 똑같은 스크립트만 실행된다. \`sha256\`은 해시를 계산하는 방법의 이름이다. 내용이 바뀌지 않는 짧은 스크립트에 사용한다.
 
 \`'unsafe-inline'\`은 인라인 스크립트를 모두 허용하는 값이다. **공격자의 인라인 스크립트도 실행되므로 CSP의 효과가 거의 없어진다.** 다만 같은 지시어에 nonce가 있으면 브라우저는 \`'unsafe-inline'\`을 무시하고 nonce로 판정한다.
 
@@ -106,7 +106,7 @@ CSP 외에도 브라우저의 동작을 제한하는 응답 헤더가 있다. �
 | 헤더 | 브라우저의 동작 |
 | --- | --- |
 | \`Strict-Transport-Security: max-age=31536000\` | 지정한 시간(초 단위, 365일) 동안 이 사이트에 https로만 접속한다 |
-| \`X-Content-Type-Options: nosniff\` | 서버가 알린 파일 형식을 그대로 따른다. 그림으로 알린 파일을 스크립트로 실행하지 않는다 |
+| \`X-Content-Type-Options: nosniff\` | 서버가 알린 파일 형식을 그대로 따른다. 이미지로 알린 파일을 스크립트로 실행하지 않는다 |
 | \`Referrer-Policy: strict-origin-when-cross-origin\` | 다른 출처로 요청을 보낼 때 현재 주소의 출처만 알리고, 경로와 쿼리 문자열은 보내지 않는다 |
 | \`Permissions-Policy: camera=()\` | 이 페이지에서 카메라를 사용할 수 없게 한다 |
 
@@ -125,15 +125,15 @@ CSP의 \`frame-ancestors 'none'\`은 **클릭재킹(clickjacking)**을 막는다
 **라이브러리(library)**는 다른 프로그램에서 불러와 쓰도록 만들어 둔 코드이다. 다른 사이트의 라이브러리도 내 페이지에서 실행되면 내가 작성한 스크립트와 권한이 같다. 화면의 내용을 읽고 바꾸며, 로그인한 사용자의 쿠키로 요청을 보낼 수 있다. 그래서 다음을 지킨다.
 
 - 되도록 파일을 내 서버에 저장해 사용한다.
-- 다른 사이트의 주소를 사용하면 \`<script>\` 태그에 \`integrity="sha384-…"\`를 지정한다. 이 값은 파일 내용의 해시이다. 받은 파일의 해시가 이 값과 다르면 브라우저가 실행하지 않는다.
-- 설치한 패키지는 \`npm audit\` 명령으로 확인한다. 이미 알려진 보안 결함이 있는 패키지를 찾아 표시하는 명령이다.
+- 다른 사이트의 주소를 사용하면 \`<script>\` 태그에 \`integrity="sha384-…"\`를 지정한다. 이 값은 파일 내용의 해시이다. 받은 파일의 해시가 이 값과 다르면 브라우저가 실행하지 않는다. 브라우저가 다른 출처의 파일을 검사할 수 있도록 \`crossorigin="anonymous"\`도 함께 지정한다.
+- 라이브러리를 설치하는 프로그램인 npm을 사용하면 \`npm audit\` 명령으로 확인한다. 설치한 라이브러리 가운데 보안 결함이 이미 알려진 것을 찾아 표시하는 명령이다.
 `,
   exercises,
   predicts: [
     {
       key: "p1",
       lang: "javascript",
-      question: "CSP 정책의 문자열을 지시어별로 나누어 `rules` 객체에 저장하고, 지시어에 적용되는 값을 `sourcesFor`로 찾습니다. `Object.fromEntries`는 `[이름, 값]` 모양의 배열을 모아 객체로 만드는 함수입니다. `a ?? b`는 `a`가 `undefined`나 `null`이면 `b`를 사용하는 식입니다. 출력되는 두 줄을 입력하십시오.",
+      question: "CSP 정책의 문자열을 지시어별로 나누어 `rules` 객체에 저장하고, 지시어에 적용되는 값을 `sourcesFor`로 찾습니다. `const [name, ...sources]`는 배열의 첫 원소를 `name`에, 나머지 원소를 배열 `sources`에 저장합니다. `Object.fromEntries`는 `[이름, 값]` 모양의 배열을 모아 객체로 만드는 함수입니다. `a ?? b`는 `a`가 `undefined`나 `null`이면 `b`를 사용하는 식입니다. 출력되는 두 줄을 입력하십시오.",
       code: js`
 const policy = "default-src 'self'; img-src *; script-src 'self' https://cdn.example";
 const rules = Object.fromEntries(
@@ -206,7 +206,7 @@ console.log(sourcesFor("connect-src").join(" "));
         "`connect-src`가 없어 `default-src`가 적용되므로 차단된다.",
       ],
       answer: 3,
-      explanation: "`fetch`를 제한하는 지시어는 `connect-src`이다. 정책에 `connect-src`가 없으므로 `default-src`의 `'self'`가 적용되고, 다른 출처인 `https://api.example`은 차단된다. `img-src`는 그림에만 적용된다. 차단은 요청을 보내기 전에 이루어지므로 사전 요청도 보내지 않는다. 상대 서버가 CORS로 허용했더라도 결과는 같다.",
+      explanation: "`fetch`를 제한하는 지시어는 `connect-src`이다. 정책에 `connect-src`가 없으므로 `default-src`의 `'self'`가 적용되고, 다른 출처인 `https://api.example`은 차단된다. `img-src`는 이미지에만 적용된다. 차단은 요청을 보내기 전에 이루어지므로 사전 요청도 보내지 않는다. 상대 서버가 CORS로 허용했더라도 결과는 같다.",
     },
     {
       key: "c4",

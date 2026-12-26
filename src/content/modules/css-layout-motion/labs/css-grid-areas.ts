@@ -102,7 +102,7 @@ test("긴 주소: 페이지에 가로 스크롤을 만들지 않는다", async (
 `,
     hints: [
       "먼저 다섯 요소에 `grid-area`로 영역의 이름을 하나씩 지정합니다. 그다음 `.page`에 `grid-template-areas`를 두 번 작성합니다. 좁은 화면의 배치는 기본 규칙에, 넓은 화면의 배치는 `@media (min-width: 700px)` 안에 작성합니다.",
-      "`1fr`로 정한 열은 내용의 최소 너비보다 좁아지지 않으므로 긴 주소가 페이지를 넓힙니다. 좁은 화면에서 열을 지정하지 않아도 결과는 같습니다. 두 배치 모두 본문이 놓이는 열을 `minmax(0, 1fr)`로 지정하십시오.",
+      "`1fr`로 정한 열은 내용의 최소 너비보다 좁아지지 않으므로 긴 주소가 페이지를 넓힙니다. 좁은 화면의 배치에서 열을 지정하지 않아도 긴 주소 때문에 페이지가 넓어집니다. 두 배치 모두 본문이 놓이는 열을 `minmax(0, 1fr)`로 지정하십시오.",
       "다섯 요소의 이름을 차례로 `head`, `nav`, `main`, `side`, `foot`으로 정한 경우의 코드입니다.\n\n- 기본 규칙에는 `display: grid`, `gap: 16px`, `grid-template-columns: minmax(0, 1fr)`을 지정합니다.\n- 기본 영역은 `grid-template-areas: \"head\" \"nav\" \"main\" \"side\" \"foot\"`입니다.\n- 미디어 쿼리 안에서는 열을 `140px minmax(0, 1fr) 180px`로 바꿉니다.\n- 미디어 쿼리 안의 영역은 `\"head head head\" \"nav main side\" \"foot foot foot\"`입니다.",
     ],
     solution: css`

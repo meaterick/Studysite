@@ -165,7 +165,7 @@ int main(void) {
 | UndefinedBehaviorSanitizer | \`gcc -g -fsanitize=undefined main.c -o main\` | 정수 오버플로처럼 C 언어가 결과를 정하지 않은 연산 |
 | Valgrind | \`valgrind ./main\` | 메모리 오류. 느리지만 다시 컴파일하지 않아도 되고, 초기화하지 않은 값의 사용도 찾는다. |
 
-위의 두 도구는 표의 명령으로 컴파일한 다음 \`./main\`으로 실행해야 검사가 이루어진다. 검사하는 동안에는 실행이 느려지므로, 사용자에게 배포할 실행 파일은 테스트를 마친 뒤 \`-fsanitize=\` 없이 다시 컴파일한다.
+AddressSanitizer와 UndefinedBehaviorSanitizer는 표의 명령으로 컴파일한 다음 \`./main\`으로 실행해야 검사가 이루어진다. 검사하는 동안에는 실행이 느려지므로, 사용자에게 배포할 실행 파일은 테스트를 마친 뒤 \`-fsanitize=\` 없이 다시 컴파일한다.
 
 검사 도구는 **실제로 실행된 줄**의 오류만 찾는다. 앞의 \`average_below\`를 \`average_below(data, 3, 100)\`으로 호출하면 \`free(kept);\`까지 실행되어 누수 메시지가 나오지 않는다. 그래도 18번째 줄의 오류는 코드에 남아 있다. 해당하는 값이 없는 경우처럼 다른 실행 경로를 거치는 입력도 시험해야 한다.
 
@@ -260,7 +260,7 @@ int main(void) {
     },
     {
       key: "c4",
-      question: "AddressSanitizer를 켜고 프로그램을 한 번 실행했더니 오류 메시지가 나오지 않았다. 이 결과를 옳게 해석한 것은?",
+      question: "메모리 오류 검사 도구인 AddressSanitizer를 켜고 프로그램을 한 번 실행했더니 오류 메시지가 나오지 않았다. 이 결과를 옳게 해석한 것은?",
       choices: [
         "이번에 실행된 줄에서는 이 도구가 찾을 수 있는 오류가 없었다.",
         "프로그램 전체에 메모리 오류가 없다.",

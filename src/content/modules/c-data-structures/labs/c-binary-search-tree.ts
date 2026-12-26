@@ -150,8 +150,8 @@ TEST("max_key: 가장 큰 값") {
 `,
     hints: [
       "세 함수 모두 빈 트리인 경우(`root == NULL`)를 가장 먼저 처리합니다. 그다음 `contains`는 `key`와 `root->key`를 비교해 같으면 끝내고, 다르면 자식 한쪽에 같은 함수를 호출합니다. `height`는 두 자식에 모두 같은 함수를 호출합니다.",
-      "`height`에서는 두 결과 가운데 큰 값에 자신을 더하는 1을 빠뜨리기 쉽습니다. 가장 큰 값은 오른쪽 자식이 없을 때까지 오른쪽으로만 내려간 노드에 있습니다. 그 노드에 왼쪽 서브트리가 있어도 모두 더 작은 값이므로 확인하지 않습니다.",
-      "`contains`에서 빈 트리와 같은 값을 처리한 뒤 다음 줄로 끝냅니다. `조건 ? 값1 : 값2`는 조건이 참이면 값1, 거짓이면 값2입니다.\n\n`return contains(key < root->key ? root->left : root->right, key);`\n\n`height`는 두 높이를 먼저 구합니다.\n\n`int left = height(root->left), right = height(root->right);`\n\n`return (left > right ? left : right) + 1;`\n\n`max_key`는 `while (root->right != NULL)`을 반복하며 `root = root->right;`를 실행한 뒤 `*out = root->key;`를 실행합니다.",
+      "`height`는 두 결과 가운데 큰 값에 1을 더합니다. 이 1은 현재 노드 자신을 센 수입니다. 가장 큰 값은 오른쪽 자식이 없을 때까지 오른쪽으로만 내려간 노드에 있습니다. 그 노드에 왼쪽 서브트리가 있어도 모두 더 작은 값이므로 확인하지 않습니다.",
+      "`contains`는 빈 트리인 경우와 값이 같은 경우를 먼저 처리하고, 마지막에 다음 줄을 실행합니다. `조건 ? 값1 : 값2`는 조건이 참이면 값1, 거짓이면 값2입니다.\n\n`return contains(key < root->key ? root->left : root->right, key);`\n\n`height`는 두 높이를 먼저 구합니다.\n\n`int left = height(root->left), right = height(root->right);`\n\n`return (left > right ? left : right) + 1;`\n\n`max_key`는 `while (root->right != NULL)`의 본문에서 `root = root->right;`를 실행합니다. 반복이 끝나면 `*out = root->key;`를 실행하고 `true`를 반환합니다.",
     ],
     solution: c`
 #include <stdbool.h>

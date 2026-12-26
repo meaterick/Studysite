@@ -162,7 +162,7 @@ int main(void) {
 **원소를 읽고 저장하는 방법**
 
 - 원소는 반드시 \`at\` 함수로 사용합니다. \`at(m, r, c)\`는 행렬 \`m\`의 \`r\`행 \`c\`열 원소의 주소를 반환하므로, \`*at(m, r, c)\`로 값을 읽거나 저장합니다.
-- \`at\`은 캐시 라인을 16개까지 저장하는 캐시의 동작을 재현합니다. 원소의 캐시 라인이 캐시에 없으면 \`misses\`를 1 늘립니다.
+- \`at\`은 캐시 라인을 16개까지 저장하는 캐시의 동작을 재현합니다. 원소의 캐시 라인이 캐시에 없으면 \`misses\`를 1 늘리고, 가장 오래 사용하지 않은 캐시 라인을 새 캐시 라인으로 바꿉니다. 완성된 함수이므로 고치지 않습니다.
 
 **예**
 
@@ -193,8 +193,8 @@ static int *at(Matrix *m, int row, int col) {
     if (recent[i] != line) {
         misses++;
     }
-    memmove(recent + 1, recent, i * sizeof(recent[0]));
-    recent[0] = line;
+    memmove(recent + 1, recent, i * sizeof(recent[0]));    // 앞의 번호 i개를 한 위치씩 뒤로 옮긴다
+    recent[0] = line;    // 방금 사용한 번호를 맨 앞에 저장한다
     return p;
 }
 

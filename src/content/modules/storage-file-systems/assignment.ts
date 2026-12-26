@@ -27,13 +27,13 @@ export default defineAssignment({
 
 먼저 \`round_robin(jobs, q, switch=0)\`을 완성합니다. 이 함수는 각 작업이 CPU를 사용한 실행 구간을 구합니다.
 
-- **전달받는 값**: \`jobs\`는 \`{이름: (도착 시간, 실행 시간)}\` 딕셔너리입니다. \`q\`는 할당 시간이고, \`switch\`는 문맥 교환 한 번에 걸리는 시간입니다.
+- **전달받는 값**: \`jobs\`는 \`{이름: (도착 시간, 실행 시간)}\` 딕셔너리입니다. \`q\`는 할당 시간이고, \`switch\`는 문맥 교환 한 번에 걸리는 시간입니다. 호출할 때 \`switch\`를 생략하면 0을 사용합니다.
 - **반환하는 값**: \`(이름, 시작 시각, 끝 시각)\`을 실행한 순서대로 담은 리스트입니다.
 
 규칙은 다음과 같습니다.
 
 1. 현재 시각까지 도착한 작업을 도착한 순서대로 준비 큐 \`queue\`에 추가합니다.
-2. 준비 큐가 비어 있고 아직 도착하지 않은 작업이 있으면, 현재 시각을 다음 작업의 도착 시간으로 바꿉니다.
+2. 준비 큐가 비어 있고 아직 도착하지 않은 작업이 있으면, 현재 시각을 다음 작업의 도착 시간으로 바꾸고 1번을 다시 실행합니다.
 3. 준비 큐의 맨 앞 작업을 선택합니다. **바로 앞에 실행한 작업과 다른 작업**이면 현재 시각에 \`switch\`를 먼저 더합니다. 맨 처음 실행하는 작업에는 더하지 않습니다.
 4. 선택한 작업을 \`q\`와 남은 실행 시간 가운데 작은 값만큼 실행하고, 구간 하나를 결과에 추가합니다. 같은 작업이 연달아 실행되어도 구간을 합치지 않습니다.
 5. 구간이 끝나면 그 시각까지 도착한 작업을 준비 큐에 먼저 추가합니다. 방금 실행한 작업에 남은 실행 시간이 있으면 그 뒤에 추가합니다.
@@ -61,7 +61,7 @@ export default defineAssignment({
 
 1. 반환 시간은 작업의 마지막 구간이 끝난 시각에서 도착 시간을 뺀 값입니다.
 2. 응답 시간은 작업의 첫 구간이 시작된 시각에서 도착 시간을 뺀 값입니다.
-3. CPU 이용률은 모든 작업의 실행 시간을 더한 값을 마지막 구간의 끝 시각으로 나눈 값입니다. 테스트의 오류 문구에는 "CPU 사용률"로 표시됩니다.
+3. CPU 이용률은 모든 작업의 실행 시간을 더한 값을 마지막 구간의 끝 시각으로 나눈 값입니다.
 
 위의 예에서 반환 시간은 A가 14 - 0 = 14, B가 12 - 1 = 11, C가 7 - 2 = 5이므로 평균은 10입니다. 응답 시간은 A가 0, B가 3 - 1 = 2, C가 6 - 2 = 4이므로 평균은 2입니다. CPU 이용률은 $(5 + 3 + 1) \div 14$로 약 0.64입니다.
 `,
@@ -101,7 +101,7 @@ for q in (2, 5):
       instructions: md`
 여러 프로세스가 같은 물리 메모리의 프레임을 함께 사용하는 요구 페이징을 완성합니다. 필요한 내용은 [[lesson:demand-paging-faults]]와 [[lesson:page-replacement-thrashing]]에서 배웠습니다. 페이지에 처음 접근할 때 프레임을 할당하고, 빈 프레임이 없으면 LRU로 페이지를 교체합니다.
 
-\`Memory\`는 다음 값을 저장합니다. 모두 \`__init__\`에서 이미 만들어 두었습니다.
+\`Memory\`는 저장할 값과 그 값을 사용하는 함수를 함께 정의한 **클래스**(class)입니다. \`Memory(frames=2)\`처럼 호출하면 \`__init__\` 함수가 아래의 값을 만듭니다. 클래스 안의 함수에서는 \`self.free\`처럼 이름 앞에 \`self.\`을 붙여 이 값을 읽고 바꿉니다.
 
 | 이름 | 저장하는 값 |
 | --- | --- |
@@ -118,7 +118,7 @@ for q in (2, 5):
 - **전달받는 값**: \`pid\`는 프로세스의 이름이고 \`address\`는 그 프로세스의 가상 주소입니다. \`write\`는 쓰기 접근이면 \`True\`, 읽기 접근이면 \`False\`입니다.
 - **반환하는 값**: 물리 주소입니다. 프레임 번호에 페이지 크기를 곱하고 오프셋을 더해 구합니다.
 
-규칙은 다음과 같습니다.
+시작 코드의 \`divmod(address, self.page_size)\`는 주소를 페이지 크기로 나눈 몫과 나머지를 반환합니다. 몫이 페이지 번호이고 나머지가 오프셋입니다. 접근을 처리하는 규칙은 다음과 같습니다.
 
 1. \`(pid, 페이지 번호)\`가 \`self.table\`에 있으면 적중입니다. 저장된 프레임 번호를 사용합니다.
 2. 없으면 페이지 폴트이므로 \`self.faults\`를 1 늘립니다. \`self.free\`가 비어 있지 않으면 맨 앞의 프레임 번호를 꺼내 사용합니다.
@@ -196,7 +196,7 @@ for pid, address in [("A", 0), ("A", 4100), ("B", 0), ("A", 4100)]:
 1. \`text\`를 블록 크기로 나누어 저장할 때 필요한 블록 수를 구합니다.
 2. 필요한 블록 수가 빈 블록 수보다 많으면 \`OSError\` 예외를 발생시킵니다. 이때 **저장된 값을 아무것도 바꾸지 않습니다**.
 3. 번호가 작은 빈 블록부터 차례로 내용을 저장합니다.
-4. 처음 저장하는 이름이면 링크 수가 1인 inode를 새로 만들고, \`self.names\`에 이름과 inode 번호를 추가합니다.
+4. 처음 저장하는 이름이면 링크 수가 1인 inode를 새로 만들고, \`self.names\`에 이름과 inode 번호를 추가합니다. inode 번호는 \`self.next_inode\`의 값을 사용하고, 사용한 뒤 \`self.next_inode\`를 1 늘립니다.
 5. 이미 있는 이름이면 **같은 inode**의 크기와 블록 번호를 새 값으로 바꿉니다. 그다음 이전 블록을 \`None\`으로 바꾸어 비웁니다.
 
 \`read(name, offset=0, length=None)\`은 파일의 \`offset\` 위치부터 문자 \`length\`개를 읽어 문자열로 반환합니다. 위치는 0부터 셉니다.
@@ -204,7 +204,7 @@ for pid, address in [("A", 0), ("A", 4100), ("B", 0), ("A", 4100)]:
 1. \`length\`가 \`None\`이거나 읽을 범위가 파일의 끝을 넘으면 파일의 끝까지만 읽습니다.
 2. 읽을 범위가 포함된 블록만 읽고, 읽은 블록의 수를 \`self.reads\`에 더합니다.
 
-\`link(old, new)\`와 \`unlink(name)\`은 하드 링크를 만들고 이름을 지웁니다. 두 함수 모두 반환하는 값은 없습니다.
+\`link(old, new)\`는 하드 링크를 만들고, \`unlink(name)\`은 파일의 이름을 지웁니다. 두 함수 모두 반환하는 값은 없습니다.
 
 1. \`link\`는 이름 \`new\`가 \`old\`와 같은 inode를 가리키게 하고, 링크 수를 1 늘립니다.
 2. \`unlink\`는 이름 \`name\`을 지우고, 링크 수를 1 줄입니다.
@@ -264,7 +264,7 @@ print(disk.read("b.txt"), disk.inodes, "빈 블록", disk.free())
       title: "세 부분을 함께 실행하고 분석하기",
       tier: "supplement",
       instructions: md`
-앞에서 만든 \`round_robin\`, \`Memory\`, \`FileSystem\`을 함께 실행하는 함수 \`run_system(programs, q, frames)\`를 완성합니다. 이 과제에서 프로그램은 접근할 가상 주소를 순서대로 담은 리스트입니다. 주소 하나에 접근할 때 CPU 시간을 1만큼 사용하므로, 프로그램의 실행 시간은 주소의 개수와 같습니다.
+앞에서 만든 \`round_robin\`, \`Memory\`, \`FileSystem\`을 함께 실행하는 함수 \`run_system(programs, q, frames)\`를 완성합니다. 이 과제에서 프로그램은 접근할 가상 주소를 순서대로 담은 리스트입니다. 주소 하나에 접근할 때 CPU 시간을 1만큼 사용하고, 폴트를 처리하는 시간은 계산하지 않습니다. 따라서 프로그램의 실행 시간은 주소의 개수와 같습니다.
 
 - **전달받는 값**: \`programs\`는 \`{이름: (도착 시간, [주소, ...])}\` 딕셔너리입니다. \`q\`는 할당 시간이고 \`frames\`는 프레임 수입니다.
 - **반환하는 값**: 실행을 모두 마친 뒤의 \`(memory, files)\`입니다. \`memory\`는 \`Memory\`이고 \`files\`는 \`FileSystem\`입니다.
@@ -272,14 +272,14 @@ print(disk.read("b.txt"), disk.inodes, "빈 블록", disk.free())
 규칙은 다음과 같습니다.
 
 1. 프로그램마다 \`(도착 시간, 주소의 개수)\`를 구해 \`round_robin\`에 전달하고 실행 구간을 구합니다. 문맥 교환 비용은 0입니다.
-2. 구간마다 그 프로그램이 아직 접근하지 않은 주소부터 차례로 \`memory.access\`를 호출합니다. 호출하는 횟수는 구간의 끝 시각에서 시작 시각을 뺀 값입니다.
+2. 구간마다 그 프로그램이 아직 접근하지 않은 주소부터 차례로 \`memory.access(이름, 주소)\`를 호출합니다. 호출하는 횟수는 구간의 끝 시각에서 시작 시각을 뺀 값입니다.
 3. 구간에서 발생한 폴트 수를 프로그램별로 더합니다.
-4. 모든 주소에 접근한 프로그램은 끝난 것입니다. \`memory.release\`로 프레임을 반납합니다.
-5. 끝난 프로그램의 폴트 수를 \`이름.log\` 파일에 \`faults=폴트 수\` 형식으로 저장합니다.
+4. 모든 주소에 접근한 프로그램은 끝난 것입니다. \`memory.release(이름)\`으로 프레임을 반납합니다.
+5. 끝난 프로그램의 폴트 수를 \`files.write\`로 \`이름.log\` 파일에 \`faults=폴트 수\` 형식으로 저장합니다.
 
 시작 코드의 \`loop(3, 8)\`은 0번, 1번, 2번 페이지를 차례로 읽는 과정을 여덟 번 반복하는 주소 24개를 만듭니다. \`edit\`와 \`build\`는 각각 이 주소들에 접근합니다. 예를 들어 할당 시간이 6이고 프레임이 3개이면 두 프로그램의 폴트 수는 각각 12입니다. 이때 \`edit.log\`의 내용은 \`faults=12\`이고, 전체 폴트 수인 \`memory.faults\`는 24입니다.
 
-함수를 완성하고 셀을 실행하면 프레임 수 두 가지와 할당 시간 세 가지를 조합한 여섯 경우의 전체 폴트 수가 표로 출력됩니다. 이 표를 근거로 아래의 분석을 작성합니다.
+함수를 완성하고 코드를 실행하면 프레임 수 두 가지와 할당 시간 세 가지를 조합한 여섯 경우의 전체 폴트 수가 표로 출력됩니다. 이 표를 근거로 아래의 분석을 작성합니다. 분석에 필요한 작업 집합은 [[lesson:page-replacement-thrashing]]에서, 저널은 [[lesson:crash-consistency-journaling]]에서 배웠습니다.
 `,
       cells: [
         {
@@ -309,7 +309,7 @@ for frames in (3, 6):
         {
           kind: "text",
           id: "system-answer",
-          prompt: "출력된 표의 폴트 수를 근거로 다음 세 가지를 설명해 주십시오. (1) 프레임이 3개일 때 할당 시간을 3에서 24로 늘리면 폴트가 줄어드는 이유와 그 대신 나빠지는 점을 설명합니다. (2) 프레임이 6개일 때는 할당 시간을 바꾸어도 폴트 수가 같은 이유를 설명합니다. (3) `FileSystem.write`가 새 블록에 쓴 뒤 inode를 수정하기 전에 전원이 꺼졌다고 가정합니다. 이때 파일 시스템에 남는 상태와, 저널을 사용해 문제를 막는 방법을 순서대로 설명합니다.",
+          prompt: "다음 세 가지를 설명해 주십시오. (1)과 (2)는 출력된 표의 폴트 수와 작업 집합의 크기를 근거로 설명합니다. (1) 프레임이 3개일 때 할당 시간을 3에서 24로 늘리면 폴트가 줄어드는 이유와 그 대신 나빠지는 점을 설명합니다. (2) 프레임이 6개일 때는 할당 시간을 바꾸어도 폴트 수가 같은 이유를 설명합니다. (3) `FileSystem`의 블록과 inode가 저장 장치에 있고, `write`가 새 블록에 쓴 뒤 inode를 수정하기 전에 전원이 꺼졌다고 가정합니다. 이때 파일 시스템에 남는 상태와, 저널을 사용해 문제를 막는 방법을 순서대로 설명합니다.",
           minChars: 250,
           template: "1. 프레임 3개에서 할당 시간의 영향:\n\n2. 프레임 6개에서 폴트 수가 같은 이유:\n\n3. 전원이 꺼졌을 때의 상태와 저널을 사용하는 방법:",
         },
@@ -336,7 +336,7 @@ assert round_robin(jobs, 2, switch=1) == [("A", 0, 2), ("B", 3, 5), ("C", 6, 7),
 assert round_robin({"A": (0, 5)}, 2, switch=1) == [("A", 0, 2), ("A", 2, 4), ("A", 4, 5)], "같은 작업을 이어서 실행하면 비용이 들지 않습니다"
 assert round_robin({"A": (3, 1)}, 2) == [("A", 3, 4)], "도착하기 전에는 실행할 수 없습니다"
 `,
-      hint: "구간이 끝나면 그 시각까지 도착한 작업을 `queue`에 먼저 추가합니다. 방금 실행한 작업에 남은 실행 시간이 있으면 그다음에 추가합니다. `last`에는 바로 앞에 실행한 작업의 이름을 저장합니다. `last not in (None, name)`은 맨 처음 작업이 아니고 앞의 작업과도 다르다는 뜻입니다. 이 조건이 참일 때만 `now += switch`를 실행합니다.",
+      hint: "`while queue or incoming:` 안에서 규칙 1번부터 5번까지를 차례로 실행합니다. `incoming[0]`은 다음에 도착할 작업의 이름입니다. `popleft()`는 맨 앞의 이름을 지우면서 반환하므로, 실행할 작업은 `name = queue.popleft()`로 얻습니다. 구간이 끝나면 그 시각까지 도착한 작업을 `queue`에 먼저 추가합니다. 방금 실행한 작업에 남은 실행 시간이 있으면 그다음에 추가합니다. `last`에는 바로 앞에 실행한 작업의 이름을 저장합니다. `last not in (None, name)`은 맨 처음 작업이 아니고 앞의 작업과도 다르다는 뜻입니다. 이 조건이 참일 때만 `now += switch`를 실행합니다.",
     },
     {
       id: "t-summary",
@@ -347,7 +347,7 @@ jobs = {"A": (0, 5), "B": (1, 3), "C": (2, 1)}
 got = summary(jobs, round_robin(jobs, 2, switch=1))
 assert abs(got["turnaround"] - 10) < 1e-9, f"반환 시간: {got['turnaround']}"
 assert abs(got["response"] - 2) < 1e-9, f"응답 시간: {got['response']}"
-assert abs(got["cpu"] - 9 / 14) < 1e-9, f"CPU 사용률: {got['cpu']}"
+assert abs(got["cpu"] - 9 / 14) < 1e-9, f"CPU 이용률: {got['cpu']}"
 assert summary(jobs, round_robin(jobs, 5))["cpu"] == 1
 `,
       hint: "반환 시간은 마지막 구간의 끝 시각에서, 응답 시간은 첫 구간의 시작 시각에서 도착 시간을 뺀 값입니다. 딕셔너리의 `setdefault(name, start)`는 `name`이 아직 없을 때만 값을 저장하므로 첫 구간의 시작 시각이 남습니다. 끝 시각은 구간마다 새 값으로 바꾸면 마지막 구간의 값이 남습니다.",
@@ -358,13 +358,13 @@ assert summary(jobs, round_robin(jobs, 5))["cpu"] == 1
       title: "프로세스를 구분하는 LRU 교체",
       code: py`
 ram = Memory(frames=2, page_size=100)
-assert [ram.access("A", 5), ram.access("A", 105), ram.access("B", 7)] == [5, 105, 7], "세 번째 접근은 A의 0번 페이지를 내보내고 프레임 0을 씁니다"
+assert [ram.access("A", 5), ram.access("A", 105), ram.access("B", 7)] == [5, 105, 7], "세 번째 접근은 A의 0번 페이지를 교체하고 프레임 0을 사용합니다"
 assert ram.faults == 3
 assert ram.access("A", 199) == 199 and ram.faults == 3, "A의 1번 페이지는 메모리에 남아 있습니다"
-assert ram.access("A", 0) == 0 and ram.faults == 4, "가장 오래전에 쓴 B의 페이지를 내보냅니다"
+assert ram.access("A", 0) == 0 and ram.faults == 4, "가장 오래전에 사용한 B의 페이지를 교체합니다"
 assert set(ram.table) == {("A", 1), ("A", 0)}, f"표: {ram.table}"
 `,
-      hint: "`(pid, page)`를 `key`에 저장합니다. 적중이면 `frame = self.table.pop(key)`로 항목을 지우면서 프레임 번호를 얻습니다. 그다음 `self.table[key] = frame`으로 다시 추가하면 맨 뒤로 이동합니다. 교체할 페이지는 딕셔너리의 첫 번째 키인 `next(iter(self.table))`입니다.",
+      hint: "`(pid, page)`를 `key`에 저장합니다. 적중이면 `frame = self.table.pop(key)`로 항목을 지우면서 프레임 번호를 얻습니다. 그다음 `self.table[key] = frame`으로 다시 추가하면 맨 뒤로 이동합니다. 폴트이고 빈 프레임이 있으면 `frame = self.free.pop(0)`으로 맨 앞의 번호를 지우면서 얻습니다. 빈 프레임이 없을 때 교체할 페이지는 딕셔너리의 첫 번째 키인 `next(iter(self.table))`입니다.",
     },
     {
       id: "t-dirty",
@@ -375,18 +375,18 @@ ram = Memory(frames=2, page_size=100)
 ram.access("A", 0, write=True)
 ram.access("A", 100)
 ram.access("B", 0)
-assert ram.writebacks == 1, "고쳐진 A의 0번 페이지를 디스크에 써야 합니다"
+assert ram.writebacks == 1, "수정된 A의 0번 페이지를 저장 장치에 다시 써야 합니다"
 ram.access("B", 100)
-assert ram.writebacks == 1, "고치지 않은 페이지는 쓰지 않습니다"
+assert ram.writebacks == 1, "수정하지 않은 페이지는 저장 장치에 다시 쓰지 않습니다"
 ram.access("B", 0, write=True)
 ram.release("B")
 assert ram.table == {} and sorted(ram.free) == [0, 1] and ram.writebacks == 1
 ram.access("C", 0)
 ram.access("C", 100)
 ram.access("C", 200)
-assert ram.writebacks == 1, "끝난 프로세스의 표시가 남아 있으면 안 됩니다"
+assert ram.writebacks == 1, "종료된 프로세스의 페이지를 수정된 페이지로 세면 안 됩니다"
 `,
-      hint: "페이지를 교체하거나 `release`로 지울 때 `self.dirty`에서도 지웁니다. 지우지 않으면 같은 페이지가 다시 메모리에 올라왔을 때 수정된 페이지로 잘못 판정합니다. `release`에서는 `for key in list(self.table):`처럼 키의 목록을 복사해 반복합니다. 딕셔너리를 직접 반복하면서 항목을 지우면 오류가 발생합니다.",
+      hint: "페이지의 `(pid, page)`를 `key`라 하면, `self.dirty.add(key)`는 그 페이지를 집합에 추가합니다. 페이지를 교체하거나 `release`로 지울 때는 `self.dirty.discard(key)`로 집합에서도 지웁니다. `discard`는 `key`가 집합에 없어도 오류를 발생시키지 않습니다. 지우지 않으면 같은 페이지가 다시 메모리에 올라왔을 때 수정된 페이지로 잘못 판정합니다. `release`에서는 `for key in list(self.table):`처럼 키의 목록을 복사해 반복하고, `key[0]`이 `pid`와 같은 항목을 지웁니다. 딕셔너리를 직접 반복하면서 항목을 지우면 오류가 발생합니다.",
     },
     {
       id: "t-fs",
@@ -396,7 +396,7 @@ assert ram.writebacks == 1, "끝난 프로세스의 표시가 남아 있으면 �
 disk = FileSystem(blocks=8, block_size=4)
 disk.write("a", "hello, kernel")
 assert disk.read("a") == "hello, kernel" and disk.free() == 4 and disk.reads == 4
-assert disk.read("a", 5, 2) == ", " and disk.reads == 5, "5번 글자부터 두 글자는 두 번째 블록 하나에 있습니다"
+assert disk.read("a", 5, 2) == ", " and disk.reads == 5, "5번 문자부터 두 문자는 1번 블록 하나에 있습니다"
 assert disk.read("a", 7) == "kernel" and disk.read("a", 7, 100) == "kernel"
 disk.link("a", "b")
 disk.write("b", "bye")
@@ -406,7 +406,7 @@ assert disk.read("b") == "bye" and disk.free() == 7
 disk.unlink("b")
 assert disk.free() == 8 and disk.inodes == {} and disk.names == {}
 `,
-      hint: "읽을 범위의 끝 `end`는 `offset + length`와 파일 크기 가운데 작은 값입니다. inode의 `blocks`에서 읽을 첫 위치는 `offset // block_size`, 마지막 위치는 `(end - 1) // block_size`입니다. 이 블록들의 내용을 이어 붙인 문자열에서 `offset % block_size` 위치부터 `end - offset`개의 문자를 잘라 반환합니다.",
+      hint: "읽을 범위의 끝 `end`는 `length`가 `None`이면 파일 크기이고, 아니면 `offset + length`와 파일 크기 가운데 작은 값입니다. inode의 `blocks`에서 읽을 첫 위치는 `offset // self.block_size`, 마지막 위치는 `(end - 1) // self.block_size`입니다. `//`는 나눗셈의 몫을, `%`는 나머지를 구합니다. 이 블록들의 내용을 이어 붙인 문자열에서 `offset % self.block_size` 위치부터 `end - offset`개의 문자를 잘라 반환합니다.",
     },
     {
       id: "t-fs-full",
@@ -427,7 +427,7 @@ for name, text in (("b", "123456789"), ("a", "123456789")):
 disk.write("a", "xyz")
 assert disk.read("a") == "xyz" and disk.free() == 3
 `,
-      hint: "필요한 블록 수는 `(len(text) + block_size - 1) // block_size`로 구합니다. 값을 바꾸기 전에 이 수를 `self.free()`와 비교하고, 부족하면 `raise OSError(\"빈 블록 부족\")`을 실행합니다. 이미 있는 파일의 이전 블록은 새 내용을 모두 쓴 뒤에 비우므로, 비교할 때 빈 블록으로 세지 않습니다.",
+      hint: "필요한 블록 수는 `(len(text) + self.block_size - 1) // self.block_size`로 구합니다. 문자 수를 블록 크기로 나눈 몫과 같고, 나누어떨어지지 않으면 몫보다 1 큰 값이 됩니다. 값을 바꾸기 전에 이 수를 `self.free()`와 비교하고, 부족하면 `raise OSError(\"빈 블록 부족\")`을 실행합니다. 이미 있는 파일의 이전 블록은 새 내용을 모두 쓴 뒤에 비우므로, 비교할 때 빈 블록으로 세지 않습니다.",
     },
     {
       id: "t-system",
@@ -439,9 +439,9 @@ got = {(frames, q): run_system(programs, q, frames)[0].faults for frames in (3, 
 assert got == {(3, 3): 48, (3, 6): 24, (3, 24): 6, (6, 3): 6, (6, 6): 6, (6, 24): 6}, f"결과: {got}"
 memory, files = run_system(programs, 6, 3)
 assert files.read("edit.log") == "faults=12" and files.read("build.log") == "faults=12"
-assert memory.table == {} and len(memory.free) == 3, "끝난 프로그램의 메모리를 돌려받아야 합니다"
+assert memory.table == {} and len(memory.free) == 3, "끝난 프로그램의 프레임을 반납해야 합니다"
 `,
-      hint: "작업은 `{name: (arrival, len(refs)) for name, (arrival, refs) in programs.items()}`로 만듭니다. `refs`는 프로그램의 주소 리스트입니다. 구간마다 `refs[done[name]: done[name] + end - start]`에 있는 주소에 접근한 뒤 `done[name]`을 늘립니다. 접근하기 전과 후의 `memory.faults`를 빼면 그 구간의 폴트 수입니다. `done[name]`이 `len(refs)`와 같으면 끝난 프로그램입니다.",
+      hint: "작업은 `{name: (arrival, len(refs)) for name, (arrival, refs) in programs.items()}`로 만듭니다. `refs`는 프로그램의 주소 리스트입니다. 구간마다 `refs[done[name]: done[name] + end - start]`에 있는 주소에 접근한 뒤 `done[name]`을 늘립니다. 접근한 뒤의 `memory.faults`에서 접근하기 전의 값을 빼면 그 구간의 폴트 수입니다. `done[name]`이 `len(refs)`와 같으면 끝난 프로그램입니다.",
     },
   ],
   challenges: [
@@ -498,7 +498,7 @@ def _():
 
 @test("참조 비트가 1인 페이지는 교체하지 않고 비트만 0으로 바꾼다")
 def _():
-    assert clock_faults([1, 2, 3, 4, 2, 5, 2], 3) == 5, "4를 넣으며 2와 3의 비트가 꺼지고, 2는 다시 쓰여 살아남습니다"
+    assert clock_faults([1, 2, 3, 4, 2, 5, 2], 3) == 5, "4를 넣으며 2와 3의 비트가 꺼지고, 2는 다시 쓰여 메모리에 남습니다"
 `,
       hints: [
         "먼저 `page in pages`로 적중인지 확인합니다. 적중이면 `pages.index(page)`로 그 페이지가 있는 프레임 번호를 구하고, `used[pages.index(page)] = 1`을 실행합니다. 적중에서는 `faults`와 `hand`를 바꾸지 않으므로 `continue`로 다음 페이지로 넘어갑니다.",
@@ -532,7 +532,7 @@ print(clock_faults([7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1],
 먼저 \`plan(updates)\`를 완성합니다.
 
 - **전달받는 값**: \`updates\`는 \`{블록: 새 내용}\` 딕셔너리입니다.
-- **반환하는 값**: 아래 네 가지 연산을 실행할 순서대로 담은 리스트입니다.
+- **반환하는 값**: 아래 네 가지 연산을 실행할 순서대로 담은 리스트입니다. \`("commit",)\`처럼 괄호 안의 값이 하나이면 값 뒤에 쉼표를 붙입니다. 쉼표가 없는 \`("commit")\`은 문자열 \`"commit"\`과 같습니다.
 
 | 연산 | 하는 일 |
 | --- | --- |
@@ -548,7 +548,7 @@ print(clock_faults([7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1],
 
 두 함수는 다음 규칙을 만족해야 합니다.
 
-1. 연산은 리스트의 순서대로 하나씩 저장됩니다. 전원은 연산과 연산 사이에서만 꺼진다고 가정합니다.
+1. 연산은 리스트의 순서대로 하나씩 실행되고, 실행한 결과는 저장 장치에 바로 저장됩니다. 전원은 연산과 연산 사이에서만 꺼진다고 가정합니다.
 2. **몇 번째 연산 뒤에 전원이 꺼져도** 복구한 결과는 모든 블록이 수정하기 전의 내용이거나, 모든 블록이 새 내용이어야 합니다.
 3. 커밋 표시가 저장된 뒤에 전원이 꺼지면 모든 블록을 새 내용으로 복구합니다.
 

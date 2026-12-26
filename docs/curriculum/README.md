@@ -148,7 +148,7 @@
 | [OS-3 CPU 스케줄링](OS-3-cpu-scheduling.md) | 3 | 0 | 1 | 135분 | — |
 | [OS-4 동기화와 교착 상태](OS-4-synchronization-deadlock.md) | 4 | 1 | 0 | 160분 | — |
 | [OS-5 메모리 관리](OS-5-memory-management.md) | 4 | 0 | 1 | 160분 | — |
-| [OS-6 파일 시스템과 저장 장치](OS-6-storage-file-systems.md) | 4 | 0 | 1 | 165분 | 미니 운영체제 시뮬레이터 |
+| [OS-6 파일 시스템과 저장 장치](OS-6-storage-file-systems.md) | 4 | 0 | 1 | 170분 | 미니 운영체제 시뮬레이터 |
 
 ### 트랙 HC. HTML·CSS
 
@@ -168,8 +168,8 @@ JavaScript는 모든 웹 브라우저가 실행할 수 있는 프로그래밍 �
 | 모듈 | 핵심 | 보충 | 심화 | 핵심 레슨 시간 | 과제 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [JS-1 JavaScript 기초](JS-1-javascript-basics.md) | 6 | 1 | 1 | 285분 | — |
-| [JS-2 자료 다루기](JS-2-javascript-data.md) | 6 | 0 | 0 | 285분 | — |
-| [JS-3 함수와 알고리즘](JS-3-javascript-patterns.md) | 4 | 1 | 1 | 195분 | 마크다운 변환기 |
+| [JS-2 자료 다루기](JS-2-javascript-data.md) | 6 | 0 | 0 | 290분 | — |
+| [JS-3 함수와 알고리즘](JS-3-javascript-patterns.md) | 4 | 1 | 1 | 200분 | 마크다운 변환기 |
 
 ### 트랙 WEB. 웹 개발
 
@@ -177,8 +177,8 @@ JavaScript는 모든 웹 브라우저가 실행할 수 있는 프로그래밍 �
 
 | 모듈 | 핵심 | 보충 | 심화 | 핵심 레슨 시간 | 과제 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [WEB-1 화면 다루기](WEB-1-dom-events.md) | 4 | 2 | 0 | 175분 | — |
-| [WEB-2 비동기와 통신](WEB-2-async-network.md) | 4 | 1 | 0 | 180분 | — |
+| [WEB-1 화면 다루기](WEB-1-dom-events.md) | 4 | 2 | 0 | 180분 | — |
+| [WEB-2 비동기와 통신](WEB-2-async-network.md) | 4 | 1 | 0 | 185분 | — |
 | [WEB-3 앱 만들기](WEB-3-web-app-structure.md) | 4 | 2 | 1 | 160분 | — |
 | [WEB-4 웹 보안](WEB-4-web-security.md) | 4 | 1 | 0 | 165분 | 할 일 앱 |
 
@@ -192,8 +192,8 @@ JavaScript는 모든 웹 브라우저가 실행할 수 있는 프로그래밍 �
 | [C-2 배열과 문자열](C-2-c-arrays-strings.md) | 4 | 1 | 0 | 195분 | — |
 | [C-3 포인터](C-3-c-pointers.md) | 3 | 2 | 0 | 145분 | — |
 | [C-4 구조체와 동적 메모리](C-4-c-structs-memory.md) | 5 | 1 | 0 | 230분 | — |
-| [C-5 자료구조와 알고리즘](C-5-c-data-structures.md) | 5 | 1 | 0 | 235분 | — |
-| [C-6 프로그램 만들기](C-6-c-programs.md) | 4 | 1 | 2 | 170분 | 명령줄 가계부 |
+| [C-5 자료구조와 알고리즘](C-5-c-data-structures.md) | 5 | 1 | 0 | 240분 | — |
+| [C-6 프로그램 만들기](C-6-c-programs.md) | 4 | 1 | 2 | 175분 | 명령줄 가계부 |
 
 ## 기본 일정 (16주)
 

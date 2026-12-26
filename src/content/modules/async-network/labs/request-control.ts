@@ -24,7 +24,7 @@ export default defineExercises([
 2. 검색어에 \`&\`나 \`#\`이 있어도 서버에 그대로 전달되어야 합니다.
 3. 검색어가 바뀌면 아직 끝나지 않은 앞의 요청을 **취소합니다.** 늦게 도착한 앞의 응답이 새 결과를 바꾸면 안 됩니다.
 4. 입력 칸이 비거나 공백만 남으면 **바로** \`#results\`와 \`#status\`를 비웁니다. 예약한 검색과 보낸 요청도 모두 취소합니다. 빈 검색어는 보내지 않습니다.
-5. 연결에 실패하거나 서버가 500처럼 실패로 응답하면 \`#status\`에 \`검색하지 못했습니다\`를 표시합니다. 취소한 요청은 실패로 알리지 않습니다.
+5. 연결에 실패하거나 서버가 500처럼 실패로 응답하면 \`#results\`를 비우고 \`#status\`에 \`검색하지 못했습니다\`를 표시합니다. 취소한 요청은 실패로 알리지 않습니다.
 
 **예**
 
@@ -146,7 +146,7 @@ test("실패하면 알린다", async () => {
     hints: [
       "입력이 있을 때마다 할 일을 순서대로 정합니다. 먼저 예약한 타이머와 앞의 요청을 모두 취소합니다. 그다음 검색어가 비었는지 확인합니다. 비었으면 결과와 상태를 비우고 끝내고, 아니면 타이머를 새로 예약합니다. 다음 입력에서도 취소할 수 있도록 `timer`와 `controller`는 함수 바깥에 선언합니다.",
       "틀리기 쉬운 점은 세 가지입니다. 첫째, 요청을 보낼 때 취소하면 입력 칸을 비운 경우에 앞의 요청이 남습니다. 입력이 있는 순간에 취소합니다. 둘째, 본문의 `debounce()`를 그대로 쓰면 예약한 검색을 바깥에서 취소할 수 없으므로 타이머를 직접 다룹니다. 셋째, `fetch`는 500 응답을 받아도 거부되지 않으므로 `response.ok`를 확인합니다.",
-      "`input` 이벤트의 함수는 `clearTimeout(timer); controller?.abort();`로 시작합니다. 그다음 `const word = input.value.trim();`으로 앞뒤 공백을 제거합니다. `word === \"\"`이면 `results.replaceChildren();`과 `status.textContent = \"\";`로 비우고 `return`합니다. 아니면 `timer = setTimeout(() => search(word), 200);`으로 예약합니다. `search`는 `controller = new AbortController();`로 시작합니다. `fetch`의 두 번째 인수로 `{ signal: controller.signal }`을 전달합니다. `response.ok`가 거짓이면 오류를 던집니다. `catch`에서는 `AbortError`이면 `return`하고, 아니면 실패 안내를 표시합니다.",
+      "`input` 이벤트의 함수는 `clearTimeout(timer); controller?.abort();`로 시작합니다. 그다음 `const word = input.value.trim();`으로 앞뒤 공백을 제거합니다. `word === \"\"`이면 `results.replaceChildren();`과 `status.textContent = \"\";`로 비우고 `return`합니다. 아니면 `timer = setTimeout(() => search(word), 200);`으로 예약합니다. `search`는 `controller = new AbortController();`로 시작합니다. `fetch`의 두 번째 인자로 `{ signal: controller.signal }`을 전달합니다. `response.ok`가 거짓이면 오류를 던집니다. `catch`에서는 `AbortError`이면 `return`하고, 아니면 결과를 비우고 실패 안내를 표시합니다.",
     ],
     solution: js`
 const input = document.querySelector("#q");
@@ -211,7 +211,7 @@ input.addEventListener("input", () => {
 
 1. \`GET\`으로 요청합니다. 성공하면 다시 보내지 않습니다.
 2. **연결 실패**, **5xx**(500~599), **429**이면 다시 보냅니다. 요청은 모두 \`times\`번을 넘지 않습니다.
-3. 다시 보내기 전에 200, 400, 800밀리초처럼 두 배씩 늘려 기다립니다. 마지막 요청이 실패하면 기다리지 않고 바로 오류를 던집니다.
+3. 다시 보내기 전에 200, 400, 800밀리초처럼 두 배씩 늘려 기다립니다. 429도 같은 간격으로 기다리며, \`Retry-After\` 헤더는 확인하지 않습니다. 마지막 요청이 실패하면 기다리지 않고 바로 오류를 던집니다.
 4. 그 밖의 실패(400, 404 등)는 다시 보내지 않고 바로 오류를 던집니다.
 5. 응답을 받았으면 오류의 메시지는 \`요청 실패: 500\`처럼 상태 코드를 포함합니다. 연결 실패이면 \`fetch\`가 던진 오류를 그대로 던집니다.
 

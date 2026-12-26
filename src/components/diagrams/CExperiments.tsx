@@ -793,14 +793,14 @@ export function CacheOrderExperiment() {
 
   return (
     <DiagramFrame
-      title="배열을 훑는 순서와 캐시"
+      title="배열을 읽는 순서와 캐시"
       viewBox="0 0 334 188"
       {...NARROW}
       interactive
       controls={
         <div className="space-y-3">
           <ControlRow>
-            <PresetButtons label="훑는 순서" options={TRAVERSAL_NAMES} value={order} onChange={setOrder} />
+            <PresetButtons label="읽는 순서" options={TRAVERSAL_NAMES} value={order} onChange={setOrder} />
             <PresetButtons label="배열의 크기" options={GRID_SIZES} value={n} onChange={setN} formatLabel={(v) => `${v}×${v}`} />
             <PresetButtons label="캐시 라인의 수" options={LINE_COUNTS} value={lines} onChange={setLines} formatLabel={(v) => `${v}개`} />
           </ControlRow>
@@ -824,7 +824,7 @@ export function CacheOrderExperiment() {
         <text x="211" y="30">메모리에서 읽은 원소</text>
         <rect x="194" y="44" width="12" height="12" rx="2" fill={colors.blue} opacity="0.35" />
         <text x="211" y="54">캐시에서 읽은 원소</text>
-        <text x="194" y="86" fill={inkSecondary}>훑는 방향</text>
+        <text x="194" y="86" fill={inkSecondary}>읽는 방향</text>
       </g>
       <defs>
         <marker id="c-cache-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">

@@ -88,7 +88,7 @@ print(estimate_battery_days(10_000, 50, 20.0, 0.01, 1000.0))
 
 1. \`task_checkin(task)\`: \`checkins\`에서 전달받은 비트를 1로 만듭니다. 다른 태스크의 비트는 바꾸지 않습니다.
 2. \`missing_tasks()\`: \`ALL_TASKS\`의 비트 가운데 \`checkins\`에서 0인 비트를 구합니다. 이 값으로 어느 태스크가 멈췄는지 확인할 수 있습니다.
-3. \`watchdog_service()\`: 세 태스크가 모두 체크인했으면 \`IWDG_KR\`에 \`0xAAAA\`를 쓰고 \`checkins\`에 0을 저장한 뒤 \`true\`를 반환합니다. 아니면 아무것도 바꾸지 않고 \`false\`를 반환합니다.
+3. \`watchdog_service()\`: 세 태스크가 모두 체크인했으면 \`IWDG_KR\`에 \`0xAAAA\`를 쓰고 \`checkins\`에 0을 저장한 뒤 \`true\`를 반환합니다. 아니면 아무것도 바꾸지 않고 \`false\`를 반환합니다. 갱신한 뒤 \`checkins\`를 0으로 지워야, 다음에 갱신할 때 세 태스크가 다시 체크인했는지 확인할 수 있습니다.
 
 \`IWDG_KR\`은 STM32의 독립 워치독(IWDG)을 제어하는 레지스터입니다. 여기에 \`0xAAAA\`를 쓰면 워치독의 카운터가 시작 값으로 되돌아갑니다.
 

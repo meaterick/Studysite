@@ -17,13 +17,13 @@ export default defineLesson({
 const response = await fetch("https://bank.example/accounts", { credentials: "include" });
 \`\`\`
 
-\`fetch\`는 주소로 요청을 보내고 응답을 받는 함수다([[lesson:http-json-api]]). \`credentials: "include"\`는 그 주소에 저장된 쿠키를 요청에 포함하라는 설정이다. 쿠키에 로그인한 사용자를 구분하는 값이 들어 있으면([[lesson:cookies-sessions]]), 은행 서버는 이 요청을 로그인한 사용자가 보낸 것으로 판단하고 계좌 목록을 응답할 수 있다. \`quiz.example\`의 스크립트가 이 응답을 읽을 수 있다면, 사이트를 만든 사람이 방문자의 계좌 목록을 수집할 수 있다.
+\`fetch\`는 주소로 요청을 보내고 응답을 받는 함수다([[lesson:http-json-api]]). \`credentials: "include"\`는 은행 사이트가 브라우저에 저장한 쿠키를 요청에 포함하라는 설정이다. 쿠키에 로그인한 사용자를 구분하는 값이 들어 있으면([[lesson:cookies-sessions]]), 은행 서버는 이 요청을 로그인한 사용자가 보낸 것으로 판단하고 계좌 목록을 응답할 수 있다. \`quiz.example\`의 스크립트가 이 응답을 읽을 수 있다면, 사이트를 만든 사람이 방문자의 계좌 목록을 수집할 수 있다.
 
 그래서 브라우저는 **스크립트가 다른 사이트의 응답을 읽지 못하게 제한한다.** 이 규칙을 **같은 출처 정책(same-origin policy)**이라 한다.
 
 ### 출처: 프로토콜, 도메인, 포트
 
-브라우저는 두 주소가 같은 사이트인지를 **출처(origin)**로 판정한다. 출처는 주소에 있는 세 가지 정보를 합한 것이다.
+브라우저는 페이지와 요청한 주소의 **출처(origin)**를 비교해, 스크립트가 응답을 읽어도 되는지 판정한다. 출처는 주소에 있는 세 가지 정보를 합한 것이다.
 
 | 정보 | \`https://shop.example:8443/cart\`에서의 값 | 뜻 |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ true https://shop.example:443/
 | **단순 요청(simple request)** | 메서드가 \`GET\`, \`HEAD\`, \`POST\`이고, 본문이 없거나 폼과 같은 형식인 요청 | 보내지 않는다 |
 | 그 밖의 요청 | 메서드가 \`PUT\`, \`PATCH\`, \`DELETE\`인 요청, 본문이 JSON인 요청, 별도의 헤더를 추가한 요청 | 먼저 보낸다 |
 
-**메서드(method)**는 \`GET\`(조회)이나 \`DELETE\`(삭제)처럼 요청의 종류를 나타내는 이름이다. \`https://shop.example\`의 스크립트가 주문 7번을 삭제하는 요청을 보내면 다음 순서로 진행된다.
+**메서드(method)**는 \`GET\`(조회)이나 \`DELETE\`(삭제)처럼 요청의 종류를 나타내는 이름이다. 단순 요청은 폼이나 링크로도 보낼 수 있는 요청이므로, \`fetch\`로 보낼 때도 미리 확인하지 않는다. \`https://shop.example\`의 스크립트가 \`https://api.example\` 서버에 주문 7번을 삭제하는 요청을 보내면 다음 순서로 진행된다.
 
 \`\`\`text
 ① 사전 요청       OPTIONS /orders/7
@@ -120,22 +120,22 @@ true https://shop.example:443/
                   Access-Control-Allow-Methods: GET, POST, DELETE
                   Access-Control-Allow-Headers: Content-Type
 
-③ 실제 요청       DELETE /orders/7
+③ 본 요청         DELETE /orders/7
 \`\`\`
 
-①은 "\`https://shop.example\`에서 \`DELETE\` 요청을 보내도 되는가"를 확인하는 요청이고, \`OPTIONS\`는 확인에 사용하는 메서드다. ②에서 서버는 허용하는 출처, 메서드, 헤더를 응답한다. 상태 코드 204는 본문이 없는 성공 응답이다. 브라우저는 ②의 내용이 보내려는 요청을 허용할 때만 ③을 보낸다. 허용하지 않으면 ③은 서버로 전송되지 않는다.
+①은 "\`https://shop.example\`에서 \`DELETE\` 요청을 보내도 되는가"를 확인하는 요청이고, \`OPTIONS\`는 확인에 사용하는 메서드다. ②에서 서버는 허용하는 출처, 메서드, 헤더를 응답한다. \`Content-Type\`은 본문의 형식을 나타내는 헤더이며, JSON 본문을 보내려면 서버가 이 헤더를 허용해야 한다. 상태 코드 204는 본문이 없는 성공 응답이다. ③은 스크립트가 원래 보내려던 요청이며 **본 요청**이라 한다. 브라우저는 ②의 내용이 본 요청을 허용할 때만 ③을 보낸다. 허용하지 않으면 ③은 서버로 전송되지 않는다.
 
 [[diagram:web-cors]]
 
 ### 쿠키를 함께 보내는 요청
 
-다른 출처로 보내는 \`fetch\` 요청에는 쿠키가 포함되지 않는다. 쿠키를 포함하고 응답도 읽으려면 다음 세 조건을 모두 만족해야 한다.
+따로 설정하지 않으면 다른 출처로 보내는 \`fetch\` 요청에는 쿠키가 포함되지 않는다. 쿠키를 포함하고 응답도 읽으려면 다음 세 조건을 모두 만족해야 한다.
 
 1. 스크립트가 \`fetch(url, { credentials: "include" })\`로 요청한다.
 2. 서버가 \`Access-Control-Allow-Credentials: true\` 헤더를 응답한다.
 3. 서버가 \`Access-Control-Allow-Origin\`에 \`*\`가 아닌 **정확한 출처**를 적는다.
 
-세 번째 조건이 있는 이유는 쿠키를 포함한 요청의 응답에 로그인한 사용자의 개인 정보가 들어 있을 수 있기 때문이다. 모든 출처에 허용하는 \`*\`와 함께 사용하면 브라우저가 응답을 전달하지 않는다.
+세 번째 조건이 있는 이유는 쿠키를 포함한 요청의 응답에 로그인한 사용자의 개인 정보가 들어 있을 수 있기 때문이다. 모든 출처에 허용하는 \`*\`와 함께 사용하면 브라우저가 응답을 전달하지 않는다. 또 쿠키에 \`SameSite=Lax\`를 지정했으면, 다른 사이트에서 시작된 \`fetch\` 요청에는 세 조건을 만족해도 쿠키가 포함되지 않는다.
 
 :::warn 흔한 오해: CORS는 허가받지 않은 사람이 서버를 사용하지 못하게 한다
 CORS는 **다른 사이트의 스크립트가 응답을 읽을 수 있는지**를 정하는 규칙이고, 이 규칙을 적용하는 것은 브라우저다. 명령으로 요청을 보내는 프로그램인 \`curl\`이나 다른 서버는 CORS를 확인하지 않는다. 단순 요청은 허용하는 헤더가 없어도 서버에 도착해 처리된다. 정해진 사용자만 사용해야 하는 기능은 서버에서 로그인과 권한을 검사해야 한다.
@@ -155,7 +155,7 @@ CORS는 **다른 사이트의 스크립트가 응답을 읽을 수 있는지**�
     instructions: md`
 1. 처음 상태(다른 출처, GET, \`Access-Control-Allow-Origin\` 없음)에서 본 요청이 서버에 도착하는지, 스크립트가 응답을 읽을 수 있는지 각각 확인하십시오.
 2. \`Access-Control-Allow-Origin\`을 \`*\`로 변경하고, 읽기 결과가 어떻게 달라지는지 확인하십시오.
-3. 요청을 \`DELETE\`로 변경하고, 사전 요청이 메서드를 허용하지 않을 때 본 요청이 전송되는지 확인하십시오.
+3. 요청을 \`DELETE\`로 변경하고, 사전 요청에서 메서드가 허용되지 않을 때 본 요청이 전송되는지 확인하십시오.
 4. ‘쿠키를 함께 보내는가’를 ‘예’로 변경한 뒤, 스크립트가 응답을 읽을 수 있을 때까지 서버의 헤더를 변경하십시오.
 `,
     expected: md`
@@ -169,7 +169,7 @@ CORS는 **다른 사이트의 스크립트가 응답을 읽을 수 있는지**�
     {
       key: "p1",
       lang: "javascript",
-      question: "서버가 요청의 출처를 허용할지 판정하는 함수 두 개입니다. `startsWith`는 문자열이 주어진 문자열로 시작하는지, 배열의 `includes`는 배열에 같은 값이 있는지 확인해 `true`나 `false`를 반환합니다. 출력되는 두 줄을 적으십시오.",
+      question: "서버가 요청의 출처를 허용할지 판정하는 함수 두 개입니다. `startsWith`는 문자열이 주어진 문자열로 시작하는지, 배열의 `includes`는 배열에 같은 값이 있는지 확인해 `true`나 `false`를 반환합니다. 출력되는 두 줄을 입력하십시오.",
       code: js`
 const allowed = ["https://shop.example"];
 const loose = (origin) => origin.startsWith("https://shop.example");
@@ -180,7 +180,7 @@ console.log(loose(evil), strict(evil));
 console.log(loose("http://shop.example"), strict("https://shop.example"));
 `,
       expected: "true false\nfalse true",
-      explanation: "`loose`는 앞부분만 비교하므로 `https://shop.example.evil.com`을 허용한다. 이 주소의 도메인은 `shop.example`이 아니라 `shop.example.evil.com`이고, 다른 사람이 운영하는 사이트일 수 있다. `strict`는 허용 목록에 전체가 똑같은 출처가 있는지 비교하므로 허용하지 않는다. `http://shop.example`은 프로토콜이 달라 앞부분도 일치하지 않는다.",
+      explanation: "`loose`는 앞부분만 비교하므로 `https://shop.example.evil.com`을 허용한다. 이 주소의 도메인은 `shop.example`이 아니라 `shop.example.evil.com`이고, 다른 사람이 운영하는 사이트일 수 있다. `strict`는 허용 목록에 전체가 똑같은 출처가 있는지 비교하므로 허용하지 않는다. 둘째 줄의 `http://shop.example`은 프로토콜이 달라 앞부분도 일치하지 않는다. `https://shop.example`은 허용 목록에 있는 출처와 같으므로 `strict`가 `true`를 반환한다.",
     },
   ],
   descriptive: [
@@ -218,7 +218,7 @@ console.log(loose("http://shop.example"), strict("https://shop.example"));
       question: "읽기를 허용하는 헤더를 응답하지 않는 다른 출처의 서버에 `fetch`로 GET 요청을 보냈다. 일어나는 일은?",
       choices: [
         "서버는 요청을 받아 응답하지만 스크립트가 응답을 읽지 못한다.",
-        "브라우저가 요청을 아예 보내지 않는다.",
+        "브라우저가 요청을 보내지 않는다.",
         "서버가 상태 코드 403을 응답하고 스크립트가 그 값을 읽는다.",
         "응답의 본문만 비어 있고 상태 코드는 읽을 수 있다.",
       ],

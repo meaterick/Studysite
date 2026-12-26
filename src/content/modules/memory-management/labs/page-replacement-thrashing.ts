@@ -39,7 +39,7 @@ def next_use(refs, i, page):
 
 def opt(refs, frames):
     memory, faults = [], 0
-    for i, page in enumerate(refs):
+    for i, page in enumerate(refs):      # i는 0부터 세는 위치, page는 그 위치의 페이지 번호
         # TODO: 메모리에 없으면 폴트를 세고, 빈 프레임이 없을 때 next_use가 가장 큰 페이지를 내보낸 뒤 추가합니다.
         pass
     return faults

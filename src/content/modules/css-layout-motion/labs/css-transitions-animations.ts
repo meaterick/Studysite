@@ -6,7 +6,7 @@ export default defineExercises([
     lang: "css",
     title: "마우스를 올리면 떠오르는 카드",
     prompt: md`
-마우스를 올리면 카드가 위로 이동하고 그림자가 커지는 효과를 만듭니다. HTML은 주어지며 CSS만 작성합니다. 시작 코드는 \`margin-top\`과 \`transition: all 1s\`를 사용하므로 아래의 문장이 함께 움직이고, 마우스를 떼면 한 번에 돌아갑니다. 다음 규칙에 맞게 고칩니다.
+마우스를 올리면 카드가 위로 이동하고 그림자가 커지는 효과를 만듭니다. HTML은 주어지며 CSS만 작성합니다. 시작 코드는 \`margin-top\`을 \`-4px\`로 바꿉니다. 이때 카드의 아래쪽 끝은 그대로이고 위쪽 끝만 올라가므로, 카드가 이동하지 않고 4px 높아집니다. 또 전환을 \`:hover\` 규칙에만 지정했으므로, 마우스를 떼면 한 번에 원래 모양으로 돌아갑니다. 다음 규칙에 맞게 고칩니다.
 
 1. **평소의 모양**: \`.card\`의 너비, 안쪽 여백, 그림자는 바꾸지 않습니다.
 2. **마우스를 올렸을 때**: 카드를 위로 \`4px\` 옮기고 그림자를 \`0 8px 20px rgb(0 0 0 / 30%)\`로 바꿉니다. 키보드로 카드 안의 링크에 초점을 옮겼을 때(\`:focus-within\`)도 똑같이 바뀝니다. \`:focus-within\`은 자신이나 안쪽의 요소에 초점이 있을 때 적용되는 의사 클래스입니다.
@@ -94,7 +94,7 @@ test("움직임 줄이기: 전환도 적용하지 않는다", () => {
 `,
     hints: [
       "CSS를 세 부분으로 나누어 생각합니다. 평소의 `.card` 규칙에는 전환을 지정합니다. 마우스를 올리거나 초점이 있을 때의 규칙에는 바뀐 값을 지정합니다. 미디어 쿼리에는 움직임을 없애는 규칙을 작성합니다.",
-      "`margin`은 배치를 바꾸어 이웃한 요소도 움직이게 하므로 `transform`으로 옮깁니다. 움직임을 없애는 규칙은 앞의 규칙과 명시도가 같습니다. 명시도가 같으면 뒤에 있는 규칙이 우선 적용되므로 파일의 끝에 작성합니다.",
+      "`margin`은 배치를 바꾸므로 카드의 크기나 이웃한 요소의 위치까지 달라질 수 있습니다. 배치를 바꾸지 않는 `transform`으로 옮깁니다. 움직임을 없애는 규칙은 앞의 규칙과 명시도가 같습니다. 명시도가 같으면 뒤에 있는 규칙이 우선 적용되므로 파일의 끝에 작성합니다.",
       "다음 순서로 고칩니다.\n\n1. 평소의 `.card`에 `transition: transform 200ms ease-out, box-shadow 200ms ease-out;`을 추가합니다.\n2. 선택자를 `.card:hover, .card:focus-within`으로 바꿉니다. 안에는 `transform: translateY(-4px);`와 바뀐 그림자만 남깁니다.\n3. 파일의 끝에 `@media (prefers-reduced-motion: reduce) { … }`를 작성합니다. 안에 `.card { transition: none; }`과 `.card:hover, .card:focus-within { transform: none; }`을 추가합니다.",
     ],
     solution: css`
@@ -202,7 +202,7 @@ test("움직임 줄이기: 회전하거나 이동하지 않는다", async () => 
 });
 `,
     hints: [
-      "키프레임에는 요소의 원래 모양과 다른 시점만 작성하면 됩니다. 회전 표시는 끝 시점(`to`)의 각도만, 알림은 시작 시점(`from`)의 투명도와 위치만 작성합니다. 그다음 두 요소의 `animation` 속성에 키프레임의 이름을 지정합니다.",
+      "키프레임에는 요소의 원래 모양과 다른 시점만 작성하면 됩니다. 회전 표시는 끝 시점(`to`)의 각도만, 알림은 시작 시점(`from`)의 불투명도와 위치만 작성합니다. 그다음 두 요소의 `animation` 속성에 키프레임의 이름을 지정합니다.",
       "시간 함수를 지정하지 않으면 `ease`가 적용되어 한 바퀴마다 회전 속도가 느려집니다. 회전 표시에는 `linear`를 지정합니다. `animation`에 시간을 두 개 쓰면 뒤의 값이 기다리는 시간입니다. 기다리는 동안 시작 시점의 값을 유지하려면 `both`가 필요합니다.",
       "다음 순서로 작성합니다.\n\n1. `@keyframes spin { to { transform: rotate(360deg); } }`를 추가합니다.\n2. `@keyframes enter { from { opacity: 0; transform: translateY(16px); } }`를 추가합니다.\n3. `.loading`에 `animation: spin 1s linear infinite;`를 추가합니다.\n4. `.toast`에 `animation: enter 300ms ease-out 100ms both;`를 추가합니다.\n5. 파일의 끝에 `@media (prefers-reduced-motion: reduce) { … }`를 작성하고, 안에 `.loading, .toast { animation: none; }`을 추가합니다.",
     ],

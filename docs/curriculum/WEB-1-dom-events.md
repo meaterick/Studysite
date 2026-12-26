@@ -29,7 +29,7 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 | 1 | [DOM에서 요소 찾기와 바꾸기](#lesson-dom-select-update) | 핵심 | 45분 | — |
 | 2 | [이벤트 처리](#lesson-events-listeners) | 핵심 | 45분 | — |
 | 3 | [목록 그리기와 이벤트 위임](#lesson-list-rendering-delegation) | 핵심 | 40분 | — |
-| 4 | [폼 입력과 검증](#lesson-forms-validation) | 핵심 | 45분 | — |
+| 4 | [폼 입력과 검증](#lesson-forms-validation) | 핵심 | 50분 | — |
 | 5 | [브라우저 저장소](#lesson-browser-storage) | 보충 | 40분 | — |
 | 6 | [키보드와 접근성](#lesson-keyboard-accessibility) | 보충 | 40분 | — |
 
@@ -85,7 +85,7 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 
 **서술형**
 
-- `d1` 팝업은 페이지 위에 겹쳐 표시하는 작은 창이다. 어떤 페이지는 팝업을 열 때마다 `document.addEventListener("keydown", (event) => { … })`로 Esc 키를 누르면 팝업을 닫는 함수를 새로 등록하고, 해제하지 않는다. 팝업을 다섯 번 열고 닫은 뒤 Esc를 한 번 누르면 어떤 일이 생기는지 쓰고, 고치는 방법을 두 가지 쓰라.
+- `d1` 팝업은 페이지 위에 겹쳐 표시하는 작은 창이다. 어떤 페이지는 팝업을 열 때마다 `document.addEventListener("keydown", (event) => { … })`로 함수를 새로 등록하고, 해제하지 않는다. 이 함수는 Esc 키를 누르면 팝업을 닫는다. `document`에 등록했으므로 페이지의 어느 요소에서 키를 눌러도 실행된다. 팝업을 다섯 번 열고 닫은 뒤 Esc를 한 번 누르면 어떤 일이 생기는지 쓰고, 고치는 방법을 두 가지 쓰라.
 
 **참고 자료**
 
@@ -116,7 +116,7 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 
 1. 누른 요소를 `button`으로 두고, 이벤트를 받는 요소의 순서를 확인합니다.
 2. 누른 요소를 `span`과 `ul`로 바꾸면 `event.target`과 `closest("li")`가 각각 무엇이 될지 먼저 예상합니다. 그다음 실제로 바꾸어 예상과 비교합니다.
-3. `stopPropagation()`을 호출하는 요소를 `li`로 두고, `ul`에 등록한 함수가 실행되는지 확인합니다.
+3. 누른 요소를 다시 `button`으로 바꾸고, `stopPropagation()`을 호출하는 요소를 `li`로 둡니다. `ul`에 등록한 함수가 실행되는지 확인합니다.
 
 **서술형**
 
@@ -131,7 +131,7 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 
 ### 4. 폼 입력과 검증
 
-핵심 · 45분 · [본문 원본](../../src/content/modules/dom-events/forms-validation.ts) · [실습 원본](../../src/content/modules/dom-events/labs/forms-validation.ts)
+핵심 · 50분 · [본문 원본](../../src/content/modules/dom-events/forms-validation.ts) · [실습 원본](../../src/content/modules/dom-events/labs/forms-validation.ts)
 
 **학습 목표:** 폼에 입력된 값을 한 번에 읽어 알맞은 자료형으로 변환한다. 규칙에 맞지 않는 입력 칸마다 고치는 방법을 표시하고, 그중 첫 번째 칸에 바로 다시 입력할 수 있게 한다.
 
@@ -179,7 +179,7 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 
 **서술형**
 
-- `d1` 어느 쇼핑몰이 장바구니를 `localStorage`에 `[{ id: 3, count: 2 }]`처럼 상품 번호와 수량의 배열로 저장해 왔다. 새 버전의 코드는 상품마다 `size: { name: "L" }`도 저장하고, 화면에 `item.size.name`을 표시한다. 새 버전을 공개한 날 어떤 사용자에게 어떤 문제가 생기는지 쓰고, 막는 방법을 설명하라.
+- `d1` 어느 쇼핑몰이 장바구니를 `localStorage`에 `[{ id: 3, count: 2 }]`처럼 상품 번호와 수량의 배열로 저장해 왔다. 새 버전의 코드는 상품마다 크기를 나타내는 `size: { name: "L" }`도 저장하고, 상품 객체 `item`에서 `item.size.name`을 읽어 화면에 표시한다. 새 버전을 공개한 날 어떤 사용자에게 어떤 문제가 생기는지 쓰고, 막는 방법을 설명하라.
 
 **참고 자료**
 
@@ -221,5 +221,5 @@ JavaScript로 이미 표시된 페이지의 내용을 바꾸고, 클릭과 키�
 1. `textContent`와 `innerHTML`의 차이를 쓰고, 사용자가 입력한 텍스트를 화면에 표시할 때 어느 것을 써야 하는지 이유와 함께 쓰라.
 2. 수량을 바꾸는 버튼을 예로 들어, 이벤트를 처리하는 세 단계(값 읽기, 상태 바꾸기, 화면 고치기)에서 각각 하는 일을 설명하라.
 3. 이벤트 위임에서 `event.target.closest(…)`로 요소를 찾는 이유와, 그 결과가 `null`인지 확인하는 이유를 쓰라.
-4. `FormData`로 폼의 값을 읽을 때 수를 입력하는 칸, 체크 상자, 여러 개를 선택하는 칸의 값을 각각 어떻게 읽는지 쓰라.
+4. `FormData`로 폼의 값을 읽을 때 수를 입력하는 칸, 체크박스, 여러 개를 선택하는 칸의 값을 각각 어떻게 읽는지 쓰라.
 5. 새로고침한 뒤에도 유지할 값을 `localStorage`에 저장하고 다시 읽을 때 주의할 점을 세 가지 쓰라.

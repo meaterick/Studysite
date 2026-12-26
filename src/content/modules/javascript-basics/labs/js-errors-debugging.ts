@@ -21,7 +21,7 @@ export default defineExercises([
 1. 기본값은 \`{ theme: "light", fontSize: 16 }\`이며, 시작 코드의 \`DEFAULTS\`에 저장되어 있습니다.
 2. 저장된 설정에 없는 속성은 기본값으로 채웁니다.
 3. \`text\`를 JSON으로 변환할 수 없으면 기본값을 반환합니다.
-4. 변환한 결과가 \`5\`, \`"dark"\`, \`null\`이거나 \`[1]\` 같은 배열이면 기본값을 반환합니다.
+4. 변환한 결과가 \`{ … }\` 모양의 객체가 아니면 기본값을 반환합니다. 예를 들어 \`5\`, \`"dark"\`, \`null\`이나 \`[1]\` 같은 배열은 객체로 인정하지 않습니다.
 5. 기본값을 반환할 때는 \`DEFAULTS\`의 사본을 반환합니다. 반환받은 객체를 수정해도 다음 호출의 결과는 바뀌지 않아야 합니다.
 6. **어떤 문자열을 전달받아도 예외 때문에 멈추지 않아야 합니다.**
 
@@ -76,7 +76,7 @@ test("readSettings: 반환받은 객체를 수정해도 다음 결과는 바뀌�
     hints: [
       "먼저 예외가 발생할 수 있는 줄을 찾습니다. 여기서는 `JSON.parse(text)` 한 줄입니다. 이 줄을 `try`로 감싸고, `catch`에서는 기본값의 사본을 반환합니다. 그다음 변환한 결과가 객체인지 확인하고, 마지막으로 기본값과 저장된 값을 한 객체로 합칩니다.",
       "`JSON.parse(\"5\")`는 예외 없이 5를 반환하고, `JSON.parse(null)`은 `null`을 반환합니다. 그래서 변환에 성공해도 결과가 객체인지 확인해야 합니다. `typeof`로 확인할 때는 `null`과 배열도 `\"object\"`가 되는 점에 주의합니다. `null`은 `===`로 비교하고, 배열은 배열일 때 `true`를 반환하는 `Array.isArray(값)`으로 확인합니다.",
-      "`try` 앞에서 `let saved;`를 선언하고, `try` 안에서 `saved = JSON.parse(text);`를 실행합니다. `catch`에서는 `return { ...DEFAULTS };`를 실행합니다. 그 아래에서 `saved === null || typeof saved !== \"object\" || Array.isArray(saved)`가 참이면 같은 사본을 반환합니다. 마지막 줄은 `return { ...DEFAULTS, ...saved };`입니다. 뒤에 쓴 `saved`의 속성이 기본값 대신 사용됩니다.",
+      "`try` 앞에서 `let saved;`를 선언하고, `try` 안에서 `saved = JSON.parse(text);`를 실행합니다. `catch`에서는 `return { ...DEFAULTS };`를 실행합니다. 그 아래에서 `saved === null || typeof saved !== \"object\" || Array.isArray(saved)`가 참이면 여기서도 `return { ...DEFAULTS };`를 실행합니다. 마지막 줄은 `return { ...DEFAULTS, ...saved };`입니다. 뒤에 쓴 `saved`의 속성이 기본값 대신 사용됩니다.",
     ],
     solution: js`
 const DEFAULTS = { theme: "light", fontSize: 16 };

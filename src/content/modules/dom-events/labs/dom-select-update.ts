@@ -88,8 +88,8 @@ test("#summary: 품절 수는 세어서 구한다", () => {
 `,
     hints: [
       "`for (const card of cards)`는 카드를 하나씩 `card`에 저장하면서 중괄호 안의 코드를 반복합니다. 따라서 카드 하나를 처리하는 코드만 작성하면 됩니다. 먼저 `if`로 `stock`이 0인지 확인하고, 참이면 카드의 클래스, 버튼의 `disabled`, 버튼의 텍스트를 차례로 바꿉니다. 그다음 `else if`로 재고가 3 이하인 경우를 처리합니다. `#summary`는 반복이 끝난 뒤에 바꿉니다.",
-      "클래스는 `classList.add`로 추가합니다. `className = \"soldout\"`으로 대입하면 원래 있던 `card` 클래스가 없어집니다. 카드 안의 요소는 `document`가 아니라 `card.querySelector`로 찾아야 그 카드에서만 찾습니다. 상품의 수는 `cards.length`입니다. 품절된 상품의 수는 재고가 0일 때마다 `soldout++`로 1씩 늘려 셉니다.",
-      "`if (stock === 0)`의 중괄호 안에는 네 문장을 작성합니다. `card.classList.add(\"soldout\");`과 `button.disabled = true;`를 먼저 작성합니다. 이어서 `button.textContent = \"품절\";`과 `soldout++;`를 작성합니다.\n\n`else if (stock <= 3)`에서는 `card.querySelector(\".stock\").textContent`에 템플릿 문자열을 대입합니다. 템플릿 문자열은 백틱으로 감싸며, `${stock}개 남음`이라고 쓰면 `${stock}` 위치에 변수의 값이 들어갑니다. `#summary`에도 같은 방법으로 `cards.length`와 `soldout`의 값을 넣습니다.",
+      "클래스는 `classList.add`로 추가합니다. `className`은 클래스 전체를 나타내는 속성이므로, `className = \"soldout\"`으로 대입하면 원래 있던 `card` 클래스가 없어집니다. 카드 안의 요소는 `document`가 아니라 `card.querySelector`로 찾아야 그 카드에서만 찾습니다. 상품의 수는 `cards.length`입니다. 품절된 상품의 수는 재고가 0일 때마다 `soldout++`로 1씩 늘려 셉니다.",
+      "`if (stock === 0)`의 중괄호 안에는 네 문장을 작성합니다. `card.classList.add(\"soldout\");`과 `button.disabled = true;`를 먼저 작성합니다. 이어서 `button.textContent = \"품절\";`과 `soldout++;`를 작성합니다.\n\n`else if (stock <= 3)`에서는 `card.querySelector(\".stock\").textContent`에 템플릿 문자열을 대입합니다. 템플릿 문자열은 백틱(`` ` ``)으로 감싸며, `` `${stock}개 남음` ``이라고 쓰면 `${stock}` 위치에 변수의 값이 들어갑니다. `#summary`에도 같은 방법으로 `cards.length`와 `soldout`의 값을 넣습니다.",
     ],
     solution: js`
 const cards = document.querySelectorAll(".card");
@@ -189,9 +189,9 @@ test("별점이 2 이하이면 low 클래스를 추가한다", () => {
 });
 `,
     hints: [
-      "먼저 후기 하나를 `li`로 만들어 목록에 추가하는 코드를 완성합니다. 요소마다 세 단계를 반복합니다. `document.createElement`로 만들고, `textContent`에 문자열을 대입하고, 부모 요소에 추가합니다. `strong`과 `p`의 부모는 `li`이고, `li`의 부모는 `list`입니다. 클래스와 표시 순서는 그다음에 처리합니다.",
+      "먼저 후기 하나를 `li`로 만들어 목록에 추가하는 코드를 완성합니다. `strong`과 `p`는 각각 세 단계로 처리합니다. `document.createElement`로 만들고, `textContent`에 문자열을 대입하고, `li`에 추가합니다. `li`에는 문자열을 직접 대입하지 않고, 두 요소를 추가한 뒤 `list`에 추가합니다. 클래스와 표시 순서는 그다음에 처리합니다.",
       "순서를 바꾸려고 배열을 뒤집을 필요는 없습니다. 후기를 만들 때마다 목록의 맨 앞에 추가하면 나중에 추가한 후기가 위에 옵니다. 시작 코드의 `innerHTML`은 내용의 `<b>`를 태그로 해석하므로 `textContent`를 사용합니다. `className`에 새 값을 대입하면 앞에서 지정한 클래스가 없어지므로, `low`는 `classList`로 추가합니다.",
-      "`const name = document.createElement(\"strong\");`으로 요소를 만들고 `name.textContent = review.name;`으로 이름을 대입합니다. `p`도 같은 방법으로 만들어 `body`에 저장합니다. `item.append(name, body);`는 두 요소를 `li` 안에 차례로 추가합니다. `list.prepend(item);`은 `li`를 목록의 맨 앞에 추가합니다. `low` 클래스는 `item.classList.toggle(\"low\", review.stars <= 2);`로 지정합니다.",
+      "`const name = document.createElement(\"strong\");`으로 요소를 만들고 `name.textContent = review.name;`으로 이름을 대입합니다. `p`도 같은 방법으로 만들어 `body`에 저장합니다. `item.append(name, body);`는 두 요소를 `li` 안에 차례로 추가합니다. `list.prepend(item);`은 `li`를 목록의 맨 앞에 추가합니다. `review` 클래스는 `item.classList.add(\"review\");`로 추가합니다. `low` 클래스는 `item.classList.toggle(\"low\", review.stars <= 2);`로 지정합니다.",
     ],
     solution: js`
 const reviews = [

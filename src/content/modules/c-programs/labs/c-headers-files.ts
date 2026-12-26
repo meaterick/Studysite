@@ -80,7 +80,7 @@ TEST("프로그램이 평균을 출력한다") {
 }
 `,
     hints: [
-      "먼저 인클루드 가드의 세 줄을 작성합니다. `#ifndef`와 `#define`은 맨 위에, `#endif`는 맨 아래에 둡니다. 그 사이에 `Stats` 구조체를 정의하고, 그 아래에 세 함수의 선언을 작성합니다.",
+      "먼저 인클루드 가드의 세 줄을 작성합니다. `#ifndef`와 `#define`은 맨 위에, `#endif`는 맨 아래에 둡니다. `#define`과 `#endif` 사이에 `Stats` 구조체의 정의와 세 함수의 선언을 차례로 작성합니다.",
       "선언의 매개변수에 `Stats`를 사용하므로 구조체의 정의가 선언보다 위에 있어야 합니다. 선언은 `stats.c`에 있는 정의의 첫 줄에서 `{`를 빼고 세미콜론을 붙이면 됩니다. `stats_mean`의 매개변수에 있는 `const`를 빠뜨리면 정의와 달라져 컴파일 오류가 발생합니다.",
       "다음 순서로 작성합니다.\n\n`#ifndef STATS_H`\n\n`#define STATS_H`\n\n`typedef struct { int count; double sum; } Stats;`\n\n`void stats_reset(Stats *s);`\n\n`void stats_add(Stats *s, double value);`\n\n`double stats_mean(const Stats *s);`\n\n`#endif`",
     ],

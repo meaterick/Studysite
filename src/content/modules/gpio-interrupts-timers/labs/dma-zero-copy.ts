@@ -160,7 +160,7 @@ TEST("overruns: 다음 절반이 채워지기 전에 처리하면 늘어나지 �
     hints: [
       "`DMA_IRQHandler`부터 완성합니다. 플래그마다 `if` 문을 하나씩 작성하고, 그 안에서 플래그 지우기, `overruns` 갱신, `ready_half` 저장을 차례로 실행합니다. HT와 TC에서 할 일은 같고 플래그와 절반의 번호만 다릅니다. `overruns`와 `ready_half`를 갱신하는 문장을 함수 하나로 만들어 두 번 호출하면 코드가 짧아집니다.",
       "`ready_half`가 `NONE`인지는 새 번호를 저장하기 **전에** 확인합니다. 저장한 뒤에 확인하면 언제나 `NONE`이 아니므로 `overruns`가 매번 늘어납니다. `process_half`에서 절반의 시작 번호는 `ready_half * (N / 2)`이므로 앞쪽은 0, 뒤쪽은 4입니다. 이 번호부터 원소 `N / 2`개를 더해 평균을 구한 뒤에 `ready_half`를 `NONE`으로 바꿉니다.",
-      "`if (DMA_ISR & DMA_HT)` 안에서 `DMA_IFCR = DMA_HT;`로 플래그를 지웁니다. 이어서 `if (ready_half != NONE) overruns++;`와 `ready_half = 0;`을 실행합니다. TC는 `DMA_TC`와 1을 사용합니다. `process_half`는 `for (int i = start; i < start + N / 2; i++)`에서 `total += buffer[i];`로 합을 구합니다. 평균은 `*average = total / (N / 2);`로 저장합니다.",
+      "`if (DMA_ISR & DMA_HT)` 안에서 `DMA_IFCR = DMA_HT;`로 플래그를 지웁니다. 이어서 `if (ready_half != NONE) overruns++;`와 `ready_half = 0;`을 실행합니다. TC는 `DMA_TC`와 1을 사용합니다. `process_half`에서는 먼저 `int start = ready_half * (N / 2);`와 `uint32_t total = 0;`을 작성합니다. 그다음 `for (int i = start; i < start + N / 2; i++)`에서 `total += buffer[i];`로 합을 구합니다. 평균은 `*average = total / (N / 2);`로 저장합니다.",
     ],
     solution: c`
 #include <stdbool.h>

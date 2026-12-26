@@ -68,6 +68,8 @@ export default defineLesson({
 | \`flex: 1 1 auto\` | 88 px을 셋으로 나누어 약 29.3 px씩 더한다 | 약 109.3, 149.3, 189.3 px |
 | \`flex: 1\` | 기준 너비가 0이므로 $480 - 32 = 448$ px을 셋으로 나눈다 | 모두 약 149.3 px |
 
+\`flex: 1\`에서는 셋째 자식이 내용의 너비 160 px보다 좁아지므로 텍스트의 줄이 바뀐다.
+
 \`flex-grow\`의 값이 서로 다르면 그 비율로 나눈다. 1, 1, 2이면 88 px을 22, 22, 44 px로 나누어 더한다.
 
 :::warn 흔한 오해: flex: 1은 남는 너비를 똑같이 나눈다는 뜻이다
@@ -84,7 +86,7 @@ export default defineLesson({
 
 **Grid(grid layout)**는 요소를 행과 열로 나눈 셀에 배치하는 CSS 배치 방법이다. **행(row)**은 가로 줄, **열(column)**은 세로 줄, **셀(cell)**은 행과 열이 만나는 칸이다. 부모에 \`display: grid\`를 지정하면 자식이 첫 행의 왼쪽 셀부터 차례로 놓인다.
 
-열의 너비는 부모의 \`grid-template-columns\`에 차례로 지정한다. 단위 **fr(fraction)**은 정해진 너비와 간격을 뺀 나머지를 비율로 나눈다. 자주 쓰는 값은 다음과 같다.
+열의 너비는 부모의 \`grid-template-columns\`에 차례로 지정한다. 단위 **fr(fraction)**은 정해진 너비와 간격을 뺀 나머지를 나누는 비율이다. \`1fr 2fr\`이면 나머지를 1 대 2로 나눈다. 자주 쓰는 값은 다음과 같다.
 
 | 값 | 뜻 |
 | --- | --- |
@@ -148,7 +150,7 @@ $W = 640$, $m = 160$, $g = 16$이면 $656 / 176 = 3.7\ldots$이므로 세 열이
     expected: md`
 - \`flex 없음\`이면 80, 120, 160 px이고 88 px이 남는다. \`flex: 1 1 auto\`이면 세 요소가 약 29.3 px씩 늘어나고, \`flex: 1\`이면 모두 약 149.3 px이 된다.
 - $300 - 32 - 360 = -92$이므로 92 px이 모자란다. 줄어드는 양은 기준 너비에 비례하므로 가장 넓은 C가 가장 많이 줄어든다. 그 양은 $92 \times 160 / 360 \approx 40.9$ px이다.
-- B의 기준 너비는 0이므로 A와 C, 간격에 필요한 너비는 $80 + 160 + 32 = 272$ px이다. 컨테이너가 280 px 이상이면 A는 80 px, C는 160 px을 유지하고 B의 너비만 바뀐다. 양 끝의 너비는 유지하고 가운데만 늘이는 메뉴 막대에 쓰는 방법이다.
+- B의 기준 너비는 0이므로 A와 C, 간격에 필요한 너비는 $80 + 160 + 32 = 272$ px이다. 컨테이너가 280 px 이상이면 A는 80 px, C는 160 px을 유지하고 B의 너비만 바뀐다. 양 끝의 너비는 유지하고 가운데만 늘리는 메뉴 막대에 쓰는 방법이다.
 `,
   },
   exercises,
@@ -176,7 +178,7 @@ $W = 640$, $m = 160$, $g = 16$이면 $656 / 176 = 3.7\ldots$이므로 세 열이
       question: "부모에 `display: flex`와 `flex-direction: column`을 지정했다. 자식을 가로 방향의 가운데에 놓으려면 부모에 어떤 선언을 추가해야 하는가?",
       choices: ["`justify-content: center`", "`align-items: center`", "`flex-wrap: wrap`", "`text-align: justify`"],
       answer: 1,
-      explanation: "`column`이면 주축이 세로이므로 가로는 교차축이다. 교차축의 위치는 `align-items`로 정하므로 `align-items: center`가 맞다. `justify-content: center`는 주축인 세로 방향의 가운데에 놓는다. `flex-wrap: wrap`은 한 줄에 들어가지 않는 자식을 다음 줄에 놓고, `text-align: justify`는 요소 안에서 텍스트의 양 끝을 맞출 뿐 자식 요소의 위치를 바꾸지 않는다.",
+      explanation: "`column`이면 주축이 세로이므로 가로는 교차축이다. 교차축의 위치는 `align-items`로 정하므로 `align-items: center`가 맞다. `justify-content: center`는 주축인 세로 방향의 가운데에 놓는다. `flex-wrap: wrap`은 한 줄에 들어가지 않는 자식을 다음 줄에 놓는다. `text-align: justify`는 요소 안에서 텍스트의 양 끝을 맞출 뿐 자식 요소의 위치를 바꾸지 않는다.",
     },
     {
       key: "c2",

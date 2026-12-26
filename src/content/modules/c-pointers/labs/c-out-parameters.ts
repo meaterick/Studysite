@@ -218,7 +218,7 @@ TEST("실패하면 결과를 바꾸지 않는다") {
     hints: [
       "먼저 모두 검사하고, 저장은 마지막에 합니다. `=`이 있는지, 이름이 비어 있지 않은지, 이름이 배열에 들어가는지, 값이 0 이상의 정수인지 차례로 확인합니다. 하나라도 조건에 맞지 않으면 바로 `false`를 반환합니다. 시작 코드의 `strchr`는 `=`의 주소를 반환하고, 없으면 `NULL`을 반환합니다.",
       "`equal`은 `=`의 주소이므로 이름의 길이는 `equal - line`입니다. 널 문자도 저장해야 하므로 길이가 `size`보다 작아야 합니다. 값은 `equal + 1`부터 `strtol`로 변환하고, 읽은 숫자가 없는지와 뒤에 남은 문자가 있는지 확인합니다. 이름을 먼저 저장하면 값이 올바르지 않을 때 `name`이 이미 바뀌어 있습니다.",
-      "길이는 `size_t length = equal - line;`, 값은 `long number = strtol(equal + 1, &end, 10);`으로 구합니다. 모든 검사를 통과하면 `snprintf(name, size, \"%.*s\", (int)length, line);`으로 이름을 저장합니다. `%.*s`는 문자열의 앞에서부터 `length`개의 문자만 사용하는 서식입니다. 마지막으로 `*value = number;`를 실행하고 `true`를 반환합니다.",
+      "길이는 `size_t length = equal - line;`으로 구합니다. 값은 `char *end;`를 선언한 뒤 `long number = strtol(equal + 1, &end, 10);`으로 구합니다. `end == equal + 1`이면 읽은 숫자가 없고, `*end != '\\0'`이면 뒤에 다른 문자가 남아 있습니다. 모든 검사를 통과하면 `snprintf(name, size, \"%.*s\", (int)length, line);`으로 이름을 저장합니다. `%.*s`는 문자열의 앞에서부터 `length`개의 문자만 사용하는 서식입니다. 마지막으로 `*value = number;`를 실행하고 `true`를 반환합니다.",
     ],
     solution: c`
 #include <stdbool.h>

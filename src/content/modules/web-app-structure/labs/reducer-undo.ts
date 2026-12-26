@@ -85,7 +85,7 @@ test("전달받은 상태를 변경하지 않고, 바뀌지 않은 상품은 같
 `,
     hints: [
       "액션을 한 종류씩 완성하고 실행합니다. 가장 간단한 `cleared`와 `removed`부터 작성합니다. `cleared`는 빈 배열을 반환하고, `removed`는 그 id가 아닌 상품만 남긴 배열을 반환합니다. `case`마다 `return`으로 끝내면 다음 `case`로 넘어가지 않습니다.",
-      "`added`는 같은 id의 상품이 있는지 `some`으로 먼저 확인합니다. `state.some((x) => 조건)`은 조건이 참인 원소가 하나라도 있으면 `true`를 반환합니다. `countChanged`에서 수량이 0 이하이면 `removed`와 같은 방법으로 삭제합니다. 시작 코드의 `default`는 상태를 반환하므로 오류를 던지는 코드로 바꾸어야 합니다.",
+      "`added`는 같은 id의 상품이 있는지 `some`으로 먼저 확인합니다. `state.some((x) => 조건)`은 조건이 참인 원소가 하나라도 있으면 `true`를 반환합니다. `added` 액션의 상품은 `product`에 들어 있으므로 조건은 `x.id === action.product.id`입니다. `countChanged`에서 수량이 0 이하이면 `removed`와 같은 방법으로 삭제합니다. 시작 코드의 `default`는 상태를 반환하므로 오류를 던지는 코드로 바꾸어야 합니다.",
       "상품이 없으면 `[...state, { ...action.product, count: 1 }]`을 반환합니다. 상품이 있으면 `state.map(…)`으로 id가 같은 상품만 `{ ...x, count: x.count + 1 }`로 바꿉니다. id가 다른 상품은 `x`를 그대로 반환해야 같은 객체가 유지됩니다.\n\n`case \"added\": { … }`처럼 중괄호로 감싸면 그 안에서 `const`로 변수를 선언할 수 있습니다. 오류는 본문의 코드처럼 `throw new Error(…)`로 던집니다.",
     ],
     solution: js`
@@ -123,7 +123,7 @@ console.log(actions.reduce(cartReducer, []));
     lang: "javascript",
     title: "리듀서에 실행 취소 추가하기",
     prompt: md`
-리듀서를 전달받아 실행 취소 기능이 추가된 새 리듀서를 반환하는 함수 \`undoable(reducer, limit = 50)\`을 완성합니다. 시작 코드처럼 \`undoable\`은 \`return function (state, action) { … }\`으로 함수를 반환합니다.
+리듀서를 전달받아 실행 취소 기능이 추가된 새 리듀서를 반환하는 함수 \`undoable(reducer, limit = 50)\`을 완성합니다. 시작 코드처럼 \`undoable\`은 \`return function (state, action) { … }\`으로 함수를 반환합니다. 반환하는 함수의 첫 줄은 \`state\`의 세 속성을 이름이 같은 변수에 저장하는 코드입니다.
 
 **전달받는 값**
 
@@ -142,7 +142,7 @@ console.log(actions.reduce(cartReducer, []));
 4. \`past\`의 상태가 \`limit\`개를 넘으면 오래된 상태부터 버립니다.
 5. 전달받은 \`state\`와 그 안의 배열을 직접 변경하지 않습니다.
 
-**예**: 시작 코드의 \`counter\`는 수 하나를 상태로 사용하고, \`add\` 액션이 오면 \`amount\`를 더하는 리듀서입니다. 0에서 시작해 액션을 처리하면 상태는 다음과 같이 바뀝니다.
+**예**: 시작 코드의 \`counter\`는 수 하나를 상태로 사용하고, \`add\` 액션을 전달받으면 \`amount\`를 더하는 리듀서입니다. \`step\`은 \`undoable(counter)\`가 반환한 새 리듀서이며 \`step(state, action)\`으로 호출합니다. 0에서 시작해 액션을 처리하면 상태는 다음과 같이 바뀝니다.
 
 | 액션 | \`past\` | \`present\` | \`future\` |
 | --- | --- | --- | --- |

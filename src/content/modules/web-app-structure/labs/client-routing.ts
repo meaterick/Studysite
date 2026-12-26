@@ -92,9 +92,9 @@ test("빈 조각은 값으로 취급하지 않는다", () => {
 });
 `,
     hints: [
-      "먼저 문자열을 조각의 배열로 바꾸는 함수를 따로 만듭니다. 물음표 앞부분만 남기고, 끝의 `/`를 제거하고, `/`로 나누는 순서입니다. 형식과 주소에 같은 함수를 사용합니다. 그다음 `routes`를 앞에서부터 반복하며 조각의 수와 각 조각의 내용을 비교합니다.",
+      "먼저 문자열을 조각의 배열로 바꾸는 함수를 따로 만듭니다. 물음표 앞부분만 남기고, 맨 앞과 맨 끝의 `/`를 제거하고, `/`로 나누는 순서입니다. 형식과 주소에 같은 함수를 사용합니다. 그다음 `routes`를 앞에서부터 반복하며 조각의 수와 각 조각의 내용을 비교합니다.",
       "주소가 `/`이면 앞뒤의 `/`를 제거했을 때 빈 문자열이 됩니다. `\"\".split(\"/\")`는 빈 배열이 아니라 `[\"\"]`이므로, 빈 문자열이면 빈 배열을 반환하도록 따로 처리합니다.\n\n`filter`로 빈 조각을 모두 제거하면 안 됩니다. `/users//orders/3`의 가운데 빈 조각까지 없어져 값이 없다는 것을 확인할 수 없습니다. `decodeURIComponent`는 변환할 수 없는 값에 오류를 던지므로 `try`와 `catch`로 처리합니다.",
-      "`path.split(\"?\")[0]`은 물음표 앞부분입니다. 여기에 `.replace(/^\\/|\\/$/g, \"\")`를 이어 쓰면 맨 앞과 맨 끝의 `/`가 제거됩니다. `^\\/`는 맨 앞의 `/`, `\\/$`는 맨 끝의 `/`, `|`는 \"또는\", `g`는 맞는 부분을 모두 바꾸라는 뜻입니다.\n\n콜론으로 시작하는 조각에서는 주소의 조각이 `\"\"`이면 `null`을 반환합니다. 변환은 `try { params[이름] = decodeURIComponent(값); } catch { return null; }`로 작성합니다.",
+      "`path.split(\"?\")[0]`은 물음표 앞부분입니다. 여기에 `.replace(/^\\/|\\/$/g, \"\")`를 이어 쓰면 맨 앞과 맨 끝의 `/`가 제거됩니다. 첫 `/`와 마지막 `/g` 사이에 쓴 것은 찾을 문자열의 형식을 나타내는 정규 표현식(regular expression)입니다. `^\\/`는 맨 앞의 `/`, `\\/$`는 맨 끝의 `/`, `|`는 \"또는\", `g`는 맞는 부분을 모두 바꾸라는 뜻입니다.\n\n콜론으로 시작하는 조각에서는 주소의 조각이 `\"\"`이면 `null`을 반환합니다. 변환은 `try { params[이름] = decodeURIComponent(값); } catch { return null; }`로 작성합니다.",
     ],
     solution: js`
 const routes = [
@@ -162,7 +162,7 @@ console.log(matchRoute(routes, "/products/2"));
 
 **예**: 메뉴의 \`상품\`을 누르고 \`접시\`를 누르면 해시는 \`#/products/2\`가 됩니다. 제목과 \`document.title\`은 \`접시\`, 가격은 \`12,000원\`입니다.
 
-시작 코드의 \`el(tag, text, attributes)\`는 텍스트와 속성을 지정한 새 요소를 반환하는 함수입니다. \`location.hash\`는 현재 주소의 해시이며 \`#\`을 포함한 문자열입니다.
+시작 코드의 \`el(tag, text, attributes)\`는 텍스트와 속성을 지정한 새 요소를 반환하는 함수입니다. 예를 들어 \`el("a", "접시", { href: "#/products/2" })\`는 2번 상품의 링크를 만듭니다. \`location.hash\`는 현재 주소의 해시이며 \`#\`을 포함한 문자열입니다. 해시가 없으면 빈 문자열이므로, 시작 코드는 이때 \`path\`에 \`"/"\`를 저장합니다.
 `,
     starter: js`
 const products = [
@@ -247,9 +247,9 @@ test("이전 화면의 요소가 남지 않는다", async () => {
 });
 `,
     hints: [
-      "주소에서 화면을 정하는 코드와 화면에 표시하는 코드를 나눕니다. 먼저 경로를 전달받아 제목, 제목 아래의 요소 배열, 현재 메뉴의 `href`를 반환하는 함수를 만듭니다. `render`는 이 함수의 결과를 화면, `document.title`, 메뉴에 반영합니다. 이렇게 나누면 `document.title`을 바꾸는 코드를 한 번만 작성합니다.",
+      "주소에서 화면을 정하는 코드와 화면에 표시하는 코드를 나눕니다. 먼저 경로를 전달받아 제목, 제목 아래의 요소 배열, 현재 메뉴의 `href`를 객체 하나로 반환하는 함수를 만듭니다. 예를 들어 경로가 `/`이면 `{ title: \"첫 화면\", rest: [], menu: \"#/\" }`를 반환합니다. `render`는 이 함수의 결과를 화면, `document.title`, 메뉴에 반영합니다. 이렇게 나누면 `document.title`을 바꾸는 코드를 한 번만 작성합니다.",
       "경로는 `const [, section, id] = path.split(\"/\");`로 나눕니다. 경로가 `/`이면 `section`은 빈 문자열이고, `/products`이면 `id`는 `undefined`입니다. 주소의 번호는 문자열이므로 `products.find((p) => p.id === Number(id))`로 찾습니다. 찾은 상품이 없으면 `찾을 수 없습니다` 화면을 반환합니다.\n\n가격에 쉼표를 넣으려면 `price.toLocaleString(\"ko-KR\")`을 사용합니다. 9000이 `9,000`으로 바뀝니다.",
-      "`view.replaceChildren(el(\"h1\", title), ...rest);`는 이전 요소를 모두 제거하고 제목과 배열 `rest`의 요소를 추가합니다. 이어서 `document.title = title;`을 실행합니다.\n\n메뉴는 `document.querySelectorAll(\"nav a\")`를 반복하며 `href`를 비교합니다. 현재 메뉴이면 `setAttribute(\"aria-current\", \"page\")`, 아니면 `removeAttribute(\"aria-current\")`를 호출합니다. 마지막으로 `addEventListener(\"hashchange\", render);`를 추가합니다.",
+      "`view.replaceChildren(el(\"h1\", title), ...rest);`는 이전 요소를 모두 제거하고 제목과 배열 `rest`의 요소를 추가합니다. 이어서 `document.title = title;`을 실행합니다.\n\n메뉴는 `document.querySelectorAll(\"nav a\")`의 링크를 반복하며 `link.getAttribute(\"href\")`를 현재 메뉴의 `href`와 비교합니다. `link.href`는 `#/products`가 아니라 페이지의 주소까지 포함한 전체 주소를 반환하므로 비교에 사용하지 않습니다. 현재 메뉴이면 `setAttribute(\"aria-current\", \"page\")`, 아니면 `removeAttribute(\"aria-current\")`를 호출합니다. 마지막으로 `window.addEventListener(\"hashchange\", render);`를 추가합니다. `hashchange`는 요소가 아니라 브라우저 창을 나타내는 `window`에서 발생합니다.",
     ],
     solution: js`
 const products = [

@@ -11,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 다른 사이트에서 시작된 요청에도 쿠키가 포함된다
 
-브라우저는 요청을 보낼 때 **요청을 받는 사이트**의 쿠키를 함께 보낸다. 요청이 어느 페이지에서 시작되었는지는 쿠키에 나타나지 않는다. 공격자는 이 점을 이용한다. 아래는 공격자가 \`https://event.example\`에 올린 폼이다.
+브라우저는 링크로 이동하거나 폼을 제출할 때 **요청을 받는 사이트**의 쿠키를 함께 보낸다. 요청이 어느 페이지에서 시작되었는지는 쿠키에 나타나지 않는다. 공격자는 이 점을 이용한다. 아래는 공격자가 \`https://event.example\`에 올린 폼이다.
 
 \`\`\`html
 <form method="POST" action="https://shop.example/password">
@@ -48,7 +48,7 @@ Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Lax
 | \`Lax\` | 링크를 눌러 페이지를 이동하는 GET 요청에만 포함한다 | 대부분의 로그인 |
 | \`None\` | 모든 요청에 포함한다. \`Secure\`(https에서만 전송)를 함께 지정해야 한다 | 다른 사이트의 페이지 안에 표시하는 결제 창이나 동영상 |
 
-여기서 **같은 사이트**는 같은 출처보다 범위가 넓다. \`https://shop.example\`과 \`https://api.shop.example\`은 출처가 다르지만 같은 사이트이다. 따라서 \`SameSite\`는 \`api.shop.example\`에서 시작된 요청을 제한하지 않는다.
+여기서 **같은 사이트**는 같은 출처보다 범위가 넓다. 등록한 도메인(\`shop.example\`)이 같으면 앞에 다른 이름이 붙어도 같은 사이트로 판정한다. \`https://shop.example\`과 \`https://api.shop.example\`은 출처가 다르지만 같은 사이트이다. 따라서 \`SameSite\`는 \`api.shop.example\`에서 시작된 요청을 제한하지 않는다.
 
 아래 그림에서 \`SameSite\`의 값을 바꾸며 요청마다 쿠키가 포함되는지 확인한다.
 
@@ -191,13 +191,13 @@ console.log(careful.name, careful.role);
       key: "c2",
       question: "로그인 쿠키에 `SameSite=Lax`를 지정했다. 다른 사이트에서 시작된 다음 요청 가운데 이 쿠키가 포함되는 것은?",
       choices: [
-        "다른 사이트의 페이지가 `<img>`로 보낸 그림 요청",
+        "다른 사이트의 페이지가 `<img>`로 보낸 이미지 요청",
         "다른 사이트의 숨긴 폼이 보낸 POST 요청",
         "다른 사이트의 스크립트가 `fetch`로 보낸 요청",
         "다른 사이트의 링크를 눌러 이동할 때의 GET 요청",
       ],
       answer: 3,
-      explanation: "`Lax`는 링크를 눌러 페이지를 이동하는 GET 요청에만 쿠키를 포함한다. 그래서 검색 결과의 링크를 눌러 들어와도 로그인이 유지된다. 그림 요청과 `fetch`는 페이지를 이동하는 요청이 아니고, 폼의 POST는 GET이 아니므로 쿠키가 포함되지 않는다. 링크의 GET에는 쿠키가 포함되므로 GET 요청으로 자료를 변경하면 안 된다.",
+      explanation: "`Lax`는 링크를 눌러 페이지를 이동하는 GET 요청에만 쿠키를 포함한다. 그래서 검색 결과의 링크를 눌러 들어와도 로그인이 유지된다. 이미지 요청과 `fetch`는 페이지를 이동하는 요청이 아니고, 폼의 POST는 GET이 아니므로 쿠키가 포함되지 않는다. 링크의 GET에는 쿠키가 포함되므로 GET 요청으로 자료를 변경하면 안 된다.",
     },
     {
       key: "c3",

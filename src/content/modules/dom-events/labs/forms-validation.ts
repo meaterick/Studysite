@@ -134,7 +134,7 @@ test("제출: 페이지를 새로 불러오지 않고 입력한 값을 유지한
 });
 `,
     hints: [
-      "`validate`부터 완성합니다. 규칙이 세 개이므로 `if` 문도 세 개를 작성하고, 조건이 참일 때 `errors.email = \"안내 문장\"`처럼 속성을 추가합니다. 화면을 바꾸지 않는 함수이므로 값만 전달해 바로 확인할 수 있습니다. 예를 들어 `console.log(validate({ email: \"minji\", password: \"1234\", again: \"12345\" }))`를 실행합니다. 그다음 `submit`에 등록한 함수를 작성합니다.",
+      "`validate`부터 완성합니다. 규칙이 세 개이므로 `if` 문도 세 개를 작성하고, 조건이 참일 때 `errors.email = \"안내 문장\"`처럼 속성을 추가합니다. 입력값은 `values.email`처럼 읽고, 비밀번호의 길이는 `values.password.length`로 확인합니다. 화면을 바꾸지 않는 함수이므로 값만 전달해 바로 확인할 수 있습니다. 예를 들어 `console.log(validate({ email: \"minji\", password: \"1234\", again: \"12345\" }))`를 실행합니다. 그다음 `submit`에 등록한 함수를 작성합니다.",
       "안내를 표시하는 작업은 입력 칸마다 같으므로 `for (const field of FIELDS)`로 반복합니다.\n\n틀리기 쉬운 점이 두 가지 있습니다.\n- 규칙에 맞는 입력 칸의 안내 요소에도 빈 문자열을 대입해야 합니다. 그러지 않으면 이전에 표시한 안내가 남습니다.\n- 초점은 반복이 끝난 뒤 첫 번째 잘못된 입력 칸으로 한 번만 옮깁니다. 반복하면서 옮기면 마지막 잘못된 칸에 초점이 놓입니다.",
       "제출을 처리하는 함수에서는 다음 코드를 차례로 사용합니다.\n\n1. `event.preventDefault();`로 기본 동작을 취소합니다.\n2. `const errors = validate(Object.fromEntries(new FormData(form)));`로 검사합니다.\n3. 반복문 안에서 `` document.querySelector(`#${field}-error`) ``로 안내 요소를 찾아 `textContent`에 `errors[field] ?? \"\"`를 대입합니다. `${field}` 자리에는 변수 `field`의 값이 들어갑니다. `??`는 왼쪽 값이 `undefined`나 `null`일 때만 오른쪽 값을 사용하는 연산자입니다.\n4. 입력 칸은 `form.elements[field]`로 찾습니다. 폼에서 `name`이 같은 입력 칸을 찾는 표기입니다. `errors[field]`가 있으면 `setAttribute(\"aria-invalid\", \"true\")`를 호출합니다. 없으면 `removeAttribute(\"aria-invalid\")`를 호출합니다.\n5. 반복이 끝나면 `const first = FIELDS.find((field) => errors[field]);`로 첫 번째 잘못된 입력 칸의 이름을 찾습니다. `find`는 조건이 참인 첫 번째 원소를 반환하고, 없으면 `undefined`를 반환합니다.\n6. `first`가 있으면 `form.elements[first].focus()`를 호출하고 `#done`의 텍스트를 비웁니다. 없으면 `#done`에 `가입했습니다`를 표시합니다.",
     ],

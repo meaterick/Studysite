@@ -73,7 +73,7 @@ print(hex(c), verify_frame(payload + [c]), verify_frame([0x14, 0x32, 0x56, c]))
 
 | 함수 | 전달받는 값 | 반환하는 값 |
 | --- | --- | --- |
-| \`crc8(data, length, poly, init)\` | 데이터 배열, 데이터의 바이트 수, 생성 다항식, CRC의 초깃값 | 계산한 CRC-8 |
+| \`crc8(data, length, poly, init)\` | 데이터 배열, 데이터의 바이트 수, 생성 다항식을 나타내는 8비트 값, CRC의 초깃값 | 계산한 CRC-8 |
 | \`frame_ok(frame, length)\` | 프레임 배열, CRC를 포함한 바이트 수 | 받은 CRC가 맞으면 \`true\`, 아니면 \`false\` |
 
 **규칙**
@@ -97,7 +97,7 @@ print(hex(c), verify_frame(payload + [c]), verify_frame([0x14, 0x32, 0x56, c]))
 | 데이터 | \`poly\` | \`init\` | CRC-8 |
 | --- | --- | --- | --- |
 | \`12 34 56\` | \`0x07\` | \`0x00\` | \`0x7C\` |
-| \`BE EF\` (SHT3x 데이터시트의 예) | \`0x31\` | \`0xFF\` | \`0x92\` |
+| \`BE EF\` (온습도 센서 SHT3x 데이터시트의 예) | \`0x31\` | \`0xFF\` | \`0x92\` |
 
 두 함수를 작성할 때 쓰는 C 표기는 다음과 같습니다.
 

@@ -36,6 +36,8 @@ export default defineExercises([
 - 반환하는 값: \`name\`이 처음 실행되기 전까지 다른 프로그램이 실행한 명령 수의 합
 
 위의 기록에서 B가 처음 실행되기 전에 A가 명령 2개를 실행했으므로 \`waited_before(log, "B")\`는 2입니다. A는 처음부터 실행되므로 \`waited_before(log, "A")\`는 0입니다.
+
+시작 코드의 마지막 부분은 명령이 6개인 \`loop\`와 3개인 \`key\`를 \`quantum\`이 2일 때와 \`None\`일 때 각각 실행합니다. \`["x"] * 6\`은 \`"x"\`를 6개 저장한 리스트입니다. 함수를 완성한 뒤, 타이머가 있을 때와 없을 때 \`key\`가 기다린 명령 수를 비교하십시오.
 `,
     starter: py`
 def run(programs, quantum):
@@ -91,9 +93,9 @@ def _():
     assert waited_before(run(programs, 4), "loop") == 0
 `,
     hints: [
-      "반복을 두 겹으로 만듭니다. 바깥 반복은 기다리는 프로그램이 있는 동안 맨 앞의 이름을 `ready.pop(0)`으로 읽습니다. 안쪽 반복은 그 프로그램의 명령을 하나씩 실행하면서 세 조건을 확인합니다. 안쪽 반복이 끝나면 기록을 추가하고, 이유가 `\"exit\"`가 아니면 이름을 `ready`의 맨 뒤에 추가합니다.",
+      "반복문 안에 반복문을 하나 더 작성합니다. 바깥 반복은 `while ready:`로 시작하고, 맨 앞의 이름을 `ready.pop(0)`으로 읽습니다. 안쪽 반복은 `while True:`로 시작하고, 그 프로그램의 명령을 하나씩 실행하면서 세 조건을 확인합니다. 만족한 조건이 있으면 이유를 `reason`에 저장하고 `break`를 실행합니다. `break`는 자신이 속한 가장 안쪽의 반복을 끝내는 문장입니다. 안쪽 반복이 끝나면 기록을 추가하고, 이유가 `\"exit\"`가 아니면 이름을 `ready`의 맨 뒤에 추가합니다.",
       "틀리기 쉬운 점은 조건을 확인하는 순서와 시점입니다. 명령을 하나 실행하면 먼저 `pc[name] += 1`로 다음 위치를 저장합니다. 그다음 남은 명령이 없는지, 방금 명령이 `\"yield\"`인지, `quantum`개를 실행했는지 차례로 확인합니다. 남은 명령이 없는지는 `pc[name] == len(programs[name])`으로 확인합니다.",
-      "세 조건은 `if`, `elif`, `elif`로 이어서 작성합니다. 마지막 조건은 `quantum is not None and len(ran) == quantum`입니다. `ran`은 이번에 실행한 명령을 모은 리스트입니다. `waited_before`에서는 `for who, ran, reason in log:`로 기록을 하나씩 읽습니다. `who == name`이면 반복을 끝내고, 아니면 합계에 `len(ran)`을 더합니다.",
+      "세 조건은 `if`, `elif`, `elif`로 이어서 작성합니다. `elif`는 앞의 조건이 거짓일 때만 다음 조건을 확인합니다. 마지막 조건은 `quantum is not None and len(ran) == quantum`입니다. `ran`은 이번에 실행한 명령을 모은 리스트이며, 기록은 `log.append((name, ran, reason))`으로 추가합니다. `waited_before`에서는 `for who, ran, reason in log:`로 기록을 하나씩 읽습니다. `who == name`이면 `break`로 반복을 끝내고, 아니면 합계에 `len(ran)`을 더합니다.",
     ],
     solution: py`
 def run(programs, quantum):

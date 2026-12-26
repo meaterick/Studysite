@@ -7,7 +7,7 @@
 
 ## 목표 문제
 
-검색창에 "가방"을 입력했는데, 먼저 요청한 "가"의 검색 결과가 늦게 도착해 화면에 표시된다. 서버가 응답하지 않으면 화면에는 "불러오는 중"이라는 안내만 계속 남는다. 자료 여섯 가지를 하나씩 기다려 받으면 첫 화면이 2초 늦게 나타난다. 이 모듈에서는 JavaScript가 코드를 실행하는 순서를 먼저 배운다. 그다음 요청을 보내는 순서, 실패, 취소를 처리해 세 문제를 해결한다.
+검색창에 "가방"을 입력했는데, 먼저 요청한 "가"의 검색 결과가 늦게 도착해 화면에 표시된다. 서버가 응답하지 않으면 화면에는 "불러오는 중"이라는 안내만 계속 남는다. 자료 여섯 가지를 하나씩 기다려 받으면 첫 화면이 2초 뒤에야 나타난다. 이 모듈에서는 JavaScript가 코드를 실행하는 순서를 먼저 배운다. 그다음 요청을 보내는 순서, 실패, 취소를 처리해 세 문제를 해결한다.
 
 ## 학습 목표
 
@@ -27,7 +27,7 @@
 | ---: | --- | --- | ---: | --- |
 | 1 | [이벤트 루프와 타이머](#lesson-event-loop-timers) | 핵심 | 50분 | — |
 | 2 | [Promise와 async/await](#lesson-promises-async-await) | 핵심 | 50분 | — |
-| 3 | [HTTP 요청과 JSON](#lesson-http-json-api) | 핵심 | 40분 | — |
+| 3 | [HTTP 요청과 JSON](#lesson-http-json-api) | 핵심 | 45분 | — |
 | 4 | [불러오는 중과 실패를 보여 주는 화면](#lesson-fetch-loading-errors) | 핵심 | 40분 | — |
 | 5 | [요청 줄이기, 취소하기, 다시 보내기](#lesson-request-control) | 보충 | 40분 | — |
 
@@ -107,7 +107,7 @@
 
 ### 3. HTTP 요청과 JSON
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/async-network/http-json-api.ts) · [실습 원본](../../src/content/modules/async-network/labs/http-json-api.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/async-network/http-json-api.ts) · [실습 원본](../../src/content/modules/async-network/labs/http-json-api.ts)
 
 **학습 목표:** 하려는 작업에 맞는 메서드를 선택해 서버에 요청을 보내고, 상태 코드로 성공 여부를 확인한 뒤, 응답의 JSON 데이터를 읽는다.
 

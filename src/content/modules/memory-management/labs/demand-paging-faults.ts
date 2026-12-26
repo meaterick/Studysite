@@ -42,6 +42,7 @@ def count_faults(addresses, page_size):
     return 0
 
 print(effective(1 / 1000, 200, 8_000_000))
+# :.2e는 작은 수를 2.50e-06처럼 출력합니다. 2.50에 0.000001을 곱한 수, 곧 0.0000025입니다.
 print(f"40만 번에 한 번 = {1 / 400_000:.2e}, 한도 = {max_rate(200, 8_000_000, 1.1):.2e}")
 print(count_faults(range(0, 64 * 1024, 1000), 4096))
 `,

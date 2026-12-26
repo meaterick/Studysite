@@ -11,7 +11,7 @@ export default defineLesson({
   body: md`
 ### 속성마다 저장되는 세 가지 설정값
 
-\`객체.이름 = 값\`으로 만든 속성은 값을 바꿀 수 있고, 속성 목록에 나오고, 삭제할 수 있다. 그러나 주문 번호처럼 한 번 정한 뒤 바뀌면 안 되는 속성도 있다. JavaScript는 속성마다 값과 함께 **설정값** 세 개를 저장해 이런 동작을 허용할지 정한다. 각 설정값은 \`true\`이거나 \`false\`이다.
+\`{ 이름: 값 }\`이나 \`객체.이름 = 값\`으로 만든 속성은 값을 바꿀 수 있고, 속성 목록에 나오고, 삭제할 수 있다. 그러나 주문 번호처럼 한 번 정한 뒤 바뀌면 안 되는 속성도 있다. JavaScript는 속성마다 값과 함께 **설정값** 세 개를 저장해 이런 동작을 허용할지 정한다. 각 설정값은 \`true\`이거나 \`false\`이다.
 
 다음 표는 설정값이 \`true\`일 때와 \`false\`일 때의 차이다. **열거(enumeration)**는 객체에 있는 속성을 하나씩 차례로 나열하는 것이다.
 
@@ -21,9 +21,9 @@ export default defineLesson({
 | \`enumerable\` | 열거 | \`Object.keys\`, 전개 구문, \`JSON.stringify\`의 결과에 나온다. | 결과에서 빠진다. 이름을 알면 읽을 수 있다. |
 | \`configurable\` | 삭제와 설정 변경 | 속성을 삭제하거나 설정값을 바꿀 수 있다. | 삭제하거나 설정값을 다시 바꿀 수 없다. |
 
-대입할 때 오류가 발생하는 것은 엄격 모드에서다. **엄격 모드(strict mode)**는 잘못된 대입 같은 실수를 무시하지 않고 오류로 알리는 실행 방식이다. 모듈과 클래스 안의 코드, 이 레슨의 코드는 엄격 모드로 실행된다. 엄격 모드가 아니면 오류 없이 값만 그대로 남는다.
+대입할 때 오류가 발생하는 것은 엄격 모드에서다. **엄격 모드(strict mode)**는 잘못된 대입 같은 실수를 무시하지 않고 오류로 알리는 실행 방식이다. 모듈과 클래스 안의 코드, 이 레슨의 코드는 엄격 모드로 실행된다. 엄격 모드가 아니면 오류가 발생하지 않고, 대입해도 값이 바뀌지 않는다.
 
-설정값을 직접 정하려면 \`Object.defineProperty(객체, "이름", { … })\`를 호출한다. 셋째 인자에는 값 \`value\`와 설정값을 지정하며, **지정하지 않은 설정값은 \`false\`**가 된다. \`Object.getOwnPropertyDescriptor(객체, "이름")\`은 속성의 값과 설정값을 객체로 반환한다. 다음 코드에서 두 방법으로 만든 속성의 설정값을 비교한다.
+설정값을 직접 정하려면 \`Object.defineProperty(객체, "이름", { … })\`를 호출한다. 셋째 인자에는 값 \`value\`와 설정값을 지정한다. 새 속성을 만들 때 **지정하지 않은 설정값은 \`false\`**가 된다. \`Object.getOwnPropertyDescriptor(객체, "이름")\`은 속성의 값과 설정값을 객체로 반환한다. 다음 코드에서 두 방법으로 만든 속성의 설정값을 비교한다.
 
 \`\`\`js-run
 const order = { price: 9000 };
@@ -40,19 +40,19 @@ console.log(order.id, Object.keys(order), JSON.stringify(order));
 7 ["price"] {"price":9000}
 \`\`\`
 
-- \`price\`는 대입으로 만들었으므로 설정값이 모두 \`true\`이다.
+- \`price\`는 \`{ price: 9000 }\`으로 만들었으므로 설정값이 모두 \`true\`이다.
 - \`id\`는 \`value\`만 지정했으므로 설정값이 모두 \`false\`이다.
 - \`order.id\`로 읽으면 7이 나온다. 그러나 \`enumerable\`이 \`false\`이므로 \`Object.keys\`와 \`JSON.stringify\`의 결과에는 \`price\`만 나온다.
 
-\`Object.freeze(객체)\`는 모든 속성의 \`writable\`과 \`configurable\`을 \`false\`로 바꾸고, 새 속성도 추가할 수 없게 한다. 속성의 값이 다른 객체이면 그 안쪽 객체는 고정되지 않는다([[lesson:js-objects-references]]). 안쪽까지 고정하려면 재귀로 안쪽 객체마다 \`Object.freeze\`를 호출해야 한다.
+\`Object.freeze(객체)\`는 객체를 고정한다. 곧 모든 속성의 \`writable\`과 \`configurable\`을 \`false\`로 바꾸고, 새 속성도 추가할 수 없게 한다. 속성의 값이 다른 객체이면 그 안쪽 객체는 고정되지 않는다([[lesson:js-objects-references]]). 안쪽까지 고정하려면 재귀로 안쪽 객체마다 \`Object.freeze\`를 호출해야 한다.
 
 ### 읽을 때마다 계산하는 속성
 
 장바구니에 상품 목록과 합계를 모두 저장하면, 수량만 바꾸고 합계를 고치지 않았을 때 두 값이 맞지 않게 된다. 합계처럼 다른 값으로 계산할 수 있는 값은 저장하지 않고 읽을 때마다 계산하는 편이 안전하다.
 
-속성을 읽을 때 실행되는 함수를 **getter(게터)**, 속성에 대입할 때 실행되는 함수를 **setter(세터)**라 한다. 객체 안에서 \`get 이름() { … }\`과 \`set 이름(값) { … }\`으로 정의한다. getter는 함수이지만 \`cart.total\`처럼 괄호 없이 읽는다.
+속성을 읽을 때 실행되는 함수를 **게터(getter)**, 속성에 대입할 때 실행되는 함수를 **세터(setter)**라 한다. 객체 안에서 \`get 이름() { … }\`과 \`set 이름(값) { … }\`으로 정의한다. 게터는 함수이지만 \`cart.total\`처럼 괄호 없이 읽는다.
 
-다음 코드는 합계 \`total\`을 getter로 정의한다. 수량을 바꾼 뒤 합계도 바뀌는지, \`total\`에 대입하면 어떻게 되는지 확인한다.
+다음 코드는 합계 \`total\`을 게터로 정의한다. 수량을 바꾼 뒤 합계도 바뀌는지, \`total\`에 대입하면 어떻게 되는지 확인한다.
 
 \`\`\`js-run
 const cart = {
@@ -66,7 +66,7 @@ console.log(cart.total);
 cart.items[1].qty = 3;
 console.log(cart.total);          // 읽을 때마다 다시 계산한다
 try {
-  cart.total = 0;                 // setter인 set total이 없다
+  cart.total = 0;                 // 세터인 set total이 없다
 } catch (error) {
   console.log(error.name);
 }
@@ -78,15 +78,15 @@ try {
 TypeError
 \`\`\`
 
-처음 읽은 값은 $9000 \times 2 + 7000 \times 1 = 25000$이다. 둘째 상품의 수량을 3으로 바꾸고 다시 읽으면 $9000 \times 2 + 7000 \times 3 = 39000$이다. \`total\`에는 setter가 없으므로 대입하면 \`TypeError\`가 발생한다. 그래서 합계만 잘못 바꾸는 일이 생기지 않는다.
+처음 읽은 값은 $9000 \times 2 + 7000 \times 1 = 25000$이다. 둘째 상품의 수량을 3으로 바꾸고 다시 읽으면 $9000 \times 2 + 7000 \times 3 = 39000$이다. \`total\`에는 세터가 없으므로 대입하면 \`TypeError\`가 발생한다. 그래서 합계만 잘못 바꾸는 일이 생기지 않는다.
 
 ### Proxy: 읽기와 쓰기를 가로챈다
 
-setter는 이름을 정해 둔 속성 하나에만 적용된다. 나중에 추가되는 속성까지 모두 검사하거나, 어떤 속성이 바뀌든 같은 코드를 실행하려면 Proxy를 사용한다.
+세터는 이름을 정해 둔 속성 하나에만 적용된다. 나중에 추가되는 속성까지 모두 검사하거나, 어떤 속성이 바뀌든 같은 코드를 실행하려면 Proxy를 사용한다.
 
 **Proxy(프록시)**는 객체의 속성을 읽거나 쓰는 동작을 가로채 다른 코드를 실행하게 하는 객체다. \`new Proxy(target, handler)\`로 만든다. \`target\`은 원본 객체이고, \`handler\`는 가로챈 동작마다 실행할 함수를 저장한 객체다. 이렇게 원본을 전달해 Proxy를 만드는 것을 객체를 **감싼다(wrap)**고 한다.
 
-다음 표는 \`handler\`에 정의하는 대표적인 함수다. \`p\`는 Proxy이고, \`key\`는 속성 이름이다.
+다음 표는 \`handler\`에 정의하는 대표적인 함수다. \`p\`는 Proxy이고, \`key\`는 속성 이름, \`value\`는 대입하는 값이다.
 
 | 함수 | 실행되는 때 | 반환하는 값 |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ setter는 이름을 정해 둔 속성 하나에만 적용된다. 나중에 추�
 | \`set(target, key, value, receiver)\` | \`p.이름 = 값\`으로 대입할 때 | 성공하면 \`true\` |
 | \`deleteProperty(target, key)\` | \`delete p.이름\`으로 삭제할 때 | 성공하면 \`true\` |
 
-\`receiver\`는 읽기나 쓰기를 시작한 객체이며 보통 Proxy 자신이다. 이 함수들 안에서 원래의 동작을 실행하려면 \`Reflect\`에 있는 같은 이름의 함수에 인자를 그대로 전달한다. \`Reflect.get\`은 원본의 값을 읽어 반환한다. \`Reflect.set\`은 원본에 값을 쓰고 성공했는지를 \`true\`나 \`false\`로 반환한다.
+\`receiver\`는 \`p.이름\`에서 점 앞에 쓴 객체이며 보통 Proxy 자신이다. 이 함수들 안에서 원래의 동작을 실행하려면 JavaScript가 제공하는 객체 \`Reflect\`를 사용한다. \`Reflect\`에 있는 같은 이름의 함수에 인자를 그대로 전달하면 된다. \`Reflect.get\`은 원본의 값을 읽어 반환한다. \`Reflect.set\`은 원본에 값을 쓰고, \`Reflect.deleteProperty\`는 원본의 속성을 삭제한다. 두 함수는 성공했는지를 \`true\`나 \`false\`로 반환한다.
 
 다음 코드는 속성을 읽거나 쓸 때마다 출력하는 Proxy다. 출력되는 순서와, 원본 \`settings\`도 바뀌는지를 확인한다.
 
@@ -202,7 +202,7 @@ console.log(keys.length, keys[1], keys[2], list.length);
   descriptive: [
     {
       key: "d1",
-      question: "`state`는 `{ user: { name: \"하나\" } }`를 감싼 Proxy다. `handler`에는 `set(t, k, v) { render(); return Reflect.set(t, k, v); }`만 있다. `render()`는 `state`를 읽어 화면에 이름을 표시한다. ① `state.user.name = \"두리\"`를 실행하면 `render`가 실행되지 않는다. ② `state.user = { name: \"두리\" }`를 실행하면 화면에 이전 이름이 표시된다. 두 문제의 이유와 고치는 방법을 각각 쓰라.",
+      question: "`state`는 `{ user: { name: \"하나\" } }`를 감싼 Proxy다. `handler`에는 `set(target, key, value) { render(); return Reflect.set(target, key, value); }`만 있다. `render()`는 `state`를 읽어 화면에 이름을 표시한다. ① `state.user.name = \"두리\"`를 실행하면 `render`가 실행되지 않는다. ② `state.user = { name: \"두리\" }`를 실행하면 화면에 이전 이름이 표시된다. 두 문제의 이유와 고치는 방법을 각각 쓰라.",
       answer: md`
 ① \`state.user.name = "두리"\`는 \`state.user\`를 읽은 뒤, 반환된 안쪽 객체의 \`name\`에 대입한다. 안쪽 객체는 Proxy로 감싸지 않았으므로 \`set\`이 실행되지 않는다. \`handler\`에 \`get\`을 추가하고, 읽은 값이 객체이면 같은 \`handler\`로 감싼 Proxy를 반환하게 한다.
 
@@ -238,7 +238,7 @@ set(target, key, value, receiver) {
     },
     {
       key: "c2",
-      question: "장바구니의 합계를 따로 저장하지 않고 getter로 정의하면 좋은 점은?",
+      question: "장바구니의 합계를 따로 저장하지 않고 게터로 정의하면 좋은 점은?",
       choices: [
         "한 번 계산한 값을 저장해 두므로 여러 번 읽어도 빠르다.",
         "합계에 원하는 값을 직접 대입할 수 있다.",
@@ -246,7 +246,7 @@ set(target, key, value, receiver) {
         "상품이 바뀌면 합계를 따로 고치지 않아도 맞는 값이 나온다.",
       ],
       answer: 3,
-      explanation: "getter는 읽을 때마다 상품 목록으로 합계를 다시 계산하므로 목록과 합계가 항상 맞는다. 계산한 값을 저장하지 않으므로, 상품이 많으면 읽을 때마다 계산 시간이 걸린다. setter가 없으면 합계에 대입할 수 없다. 객체 안에 `get total()`로 정의한 속성은 `enumerable`이 `true`이므로 JSON으로 변환한 결과에도 나온다.",
+      explanation: "게터는 읽을 때마다 상품 목록으로 합계를 다시 계산하므로 목록과 합계가 항상 맞는다. 계산한 값을 저장하지 않으므로, 상품이 많으면 읽을 때마다 계산 시간이 걸린다. 세터가 없으면 합계에 대입할 수 없다. 객체 안에 `get total()`로 정의한 속성은 `enumerable`이 `true`이므로 JSON으로 변환한 결과에도 나온다.",
     },
     {
       key: "c3",

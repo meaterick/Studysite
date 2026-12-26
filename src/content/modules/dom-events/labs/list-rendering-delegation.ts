@@ -184,7 +184,7 @@ render();
     lang: "javascript",
     title: "열 제목을 누르면 정렬되는 표",
     prompt: md`
-상품 표의 열 제목을 누르면 그 열을 기준으로 정렬하는 화면을 완성합니다. 열 제목은 \`thead\` 안의 버튼입니다. 버튼의 \`data-key\`에는 정렬에 사용할 속성 이름(\`name\`, \`price\`, \`sold\`)이 저장되어 있습니다.
+상품 표의 열 제목을 누르면 그 열을 기준으로 정렬하는 화면을 완성합니다. HTML의 표에서 \`thead\`는 제목 부분, \`tbody\`는 내용 부분입니다. \`tr\`은 행, \`th\`는 제목 셀, \`td\`는 내용 셀입니다. 열 제목은 \`thead\` 안의 버튼입니다. 버튼의 \`data-key\`에는 정렬에 사용할 속성 이름(\`name\`, \`price\`, \`sold\`)이 저장되어 있습니다.
 
 **사용하는 값**
 
@@ -310,7 +310,7 @@ test("열 제목 버튼이 아닌 곳을 누르면 순서가 바뀌지 않는다
     hints: [
       "화면은 `sortKey`(정렬할 열)와 `ascending`(정렬 방향) 두 변수에 따라 정해집니다. 열 제목을 누르면 리스너에서 두 변수만 바꾸고 `render`를 호출합니다. 정렬은 `render` 안에서 합니다. 먼저 `thead`에 리스너를 등록하고, 누른 버튼의 `dataset.key`를 출력해 확인합니다.",
       "누른 열이 `sortKey`와 같은지 먼저 비교합니다. 같으면 `ascending`을 반대로 바꾸고, 다르면 `true`로 바꿉니다. `sortKey`는 비교를 마친 뒤에 바꿉니다. 먼저 바꾸면 항상 같은 열로 판정합니다.\n\n`render`에서는 `sortKey`가 `null`이면 `products`를 그대로 사용합니다. 정렬할 때는 `sort` 대신 `toSorted`를 사용합니다. `sort`는 원본 배열의 순서를 바꾸고, `toSorted`는 정렬한 새 배열을 반환합니다.",
-      "`toSorted`에는 두 상품 `a`와 `b`를 비교하는 함수를 전달합니다. 함수가 음수를 반환하면 `a`가 앞에, 양수를 반환하면 `b`가 앞에 놓입니다. 이름은 `a.name.localeCompare(b.name, \"ko\")`, 나머지는 `a[sortKey] - b[sortKey]`로 비교합니다. `a[sortKey]`는 `sortKey`에 저장된 이름의 속성을 읽는 표기입니다.\n\n비교 결과를 `diff`에 저장하고 `return ascending ? diff : -diff;`로 반환하면 두 방향을 모두 처리합니다. `aria-sort`는 `th.setAttribute(\"aria-sort\", \"ascending\")`처럼 지정하고, `th.removeAttribute(\"aria-sort\")`로 제거합니다.",
+      "`toSorted`에는 두 상품 `a`와 `b`를 비교하는 함수를 전달합니다. 함수가 음수를 반환하면 `a`가 앞에, 양수를 반환하면 `b`가 앞에 놓입니다. 이름은 `a.name.localeCompare(b.name, \"ko\")`, 나머지는 `a[sortKey] - b[sortKey]`로 비교합니다. `a[sortKey]`는 `sortKey`에 저장된 이름의 속성을 읽는 표기입니다.\n\n비교 결과를 `diff`에 저장하고 `return ascending ? diff : -diff;`로 반환하면 두 방향을 모두 처리합니다. `aria-sort`는 `document.querySelectorAll(\"th\")`로 찾은 `th`를 하나씩 반복하면서 처리합니다. 안에 있는 버튼의 `dataset.key`가 `sortKey`와 같으면 `th.setAttribute(\"aria-sort\", \"ascending\")`처럼 정렬 방향을 지정합니다. 다르면 `th.removeAttribute(\"aria-sort\")`로 제거합니다.",
     ],
     solution: js`
 const products = [

@@ -105,9 +105,9 @@ def _():
     assert count_tables(root) == 4, f"단계마다 한 장씩 4장이어야 합니다. 결과: {count_tables(root)}"
 `,
     hints: [
-      "`indexes`부터 완성합니다. 1단계 번호는 `va`의 아래 39비트를 버린 값에서 아래 9비트만 남긴 것입니다. 나머지 단계는 버리는 비트의 수가 30, 21, 12로 다릅니다.\n\n`map_page`와 `walk`는 `table = root`에서 시작합니다. 번호 하나로 아래 단계의 표를 찾아 `table`에 대입하는 일을 반복합니다. `count_tables`는 표 한 장에 1을 더하고, 아래 단계의 표마다 같은 계산을 합니다.",
+      "`indexes`부터 완성합니다. 1단계 번호는 `va`의 아래 39비트를 버린 값에서 아래 9비트만 남긴 것입니다. 나머지 단계는 버리는 비트의 수가 30, 21, 12로 다릅니다.\n\n`map_page`와 `walk`는 `table = root`에서 시작합니다. 번호 하나로 아래 단계의 표를 찾아 `table`에 대입하는 일을 반복합니다. `count_tables`는 표 한 장을 1로 세고, 아래 단계의 표마다 같은 방법으로 구한 수를 더합니다.",
       "`walk`에서 `if not table[i]`처럼 값으로 확인하면 안 됩니다. Python은 조건에서 0을 거짓으로 취급하므로 프레임 번호 0을 없는 것으로 잘못 판정합니다. `if i not in table`로 번호가 있는지 확인합니다.\n\n`map_page`에서는 표가 없을 때만 새로 만듭니다. 이미 있는 표를 빈 딕셔너리로 바꾸면 앞에서 연결한 페이지가 없어집니다. `count_tables`에서 4단계 표의 값은 표가 아니라 프레임 번호이므로, 4단계에서는 아래로 더 내려가지 않습니다.",
-      "`indexes`는 `[(va >> shift) & 0x1FF for shift in (39, 30, 21, 12)]`를 반환합니다.\n\n`map_page`는 `for i in upper:` 아래에서 `table = table.setdefault(i, {})`를 반복합니다. `setdefault(i, {})`는 번호 `i`가 없으면 빈 딕셔너리를 저장하고, `i`에 저장된 값을 반환합니다. 반복이 끝나면 `table[last] = frame`을 실행합니다.\n\n`walk`는 `for i in indexes(va):` 아래에서 번호를 확인한 뒤 `table = table[i]`를 실행합니다. 반복이 끝나면 `table * 4096 + (va & 0xFFF)`를 반환합니다.\n\n`count_tables`는 `depth == 4`이면 1을 반환합니다. 아니면 `1 + sum(count_tables(t, depth + 1) for t in table.values())`를 반환합니다. 함수 안에서 자기 자신을 호출해 아래 단계 표의 수를 구하는 방법입니다.",
+      "`indexes`는 `[(va >> shift) & 0x1FF for shift in (39, 30, 21, 12)]`를 반환합니다.\n\n`map_page`는 `for i in upper:` 아래에서 `table = table.setdefault(i, {})`를 반복합니다. `setdefault(i, {})`는 번호 `i`가 없으면 빈 딕셔너리를 저장하고, `i`에 저장된 값을 반환합니다. 반복이 끝나면 `table[last] = frame`을 실행합니다.\n\n`walk`는 `for i in indexes(va):` 아래에서 번호를 확인한 뒤 `table = table[i]`를 실행합니다. 반복이 끝나면 `table`에는 프레임 번호가 저장되어 있으므로 `table * 4096 + (va & 0xFFF)`를 반환합니다.\n\n`count_tables`는 `depth == 4`이면 1을 반환합니다. 아니면 `1 + sum(count_tables(t, depth + 1) for t in table.values())`를 반환합니다. 함수 안에서 자기 자신을 호출해 아래 단계 표의 수를 구하는 방법입니다.",
     ],
     solution: py`
 def indexes(va):
