@@ -632,6 +632,108 @@ export const ASSIGNMENT_FIXTURES: Record<string, Record<string, [string, string]
       ["    # TODO: 최장 경로의 지연을 모두 더합니다.\n    return 0.0", "    return round(0.5 + 7 + 4 * (width - 1) + 3 * 4 + 0.6, 1)"],
     ],
   },
+  "riscv-performance-simulator": {
+    "decode-code": [
+      ["    # TODO: 하위 bits비트를 2의 보수로 읽습니다.\n    return value", `    value &= (1 << bits) - 1
+    return value - (1 << bits) if value >> (bits - 1) else value`],
+      ["    # TODO: 나머지 네 형식의 즉시값을 구합니다.\n    return 0", `    if form == "S":
+        return signed((word >> 25) << 5 | word >> 7 & 0x1F, 12)
+    if form == "B":
+        high = (word >> 31) << 12 | (word >> 7 & 1) << 11
+        low = (word >> 25 & 0x3F) << 5 | (word >> 8 & 0xF) << 1
+        return signed(high | low, 13)
+    if form == "U":
+        return signed((word >> 12) << 12, 32)
+    high = (word >> 31) << 20 | (word >> 12 & 0xFF) << 12
+    low = (word >> 20 & 1) << 11 | (word >> 21 & 0x3FF) << 1
+    return signed(high | low, 21)`],
+      [`    # TODO: 이름을 찾고, 형식에 있는 필드의 값을 구합니다.
+    return {"op": form, "rd": None, "rs1": None,
+            "rs2": None, "imm": None}`, `    funct3 = 0 if form in "UJ" else word >> 12 & 7
+    funct7 = word >> 25 if form == "R" else 0
+    return {
+        "op": NAMES[word & 0x7F, funct3, funct7],
+        "rd": None if form in "SB" else word >> 7 & 31,
+        "rs1": None if form in "UJ" else word >> 15 & 31,
+        "rs2": word >> 20 & 31 if form in "RSB" else None,
+        "imm": None if form == "R" else immediate(word, form),
+    }`],
+    ],
+    "execute-code": [
+      ["    # TODO: op의 계산을 하고, 결과를 32비트 부호 있는\n    # 정수로 바꿉니다.\n    return 0", `    if op in ("add", "addi"):
+        value = a + b
+    elif op == "sub":
+        value = a - b
+    elif op == "mul":
+        value = a * b
+    elif op == "slt":
+        value = int(a < b)
+    elif op == "slli":
+        value = a << b
+    elif op == "xor":
+        value = a ^ b
+    elif op == "or":
+        value = a | b
+    else:
+        value = a & b
+    return signed(value, 32)`],
+      ["    # TODO: 분기의 조건이 참인지 판정합니다.\n    return False", `    return {"beq": a == b, "bne": a != b, "blt": a < b, "bge": a >= b}[op]`],
+      ["        # TODO: op에 따라 레지스터, 메모리, following을 바꾸고\n        # address와 taken을 기록합니다.", `        op, imm, value = record["op"], record["imm"], None
+        a = x[record["rs1"]] if record["rs1"] is not None else 0
+        b = x[record["rs2"]] if record["rs2"] is not None else imm
+        if op == "lw":
+            record["address"] = a + imm
+            value = memory.get(a + imm, 0)
+        elif op == "sw":
+            record["address"] = a + imm
+            memory[a + imm] = b
+        elif op in ("beq", "bne", "blt", "bge"):
+            if moves(op, a, b):
+                record["taken"], following = True, pc + imm
+        elif op in ("jal", "jalr"):
+            record["taken"], value = True, pc + 4
+            following = (pc if op == "jal" else a) + imm
+        elif op == "lui":
+            value = imm
+        else:
+            value = calculate(op, a, b)
+        if value is not None and record["rd"] != 0:
+            x[record["rd"]] = value`],
+    ],
+    "pipeline-code": [
+      ["    # TODO: 표에 따라 1, 2, 3 가운데 하나를 반환합니다.\n    return 1", `    if not forwarding:
+        return 3
+    return 2 if op == "lw" else 1`],
+      ["        # TODO: EX를 정하고 정지한 클록과 잃은 클록을 셉니다.\n        ex = start", `        ex = start
+        for source in (record["rs1"], record["rs2"]):
+            ex = max(ex, ready.get(source, 0))
+        stalls += ex - start
+        if record["rd"]:
+            ready[record["rd"]] = ex + ready_after(record["op"], forwarding)
+        if record["taken"]:
+            ex, lost = ex + 2, lost + 2`],
+    ],
+    "report-code": [
+      ["    # TODO: 접근한 주소마다 블록의 번호와 집합을 구해\n    # 적중했는지 확인합니다.", `    for record in trace:
+        if record["address"] is None:
+            continue
+        number = record["address"] // block
+        lines = cache[number % sets]
+        if number in lines:
+            lines.remove(number)
+        else:
+            misses += 1
+            if len(lines) == ways:
+                lines.pop(0)
+        lines.append(number)`],
+      [`    # TODO: 캐시 실패를 더해 네 값을 계산합니다.
+    return {"misses": 0, "clocks": clocks,
+            "cpi": 0.0, "time": 0.0}`, `    misses = cache_misses(trace, design["sets"], design["ways"], design["block"])
+    clocks += misses * design["penalty"]
+    return {"misses": misses, "clocks": clocks,
+            "cpi": clocks / len(trace), "time": clocks / design["mhz"]}`],
+    ],
+  },
   "html-css-event-page": {
     "page-html": [
       [`<!-- TODO: div를 의미에 맞는 요소로 바꾸고, 세 구역으로

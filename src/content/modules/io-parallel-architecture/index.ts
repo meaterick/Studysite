@@ -4,6 +4,7 @@ import pollingInterruptDma from "./polling-interrupt-dma";
 import parallelismFlynnSimd from "./parallelism-flynn-simd";
 import multicoreCacheCoherence from "./multicore-cache-coherence";
 import raidStorageReliability from "./raid-storage-reliability";
+import assignment from "./assignment";
 
 export default defineModule({
   slug: "io-parallel-architecture",
@@ -39,4 +40,5 @@ export default defineModule({
     { prompt: "두 코어가 같은 블록에 읽기, 읽기, 쓰기, 읽기를 번갈아 실행할 때의 MESI 상태와 버스 요청을 표로 쓰라." },
     { prompt: "거짓 공유가 생기는 조건과 해결 방법 두 가지를 쓰라." },
   ],
+  assignment,
 });

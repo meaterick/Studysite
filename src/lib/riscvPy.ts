@@ -10,6 +10,9 @@ export const RISCV_PY = String.raw`"""RISC-V 어셈블리 코드를 실행하는
     m["a0"]          # 레지스터의 값(부호 있는 정수): 8
     m.word(0x1000)   # 메모리의 4바이트(부호 있는 정수)
     m.count          # 실행한 명령어의 수
+    m.trace          # 실행한 명령어의 주소를 실행한 순서로 담은 리스트
+
+어셈블리 코드를 32비트 기계어의 리스트로 바꾸려면 machine_code(source)를 호출한다.
 
 명령어는 0x0000번지, .data 구역은 0x1000번지부터 저장한다. 스택은 0x8000번지에서 작은 주소 쪽으로 사용한다.
 마지막 명령어 다음으로 넘어가거나, 시작할 때 ra에 들어 있던 주소로 돌아가면 실행을 끝낸다.
@@ -79,6 +82,22 @@ ALU = {
     "div": divide, "divu": lambda a, b: (a & MASK) // (b & MASK) if b else -1,
     "rem": lambda a, b: a - b * divide(a, b) if b else a, "remu": lambda a, b: (a & MASK) % (b & MASK) if b else a,
 }
+# 기계어의 (형식, opcode, funct3, funct7). 이름은 funct3이 0부터 7까지인 순서로 적었고, "-"는 다루지 않는 값이다.
+CODES = {op: (form, opcode, funct3, funct7) for form, opcode, funct7, ops in [
+    ("R", 0x33, 0x00, "add sll slt sltu xor srl or and"),
+    ("R", 0x33, 0x20, "sub - - - - sra"),
+    ("R", 0x33, 0x01, "mul mulh mulhsu mulhu div divu rem remu"),
+    ("I", 0x13, 0x00, "addi slli slti sltiu xori srli ori andi"),
+    ("I", 0x13, 0x20, "- - - - - srai"),
+    ("I", 0x03, 0x00, "lb lh lw - lbu lhu"),
+    ("I", 0x67, 0x00, "jalr"),
+    ("I", 0x73, 0x00, "mret"),
+    ("S", 0x23, 0x00, "sb sh sw"),
+    ("B", 0x63, 0x00, "beq bne - - blt bge bltu bgeu"),
+    ("U", 0x37, 0x00, "lui"),
+    ("U", 0x17, 0x00, "auipc"),
+    ("J", 0x6F, 0x00, "jal"),
+] for funct3, op in enumerate(ops.split()) if op != "-"}
 BRANCH = {
     "beq": lambda a, b: a == b, "bne": lambda a, b: a != b, "blt": lambda a, b: a < b, "bge": lambda a, b: a >= b,
     "bltu": lambda a, b: (a & MASK) < (b & MASK), "bgeu": lambda a, b: (a & MASK) >= (b & MASK),
@@ -229,6 +248,32 @@ def assemble(source):
     return code, labels, data
 
 
+def encode(op, rd, rs1, rs2, imm, address):
+    """명령어 하나의 기계어. 분기와 jal의 imm은 이동할 주소이므로 명령어의 주소를 빼서 거리로 바꾼다."""
+    form, opcode, funct3, funct7 = CODES[op]
+    imm = 0x302 if op == "mret" else imm - address if form in "BJ" else imm
+
+    def part(high, low, to):
+        """즉시값의 high~low번 비트를 명령어의 to번 비트부터 넣은 값"""
+        return (imm >> low & (1 << high - low + 1) - 1) << to
+
+    if form == "U":
+        return part(19, 0, 12) | rd << 7 | opcode
+    if form == "J":
+        return part(20, 20, 31) | part(10, 1, 21) | part(11, 11, 20) | part(19, 12, 12) | rd << 7 | opcode
+    middle = rs1 << 15 | funct3 << 12 | opcode
+    if form == "S":
+        return part(11, 5, 25) | rs2 << 20 | part(4, 0, 7) | middle
+    if form == "B":
+        return part(12, 12, 31) | part(10, 5, 25) | rs2 << 20 | part(4, 1, 8) | part(11, 11, 7) | middle
+    return funct7 << 25 | (part(11, 0, 20) if form == "I" else rs2 << 20) | rd << 7 | middle
+
+
+def machine_code(source):
+    """어셈블리 코드를 32비트 기계어의 리스트로 바꾼다."""
+    return [encode(*ins[:5], 4 * i) for i, ins in enumerate(assemble(source)[0])]
+
+
 class Machine:
     """실행을 마친 프로세서의 상태"""
 
@@ -245,6 +290,7 @@ class Machine:
                 self.memory[address + 4 * i:address + 4 * i + 4] = (value & MASK).to_bytes(4, "little")
         self.count = 0           # 실행한 명령어의 수
         self.counts = Counter()  # 명령어의 이름마다 실행한 횟수
+        self.trace = []          # 실행한 명령어의 주소를 실행한 순서로 담는다
         self.accesses = []       # 메모리에 접근한 순서: ("읽기" 또는 "쓰기", 주소)
         self.branches = []       # 조건부 분기를 실행한 순서: (명령어의 주소, 이동했는지)
         self.io = []             # 장치의 레지스터에 접근한 순서: ("읽기" 또는 "쓰기", 주소)
@@ -304,6 +350,7 @@ class Machine:
             if self.count == limit:
                 raise AsmError(f"명령어를 {limit}개 실행해도 끝나지 않았습니다. 반복문의 종료 조건을 확인하십시오.")
             op, rd, rs1, rs2, imm, line = self.code[self.pc // 4]
+            self.trace.append(self.pc)
             pc, value = self.pc + 4, None
             if op in ALU:
                 value = ALU[op](x[rs1], x[rs2])

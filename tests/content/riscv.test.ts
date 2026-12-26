@@ -92,7 +92,7 @@ test("the Python module used in labs and the simulator used in figures agree on 
 import json, sys
 for case in json.load(sys.stdin):
     m = run(case["source"], memory={int(k): v for k, v in case.get("words", {}).items()}, **case.get("registers", {}))
-    print(json.dumps([m.x, m.count, m.pc, m.words(DATA, 4), m.words(0x2000, 4), m.words(STACK - 96, 24)]))
+    print(json.dumps([m.x, m.count, m.pc, m.words(DATA, 4), m.words(0x2000, 4), m.words(STACK - 96, 24), len(m.trace), machine_code(case["source"])]))
 `;
   const res = spawnSync(python!, ["-c", program], { input: JSON.stringify(CASES), encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
   assert.equal(res.status, 0, res.stderr);
@@ -102,7 +102,7 @@ for case in json.load(sys.stdin):
     const code = assemble(source);
     const end = runCpu(code, startCpu(code, registers, words));
     const read = (start: number, count: number) => Array.from({ length: count }, (_, k) => loadWord(end.memory, start + 4 * k));
-    assert.deepEqual([end.x, end.count, end.pc, read(0x1000, 4), read(0x2000, 4), read(0x8000 - 96, 24)], JSON.parse(lines[i]), `${JSON.stringify(registers)}\n${source}`);
+    assert.deepEqual([end.x, end.count, end.pc, read(0x1000, 4), read(0x2000, 4), read(0x8000 - 96, 24), end.count, code.code.map(encode)], JSON.parse(lines[i]), `${JSON.stringify(registers)}\n${source}`);
   });
 });
 
