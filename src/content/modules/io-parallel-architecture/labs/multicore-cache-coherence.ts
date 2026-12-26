@@ -163,7 +163,8 @@ log = [(core, "쓰기", 4 * core) for core in range(4)]
 print(classify(log, 64))
 places = separate(4, 4, 64)
 print(places)
-print(classify([(core, "쓰기", places[core]) for core in range(4)], 64))
+log = [(core, "쓰기", places[core]) for core in range(4)]
+print(classify(log, 64))
 `,
     tests: py`
 @test("classify: 서로 다른 변수를 쓰면 거짓 공유다")
@@ -212,7 +213,8 @@ def classify(log, block):
     kinds = {}
     for number, items in blocks.items():
         written = {address for _, op, address in items if op == "쓰기"}
-        users = [{c for c, _, a in items if a == address} for address in written]
+        users = [{c for c, _, a in items if a == address}
+                 for address in written]
         if len({c for c, _, _ in items}) == 1:
             kinds[number] = "혼자 사용"
         elif not written:
@@ -231,7 +233,8 @@ log = [(core, "쓰기", 4 * core) for core in range(4)]
 print(classify(log, 64))
 places = separate(4, 4, 64)
 print(places)
-print(classify([(core, "쓰기", places[core]) for core in range(4)], 64))
+log = [(core, "쓰기", places[core]) for core in range(4)]
+print(classify(log, 64))
 `,
   },
 ]);

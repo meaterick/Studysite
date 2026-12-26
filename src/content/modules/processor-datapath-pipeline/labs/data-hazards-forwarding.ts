@@ -30,7 +30,8 @@ def must_stall(id_ex, rs1, rs2):
 
 add_t0 = {"RegWrite": 1, "rd": 5}
 store = {"RegWrite": 0, "rd": 12}
-print(forward(5, add_t0, store), forward(5, store, add_t0), forward(12, store, add_t0))
+print(forward(5, add_t0, store), forward(5, store, add_t0),
+      forward(12, store, add_t0))
 print(must_stall({"load": 1, "rd": 5}, 5, 11))
 `,
     tests: py`
@@ -76,16 +77,19 @@ def _():
     solution: py`
 def forward(rs, ex_mem, mem_wb):
     for name, stage in (("EX/MEM", ex_mem), ("MEM/WB", mem_wb)):
-        if stage["RegWrite"] and stage["rd"] != 0 and stage["rd"] == rs:
+        if (stage["RegWrite"] and stage["rd"] != 0
+                and stage["rd"] == rs):
             return name
     return "레지스터"
 
 def must_stall(id_ex, rs1, rs2):
-    return bool(id_ex["load"] and id_ex["rd"] != 0 and id_ex["rd"] in (rs1, rs2))
+    return bool(id_ex["load"] and id_ex["rd"] != 0
+                and id_ex["rd"] in (rs1, rs2))
 
 add_t0 = {"RegWrite": 1, "rd": 5}
 store = {"RegWrite": 0, "rd": 12}
-print(forward(5, add_t0, store), forward(5, store, add_t0), forward(12, store, add_t0))
+print(forward(5, add_t0, store), forward(5, store, add_t0),
+      forward(12, store, add_t0))
 print(must_stall({"load": 1, "rd": 5}, 5, 11))
 `,
   },
@@ -117,11 +121,17 @@ def can_swap(first, second):
     return True
 
 program = [
-    ("lw", "t1", ["a0"]), ("lw", "t2", ["a0"]), ("add", "t3", ["t1", "t2"]), ("sw", None, ["t3", "a0"]),
-    ("lw", "t4", ["a0"]), ("add", "t5", ["t1", "t4"]), ("sw", None, ["t5", "a0"]),
+    ("lw", "t1", ["a0"]),
+    ("lw", "t2", ["a0"]),
+    ("add", "t3", ["t1", "t2"]),
+    ("sw", None, ["t3", "a0"]),
+    ("lw", "t4", ["a0"]),
+    ("add", "t5", ["t1", "t4"]),
+    ("sw", None, ["t5", "a0"]),
 ]
 print(load_use(program))
-print(can_swap(program[1], program[2]), can_swap(program[0], program[1]))
+print(can_swap(program[1], program[2]),
+      can_swap(program[0], program[1]))
 `,
     tests: py`
 LW = lambda rd, base="a0": ("lw", rd, [base])
@@ -183,11 +193,17 @@ def can_swap(first, second):
     return not ("sw" in (op1, op2) and {op1, op2} <= {"lw", "sw"})
 
 program = [
-    ("lw", "t1", ["a0"]), ("lw", "t2", ["a0"]), ("add", "t3", ["t1", "t2"]), ("sw", None, ["t3", "a0"]),
-    ("lw", "t4", ["a0"]), ("add", "t5", ["t1", "t4"]), ("sw", None, ["t5", "a0"]),
+    ("lw", "t1", ["a0"]),
+    ("lw", "t2", ["a0"]),
+    ("add", "t3", ["t1", "t2"]),
+    ("sw", None, ["t3", "a0"]),
+    ("lw", "t4", ["a0"]),
+    ("add", "t5", ["t1", "t4"]),
+    ("sw", None, ["t5", "a0"]),
 ]
 print(load_use(program))
-print(can_swap(program[1], program[2]), can_swap(program[0], program[1]))
+print(can_swap(program[1], program[2]),
+      can_swap(program[0], program[1]))
 `,
   },
 ]);

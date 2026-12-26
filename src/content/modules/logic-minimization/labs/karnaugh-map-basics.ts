@@ -118,7 +118,8 @@ def group_term(cells, names):
     changing = 0  # 값이 바뀌는 변수의 수
     for i, name in enumerate(names):
         values = set(row[i] for row in rows)
-        # TODO: 값이 한 종류이면 변수를 남기고, 두 종류이면 changing을 늘립니다.
+        # TODO: 값이 한 종류이면 변수를 남기고,
+        # 두 종류이면 changing을 늘립니다.
     # TODO: 칸의 수가 2 ** changing이 아니면 None을 반환합니다.
 
     # TODO: 남은 변수가 없으면 "1"을 반환합니다.

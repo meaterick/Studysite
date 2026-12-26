@@ -32,7 +32,7 @@ def lut(config, *values):
     return config[0]
 
 SUM = make_config(lambda a, b, c: False, 3)      # TODO: 합
-CARRY = make_config(lambda a, b, c: False, 3)    # TODO: 자리올림
+CARRY = make_config(lambda a, b, c: False, 3)  # TODO: 자리올림
 
 for a, b, c in product([0, 1], repeat=3):
     print(a, b, c, "→", lut(CARRY, a, b, c), lut(SUM, a, b, c))
@@ -78,7 +78,8 @@ def _():
 from itertools import product
 
 def make_config(function, inputs):
-    return [int(bool(function(*values))) for values in product([0, 1], repeat=inputs)]
+    return [int(bool(function(*values)))
+            for values in product([0, 1], repeat=inputs)]
 
 def lut(config, *values):
     index = 0
@@ -132,7 +133,8 @@ def simulate(rules, regs, xs, output):
 swap = {"a": lambda r, i: r["b"], "b": lambda r, i: r["a"]}
 print(posedge({"a": 1, "b": 0}, swap, {}))
 z = lambda r, i: r["q1"] & i["x"]
-print(simulate(DETECTOR, {"q1": 0, "q0": 0}, [1, 0, 1, 0, 1], z))
+print(simulate(DETECTOR, {"q1": 0, "q0": 0},
+               [1, 0, 1, 0, 1], z))
 `,
     tests: py`
 @test("posedge: 모든 값을 함께 저장한다")
@@ -191,7 +193,8 @@ def simulate(rules, regs, xs, output):
 swap = {"a": lambda r, i: r["b"], "b": lambda r, i: r["a"]}
 print(posedge({"a": 1, "b": 0}, swap, {}))
 z = lambda r, i: r["q1"] & i["x"]
-print(simulate(DETECTOR, {"q1": 0, "q0": 0}, [1, 0, 1, 0, 1], z))
+print(simulate(DETECTOR, {"q1": 0, "q0": 0},
+               [1, 0, 1, 0, 1], z))
 `,
   },
 ]);

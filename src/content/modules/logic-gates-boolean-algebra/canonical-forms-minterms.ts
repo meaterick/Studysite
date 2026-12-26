@@ -70,7 +70,11 @@ Y = \sum m(3, 5, 6, 7)
 출력이 0인 행의 최대항을 모두 AND로 연결한 식을 **합의 곱(product of sums, POS)**이라 한다. 표결 장치에서는 0, 1, 2, 4번 행이다.
 
 \`\`\`math
-Y = (A + B + C) \cdot (A + B + \overline{C}) \cdot (A + \overline{B} + C) \cdot (\overline{A} + B + C) = \prod M(0, 1, 2, 4)
+\begin{aligned}
+Y &= (A + B + C) \cdot (A + B + \overline{C}) \\
+&\quad \cdot (A + \overline{B} + C) \cdot (\overline{A} + B + C) \\
+&= \prod M(0, 1, 2, 4)
+\end{aligned}
 \`\`\`
 
 입력이 0번 행이면 첫째 괄호가 0이므로 전체가 0이다. 0인 행이 아니면 모든 괄호가 1이므로 전체가 1이다.
@@ -104,7 +108,8 @@ Y = (A + B + C) \cdot (A + B + \overline{C}) \cdot (A + \overline{B} + C) \cdot 
 
 \`\`\`math
 \begin{aligned}
-Y &= (\overline{A} \cdot B \cdot C + A \cdot B \cdot C) + (A \cdot \overline{B} \cdot C + A \cdot B \cdot C) + (A \cdot B \cdot \overline{C} + A \cdot B \cdot C) \\
+Y &= (\overline{A} \cdot B \cdot C + A \cdot B \cdot C) + (A \cdot \overline{B} \cdot C + A \cdot B \cdot C) \\
+&\quad + (A \cdot B \cdot \overline{C} + A \cdot B \cdot C) \\
 &= B \cdot C + A \cdot C + A \cdot B
 \end{aligned}
 \`\`\`

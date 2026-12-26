@@ -41,7 +41,8 @@ def block_size(device, limit):
     # TODO: 1024부터 두 배씩 늘립니다.
     return 1024
 
-STORAGE = {"rate": 64_000_000, "active": 0.05, "chunk": 16, "block": 8000}
+STORAGE = {"rate": 64_000_000, "active": 0.05,
+           "chunk": 16, "block": 8000}
 print(shares(STORAGE), choose(STORAGE))
 print(block_size(STORAGE, 0.001))
 `,
@@ -108,7 +109,8 @@ def block_size(device, limit):
         block *= 2
     return block
 
-STORAGE = {"rate": 64_000_000, "active": 0.05, "chunk": 16, "block": 8000}
+STORAGE = {"rate": 64_000_000, "active": 0.05,
+           "chunk": 16, "block": 8000}
 print(shares(STORAGE), choose(STORAGE))
 print(block_size(STORAGE, 0.001))
 `,
@@ -133,7 +135,8 @@ print(block_size(STORAGE, 0.001))
 from riscv import run
 
 class Sensor:
-    """명령어를 period개 실행할 때마다 값 하나를 준비하고 인터럽트를 요청한다."""
+    # 명령어를 period개 실행할 때마다 값 하나를 준비하고
+    # 인터럽트를 요청한다.
     def __init__(self, values, period):
         self.values, self.period = list(values), period
         self.now, self.data, self.interrupt = 0, 0, False
@@ -173,7 +176,8 @@ def simulate(values, period, n=100):
 
 m = simulate([10, 20, 30], 40)
 print("주 프로그램의 합:", m["a0"], "(정답 5050)")
-print("센서 값의 개수와 합:", m.words(0x1100, 2), "(정답 [3, 60])")
+print("센서 값의 개수와 합:", m.words(0x1100, 2),
+      "(정답 [3, 60])")
 `,
     tests: py`
 @test("HANDLER: 센서 값의 개수와 합을 기록한다")
@@ -209,7 +213,8 @@ def _():
 from riscv import run
 
 class Sensor:
-    """명령어를 period개 실행할 때마다 값 하나를 준비하고 인터럽트를 요청한다."""
+    # 명령어를 period개 실행할 때마다 값 하나를 준비하고
+    # 인터럽트를 요청한다.
     def __init__(self, values, period):
         self.values, self.period = list(values), period
         self.now, self.data, self.interrupt = 0, 0, False
@@ -261,7 +266,8 @@ def simulate(values, period, n=100):
 
 m = simulate([10, 20, 30], 40)
 print("주 프로그램의 합:", m["a0"], "(정답 5050)")
-print("센서 값의 개수와 합:", m.words(0x1100, 2), "(정답 [3, 60])")
+print("센서 값의 개수와 합:", m.words(0x1100, 2),
+      "(정답 [3, 60])")
 `,
   },
 ]);

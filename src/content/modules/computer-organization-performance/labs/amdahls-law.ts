@@ -173,7 +173,8 @@ def plan(times, options, count):
     remaining = list(options)
     chosen = []
     while remaining and len(chosen) < count:
-        best = min(remaining, key=lambda o: sum(apply(times, *o).values()))
+        best = min(remaining,
+                   key=lambda o: sum(apply(times, *o).values()))
         times = apply(times, *best)
         remaining.remove(best)
         chosen.append(best)

@@ -128,18 +128,21 @@ print(add_bits("0110", "1100", 1))
 `,
     starter: py`
 def subtract(a, b):
-    # TODO: a + (b를 반전한 값) + 1을 계산해 결과와 캐리로 나눕니다.
+    # TODO: a + (b를 반전한 값) + 1을 계산합니다.
+    # 그 값을 결과와 캐리로 나눕니다.
     return a - b, 0
 
 def to_signed(u):
     return u - 256 if u >= 128 else u
 
 def is_correct(a, b, signed):
-    # TODO: 부호 없는 수는 캐리로, 2의 보수는 정확한 차의 범위로 판정합니다.
+    # TODO: 부호 없는 수는 캐리로 판정하고,
+    # 2의 보수는 정확한 차의 범위로 판정합니다.
     return True
 
 print(subtract(5, 3), subtract(3, 5))
-print(is_correct(3, 5, signed=False), is_correct(3, 5, signed=True))
+print(is_correct(3, 5, signed=False),
+      is_correct(3, 5, signed=True))
 `,
     tests: py`
 @test("subtract: 큰 수에서 작은 수를 뺀다")
@@ -185,7 +188,8 @@ def is_correct(a, b, signed):
     return -128 <= to_signed(a) - to_signed(b) <= 127
 
 print(subtract(5, 3), subtract(3, 5))
-print(is_correct(3, 5, signed=False), is_correct(3, 5, signed=True))
+print(is_correct(3, 5, signed=False),
+      is_correct(3, 5, signed=True))
 `,
   },
 ]);

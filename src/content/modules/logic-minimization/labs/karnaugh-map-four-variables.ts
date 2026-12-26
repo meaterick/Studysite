@@ -44,7 +44,8 @@ def check(terms, ones, dont_cares):
     return missing, wrong
 
 print(covers("-1-0", 6), covers("-1-0", 7))
-print(check(["1---", "-1-1", "-11-"], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15]))
+print(check(["1---", "-1-1", "-11-"],
+            [5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15]))
 `,
     tests: py`
 @test("covers: 없어진 변수는 비교하지 않는다")
@@ -93,7 +94,8 @@ def check(terms, ones, dont_cares):
     return missing, wrong
 
 print(covers("-1-0", 6), covers("-1-0", 7))
-print(check(["1---", "-1-1", "-11-"], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15]))
+print(check(["1---", "-1-1", "-11-"],
+            [5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15]))
 `,
   },
   {
@@ -121,14 +123,16 @@ print(check(["1---", "-1-1", "-11-"], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15])
 `,
     starter: py`
 # TODO: 카르노 맵에서 구한 곱항으로 바꿉니다.
-SEGMENT_A = ["0000", "0010", "0011", "0101", "0110", "0111", "1000", "1001"]
+SEGMENT_A = ["0000", "0010", "0011", "0101",
+             "0110", "0111", "1000", "1001"]
 
 def segment_a(a, b, c, d):
     # TODO: SEGMENT_A와 같은 식을 계산합니다.
     return 1
 
 for n in range(10):
-    print(n, segment_a(n >> 3 & 1, n >> 2 & 1, n >> 1 & 1, n & 1))
+    print(n, segment_a(n >> 3 & 1, n >> 2 & 1,
+                       n >> 1 & 1, n & 1))
 `,
     tests: py`
 ON = [0, 2, 3, 5, 6, 7, 8, 9]
@@ -171,7 +175,8 @@ def segment_a(a, b, c, d):
     return a | c | (b & d) | ((1 - b) & (1 - d))
 
 for n in range(10):
-    print(n, segment_a(n >> 3 & 1, n >> 2 & 1, n >> 1 & 1, n & 1))
+    print(n, segment_a(n >> 3 & 1, n >> 2 & 1,
+                       n >> 1 & 1, n & 1))
 `,
   },
 ]);

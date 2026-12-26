@@ -50,12 +50,14 @@ sum_squares:
 
 def call_function(n):
     start = "    call sum_squares\n    j    end\n"
-    return run(start + SUM_SQUARES + SQUARE + "end:", a0=n, s0=111, s1=222, s2=333)
+    return run(start + SUM_SQUARES + SQUARE + "end:",
+               a0=n, s0=111, s1=222, s2=333)
 
 for n in [0, 1, 3]:
     try:
         m = call_function(n)
-        print(n, m["a0"], m["s0"], m["s1"], m["s2"], hex(m["sp"]))
+        print(n, m["a0"], m["s0"], m["s1"], m["s2"],
+              hex(m["sp"]))
     except AsmError as e:
         print(n, e)
 `,
@@ -148,12 +150,14 @@ done:
 
 def call_function(n):
     start = "    call sum_squares\n    j    end\n"
-    return run(start + SUM_SQUARES + SQUARE + "end:", a0=n, s0=111, s1=222, s2=333)
+    return run(start + SUM_SQUARES + SQUARE + "end:",
+               a0=n, s0=111, s1=222, s2=333)
 
 for n in [0, 1, 3]:
     try:
         m = call_function(n)
-        print(n, m["a0"], m["s0"], m["s1"], m["s2"], hex(m["sp"]))
+        print(n, m["a0"], m["s0"], m["s1"], m["s2"],
+              hex(m["sp"]))
     except AsmError as e:
         print(n, e)
 `,
@@ -200,7 +204,8 @@ keep:
 
 def call_max3(a, b, c):
     start = "    call max3\n    j    end\n"
-    return run(start + MAX3 + MAX2 + "end:", a0=a, a1=b, a2=c, s0=1234, limit=1000)
+    return run(start + MAX3 + MAX2 + "end:",
+               a0=a, a1=b, a2=c, s0=1234, limit=1000)
 
 for numbers in [(3, 9, 5), (-4, -8, -1)]:
     try:
@@ -272,7 +277,8 @@ keep:
 
 def call_max3(a, b, c):
     start = "    call max3\n    j    end\n"
-    return run(start + MAX3 + MAX2 + "end:", a0=a, a1=b, a2=c, s0=1234, limit=1000)
+    return run(start + MAX3 + MAX2 + "end:",
+               a0=a, a1=b, a2=c, s0=1234, limit=1000)
 
 for numbers in [(3, 9, 5), (-4, -8, -1)]:
     try:

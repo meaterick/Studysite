@@ -168,10 +168,12 @@ def _():
 def radix4_digits(b, bits):
     def bit(i):
         return (b >> i) & 1 if i >= 0 else 0
-    return [-2 * bit(i + 1) + bit(i) + bit(i - 1) for i in range(0, bits, 2)]
+    return [-2 * bit(i + 1) + bit(i) + bit(i - 1)
+            for i in range(0, bits, 2)]
 
 def partial_products(a, b, bits):
-    return [(a * d) << (2 * k) for k, d in enumerate(radix4_digits(b, bits))]
+    return [(a * d) << (2 * k)
+            for k, d in enumerate(radix4_digits(b, bits))]
 
 print(radix4_digits(126, 8), radix4_digits(-3, 8))
 parts = partial_products(5, 126, 8)

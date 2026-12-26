@@ -61,7 +61,7 @@ def _():
     hints: [
       "블록의 번호는 주소를 블록의 크기로 나눈 몫이고, 블록 안의 위치는 나머지입니다.",
       "원소 `i`의 주소는 `base + 4 * i`입니다. 읽는 원소의 번호는 0부터 `step`씩 커집니다.",
-      "가져온 블록의 번호를 집합에 저장하면, 버리지 않는 캐시에서 실패의 수는 서로 다른 블록의 수와 같습니다. `len({address // block for address in addresses}) / len(addresses)`로 계산할 수 있습니다.",
+      "가져온 블록의 번호를 집합에 저장하면, 버리지 않는 캐시에서 실패의 수는 서로 다른 블록의 수와 같습니다. `blocks = {address // block for address in addresses}`를 만들고 `return len(blocks) / len(addresses)`로 계산합니다.",
     ],
     solution: py`
 def locate(address, block):
@@ -73,7 +73,8 @@ def stride_trace(base, count, step):
 def miss_rate(addresses, block):
     if not addresses:
         return 0
-    return len({address // block for address in addresses}) / len(addresses)
+    blocks = {address // block for address in addresses}
+    return len(blocks) / len(addresses)
 
 print(locate(0x1234, 16), stride_trace(0x1000, 3, 2))
 for step in [1, 2, 4, 8, 16, 32]:
@@ -201,8 +202,10 @@ def classify(addresses, window, block):
 
 def profile(source, memory, window, block):
     m = run(source, memory=memory)
-    kinds = classify([address for kind, address in m.accesses], window, block)
-    return {name: kinds.count(name) for name in ["시간", "공간", "없음"]}
+    addresses = [address for kind, address in m.accesses]
+    kinds = classify(addresses, window, block)
+    return {name: kinds.count(name)
+            for name in ["시간", "공간", "없음"]}
 
 print(classify([0, 4, 0, 64, 8, 0], 2, 16))
 print(profile(COUNT, TEXT, 6, 16))

@@ -20,7 +20,7 @@ export default defineExercises([
 `,
     starter: py`
 def number(keys):
-    """같은 키에 같은 번호를 붙인다. 처음 나온 순서로 0부터 시작한다."""
+    """같은 키에 같은 번호를 붙인다. 번호는 0부터 시작한다."""
     order = []
     for key in keys:
         if key not in order:
@@ -82,7 +82,7 @@ def _():
     ],
     solution: py`
 def number(keys):
-    """같은 키에 같은 번호를 붙인다. 처음 나온 순서로 0부터 시작한다."""
+    """같은 키에 같은 번호를 붙인다. 번호는 0부터 시작한다."""
     order = []
     for key in keys:
         if key not in order:
@@ -92,7 +92,8 @@ def number(keys):
 def partition(next_table, outputs):
     group = number(outputs)
     while True:
-        new = number([(group[s], group[a], group[b]) for s, (a, b) in enumerate(next_table)])
+        new = number([(group[s], group[a], group[b])
+                      for s, (a, b) in enumerate(next_table)])
         if len(set(new)) == len(set(group)):
             return group
         group = new

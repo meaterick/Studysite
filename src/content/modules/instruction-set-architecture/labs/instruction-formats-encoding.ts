@@ -73,14 +73,16 @@ def _():
     hints: [
       "필드의 가장 낮은 비트 번호만큼 왼쪽으로 이동한 값을 모두 OR로 합칩니다. rd는 7, funct3은 12, rs1은 15, rs2는 20, funct7은 25번 비트에서 시작합니다.",
       "음수를 그대로 이동하면 결과가 음수가 됩니다. 먼저 `imm & 0xFFF`로 하위 12비트만 남깁니다. S 형식에서는 이렇게 만든 값을 다시 상위 7비트와 하위 5비트로 나눕니다.",
-      "`return funct7 << 25 | rs2 << 20 | rs1 << 15 | funct3 << 12 | rd << 7 | opcode`를 작성합니다. S 형식은 `imm &= 0xFFF` 뒤에 `(imm >> 5) << 25`와 `(imm & 0x1F) << 7`을 사용합니다.",
+      "`return (funct7 << 25 | rs2 << 20 | rs1 << 15 | funct3 << 12 | rd << 7 | opcode)`를 작성합니다. S 형식은 `imm &= 0xFFF` 뒤에 `(imm >> 5) << 25`와 `(imm & 0x1F) << 7`을 사용합니다.",
     ],
     solution: py`
 def encode_r(funct7, rs2, rs1, funct3, rd, opcode):
-    return funct7 << 25 | rs2 << 20 | rs1 << 15 | funct3 << 12 | rd << 7 | opcode
+    return (funct7 << 25 | rs2 << 20 | rs1 << 15
+            | funct3 << 12 | rd << 7 | opcode)
 
 def encode_i(imm, rs1, funct3, rd, opcode):
-    return (imm & 0xFFF) << 20 | rs1 << 15 | funct3 << 12 | rd << 7 | opcode
+    return ((imm & 0xFFF) << 20 | rs1 << 15
+            | funct3 << 12 | rd << 7 | opcode)
 
 def encode_s(imm, rs2, rs1, funct3, opcode):
     imm &= 0xFFF
@@ -129,14 +131,17 @@ def immediate(word):
 
 def disassemble(word):
     opcode = word & 0x7F
-    rd, rs1, rs2 = (word >> 7) & 31, (word >> 15) & 31, (word >> 20) & 31
+    rd = (word >> 7) & 31
+    rs1 = (word >> 15) & 31
+    rs2 = (word >> 20) & 31
     if opcode == 0b0110011:
         name = "sub" if word >> 25 == 0b0100000 else "add"
         return f"{name} x{rd}, x{rs1}, x{rs2}"
     # TODO: 나머지 명령어를 문자열로 바꿉니다.
     return "알 수 없는 명령어"
 
-for word in [0x00C58533, 0xFFB58513, 0x00812503, 0x00A12423, 0x00B50463]:
+for word in [0x00C58533, 0xFFB58513, 0x00812503,
+             0x00A12423, 0x00B50463]:
     print(f"{word:#010x}", disassemble(word))
 `,
     tests: py`
@@ -187,11 +192,14 @@ def immediate(word):
     if opcode == 0b0100011:                    # S 형식
         return sign_extend((word >> 25) << 5 | ((word >> 7) & 31), 12)
     high = (word >> 31) << 12 | ((word >> 7) & 1) << 11
-    return sign_extend(high | ((word >> 25) & 63) << 5 | ((word >> 8) & 15) << 1, 13)
+    return sign_extend(high | ((word >> 25) & 63) << 5
+                       | ((word >> 8) & 15) << 1, 13)
 
 def disassemble(word):
     opcode = word & 0x7F
-    rd, rs1, rs2 = (word >> 7) & 31, (word >> 15) & 31, (word >> 20) & 31
+    rd = (word >> 7) & 31
+    rs1 = (word >> 15) & 31
+    rs2 = (word >> 20) & 31
     if opcode == 0b0110011:
         name = "sub" if word >> 25 == 0b0100000 else "add"
         return f"{name} x{rd}, x{rs1}, x{rs2}"
@@ -206,7 +214,8 @@ def disassemble(word):
         return f"beq x{rs1}, x{rs2}, {imm}"
     return "알 수 없는 명령어"
 
-for word in [0x00C58533, 0xFFB58513, 0x00812503, 0x00A12423, 0x00B50463]:
+for word in [0x00C58533, 0xFFB58513, 0x00812503,
+             0x00A12423, 0x00B50463]:
     print(f"{word:#010x}", disassemble(word))
 `,
   },

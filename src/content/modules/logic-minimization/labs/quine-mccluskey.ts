@@ -134,7 +134,8 @@ def essential(primes, ones):
     result = []
     for row in ones:
         owners = [term for term in primes if covers(term, row)]
-        # TODO: owners가 하나뿐이면 result에 추가합니다(중복 제외).
+        # TODO: owners가 하나뿐이면 result에 추가합니다.
+        # 이미 있는 항은 다시 추가하지 않습니다.
     return [term for term in primes if term in result]
 
 def smallest_cover(primes, ones):
@@ -145,7 +146,8 @@ def smallest_cover(primes, ones):
             pass
     return []
 
-print(essential(["0-01", "-00-", "-0-0"], [0, 1, 2, 5, 8, 9, 10]))
+print(essential(["0-01", "-00-", "-0-0"],
+                [0, 1, 2, 5, 8, 9, 10]))
 print(smallest_cover(["0--", "-0-", "--0"], [0, 1, 2]))
 `,
     tests: py`
@@ -198,11 +200,13 @@ def essential(primes, ones):
 def smallest_cover(primes, ones):
     for k in range(1, len(primes) + 1):
         for terms in combinations(primes, k):
-            if all(any(covers(t, row) for t in terms) for row in ones):
+            if all(any(covers(t, row) for t in terms)
+                   for row in ones):
                 return list(terms)
     return []
 
-print(essential(["0-01", "-00-", "-0-0"], [0, 1, 2, 5, 8, 9, 10]))
+print(essential(["0-01", "-00-", "-0-0"],
+                [0, 1, 2, 5, 8, 9, 10]))
 print(smallest_cover(["0--", "-0-", "--0"], [0, 1, 2]))
 `,
   },

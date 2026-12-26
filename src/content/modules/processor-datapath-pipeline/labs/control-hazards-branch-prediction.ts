@@ -34,7 +34,8 @@ def cpi(instructions, misses, penalty):
     # TODO
     return 1.0
 
-loop = ([True] * 4 + [False]) * 100       # 다섯 번 반복하는 반복문을 100번 실행
+# 다섯 번 반복하는 반복문을 100번 실행할 때의 분기 결과입니다.
+loop = ([True] * 4 + [False]) * 100
 for bits in [1, 2, 3]:
     print(bits, "비트:", count_misses(loop, bits), "/", len(loop))
 print(cpi(1000, 20, 15))
@@ -96,7 +97,8 @@ def count_misses(outcomes, bits):
 def cpi(instructions, misses, penalty):
     return (instructions + misses * penalty) / instructions
 
-loop = ([True] * 4 + [False]) * 100       # 다섯 번 반복하는 반복문을 100번 실행
+# 다섯 번 반복하는 반복문을 100번 실행할 때의 분기 결과입니다.
+loop = ([True] * 4 + [False]) * 100
 for bits in [1, 2, 3]:
     print(bits, "비트:", count_misses(loop, bits), "/", len(loop))
 print(cpi(1000, 20, 15))

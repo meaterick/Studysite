@@ -49,7 +49,8 @@ def XNOR(a, b):
 
 for a in [0, 1]:
     for b in [0, 1]:
-        print(a, b, "|", AND(a, b), OR(a, b), NAND(a, b), NOR(a, b), XOR(a, b), XNOR(a, b))
+        print(a, b, "|", AND(a, b), OR(a, b), NAND(a, b),
+              NOR(a, b), XOR(a, b), XNOR(a, b))
 `,
     tests: py`
 PAIRS = [(0, 0), (0, 1), (1, 0), (1, 1)]
@@ -107,7 +108,8 @@ def XNOR(a, b):
 
 for a in [0, 1]:
     for b in [0, 1]:
-        print(a, b, "|", AND(a, b), OR(a, b), NAND(a, b), NOR(a, b), XOR(a, b), XNOR(a, b))
+        print(a, b, "|", AND(a, b), OR(a, b), NAND(a, b),
+              NOR(a, b), XOR(a, b), XNOR(a, b))
 `,
   },
   {

@@ -34,20 +34,23 @@ export default defineExercises([
 def to_gray(bits):
     gray = bits[0]
     for i in range(1, len(bits)):
-        # TODO: bits[i]와 bits[i - 1]이 다르면 "1", 같으면 "0"을 붙입니다.
+        # TODO: bits[i]와 bits[i - 1]이 다르면 "1"을,
+        # 같으면 "0"을 붙입니다.
         gray += bits[i]
     return gray
 
 def from_gray(gray):
     bits = gray[0]
     for i in range(1, len(gray)):
-        # TODO: gray[i]와 이미 구한 bits[i - 1]을 비교해 비트를 붙입니다.
+        # TODO: gray[i]와 이미 구한 bits[i - 1]을 비교해
+        # 비트를 붙입니다.
         bits += gray[i]
     return bits
 
 for n in range(8):
     binary = f"{n:03b}"
-    print(n, binary, to_gray(binary), from_gray(to_gray(binary)))
+    code = to_gray(binary)
+    print(n, binary, code, from_gray(code))
 `,
     tests: py`
 @test("to_gray: 세 비트의 순서")
@@ -88,7 +91,8 @@ def from_gray(gray):
 
 for n in range(8):
     binary = f"{n:03b}"
-    print(n, binary, to_gray(binary), from_gray(to_gray(binary)))
+    code = to_gray(binary)
+    print(n, binary, code, from_gray(code))
 `,
   },
   {
@@ -163,7 +167,7 @@ def _():
     hints: [
       "`문자열.count(\"1\")`로 1의 개수를 세고 2로 나눈 나머지를 구합니다. 나머지가 1이면 홀수입니다. `receive`는 비트열마다 먼저 오류가 있는지 확인합니다.",
       "문자로 바꿀 때는 패리티 비트를 제외합니다. 여덟 비트를 모두 사용하면 패리티 비트가 1인 문자의 값이 128만큼 커집니다. `code[1:]`은 맨 앞의 문자를 제외한 나머지입니다.",
-      "`send`에는 `return str(data.count(\"1\") % 2) + data`를 작성합니다. `receive`에는 `text += \"?\" if code.count(\"1\") % 2 else chr(int(code[1:], 2))`를 작성합니다.",
+      "`send`에는 `return str(data.count(\"1\") % 2) + data`를 작성합니다. `receive`에서는 `if code.count(\"1\") % 2:`이면 `text += \"?\"`를, `else:`이면 `text += chr(int(code[1:], 2))`를 실행합니다.",
     ],
     solution: py`
 def send(ch):
@@ -173,7 +177,10 @@ def send(ch):
 def receive(codes):
     text = ""
     for code in codes:
-        text += "?" if code.count("1") % 2 else chr(int(code[1:], 2))
+        if code.count("1") % 2:
+            text += "?"
+        else:
+            text += chr(int(code[1:], 2))
     return text
 
 codes = [send(ch) for ch in "CAT"]

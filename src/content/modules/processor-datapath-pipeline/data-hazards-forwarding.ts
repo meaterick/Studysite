@@ -151,8 +151,9 @@ print("재배치 후", clocks(after, False), clocks(after, True))
       key: "p1",
       question: "`t0`에 쓴 명령어가 두 개 있을 때 전달할 값을 고르는 코드입니다. 출력을 입력하십시오.",
       code: py`
-ex_mem = {"RegWrite": 1, "rd": "t0", "value": 30}   # 바로 앞 명령어
-mem_wb = {"RegWrite": 1, "rd": "t0", "value": 20}   # 두 번째 앞 명령어
+# ex_mem은 바로 앞 명령어, mem_wb는 두 번째 앞 명령어의 결과다.
+ex_mem = {"RegWrite": 1, "rd": "t0", "value": 30}
+mem_wb = {"RegWrite": 1, "rd": "t0", "value": 20}
 registers = {"t0": 10, "a1": 5}
 
 for rs in ["t0", "a1"]:

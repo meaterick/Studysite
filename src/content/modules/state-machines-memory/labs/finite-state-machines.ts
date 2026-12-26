@@ -121,7 +121,8 @@ def count_matches(pattern, bits):
     return count
 
 for k in range(4):
-    print(k, next_state("101", k, "0"), next_state("101", k, "1"))
+    print(k, next_state("101", k, "0"),
+          next_state("101", k, "1"))
 print(count_matches("101", "1010101"))
 `,
     tests: py`
@@ -171,7 +172,8 @@ def count_matches(pattern, bits):
     return count
 
 for k in range(4):
-    print(k, next_state("101", k, "0"), next_state("101", k, "1"))
+    print(k, next_state("101", k, "0"),
+          next_state("101", k, "1"))
 print(count_matches("101", "1010101"))
 `,
   },

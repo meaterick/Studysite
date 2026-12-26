@@ -30,7 +30,7 @@ export default defineExercises([
 `,
     starter: py`
 def read_level(volt):
-    # TODO: 2.0 이상, 0.8 이하, 나머지의 세 경우로 나누어 반환합니다.
+    # TODO: 2.0 이상, 0.8 이하, 나머지로 나누어 반환합니다.
     return 1
 
 def noise_margins(out_low, in_low, in_high, out_high):
@@ -122,8 +122,8 @@ def combinations(n):
     for _ in range(n):
         longer = []
         for text in result:
-            # TODO: text 뒤에 "0"을 붙인 문자열과 "1"을 붙인 문자열을
-            # 차례로 longer에 추가합니다.
+            # TODO: text 뒤에 "0"을 붙인 문자열과
+            # "1"을 붙인 문자열을 차례로 longer에 추가합니다.
             pass
         result = longer
     return result

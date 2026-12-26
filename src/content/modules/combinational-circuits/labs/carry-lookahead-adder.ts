@@ -35,7 +35,8 @@ def lookahead(a, b, c0):
     carries = []
     for i in range(len(a)):
         carry = 0
-        # TODO: 생성된 자리올림이 i번 자리까지 전파되는 항을 모두 더합니다.
+        # TODO: 생성된 자리올림이 i번 자리까지 전파되는 항을
+        # 모두 더합니다.
         # TODO: c0이 i번 자리까지 전파되는 항을 더합니다.
         carries.append(carry)
     return carries
@@ -131,11 +132,13 @@ def ripple_delay(n):
 
 def grouped_delay(n):
     delay, covered = 3, 1
-    # TODO: 처리할 수 있는 비트 수가 n 이상이 될 때까지 단계를 늘립니다.
+    # TODO: 처리할 수 있는 비트 수가 n 이상이 될 때까지
+    # 단계를 늘립니다.
     return delay
 
 for n in [4, 16, 32, 64]:
-    print(f"{n:3}비트: 리플 {ripple_delay(n)} ns, 묶음 예측 {grouped_delay(n)} ns")
+    print(f"{n:3}비트: 리플 {ripple_delay(n)} ns,",
+          f"묶음 예측 {grouped_delay(n)} ns")
 `,
     tests: py`
 @test("ripple_delay: 비트 수에 비례해 늘어난다")
@@ -170,7 +173,8 @@ def grouped_delay(n):
     return delay
 
 for n in [4, 16, 32, 64]:
-    print(f"{n:3}비트: 리플 {ripple_delay(n)} ns, 묶음 예측 {grouped_delay(n)} ns")
+    print(f"{n:3}비트: 리플 {ripple_delay(n)} ns,",
+          f"묶음 예측 {grouped_delay(n)} ns")
 `,
   },
 ]);

@@ -31,7 +31,9 @@ COUNT_NEGATIVE = """
 START = 0x1000
 values = [4, -1, 0, -5, 9]
 print(run(ABS, a0=-7)["a0"], run(ABS, a0=3)["a0"])
-print(run(COUNT_NEGATIVE, a0=START, a1=len(values), memory={START: values})["a0"])
+m = run(COUNT_NEGATIVE, a0=START, a1=len(values),
+        memory={START: values})
+print(m["a0"])
 `,
     tests: py`
 from riscv import run
@@ -92,7 +94,9 @@ done:
 START = 0x1000
 values = [4, -1, 0, -5, 9]
 print(run(ABS, a0=-7)["a0"], run(ABS, a0=3)["a0"])
-print(run(COUNT_NEGATIVE, a0=START, a1=len(values), memory={START: values})["a0"])
+m = run(COUNT_NEGATIVE, a0=START, a1=len(values),
+        memory={START: values})
+print(m["a0"])
 `,
   },
   {
@@ -125,7 +129,8 @@ done:
 """
 
 def length(text):
-    data = '    .data\ntext: .asciz "' + text + '"\n    .text\n    la a0, text\n'
+    data = '    .data\ntext: .asciz "' + text + '"\n'
+    data += "    .text\n    la a0, text\n"
     m = run(data + STRLEN)
     return m["a0"], m.count - 2
 
@@ -181,7 +186,8 @@ check:
 """
 
 def length(text):
-    data = '    .data\ntext: .asciz "' + text + '"\n    .text\n    la a0, text\n'
+    data = '    .data\ntext: .asciz "' + text + '"\n'
+    data += "    .text\n    la a0, text\n"
     m = run(data + STRLEN)
     return m["a0"], m.count - 2
 

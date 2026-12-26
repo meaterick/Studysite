@@ -146,7 +146,8 @@ beq  00011 000X1 True
 def next_pc(pc, imm, branch, z):
     return pc + (imm if branch & z else 4)
 
-print(next_pc(8, 12, 1, 1), next_pc(8, 12, 1, 0), next_pc(8, 12, 0, 1))
+print(next_pc(8, 12, 1, 1), next_pc(8, 12, 1, 0),
+      next_pc(8, 12, 0, 1))
 `,
       expected: "20 12 12",
       explanation: "두 신호가 모두 1일 때만 즉시값을 더해 20이 된다. `beq`에서 두 값이 다르면 $Z = 0$이므로 12다. 분기 명령어가 아니면 계산 결과가 0이어서 $Z = 1$이더라도 `Branch`가 0이므로 12다.",

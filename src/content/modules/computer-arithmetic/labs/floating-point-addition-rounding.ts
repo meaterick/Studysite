@@ -46,7 +46,8 @@ def add(a, b, p):
     # TODO: 정확한 합을 반올림합니다.
     return a + b
 
-print(round_to(Fraction(63, 4), 4), round_to(Fraction(17), 4), round_to(Fraction(19), 4))
+print(round_to(Fraction(63, 4), 4), round_to(Fraction(17), 4),
+      round_to(Fraction(19), 4))
 print(add(Fraction(13), Fraction(11, 4), 4))
 `,
     tests: py`
@@ -108,7 +109,8 @@ def round_to(x, p):
 def add(a, b, p):
     return round_to(a + b, p)
 
-print(round_to(Fraction(63, 4), 4), round_to(Fraction(17), 4), round_to(Fraction(19), 4))
+print(round_to(Fraction(63, 4), 4), round_to(Fraction(17), 4),
+      round_to(Fraction(19), 4))
 print(add(Fraction(13), Fraction(11, 4), 4))
 `,
   },
@@ -142,7 +144,8 @@ def sqrt_gap(x):
 def roots(a, b, c):
     d = math.sqrt(b * b - 4 * a * c)
     # TODO: 부호가 같은 두 수를 더해 q를 구하고 두 근을 만듭니다.
-    return tuple(sorted([(-b + d) / (2 * a), (-b - d) / (2 * a)]))
+    return tuple(sorted([(-b + d) / (2 * a),
+                         (-b - d) / (2 * a)]))
 
 print(sqrt_gap(1e15))
 print(roots(1, -1e8, 1), roots(1, -3, 2))

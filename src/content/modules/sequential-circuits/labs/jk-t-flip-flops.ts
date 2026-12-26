@@ -143,7 +143,8 @@ def excitation(next_state, n, q, q_next):
     return text
 
 for q, q_next in [(0, 0), (0, 1), (1, 0), (1, 1)]:
-    print(q, q_next, "T:", excitation(toggle, 1, q, q_next), "JK:", excitation(jk, 2, q, q_next))
+    print(q, q_next, "T:", excitation(toggle, 1, q, q_next),
+          "JK:", excitation(jk, 2, q, q_next))
 `,
     tests: py`
 @test("excitation: T 플립플롭의 여기표")
@@ -194,7 +195,8 @@ def excitation(next_state, n, q, q_next):
     return text
 
 for q, q_next in [(0, 0), (0, 1), (1, 0), (1, 1)]:
-    print(q, q_next, "T:", excitation(toggle, 1, q, q_next), "JK:", excitation(jk, 2, q, q_next))
+    print(q, q_next, "T:", excitation(toggle, 1, q, q_next),
+          "JK:", excitation(jk, 2, q, q_next))
 `,
   },
 ]);

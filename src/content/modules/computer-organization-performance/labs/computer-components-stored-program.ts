@@ -28,7 +28,8 @@ export default defineExercises([
 \`"LOAD 13".split()\`은 공백을 기준으로 나눈 리스트 \`["LOAD", "13"]\`을 반환합니다.
 `,
     starter: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 def assemble(lines):
     words = []
@@ -79,7 +80,8 @@ def _():
       "`operand = int(parts[1]) if len(parts) > 1 else 0`, `words.append(NAMES.index(parts[0]) << 4 | operand)`를 작성합니다. `disassemble`에서는 `opcode, n = word >> 4, word & 15`를 구하고 `opcode >= len(NAMES)`인 경우와 `opcode == 0`인 경우를 먼저 처리합니다.",
     ],
     solution: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 def assemble(lines):
     words = []
@@ -125,7 +127,8 @@ for word in assemble(program):
 | 내용 | \`LOAD 4\` | \`ADD 5\` | \`STORE 15\` | \`HALT\` | 5 | 3 | 0 |
 `,
     starter: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 def encode(name, operand=0):
     return NAMES.index(name) << 4 | operand
@@ -184,7 +187,8 @@ def _():
       "`start = count + 2`를 구하고 `code = [encode(\"LOAD\" if i == 0 else \"ADD\", start + i) for i in range(count)]`에 `encode(\"STORE\", 15)`와 `encode(\"HALT\")`를 추가합니다. `memory = code + list(values)`를 만든 뒤 `memory + [0] * (16 - len(memory))`를 반환합니다.",
     ],
     solution: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 def encode(name, operand=0):
     return NAMES.index(name) << 4 | operand
@@ -194,7 +198,8 @@ def build_sum(values):
     start = count + 2
     if start + count - 1 >= 15:
         raise ValueError("데이터를 저장할 공간이 부족합니다")
-    code = [encode("LOAD" if i == 0 else "ADD", start + i) for i in range(count)]
+    code = [encode("LOAD" if i == 0 else "ADD", start + i)
+            for i in range(count)]
     code += [encode("STORE", 15), encode("HALT")]
     memory = code + list(values)
     return memory + [0] * (16 - len(memory))

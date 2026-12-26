@@ -25,7 +25,8 @@ def compare(f, g, n):
     for row in range(2 ** n):
         text = f"{row:0{n}b}"
         bits = [int(ch) for ch in text]
-        # TODO: 두 함수의 결과가 다르면 text를 different에 추가합니다.
+        # TODO: 두 함수의 결과가 다르면
+        # text를 different에 추가합니다.
     return different
 
 def is_law(f, g, n):
@@ -127,13 +128,15 @@ def f1(a, b):
 
 def f2(a, b, c):
     # TODO: 게이트 2개로 작성합니다.
-    return OR(OR(AND(AND(a, b), NOT(c)), AND(AND(a, b), c)), AND(AND(NOT(a), b), c))
+    return OR(OR(AND(AND(a, b), NOT(c)), AND(AND(a, b), c)),
+              AND(AND(NOT(a), b), c))
 
 def f3(a, b, c):
     # TODO: 게이트 3개로 작성합니다.
     return OR(AND(NOT(a), NOT(b)), AND(NOT(a), NOT(c)))
 
-for f, inputs in [(f1, (1, 0)), (f2, (1, 1, 0)), (f3, (0, 1, 0))]:
+for f, inputs in [(f1, (1, 0)), (f2, (1, 1, 0)),
+                  (f3, (0, 1, 0))]:
     used.clear()
     print(f.__name__, f(*inputs), "게이트", len(used), "개")
 `,
@@ -196,7 +199,8 @@ def f2(a, b, c):
 def f3(a, b, c):
     return NOT(OR(a, AND(b, c)))
 
-for f, inputs in [(f1, (1, 0)), (f2, (1, 1, 0)), (f3, (0, 1, 0))]:
+for f, inputs in [(f1, (1, 0)), (f2, (1, 1, 0)),
+                  (f3, (0, 1, 0))]:
     used.clear()
     print(f.__name__, f(*inputs), "게이트", len(used), "개")
 `,

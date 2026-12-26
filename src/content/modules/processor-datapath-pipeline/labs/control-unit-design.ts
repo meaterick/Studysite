@@ -21,7 +21,8 @@ export default defineExercises([
 **3. \`control(word)\`**: 명령어의 32비트에서 필드를 꺼내 두 함수를 호출하고, 주 제어 신호에 \`"M"\`과 \`"S"\`를 더한 딕셔너리를 반환합니다. funct3은 14~12번 비트입니다.
 `,
     starter: py`
-NAMES = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg", "Branch", "ALUOp"]
+NAMES = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg",
+         "Branch", "ALUOp"]
 
 def main_control(opcode):
     table = {
@@ -40,7 +41,8 @@ def control(word):
     signals["M"], signals["S"] = 0, 0
     return signals
 
-for name, word in [("add", 0x00C582B3), ("lw", 0x00852283), ("sw", 0x00B52223)]:
+for name, word in [("add", 0x00C582B3), ("lw", 0x00852283),
+                   ("sw", 0x00B52223)]:
     print(name, control(word))
 `,
     tests: py`
@@ -93,7 +95,8 @@ def _():
       "R 형식에서는 `if funct3 == 0: return bit30, 2`로 `add`와 `sub`를 함께 처리하고, 나머지는 `{0b010: (1, 3), 0b110: (0, 1), 0b111: (0, 0)}[funct3]`을 반환합니다. `control`에서는 `(word >> 12) & 7`과 `(word >> 30) & 1`을 전달합니다.",
     ],
     solution: py`
-NAMES = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg", "Branch", "ALUOp"]
+NAMES = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg",
+         "Branch", "ALUOp"]
 
 def main_control(opcode):
     table = {
@@ -120,7 +123,8 @@ def control(word):
     signals["M"], signals["S"] = alu_control(signals["ALUOp"], funct3, bit30)
     return signals
 
-for name, word in [("add", 0x00C582B3), ("lw", 0x00852283), ("sw", 0x00B52223)]:
+for name, word in [("add", 0x00C582B3), ("lw", 0x00852283),
+                   ("sw", 0x00B52223)]:
     print(name, control(word))
 `,
   },
@@ -145,7 +149,8 @@ for name, word in [("add", 0x00C582B3), ("lw", 0x00852283), ("sw", 0x00B52223)]:
 | \`affected("RegWrite", 1)\` | \`["sw", "beq"]\` |
 `,
     starter: py`
-SIGNALS = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg", "Branch"]
+SIGNALS = ["RegWrite", "ALUSrc", "MemWrite",
+           "MemToReg", "Branch"]
 TABLE = {
     "R":    ((0, 1, 1), "10000"),
     "addi": ((0, 0, 1), "11000"),
@@ -202,7 +207,8 @@ def _():
       "`matches`는 `all(row[i] in (\"X\", str(expression(*bits))) for bits, row in TABLE.values())`입니다. `affected`는 `[name for name, (_, row) in TABLE.items() if row[i] not in (\"X\", str(stuck))]`입니다.",
     ],
     solution: py`
-SIGNALS = ["RegWrite", "ALUSrc", "MemWrite", "MemToReg", "Branch"]
+SIGNALS = ["RegWrite", "ALUSrc", "MemWrite",
+           "MemToReg", "Branch"]
 TABLE = {
     "R":    ((0, 1, 1), "10000"),
     "addi": ((0, 0, 1), "11000"),
@@ -213,11 +219,13 @@ TABLE = {
 
 def matches(expression, signal):
     i = SIGNALS.index(signal)
-    return all(row[i] in ("X", str(expression(*bits))) for bits, row in TABLE.values())
+    return all(row[i] in ("X", str(expression(*bits)))
+               for bits, row in TABLE.values())
 
 def affected(signal, stuck):
     i = SIGNALS.index(signal)
-    return [name for name, (_, row) in TABLE.items() if row[i] not in ("X", str(stuck))]
+    return [name for name, (_, row) in TABLE.items()
+            if row[i] not in ("X", str(stuck))]
 
 print(matches(lambda p, q, r: p, "Branch"))
 print(affected("RegWrite", 1))

@@ -23,16 +23,20 @@ class SetCache:
     def __init__(self, size, block, ways, policy):
         self.block, self.ways, self.policy = block, ways, policy
         self.sets = 1      # TODO: 집합의 수를 계산합니다.
-        self.lines = [[]]  # TODO: 집합마다 빈 리스트를 하나씩 만듭니다.
+        # TODO: 집합마다 빈 리스트를 하나씩 만듭니다.
+        self.lines = [[]]
         self.hits = self.misses = 0
 
     def access(self, address):
-        # TODO: 집합을 고르고 태그를 비교한 뒤 버릴 순서를 갱신합니다.
+        # TODO: 집합을 고르고 태그를 비교합니다.
+        # 그 뒤에 버릴 순서를 갱신합니다.
         return False
 
 for policy in ["LRU", "FIFO"]:
     cache = SetCache(128, 16, 2, policy)
-    print(policy, [cache.access(a) for a in [0x00, 0x80, 0x00, 0x100, 0x00]], cache.lines[0])
+    results = [cache.access(a)
+               for a in [0x00, 0x80, 0x00, 0x100, 0x00]]
+    print(policy, results, cache.lines[0])
 `,
     tests: py`
 @test("SetCache: 집합의 수")
@@ -107,7 +111,9 @@ class SetCache:
 
 for policy in ["LRU", "FIFO"]:
     cache = SetCache(128, 16, 2, policy)
-    print(policy, [cache.access(a) for a in [0x00, 0x80, 0x00, 0x100, 0x00]], cache.lines[0])
+    results = [cache.access(a)
+               for a in [0x00, 0x80, 0x00, 0x100, 0x00]]
+    print(policy, results, cache.lines[0])
 `,
   },
   {
@@ -203,7 +209,8 @@ def hits(blocks, sets, ways):
 
 def miss_causes(blocks, sets, ways):
     causes, seen = {"강제": 0, "용량": 0, "충돌": 0}, set()
-    for block, hit, full in zip(blocks, hits(blocks, sets, ways), hits(blocks, 1, sets * ways)):
+    for block, hit, full in zip(blocks, hits(blocks, sets, ways),
+                                hits(blocks, 1, sets * ways)):
         if hit:
             continue
         if block not in seen:

@@ -111,7 +111,8 @@ print("A B | AND OR NAND XOR")
 for a in [0, 1]:
     for b in [0, 1]:
         nand = 1 - (a & b)
-        print(a, b, "|", a & b, " ", a | b, "", nand, "  ", a ^ b)
+        print(a, b, "|", a & b, " ", a | b, "",
+              nand, "  ", a ^ b)
 \`\`\`
 
 \`\`\`output

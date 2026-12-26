@@ -25,7 +25,7 @@ def kinds(first, second):
     return []
 
 def rename(program):
-    latest = {}                 # 레지스터의 이름 -> 마지막으로 배정한 새 이름
+    latest = {}  # 레지스터의 이름 -> 마지막으로 배정한 새 이름
     result = []
     for i, (op, rd, sources) in enumerate(program):
         # TODO: 읽는 레지스터를 바꾸고 새 이름을 배정합니다.
@@ -33,17 +33,29 @@ def rename(program):
     return result
 
 program = [
-    ("lw", "t0", ["a0"]), ("add", "t1", ["t0", "a1"]), ("sub", "t2", ["a2", "a3"]), ("mul", "t3", ["t2", "a4"]),
-    ("add", "t4", ["t1", "t3"]), ("lw", "t0", ["a0"]), ("add", "t5", ["t0", "a1"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t1", ["t0", "a1"]),
+    ("sub", "t2", ["a2", "a3"]),
+    ("mul", "t3", ["t2", "a4"]),
+    ("add", "t4", ["t1", "t3"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t5", ["t0", "a1"]),
 ]
-for name, p in [("바꾸기 전", program), ("바꾼 뒤", rename(program))]:
-    found = [(i + 1, j + 1, k) for j in range(len(p)) for i in range(j) for k in kinds(p[i], p[j])]
+for name, p in [("바꾸기 전", program),
+                ("바꾼 뒤", rename(program))]:
+    found = [(i + 1, j + 1, k) for j in range(len(p))
+             for i in range(j) for k in kinds(p[i], p[j])]
     print(name, found)
 `,
     tests: py`
 PROGRAM = [
-    ("lw", "t0", ["a0"]), ("add", "t1", ["t0", "a1"]), ("sub", "t2", ["a2", "a3"]), ("mul", "t3", ["t2", "a4"]),
-    ("add", "t4", ["t1", "t3"]), ("lw", "t0", ["a0"]), ("add", "t5", ["t0", "a1"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t1", ["t0", "a1"]),
+    ("sub", "t2", ["a2", "a3"]),
+    ("mul", "t3", ["t2", "a4"]),
+    ("add", "t4", ["t1", "t3"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t5", ["t0", "a1"]),
 ]
 
 @test("kinds: 의존을 하나씩 구분한다")
@@ -90,7 +102,7 @@ def kinds(first, second):
     return [name for found, name in checks if found]
 
 def rename(program):
-    latest = {}                 # 레지스터의 이름 -> 마지막으로 배정한 새 이름
+    latest = {}  # 레지스터의 이름 -> 마지막으로 배정한 새 이름
     result = []
     for i, (op, rd, sources) in enumerate(program):
         new = [latest.get(r, r) for r in sources]
@@ -99,11 +111,18 @@ def rename(program):
     return result
 
 program = [
-    ("lw", "t0", ["a0"]), ("add", "t1", ["t0", "a1"]), ("sub", "t2", ["a2", "a3"]), ("mul", "t3", ["t2", "a4"]),
-    ("add", "t4", ["t1", "t3"]), ("lw", "t0", ["a0"]), ("add", "t5", ["t0", "a1"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t1", ["t0", "a1"]),
+    ("sub", "t2", ["a2", "a3"]),
+    ("mul", "t3", ["t2", "a4"]),
+    ("add", "t4", ["t1", "t3"]),
+    ("lw", "t0", ["a0"]),
+    ("add", "t5", ["t0", "a1"]),
 ]
-for name, p in [("바꾸기 전", program), ("바꾼 뒤", rename(program))]:
-    found = [(i + 1, j + 1, k) for j in range(len(p)) for i in range(j) for k in kinds(p[i], p[j])]
+for name, p in [("바꾸기 전", program),
+                ("바꾼 뒤", rename(program))]:
+    found = [(i + 1, j + 1, k) for j in range(len(p))
+             for i in range(j) for k in kinds(p[i], p[j])]
     print(name, found)
 `,
   },
@@ -133,7 +152,7 @@ def latency_of(op):
     return {"lw": 3, "mul": 3}.get(op, 1)
 
 def schedule(program, width, out_of_order):
-    ready = {}                  # 레지스터 -> 값을 사용할 수 있는 첫 클록
+    ready = {}  # 레지스터 -> 값을 사용할 수 있는 첫 클록
     starts = []
     for op, rd, sources in program:
         clock = 1
@@ -146,17 +165,29 @@ def ipc(program, width, out_of_order):
     return 0.0
 
 program = [
-    ("lw", "p0", ["a0"]), ("add", "p1", ["p0", "a1"]), ("sub", "p2", ["a2", "a3"]), ("mul", "p3", ["p2", "a4"]),
-    ("add", "p4", ["p1", "p3"]), ("lw", "p5", ["a0"]), ("add", "p6", ["p5", "a1"]),
+    ("lw", "p0", ["a0"]),
+    ("add", "p1", ["p0", "a1"]),
+    ("sub", "p2", ["a2", "a3"]),
+    ("mul", "p3", ["p2", "a4"]),
+    ("add", "p4", ["p1", "p3"]),
+    ("lw", "p5", ["a0"]),
+    ("add", "p6", ["p5", "a1"]),
 ]
 for width in [1, 2]:
     for out_of_order in [False, True]:
-        print(width, out_of_order, schedule(program, width, out_of_order), ipc(program, width, out_of_order))
+        print(width, out_of_order,
+              schedule(program, width, out_of_order),
+              ipc(program, width, out_of_order))
 `,
     tests: py`
 P = [
-    ("lw", "p0", ["a0"]), ("add", "p1", ["p0", "a1"]), ("sub", "p2", ["a2", "a3"]), ("mul", "p3", ["p2", "a4"]),
-    ("add", "p4", ["p1", "p3"]), ("lw", "p5", ["a0"]), ("add", "p6", ["p5", "a1"]),
+    ("lw", "p0", ["a0"]),
+    ("add", "p1", ["p0", "a1"]),
+    ("sub", "p2", ["a2", "a3"]),
+    ("mul", "p3", ["p2", "a4"]),
+    ("add", "p4", ["p1", "p3"]),
+    ("lw", "p5", ["a0"]),
+    ("add", "p6", ["p5", "a1"]),
 ]
 
 @test("schedule: 프로그램 순서")
@@ -198,7 +229,7 @@ def latency_of(op):
     return {"lw": 3, "mul": 3}.get(op, 1)
 
 def schedule(program, width, out_of_order):
-    ready = {}                  # 레지스터 -> 값을 사용할 수 있는 첫 클록
+    ready = {}  # 레지스터 -> 값을 사용할 수 있는 첫 클록
     starts = []
     for op, rd, sources in program:
         clock = max(ready.get(r, 1) for r in sources)
@@ -212,16 +243,24 @@ def schedule(program, width, out_of_order):
 
 def ipc(program, width, out_of_order):
     starts = schedule(program, width, out_of_order)
-    clocks = max(s + latency_of(ins[0]) - 1 for s, ins in zip(starts, program))
+    clocks = max(s + latency_of(ins[0]) - 1
+                 for s, ins in zip(starts, program))
     return len(program) / clocks
 
 program = [
-    ("lw", "p0", ["a0"]), ("add", "p1", ["p0", "a1"]), ("sub", "p2", ["a2", "a3"]), ("mul", "p3", ["p2", "a4"]),
-    ("add", "p4", ["p1", "p3"]), ("lw", "p5", ["a0"]), ("add", "p6", ["p5", "a1"]),
+    ("lw", "p0", ["a0"]),
+    ("add", "p1", ["p0", "a1"]),
+    ("sub", "p2", ["a2", "a3"]),
+    ("mul", "p3", ["p2", "a4"]),
+    ("add", "p4", ["p1", "p3"]),
+    ("lw", "p5", ["a0"]),
+    ("add", "p6", ["p5", "a1"]),
 ]
 for width in [1, 2]:
     for out_of_order in [False, True]:
-        print(width, out_of_order, schedule(program, width, out_of_order), ipc(program, width, out_of_order))
+        print(width, out_of_order,
+              schedule(program, width, out_of_order),
+              ipc(program, width, out_of_order))
 `,
   },
 ]);

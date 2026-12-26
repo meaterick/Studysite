@@ -23,7 +23,8 @@ PAGE = 4096
 class Tlb:
     def __init__(self, table, entries):
         self.table, self.entries = table, entries
-        self.stored = []   # (페이지 번호, 프레임 번호), 맨 앞을 먼저 버린다
+        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버린다.
+        self.stored = []
         self.hits = self.misses = self.faults = 0
 
     def translate(self, address):
@@ -33,7 +34,9 @@ class Tlb:
 tlb = Tlb({0: 5, 1: 12, 2: 3}, 2)
 for address in [0x1A2F, 0x1A30, 0x0004, 0x2000, 0x1000, 0x5000]:
     physical = tlb.translate(address)
-    print(hex(address), "->", physical if physical is None else hex(physical))
+    if physical is not None:
+        physical = hex(physical)
+    print(hex(address), "->", physical)
 print(tlb.hits, tlb.misses, tlb.faults, tlb.stored)
 `,
     tests: py`
@@ -86,7 +89,8 @@ PAGE = 4096
 class Tlb:
     def __init__(self, table, entries):
         self.table, self.entries = table, entries
-        self.stored = []   # (페이지 번호, 프레임 번호), 맨 앞을 먼저 버린다
+        # (페이지 번호, 프레임 번호)의 리스트. 맨 앞을 먼저 버린다.
+        self.stored = []
         self.hits = self.misses = self.faults = 0
 
     def translate(self, address):
@@ -109,7 +113,9 @@ class Tlb:
 tlb = Tlb({0: 5, 1: 12, 2: 3}, 2)
 for address in [0x1A2F, 0x1A30, 0x0004, 0x2000, 0x1000, 0x5000]:
     physical = tlb.translate(address)
-    print(hex(address), "->", physical if physical is None else hex(physical))
+    if physical is not None:
+        physical = hex(physical)
+    print(hex(address), "->", physical)
 print(tlb.hits, tlb.misses, tlb.faults, tlb.stored)
 `,
   },
@@ -146,7 +152,8 @@ def possible_sets(offset, size, ways, block, page):
     return []
 
 print(index_field(32768, 8, 64), ways_required(65536, 4096))
-print(possible_sets(0x040, 32768, 8, 64, 4096), possible_sets(0x040, 32768, 4, 64, 4096))
+print(possible_sets(0x040, 32768, 8, 64, 4096),
+      possible_sets(0x040, 32768, 4, 64, 4096))
 `,
     tests: py`
 @test("index_field: 인덱스의 비트 번호")
@@ -191,10 +198,12 @@ def ways_required(size, page):
 
 def possible_sets(offset, size, ways, block, page):
     way = size // ways
-    return [address // block for address in range(offset % way, way, page)]
+    return [address // block
+            for address in range(offset % way, way, page)]
 
 print(index_field(32768, 8, 64), ways_required(65536, 4096))
-print(possible_sets(0x040, 32768, 8, 64, 4096), possible_sets(0x040, 32768, 4, 64, 4096))
+print(possible_sets(0x040, 32768, 8, 64, 4096),
+      possible_sets(0x040, 32768, 4, 64, 4096))
 `,
   },
 ]);

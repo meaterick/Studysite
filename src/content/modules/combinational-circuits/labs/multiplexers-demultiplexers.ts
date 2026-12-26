@@ -117,7 +117,8 @@ print(mux4_word([[0, 0], [0, 1], [1, 0], [1, 1]], 1, 0))
 `,
     starter: py`
 def data_inputs(outputs):
-    names = {(0, 0): "0", (0, 1): "C", (1, 0): "C'", (1, 1): "1"}
+    names = {(0, 0): "0", (0, 1): "C",
+             (1, 0): "C'", (1, 1): "1"}
     result = []
     for i in range(4):
         # TODO: i는 A와 B로 만든 번호입니다. C = 0과 C = 1인 행의
@@ -160,7 +161,8 @@ def _():
     ],
     solution: py`
 def data_inputs(outputs):
-    names = {(0, 0): "0", (0, 1): "C", (1, 0): "C'", (1, 1): "1"}
+    names = {(0, 0): "0", (0, 1): "C",
+             (1, 0): "C'", (1, 1): "1"}
     result = []
     for i in range(4):
         result.append(names[(outputs[2 * i], outputs[2 * i + 1])])

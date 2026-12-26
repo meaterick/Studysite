@@ -43,7 +43,8 @@ def cmos_output(pmos_wiring, nmos_wiring, inputs):
 
 for a in [0, 1]:
     for b in [0, 1]:
-        print(a, b, cmos_output("parallel", "series", [a, b]), cmos_output("series", "parallel", [a, b]))
+        print(a, b, cmos_output("parallel", "series", [a, b]),
+              cmos_output("series", "parallel", [a, b]))
 `,
     tests: py`
 PAIRS = [[0, 0], [0, 1], [1, 0], [1, 1]]
@@ -93,7 +94,8 @@ def cmos_output(pmos_wiring, nmos_wiring, inputs):
 
 for a in [0, 1]:
     for b in [0, 1]:
-        print(a, b, cmos_output("parallel", "series", [a, b]), cmos_output("series", "parallel", [a, b]))
+        print(a, b, cmos_output("parallel", "series", [a, b]),
+              cmos_output("series", "parallel", [a, b]))
 `,
   },
 ]);

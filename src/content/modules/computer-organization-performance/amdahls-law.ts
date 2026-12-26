@@ -120,7 +120,8 @@ $s$를 2에서 5로 늘리면 전체가 1.67배에서 2.78배로 크게 빨라�
 before = {"읽기": 30, "계산": 60, "출력": 10}
 factor = {"읽기": 1, "계산": 4, "출력": 2}
 after = {name: t / factor[name] for name, t in before.items()}
-print(sum(after.values()), sum(before.values()) / sum(after.values()))
+print(sum(after.values()),
+      sum(before.values()) / sum(after.values()))
 `,
       expected: "50.0 2.0",
       explanation: "읽기는 30초 그대로이고, 계산은 $60 \\div 4 = 15$초, 출력은 $10 \\div 2 = 5$초가 되어 모두 50초다. 100초가 50초로 줄었으므로 전체 속도 향상은 2배다. 나눗셈의 결과이므로 소수점이 출력된다.",

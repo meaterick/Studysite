@@ -30,8 +30,10 @@ RANGE = """
 """
 
 START = 0x1000
-print(run(SWAP, a0=START, a1=1, memory={START: [5, 6, 7, 8]}).words(START, 4))
-print(run(RANGE, a0=START, a1=4, memory={START: [5, 6, 7, 18]})["a0"])
+m = run(SWAP, a0=START, a1=1, memory={START: [5, 6, 7, 8]})
+print(m.words(START, 4))
+m = run(RANGE, a0=START, a1=4, memory={START: [5, 6, 7, 18]})
+print(m["a0"])
 `,
     tests: py`
 from riscv import run
@@ -90,8 +92,10 @@ RANGE = """
 """
 
 START = 0x1000
-print(run(SWAP, a0=START, a1=1, memory={START: [5, 6, 7, 8]}).words(START, 4))
-print(run(RANGE, a0=START, a1=4, memory={START: [5, 6, 7, 18]})["a0"])
+m = run(SWAP, a0=START, a1=1, memory={START: [5, 6, 7, 8]})
+print(m.words(START, 4))
+m = run(RANGE, a0=START, a1=4, memory={START: [5, 6, 7, 18]})
+print(m["a0"])
 `,
   },
   {
@@ -126,7 +130,8 @@ def load(memory, address, size, is_signed):
 memory = bytearray(16)
 store(memory, 0, 4, 0x123456F0)
 print(memory[:4].hex(" "))
-print(load(memory, 0, 1, True), load(memory, 0, 1, False), load(memory, 0, 4, True))
+print(load(memory, 0, 1, True), load(memory, 0, 1, False),
+      load(memory, 0, 4, True))
 `,
     tests: py`
 @test("store: 하위 바이트를 작은 주소에 저장한다")
@@ -192,7 +197,8 @@ def load(memory, address, size, is_signed):
 memory = bytearray(16)
 store(memory, 0, 4, 0x123456F0)
 print(memory[:4].hex(" "))
-print(load(memory, 0, 1, True), load(memory, 0, 1, False), load(memory, 0, 4, True))
+print(load(memory, 0, 1, True), load(memory, 0, 1, False),
+      load(memory, 0, 4, True))
 `,
   },
 ]);

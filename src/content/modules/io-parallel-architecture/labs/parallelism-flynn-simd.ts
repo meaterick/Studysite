@@ -132,7 +132,8 @@ def unpack(word):
     return [0, 0, 0, 0]
 
 def add_bytes(x, y):
-    # TODO: 최상위 비트를 따로 계산해 자리올림이 넘어가지 않게 합니다.
+    # TODO: 최상위 비트를 따로 계산해
+    # 자리올림이 넘어가지 않게 합니다.
     return (x + y) & 0xFFFFFFFF
 
 x, y = pack([200, 1, 2, 3]), pack([100, 1, 1, 1])

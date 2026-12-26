@@ -31,7 +31,9 @@ I 형식과 S 형식은 12비트, B 형식은 13비트의 부호 있는 정수�
     starter: py`
 def signed(value, bits):
     """하위 bits비트를 부호 있는 정수로 읽습니다."""
-    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+    if value >> (bits - 1) & 1:
+        return value - (1 << bits)
+    return value
 
 def immediate(word):
     opcode = word & 0x7F
@@ -85,7 +87,9 @@ def _():
     solution: py`
 def signed(value, bits):
     """하위 bits비트를 부호 있는 정수로 읽습니다."""
-    return value - (1 << bits) if value >> (bits - 1) & 1 else value
+    if value >> (bits - 1) & 1:
+        return value - (1 << bits)
+    return value
 
 def immediate(word):
     opcode = word & 0x7F
@@ -93,7 +97,8 @@ def immediate(word):
         return signed((word >> 25) << 5 | (word >> 7) & 0x1F, 12)
     if opcode == 0b1100011:
         high = (word >> 31) << 12 | ((word >> 7) & 1) << 11
-        return signed(high | ((word >> 25) & 0x3F) << 5 | ((word >> 8) & 0xF) << 1, 13)
+        return signed(high | ((word >> 25) & 0x3F) << 5
+                      | ((word >> 8) & 0xF) << 1, 13)
     return signed(word >> 20, 12)
 
 for word in [0xFFE58293, 0x00852283, 0x00B52223, 0xFE0006E3]:
@@ -141,12 +146,14 @@ def clock(state, ins):
     state["pc"] += 4               # TODO: 다음 PC를 고릅니다.
 
 def ins(op, rd=0, rs1=0, rs2=0, imm=0):
-    return {"op": op, "rd": rd, "rs1": rs1, "rs2": rs2, "imm": imm}
+    return {"op": op, "rd": rd, "rs1": rs1,
+            "rs2": rs2, "imm": imm}
 
-state = {"pc": 0, "x": [0] * 32, "memory": {0x1000: 3, 0x1004: 9}}
+state = {"pc": 0, "x": [0] * 32,
+         "memory": {0x1000: 3, 0x1004: 9}}
 state["x"][10] = 0x1000
-clock(state, ins("lw", rd=5, rs1=10, imm=4))       # lw t0, 4(a0)
-clock(state, ins("addi", rd=5, rs1=5, imm=1))      # addi t0, t0, 1
+clock(state, ins("lw", rd=5, rs1=10, imm=4))   # lw t0, 4(a0)
+clock(state, ins("addi", rd=5, rs1=5, imm=1))  # addi t0, t0, 1
 print(state["pc"], state["x"][5])
 `,
     tests: py`
@@ -157,7 +164,8 @@ def start(**registers):
     return {"pc": 8, "x": x, "memory": {0x1000: 3, 0x1004: 9, 0x1008: 4}}
 
 def make(op, rd=0, rs1=0, rs2=0, imm=0):
-    return {"op": op, "rd": rd, "rs1": rs1, "rs2": rs2, "imm": imm}
+    return {"op": op, "rd": rd, "rs1": rs1,
+            "rs2": rs2, "imm": imm}
 
 @test("clock: 계산 명령어는 ALU의 결과를 쓴다")
 def _():
@@ -242,12 +250,14 @@ def clock(state, ins):
     state["pc"] += ins["imm"] if op == "beq" and result == 0 else 4
 
 def ins(op, rd=0, rs1=0, rs2=0, imm=0):
-    return {"op": op, "rd": rd, "rs1": rs1, "rs2": rs2, "imm": imm}
+    return {"op": op, "rd": rd, "rs1": rs1,
+            "rs2": rs2, "imm": imm}
 
-state = {"pc": 0, "x": [0] * 32, "memory": {0x1000: 3, 0x1004: 9}}
+state = {"pc": 0, "x": [0] * 32,
+         "memory": {0x1000: 3, 0x1004: 9}}
 state["x"][10] = 0x1000
-clock(state, ins("lw", rd=5, rs1=10, imm=4))       # lw t0, 4(a0)
-clock(state, ins("addi", rd=5, rs1=5, imm=1))      # addi t0, t0, 1
+clock(state, ins("lw", rd=5, rs1=10, imm=4))   # lw t0, 4(a0)
+clock(state, ins("addi", rd=5, rs1=5, imm=1))  # addi t0, t0, 1
 print(state["pc"], state["x"][5])
 `,
   },

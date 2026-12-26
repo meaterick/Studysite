@@ -133,7 +133,8 @@ def simulate(circuit, inputs):
     values = dict(inputs)  # 전달받은 딕셔너리를 복사합니다.
     for name, kind, sources in circuit:
         # TODO: sources에 적힌 신호의 값을 리스트로 모아
-        # GATES[kind]에 전달하고, 결과를 values[name]에 저장합니다.
+        # GATES[kind]에 전달합니다.
+        # 결과를 values[name]에 저장합니다.
         pass
     return values
 
@@ -144,7 +145,8 @@ def levels(circuit):
         level[name] = 1
     return max(level.values())
 
-ALARM = [("opened", "OR", ["B", "C"]), ("Y", "AND", ["A", "opened"])]
+ALARM = [("opened", "OR", ["B", "C"]),
+         ("Y", "AND", ["A", "opened"])]
 print(simulate(ALARM, {"A": 1, "B": 0, "C": 1}))
 print(levels(ALARM))
 `,
@@ -206,7 +208,8 @@ def levels(circuit):
         level[name] = 1 + max(level.get(s, 0) for s in sources)
     return max(level.values())
 
-ALARM = [("opened", "OR", ["B", "C"]), ("Y", "AND", ["A", "opened"])]
+ALARM = [("opened", "OR", ["B", "C"]),
+         ("Y", "AND", ["A", "opened"])]
 print(simulate(ALARM, {"A": 1, "B": 0, "C": 1}))
 print(levels(ALARM))
 `,

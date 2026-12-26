@@ -135,7 +135,8 @@ print(recover([data[0], None, data[2], p]))
 `,
     starter: py`
 def parity_disk(stripe, disks):
-    # TODO: 마지막 디스크에서 시작해 스트라이프마다 하나씩 줄어듭니다.
+    # TODO: 마지막 디스크에서 시작해
+    # 스트라이프마다 하나씩 줄어듭니다.
     return disks - 1
 
 def locate(number, disks):

@@ -84,8 +84,9 @@ def _():
     ],
     solution: py`
 def bus_clocks(size, width, wait, burst):
-    beats = (size + width - 1) // width       # 데이터를 보내는 클록 수
-    transfers = (beats + burst - 1) // burst  # 주소를 보내는 횟수
+    # beats: 데이터를 보내는 클록 수, transfers: 주소를 보내는 횟수
+    beats = (size + width - 1) // width
+    transfers = (beats + burst - 1) // burst
     return transfers * (1 + wait) + beats
 
 def bandwidth(size, width, wait, burst, mhz):
@@ -127,15 +128,19 @@ print(shortest_burst(200, 64, 4, 8, 100))
 from riscv import run
 
 class Terminal:
-    """gap은 글자가 도착하는 간격, delay는 글자 하나를 출력하는 시간(명령어의 수)이다."""
+    # gap: 글자가 도착하는 간격(명령어의 수)
+    # delay: 글자 하나를 출력하는 시간(명령어의 수)
     def __init__(self, typed, gap, delay):
-        self.typed, self.gap, self.delay = list(typed), gap, delay
-        self.now, self.busy, self.key, self.screen = 0, 0, None, ""
+        self.typed = list(typed)
+        self.gap, self.delay = gap, delay
+        self.now = self.busy = 0
+        self.key, self.screen = None, ""
 
     def tick(self):
         self.now += 1
         self.busy = max(0, self.busy - 1)
-        if self.key is None and self.typed and self.now >= self.gap:
+        if (self.key is None and self.typed
+                and self.now >= self.gap):
             self.key, self.now = ord(self.typed.pop(0)), 0
 
     def read(self, offset):
@@ -205,15 +210,19 @@ def _():
 from riscv import run
 
 class Terminal:
-    """gap은 글자가 도착하는 간격, delay는 글자 하나를 출력하는 시간(명령어의 수)이다."""
+    # gap: 글자가 도착하는 간격(명령어의 수)
+    # delay: 글자 하나를 출력하는 시간(명령어의 수)
     def __init__(self, typed, gap, delay):
-        self.typed, self.gap, self.delay = list(typed), gap, delay
-        self.now, self.busy, self.key, self.screen = 0, 0, None, ""
+        self.typed = list(typed)
+        self.gap, self.delay = gap, delay
+        self.now = self.busy = 0
+        self.key, self.screen = None, ""
 
     def tick(self):
         self.now += 1
         self.busy = max(0, self.busy - 1)
-        if self.key is None and self.typed and self.now >= self.gap:
+        if (self.key is None and self.typed
+                and self.now >= self.gap):
             self.key, self.now = ord(self.typed.pop(0)), 0
 
     def read(self, offset):

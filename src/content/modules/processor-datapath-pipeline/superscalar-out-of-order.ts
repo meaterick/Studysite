@@ -136,7 +136,8 @@ print("클록 수", clocks, "IPC", len(program) / clocks)
       question: "명령어마다 새 레지스터 번호를 배정하는 코드입니다. 출력을 입력하십시오.",
       code: py`
 table = {}
-for number, (rd, rs) in enumerate([("t0", "a0"), ("t1", "t0"), ("t0", "a1"), ("t2", "t0")]):
+program = [("t0", "a0"), ("t1", "t0"), ("t0", "a1"), ("t2", "t0")]
+for number, (rd, rs) in enumerate(program):
     source = table.get(rs, rs)
     table[rd] = f"p{number}"
     print(table[rd], "<-", source)

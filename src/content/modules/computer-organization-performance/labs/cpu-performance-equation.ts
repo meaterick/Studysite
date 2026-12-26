@@ -41,7 +41,8 @@ def compare(time_a, time_b):
 clocks = {"산술": 1, "메모리": 2, "분기": 3}
 code1 = {"산술": 2e8, "메모리": 1e8, "분기": 2e8}
 code2 = {"산술": 4e8, "메모리": 1e8, "분기": 1e8}
-t1, t2 = cpu_time(code1, clocks, 4), cpu_time(code2, clocks, 4)
+t1 = cpu_time(code1, clocks, 4)
+t2 = cpu_time(code2, clocks, 4)
 print(average_cpi(code1, clocks), average_cpi(code2, clocks))
 print(t1, t2, compare(t1, t2))
 `,
@@ -76,14 +77,16 @@ def _():
     hints: [
       "전체 클록 수를 먼저 구합니다. 종류마다 명령어 수와 클록 수를 곱해 더한 값입니다.",
       "`cpu_time`에서는 GHz를 Hz로 바꾸어야 합니다. `ghz * 1e9`를 사용합니다. `compare`의 배수는 언제나 1 이상이어야 하므로 긴 시간을 짧은 시간으로 나눕니다.",
-      "`sum(counts[k] * clocks[k] for k in counts) / sum(counts.values())`를 작성합니다. CPU 시간은 `sum(counts.values()) * average_cpi(counts, clocks) / (ghz * 1e9)`이고, 배수는 `round(max(time_a, time_b) / min(time_a, time_b), 2)`입니다.",
+      "평균 CPI는 `total = sum(counts[k] * clocks[k] for k in counts)`를 구한 뒤 `return total / sum(counts.values())`로 계산합니다. CPU 시간은 `instructions = sum(counts.values())`를 구한 뒤 `return instructions * average_cpi(counts, clocks) / (ghz * 1e9)`로 계산합니다. 배수는 `round(max(time_a, time_b) / min(time_a, time_b), 2)`입니다.",
     ],
     solution: py`
 def average_cpi(counts, clocks):
-    return sum(counts[k] * clocks[k] for k in counts) / sum(counts.values())
+    total = sum(counts[k] * clocks[k] for k in counts)
+    return total / sum(counts.values())
 
 def cpu_time(counts, clocks, ghz):
-    return sum(counts.values()) * average_cpi(counts, clocks) / (ghz * 1e9)
+    instructions = sum(counts.values())
+    return instructions * average_cpi(counts, clocks) / (ghz * 1e9)
 
 def compare(time_a, time_b):
     if time_a == time_b:
@@ -94,7 +97,8 @@ def compare(time_a, time_b):
 clocks = {"산술": 1, "메모리": 2, "분기": 3}
 code1 = {"산술": 2e8, "메모리": 1e8, "분기": 2e8}
 code2 = {"산술": 4e8, "메모리": 1e8, "분기": 1e8}
-t1, t2 = cpu_time(code1, clocks, 4), cpu_time(code2, clocks, 4)
+t1 = cpu_time(code1, clocks, 4)
+t2 = cpu_time(code2, clocks, 4)
 print(average_cpi(code1, clocks), average_cpi(code2, clocks))
 print(t1, t2, compare(t1, t2))
 `,

@@ -42,7 +42,8 @@ def critical_path(circuit, output):
     times = arrival_times(circuit)
     gates = {name: inputs for name, kind, inputs in circuit}
     path = [output]
-    # TODO: 회로의 입력에 도착할 때까지 가장 늦은 입력을 앞에 추가합니다.
+    # TODO: 회로의 입력에 도착할 때까지
+    # 가장 늦은 입력을 앞에 추가합니다.
     return path
 
 print(arrival_times(FULL_ADDER))

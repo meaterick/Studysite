@@ -31,7 +31,8 @@ def pos(outputs, names):
     terms = []
     for row, output in enumerate(outputs):
         bits = f"{row:0{len(names)}b}"
-        # TODO: output이 0이면 괄호로 묶은 최대항을 terms에 추가합니다.
+        # TODO: output이 0이면 괄호로 묶은 최대항을
+        # terms에 추가합니다.
     return "".join(terms)
 
 print(sop([0, 1, 1, 0], "AB"))
@@ -73,7 +74,8 @@ def sop(outputs, names):
     for row, output in enumerate(outputs):
         bits = f"{row:0{len(names)}b}"
         if output == 1:
-            terms.append("".join(n if b == "1" else n + "'" for n, b in zip(names, bits)))
+            terms.append("".join(n if b == "1" else n + "'"
+                                 for n, b in zip(names, bits)))
     return " + ".join(terms) or "0"
 
 def pos(outputs, names):
@@ -81,7 +83,8 @@ def pos(outputs, names):
     for row, output in enumerate(outputs):
         bits = f"{row:0{len(names)}b}"
         if output == 0:
-            terms.append("(" + "+".join(n + "'" if b == "1" else n for n, b in zip(names, bits)) + ")")
+            terms.append("(" + "+".join(n + "'" if b == "1" else n
+                                        for n, b in zip(names, bits)) + ")")
     return "".join(terms) or "1"
 
 print(sop([0, 1, 1, 0], "AB"))

@@ -29,7 +29,8 @@ def decode(bits):
     # TODO: 지수 필드에 따라 값을 계산합니다.
     return 0.0
 
-for bits in [0x3F800000, 0xC0D80000, 0x3DCCCCCD, 0x00000001, 0x7F800000, 0x7FC00000]:
+for bits in [0x3F800000, 0xC0D80000, 0x3DCCCCCD,
+             0x00000001, 0x7F800000, 0x7FC00000]:
     print(f"{bits:#010x}", decode(bits))
 `,
     tests: py`
@@ -81,7 +82,8 @@ def decode(bits):
         return sign * f * 2.0 ** -126
     return sign * (1 + f) * 2.0 ** (e - 127)
 
-for bits in [0x3F800000, 0xC0D80000, 0x3DCCCCCD, 0x00000001, 0x7F800000, 0x7FC00000]:
+for bits in [0x3F800000, 0xC0D80000, 0x3DCCCCCD,
+             0x00000001, 0x7F800000, 0x7FC00000]:
     print(f"{bits:#010x}", decode(bits))
 `,
   },
@@ -111,7 +113,7 @@ for bits in [0x3F800000, 0xC0D80000, 0x3DCCCCCD, 0x00000001, 0x7F800000, 0x7FC00
 `,
     starter: py`
 def normalize(x):
-    """0보다 큰 x를 m과 e로 나눕니다. 1 <= m < 2이고 x = m * 2 ** e입니다."""
+    # 0보다 큰 x를 x = m * 2 ** e로 나타냅니다(1 <= m < 2).
     e = 0
     # TODO: x를 2로 나누거나 2를 곱하며 e를 바꿉니다.
     return x, e
@@ -169,7 +171,7 @@ def _():
     ],
     solution: py`
 def normalize(x):
-    """0보다 큰 x를 m과 e로 나눕니다. 1 <= m < 2이고 x = m * 2 ** e입니다."""
+    # 0보다 큰 x를 x = m * 2 ** e로 나타냅니다(1 <= m < 2).
     e = 0
     while x >= 2:
         x /= 2
@@ -183,7 +185,8 @@ def encode(x):
     if x == 0:
         return 0
     m, e = normalize(abs(x))
-    return int(x < 0) << 31 | (e + 127) << 23 | int((m - 1) * 2 ** 23)
+    return (int(x < 0) << 31 | (e + 127) << 23
+            | int((m - 1) * 2 ** 23))
 
 def spacing(x):
     _, e = normalize(abs(x))

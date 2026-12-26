@@ -139,7 +139,8 @@ def execute(op, a, b):
     # TODO: 나머지 명령어를 구현합니다.
     return 0
 
-for op in ["add", "sub", "and", "or", "xor", "sll", "srl", "sra", "slt", "sltu"]:
+for op in ["add", "sub", "and", "or", "xor",
+           "sll", "srl", "sra", "slt", "sltu"]:
     print(op, execute(op, -8, 1))
 `,
     tests: py`
@@ -213,7 +214,8 @@ def execute(op, a, b):
         result = int((a & MASK) < (b & MASK))
     return to_signed(result)
 
-for op in ["add", "sub", "and", "or", "xor", "sll", "srl", "sra", "slt", "sltu"]:
+for op in ["add", "sub", "and", "or", "xor",
+           "sll", "srl", "sra", "slt", "sltu"]:
     print(op, execute(op, -8, 1))
 `,
   },

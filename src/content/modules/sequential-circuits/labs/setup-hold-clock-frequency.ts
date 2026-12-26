@@ -32,7 +32,8 @@ def check_timing(paths, period):
         pass
     return problems
 
-paths = {"덧셈": (1.0, 5.2), "이동": (0.1, 0.9), "비교": (0.3, 3.0)}
+paths = {"덧셈": (1.0, 5.2), "이동": (0.1, 0.9),
+         "비교": (0.3, 3.0)}
 print(check_timing(paths, 6.0))
 print(check_timing(paths, 10.0))
 `,
@@ -75,7 +76,8 @@ def check_timing(paths, period):
             problems.append((name, "hold"))
     return problems
 
-paths = {"덧셈": (1.0, 5.2), "이동": (0.1, 0.9), "비교": (0.3, 3.0)}
+paths = {"덧셈": (1.0, 5.2), "이동": (0.1, 0.9),
+         "비교": (0.3, 3.0)}
 print(check_timing(paths, 6.0))
 print(check_timing(paths, 10.0))
 `,

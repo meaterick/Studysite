@@ -180,7 +180,8 @@ print("합:", cpu.memory[14], "실행한 명령어:", cpu.count)
 \`multiply(6, 7)\`은 42를 반환해야 합니다. 결과가 255보다 큰 경우는 확인하지 않습니다.
 `,
     starter: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 PROGRAM = [
     "LOAD 13",
@@ -192,7 +193,8 @@ def assemble(lines):
     words = []
     for line in lines:
         name, *rest = line.split()
-        words.append(NAMES.index(name) << 4 | int(rest[0] if rest else 0))
+        address = int(rest[0]) if rest else 0
+        words.append(NAMES.index(name) << 4 | address)
     return words
 
 def multiply(x, y):
@@ -243,7 +245,8 @@ def _():
       "0번부터 `LOAD 13`, `JZERO 8`, `SUB 15`, `STORE 13`, `LOAD 14`, `ADD 12`, `STORE 14`, `JUMP 0`, `HALT`입니다. `HALT`의 주소가 8이므로 `JZERO 8`입니다.",
     ],
     solution: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 
 PROGRAM = [
     "LOAD 13",
@@ -261,7 +264,8 @@ def assemble(lines):
     words = []
     for line in lines:
         name, *rest = line.split()
-        words.append(NAMES.index(name) << 4 | int(rest[0] if rest else 0))
+        address = int(rest[0]) if rest else 0
+        words.append(NAMES.index(name) << 4 | address)
     return words
 
 def multiply(x, y):

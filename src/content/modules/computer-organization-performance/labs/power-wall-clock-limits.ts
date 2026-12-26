@@ -132,7 +132,8 @@ def best_cores(options, power, p):
     return options[0]
 
 for p in [0, 0.5, 0.9, 0.99]:
-    row = [round(performance(n, 1, p), 2) for n in [1, 2, 4, 8, 16]]
+    row = [round(performance(n, 1, p), 2)
+           for n in [1, 2, 4, 8, 16]]
     print(p, row, best_cores([1, 2, 4, 8, 16], 1, p))
 `,
     tests: py`
@@ -175,10 +176,12 @@ def performance(cores, power, p):
     return frequency(cores, power) / ((1 - p) + p / cores)
 
 def best_cores(options, power, p):
-    return min(options, key=lambda n: (-round(performance(n, power, p), 9), n))
+    return min(options, key=lambda n:
+               (-round(performance(n, power, p), 9), n))
 
 for p in [0, 0.5, 0.9, 0.99]:
-    row = [round(performance(n, 1, p), 2) for n in [1, 2, 4, 8, 16]]
+    row = [round(performance(n, 1, p), 2)
+           for n in [1, 2, 4, 8, 16]]
     print(p, row, best_cores([1, 2, 4, 8, 16], 1, p))
 `,
   },

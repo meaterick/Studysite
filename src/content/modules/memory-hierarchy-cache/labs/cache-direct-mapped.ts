@@ -121,7 +121,8 @@ class DirectCache:
         self.hits = self.misses = 0
 
     def read(self, address):
-        # TODO: 적중이면 캐시에서, 실패이면 블록을 가져와 저장한 뒤 읽습니다.
+        # TODO: 적중이면 캐시에서 읽습니다.
+        # 실패이면 블록을 가져와 저장한 뒤 읽습니다.
         return 0
 
     def stored_blocks(self):
@@ -131,7 +132,8 @@ class DirectCache:
 memory = Memory([10 * n for n in range(256)], 16)
 cache = DirectCache(memory, 8)
 print([cache.read(a) for a in [0, 4, 128, 12, 20]])
-print(cache.hits, cache.misses, memory.reads, cache.stored_blocks())
+print(cache.hits, cache.misses, memory.reads,
+      cache.stored_blocks())
 `,
     tests: py`
 def fresh(block=16, lines=8):
@@ -217,12 +219,14 @@ class DirectCache:
         return self.data[index][address % block // 4]
 
     def stored_blocks(self):
-        return [self.tags[i] * self.lines + i for i in range(self.lines) if self.valid[i]]
+        return [self.tags[i] * self.lines + i
+                for i in range(self.lines) if self.valid[i]]
 
 memory = Memory([10 * n for n in range(256)], 16)
 cache = DirectCache(memory, 8)
 print([cache.read(a) for a in [0, 4, 128, 12, 20]])
-print(cache.hits, cache.misses, memory.reads, cache.stored_blocks())
+print(cache.hits, cache.misses, memory.reads,
+      cache.stored_blocks())
 `,
   },
 ]);

@@ -147,8 +147,10 @@ def nand_nand(terms, values):
     # TODO: 첫째 단의 출력을 nand에 전달해 마지막 출력을 구합니다.
     return first, 0
 
-print(nand_nand([["A", "B"], ["C", "D"]], {"A": 1, "B": 1, "C": 0, "D": 1}))
-print(nand_nand([["A'", "B"], ["C"]], {"A": 1, "B": 1, "C": 0}))
+print(nand_nand([["A", "B"], ["C", "D"]],
+                {"A": 1, "B": 1, "C": 0, "D": 1}))
+print(nand_nand([["A'", "B"], ["C"]],
+                {"A": 1, "B": 1, "C": 0}))
 `,
     tests: py`
 @test("value_of: 부정한 변수는 반대 값을 반환한다")
@@ -191,8 +193,10 @@ def nand_nand(terms, values):
         first.append(nand([value_of(name, values) for name in term]))
     return first, nand(first)
 
-print(nand_nand([["A", "B"], ["C", "D"]], {"A": 1, "B": 1, "C": 0, "D": 1}))
-print(nand_nand([["A'", "B"], ["C"]], {"A": 1, "B": 1, "C": 0}))
+print(nand_nand([["A", "B"], ["C", "D"]],
+                {"A": 1, "B": 1, "C": 0, "D": 1}))
+print(nand_nand([["A'", "B"], ["C"]],
+                {"A": 1, "B": 1, "C": 0}))
 `,
   },
 ]);

@@ -49,7 +49,8 @@ for operand in [
     {"base": "rdi"},
     {"displacement": 0x2000},
 ]:
-    print(hex(effective_address(operand, registers)), mode(operand))
+    address = effective_address(operand, registers)
+    print(hex(address), mode(operand))
 `,
     tests: py`
 regs = {"rdi": 0x1000, "rcx": 3, "rax": 0x40}
@@ -106,7 +107,9 @@ def mode(operand):
         return "첨자"
     if "base" not in operand:
         return "절대"
-    return "변위" if operand.get("displacement", 0) else "레지스터 간접"
+    if operand.get("displacement", 0):
+        return "변위"
+    return "레지스터 간접"
 
 registers = {"rdi": 0x1000, "rcx": 3}
 for operand in [
@@ -115,7 +118,8 @@ for operand in [
     {"base": "rdi"},
     {"displacement": 0x2000},
 ]:
-    print(hex(effective_address(operand, registers)), mode(operand))
+    address = effective_address(operand, registers)
+    print(hex(address), mode(operand))
 `,
   },
   {
@@ -148,7 +152,8 @@ def translate(base, index, scale, displacement, source):
 
 code = translate("a0", "a1", 4, 8, "a2")
 print("\n".join(code))
-m = run("\n".join(code), a0=0x1000, a1=1, a2=100, memory={0x1000: [1, 2, 3, 4]})
+m = run("\n".join(code), a0=0x1000, a1=1, a2=100,
+        memory={0x1000: [1, 2, 3, 4]})
 print(m.words(0x1000, 4))
 `,
     tests: py`
@@ -215,7 +220,8 @@ def translate(base, index, scale, displacement, source):
 
 code = translate("a0", "a1", 4, 8, "a2")
 print("\n".join(code))
-m = run("\n".join(code), a0=0x1000, a1=1, a2=100, memory={0x1000: [1, 2, 3, 4]})
+m = run("\n".join(code), a0=0x1000, a1=1, a2=100,
+        memory={0x1000: [1, 2, 3, 4]})
 print(m.words(0x1000, 4))
 `,
   },

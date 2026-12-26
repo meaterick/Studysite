@@ -97,7 +97,8 @@ def mux4(d, s1, s0):
 tables = {"AND": [0, 0, 0, 1], "OR": [0, 1, 1, 1],
           "XOR": [0, 1, 1, 0]}
 for name, data in tables.items():
-    print(name, [mux4(data, a, b) for a in [0, 1] for b in [0, 1]])
+    print(name, [mux4(data, a, b)
+                 for a in [0, 1] for b in [0, 1]])
 
 majority = [mux4([0, c, c, 1], a, b)
             for a in [0, 1] for b in [0, 1] for c in [0, 1]]

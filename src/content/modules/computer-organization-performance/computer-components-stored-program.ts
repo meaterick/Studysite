@@ -126,7 +126,8 @@ for address, word in enumerate(memory):
       key: "p1",
       question: "예제 컴퓨터의 명령어 하나를 나누는 코드입니다. 출력되는 두 줄을 입력하십시오.",
       code: py`
-NAMES = ["HALT", "LOAD", "ADD", "SUB", "STORE", "JUMP", "JZERO"]
+NAMES = ["HALT", "LOAD", "ADD", "SUB",
+         "STORE", "JUMP", "JZERO"]
 word = 0b00110101
 print(word, word >> 4, word & 15)
 print(NAMES[word >> 4])

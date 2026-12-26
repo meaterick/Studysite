@@ -131,8 +131,9 @@ Cout 7 ns
       code: py`
 DELAY = {"NOT": 1, "AND": 2, "OR": 2}
 ready = {"A": 0, "B": 0, "C": 0}
-for name, kind, inputs in [("N", "NOT", ["B"]), ("X", "AND", ["A", "N"]),
-                           ("Y", "AND", ["B", "C"]), ("Z", "OR", ["X", "Y"])]:
+gates = [("N", "NOT", ["B"]), ("X", "AND", ["A", "N"]),
+         ("Y", "AND", ["B", "C"]), ("Z", "OR", ["X", "Y"])]
+for name, kind, inputs in gates:
     ready[name] = max(ready[i] for i in inputs) + DELAY[kind]
 print(ready["X"], ready["Y"], ready["Z"])
 `,

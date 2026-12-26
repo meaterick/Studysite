@@ -124,7 +124,7 @@ print(regs.read(1, 2), regs.words)
 `,
     starter: py`
 class Chip:
-    """워드 16개를 저장하는 메모리. select가 0이면 동작하지 않는다."""
+    """워드 16개를 저장한다. select가 0이면 동작하지 않는다."""
     def __init__(self):
         self.words = [0] * 16
 
@@ -189,7 +189,7 @@ def _():
     ],
     solution: py`
 class Chip:
-    """워드 16개를 저장하는 메모리. select가 0이면 동작하지 않는다."""
+    """워드 16개를 저장한다. select가 0이면 동작하지 않는다."""
     def __init__(self):
         self.words = [0] * 16
 

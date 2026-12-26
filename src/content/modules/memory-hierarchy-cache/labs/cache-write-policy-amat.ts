@@ -26,7 +26,8 @@ export default defineExercises([
 def write_through(ops, block, lines):
     stored = [None] * lines   # 위치마다 저장된 블록 번호
     fetched = written = 0
-    # TODO: 읽기에 실패하면 블록을 가져오고, 쓰기는 항상 한 워드를 씁니다.
+    # TODO: 읽기에 실패하면 블록을 가져옵니다.
+    # 쓰기는 항상 한 워드를 씁니다.
     return fetched, written
 
 def write_back(ops, block, lines):
@@ -157,7 +158,8 @@ DESIGNS = {
     "큰 1차 캐시": (0.6, [(1, 0.03)]),
     "2차 캐시 추가": (0.5, [(1, 0.05), (10, 0.2)]),
 }
-print(amat([(1, 0.05)], 100), amat([(1, 0.05), (10, 0.2)], 100))
+print(amat([(1, 0.05)], 100),
+      amat([(1, 0.05), (10, 0.2)], 100))
 print(best_design(DESIGNS, 1, 1.3, 50))
 `,
     tests: py`
@@ -219,7 +221,8 @@ DESIGNS = {
     "큰 1차 캐시": (0.6, [(1, 0.03)]),
     "2차 캐시 추가": (0.5, [(1, 0.05), (10, 0.2)]),
 }
-print(amat([(1, 0.05)], 100), amat([(1, 0.05), (10, 0.2)], 100))
+print(amat([(1, 0.05)], 100),
+      amat([(1, 0.05), (10, 0.2)], 100))
 print(best_design(DESIGNS, 1, 1.3, 50))
 `,
   },
