@@ -1,4 +1,4 @@
-// 유한 상태 기계와 메모리 회로의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/curriculum.test.ts에서 값을 확인한다.
+// 유한 상태 기계와 메모리 회로의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/logic.test.ts에서 값을 확인한다.
 import { literalCount, minimalCover, type Implicant } from "./logicMinimize";
 import type { Bit } from "./logicSimulations";
 

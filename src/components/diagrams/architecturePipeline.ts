@@ -1,4 +1,4 @@
-// 컴퓨터 구조론 CA-4(데이터패스, 제어 신호, 파이프라인, 분기 예측, 명령어 발행)의 그림과 실험이 쓰는 계산
+// 컴퓨터 구조론 CA-4(데이터패스, 제어 신호, 파이프라인, 분기 예측, 명령어 발행)의 그림과 실험이 쓰는 계산. tests/content/architecture.test.ts에서 값을 확인한다.
 import { REGISTER_NAMES, SPECS, encode, hex, loadWord, registerUse, signExtend, type Instruction } from "./riscv";
 
 // ─── 1. 단일 사이클 데이터패스 ───────────────────────────────────────────────────

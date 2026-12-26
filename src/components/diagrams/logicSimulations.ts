@@ -1,4 +1,4 @@
-// 논리회로 실험의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/curriculum.test.ts에서 값을 확인한다.
+// 논리회로 실험의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/logic.test.ts에서 값을 확인한다.
 
 export type Bit = 0 | 1;
 export type GateType = "AND" | "OR" | "NOT" | "NAND" | "NOR" | "XOR" | "XNOR" | "BUF";

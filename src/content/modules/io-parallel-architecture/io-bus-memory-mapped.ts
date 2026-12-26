@@ -5,7 +5,7 @@ export default defineLesson({
   id: "io-bus-memory-mapped",
   title: "버스와 메모리 맵 입출력",
   tier: "core",
-  requires: ["memory-load-store", "cache-direct-mapped", "classes-objects"],
+  requires: ["memory-load-store", "cache-direct-mapped"],
   goal: "버스로 데이터를 보내는 시간과 대역폭을 계산하고, 적재·저장 명령어로 장치 레지스터를 읽고 써서 입출력을 실행하는 과정을 설명한다.",
   why: "프로세서가 계산한 결과는 화면, 저장 장치, 네트워크로 보내야 쓸 수 있다. 장치도 메모리처럼 주소로 접근한다는 것을 알면 장치를 제어하는 프로그램이 하는 일을 명령어 단위로 이해할 수 있다.",
   body: md`
@@ -115,7 +115,7 @@ RISC-V와 ARM은 메모리 맵 입출력만 사용한다. x86도 오늘날의 �
 
 ### 어셈블리로 글자 출력하기
 
-실습에서 사용하는 \`riscv\` 모듈은 \`0x10000\`번지부터의 적재와 저장을 장치로 전달한다. 장치는 메서드 세 개를 가진 클래스로 만든다.
+실습에서 사용하는 \`riscv\` 모듈은 \`0x10000\`번지부터의 적재와 저장을 장치로 전달한다. 장치는 메서드 세 개를 가진 [[lesson:classes-objects|클래스]]로 만든다.
 
 - \`read(offset)\`: \`0x10000 + offset\`번지를 읽을 때 호출된다. 반환한 값이 레지스터에 저장된다.
 - \`write(offset, value)\`: 같은 위치에 쓸 때 호출된다.

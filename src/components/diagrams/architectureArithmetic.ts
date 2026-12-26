@@ -1,4 +1,4 @@
-// 컴퓨터 구조론 CA-3 실험의 계산. 화면과 분리해 두어 테스트에서 값을 확인한다.
+// 컴퓨터 구조론 CA-3 실험의 계산. 화면과 분리해 두어 tests/content/architecture.test.ts에서 값을 확인한다.
 import { josa } from "../../lib/companion/rules";
 
 /** 하위 bits비트를 이진수로 적는다. 음수는 2의 보수로 나타낸다. */

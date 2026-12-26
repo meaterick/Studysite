@@ -1,4 +1,4 @@
-// 진리표에서 논리식을 만들고 간소화하는 계산. 화면과 무관한 순수 함수만 두고 tests/content/curriculum.test.ts에서 값을 확인한다.
+// 진리표에서 논리식을 만들고 간소화하는 계산. 화면과 무관한 순수 함수만 두고 tests/content/logic.test.ts에서 값을 확인한다.
 import { bitsOf } from "./logicSimulations";
 
 /** 곱항 하나. mask의 비트가 1인 변수만 식에 남고, value가 그 변수의 값이다. */

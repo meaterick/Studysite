@@ -106,6 +106,70 @@ for case in json.load(sys.stdin):
   });
 });
 
+test("devices and interrupt handlers work as described in the lessons", { skip: !python && "python is not installed" }, () => {
+  const program = `${RISCV_PY}
+import json
+class Sensor:
+    def __init__(self, values, period):
+        self.values, self.period, self.now, self.interrupt = list(values), period, 0, False
+    def tick(self):
+        self.now += 1
+        if self.values and self.now % self.period == 0:
+            self.data, self.interrupt = self.values.pop(0), True
+    def read(self, offset):
+        self.interrupt = False
+        return self.data
+class Port:
+    def __init__(self):
+        self.written = []
+    def read(self, offset):
+        return 0xFFFFFFF0 + offset
+    def write(self, offset, value):
+        self.written.append((offset, value))
+MAIN = """
+      li   a0, 0
+      li   t0, 1
+loop: add  a0, a0, t0
+      addi t0, t0, 1
+      ble  t0, a1, loop
+      j    end
+isr:  addi sp, sp, -8
+      sw   t0, 0(sp)
+      sw   t1, 4(sp)
+      li   t0, 0x10000
+      lw   t1, 0(t0)
+      sw   t1, 0(s1)
+      addi s1, s1, 4
+      lw   t0, 0(sp)
+      lw   t1, 4(sp)
+      addi sp, sp, 8
+      mret
+end:
+"""
+def error(source, **options):
+    try:
+        run(source, **options)
+    except AsmError as e:
+        return str(e)
+plain = run(MAIN, a1=100)
+m = run(MAIN, device=Sensor([11, 22, 33], 50), handler="isr", a1=100, s1=0x1100)
+port = Port()
+io = run("li t0, 0x10000\\nsw a0, 4(t0)\\nlw a1, 8(t0)\\nsw a1, 0(a2)", device=port, a0=7, a2=0x1000)
+print(json.dumps({
+    "sum": [plain["a0"], plain.count, m["a0"], m.count, m.words(0x1100, 3), m.interrupts, m["sp"], m["t1"]],
+    "port": [port.written, io["a1"], io.word(0x1000), io.io, io.accesses],
+    "errors": [error("mret"), error("nop", handler="isr"), error("li t0, 0x10000\\nlw a0, 0(t0)")],
+}))
+`;
+  const res = spawnSync(python!, ["-c", program], { encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+  assert.equal(res.status, 0, res.stderr);
+  const { sum, port, errors } = JSON.parse(res.stdout);
+  // 처리기의 명령어 11개를 세 번 실행하고, 주 프로그램이 사용하는 레지스터는 그대로 유지한다.
+  assert.deepEqual(sum, [5050, 303, 5050, 336, [11, 22, 33], 3, 0x8000, 0]);
+  assert.deepEqual(port, [[[4, 7]], -8, -8, [["쓰기", 0x10004], ["읽기", 0x10008]], [["쓰기", 0x1000]]]);
+  assert.deepEqual(errors.map((e: string | null) => /mret|레이블|구역/.exec(e ?? "")?.[0]), ["mret", "레이블", "구역"]);
+});
+
 test("RISC-V programs compute the expected values and describe each step", () => {
   const sum = assemble(SUM);
   assert.deepEqual([runCpu(sum, startCpu(sum, { a1: 10 })).x[10], runCpu(sum, startCpu(sum, { a1: 10 })).count], [55, 43]);

@@ -1,4 +1,4 @@
-// 값을 저장하는 회로의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/curriculum.test.ts에서 값을 확인한다.
+// 값을 저장하는 회로의 계산 규칙. 화면과 무관한 순수 함수만 두고 tests/content/logic.test.ts에서 값을 확인한다.
 import { bitsOf, unsignedValue, type Bit } from "./logicSimulations";
 
 // ─── 래치 ─────────────────────────────────────────────────────────────────

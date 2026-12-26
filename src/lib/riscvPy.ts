@@ -1,5 +1,5 @@
 // 컴퓨터 구조론 실습에서 `from riscv import run`으로 불러 쓰는 Python 모듈.
-// RISC-V RV32I와 곱셈·나눗셈 명령어로 쓴 어셈블리 코드를 끝까지 실행하고, 레지스터와 메모리, 실행 기록을 돌려준다.
+// RISC-V RV32I와 곱셈·나눗셈 명령어로 쓴 어셈블리 코드를 끝까지 실행하고, 레지스터와 메모리, 실행 기록을 반환한다.
 // 실행 환경에 넣는 일은 pyRunner.ts가, 로컬 검사에서는 scripts/content/check-labs.ts가 한다.
 // 그림에 쓰는 TypeScript 실행기(components/diagrams/riscv.ts)와 결과가 같은지는 tests/content/riscv.test.ts가 확인한다.
 

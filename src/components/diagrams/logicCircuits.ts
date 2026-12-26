@@ -1,5 +1,5 @@
 // 게이트로 이루어진 조합 논리회로의 구조와 좌표. 화면과 무관한 자료와 순수 함수만 두고
-// tests/content/curriculum.test.ts에서 진리표를 확인한다. 그리는 코드는 LogicCircuitView.tsx에 있다.
+// tests/content/logic.test.ts에서 진리표를 확인한다. 그리는 코드는 LogicCircuitView.tsx에 있다.
 import { bitsOf, gateOutput, type Bit, type GateType } from "./logicSimulations";
 
 export interface GateSpec {
