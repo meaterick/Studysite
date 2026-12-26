@@ -72,7 +72,6 @@ export function KarnaughMap({
             return (
               <g key={row} {...press}>
                 <rect x={x} y={y} width={CELL_W} height={CELL_H} fill={mark === "0" ? cardBg : card2Bg} stroke={gridline} strokeWidth={1.2} />
-                <text x={x + 7} y={y + 13} fontSize="9" fontFamily={mono} fill={inkMuted}>{row}</text>
                 <text x={x + CELL_W / 2} y={y + CELL_H / 2 + 6} textAnchor="middle" fontSize="16" fontWeight={mark === "0" ? 400 : 700} fontFamily={mono} fill={mark === "0" ? inkMuted : ink}>{mark}</text>
               </g>
             );
@@ -90,6 +89,13 @@ export function KarnaughMap({
             }),
           )}
         </g>
+        {rows.flatMap((r, i) =>
+          cols.map((c, j) => {
+            const row = (r << 2) | c;
+            const filled = ones.includes(row) || dontCares.includes(row);
+            return <text key={row} x={LEFT + j * CELL_W + 6} y={TOP + i * CELL_H + 13} fontSize="9" fontFamily={mono} fill={inkSecondary} stroke={filled ? card2Bg : cardBg} strokeWidth={3.5} paintOrder="stroke" pointerEvents="none">{row}</text>;
+          }),
+        )}
       </svg>
     </div>
   );
