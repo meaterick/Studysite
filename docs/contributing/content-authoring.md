@@ -131,7 +131,7 @@ test("addTodo: 앞뒤 빈칸을 지우고, 빈 글이면 더하지 않는다", a
 
 ## 브라우저 실험
 
-`experiment`는 실습 탭에 표시하는 브라우저 실험입니다. `diagram`에는 등록된 상호작용 그림의 ID를 적습니다. `instructions`에는 시작값과 한 번에 바꿀 변수, 기록할 값을 적고 `expected`에는 관찰값과 계산 근거를 적습니다. 학습자는 관찰 결과를 직접 펼쳐서 확인할 수 있습니다. 예상 학습 시간에는 실험당 5분이 반영됩니다.
+`experiment`는 레슨 본문 아래의 "인터랙티브 실험"에 표시하는 브라우저 실험입니다. `diagram`에는 등록된 상호작용 그림의 ID를 적습니다. `instructions`에는 시작값과 한 번에 바꿀 변수, 기록할 값을 적고 `expected`에는 관찰값과 계산 근거를 적습니다. 학습자는 관찰 결과를 직접 펼쳐서 확인할 수 있습니다. 예상 학습 시간에는 실험당 5분이 반영됩니다.
 
 ## 문체와 용어
 
@@ -156,7 +156,7 @@ test("addTodo: 앞뒤 빈칸을 지우고, 빈 글이면 더하지 않는다", a
 
 ## 그림
 
-그림은 `src/components/diagrams/*.tsx`에 React 컴포넌트로 만들고 `index.tsx`의 `DIAGRAMS`에 id로 등록한 뒤, 본문에서 `[[diagram:id]]` 한 줄로 넣습니다. 캡션에도 본문과 같은 문체·용어 규칙을 적용하고, 본문 코드의 수치를 그린 그림은 코드의 실제 출력과 맞춥니다. 실험의 계산은 화면과 분리한 파일(`osSimulations.ts`, `logicSimulations.ts`, `architectureCache.ts` 등)에 순수 함수로 두고 `tests/content/`에서 값을 확인합니다. 이미지 파일은 `public/images/`에 두고 출처(`credit`)를 적습니다.
+그림은 `src/components/diagrams/*.tsx`에 React 컴포넌트로 만들고 `index.tsx`의 `DIAGRAMS`에 id로 등록한 뒤, 본문에서 `[[diagram:id]]` 한 줄로 넣습니다. 조작하는 그림(`"use client"`로 시작하는 파일)은 `lazy.tsx`에 한 줄을 더하고 `index.tsx`가 `lazy.tsx`에서 가져오게 합니다. 직접 가져오면 그 그림이 없는 레슨도 스크립트를 받습니다. 캡션에도 본문과 같은 문체·용어 규칙을 적용하고, 본문 코드의 수치를 그린 그림은 코드의 실제 출력과 맞춥니다. 실험의 계산은 화면과 분리한 파일(`osSimulations.ts`, `logicSimulations.ts`, `architectureCache.ts` 등)에 순수 함수로 두고 `tests/content/`에서 값을 확인합니다. 이미지 파일은 `public/images/`에 두고 출처(`credit`)를 적습니다.
 
 전자기학 도식은 Pillow와 Noto Sans CJK KR 글꼴이 있는 환경에서 `python3 scripts/content/draw-electromagnetism.py`를 실행해 다시 만들 수 있습니다.
 
@@ -203,4 +203,4 @@ npm run audit:comments
 - likelihood의 기본 표기는 **가능도**, 첫 정의에는 **가능도(우도, likelihood)**를 병기합니다.
 - 확인 문제의 선택지는 화면에서 순서가 섞입니다. 해설에서는 `첫째 선택지`처럼 위치로 가리키지 않고 선택지의 내용을 적습니다.
 - 후속 레슨 문법을 사용하는 입문 예제는 미리보기임을 밝히고, 지금 확인할 출력과 TODO 범위를 구분합니다.
-- 선택 레슨의 `requires`는 필요한 선수 레슨을 명시합니다. 생략할 때만 같은 모듈의 핵심 레슨 전체가 선수로 안내됩니다. 접근 잠금은 별도의 모듈 진행 규칙을 따릅니다.
+- 선택 레슨의 `requires`는 필요한 선수 레슨을 명시합니다. 생략할 때만 같은 모듈의 핵심 레슨 전체가 선수로 안내됩니다. 선수 레슨은 안내일 뿐이며, 끝내지 않아도 모든 레슨을 열 수 있습니다.
