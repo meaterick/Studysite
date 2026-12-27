@@ -618,7 +618,7 @@ def _():
     g = deploy_gate([1, 0, 1, 0], [0, 1, 1, 0], max_broken=5)
     assert not g["significant"] and not g["deploy"] and list(g["broken"]) == [0], g
 `,
-      hints: ["`b = int(np.sum((v1 == 0) & (v2 == 1)))`, `c = int(np.sum((v1 == 1) & (v2 == 0)))`. 두 시스템이 모두 맞히거나 모두 틀린 문항은 차이에 대한 정보가 없어 쓰지 않습니다.", "`p = 2 * sum(comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n`을 1로 자릅니다. 20문항의 b = 4, c = 2는 $\text{Binomial}(6, 1/2)$에서 흔히 나오는 결과입니다.", "`improved = v2.sum() > v1.sum()`, `significant = bool(p < alpha and improved)`, `deploy = bool(improved and len(broken) <= max_broken)`"],
+      hints: ["`b = int(np.sum((v1 == 0) & (v2 == 1)))`, `c = int(np.sum((v1 == 1) & (v2 == 0)))`. 두 시스템이 모두 맞히거나 모두 틀린 문항은 차이에 대한 정보가 없어 쓰지 않습니다.", "`p = 2 * sum(comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n`을 1로 자릅니다. 20문항의 b = 4, c = 2는 $\\text{Binomial}(6, 1/2)$에서 흔히 나오는 결과입니다.", "`improved = v2.sum() > v1.sum()`, `significant = bool(p < alpha and improved)`, `deploy = bool(improved and len(broken) <= max_broken)`"],
       solution: py`
 import numpy as np
 v1 = np.array([1,1,1,0,1,1,0,1,1,1, 0,1,1,1,0,1,1,0,1,1])

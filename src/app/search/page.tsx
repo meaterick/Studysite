@@ -2,25 +2,28 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import Inline from "@/components/Inline";
 import PageHeader from "@/components/PageHeader";
-import { searchCatalog } from "@/content/searchIndex";
+import { searchIn } from "@/lib/search";
 import { FIELDS } from "@/content/catalog";
+import { withLang } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
 import { fieldHref } from "@/lib/routes";
 import Icon from "@/components/Icon";
 
-export const metadata: Metadata = { title: "검색" };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTr())("검색") });
 
 const KIND_LABEL = { field: "분야", module: "모듈", lesson: "레슨" } as const;
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
-  const results = q ? searchCatalog(q, 40) : [];
+  const { lang } = await getTr();
+  const results = q ? await searchIn(lang, q, 40) : [];
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="전체 검색" description={`${FIELDS.length}개 분야의 모듈, 레슨, 핵심 개념과 용어를 한 번에 찾습니다.`} />
 
-      <form action="/search" method="get" className="mb-10 flex gap-2 max-sm:mb-6">
+      <form action={withLang(lang, "/search")} method="get" className="mb-10 flex gap-2 max-sm:mb-6">
         <label htmlFor="catalog-search-input" className="sr-only">
           검색어
         </label>

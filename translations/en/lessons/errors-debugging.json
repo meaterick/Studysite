@@ -84,6 +84,9 @@
  "i7a5zkoip2": "Result: {scores}, {skipped}",
  "2aabuosshkh": "Skips and counts non-numeric values and lines without a comma",
  "2f2m0f7xc0s": "Does not hide errors other than ValueError (if None comes in, the error occurs as is)",
+ "28jjfk7pug0": "You passed None, but no exception was raised. The except clause catches too broadly.",
  "mxg9zy2k9m": "safe_mean: mean",
- "16kpwowf9g0": "safe_mean: ValueError for an empty list"
+ "16kpwowf9g0": "safe_mean: ValueError for an empty list",
+ "1cezvjablwx": "A ZeroDivisionError occurred. Check first whether it is empty and raise a ValueError.",
+ "bar31uk1b2": "No exception was raised."
 }

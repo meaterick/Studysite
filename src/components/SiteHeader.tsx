@@ -1,12 +1,13 @@
 import Link from "@/components/Link";
 import { Suspense } from "react";
 import { BrandMark, Wordmark } from "./Brand";
+import LanguageSelect from "./LanguageSelect";
 import ThemeToggle from "./ThemeToggle";
 import HeaderAuthSection from "./HeaderAuthSection";
 import NavLink from "./NavLink";
 import SearchButton from "./SearchButton";
 import { NAV_STYLES } from "./navStyles";
-import { searchCatalog } from "@/content/searchIndex";
+import { searchIn } from "@/lib/search";
 import { shareSearch } from "@/lib/sharedSearch";
 
 const NAV = [
@@ -22,7 +23,7 @@ function AuthSkeleton() {
  * 휴대폰에서는 상표와 화면 모드만 두고 본문과 함께 밀려 올라간다(메뉴는 아래의 MobileTabBar가 맡는다).
  */
 export default function SiteHeader() {
-  shareSearch(searchCatalog);
+  shareSearch(searchIn);
   return (
     <header className="site-header z-40 border-b border-[var(--border-hairline)] bg-page pt-[env(safe-area-inset-top)] md:sticky md:top-0 md:bg-page/80 md:backdrop-blur-xl md:backdrop-saturate-150 print:hidden">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
@@ -42,10 +43,12 @@ export default function SiteHeader() {
             <HeaderAuthSection />
           </Suspense>
           <span aria-hidden="true" className="mx-2 h-4 w-px bg-[var(--border-strong)]" />
+          <LanguageSelect />
           <ThemeToggle />
         </nav>
 
-        <div className="-mr-2.5 md:hidden">
+        <div className="-mr-2.5 flex items-center md:hidden">
+          <LanguageSelect />
           <ThemeToggle />
         </div>
       </div>

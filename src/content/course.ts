@@ -74,18 +74,19 @@ function estimateMinutes(blocks: Block[], lesson: LessonSource): number {
 // 링크로 바꾸므로, 레슨이 다른 모듈로 옮겨 가도 본문을 고칠 필요가 없다. 없는 id는 그대로 두고 검증 스크립트가 잡는다.
 export const LESSON_REF = /\[\[lesson:([a-z0-9-]+)(?:\|([^\]\n]+))?\]\]/g;
 
-type RefTable = Map<string, { href: string; label: string }>;
+export type RefTable = Map<string, { href: string; label: string }>;
 
-function refTable(sources: ModuleSource[]): RefTable {
+/** titleOf: 레슨 제목을 다른 언어로 적을 때 쓴다(src/content/localized.ts). */
+export function refTable(sources: ModuleSource[], titleOf = (title: string) => title): RefTable {
   const table: RefTable = new Map();
   for (const m of sources) {
     const code = fieldModuleCodeOf(m.slug, `${getTrack(m.track).code}-${m.order}`);
-    for (const l of m.lessons) table.set(l.id, { href: lessonHref(m.slug, l.id), label: `${code} ${l.title}` });
+    for (const l of m.lessons) table.set(l.id, { href: lessonHref(m.slug, l.id), label: `${code} ${titleOf(l.title)}` });
   }
   return table;
 }
 
-function resolveRefs(text: string, table: RefTable): string {
+export function resolveRefs(text: string, table: RefTable): string {
   return text.replace(LESSON_REF, (whole, id: string, custom?: string) => {
     const ref = table.get(id);
     return ref ? `[${custom ?? ref.label}](${ref.href})` : whole;
@@ -93,7 +94,7 @@ function resolveRefs(text: string, table: RefTable): string {
 }
 
 /** 레슨의 글 필드 전부에 같은 변환을 적용한다. */
-function mapLessonText(l: LessonSource, f: (text: string) => string): LessonSource {
+export function mapLessonText(l: LessonSource, f: (text: string) => string): LessonSource {
   return {
     ...l,
     goal: f(l.goal),
@@ -112,7 +113,7 @@ function mapLessonText(l: LessonSource, f: (text: string) => string): LessonSour
   };
 }
 
-function mapModuleText(m: ModuleSource, f: (text: string) => string): ModuleSource {
+export function mapModuleText(m: ModuleSource, f: (text: string) => string): ModuleSource {
   return {
     ...m,
     anchor: f(m.anchor),

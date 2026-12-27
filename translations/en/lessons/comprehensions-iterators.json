@@ -38,6 +38,7 @@
  "1yp4vkneeuu": "- **Confusing the position of `if` for filtering and transforming.** `[x for x in xs if x > 0]` filters elements, and `[x if x > 0 else 0 for x in xs]` transforms them.\n- **Iterating over a zip result twice.** Nothing comes out the second time.\n- **Zipping lists of different lengths.** The leftover elements are discarded without an error.\n- **Using a comprehension just to print.** `[print(x) for x in xs]` creates a useless list of `None`.",
  "26m996v33r4": "Score summary functions: safe even with an empty list",
  "1ivoi5unfes": "Complete two score summary functions with a list comprehension and a dictionary comprehension.",
+ "1esp14vfehw": "1. `summarize(scores)`: returns the tuple `(average, highest score, number of people with 70 or more)`. **For an empty list it returns `None`** (an empty list is falsy, so check it with `if not scores:`).\n2. `label_students(students)`: takes `{name: score}` and returns `{name: \"통과\" or \"보충\"}`. A score of 70 or more is a pass. Write it in one line with a dictionary comprehension.",
  "svl1ct314r": "If you run the starter code as it is, `summarize([])` raises an error. Read the error message and the line number first.",
  "28gipj4796c": "Putting `if not scores: return None` at the very start of the function filters out an empty list first.",
  "v7id32yag5": "Count the scores of 70 or higher with `len([s for s in scores if s >= 70])`.",

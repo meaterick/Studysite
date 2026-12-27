@@ -38,6 +38,7 @@
  "1yp4vkneeuu": "- **Confundir la posición del `if` al filtrar y al transformar.** `[x for x in xs if x > 0]` filtra elementos y `[x if x > 0 else 0 for x in xs]` los transforma.\n- **Recorrer dos veces el resultado de zip.** La segunda vez no sale nada.\n- **Aplicar zip a listas de distinta longitud.** Los elementos sobrantes se descartan sin error.\n- **Usar una comprensión solo para imprimir.** `[print(x) for x in xs]` crea una lista inútil de `None`.",
  "26m996v33r4": "Funciones de resumen de calificaciones: seguras incluso con una lista vacía",
  "1ivoi5unfes": "Completa dos funciones de resumen de calificaciones con una comprensión de listas y una comprensión de diccionarios.",
+ "1esp14vfehw": "1. `summarize(scores)`: devuelve la tupla `(promedio, puntaje máximo, número de personas con 70 o más)`. **Si la lista está vacía, devuelve `None`** (una lista vacía se evalúa como falsa, así que se comprueba con `if not scores:`).\n2. `label_students(students)`: recibe `{nombre: puntaje}` y devuelve `{nombre: \"통과\" o \"보충\"}`. Con 70 o más se aprueba. Escríbelo en una sola línea con una comprensión de diccionario.",
  "svl1ct314r": "Si ejecutas el código inicial tal como está, `summarize([])` produce un error. Lee primero el mensaje de error y el número de línea.",
  "28gipj4796c": "Si pones `if not scores: return None` al principio de la función, descartas primero la lista vacía.",
  "v7id32yag5": "Cuenta los puntajes de 70 o más con `len([s for s in scores if s >= 70])`.",

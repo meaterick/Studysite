@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { columnsOf, keepsColumns, keepsShape } from "@/lib/codeShape";
 import { highlightCode, type TokenKind } from "@/lib/highlight";
 import CopyButton from "./CopyButton";
+import Raw from "./Raw";
 
 const TOKEN_CLASS: Record<TokenKind, string> = {
   keyword: "text-[var(--syn-keyword)]",
@@ -93,7 +94,7 @@ export default function CodeBlock({
               {tokens.map((t, j) => (
                 // 코드 뒤에 붙은 설명은 휴대폰에서 자리가 모자라면 통째로 다음 줄로 내린다.
                 <span key={j} className={`${TOKEN_CLASS[t.kind]}${t.kind === "comment" && tokens.slice(0, j).some((before) => before.text.trim()) ? " code-note" : ""}` || undefined}>
-                  {t.text}
+                  <Raw text={t.text} />
                 </span>
               ))}
             </span>

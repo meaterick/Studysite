@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { LANG_COOKIE, LANG_HEADER, isLang, isUntranslated, splitLang, withLang } from "@/i18n/config";
 import { publicOrigin } from "@/lib/publicOrigin";
 import { inspectRequestPath, logPath } from "@/lib/security/catalog";
 import { clientIp, deviceLabel, type SecurityContext } from "@/lib/security/context";
@@ -30,11 +31,13 @@ async function authenticate(token: string | undefined): Promise<Auth> {
 }
 
 // 요청 입구. 순서: IP 차단 → 민감 경로 탐색(404) → 허용 메서드 → 외부 출처 변경 요청(CSRF) → 정적 파일 통과 →
-// 세션 확인(위조·폐기 쿠키는 지운다) → 로그인·권한이 필요한 영역 → 요청마다 새 nonce의 CSP.
+// 언어 주소 → 세션 확인(위조·폐기 쿠키는 지운다) → 로그인·권한이 필요한 영역 → 요청마다 새 nonce의 CSP.
 // 하는 일은 메모리 조회와 SQLite 기본키 조회 두 번뿐이다(Next.js 권장: Proxy에서 느린 작업을 하지 않는다).
 // 실제 권한 확인은 각 페이지·서버 액션이 requireUser/requireAdmin으로 다시 한다 — Proxy는 1차 방어선일 뿐이다.
 export async function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  // 언어 표시(/en, /zh, /es)를 뗀 경로로 모든 것을 판단한다. 화면은 언어마다 따로 있지 않고, 언어는 헤더로 넘긴다.
+  const { lang, path: pathname } = splitLang(req.nextUrl.pathname);
+  const local = (path: string) => new URL(withLang(lang, path), publicOrigin(req));
   // 다른 사이트가 방문자의 브라우저로 보내게 한 요청(<img src="/.env">, 외부 폼 제출 등)은 거절·기록하고 '유도 요청'(soft) 계열로 센다.
   // 그래야 균형 정책에서 공격자가 남의 브라우저로 학교·회사 IP를 자동 차단시킬 수 없고, 이 헤더를 꾸민 도구도 점수에서 빠지지 않는다.
   const ctx: SecurityContext = { ip: clientIp(req.headers), method: req.method, path: pathname, induced: isBrowserInduced(req) };
@@ -89,7 +92,14 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 6) 세션
+  // 6) 언어. 번역하지 않는 영역(운영자 화면, API)에는 언어 표시가 없고, 고른 언어가 있으면 언어 표시가 없는 주소도 그 언어로 연다.
+  const preferred = req.cookies.get(LANG_COOKIE)?.value;
+  const target = lang !== "ko" && isUntranslated(pathname) ? pathname : lang === "ko" && isLang(preferred) && isDocumentRequest(req) ? withLang(preferred, pathname) : req.nextUrl.pathname;
+  if (target !== req.nextUrl.pathname) {
+    return NextResponse.redirect(new URL(target + req.nextUrl.search, publicOrigin(req)), { headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  // 7) 세션
   const { payload, check } = token ? await session() : { payload: null, check: null };
   const user = check?.ok ? check.user : undefined;
   // 서명이 맞지 않거나 만료된 쿠키(위조 가능성)는 기록하고 지운다. 폐기·유휴 만료된 세션은 기록 없이 지운다.
@@ -115,13 +125,13 @@ export async function proxy(req: NextRequest) {
     return response;
   };
   const toLogin = () => {
-    const url = new URL("/login", publicOrigin(req));
-    url.searchParams.set("from", pathname);
+    const url = local("/login");
+    url.searchParams.set("from", withLang(lang, pathname));
     return finish(NextResponse.redirect(url));
   };
 
   if ((pathname === "/login" || pathname === "/signup") && user) {
-    return finish(NextResponse.redirect(new URL("/account", publicOrigin(req))));
+    return finish(NextResponse.redirect(local("/account")));
   }
 
   // 구체적인 학습 자료(모듈·레슨·과제·진도·공개 화이트리스트 외 모든 레슨 이미지)는 로그인한 사용자만 볼 수 있습니다.
@@ -143,7 +153,7 @@ export async function proxy(req: NextRequest) {
   }
   if (isOperatorArea && user && user.role !== "admin") {
     recordSecurityEvent("forbidden", { ...ctx, userId: user.id, status: 307 });
-    return finish(NextResponse.redirect(new URL("/", publicOrigin(req))));
+    return finish(NextResponse.redirect(local("/")));
   }
 
   // All HTML pages already render dynamically through the cookie-backed root layout.
@@ -161,7 +171,10 @@ export async function proxy(req: NextRequest) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  requestHeaders.set(LANG_HEADER, lang);
+  const page = req.nextUrl.clone();
+  page.pathname = pathname;
+  const response = lang === "ko" ? NextResponse.next({ request: { headers: requestHeaders } }) : NextResponse.rewrite(page, { request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cache-Control", "private, no-store");
   return finish(response);

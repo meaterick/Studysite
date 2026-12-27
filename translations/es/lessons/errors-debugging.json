@@ -84,6 +84,9 @@
  "i7a5zkoip2": "Resultado: {scores}, {skipped}",
  "2aabuosshkh": "Omite y cuenta los valores no numéricos y las líneas sin coma",
  "2f2m0f7xc0s": "No oculta errores distintos de ValueError (si entra None, el error se produce tal cual)",
+ "28jjfk7pug0": "Pasaste None, pero no se lanzó ninguna excepción. El except captura demasiado.",
  "mxg9zy2k9m": "safe_mean: media",
- "16kpwowf9g0": "safe_mean: ValueError si la lista está vacía"
+ "16kpwowf9g0": "safe_mean: ValueError si la lista está vacía",
+ "1cezvjablwx": "Se produjo un ZeroDivisionError. Comprueba primero si está vacío y lanza un ValueError.",
+ "bar31uk1b2": "No se lanzó ninguna excepción."
 }

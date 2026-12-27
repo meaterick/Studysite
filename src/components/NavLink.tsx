@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
+import { splitLang } from "@/i18n/config";
 
 /**
  * 머리글·운영자 메뉴의 링크. 지금 보고 있는 화면(또는 그 하위 화면)이면 aria-current와 강조 모양을 준다.
@@ -24,7 +25,7 @@ export default function NavLink({
   activeClassName?: string;
   inactiveClassName?: string;
 }) {
-  const pathname = usePathname();
+  const pathname = splitLang(usePathname()).path;
   const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {

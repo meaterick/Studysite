@@ -1,0 +1,14 @@
+{
+ "j7cz7ghky8": "Interrupts, timers, PWM, and analog sensors",
+ "1fwjanid0k6": "Learn interrupt-driven event handling that goes beyond the limits of polling, and control time and continuous analog physical quantities precisely with hardware timers, PWM, and ADCs.",
+ "aiom2zs8wg": "Design a control board that reacts immediately to a button input to change motor speed, and reads and records a temperature sensor voltage every 10 ms. Examine a structure that combines interrupts, hardware timers, and an ADC instead of busy waiting that stalls the CPU (`delay`), so that periodic control runs without missing events.",
+ "1kkxff8ocyz": "Compare polling with interrupts, and diagnose NVIC priority rules and the causes of ISR concurrency errors.",
+ "dwc9asjcq2": "Calculate the PSC, ARR, and CCR values that produce a target PWM frequency and duty cycle from the system clock, and handle 32-bit counter wraparound safely.",
+ "blrfjdogwg": "Calculate the Nyquist condition and the LSB size of an N-bit ADC to identify quantization error and aliasing, and implement an upscaled EMA filter.",
+ "24fet43cds6": "Apply the ARM NVIC priority preemption rules, and calculate the PSC, ARR, and CCR values that produce a 1 kHz, 25% duty PWM from a 16 MHz clock, and the size of 1 LSB of a 12-bit 3.3 V ADC.",
+ "my6vef2hx7": "Explain why an interrupt service routine (ISR) should be kept short and avoid blocking calls, and describe a safe pattern for passing data to the main loop.",
+ "1bkbbhhebox": "In the ARM Cortex-M NVIC, state which is higher, an interrupt with priority number 0 or one with 2, and explain what happens when the pending flag is not cleared.",
+ "21e2z7c64i9": "Given the system clock f_clk, the prescaler PSC, and the auto-reload value ARR, write the formulas for the PWM frequency and the duty cycle.",
+ "rvyxvw1p01": "The counter counts from 0 through ARR, so the denominator includes +1.",
+ "9wliyc6tds": "Calculate the number of levels and the 1 LSB voltage of a 12-bit ADC with a 3.3 V reference voltage, and state what happens when the sampling frequency is at most twice the maximum frequency of the signal."
+}

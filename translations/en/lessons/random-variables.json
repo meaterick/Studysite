@@ -7,6 +7,7 @@
  "wavom1mks1": "A listing of the probabilities that a random variable takes each value is called a **probability distribution**. Random variables are divided into two kinds according to the values they can take.",
  "18uzbyjtlrz": "- **Discrete random variable**: the values can be counted one by one, such as the face of a die, the number of heads or the number of clicks.\n- **Continuous random variable**: it can take any real value in an interval, such as height, temperature or waiting time.",
  "wqtbuo92cw": "### Discrete distributions and the probability mass function",
+ "1k8h86xuf4a": "The distribution of a discrete random variable is given by the probability $p(x) = P(X = x)$ of each value, and this function is called the **probability mass function** (PMF). Every $p(x) \\ge 0$, and they sum to 1. The distribution of $Y$, the number of heads in three coin tosses, is as follows. Of the 8 outcomes, 3 have exactly one head (HTT, THT, TTH, where H is heads and T is tails), so $P(Y = 1) = 3/8$.",
  "kmxf2mdaml": "Listing all 8 outcomes and counting the heads gives this table.",
  "2g7nu59ct2z": "Dividing each count by the total number of outcomes, 8, gives the probability. For example, there are 3 outcomes with two heads, so $P(Y = 2) = 3/8$.",
  "te8inz4sl2": "The per-class probabilities output by a classification model (for example, cat 0.7, dog 0.2, bird 0.1) are also a probability mass function. Each value must be 0 or more and they must sum to 1, and the softmax function enforces these conditions ([[lesson:logistic-regression]]).",

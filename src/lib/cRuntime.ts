@@ -392,7 +392,8 @@ static _Noreturn void aegis_outside(uintptr_t address, size_t size, uintptr_t ba
     if (freed) STOP("이미 해제한 메모리를 %s 했습니다. @A%u@%u바이트이고 @F%u@", act, freed->allocated, (unsigned)freed->size, freed->freed);
   }
   uintptr_t start = aegis_describe(bad, what, sizeof what, &bytes);
-  if (!start) STOP("%s%s허용되지 않은 메모리를 %s 했습니다.", who ? who : "", who ? "이(가) " : "", act);
+  if (!start && who) STOP("%s이(가) 허용되지 않은 메모리를 %s 했습니다.", who, act);
+  if (!start) STOP("허용되지 않은 메모리를 %s 했습니다.", act);
   if (text) STOP("%s에 전달한 %s(%u바이트)에 문자열의 끝을 나타내는 '\\0'이 없습니다.", who, what, (unsigned)bytes);
   if (who) {
     if (address == start) STOP("%s에 필요한 공간은 %u바이트인데 %s의 크기는 %u바이트입니다.", who, (unsigned)size, what, (unsigned)bytes);

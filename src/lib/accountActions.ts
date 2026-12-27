@@ -3,6 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
+import { withLang } from "@/i18n/config";
+import { getLang } from "@/i18n/lang";
 import { getCurrentSession, requireUser } from "./dal";
 import { revokeUserSession } from "./security/sessions";
 import { recordSecurityEvent, securityRequest } from "./security/signals";
@@ -16,13 +18,18 @@ async function context(userId: string, path: string) {
   return { ...securityRequest({ headers: await headers(), method: "POST" }, userId), path, status: 200 };
 }
 
+async function loginAgain() {
+  const lang = await getLang();
+  return withLang(lang, `/login?from=${withLang(lang, "/account")}`);
+}
+
 /** 현재 계정의 모든 기기 세션을 즉시 폐기하고 로그아웃한다. */
 export async function logoutAllDevices(): Promise<void> {
   const user = await requireUser("/account");
   bumpSessionVersion(user.id);
   recordSecurityEvent("session_revoked", { ...(await context(user.id, "/account/logout-all")), detail: "사용자 요청으로 모든 기기 세션 종료" });
   await deleteSession();
-  redirect("/login");
+  redirect(withLang(await getLang(), "/login"));
 }
 
 /**
@@ -31,27 +38,27 @@ export async function logoutAllDevices(): Promise<void> {
  */
 export async function logoutOtherDevices(): Promise<SessionActionState> {
   const current = await getCurrentSession();
-  if (!current) redirect("/login?from=/account");
+  if (!current) redirect(await loginAgain());
   const sv = bumpSessionVersion(current.user.id, current.sessionId);
   if (current.sid) {
     (await cookies()).set(SESSION_COOKIE, await encryptSession({ uid: current.user.id, role: current.user.role, sv, sid: current.sid }), sessionCookieOptions());
   }
   recordSecurityEvent("session_revoked", { ...(await context(current.user.id, "/account/logout-others")), detail: "사용자 요청으로 다른 기기 세션 종료" });
   refresh();
-  if (!current.sid) redirect("/login");
+  if (!current.sid) redirect(withLang(await getLang(), "/login"));
   return { ok: true, message: "다른 기기를 모두 로그아웃했습니다." };
 }
 
 /** 기기 목록에서 세션 하나를 끝낸다(본인 소유만). 지금 기기면 로그아웃과 같다. */
 export async function revokeDevice(_prev: SessionActionState, formData: FormData): Promise<SessionActionState> {
   const current = await getCurrentSession();
-  if (!current) redirect("/login?from=/account");
+  if (!current) redirect(await loginAgain());
   const id = String(formData.get("session") ?? "");
   if (!revokeUserSession(current.user.id, id, "user")) return { ok: false, message: "이미 끝났거나 찾을 수 없는 세션입니다." };
   recordSecurityEvent("session_revoked", { ...(await context(current.user.id, "/account/sessions")), detail: "사용자가 기기 하나를 로그아웃" });
   if (id === current.sessionId) {
     await deleteSession();
-    redirect("/login");
+    redirect(withLang(await getLang(), "/login"));
   }
   refresh();
   return { ok: true, message: "그 기기를 로그아웃했습니다." };
@@ -73,5 +80,5 @@ export async function deleteMyAccount(): Promise<DeleteAccountState> {
   }
   recordSecurityEvent("admin_change", { ...(await context(user.id, "/account/delete")), detail: `회원 자진 탈퇴 (${user.role})` });
   await deleteSession();
-  redirect("/");
+  redirect(withLang(await getLang(), "/"));
 }

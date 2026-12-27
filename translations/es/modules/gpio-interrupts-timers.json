@@ -1,0 +1,14 @@
+{
+ "j7cz7ghky8": "Interrupciones, temporizadores, PWM y sensores analógicos",
+ "1fwjanid0k6": "Aprende a manejar eventos con interrupciones para superar los límites del sondeo, y controla con precisión el tiempo y las magnitudes físicas analógicas continuas mediante temporizadores de hardware, PWM y ADC.",
+ "aiom2zs8wg": "Diseña una placa de control que reaccione de inmediato a un botón para cambiar la velocidad de un motor, y que lea y registre cada 10 ms el voltaje de un sensor de temperatura. Examina una estructura que, en lugar de la espera activa que detiene la CPU (`delay`), combina interrupciones, temporizadores de hardware y ADC para realizar control periódico sin perder eventos.",
+ "1kkxff8ocyz": "Compara el sondeo con las interrupciones, y diagnostica las reglas de prioridad del NVIC y las causas de los errores de concurrencia en las ISR.",
+ "dwc9asjcq2": "Calcula los valores de PSC, ARR y CCR que generan la frecuencia y el ciclo de trabajo PWM deseados a partir del reloj del sistema, y maneja de forma segura el desborde de un contador de 32 bits.",
+ "blrfjdogwg": "Calcula la condición de Nyquist y el tamaño del LSB de un ADC de N bits para identificar el error de cuantización y el aliasing, e implementa un filtro EMA escalado.",
+ "24fet43cds6": "Aplica las reglas de apropiación por prioridad del NVIC de ARM, y calcula los valores de PSC, ARR y CCR que generan un PWM de 1 kHz con 25% de ciclo de trabajo a partir de un reloj de 16 MHz, así como el tamaño de 1 LSB de un ADC de 12 bits y 3.3 V.",
+ "my6vef2hx7": "Explica por qué una rutina de servicio de interrupción (ISR) debe ser corta y evitar llamadas bloqueantes, y describe un patrón seguro para entregar datos al bucle principal.",
+ "1bkbbhhebox": "En el NVIC de ARM Cortex-M, indica cuál es más alta, una interrupción con número de prioridad 0 o una con 2, y explica qué ocurre cuando no se borra la bandera de pendiente (pending).",
+ "21e2z7c64i9": "Dados el reloj del sistema f_clk, el prescaler PSC y el valor de autorrecarga ARR, escribe las fórmulas de la frecuencia PWM y del ciclo de trabajo.",
+ "rvyxvw1p01": "El contador cuenta de 0 a ARR, así que el denominador incluye +1.",
+ "9wliyc6tds": "Calcula el número de niveles y el voltaje de 1 LSB de un ADC de 12 bits con voltaje de referencia de 3.3 V, e indica qué ocurre cuando la frecuencia de muestreo es como máximo el doble de la frecuencia máxima de la señal."
+}

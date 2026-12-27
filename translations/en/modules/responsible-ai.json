@@ -1,0 +1,15 @@
+{
+ "bvxbig9zww": "Responsible AI",
+ "6zcxz752kl": "AI risks, fairness criteria, privacy engineering, bias mitigation, adversarial examples",
+ "23lcivqtqiy": "The capstone's risk checklist only lists the questions to ask in each area. This module covers the principles and measurement methods behind those areas. You confirm by experiment why a model that minimizes average loss makes more errors on minority groups, and you calculate demographic parity, equalized odds, and calibration to show that the criteria conflict with one another for groups with different base rates. You reduce the gaps with reweighting, fairness penalties, and group-specific thresholds and measure what each costs, and you compare how data with names removed gets re-identified with what k-anonymity and differential privacy guarantee. In the advanced lessons, you prove the fairness impossibility theorem and the Laplace mechanism and implement DP-SGD and adversarial examples (FGSM). This is an optional advanced module, so it has no separate completion requirement, and the risk review and the supplementary and advanced items of the capstone project build on the lessons in this module.",
+ "goyuvjd4k8": "Connect the seven areas of AI risk to cases, and explain how subgroup imbalance turns into performance gaps between groups through average loss minimization.",
+ "291itztttmq": "Calculate demographic parity, equalized odds, and calibration, and show which criteria conflict when base rates differ.",
+ "2067g07qgsw": "Apply reweighting, fairness penalties, and group-specific thresholds, measure the changes in gaps and accuracy, and choose a method while considering proxy variables and legal constraints.",
+ "10x0uvng1y0": "Measure re-identification risk with quasi-identifiers, and compare what k-anonymity and differential privacy guarantee and what they cost.",
+ "pnul6930u2": "Prove the Chouldechova identity, the conflict between calibration and balance, the guarantee of the Laplace mechanism, and the upper bound on membership inference advantage.",
+ "a8wkgtvz76": "Implement FGSM and adversarial training, and explain the vulnerability of high-dimensional inputs with the linearity hypothesis.",
+ "1k9f69h5tuk": "Write why a model that minimizes average loss makes more errors on minority groups, and why FGSM changes predictions far more than random noise of the same size.",
+ "8czndxc15i": "Define demographic parity, equalized odds, and calibration, and calculate the selection rate and PPV for each of two groups with base rates of 50% and 20% when both have TPR 80% and FPR 20%.",
+ "g8p9lrt7gr": "Write why removing the protected attribute from the input does not by itself remove bias, and give one cost each for reweighting, fairness penalties, and group-specific thresholds.",
+ "9em49as7jj": "Explain with quasi-identifiers why data with names removed gets re-identified, and write what k-anonymity and $\\varepsilon$-differential privacy each guarantee."
+}

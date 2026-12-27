@@ -76,5 +76,6 @@
  "2boqbc723fi": "add: ValueError si las longitudes son distintas",
  "1tkcbx8g6a": "No se lanzó ValueError con vectores de distinta longitud.",
  "1yp6v8a3htx": "linear_combination: ValueError si el número de coeficientes y el de vectores son distintos",
+ "421mkk2j2s": "Con {len(coeffs)} coeficientes y {len(vectors)} vectores no se lanzó ValueError, sino que se devolvió {got}.",
  "vbdk2spkcn": "linear_combination: la regla de actualización θ − η g"
 }

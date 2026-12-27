@@ -48,6 +48,17 @@ export function checkText(source, text, kind, lang) {
     HANGUL.lastIndex = 0;
     return { errors, warnings };
   }
+  if (kind === "ui") {
+    // 화면 문구: {0}에는 값이, <0/>에는 태그가 들어간다. 자리는 옮겨도 되지만 빠지면 안 된다.
+    const holes = (s) => (s.match(/\{\d+\}|<\d+\/>/g) ?? []).sort().join(" ");
+    if (holes(source) !== holes(text)) errors.push(`자리표시가 달라짐: 원문 ${holes(source)} 번역 ${holes(text)}`);
+    if (/\d+\/>/.test(source) && source.trim().startsWith("<") !== text.trim().startsWith("<") && /^<\d+\/>$/.test(text.trim())) errors.push("글이 없음");
+    const korean = text.replace(/["'“‘「（(][^"'”’」）)\n]*["'”’」）)]/g, " ").match(HANGUL) ?? [];
+    if (korean.length) errors.push(`한글이 남음: ${korean.slice(0, 5).join(" ")}`);
+    if (!source.includes("\n") && text.includes("\n")) errors.push("한 줄 글에 줄바꿈이 들어감");
+    if (lang === "zh" && (source.match(/[가-힣]/g) ?? []).length > 6 && !/[\u4e00-\u9fff]/.test(text)) errors.push("중국어가 아님");
+    return { errors, warnings };
+  }
   const [codeA, codeB] = [source.match(CODE) ?? [], text.match(CODE) ?? []];
   const lostCode = difference(codeA, codeB);
   const newCode = difference(codeB, codeA);
@@ -76,8 +87,9 @@ export function checkText(source, text, kind, lang) {
   const bold = (s) => (s.match(/\*\*/g) ?? []).length;
   if (bold(restB) % 2 && bold(restA) % 2 === 0) errors.push("굵은 글 표시(**)의 짝이 맞지 않음");
   else if (bold(restA) !== bold(restB)) warnings.push(`굵은 글 ${bold(restA) / 2}곳 → ${bold(restB) / 2}곳`);
-  const left = restB.match(HANGUL) ?? [];
-  const quoted = restB.replace(/["'“‘「『(（《][^"'”’」』)）》\n]*["'”’」』)）》]/g, " ").match(HANGUL) ?? [];
+  const shown = kind === "message" || kind === "test" ? restB.replace(/\{[^{}]*\}/g, " ") : restB;
+  const left = shown.match(HANGUL) ?? [];
+  const quoted = shown.replace(/["'“‘「『(（《][^"'”’」』)）》\n]*["'”’」』)）》]/g, " ").match(HANGUL) ?? [];
   if (quoted.length) errors.push(`한글이 남음: ${quoted.slice(0, 5).join(" ")}`);
   else if (left.length) warnings.push(`따옴표나 괄호 안에 한글이 남음: ${left.slice(0, 5).join(" ")}`);
   if (lang !== "zh" && /[\u4e00-\u9fff]/.test(restB) && !/[\u4e00-\u9fff]/.test(restA)) errors.push("한자가 섞임");

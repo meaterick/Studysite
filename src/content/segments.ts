@@ -119,7 +119,8 @@ export function testTexts(tests: string): { text: string; kind: SegmentKind }[] 
     const note = call ? noteText(splitOutside(call[2], ",")[noteAt(call[1])]) : code.match(PYTHON_NOTE)?.[2];
     if (note) found.push({ text: note, kind: "message" });
   }
-  return found.filter((x) => hasHangul(x.text));
+  // 값의 자리({idf('노트북')}) 안에만 한글이 있으면 번역할 글이 없다.
+  return found.filter((x) => hasHangul(x.text.replace(/\{[^{}]*\}/g, "")));
 }
 
 const one = (map: MapText) => (text: string, kind: SegmentKind) => (hasHangul(text) ? map(text, kind) : text);

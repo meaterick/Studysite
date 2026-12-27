@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { withLang } from "@/i18n/config";
+import { getLang } from "@/i18n/lang";
 import { clientIp, deviceLabel } from "./security/context";
 import { checkSession, hashSessionId, touchSession } from "./security/sessions";
 import { recordSecurityEvent } from "./security/signals";
@@ -33,8 +35,9 @@ export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
 export async function requireUser(from?: string): Promise<PublicUser> {
   const user = await getCurrentUser();
   if (!user) {
-    const qs = from ? `?from=${encodeURIComponent(from)}` : "";
-    redirect(`/login${qs}`);
+    const lang = await getLang();
+    const qs = from ? `?from=${encodeURIComponent(withLang(lang, from))}` : "";
+    redirect(withLang(lang, `/login${qs}`));
   }
   return user;
 }

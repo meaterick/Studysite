@@ -84,6 +84,9 @@
  "i7a5zkoip2": "结果：{scores}, {skipped}",
  "2aabuosshkh": "跳过非数字的值和没有逗号的行并计数",
  "2f2m0f7xc0s": "不隐藏 ValueError 以外的错误（传入 None 时错误照常发生）",
+ "28jjfk7pug0": "传入了 None，却没有引发异常。except 捕获的范围太宽了。",
  "mxg9zy2k9m": "safe_mean：平均值",
- "16kpwowf9g0": "safe_mean：空列表时引发 ValueError"
+ "16kpwowf9g0": "safe_mean：空列表时引发 ValueError",
+ "1cezvjablwx": "发生了 ZeroDivisionError。应先检查是否为空，并引发 ValueError。",
+ "bar31uk1b2": "没有引发异常。"
 }

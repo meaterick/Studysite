@@ -7,14 +7,18 @@ import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress } from "@/lib/study";
 import { fieldHref } from "@/lib/routes";
+import { getTr } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "학습 분야",
-  description: "Python, 수학 기초, 개발 도구, 데이터 처리, 머신러닝, 딥러닝, 생성형 AI·LLM, 전자기학, 임베디드 시스템, 운영체제, 웹 개발, C 언어, 논리회로, 컴퓨터 구조론을 원하는 순서로 자유롭게 학습합니다.",
-};
+const DESCRIPTION = "Python, 수학 기초, 개발 도구, 데이터 처리, 머신러닝, 딥러닝, 생성형 AI·LLM, 전자기학, 임베디드 시스템, 운영체제, 웹 개발, C 언어, 논리회로, 컴퓨터 구조론을 원하는 순서로 자유롭게 학습합니다.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getTr();
+  return { title: tr("학습 분야"), description: tr(DESCRIPTION) };
+}
 
 export default async function FieldsCatalogPage() {
   const user = await getCurrentUser();
+  const tr = await getTr();
   const record = user ? getLearningRecord(user.id) : undefined;
 
   return (
@@ -87,7 +91,7 @@ export default async function FieldsCatalogPage() {
 
                   {prereqs.length > 0 && (
                     <p className="mt-4 text-xs text-ink-muted max-sm:hidden">
-                      추천 선수: <span className="text-ink-secondary">{prereqs.map((p) => p!.title).join(", ")}</span>
+                      추천 선수: <span className="text-ink-secondary">{prereqs.map((p) => tr(p!.title)).join(", ")}</span>
                     </p>
                   )}
 

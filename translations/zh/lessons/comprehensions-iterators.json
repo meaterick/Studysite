@@ -38,6 +38,7 @@
  "1yp4vkneeuu": "- **混淆筛选与转换时 `if` 的位置。**`[x for x in xs if x > 0]` 筛选元素，`[x if x > 0 else 0 for x in xs]` 转换元素。\n- **对 zip 的结果遍历两次。**第二次什么也不会得到。\n- **对长度不同的列表执行 zip。**多余的元素会被丢弃且不报错。\n- **只为了打印而使用推导式。**`[print(x) for x in xs]` 会生成一个毫无用处的 `None` 列表。",
  "26m996v33r4": "成绩汇总函数：空列表也能安全处理",
  "1ivoi5unfes": "用列表推导式和字典推导式完成两个成绩汇总函数。",
+ "1esp14vfehw": "1. `summarize(scores)`：返回元组 `(平均分, 最高分, 70 分及以上的人数)`。**如果列表为空，则返回 `None`**（空列表为假值，因此用 `if not scores:` 检查）。\n2. `label_students(students)`：接收 `{姓名: 分数}`，返回 `{姓名: \"통과\" 或 \"보충\"}`。70 分及以上为通过。用字典推导式写成一行。",
  "svl1ct314r": "直接运行起始代码时，`summarize([])` 会出错。先阅读错误信息和行号。",
  "28gipj4796c": "在函数最前面放 `if not scores: return None`，就可以先把空列表排除。",
  "v7id32yag5": "用 `len([s for s in scores if s >= 70])` 统计 70 分及以上的个数。",

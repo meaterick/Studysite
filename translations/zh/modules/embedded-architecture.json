@@ -1,0 +1,16 @@
+{
+ "qkrxzhynb9": "MCU 内部结构、位、嵌入式 C 与 MMIO",
+ "1uf4t47qdyi": "在二进制和 GPIO 基础之上，掌握固定宽度整数与位掩码、MCU 内存映射与启动过程、C 语言基础与指针和结构体，以及 volatile 与 MMIO 寄存器控制。",
+ "1i15rajlfea": "考察刚上电时只有几十 KB SRAM 的小型 MCU 如何执行存储在 Flash 中的固件、初始化 SRAM 变量，并用 C 指针、结构体宏和位掩码安全地只控制某一个 LED 引脚。",
+ "znojjaupeo": "应用二进制与十六进制转换、固定宽度整数、二进制补码、位掩码运算和字节序转换。",
+ "2bqez3cd3nw": "区分 MCU 内存映射中的 Flash、SRAM、MMIO 区域，以及链接器段（.text、.rodata、.data、.bss）在启动时的布局。",
+ "7br7yjz704": "编译并运行 C 程序，使用数据类型、函数和数组编写简短的函数。",
+ "g1v6w2lb3x": "解读嵌入式 C 中的地址（&）、指针（*）、结构体（->）、MMIO 宏以及 W1C 寄存器的写入规则。",
+ "no6rtrm68h": "判断在 MMIO 寄存器访问中 volatile 关键字能阻止哪些优化，又无法阻止哪种 Read-Modify-Write 并发问题。",
+ "glcwhtdpbe": "使用结构体指针和位掩码安全地只修改 32 位 MMIO 寄存器的特定字段，并说明 Flash 和 SRAM 的段布局以及 volatile、W1C、BSRR 规则。",
+ "npmha9fokt": "写出将无符号 8 位寄存器值 0x25 的第 3 位置 1、第 0 位清 0 的位运算表达式，并以十六进制计算结果。",
+ "1lrff701ydx": "说明上电时链接器段 `.text`、`.rodata`、`.data`、`.bss` 分别如何在 Flash 和 SRAM 中布局并初始化。",
+ "9bfwkeo8bi": "区分 `.data` 初始值的存储位置与运行时的位置。",
+ "gte0rjvfes": "说明宏 `(*(volatile uint32_t *)0x40020014U)` 中的各个记号，以及 `GPIOA->ODR` 偏移量的计算原理。",
+ "wmiv3t9mrk": "写出 MMIO 寄存器指针省略 `volatile` 时会出现的问题，以及 `volatile` 不能保证 RMW 原子性的原因。"
+}

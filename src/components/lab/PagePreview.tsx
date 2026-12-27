@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import CellOutputs from "@/components/assignment/CellOutputs";
 import type { CodeLang, PageParts } from "@/content/types";
+import { RunText, loadRuntimeMessages, trHere, trRun } from "@/i18n/client";
 import { composePage, type PageSource } from "@/lib/jsJob";
 import type { OpenPage } from "@/lib/jsRunner";
 import { appendOutput, type NotebookOutput } from "@/lib/notebook";
@@ -37,6 +38,9 @@ export function useLivePage(lang: CodeLang, code: string, given: PageParts | und
   return page;
 }
 
+/** 학습자의 출력이 아니라, 연습 화면이 막은 동작을 알리는 줄 */
+const REPORTED = /^\[(?:폼 제출|링크 이동|알림 창|확인 창|입력 창)\].*$/gm;
+
 const sameButCss = (a: PageSource, b: PageSource) => a.html === b.html && JSON.stringify(a.scripts) === JSON.stringify(b.scripts);
 
 /**
@@ -69,7 +73,7 @@ export default function PagePreview({
     if (!page) return;
     let current = true;
     let next: OpenPage | null = null;
-    void import("@/lib/jsRunner").then(({ openPage, pageProblems }) => {
+    void Promise.all([import("@/lib/jsRunner"), loadRuntimeMessages()]).then(([{ openPage, pageProblems }]) => {
       if (!current || !hostRef.current) return;
       const check = () => setProblems(learnerRef.current ? pageProblems(learnerRef.current) : []);
       // CSS만 바뀌었으면 화면을 다시 만들지 않는다. 입력해 둔 값과 스크롤 위치가 남는다.
@@ -87,8 +91,8 @@ export default function PagePreview({
         if (visible) setOutputs(collected);
       };
       const open = openPage(hostRef.current, page, {
-        onStream: (name, text) => add({ type: "stream", name, text }),
-        onError: (text) => add({ type: "error", text }),
+        onStream: (name, text) => add({ type: "stream", name, text: text.replace(REPORTED, (line) => trRun(trHere, line)) }),
+        onError: (text) => add({ type: "error", text: trRun(trHere, text) }),
         onHeight: (value) => {
           tall = value;
           if (visible) setHeight(value);
@@ -166,7 +170,7 @@ export default function PagePreview({
         <ul className="space-y-1 border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-2.5 text-xs text-[var(--status-serious)]">
           {problems.map((problem) => (
             <li key={problem} className="break-words">
-              {problem}
+              <RunText text={problem} />
             </li>
           ))}
         </ul>

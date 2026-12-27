@@ -1,3 +1,4 @@
+/** @jsxImportSource react */
 import { Fragment, type ReactNode } from "react";
 import Link from "@/components/Link";
 import { renderInline } from "@/content/markdown";

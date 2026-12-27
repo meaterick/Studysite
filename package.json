@@ -2,6 +2,12 @@
   "name": "aegis-ai-study",
   "version": "0.1.0",
   "private": true,
+  "imports": {
+    "#i18n": {
+      "react-server": "./src/i18n/server.ts",
+      "default": "./src/i18n/client.tsx"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -18,6 +24,9 @@
     "bench:security": "node --conditions=react-server --import tsx scripts/security/benchmark.mjs",
     "test:security:http": "node scripts/security/http-smoke.mjs",
     "test:security:python": "python tests/security/security-inventory.test.py && python tests/security/security-collector.test.py",
+    "i18n:export": "node --import tsx scripts/i18n/export.ts",
+    "i18n:import": "node --import tsx scripts/i18n/import.ts",
+    "i18n:messages": "node scripts/i18n/messages.mjs",
     "docs:generate": "node --import tsx scripts/docs/generate-curriculum.ts",
     "docs:check": "node --import tsx scripts/docs/generate-curriculum.ts --check && node --import tsx scripts/docs/check-links.ts",
     "test:curriculum": "node --conditions=react-server --import tsx --test tests/content/curriculum.test.ts tests/content/labs.test.ts tests/content/riscv.test.ts tests/content/logic.test.ts tests/content/architecture.test.ts",

@@ -76,5 +76,6 @@
  "2boqbc723fi": "add：长度不同时抛出 ValueError",
  "1tkcbx8g6a": "向量长度不同时没有抛出 ValueError。",
  "1yp6v8a3htx": "linear_combination：系数与向量个数不同时抛出 ValueError",
+ "421mkk2j2s": "系数 {len(coeffs)} 个、向量 {len(vectors)} 个时，没有引发 ValueError，而是返回了 {got}。",
  "vbdk2spkcn": "linear_combination：更新式 θ − η g"
 }

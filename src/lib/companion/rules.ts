@@ -4,6 +4,8 @@
 // - 5 XP마다 콩이의 기운 1이 생긴다. 어느 분야의 어떤 문제인지는 상관없다.
 // - 기운으로 숲에서 재료(나무·돌·열매)를 모으고, 그 재료로 무엇을 어디에 지을지는 학습자가 정한다(town.ts).
 
+import { spokenLang } from "../../i18n/spoken";
+
 export type RewardSourceKind =
   | "check_pass"
   | "predict_pass"
@@ -134,8 +136,12 @@ function finalJong(word: string): number | null {
 
 export type JosaPair = "이/가" | "을/를" | "은/는" | "와/과" | "아/야" | "(으)로" | "이에요/예요";
 
-/** 받침에 따라 알맞은 조사를 붙인다. 예: josa("콩 마을", "이/가") → "콩 마을이", josa("오두막", "(으)로") → "오두막으로" */
+/**
+ * 받침에 따라 알맞은 조사를 붙인다. 예: josa("콩 마을", "이/가") → "콩 마을이", josa("오두막", "(으)로") → "오두막으로"
+ * 다른 언어로 그릴 때는 낱말만 돌려준다. 번역한 문장에는 조사가 필요 없다.
+ */
 export function josa(word: string, pair: JosaPair): string {
+  if (spokenLang() !== "ko") return word;
   const jong = finalJong(word);
   const has = jong !== null && jong !== 0;
   switch (pair) {

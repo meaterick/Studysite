@@ -1,5 +1,7 @@
 import { FIELDS, fieldModuleCode } from "./catalog";
 import { fieldHref, learnHref } from "@/lib/routes";
+import { makeTranslate, type Translate } from "@/i18n/translate";
+import { headingsOf } from "./localized";
 import type { Block } from "./types";
 
 export interface SearchEntry {
@@ -13,6 +15,7 @@ export interface SearchEntry {
   fieldColor: string;
   searchText: string;
 }
+export type SearchHit = Omit<SearchEntry, "searchText">;
 
 function headingTexts(blocks: Block[]): string[] {
   const out: string[] = [];
@@ -23,46 +26,48 @@ function headingTexts(blocks: Block[]): string[] {
   return out;
 }
 
-function buildSearchIndex(): SearchEntry[] {
+/** 제목과 소개는 그 언어로 보이고, 찾을 때는 한국어로 적은 말도 함께 찾는다. */
+function buildSearchIndex(tr: Translate): SearchEntry[] {
   const entries: SearchEntry[] = [];
+  const both = (parts: string[]) => (tr.lang === "ko" ? parts : [...parts, ...parts.map((part) => tr(part))]).join(" ").toLowerCase();
   for (const field of FIELDS) {
     entries.push({
       kind: "field",
-      title: field.title,
-      subtitle: `학습 분야 · 모듈 ${field.modules.length}개 · 레슨 ${field.lessons.length}개`,
-      snippet: field.summary,
+      title: tr(field.title),
+      subtitle: tr("학습 분야 · 모듈 {0}개 · 레슨 {1}개", field.modules.length, field.lessons.length),
+      snippet: tr(field.summary),
       href: fieldHref(field.slug),
       fieldSlug: field.slug,
-      fieldTitle: field.title,
+      fieldTitle: tr(field.title),
       fieldColor: field.color,
-      searchText: `${field.title} ${field.slug} ${field.code} ${field.summary} ${field.description} ${field.topics.join(" ")}`.toLowerCase(),
+      searchText: both([field.title, field.slug, field.code, field.summary, field.description, ...field.topics]),
     });
     for (const mod of field.modules) {
       const mCode = fieldModuleCode(mod.slug);
       const firstLesson = mod.lessons[0];
       entries.push({
         kind: "module",
-        title: mod.title,
-        subtitle: `${field.title} · ${mCode} · 레슨 ${mod.lessons.length}개`,
-        snippet: mod.summary,
+        title: tr(mod.title),
+        subtitle: `${tr(field.title)} · ${mCode} · ${tr("레슨 {0}개", mod.lessons.length)}`,
+        snippet: tr(mod.summary),
         href: firstLesson ? learnHref(field.slug, mod.slug, firstLesson.id) : fieldHref(field.slug),
         fieldSlug: field.slug,
-        fieldTitle: field.title,
+        fieldTitle: tr(field.title),
         fieldColor: field.color,
-        searchText: `${mod.title} ${mod.slug} ${mCode} ${mod.summary} ${mod.objectives.join(" ")} ${field.title}`.toLowerCase(),
+        searchText: both([mod.title, mod.slug, mCode, mod.summary, ...mod.objectives, field.title]),
       });
       for (const lesson of mod.lessons) {
         const headings = headingTexts(lesson.learn);
         entries.push({
           kind: "lesson",
-          title: lesson.title,
-          subtitle: `${field.title} · ${mCode} ${mod.title}`,
-          snippet: lesson.goal || lesson.why,
+          title: tr(lesson.title),
+          subtitle: `${tr(field.title)} · ${mCode} ${tr(mod.title)}`,
+          snippet: tr(lesson.goal || lesson.why),
           href: learnHref(field.slug, mod.slug, lesson.id),
           fieldSlug: field.slug,
-          fieldTitle: field.title,
+          fieldTitle: tr(field.title),
           fieldColor: field.color,
-          searchText: `${lesson.title} ${lesson.id} ${lesson.goal} ${lesson.why} ${headings.join(" ")} ${mod.title} ${field.title}`.toLowerCase().replaceAll("`", ""),
+          searchText: `${both([lesson.title, lesson.id, lesson.goal, lesson.why])} ${headings.join(" ").toLowerCase()} ${headingsOf(tr.lang, lesson.id).toLowerCase()} ${both([mod.title, field.title])}`.replaceAll("`", ""),
         });
       }
     }
@@ -71,7 +76,8 @@ function buildSearchIndex(): SearchEntry[] {
 }
 
 // 모든 화면의 머리글이 이 파일을 읽으므로, 색인은 처음 검색할 때 만든다.
-let index: SearchEntry[] | undefined;
+const indexes = new Map<string, SearchEntry[]>();
+const korean = makeTranslate("ko", []);
 
 /** 흔히 적지만 이 사이트에는 다르게 적힌 말. 낱말마다 바꾸어 찾는다. */
 const SPELLINGS: Record<string, string> = {
@@ -113,7 +119,7 @@ const SPELLINGS: Record<string, string> = {
   상태기계: "상태 기계",
 };
 
-export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "searchText">[] {
+export function searchCatalog(rawQuery: string, limit = 24, tr: Translate = korean): SearchHit[] {
   const words = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const q = words.map((word) => (Object.hasOwn(SPELLINGS, word) ? SPELLINGS[word] : word)).join(" ");
   if (!q) return [];
@@ -124,7 +130,8 @@ export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "
   });
   const scored: { score: number; entry: SearchEntry }[] = [];
 
-  index ??= buildSearchIndex();
+  let index = indexes.get(tr.lang);
+  if (!index) indexes.set(tr.lang, (index = buildSearchIndex(tr)));
   for (const entry of index) {
     if (!tokens.every((found) => found(entry.searchText))) continue;
     const titleLower = entry.title.toLowerCase();

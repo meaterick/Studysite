@@ -9,6 +9,7 @@ import {
   statesMatch,
   verifyGoogleOAuthState,
 } from "@/lib/googleOAuth";
+import { splitLang, withLang } from "@/i18n/config";
 import { publicOrigin } from "@/lib/publicOrigin";
 import { safeReturnPath } from "@/lib/returnPath";
 import { audit } from "@/lib/security/audit";
@@ -30,7 +31,7 @@ type GoogleProfile = {
 
 function fail(request: NextRequest, code: string, from = "/account", alreadyRecorded = false) {
   if (!alreadyRecorded) recordSecurityEvent("login_failure", securityRequest(request));
-  const url = new URL("/login", publicOrigin(request));
+  const url = new URL(withLang(splitLang(from).lang, "/login"), publicOrigin(request));
   url.searchParams.set("error", code);
   if (from !== "/account") url.searchParams.set("from", from);
   const response = NextResponse.redirect(url);

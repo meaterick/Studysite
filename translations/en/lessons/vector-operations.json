@@ -76,5 +76,6 @@
  "2boqbc723fi": "add: ValueError if the lengths differ",
  "1tkcbx8g6a": "No ValueError was raised for vectors of different lengths.",
  "1yp6v8a3htx": "linear_combination: ValueError if the numbers of coefficients and vectors differ",
+ "421mkk2j2s": "With {len(coeffs)} coefficients and {len(vectors)} vectors, no ValueError was raised and {got} was returned.",
  "vbdk2spkcn": "linear_combination: the update rule θ − η g"
 }
