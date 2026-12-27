@@ -36,9 +36,28 @@
 서버 컴포넌트가 가져온 클라이언트 컴포넌트는 그 화면에 그리지 않아도 스크립트에 들어갑니다. 페이지와 API 라우트는 따로 묶이므로, 둘이 같은 파일을 가져오면 서버가 그 파일을 두 번 읽습니다. 그래서 다음 네 가지를 지킵니다.
 
 - **화면 이동 링크는 `src/components/Link.tsx`를 씁니다.** `next/link`를 그대로 쓰면 화면에 보이는 링크마다 서버에 요청이 나가 레슨 하나를 여는 부담이 두 배가 됩니다. ESLint가 확인합니다.
-- **조작하는 그림은 `src/components/diagrams/lazy.tsx`를 거쳐 등록합니다.** `index.tsx`가 직접 가져오면 실험이 없는 레슨도 모든 실험의 스크립트를 받습니다. `test:curriculum`이 확인합니다.
+- **조작하는 그림은 `src/components/diagrams/lazy.tsx`를 거쳐 등록합니다.** `index.tsx`가 직접 가져오면 실험이 없는 레슨도 모든 실험의 스크립트를 받습니다. 크게 보기 단추가 있는 그림의 틀(`src/components/DiagramFigure.tsx`)도 같은 이유로 `diagrams/` 밖에 둡니다. `test:curriculum`이 확인합니다.
 - **한 줄 글만 그리는 화면은 `src/components/Inline.tsx`를, 언어 이름만 필요한 화면은 `src/lib/codeLabels.ts`를 씁니다.** `MarkdownBlocks.tsx`와 `src/lib/codeRuntime.ts`는 코드 셀과 실행 도구를 함께 가져옵니다.
 - **API 라우트는 학습 자료(`src/content/course.ts`, `catalog.ts`)를 직접 가져오지 않습니다.** 페이지가 읽어 둔 것을 `src/lib/sharedSearch.ts`로 함께 씁니다. 직접 가져오면 학습 자료 전체가 메모리에 한 벌 더 올라갑니다.
+
+## 휴대폰 화면 규칙
+
+화면은 세 폭에서 바뀝니다.
+
+| 폭 | 바뀌는 것 |
+| --- | --- |
+| 1,024px(`lg`) 미만 | 레슨의 본문과 워크벤치, 프로젝트의 본문과 목차를 한 번에 하나만 보이고 화면 아래에서 전환합니다. |
+| 768px(`md`) 미만 | 메뉴가 머리글에서 화면 아래(`MobileTabBar.tsx`)로 옮겨 가고, 창(`Modal.tsx`)은 아래에서 올라오며, 편집기의 긴 줄은 다음 줄로 이어집니다. |
+| 640px(`sm`) 미만 | 카드 목록은 한 상자 안의 줄(`.phone-list`), 여러 열의 표는 항목별로 묶은 줄(`.stack-table`)이 되고, 코드·그림·표는 화면 끝까지 넓어집니다(`.bleed`). |
+
+새 화면을 만들거나 고칠 때는 다음을 지킵니다. 클래스는 모두 `src/app/globals.css`에 있습니다.
+
+- **누르는 요소는 터치 기기에서 높이 40px 이상으로 둡니다.** `.btn`, `.chip`, `.tab`은 저절로 커집니다. 따로 만든 요소는 `pointer-coarse:`로 키웁니다.
+- **가장 작은 글자는 `text-2xs`입니다.** 넓은 화면에서 11px, 휴대폰과 터치 기기에서 12px입니다. 입력란의 글자는 터치 기기에서 16px입니다. 아이폰은 그보다 작은 입력란을 누르면 화면을 확대합니다.
+- **화면 전체가 옆으로 밀리지 않게 합니다.** 줄일 수 없는 표, 수식, 메뉴는 `.scroll-x`로 감싸 그 안에서만 넘깁니다. 넘길 내용이 남은 쪽에는 그늘이 보입니다.
+- **새 실험은 폭 330 안팎으로 그립니다.** 조작하는 그림은 화면 폭에 맞춰 줄어들므로, 넓게 그리면 글자를 읽을 수 없습니다. `DiagramFrame.tsx`의 `NARROW`를 틀에 넘기면 넓은 화면에서도 지나치게 커지지 않습니다. 조작하지 않는 넓은 그림은 원래 크기로 두고 옆으로 넘기거나 크게 봅니다.
+- **화면 위에 띄우는 창은 `Modal.tsx`를 씁니다.** 머리글처럼 배경을 흐리게 한 요소 안에서 `position: fixed`로 만든 창은 그 요소만 덮습니다.
+- **화면 아래에 붙이는 요소는 `env(safe-area-inset-bottom)`을 더합니다.** 화면 키보드 위에 붙일 때는 `useKeyboardInset.ts`가 넣는 `--keyboard-inset`을 씁니다. 키보드가 올라와도 브라우저는 고정 요소의 자리를 옮기지 않습니다.
 
 ## 파일의 역할과 배치 기준
 
@@ -52,7 +71,8 @@
 | `src/content/course.ts`, `markdown.ts`, `searchIndex.ts`, `kit.ts`, `tiers.ts`, `types.ts` | 화면용 구조 생성·조회, 본문 파서, 검색 목록, 작성 도우미, 레슨 구분, 타입 | 콘텐츠 원본과 화면 사이의 경계 |
 | `src/lib/` | 인증·DB·학습·과제·보안 등 서버/공용 로직 | 기존 import와 서버/클라이언트 경계를 지킴 |
 | `src/instrumentation.ts`, `src/proxy.ts` | 시작 시 계측과 요청 경계 | 프레임워크 진입점 |
-| `public/images/` | 브랜드·OAuth 로고와 레슨에 쓰는 교육 이미지(로그인한 사용자만 열람) | URL을 사용하는 외부 설정도 고려 |
+| `src/components/Brand.tsx`, `src/app/icon.svg`·`favicon.ico`·`apple-icon.png`, `public/brand/` | 상표와 탭·홈 화면 아이콘 | 도형이나 색은 모두 함께 바꾸고, 새 파일은 `src/app/manifest.ts`와 `src/proxy.ts`의 `PUBLIC_STATIC_PATHS`에 등록 |
+| `public/images/` | 레슨에 쓰는 교육 이미지(로그인한 사용자만 열람)와 예전 상표 `aegis-*` | URL을 사용하는 외부 설정도 고려 |
 | `public/pyodide-worker.js`, `public/c-worker.js`, `public/js-worker.js`, `public/web-sandbox.html` | 격리된 브라우저 Python·C·JavaScript·HTML 실행 | 실행 시간·네트워크 제한 유지 |
 | `public/sprites/` | 콩 마을의 도트 그림 | `scripts/sprites/`의 Python 스크립트로 다시 만듦 |
 | `scripts/content/` | 콘텐츠 검증·실습 검증·참조 과제 | npm 명령으로 실행 |

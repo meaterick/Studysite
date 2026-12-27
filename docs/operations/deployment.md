@@ -15,7 +15,7 @@ GitHub 저장소의 **Settings → Secrets and variables → Actions**에서 런
 | `GOOGLE_CLIENT_ID` | Google OAuth 웹 애플리케이션 클라이언트 ID |
 | `GOOGLE_CLIENT_SECRET` | 위 OAuth 클라이언트의 비밀값 |
 
-Google Cloud에서 OAuth 동의 화면과 웹 클라이언트를 설정하고, 승인된 리디렉션 URI에 `https://meaterickedu.kro.kr/api/auth/google/callback`을 등록합니다. 로컬 로그인도 사용할 때는 `http://localhost:3000/api/auth/google/callback`을 추가합니다.
+Google Cloud에서 OAuth 동의 화면과 웹 클라이언트를 설정하고, 승인된 리디렉션 URI에 `https://meaterickedu.kro.kr/api/auth/google/callback`을 등록합니다. 로컬 로그인도 사용할 때는 `http://localhost:3000/api/auth/google/callback`을 추가합니다. 동의 화면의 로고는 저장소와 따로 관리되므로, 상표를 바꾸면 Google Cloud에 `public/brand/icon-512.png`를 다시 올립니다.
 
 도메인을 바꿀 때는 DNS, 워크플로의 `env.DOMAIN`, Google의 승인된 리디렉션 URI를 함께 갱신합니다. `SESSION_SECRET`을 교체하면 기존 로그인 쿠키가 무효화되어 사용자가 다시 로그인합니다. 워크플로가 설정을 적용하는 위치는 [Deploy to OCI](../../.github/workflows/deploy.yml)에서 확인합니다.
 
