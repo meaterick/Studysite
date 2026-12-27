@@ -1,0 +1,16 @@
+{
+ "21t55b9qwn8": "Working with the page",
+ "29v036vquqt": "Use JavaScript to change the content of an already displayed page, and build lists and forms (areas where you enter values and submit them) that respond to clicks and keyboard input.",
+ "1kamxrq0xsb": "In a to-do list, the items that were there from the start get deleted, but newly added items stay even when you click their delete button. A sign-up screen does not show what is wrong when an entered value is invalid. Reloading the page also erases whatever you were writing.",
+ "1ka1b9j4ioj": "In this module you first learn how to change what is on the screen and how to register functions that run when a click or an input happens. Then you learn how to check entered values and how to save them in the browser, and solve the three problems.",
+ "1zcum7qtqfk": "Find elements with CSS selectors and change their text, attributes and classes, and create new elements and add them at a chosen position.",
+ "oxs0fz050v": "When an event (something that happens on the page, such as a click or an input) occurs, change the state (the current values to be shown on the screen), and gather the code that updates the screen to match the state into one function.",
+ "25pnetrvyeh": "Use event delegation (handling events of child elements with one function registered on a parent element) to handle items added later as well.",
+ "2dnco3k22eu": "Read form values after converting them to the right data types, and show on the screen which fields were filled in incorrectly and how to fix them.",
+ "1lgedkcrri7": "You displayed an array as a list on the screen and handled completing and deleting with event delegation. You built a form that marks incorrectly filled fields, and passed all the graded checks of the exercises.",
+ "enqwf2vi1c": "Write the difference between `textContent` and `innerHTML`, and which one you should use to show text entered by a user on the screen, with the reason.",
+ "171iuqwqwwi": "Using a button that changes a quantity as an example, explain what happens in each of the three steps of handling an event (reading values, changing the state, updating the screen).",
+ "nyz7z50m10": "In event delegation, write why you find the element with `event.target.closest(…)` and why you check whether the result is `null`.",
+ "1b7d2lqfi49": "When reading form values with `FormData`, write how you read the value of a number input, a checkbox, and a field that allows multiple selections.",
+ "ty0sd2w47t": "Write three things to watch out for when you save values that must survive a reload in `localStorage` and read them back."
+}

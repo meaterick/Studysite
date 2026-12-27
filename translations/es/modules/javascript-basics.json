@@ -1,0 +1,16 @@
+{
+ "1267ye8ty3": "Fundamentos de JavaScript",
+ "16zk3qyeery": "JavaScript es un lenguaje de programación que se usa en las páginas web para hacer cálculos y cambiar el contenido de la pantalla. Aprenderás a guardar valores y calcular con ellos, a actuar de forma distinta según las condiciones, a organizar listas y a encontrar la causa cuando se produce un error.",
+ "k77c6t9bow": "Agregaste al carrito un producto de 24,000 wones. Al sumar 3,000 wones de envío deberían salir 27,000 wones, pero el total aparece como 240003000 wones. Al pulsar el botón de ordenar, también cambia el orden de una lista que está en otra pantalla. Editas un nombre y luego cancelas, pero el nombre editado sigue ahí. Estos tres problemas surgen cuando se escribe código sin entender bien los tipos de valores, cómo se ordena una lista y cómo se copian los datos. En este módulo aprenderás cada una de estas reglas para encontrar la causa y corregirla.",
+ "1kh9ntgflyx": "Distinguir los tipos de datos de los valores y convertir en números las cadenas leídas de los campos de entrada para calcular con ellas.",
+ "9e4r49bli8": "Escribir con condicionales y bucles reglas expresadas en palabras, y comprobar que también son correctas en los valores límite donde cambia el resultado de una condición.",
+ "p8phpekyzd": "Distinguir el código que pasa una función del código que la llama, y determinar el ámbito en el que se puede usar una variable.",
+ "2frh0jst4ef": "Encadenar métodos de arreglos para conservar solo los elementos que cumplen una condición, ordenarlos y obtener una suma o una cantidad.",
+ "2bz3j9u95gy": "Distinguir entre copiar solo una referencia y crear un objeto nuevo, y crear arreglos y objetos nuevos sin modificar el original.",
+ "1ou3myok7i5": "Escribiste una función que conserva solo los productos que cumplen una condición, los ordena y extrae sus nombres, y otra que cambia las cantidades del carrito sin modificar el original, y superaste todos los criterios de evaluación de los ejercicios.",
+ "23qftch4fgc": "Escribe los resultados de `\"5\" + 1`, `\"5\" - 1`, `Number(\"\")`, `0 || 7` y `0 ?? 7`, y explica en una línea la razón de cada uno.",
+ "z58hfpqfrm": "Explica la diferencia entre `button.addEventListener(\"click\", save)` y `button.addEventListener(\"click\", save())` según el momento en que se ejecuta `save` y el valor que se pasa.",
+ "1h7hx0amdao": "Escribe qué devuelven `map`, `filter`, `find` y `reduce`, y explica la diferencia entre `sort` y `toSorted`.",
+ "1ugogr7ccmv": "Un objeto `a` que contiene un arreglo se copió con `const b = a`, `const b = { ...a }` y `const b = structuredClone(a)`. Indica para cada caso si al cambiar el arreglo de `b` cambia también el arreglo de `a`.",
+ "21w99sokpas": "Al ejecutar un programa apareció el error `Cannot read properties of undefined (reading 'x')`. Escribe en orden los pasos para encontrar la causa."
+}

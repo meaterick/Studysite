@@ -30,6 +30,7 @@
  "vldusu2wks": "Checks (a), (b), and (c)",
  "2am3687m8ay": "Explain what each of the three checks guarantees, including why any one of them alone is not enough.",
  "6aselgzo58": "Reproduce and vary the numerical example",
+ "se6ob3tio7": "Reproduce in code the example from [[lesson:self-attention]], the sentence \"고양이가 생선을 맛있게 먹었다\" (Query $=[1,1,0,1]$, $d_k=4$) and check that you get the weights 18.8% · 51.0% · 11.4% · 18.8% and the output $[1.24, 1.65]$. Then change the Query to two or more other values, for example $[0,0,1,0]$, the same as the Key of \"맛있게\". Summarize in a table how the weights and the output change, and explain why.",
  "1mh1exjmrrd": "Numerical example",
  "1sf3ncq6suf": "Summarize the weights and output for each Query in a table, and explain the differences in terms of dot products.",
  "140ahj77edy": "| Query | “고양이가” | “생선을” | “맛있게” | “먹었다” | Output |\n| --- | --- | --- | --- | --- | --- |\n|  |  |  |  |  |  |",

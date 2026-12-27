@@ -257,7 +257,11 @@ function keysOf(source, checker) {
       if (name === "josa") return node.arguments[0] && visit(node.arguments[0]);
     }
     if (ts.isFunctionDeclaration(node) && node.name?.text === "josa") return;
-    if (ts.isPropertyAssignment(node)) return visit(node.initializer);
+    if (ts.isPropertyAssignment(node)) {
+      // 그림은 목록의 이름을 그대로 단추나 표에 보인다({ "하나씩 도착": … }).
+      if (/\/components\/diagrams\//.test(source.fileName) && (ts.isStringLiteral(node.name) || ts.isIdentifier(node.name))) add([node.name.text]);
+      return visit(node.initializer);
+    }
     if (ts.isElementAccessExpression(node)) return visit(node.expression);
     if (ts.isCaseClause(node)) return node.statements.forEach(visit);
     if (ts.isBinaryExpression(node)) {

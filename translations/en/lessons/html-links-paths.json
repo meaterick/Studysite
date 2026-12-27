@@ -41,6 +41,7 @@
  "7871ootc62": "Fix the paths of five links and one image on a guide page of a library site. Right now, five of them point to files that do not exist. The remaining one, \"첫 화면\" (home), is correct on this page but points to a different file if put on a page in a deeper folder. Fix only the values of `href` and `src` so that all six paths point to the files in the table below.",
  "17yxtj2qomz": "The address of the page you are fixing is `https://lib.example/guide/start.html`. The site has the following files.",
  "1diiewqt64r": "**Files to link to**",
+ "1x7ytj9bdjh": "| Link or image | File to link to |\n| --- | --- |\n| “책 빌리기” (borrowing books) | `/guide/borrow.html` |\n| “3월 휴관일” (closed days in March) | `/notice/2026-03.html` |\n| “도서관 소개” (about the library), “첫 화면” (home) | `/index.html` |\n| Membership card image | `/guide/img/card.png` |\n| “도서관 지도” (library map) | `/files/map.pdf` |",
  "jeyktnkke4": "**Rules**",
  "5cxk8zyth5": "1. Write the three links in the list and the membership card image as **relative paths** that do not start with `/` or `https://`.\n2. \"첫 화면\" and \"도서관 지도\" in `<nav>` are a menu to be put identically on every page of the site. Write them as **paths starting with `/`** so that they point to the same file on any page.",
  "18v23kfmp30": "First find the base folder of the current page. Deleting what follows the last `/` in `/guide/start.html` gives `/guide/`. Then check, file by file, whether the file to link to is inside the base folder or above it.",

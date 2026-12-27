@@ -1,0 +1,16 @@
+{
+ "21t55b9qwn8": "Trabajar con la pantalla",
+ "29v036vquqt": "Usa JavaScript para cambiar el contenido de una página ya mostrada y crea listas y formularios (áreas donde se ingresan valores y se envían) que respondan a clics y al teclado.",
+ "1kamxrq0xsb": "En una lista de tareas, los elementos que estaban desde el principio se eliminan, pero los agregados después no se eliminan aunque se pulse su botón de eliminar. Una pantalla de registro no muestra qué está mal cuando un valor ingresado es incorrecto. Al recargar la página, además, desaparece lo que se estaba escribiendo.",
+ "1ka1b9j4ioj": "En este módulo aprendes primero a cambiar el contenido de la pantalla y a registrar funciones que se ejecutan cuando hay un clic o una entrada. Después aprendes a validar los valores ingresados y a guardarlos en el navegador, y resuelves los tres problemas.",
+ "1zcum7qtqfk": "Encuentra elementos con selectores CSS, cambia su texto, atributos y clases, y crea elementos nuevos y agrégalos en la posición que elijas.",
+ "oxs0fz050v": "Cuando ocurre un evento (algo que sucede en la página, como un clic o una entrada), cambia el estado (los valores actuales que se muestran en pantalla) y reúne en una sola función el código que actualiza la pantalla según el estado.",
+ "25pnetrvyeh": "Usa la delegación de eventos (manejar los eventos de los elementos hijos con una sola función registrada en un elemento padre) para atender también los elementos agregados después.",
+ "2dnco3k22eu": "Lee los valores de un formulario convirtiéndolos al tipo de dato adecuado y muestra en pantalla qué campos se llenaron mal y cómo corregirlos.",
+ "1lgedkcrri7": "Mostraste un arreglo como una lista en pantalla y manejaste las acciones de completar y eliminar con delegación de eventos. Creaste un formulario que señala los campos mal llenados y superaste todos los criterios de calificación de las prácticas.",
+ "enqwf2vi1c": "Escribe la diferencia entre `textContent` e `innerHTML`, y cuál debes usar para mostrar en pantalla texto ingresado por un usuario, con la razón.",
+ "171iuqwqwwi": "Usando como ejemplo un botón que cambia una cantidad, explica qué se hace en cada uno de los tres pasos del manejo de un evento (leer valores, cambiar el estado, actualizar la pantalla).",
+ "nyz7z50m10": "En la delegación de eventos, escribe por qué se busca el elemento con `event.target.closest(…)` y por qué se comprueba si el resultado es `null`.",
+ "1b7d2lqfi49": "Al leer los valores de un formulario con `FormData`, escribe cómo se lee el valor de un campo numérico, de una casilla de verificación y de un campo que permite selección múltiple.",
+ "ty0sd2w47t": "Escribe tres cosas que hay que cuidar al guardar en `localStorage` valores que deben conservarse tras recargar y al volver a leerlos."
+}

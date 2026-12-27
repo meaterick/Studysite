@@ -85,7 +85,7 @@ export function makeTranslate(lang: Lang, layers: Messages[], lookup?: (text: st
   /** 여러 문구를 이은 글("나무 6 · 돌 3")과 뒤에 수가 붙은 글("논리회로 6%")은 나누어 번역한다. */
   const piecewise = (text: string): string | undefined => {
     if (text.length > LONGEST) return undefined;
-    const parts = text.split(/( [·→/] )/);
+    const parts = text.split(/((?:^| )[·→/—] |: |^[✓✗] )/);
     if (parts.length > 1) return parts.map((part, i) => (i % 2 ? part : tr(part))).join("");
     const counted = /^(\D*[^\d\s+-])(\s+[+-]?\d[\d,.]*%?)$/.exec(text);
     return counted ? tr(counted[1]) + counted[2] : undefined;

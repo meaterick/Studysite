@@ -12,6 +12,8 @@
  "{0} 회로": "Circuito {0}",
  "논리식과 회로의 값 추적하기": "Seguir los valores en expresiones y circuitos",
  "반가산기와 전가산기의 회로": "Circuitos del semisumador y del sumador completo",
+ "반가산기": "Semisumador",
+ "전가산기": "Sumador completo",
  "비교할 식": "Expresiones",
  "{0} {1}번 회로": "{0}: circuito {1}",
  "출력이 다른 입력": "Entradas distintas",
@@ -53,6 +55,7 @@
  "Z (결과가 0)": "Z (resultado 0)",
  "N (부호 비트)": "N (bit de signo)",
  "2:4 디코더의 출력": "Salidas de un decodificador 2:4",
+ "2:4 디코더": "Decodificador 2:4",
  "입력 조합마다 출력 하나만 1이다. 주황색 굵은 선은 값이 1인 전선이다. 진리표에서 색칠한 줄이 지금 입력에 해당한다.": "Para cada combinación de entradas solo una salida es 1. Las líneas naranjas gruesas son cables con valor 1. La fila coloreada de la tabla de verdad corresponde a la entrada actual.",
  "네 비트 입력과 7세그먼트 표시 장치": "Cuatro bits de entrada y un visor de siete segmentos",
  "선분의 이름은 맨 위부터 시계 방향으로 a, b, c, d, e, f이고 가운데가 g다. 십진수 한 자리만 표시하므로 10부터 15까지는 모든 선분을 끈다.": "Los segmentos se llaman a, b, c, d, e, f en sentido horario desde arriba, y el del centro es g. Solo se muestra un dígito decimal, así que del 10 al 15 se apagan todos.",
@@ -63,6 +66,7 @@
  "숫자": "Dígito",
  "{0}(입력되지 않는 값)": "{0} (nunca se introduce)",
  "켜진 선분의 수": "Segmentos encendidos",
+ "교대로 0과 1": "0 y 1 alternados",
  "데이터 입력 D{0}": "Entrada de datos D{0}",
  "선택 입력 S{0}": "Selección S{0}",
  "4:1 멀티플렉서": "Multiplexor 4:1",
@@ -103,5 +107,10 @@
  "배타적 논리합": "XOR",
  "두 입력이 다르면 1이다": "1 si las dos entradas difieren",
  "부정 배타적 논리합": "XNOR",
- "두 입력이 같으면 1이다": "1 si las dos entradas son iguales"
+ "두 입력이 같으면 1이다": "1 si las dos entradas son iguales",
+ "드모르간 ①": "De Morgan ①",
+ "드모르간 ②": "De Morgan ②",
+ "분배 법칙": "Ley distributiva",
+ "흡수 법칙": "Ley de absorción",
+ "틀린 변환": "Conversión incorrecta"
 }

@@ -42,6 +42,7 @@
  "soc21unjcs": "用相对地址编写链接",
  "1b144ffsyqi": "为商品页面菜单中的五个链接填写地址。本页面的地址是 `https://shop.example/items/3`。",
  "atyidys8rs": "初始代码中的链接写成 `<a id=\"cart\" href=\"\">장바구니</a>` 的形式。在 `href` 的双引号中填写的地址，会在点击链接时打开。`id` 是区分链接的名称，不要修改。`<!--` 和 `-->` 之间是说明任务的注释，不会显示在屏幕上。",
+ "1eyvhdfywx6": "| 链接 | `id` | 应打开的地址 |\n| --- | --- | --- |\n| “장바구니” | `cart` | `https://shop.example/cart` |\n| “다음 상품” | `next` | `https://shop.example/items/4` |\n| “빨간색만” | `red` | `https://shop.example/items/3?color=red` |\n| “후기로 이동” | `go-review` | 同一页面中 `id=\"review\"` 的标题 |\n| “세탁 방법” | `wash` | `https://help.example/wash` |",
  "jeyktnkke4": "**规则**",
  "25kfo2qkvho": "1. 前四个链接打开同一网站的地址。不写 `https://shop.example`，而是填写相对地址。这样即使网站的地址改变，也不用修改链接。\n2. “세탁 방법”是另一个网站的地址，所以要从 `https://` 开始填写完整地址。",
  "s3il5d38po": "例如，在本页面中打开 `https://shop.example/help` 的链接写作 `href=\"/help\"`。",

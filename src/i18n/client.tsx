@@ -80,9 +80,11 @@ const forRuns = new WeakMap<Translate, Translate>();
  * loadRuntimeMessages가 끝난 뒤에 부른다.
  */
 export function trRun(tr: Translate, text: string): string {
-  if (langHere() === SOURCE_LANG || !hasHangul(text)) return text;
+  // 저장해 둔 결과는 서버에서도 그린다. 브라우저에서는 trHere도 받으므로 페이지의 언어를 쓴다.
+  const lang = typeof window === "undefined" ? tr.lang : langHere();
+  if (lang === SOURCE_LANG || !hasHangul(text)) return text;
   let translate = forRuns.get(tr);
-  if (!translate) forRuns.set(tr, (translate = makeTranslate(langHere(), [...tr.layers.filter((layer) => !fromFiles.has(layer)), runtime ?? {}])));
+  if (!translate) forRuns.set(tr, (translate = makeTranslate(lang, [...tr.layers.filter((layer) => !fromFiles.has(layer)), runtime ?? {}])));
   return text.split("\n").map((line) => line.replace(/^(\s*)(.*?)(\s*)$/, (_, before: string, body: string, after: string) => before + translate(body) + after)).join("\n");
 }
 

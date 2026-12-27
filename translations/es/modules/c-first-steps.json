@@ -1,0 +1,17 @@
+{
+ "fcoupmkw4e": "Primeros pasos en C",
+ "gqq9pxhr3m": "Empiezas por aprender a escribir y ejecutar código en C y a corregir errores, y terminas programas pequeños que calculan con los valores de entrada y muestran el resultado.",
+ "1zvlfh4ba0f": "Un programa que convierte grados Fahrenheit a Celsius muestra 0 grados sin importar el valor que ingreses. Un programa que cuenta visitas muestra un número negativo en cuanto las visitas superan unos 2100 millones. Un programa que espera un número repite la misma acción sin fin cuando ingresas `abc`.",
+ "11ib4v15ygr": "Los tres problemas se deben a las reglas con las que C guarda valores, calcula y lee la entrada. En este módulo compruebas esas reglas una por una con programas pequeños, y encuentras y corriges la causa de los tres problemas.",
+ "2bbe5aheh6k": "Distingue en cuál de las cuatro etapas por las que pasa el código C hasta ejecutarse (preprocesamiento, compilación, enlace y ejecución) ocurrió un error, y corrige el código leyendo el número de línea y la descripción del mensaje de error.",
+ "utarrxzqlf": "Elige el tipo de dato (la regla que define la clase y el rango de un valor) y el especificador de formato (la marca que define el formato de salida en `printf`) adecuados para el valor que vas a guardar. Predice el resultado de dividir enteros y el de una conversión de tipo (cambiar el tipo de dato de un valor).",
+ "23fuwu4e3tc": "Escribe las reglas dadas con condicionales (sentencias que deciden qué código se ejecuta según una condición) y bucles (sentencias que ejecutan varias veces el mismo código), y comprueba que el resultado sea correcto en los valores donde cambia el intervalo.",
+ "58zi5g5e0d": "Divide la tarea de un programa en funciones (código con nombre que se ejecuta al llamarlo) y explica cuándo se crean y desaparecen las variables (espacios de memoria que guardan valores).",
+ "9q4tscikp5": "Comprueba con el valor de retorno de `scanf` (función que lee la entrada y la guarda en variables) que la entrada se leyó bien, y lee valores hasta que termine la entrada.",
+ "26mxqs55a7l": "Escribiste un programa que lee puntajes hasta que termina la entrada y muestra la cantidad, el promedio y el máximo. El programa no se repite sin fin ni termina de forma anormal aunque ingreses un valor que no sea un número. Superó todos los criterios de evaluación del ejercicio.",
+ "fjtt1o4ts": "Escribe en orden las cuatro etapas por las que pasa el código fuente en C hasta ejecutarse y da un ejemplo de un problema que se detecta en cada una.",
+ "28qpefazars": "Escribe el especificador de formato que se usa para mostrar con `printf` un valor de cada uno de estos tipos: `int`, `long long`, `double` y `char`. Explica qué problema surge cuando el tipo de dato del valor y el especificador de formato no coinciden.",
+ "4wanf76mfm": "Escribe los resultados de `5 / 9`, `5 / 9.0`, `-7 / 2` y `-7 % 2`, y explica en una oración cada uno por qué se obtiene ese valor.",
+ "ygjnc4soul": "Compara cuándo se crean y cuándo desaparecen una variable local, una variable global y una variable local `static`.",
+ "ijvao1glzv": "`while (scanf(\"%d\", &x) == 1)` es un bucle que lee enteros uno por uno. Escribe los dos casos en los que termina este bucle."
+}

@@ -65,6 +65,9 @@
  "같다": "Equal",
  "{0}가 적용된다": "{0} applies",
  "결정 기준": "Deciding factor",
+ "부모": "Parent",
+ "자식": "Child",
+ "옆 상자": "Sibling box",
  "부모의 순서와 자식의 순서": "Parent order and child order",
  "부모의 z-index": "Parent z-index",
  "부모의 opacity": "Parent opacity",
@@ -141,8 +144,5 @@
  "명시도": "Specificity",
  "작성 순서": "Source order",
  "먼저": "Earlier",
- "나중": "Later",
- "부모": "Parent",
- "자식": "Child",
- "옆 상자": "Sibling box"
+ "나중": "Later"
 }

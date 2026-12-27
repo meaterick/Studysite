@@ -1,0 +1,17 @@
+{
+ "20lixst6ynr": "Data structures and algorithms",
+ "2euypd0ti99": "Write in C, by yourself, ways to store many values (data structures) and ways to find or sort values (algorithms), and calculate how much the number of comparisons changes as the number of values grows.",
+ "1hvv0i6jnd5": "The names and phone numbers of 1 million members are stored, and you need to find one name among them. If you compare one by one from the front, you make up to 1 million comparisons. If you keep them sorted by name and repeatedly cut the search range in half, you make at most 20 comparisons. If you use a hash table, which calculates the storage position from the name, you usually need only one or two comparisons.",
+ "1yvpdsixipb": "This difference comes not from how powerful the computer is but from how the values are stored. In this module, you write commonly used data structures and algorithms yourself, calculate the number of comparisons, and choose the one that fits the situation.",
+ "r26wwbcuj8": "Build a stack (a data structure that uses the most recently added value first) and a circular queue (a data structure that uses the earliest added value first and reuses the first position after the end of the array) with arrays. Choose the one that matches the order in which the values are used.",
+ "2dzfy8fhso5": "Solve a problem with a recursive function (a function that calls itself) by dividing it into smaller problems that can be solved the same way, and check the condition under which the calls end.",
+ "1lso45pqdtz": "Write an insertion sort function, and calculate and compare the number of comparisons made by selection sort and merge sort. Sort an array of structs (a data type that groups several values into one) with `qsort`, the sorting function that C provides.",
+ "24j0j1wrd8u": "Write a binary search function that cuts the search range of a sorted array in half each time, and get the correct position even when the target value is missing or appears more than once.",
+ "2a06sirwhpt": "Build a hash table and use it to find values by strings such as names. Build a binary search tree (a data structure that links smaller values to the left and larger values to the right of each value), then add values, find them, and print them from smallest to largest.",
+ "296nzbsj9ec": "You can choose a suitable data structure based on the operations the problem performs often (adding, searching, printing in order). You can write the chosen data structure in C without memory errors (errors such as accessing a wrong address or not freeing memory).",
+ "1rd8ygd5v0p": "In a circular queue built from an array of size `n`, the front value is at position `head` and `count` values are stored. Write the expression for the position where the next value is stored, and the expression for `head` after the front value is removed.",
+ "aapcqmvyui": "Write the two things that a recursive function must have for its calls to end. State what problem the program has if either one is missing.",
+ "202pwa6ebp1": "State roughly how many times larger the number of comparisons becomes for selection sort and for merge sort when the number of values to sort becomes 10 times larger.",
+ "20kx96vf89s": "Without looking at the lesson's code, write a binary search function that defines the search range as `[lo, hi)`, that is, at least `lo` and less than `hi`.",
+ "1jep3390ijw": "When you look up a value by a string in a hash table, write in order the steps from receiving the string until you find the value or decide that it is not there."
+}

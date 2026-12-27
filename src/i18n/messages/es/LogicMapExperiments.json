@@ -1,5 +1,8 @@
 {
  "{0}번 칸, 현재 {1}": "Celda {0}, ahora {1}",
+ "다수결": "Voto mayoritario",
+ "홀수 개의 1": "Cantidad impar de 1",
+ "모두 0": "Todo 0",
  "진리표의 출력을 바꾸며 논리식 만들기": "Construir una expresión cambiando las salidas de la tabla de verdad",
  "진리표 불러오기": "Cargar tabla de verdad",
  "세 변수의 진리표와 최소항, 최대항": "Tabla de verdad, minitérminos y maxitérminos de tres variables",
@@ -13,6 +16,10 @@
  "곱의 합": "Suma de productos",
  "합의 곱": "Producto de sumas",
  "Y의 값을 누르면 0과 1이 바뀐다. 출력이 1인 행의 최소항을 더하면 곱의 합이 되고, 출력이 0인 행의 최대항을 곱하면 합의 곱이 된다.": "Haz clic en un valor de Y para alternar entre 0 y 1. Al sumar los minitérminos de las filas con salida 1 se obtiene la suma de productos, y al multiplicar los maxitérminos de las filas con salida 0, el producto de sumas.",
+ "양쪽 가장자리": "Ambos bordes",
+ "네 모서리": "Cuatro esquinas",
+ "세 묶음": "Tres grupos",
+ "5 이상인 숫자": "Dígitos desde 5",
  "예 불러오기": "Cargar ejemplo",
  "묶음과 곱항": "Grupos y términos producto",
  "묶음의 칸 번호": "Celdas del grupo",
@@ -40,5 +47,10 @@
  "배타적 논리합": "XOR",
  "두 입력이 다르면 1이다": "1 si las dos entradas difieren",
  "부정 배타적 논리합": "XNOR",
- "두 입력이 같으면 1이다": "1 si las dos entradas son iguales"
+ "두 입력이 같으면 1이다": "1 si las dos entradas son iguales",
+ "드모르간 ①": "De Morgan ①",
+ "드모르간 ②": "De Morgan ②",
+ "분배 법칙": "Ley distributiva",
+ "흡수 법칙": "Ley de absorción",
+ "틀린 변환": "Conversión incorrecta"
 }

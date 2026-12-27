@@ -33,11 +33,12 @@
 
 ## 화면을 가볍게 유지하는 규칙
 
-서버 컴포넌트가 가져온 클라이언트 컴포넌트는 그 화면에 그리지 않아도 스크립트에 들어갑니다. 페이지와 API 라우트는 따로 묶이므로, 둘이 같은 파일을 가져오면 서버가 그 파일을 두 번 읽습니다. 그래서 다음 네 가지를 지킵니다.
+서버 컴포넌트가 가져온 클라이언트 컴포넌트는 그 화면에 그리지 않아도 스크립트에 들어갑니다. 페이지와 API 라우트는 따로 묶이므로, 둘이 같은 파일을 가져오면 서버가 그 파일을 두 번 읽습니다. 그래서 다음을 지킵니다.
 
 - **화면 이동 링크는 `src/components/Link.tsx`를 씁니다.** `next/link`를 그대로 쓰면 화면에 보이는 링크마다 서버에 요청이 나가 레슨 하나를 여는 부담이 두 배가 됩니다. ESLint가 확인합니다.
 - **조작하는 그림은 `src/components/diagrams/lazy.tsx`를 거쳐 등록합니다.** `index.tsx`가 직접 가져오면 실험이 없는 레슨도 모든 실험의 스크립트를 받습니다. 크게 보기 단추가 있는 그림의 틀(`src/components/DiagramFigure.tsx`)도 같은 이유로 `diagrams/` 밖에 둡니다. `test:curriculum`이 확인합니다.
 - **한 줄 글만 그리는 화면은 `src/components/Inline.tsx`를, 언어 이름만 필요한 화면은 `src/lib/codeLabels.ts`를 씁니다.** `MarkdownBlocks.tsx`와 `src/lib/codeRuntime.ts`는 코드 셀과 실행 도구를 함께 가져옵니다.
+- **번역은 필요한 만큼만 읽습니다.** 실험의 문구는 그 실험이 있는 화면에서만 받고, 학습 자료의 번역은 여는 레슨의 파일만 읽습니다. 한국어 화면은 번역을 받지 않습니다. 구조와 갱신 방법은 [다국어 화면과 번역](translation.md)에 있습니다.
 - **API 라우트는 학습 자료(`src/content/course.ts`, `catalog.ts`)를 직접 가져오지 않습니다.** 페이지가 읽어 둔 것을 `src/lib/sharedSearch.ts`로 함께 씁니다. 직접 가져오면 학습 자료 전체가 메모리에 한 벌 더 올라갑니다.
 
 ## 휴대폰 화면 규칙
@@ -70,6 +71,7 @@
 | `src/content/curriculum/` | 트랙(선택 분야 표시 포함), 필수 개념과 선수관계, 기본 일정, 예전 주소 대응표 | 개념 id는 안정 키 |
 | `src/content/catalog.ts`, `src/lib/routes.ts` | 분야 16개의 소개와 권장 선수 분야, 분야에 속한 모듈과 화면 주소 | 모든 모듈은 정확히 한 분야에 속함 |
 | `src/content/course.ts`, `markdown.ts`, `searchIndex.ts`, `kit.ts`, `tiers.ts`, `types.ts` | 화면용 구조 생성·조회, 본문 파서, 검색 목록, 작성 도우미, 레슨 구분, 타입 | 콘텐츠 원본과 화면 사이의 경계 |
+| `src/i18n/`, `translations/` | 언어 주소, 화면 문구의 번역(`src/i18n/messages/`), 학습 자료의 번역(`translations/`) | JSON 파일은 직접 고치지 않고 `scripts/i18n/`의 명령으로 저장 |
 | `src/lib/` | 인증·DB·학습·과제·보안 등 서버/공용 로직 | 기존 import와 서버/클라이언트 경계를 지킴 |
 | `src/instrumentation.ts`, `src/proxy.ts` | 시작 시 계측과 요청 경계 | 프레임워크 진입점 |
 | `src/components/Brand.tsx`, `src/app/icon.svg`·`favicon.ico`·`apple-icon.png`, `public/brand/` | 상표와 탭·홈 화면 아이콘 | 도형이나 색은 모두 함께 바꾸고, 새 파일은 `src/app/manifest.ts`와 `src/proxy.ts`의 `PUBLIC_STATIC_PATHS`에 등록 |
@@ -77,6 +79,7 @@
 | `public/pyodide-worker.js`, `public/c-worker.js`, `public/js-worker.js`, `public/web-sandbox.html` | 격리된 브라우저 Python·C·JavaScript·HTML 실행 | 실행 시간·네트워크 제한 유지 |
 | `public/sprites/` | 콩 마을의 도트 그림 | `scripts/sprites/`의 Python 스크립트로 다시 만듦 |
 | `scripts/content/` | 콘텐츠 검증·실습 검증·참조 과제 | npm 명령으로 실행 |
+| `scripts/i18n/` | 번역할 글 추출, 번역 검사와 저장, 번역 지침 | [다국어 화면과 번역](translation.md) |
 | `scripts/docs/` | 커리큘럼 문서(`docs/curriculum/`) 생성·문서 링크 검사 | 원본과 문서의 동기화 보장 |
 | `scripts/security/` | 격리 벤치마크·HTTP 스모크 검사 | 운영 데이터와 분리 |
 | `scripts/deploy/` | standalone 번들 조립, 배포, nginx, 로그 회전, 호스트 수집 | PR 검사와 배포에서 같은 번들 조립 명령 사용 |
@@ -97,6 +100,7 @@
 | 커리큘럼 원본 | `npm run docs:generate`로 목차·모듈 문서·개념 색인·집계표 생성 후 `npm run docs:check`, `npm run validate:content`, `npm run test:curriculum` |
 | TypeScript와 UI | `npm run lint`, `npm run typecheck`, `npm run build` |
 | 콩 마을 | `npm run test:companion` |
+| 번역 | `npm run test:i18n`. 빠진 화면 문구는 `npm run i18n:messages`로 확인 |
 | 실습과 과제 코드 | `npm run check:labs` |
 | 학습자료 품질 감사 | `npm run audit:content`, `npm run audit:comments`. 채점 절차는 [개념 감사 안내](../../.claude/skills/concept-auditor/SKILL.md) 참고 |
 | 인증·운영·보안 | `npm run test:security`, `npm run test:security:python`. HTTP 검사와 조립 순서는 [standalone 번들](#standalone-번들) 참고 |

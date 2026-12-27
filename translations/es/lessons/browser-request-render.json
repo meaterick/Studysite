@@ -42,6 +42,7 @@
  "soc21unjcs": "Escribir enlaces con direcciones relativas",
  "1b144ffsyqi": "Introduce direcciones en cinco enlaces del menú de una página de producto. La dirección de esta página es `https://shop.example/items/3`.",
  "atyidys8rs": "Los enlaces del código inicial están escritos como `<a id=\"cart\" href=\"\">장바구니</a>`. La dirección que escribas entre las comillas dobles de `href` se abre al hacer clic en el enlace. `id` es un nombre que distingue los enlaces, así que no lo cambies. Lo que está entre `<!--` y `-->` es una explicación de la tarea y no se muestra en la pantalla.",
+ "1eyvhdfywx6": "| Enlace | `id` | Dirección que debe abrirse |\n| --- | --- | --- |\n| “장바구니” | `cart` | `https://shop.example/cart` |\n| “다음 상품” | `next` | `https://shop.example/items/4` |\n| “빨간색만” | `red` | `https://shop.example/items/3?color=red` |\n| “후기로 이동” | `go-review` | El título con `id=\"review\"` en la misma página |\n| “세탁 방법” | `wash` | `https://help.example/wash` |",
  "jeyktnkke4": "**Reglas**",
  "25kfo2qkvho": "1. Los primeros cuatro enlaces abren direcciones del mismo sitio web. Introduce direcciones relativas sin escribir `https://shop.example`. Así no hay que corregir los enlaces si cambia la dirección del sitio.\n2. “세탁 방법” es una dirección de otro sitio web, así que introduce la dirección completa empezando por `https://`.",
  "s3il5d38po": "Por ejemplo, un enlace de esta página que abre `https://shop.example/help` se escribe como `href=\"/help\"`.",

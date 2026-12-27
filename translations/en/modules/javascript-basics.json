@@ -1,0 +1,16 @@
+{
+ "1267ye8ty3": "JavaScript basics",
+ "16zk3qyeery": "JavaScript is a programming language used on web pages to perform calculations and change what is shown on the screen. You learn to store values and calculate with them, handle cases differently depending on conditions, organize lists, and find the cause when an error occurs.",
+ "k77c6t9bow": "You put a product that costs 24,000 won in your cart. Adding the 3,000 won shipping fee should give 27,000 won, but the total is shown as 240003000 won. Pressing the sort button also changes the order of a list on another screen. You edit a name and then cancel, but the edited name remains. These three problems arise when code is written with a wrong understanding of the types of values, of how to sort a list, and of how to copy data. In this module you learn each of these rules so that you can find the cause and fix it.",
+ "1kh9ntgflyx": "Distinguish the data types of values, and convert strings read from input fields into numbers to calculate with them.",
+ "9e4r49bli8": "Write rules stated in words as conditionals and loops, and check that they are also correct at the boundary values where the result of a condition changes.",
+ "p8phpekyzd": "Distinguish code that passes a function from code that calls it, and determine the scope in which a variable can be used.",
+ "2frh0jst4ef": "Chain array method calls to keep only the items that meet a condition, sort them, and get a total or a count.",
+ "2bz3j9u95gy": "Distinguish copying only a reference from creating a new object, and create new arrays and objects without changing the original.",
+ "1ou3myok7i5": "You wrote a function that keeps only the products meeting a condition, sorts them, and extracts their names, and a function that changes quantities in a cart without changing the original, and passed all the grading items of the exercises.",
+ "23qftch4fgc": "Write the results of `\"5\" + 1`, `\"5\" - 1`, `Number(\"\")`, `0 || 7`, and `0 ?? 7`, and explain the reason for each in one line.",
+ "z58hfpqfrm": "Explain the difference between `button.addEventListener(\"click\", save)` and `button.addEventListener(\"click\", save())` in terms of when `save` runs and what value is passed.",
+ "1h7hx0amdao": "Write what `map`, `filter`, `find`, and `reduce` each return, and explain the difference between `sort` and `toSorted`.",
+ "1ugogr7ccmv": "An object `a` that contains an array was copied with `const b = a`, `const b = { ...a }`, and `const b = structuredClone(a)`. For each case, state whether changing the array inside `b` also changes the array inside `a`.",
+ "21w99sokpas": "While running a program, you got the error `Cannot read properties of undefined (reading 'x')`. Write the steps, in order, for finding the cause."
+}

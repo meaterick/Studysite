@@ -1,0 +1,16 @@
+{
+ "2bpsn89jy4u": "Asynchrony and networking",
+ "26ll62cekri": "Build a screen that does not freeze while data is coming from a server, and handle late and failed responses too.",
+ "y1pz92dzhx": "You type \"가방\" into a search box, but the results for \"가\", which was requested earlier, arrive late and appear on the screen. If the server does not respond, only the \"Loading\" notice stays on the screen. If you wait for six pieces of data one at a time, the first screen appears only after 2 seconds. In this module you first learn the order in which JavaScript runs code. Then you solve these three problems by handling the order, failure and cancellation of requests.",
+ "jn730zfdpk": "Determine the output order of asynchronous code using the rules of the call stack and the two queues (the microtask queue and the task queue).",
+ "1fbh5kyhful": "Send unrelated requests together, and send requests that need an earlier result one after another.",
+ "kz5emaby1b": "Send requests and interpret responses according to the meaning of HTTP methods (the kind of request) and status codes (numbers that show the result).",
+ "i0etzm2gz5": "Show all four states on the screen: loading, success, empty and failure.",
+ "1s00agy9zzd": "Cancel requests so that a late earlier response does not overwrite new results, and send failed requests again.",
+ "24n3rxeci5n": "You built a screen that gets a list from a server, shows loading, success, empty and failure, and lets you retry after a failure. You passed every grading item of the exercise.",
+ "m6lecs5fgo": "Suppose you schedule one callback with `setTimeout(…, 0)` and another with `Promise.resolve().then(…)`. Write the order in which the two callbacks run and the reason.",
+ "21gjt9x3w6d": "Explain, with examples, when to use `Promise.all` and when to use `Promise.allSettled`.",
+ "pbjw4tzrtc": "`fetch` does not raise an error even when the server responds with 404 (the requested data does not exist). Write the code that you must add because of this.",
+ "18qxi1uqq6p": "Write when to use each of the HTTP methods GET, POST, PATCH and DELETE, and distinguish the ones that are safe to send again from the ones that are not.",
+ "b0ky9wc4te": "Explain the problem in which the response to an earlier request from a search box arrives late and overwrites the new search results, and write two ways to prevent it."
+}

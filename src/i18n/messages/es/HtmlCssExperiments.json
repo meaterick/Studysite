@@ -65,6 +65,9 @@
  "같다": "Iguales",
  "{0}가 적용된다": "Se aplica {0}",
  "결정 기준": "Criterio decisivo",
+ "부모": "Padre",
+ "자식": "Hijo",
+ "옆 상자": "Caja vecina",
  "부모의 순서와 자식의 순서": "Orden del padre y orden del hijo",
  "부모의 z-index": "z-index del padre",
  "부모의 opacity": "opacity del padre",
@@ -141,8 +144,5 @@
  "명시도": "Especificidad",
  "작성 순서": "Orden de escritura",
  "먼저": "Antes",
- "나중": "Después",
- "부모": "Padre",
- "자식": "Hijo",
- "옆 상자": "Caja vecina"
+ "나중": "Después"
 }

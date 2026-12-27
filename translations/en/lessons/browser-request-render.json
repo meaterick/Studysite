@@ -42,6 +42,7 @@
  "soc21unjcs": "Writing links with relative addresses",
  "1b144ffsyqi": "Enter addresses into five links in the menu of a product page. The address of this page is `https://shop.example/items/3`.",
  "atyidys8rs": "The links in the starter code are written like `<a id=\"cart\" href=\"\">장바구니</a>`. The address you enter between the double quotes of `href` opens when the link is clicked. `id` is a name that tells the links apart, so do not change it. The text between `<!--` and `-->` is an explanation of what to do and is not shown on the screen.",
+ "1eyvhdfywx6": "| Link | `id` | Address that must open |\n| --- | --- | --- |\n| “장바구니” | `cart` | `https://shop.example/cart` |\n| “다음 상품” | `next` | `https://shop.example/items/4` |\n| “빨간색만” | `red` | `https://shop.example/items/3?color=red` |\n| “후기로 이동” | `go-review` | The heading with `id=\"review\"` on the same page |\n| “세탁 방법” | `wash` | `https://help.example/wash` |",
  "jeyktnkke4": "**Rules**",
  "25kfo2qkvho": "1. The first four links open addresses on the same web site. Enter relative addresses without writing `https://shop.example`. This way you do not have to fix the links when the address of the web site changes.\n2. “세탁 방법” is an address on another web site, so enter the full address starting with `https://`.",
  "s3il5d38po": "For example, a link on this page that opens `https://shop.example/help` is written as `href=\"/help\"`.",

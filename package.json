@@ -27,6 +27,7 @@
     "i18n:export": "node --import tsx scripts/i18n/export.ts",
     "i18n:import": "node --import tsx scripts/i18n/import.ts",
     "i18n:messages": "node scripts/i18n/messages.mjs",
+    "test:i18n": "node --conditions=react-server --import tsx --test tests/i18n/i18n.test.ts",
     "docs:generate": "node --import tsx scripts/docs/generate-curriculum.ts",
     "docs:check": "node --import tsx scripts/docs/generate-curriculum.ts --check && node --import tsx scripts/docs/check-links.ts",
     "test:curriculum": "node --conditions=react-server --import tsx --test tests/content/curriculum.test.ts tests/content/labs.test.ts tests/content/riscv.test.ts tests/content/logic.test.ts tests/content/architecture.test.ts",

@@ -1,5 +1,8 @@
 {
  "{0}번 칸, 현재 {1}": "Cell {0}, now {1}",
+ "다수결": "Majority vote",
+ "홀수 개의 1": "Odd number of 1s",
+ "모두 0": "All 0",
  "진리표의 출력을 바꾸며 논리식 만들기": "Build an expression by editing truth table outputs",
  "진리표 불러오기": "Load truth table",
  "세 변수의 진리표와 최소항, 최대항": "Truth table, minterms and maxterms for three variables",
@@ -13,6 +16,10 @@
  "곱의 합": "Sum of products",
  "합의 곱": "Product of sums",
  "Y의 값을 누르면 0과 1이 바뀐다. 출력이 1인 행의 최소항을 더하면 곱의 합이 되고, 출력이 0인 행의 최대항을 곱하면 합의 곱이 된다.": "Click a Y value to switch between 0 and 1. Adding the minterms of the rows with output 1 gives the sum of products, and multiplying the maxterms of the rows with output 0 gives the product of sums.",
+ "양쪽 가장자리": "Both edges",
+ "네 모서리": "Four corners",
+ "세 묶음": "Three groups",
+ "5 이상인 숫자": "Digits 5 and above",
  "예 불러오기": "Load example",
  "묶음과 곱항": "Groups and product terms",
  "묶음의 칸 번호": "Cells in group",
@@ -40,5 +47,10 @@
  "배타적 논리합": "XOR",
  "두 입력이 다르면 1이다": "1 if the two inputs differ",
  "부정 배타적 논리합": "XNOR",
- "두 입력이 같으면 1이다": "1 if the two inputs are equal"
+ "두 입력이 같으면 1이다": "1 if the two inputs are equal",
+ "드모르간 ①": "De Morgan ①",
+ "드모르간 ②": "De Morgan ②",
+ "분배 법칙": "Distributive law",
+ "흡수 법칙": "Absorption law",
+ "틀린 변환": "Wrong conversion"
 }
