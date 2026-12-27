@@ -7,7 +7,7 @@ import CodeBlock from "@/components/CodeBlock";
 import Inline from "@/components/Inline";
 import LazyCodeCell from "@/components/LazyCodeCell";
 import PageCell from "@/components/PageCell";
-import { columnsOf } from "@/lib/codeShape";
+import { breakable, columnsOf } from "@/lib/codeShape";
 import { renderMath } from "@/lib/katex";
 
 export function slugify(text: string) {
@@ -49,7 +49,7 @@ function measure(source: string): { all: number; word: number } {
   let word = 0;
   const add = (text: string, size: number) => {
     all += columnsOf(text) * size;
-    for (const w of text.split(/\s+/)) word = Math.max(word, columnsOf(w) * size);
+    for (const piece of breakable(text).flatMap((part) => part.split(/\s+/))) word = Math.max(word, columnsOf(piece) * size);
   };
   for (const p of renderInline(source)) {
     if (typeof p === "string") add(p, 8.4);
@@ -144,7 +144,7 @@ export function BlocksRenderer({
                     <tr className="bg-[var(--surface-card-2)]">
                       {b.headers.map((h, j) => (
                         <th key={j} className="px-4 py-2.5 text-left text-[13px] font-semibold text-ink max-sm:px-2.5 max-sm:first:pl-4 max-sm:last:pr-4">
-                          <Inline text={h} />
+                          <Inline text={h} cell />
                         </th>
                       ))}
                     </tr>
@@ -154,7 +154,7 @@ export function BlocksRenderer({
                       <tr key={r}>
                         {row.map((cell, c) => (
                           <td key={c} className="border-t border-[var(--border-hairline)] px-4 py-3 align-top max-sm:px-2.5 max-sm:py-2.5 max-sm:first:pl-4 max-sm:last:pr-4">
-                            <Inline text={cell} />
+                            <Inline text={cell} cell />
                           </td>
                         ))}
                       </tr>

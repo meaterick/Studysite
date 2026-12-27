@@ -990,6 +990,12 @@ code {
 .scroll-x {
   overflow-x: auto;
 }
+/* 레슨 본문의 표(components/MarkdownBlocks.tsx). 칸이 좁아도 낱말을 가운데에서 끊지 않고, 다 들어가지 않으면 옆으로 넘겨 본다.
+   한 칸보다 긴 이름이나 주소만 끊는다. */
+.lesson-table :is(th, td, th code, td code) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
 @media (width < 40rem) {
   .scroll-x {
     --edge: var(--surface-card);
@@ -1002,14 +1008,12 @@ code {
       linear-gradient(to left, var(--shade), transparent) right / 0.625rem 100% no-repeat scroll,
       var(--edge);
   }
-  .scroll-x :is(th, td, td code, th code) {
+  .scroll-x :is(th, td) {
     word-break: keep-all;
   }
-  /* 레슨 본문의 표. 칸이 좁아도 낱말을 가운데에서 끊지 않고, 다 들어가지 않으면 옆으로 넘겨 본다.
-     한 칸이 차지하는 폭은 12rem까지만 세어, 글이 긴 열이 짧은 열을 밀어내지 않게 한다. 그보다 긴 코드나 주소만 끊는다. */
+  /* 한 칸이 차지하는 폭을 12rem까지만 세어, 글이 긴 열이 짧은 열을 밀어내지 않게 한다. */
   .lesson-table :is(th, td) {
     max-width: 12rem;
-    overflow-wrap: break-word;
   }
   /* 옆으로 넘기는 메뉴 */
   nav.scroll-x {
