@@ -1,1 +1,18 @@
-{}
+{
+ "과소적합(underfitting)": "Underfitting",
+ "과적합(overfitting)": "Overfitting",
+ "적정 복잡도 근처": "Near the right complexity",
+ "편향-분산 트레이드오프": "Bias-variance trade-off",
+ "슬라이더로 모델 복잡도를 움직여 보십시오. 복잡도 {0}에서 편향²={1}, 분산={2}, 총 오차={3}로, 지금은 \"{4}\" 구간이다.": "Move the slider to change the model complexity. At complexity {0}, bias²={1}, variance={2}, and total error={3}; this is the \"{4}\" region.",
+ "모델 복잡도": "Model complexity",
+ "모델 복잡도 →": "Model complexity →",
+ "오차": "Error",
+ "최적 복잡도": "Optimal complexity",
+ "편향²": "Bias²",
+ "분산": "Variance",
+ "총 오차": "Total error",
+ "과소적합": "Underfitting",
+ "과적합": "Overfitting",
+ "다음 단계": "Next step",
+ "처음부터": "Restart"
+}

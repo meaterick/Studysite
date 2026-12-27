@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LANGS, SOURCE_LANG } from "./src/i18n/config";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -37,6 +38,12 @@ const nextConfig: NextConfig = {
     // nginx의 client_max_body_size(.github/workflows/deploy.yml)와 함께 맞춰야 한다.
     serverActions: { bodySizeLimit: "10mb" },
     proxyClientMaxBodySize: "10mb",
+  },
+  async rewrites() {
+    // 언어 표시(/en, /zh, /es)를 뗀 화면을 연다. 언어는 src/proxy.ts가 헤더로 넘긴다.
+    // proxy.ts의 NextResponse.rewrite는 쓰지 않는다. 서버를 127.0.0.1로 켜고 HTTPS 뒤에 두면 바꾼 주소를 외부 주소로 여겨 다시 접속한다.
+    const prefix = LANGS.filter((lang) => lang !== SOURCE_LANG).join("|");
+    return { beforeFiles: [{ source: `/:lang(${prefix})/:path*`, destination: "/:path*" }], afterFiles: [], fallback: [] };
   },
   async redirects() {
     // 예전 화면 주소(즐겨찾기)를 새 주소로 보낸다. 예전 주차 주소(/weeks/...)는 src/app/weeks의 페이지가 맡는다.

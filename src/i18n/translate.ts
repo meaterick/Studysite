@@ -14,6 +14,7 @@ export interface Translate {
 }
 
 const HANGUL = /[가-힣]/;
+const hangulCount = (text: string) => text.match(/[가-힣]/g)?.length ?? 0;
 export const hasHangul = (text: string) => HANGUL.test(text);
 
 const fill = (text: string, values: (string | number)[]) => text.replace(/\{(\d+)\}/g, (whole, n: string) => String(values[Number(n)] ?? whole));
@@ -81,12 +82,29 @@ export function makeTranslate(lang: Lang, layers: Messages[], lookup?: (text: st
     return partly;
   };
 
+  /** 여러 문구를 이은 글("나무 6 · 돌 3")과 뒤에 수가 붙은 글("논리회로 6%")은 나누어 번역한다. */
+  const piecewise = (text: string): string | undefined => {
+    if (text.length > LONGEST) return undefined;
+    const parts = text.split(/( [·→/] )/);
+    if (parts.length > 1) return parts.map((part, i) => (i % 2 ? part : tr(part))).join("");
+    const counted = /^(\D*[^\d\s+-])(\s+[+-]?\d[\d,.]*%?)$/.exec(text);
+    return counted ? tr(counted[1]) + counted[2] : undefined;
+  };
+
+  /** 한글이 덜 남는 쪽을 고른다. */
+  const best = (a: string | undefined, b: string | undefined) => (a === undefined || (b !== undefined && hangulCount(b) < hangulCount(a)) ? b : a);
+
+  const search = (text: string): string | undefined => {
+    const whole = match(text);
+    return whole !== undefined && !HANGUL.test(whole) ? whole : best(whole, piecewise(text));
+  };
+
   const tr = ((text: string, ...values: (string | number)[]): string => {
     if (lang === "ko" || !HANGUL.test(text)) return values.length ? fill(text, values) : text;
     if (values.length) return fill(exact(text) ?? text, values.map((v) => (typeof v === "string" ? tr(v) : v)));
     const known = memory.get(text);
     if (known !== undefined) return known;
-    const result = exact(text) ?? match(text) ?? text;
+    const result = exact(text) ?? search(text) ?? text;
     if (memory.size >= REMEMBER) memory.clear();
     memory.set(text, result);
     return result;

@@ -89,7 +89,8 @@ export async function proxy(req: NextRequest) {
     PUBLIC_STATIC_PATHS.has(pathname) ||
     PUBLIC_IMAGE_PATHS.has(pathname)
   ) {
-    return NextResponse.next();
+    // 파일은 언어 표시가 없는 주소 하나로만 준다(실행 워커의 CSP가 그 주소에 걸려 있다).
+    return lang === "ko" ? NextResponse.next() : new NextResponse(null, { status: 404 });
   }
 
   // 6) 언어. 번역하지 않는 영역(운영자 화면, API)에는 언어 표시가 없고, 고른 언어가 있으면 언어 표시가 없는 주소도 그 언어로 연다.
@@ -172,9 +173,8 @@ export async function proxy(req: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
   requestHeaders.set(LANG_HEADER, lang);
-  const page = req.nextUrl.clone();
-  page.pathname = pathname;
-  const response = lang === "ko" ? NextResponse.next({ request: { headers: requestHeaders } }) : NextResponse.rewrite(page, { request: { headers: requestHeaders } });
+  // 언어 표시가 있는 주소를 그 화면으로 잇는 일은 next.config.ts의 rewrites가 한다.
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cache-Control", "private, no-store");
   return finish(response);

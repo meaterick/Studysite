@@ -1,0 +1,14 @@
+{
+ "1700f6f2qsp": "Introducción a los sistemas embebidos: señales digitales, LED y botones",
+ "1x1d26bjre3": "Partiendo de la estructura de entrada, procesamiento y salida de un sistema embebido, aprende cómo el voltaje se convierte en 0 y 1, cómo leer números binarios y hexadecimales, y cómo funcionan los circuitos de LED y botones (GPIO).",
+ "keu6yztw9q": "Diseñarás desde el principio el circuito más simple que, dentro de aparatos como una olla arrocera eléctrica o un ventilador inteligente, lee la entrada de un botón y enciende un LED. Partiendo de cero en circuitos electrónicos y números binarios, verás cómo $0\\,\\mathrm{V}$ y $3.3\\,\\mathrm{V}$ llevan al 0 y al 1, a los números hexadecimales y a circuitos seguros de LED y botones.",
+ "266d8ndifig": "Explica el flujo de tres etapas de un dispositivo embebido, entrada (sensores), procesamiento (MCU) y salida (actuadores), y la función de la alimentación, la tierra, el reloj y el firmware.",
+ "1rg8m45sgsp": "Comprende cómo los voltajes de los pines (0 V y 3.3 V) corresponden a los valores lógicos 0 y 1, y convierte números binarios de 8 bits a decimal y hexadecimal (0x) y viceversa.",
+ "ui1w9bh9f7": "Aplica el cálculo de la resistencia en serie de un LED, la entrada con pull-up (Active-Low), las salidas Push-Pull y Open-Drain y la eliminación de rebotes de un interruptor.",
+ "1ssgyz0oxb8": "Explica las tres etapas de un bucle de control embebido, convierte un número binario de 8 bits a hexadecimal y calcula la resistencia en serie de un LED y el estado lógico de un botón con pull-up.",
+ "1w7besspn7x": "Escribe el flujo básico de funcionamiento en tres etapas de un sistema embebido (entrada, procesamiento, salida) con un ejemplo de un aparato cotidiano.",
+ "iqknuacsbz": "Explica cómo convertir el número binario 0b0010_1101 a decimal y a hexadecimal, incluida la regla de agrupar de 4 en 4 bits.",
+ "g6h2vtqk1m": "Lee por separado los 4 bits superiores, 0010, y los 4 bits inferiores, 1101.",
+ "1n549a2klb5": "Al encender un LED rojo (voltaje directo de 2.0 V) con 10 mA desde un pin de 3.3 V, explica por qué se necesita una resistencia en serie y calcula su valor.",
+ "2paeymml2p": "Escribe qué problema aparece cuando un pin de entrada queda flotante, y los valores lógicos con el interruptor abierto y pulsado cuando está activada la resistencia pull-up interna."
+}

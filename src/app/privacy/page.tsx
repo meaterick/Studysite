@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import PageHeader from "@/components/PageHeader";
+import { getTr } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "개인정보처리방침",
-  description: "meaterickedu 개인정보처리방침",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getTr();
+  return { title: tr("개인정보처리방침"), description: tr("meaterickedu 개인정보처리방침") };
+}
 
 const UPDATED_AT = "2026년 12월 12일";
 

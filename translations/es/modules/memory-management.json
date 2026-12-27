@@ -1,0 +1,16 @@
+{
+ "1ywio0o2epc": "Gestión de memoria",
+ "1oto3bdeuzu": "Aprende cómo el sistema operativo reparte la memoria entre varios programas. Calculas, y escribes como código, cómo las direcciones que usa un programa se convierten en direcciones de la memoria real, y cómo se mueven algunos datos al disco cuando falta memoria.",
+ "87warovnr9": "En un servidor con 16 GiB de memoria (1 GiB son 1,024 MiB) se ejecutan varios trabajos. La memoria asignada a los trabajos suma 200 GiB, y aun así funcionaban sin problemas. Pero al iniciar un trabajo más, la utilización de la CPU cayó y todos los trabajos casi se detuvieron.",
+ "22lkpi99jeg": "En este módulo aprendes por qué se puede asignar más memoria de la que existe realmente y cuánto se tarda en leer del disco los datos que no están en memoria. Calculas cuánta memoria ha usado de verdad cada trabajo recientemente para encontrar la causa del bloqueo del servidor y decides cuántos trabajos pueden ejecutarse a la vez.",
+ "mrhb1u8edj": "Divide una dirección virtual usada por un programa en número de página y desplazamiento, conviértela en una dirección física de la memoria real y comprueba los permisos de acceso.",
+ "2c57eumxv1h": "Distingue la fragmentación externa, en la que el espacio libre queda repartido en varios lugares, de la fragmentación interna, en la que sobra espacio dentro de lo asignado, y calcula el resultado de la asignación según el método de colocación.",
+ "3bthl2unrk": "Calcula el tiempo de acceso efectivo (el tiempo medio de acceso a la memoria) a partir de la tasa de aciertos de la TLB, que guarda los resultados de la traducción de direcciones, y de la tasa de fallos de página, que ocurren cuando la página accedida no está en memoria. Explica cómo influye el orden de acceso en este tiempo.",
+ "1k7uzavi5o8": "Compara el número de fallos de página de los métodos de reemplazo de páginas FIFO, OPT, LRU y Clock. Diagnostica la hiperpaginación (thrashing), una fuerte caída de la velocidad de procesamiento por falta de memoria, con el tamaño del conjunto de trabajo (el conjunto de páginas usadas recientemente).",
+ "y6mwcfbab0": "Implementaste la asignación contigua, la traducción de direcciones con comprobación de permisos, la medición de la tasa de aciertos de la TLB, la copia al escribir y el reemplazo de páginas LRU y OPT, y superaste todas las pruebas automáticas.",
+ "lppy88r47e": "Explica la diferencia entre la fragmentación externa y la interna, e indica cuál de las dos no ocurre cuando se usa paginación.",
+ "256z1mq3ope": "El tamaño de página es 4 KiB y la página 3 está en el marco 9. Escribe el proceso para obtener la dirección física de la dirección virtual `0x3C10`.",
+ "1r19d8ggvfs": "Consultar la TLB tarda 1 ns, cada acceso a memoria tarda 100 ns y la tasa de aciertos de la TLB es del 95%. Calcula el tiempo de acceso efectivo.",
+ "1f0zmnbok5s": "La página accedida no está en memoria y hay que leerla del disco. Escribe en orden las etapas con las que se atiende el fallo de página.",
+ "23c8nr0v7g3": "Escribe qué es la anomalía de Belady y explica por qué no ocurre con LRU."
+}

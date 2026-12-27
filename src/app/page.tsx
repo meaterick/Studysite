@@ -291,7 +291,8 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   );
 }
 
-function PublicLanding() {
+async function PublicLanding() {
+  const tr = await getTr();
   const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
   const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
   const checkUnits = Math.floor(REWARD_XP.check_pass / XP_PER_UNIT);

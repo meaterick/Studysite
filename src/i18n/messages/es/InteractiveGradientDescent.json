@@ -1,1 +1,10 @@
-{}
+{
+ "경사하강법: L(w) = (w − 3)²을 최소화": "Descenso de gradiente: minimizar L(w) = (w − 3)²",
+ "η(학습률)={0}처럼 너무 크면 한 번의 갱신이 최솟값을 지나쳐 점점 더 멀어진다. 이것을 발산이라고 한다.": "Si la tasa de aprendizaje es demasiado grande, como η={0}, una sola actualización pasa de largo el mínimo y se aleja cada vez más. Esto se llama divergencia.",
+ "η={0}일 때 w=0에서 시작해 {1}번 만에 최솟값 w=3 근처로 수렴했다. 점 사이 간격이 점점 좁아진다.": "Con η={0}, partiendo de w=0, w convergió cerca del mínimo w=3 (pasos dados: {1}). La separación entre los puntos se va reduciendo.",
+ "η={0}은 너무 작아서 {1}번을 움직여도 아직 w=3에 도달하지 못했다. 더 많은 스텝이 필요하다.": "η={0} es tan pequeña que w todavía no llega a w=3 (pasos dados: {1}). Se necesitan más pasos.",
+ "학습률 η(eta)를 눌러 바꿔 보십시오": "Haz clic en una tasa de aprendizaje η (eta) para cambiarla",
+ "발산 (그래프 밖으로 벗어남)": "Divergencia (sale de la gráfica)",
+ "다음 단계": "Siguiente",
+ "처음부터": "Reiniciar"
+}

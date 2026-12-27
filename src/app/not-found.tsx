@@ -1,6 +1,8 @@
 import Link from "@/components/Link";
 
-export const metadata = { title: "페이지를 찾을 수 없습니다" };
+import { getTr } from "@/i18n/server";
+
+export const generateMetadata = async () => ({ title: (await getTr())("페이지를 찾을 수 없습니다") });
 
 /** 존재하지 않는 주소(404). 기본 영문 화면 대신 사이트 디자인에 맞춘 안내와 갈 곳을 보여 준다. */
 export default function NotFound() {

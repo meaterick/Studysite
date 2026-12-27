@@ -1,0 +1,16 @@
+{
+ "2bekluiexox": "Operating system structure and system calls",
+ "1os6poque63": "Learn what an operating system such as Windows or Linux does, and follow step by step how a program asks the operating system to do work and how several programs take turns using the CPU.",
+ "1vz7hd306t8": "A program reads a log file of execution records 1 byte (the size of one English letter) at a time. It takes 0.3 seconds for this program to read 1 MiB (about 1 million bytes). On the same computer, another program runs a never-ending loop and keeps using the CPU (the device that executes a program's instructions). Even so, the other programs do not stop.",
+ "91iz4e9gll": "In this module you calculate how many times a program asks the operating system to do work, and make reading more than a thousand times faster by reducing that number. You also learn how the operating system takes back the CPU at regular intervals to run other programs, so that you can explain why the computer does not freeze.",
+ "wz6odm0cnq": "Distinguish the two roles of an operating system: abstraction (presenting hardware in an easy-to-use form such as files) and resource management (allocating CPU and memory to several programs). Calculate CPU utilization when several programs run together.",
+ "v3qv6g56l6": "Distinguish user mode (the restricted state in which ordinary programs run) from kernel mode (the state in which the operating system can execute every instruction). Write the sequence of steps of one system call (a call by which a program asks the operating system to do work), and interpret return values and error numbers.",
+ "drda5ukby3": "Calculate the number of system calls and the time taken for different sizes of a buffer (a memory space that collects data for a while). Explain when data stored in a write buffer is lost without being written to the file.",
+ "1hf29rqloll": "Distinguish system calls, exceptions (problems raised by the instruction being executed), and interrupts (signals that devices send to the CPU). Trace the order of steps by which a timer interrupt changes the running program.",
+ "23gkjmv1mgm": "I implemented a small kernel that looks up a system call number in a table and runs the corresponding function, and a simulator (a program that imitates real behavior) that switches the running program on every timer interrupt. All the automated tests of the exercises passed.",
+ "cw3uowqc7z": "Write the two roles of an operating system. For each role, give one example each from the CPU, memory, and storage.",
+ "nirspt5rge": "You run $n$ programs together, each of which spends a fraction $p$ of its total time waiting for input/output (I/O). Write the formula for CPU utilization, and find its value when $p = 0.8$ and $n = 2$.",
+ "13fzk5g3w4w": "Write, in order from start to finish, what happens when a user program reads a file with a system call. Mark the step where the CPU switches to kernel mode and the step where it returns to user mode.",
+ "1t2p02um7zw": "Write why using a buffer reduces the number of system calls. Explain one case where data stored in a write buffer is lost without being written to the file.",
+ "l1t5dw4127": "Write what causes a system call, an exception, and an interrupt. Write, in order, how the kernel takes back the CPU while a program is running an infinite loop."
+}

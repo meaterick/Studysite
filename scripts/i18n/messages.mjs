@@ -363,10 +363,11 @@ function main(work) {
         for (const [n, s] of readSegments(path.join(dir, file))) {
           const text = texts.get(n)?.text;
           if (text === undefined) continue;
-          const { errors } = checkText(s.text, text, s.kind, lang);
+          // 실험이 값으로 쓰는 한글("안녕"의 바이트)처럼 그대로 보여야 하는 글은 "="로 적는다.
+          const { errors } = text === "=" ? { errors: [] } : checkText(s.text, text, s.kind, lang);
           if (errors.length) console.log(`저장하지 않음 ${lang}/ui/${file} @@${n}: ${errors[0]}`);
           // 조사처럼 번역할 것이 없는 글은 "-"로 적는다.
-          else known[s.text] = text === "-" ? "" : text;
+          else known[s.text] = text === "-" ? "" : text === "=" ? s.text : text;
         }
       }
     }

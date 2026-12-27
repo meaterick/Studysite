@@ -1,1 +1,14 @@
-{}
+{
+ "고양이가": "“고양이가”",
+ "생선을": "“생선을”",
+ "맛있게": "“맛있게”",
+ "먹었다": "“먹었다”",
+ "Self-Attention: Query가 Key들과의 유사도로 Value를 가중합": "Self-attention: the Query takes a weighted sum of Values by similarity to Keys",
+ "토큰을 선택하면 Query가 바뀐다. 현재 Query는 \"{0}\"이다. 화살표가 굵을수록 그 토큰의 가중치가 크다. 실제 Transformer에서는 이 가중치를 softmax(Q·Kᵀ/√dk)로 계산한다.": "Selecting a token changes the Query. The current Query is \"{0}\". The thicker the arrow, the larger that token's weight. A real Transformer computes these weights as softmax(Q·Kᵀ/√dk).",
+ "Query로 선택: {0}": "Select as Query: {0}",
+ "Query (선택해 변경)": "Query (select to change)",
+ "출력": "Output",
+ "Σ 가중치 × Value": "Σ weight × Value",
+ "다음 단계": "Next step",
+ "처음부터": "Restart"
+}

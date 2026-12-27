@@ -156,8 +156,7 @@ function GuideStep({ n, title, children }: { n: number; title: string; children:
   );
 }
 
-/** "지어요" → "지어", "심어요" → "심어"(뒤에 "볼게요"·"볼까요"를 붙인다) */
-const stemOf = (def: TownItemDef) => wordsOf(def).verb.replace(/요$/, "");
+const stemOf = (def: TownItemDef) => wordsOf(def).stem;
 
 const unitsOf = (kind: keyof typeof REWARD_XP) => Math.floor(REWARD_XP[kind] / XP_PER_UNIT);
 
@@ -185,14 +184,17 @@ function restingLine(src: TownSource, now: number): string {
   return `돌 부스러기예요. ${t} 뒤에 바위가 다시 생겨요!`;
 }
 
-/** 모자란 재료를 어디서 모으는지: "나무를 베고 덤불에서 열매를 따요" */
-function whereText(short: Recipe): string {
-  const parts: string[] = RESOURCES.filter((r) => short[r] > 0).map((r) => (r === "wood" ? "나무를 베고" : r === "stone" ? "바위를 캐고" : "덤불에서 열매를 따고"));
-  if (parts.length === 0) return "";
-  const last = parts.length - 1;
-  parts[last] = parts[last].replace(/고$/, "요");
-  return parts.join(" ");
-}
+/** 모자란 재료를 어디서 모으는지. 언어마다 잇는 방법이 달라 문장을 통째로 적는다. */
+const WHERE: Record<string, string> = {
+  wood: "나무를 베요",
+  stone: "바위를 캐요",
+  food: "덤불에서 열매를 따요",
+  "wood stone": "나무를 베고 바위를 캐요",
+  "wood food": "나무를 베고 덤불에서 열매를 따요",
+  "stone food": "바위를 캐고 덤불에서 열매를 따요",
+  "wood stone food": "나무를 베고 바위를 캐고 덤불에서 열매를 따요",
+};
+const whereText = (short: Recipe) => WHERE[RESOURCES.filter((r) => short[r] > 0).join(" ")] ?? "";
 
 // 사용자 동작(누르기)과 타이머 안에서만 부른다. 렌더링 중에는 쓰지 않는다.
 const roll = () => Math.random();

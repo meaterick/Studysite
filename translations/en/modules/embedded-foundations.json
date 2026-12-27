@@ -1,0 +1,14 @@
+{
+ "1700f6f2qsp": "Introduction to embedded systems: digital signals, LEDs, and buttons",
+ "1x1d26bjre3": "Starting from the input, processing, and output structure of embedded systems, learn how voltage becomes 0 and 1, how to read binary and hexadecimal numbers, and how LED and button (GPIO) circuits work.",
+ "keu6yztw9q": "You will design, from the beginning, the simplest circuit that reads a button input and turns on an LED inside devices such as an electric rice cooker or a smart fan. Starting with no prior knowledge of electronic circuits or binary numbers, you will see how $0\\,\\mathrm{V}$ and $3.3\\,\\mathrm{V}$ lead to 0 and 1, hexadecimal numbers, and safe LED and button circuits.",
+ "266d8ndifig": "Explain the three-stage flow of an embedded device, input (sensors), processing (MCU), and output (actuators), and the roles of power, ground, clock, and firmware.",
+ "1rg8m45sgsp": "Understand how pin voltages (0 V and 3.3 V) correspond to logic 0 and 1, and convert 8-bit binary numbers to and from decimal and hexadecimal (0x).",
+ "ui1w9bh9f7": "Apply LED series resistor calculation, pull-up input (Active-Low), Push-Pull and Open-Drain output, and switch debouncing.",
+ "1ssgyz0oxb8": "Explain the three stages of an embedded control loop, convert an 8-bit binary number to hexadecimal, and calculate the LED series resistor and the logic state of a pull-up button.",
+ "1w7besspn7x": "Write the three-stage basic operating flow of an embedded system (input, processing, output) together with one example of an everyday device.",
+ "iqknuacsbz": "Explain how to convert the binary number 0b0010_1101 to decimal and to hexadecimal, including the rule of grouping by 4 bits.",
+ "g6h2vtqk1m": "Read the upper 4 bits 0010 and the lower 4 bits 1101 separately.",
+ "1n549a2klb5": "When a red LED (forward voltage 2.0 V) is lit at 10 mA from a 3.3 V pin, explain why a series resistor is needed and calculate its resistance.",
+ "2paeymml2p": "Write the problem that arises when an input pin is floating, and the logic values for an open and a pressed switch when the internal pull-up resistor is enabled."
+}

@@ -1,1 +1,13 @@
-{}
+{
+ "임계값을 움직이면: 혼동행렬의 네 칸과 ROC 곡선 위의 점": "Al mover el umbral: las cuatro celdas de la matriz de confusión y el punto en la curva ROC",
+ "임계값 t (이 점수 이상이면 '스팸')": "Umbral t (con este puntaje o más: 'spam')",
+ "왼쪽은 정상 메일(파랑)과 스팸(주황)이 받는 점수의 분포, 보라 선이 임계값이다. 선 오른쪽의 진한 부분이 '스팸'으로 판정된 메일로, 주황 진한 부분이 TP, 파랑 진한 부분이 FP다. 지금 t = {0}에서 TPR(재현율) = {1}, FPR = {2}, 정밀도 = {3}(스팸 비율 30% 가정)이다. 임계값을 낮추면 놓치는 스팸은 줄지만 스팸으로 잘못 걸리는 정상 메일이 늘어, 오른쪽 ROC 곡선 위의 점이 오른쪽 위로 이동한다. 곡선 자체(AUC ≈ {4})는 임계값과 무관하게 모델이 양성과 음성을 구분하는 정도를 나타낸다.": "A la izquierda están las distribuciones de puntajes del correo legítimo (azul) y del spam (naranja), y la línea morada es el umbral. La zona oscura a la derecha de la línea es el correo clasificado como 'spam': el naranja oscuro son los TP y el azul oscuro los FP. Con t = {0}, TPR (exhaustividad) = {1}, FPR = {2} y precisión = {3} (suponiendo un 30 % de spam). Al bajar el umbral se escapa menos spam, pero se marca como spam más correo legítimo, así que el punto de la curva ROC de la derecha se mueve hacia arriba y a la derecha. La curva en sí (AUC ≈ {4}) indica cuánto distingue el modelo entre positivos y negativos, sin depender del umbral.",
+ "모델 점수 (스팸일 확률)": "Puntaje del modelo (probabilidad de spam)",
+ "정상 메일": "Correo legítimo",
+ "스팸": "Spam",
+ "TPR = {0} · FPR = {1} · 정밀도 = {2}": "TPR = {0} · FPR = {1} · Precisión = {2}",
+ "ROC 곡선": "Curva ROC",
+ "TPR (재현율)": "TPR (recall)",
+ "다음 단계": "Siguiente",
+ "처음부터": "Reiniciar"
+}

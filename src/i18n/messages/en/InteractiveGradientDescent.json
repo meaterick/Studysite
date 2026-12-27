@@ -1,1 +1,10 @@
-{}
+{
+ "경사하강법: L(w) = (w − 3)²을 최소화": "Gradient descent: minimizing L(w) = (w − 3)²",
+ "η(학습률)={0}처럼 너무 크면 한 번의 갱신이 최솟값을 지나쳐 점점 더 멀어진다. 이것을 발산이라고 한다.": "If the learning rate is too large, as with η={0}, a single update overshoots the minimum and moves farther and farther away. This is called divergence.",
+ "η={0}일 때 w=0에서 시작해 {1}번 만에 최솟값 w=3 근처로 수렴했다. 점 사이 간격이 점점 좁아진다.": "With η={0}, starting at w=0, w converged near the minimum w=3 (steps taken: {1}). The gaps between the points get smaller and smaller.",
+ "η={0}은 너무 작아서 {1}번을 움직여도 아직 w=3에 도달하지 못했다. 더 많은 스텝이 필요하다.": "η={0} is so small that w has not yet reached w=3 (steps taken: {1}). More steps are needed.",
+ "학습률 η(eta)를 눌러 바꿔 보십시오": "Click a learning rate η (eta) to change it",
+ "발산 (그래프 밖으로 벗어남)": "Diverged (left the graph)",
+ "다음 단계": "Next step",
+ "처음부터": "Restart"
+}
