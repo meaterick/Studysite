@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { kindDef, SEVERITY_LABEL } from "@/lib/security/catalog";
 import type { SecurityEvent } from "@/lib/security/events";
@@ -21,7 +21,7 @@ export default function SecurityEventList({ events, ruleModes }: { events: Secur
                   <span className="text-xs tabular-nums text-ink-muted">{e.count.toLocaleString()}회{e.status ? ` · HTTP ${e.status}` : ""}</span>
                 </div>
                 <p className="mt-3 break-all font-mono text-xs text-ink-secondary">
-                  {e.ip ? <Link href={`/operator/security?view=events&ip=${encodeURIComponent(e.ip)}`} prefetch={false} className="underline underline-offset-4">{e.ip}</Link> : e.user_id === "system" ? "자동 방어" : "IP 정보 없음"}
+                  {e.ip ? <Link href={`/operator/security?view=events&ip=${encodeURIComponent(e.ip)}`} className="underline underline-offset-4">{e.ip}</Link> : e.user_id === "system" ? "자동 방어" : "IP 정보 없음"}
                   <span className="ml-3 text-ink-muted">{e.ip && ruleModes.get(e.ip) === "deny" ? "차단 중" : e.ip && ruleModes.get(e.ip) === "allow" ? "허용 중" : ""}</span>
                 </p>
                 {(e.path || e.method) && <p className="mt-2 break-all font-mono text-xs text-ink-muted">{e.method} {e.path || "서버 액션"}</p>}
@@ -36,8 +36,8 @@ export default function SecurityEventList({ events, ruleModes }: { events: Secur
                 <p className="text-ink-muted">첫 발생 {formatDateTime(e.first_at)} · 마지막 발생 {formatDateTime(e.last_at)}{e.user_id && e.user_id !== "system" ? ` · 계정 ID ${e.user_id}` : ""}</p>
                 {e.ip && (
                   <div className="flex flex-wrap gap-2">
-                    <Link href={`/operator/security?view=incidents&filter=all&ip=${encodeURIComponent(e.ip)}`} prefetch={false} className="btn btn-secondary btn-sm">이 IP의 사건</Link>
-                    <Link href={`/operator/security?view=rules&mode=all&q=${encodeURIComponent(e.ip)}&hip=${encodeURIComponent(e.ip)}`} prefetch={false} className="btn btn-ghost btn-sm">IP 규칙·변경 이력</Link>
+                    <Link href={`/operator/security?view=incidents&filter=all&ip=${encodeURIComponent(e.ip)}`} className="btn btn-secondary btn-sm">이 IP의 사건</Link>
+                    <Link href={`/operator/security?view=rules&mode=all&q=${encodeURIComponent(e.ip)}&hip=${encodeURIComponent(e.ip)}`} className="btn btn-ghost btn-sm">IP 규칙·변경 이력</Link>
                   </div>
                 )}
               </div>

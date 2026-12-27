@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import CodeBlock from "@/components/CodeBlock";
 import type { CodeLang } from "@/content/types";
 import Icon from "./Icon";
-import { CODE_RUNTIMES } from "@/lib/codeRuntime";
+import { CODE_LABELS } from "@/lib/codeLabels";
 import { loadCellCode } from "@/lib/codeStore";
 import { StaticProgramInput } from "./ProgramInput";
 import { useUserScope } from "./UserScope";
@@ -67,7 +67,7 @@ export default function LazyCodeCell({ cellId, starterCode, stdin, lang = "pytho
       lang={lang}
       label={
         <>
-          {CODE_RUNTIMES[lang].label}
+          {CODE_LABELS[lang]}
           {saved ? " · 내가 수정한 코드" : <span className="max-sm:hidden"> · 편집·실행 가능</span>}
         </>
       }

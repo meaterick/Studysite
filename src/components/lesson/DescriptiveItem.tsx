@@ -20,7 +20,6 @@ export default function DescriptiveItem({
   checkedPoints,
   modelAnswer: serverModelAnswer,
   keyPoints: serverKeyPoints,
-  footer,
 }: {
   lessonId: string;
   /** 레슨 안의 문항 키 */
@@ -32,7 +31,6 @@ export default function DescriptiveItem({
   checkedPoints?: number[];
   modelAnswer?: ReactNode;
   keyPoints?: ReactNode[];
-  footer?: ReactNode;
 }) {
   const uid = useUserScope();
   const draftKey = `aegis:desc-draft:${uid}:${lessonId}/${itemKey}`;
@@ -208,7 +206,6 @@ export default function DescriptiveItem({
           </div>
         </div>
       )}
-      {footer}
     </div>
   );
 }

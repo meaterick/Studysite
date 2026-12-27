@@ -4,7 +4,7 @@ const isDev = process.env.NODE_ENV !== "production";
 
 // Static/API fallback policy. Dynamic HTML receives a fresh nonce policy from src/proxy.ts;
 // framework scripts and the theme bootstrap carry the same nonce. Inline styles remain allowed
-// for KaTeX/Monaco. Pyodide keeps a separate worker-only CDN/WASM policy below.
+// for KaTeX/CodeMirror. Pyodide keeps a separate worker-only CDN/WASM policy below.
 const SITE_CSP = [
   "default-src 'self'",
   `script-src 'self'${isDev ? " 'unsafe-inline' 'unsafe-eval'" : ""}`,
@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "10mb",
   },
   async redirects() {
-    // 예전 화면 주소(즐겨찾기)를 새 주소로 보낸다. 예전 주차 주소(/weeks/...)는 src/app/weeks의 경로 처리기가 맡는다.
+    // 예전 화면 주소(즐겨찾기)를 새 주소로 보낸다. 예전 주차 주소(/weeks/...)는 src/app/weeks의 페이지가 맡는다.
     return [
       { source: "/feedback/review/:path*", destination: "/feedback#review", permanent: false },
       { source: "/operator/answers", destination: "/operator/members/answers", permanent: false },

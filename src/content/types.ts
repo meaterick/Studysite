@@ -113,7 +113,7 @@ export interface Descriptive {
   keyPoints: string[];
 }
 
-/** 실습 탭에서 변수를 조작하고 예상한 결과와 비교하는 활동. */
+/** 레슨 본문 아래에서 변수를 조작하고 예상한 결과와 비교하는 활동. */
 export interface LessonExperiment {
   title: string;
   diagram: string;
@@ -157,7 +157,6 @@ export interface RecallItem {
    */
   key?: string;
 }
-
 
 /** 모듈 원본(src/content/modules/<모듈>/index.ts) */
 export interface ModuleSource {

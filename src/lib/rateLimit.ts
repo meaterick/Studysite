@@ -4,7 +4,7 @@ import { recordSecurityEvent } from "./security/signals";
 
 // 프로세스 메모리 안의 간단한 요청 빈도 제한(토큰 버킷). 서버는 PM2 단일 프로세스로 돌기 때문에
 // (배포 전환 중 몇 초만 두 프로세스가 겹친다) 외부 저장소 없이도 충분하다. 계정 하나가 자동화로
-// 채팅·제출·저장을 폭주시켜 CPU·디스크를 고갈시키는 것을 막는 용도다(보안 검토 P0-2).
+// 채점 기록·저장·제보를 폭주시켜 CPU·디스크를 고갈시키는 것을 막는 용도다(보안 검토 P0-2).
 // nginx의 IP별 제한(deploy.yml)과 함께 두 겹으로 막는다.
 
 interface Bucket {
@@ -26,8 +26,6 @@ export const RATE_RULES = {
   learningWrite: { burst: 20, perSecond: 1 / 2 },
   /** 콩 마을에 놓기·옮기기·허물기(꾸미는 동안 잇달아 누른다) */
   townWrite: { burst: 40, perSecond: 2 },
-  /** 제출 기록에서 이전 제출본의 작업 공간을 펼쳐 볼 때 */
-  notebookRead: { burst: 20, perSecond: 1 },
   /** 공개 검색(로그인 없이 쓰므로 IP별) */
   search: { burst: 30, perSecond: 2 },
 } as const satisfies Record<string, RateRule>;

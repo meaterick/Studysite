@@ -43,9 +43,6 @@ function deterministicChoiceOrder(seed: string, length: number): number[] {
 export default function CheckQuestion({
   lessonId,
   itemKey,
-  credit = false,
-  onCredited,
-  onPassed,
   index,
   question,
   choices,
@@ -55,9 +52,6 @@ export default function CheckQuestion({
 }: {
   lessonId: string;
   itemKey: string;
-  credit?: boolean;
-  onCredited?: () => void;
-  onPassed?: (detail: { firstPass?: boolean; reward?: unknown }) => void;
   index: number;
   question: ReactNode;
   choices: ReactNode[];
@@ -87,7 +81,7 @@ export default function CheckQuestion({
     setError(null);
     startTransition(async () => {
       try {
-        const r = await answerCheck(lessonId, itemKey, selected, credit, retrying);
+        const r = await answerCheck(lessonId, itemKey, selected, retrying);
         if (retrying) {
           if (r.retryCorrect) {
             setRetryStatus("correct");
@@ -98,9 +92,7 @@ export default function CheckQuestion({
           return;
         }
         update({ done: r.state.correct, weak: false, view: { state: r.state, explanation: r.explanation, correctIndex: r.correctIndex } });
-        if (r.credited) onCredited?.();
         if (r.state.correct) {
-          onPassed?.({ firstPass: r.firstPass, reward: (r as { reward?: unknown }).reward });
           if (typeof window !== "undefined" && (r.firstPass || (r as { reward?: unknown }).reward)) {
             window.dispatchEvent(new CustomEvent("meatericked:companion-event", { detail: { kind: "check_pass", reward: (r as { reward?: unknown }).reward } }));
           }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Inline } from "@/components/MarkdownBlocks";
+import Link from "@/components/Link";
+import Inline from "@/components/Inline";
 import PageHeader from "@/components/PageHeader";
 import { searchCatalog } from "@/content/searchIndex";
 import { FIELDS } from "@/content/catalog";

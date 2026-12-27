@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
 import { getField, fieldModuleCode, fieldOfModule } from "@/content/catalog";
 import { dependentsOf, directPrerequisitesOf, getLesson, getModuleLesson, itemId } from "@/content/course";
@@ -13,7 +13,8 @@ import { showsPage } from "@/lib/jsJob";
 import { exerciseView } from "@/lib/labView";
 import { checkKey, descKey, exerciseKey, predictKey } from "@/lib/progressIds";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
-import { BlocksRenderer, Inline, RichText } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer, RichText } from "@/components/MarkdownBlocks";
 import { ProgressProvider, type ProgressStatus } from "@/components/progress/ProgressStore";
 import SplitLessonWorkspace, { type ScratchLang, type SplitLessonNavItem, type WorkbenchTabId } from "@/components/lesson/SplitLessonWorkspace";
 import CheckSequence from "@/components/lesson/CheckSequence";
@@ -387,7 +388,6 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       </h2>
       <CheckSequence
         lessonId={lesson.id}
-        completed={false}
         summaryMessage={
           nextLessonUrl
             ? "다음 레슨으로 넘어가거나 위 번호를 눌러 다시 복습할 수 있습니다."

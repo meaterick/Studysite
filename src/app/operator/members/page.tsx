@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requireAdmin } from "@/lib/dal";
 import { deleteUser, findUserById, listUsers, setUserRole } from "@/lib/userStore";
 import { audit } from "@/lib/security/audit";

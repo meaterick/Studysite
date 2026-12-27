@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { FIELDS, type Field } from "@/content/catalog";
 import { getLesson } from "@/content/course";
 import { getCurrentUser } from "@/lib/dal";

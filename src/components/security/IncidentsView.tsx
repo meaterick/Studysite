@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { INCIDENT_FILTERS, listIncidents, type IncidentFilter } from "@/lib/security/incidents";
 import { base, IncidentCard, Pager } from "./parts";
 import styles from "./security.module.css";
@@ -20,12 +20,12 @@ export default function IncidentsView({ filter, ip, page }: { filter: IncidentFi
             <input name="ip" defaultValue={ip} maxLength={45} placeholder="정확한 IP 주소" className="rounded-lg border border-[var(--border-hairline)] bg-card px-3 py-2 text-sm text-ink" />
           </label>
           <button className="btn btn-secondary btn-sm">찾기</button>
-          {ip && <Link href={href(1)} prefetch={false} className="btn btn-ghost btn-sm">전체</Link>}
+          {ip && <Link href={href(1)} className="btn btn-ghost btn-sm">전체</Link>}
         </form>
       </div>
       <nav aria-label="사건 상태" className="mb-4 flex flex-wrap gap-2">
         {(Object.keys(INCIDENT_FILTERS) as IncidentFilter[]).map((key) => (
-          <Link key={key} href={`${base}?${new URLSearchParams({ view: "incidents", filter: key, ...(ip ? { ip } : {}) })}`} prefetch={false} aria-current={filter === key ? "page" : undefined}
+          <Link key={key} href={`${base}?${new URLSearchParams({ view: "incidents", filter: key, ...(ip ? { ip } : {}) })}`} aria-current={filter === key ? "page" : undefined}
             className={`btn btn-sm ${filter === key ? "btn-primary" : "btn-secondary"}`}>{INCIDENT_FILTERS[key]}</Link>
         ))}
       </nav>

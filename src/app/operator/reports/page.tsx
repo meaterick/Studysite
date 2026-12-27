@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import PageHeader from "@/components/PageHeader";
 import { requireAdmin } from "@/lib/dal";
 import { listContentReports, REPORT_CATEGORIES, type ReportStatus } from "@/lib/reportStore";

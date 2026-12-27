@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import { CONCEPTS, CORE_PATH, MODULES, courseDocuments, getLesson, getModule, modulesOfTrack, prerequisitesOf } from "../../src/content/course";
 import type { TrackId } from "../../src/content/types";
 import { FIELDS, fieldOfModule, unmappedModules } from "../../src/content/catalog";
 import { parseMarkdownUncached } from "../../src/content/markdown";
 import { searchCatalog } from "../../src/content/searchIndex";
-import { learningField } from "../../src/content/fields";
+import { getTrack } from "../../src/content/curriculum/tracks";
 import { CAPSTONE_PLAN, CAPSTONE_PLAN_HREF } from "../../src/content/curriculum/capstone-plan";
 import { SCHEDULE } from "../../src/content/curriculum/schedule";
 import {
@@ -115,7 +117,7 @@ test("optional tracks stay out of the required path, schedule and course documen
 });
 
 test("electromagnetism has a beginner entry point and sequential prerequisites within the field", () => {
-  assert.equal(learningField("electromagnetism").standalone, true);
+  assert.equal(getTrack("electromagnetism").standalone, true);
   const modules = modulesOfTrack("electromagnetism");
   assert.deepEqual(modules.map((m) => m.slug), ["electrostatics-basics", "dc-circuit-basics", "magnetism-induction"]);
   const lessons = modules.flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
@@ -148,7 +150,7 @@ test("electromagnetism has a beginner entry point and sequential prerequisites w
 });
 
 test("embedded has a beginner entry point, sequential prerequisites, and hands-on experiments", () => {
-  assert.equal(learningField("embedded").standalone, true);
+  assert.equal(getTrack("embedded").standalone, true);
   const modules = modulesOfTrack("embedded");
   assert.deepEqual(modules.map((m) => m.slug), [
     "embedded-foundations",
@@ -202,7 +204,7 @@ test("embedded has a beginner entry point, sequential prerequisites, and hands-o
 });
 
 test("os has a beginner entry point, prerequisites that follow each module, and a hands-on experiment per module", () => {
-  assert.equal(learningField("os").standalone, true);
+  assert.equal(getTrack("os").standalone, true);
   const modules = modulesOfTrack("os");
   assert.deepEqual(
     modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
@@ -287,7 +289,7 @@ const coreLessons = (track: TrackId) => modulesOfTrack(track).flatMap((m) => m.l
  * buildsOn이 없으면 프로그래밍을 처음 배우는 사람도 시작할 수 있고, 있으면 그 분야의 핵심 레슨도 딛는다.
  */
 function checkField(track: TrackId, core: [string, string[]][], project: string, buildsOn: TrackId[] = []) {
-  assert.equal(learningField(track).standalone, true);
+  assert.equal(getTrack(track).standalone, true);
   const modules = modulesOfTrack(track);
   assert.deepEqual(
     modules.map((m) => [m.slug, m.lessons.filter((l) => l.tier === "core").map((l) => l.id)]),
@@ -664,7 +666,7 @@ test("code blocks highlight Verilog, RISC-V assembly and integer division in Pyt
 
 test("the Python track keeps only Python lessons; Git and Jupyter live in the standalone devtools track", () => {
   assert.equal(getModule("python-objects-tools")!.trackInfo.title, "Python");
-  assert.equal(learningField("devtools").standalone, true);
+  assert.equal(getTrack("devtools").standalone, true);
   const devtoolsModules = modulesOfTrack("devtools");
   assert.deepEqual(devtoolsModules.map((m) => m.slug), ["git-jupyter"]);
   const coreLessons = devtoolsModules[0].lessons.filter((l) => l.tier === "core");
@@ -729,8 +731,24 @@ test("capstone preparation link points to capstone-design #capstone-plan heading
   assert.equal(CAPSTONE_PLAN.at(-1)?.week, 16);
 });
 
-test("fields and tracks share their displayed names", () => {
-  for (const mod of MODULES) assert.equal(learningField(mod.track).title, mod.trackInfo.title);
+test("interactive diagrams reach the registry only through lazy.tsx", () => {
+  const dir = path.resolve("src/components/diagrams");
+  const source = (name: string) => {
+    const file = [`${name}.tsx`, `${name}.ts`].map((f) => path.join(dir, f)).find((f) => existsSync(f));
+    assert.ok(file, `${name} 파일이 없음`);
+    return readFileSync(file, "utf8");
+  };
+  const seen = new Set<string>();
+  const visit = (name: string, from: string) => {
+    if (name === "lazy" || seen.has(name)) return;
+    seen.add(name);
+    const text = source(name);
+    assert.doesNotMatch(text, /^\s*["']use client["']/, `${from}이(가) ${name}을(를) 직접 가져옴 — lazy.tsx를 거쳐야 이 그림이 없는 화면이 스크립트를 받지 않는다`);
+    for (const m of text.matchAll(/^import (?!type\b)[^;]*?from "\.\/([\w-]+)";/gm)) visit(m[1], name);
+  };
+  visit("index", "레슨 화면");
+  assert.ok(seen.size > 20, "등록부의 import를 읽지 못함");
+  assert.match(source("lazy"), /^"use client";/);
 });
 
 test("assignment summaries describe self-checking instead of promising operator grades", () => {

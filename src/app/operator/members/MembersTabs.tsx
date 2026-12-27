@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 // 학습자 관리의 두 화면: 사람별로 보는 목록과, 서술형 답을 문항별로 모아 보는 화면.
 const TABS = [

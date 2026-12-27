@@ -1,6 +1,6 @@
 import "server-only";
-import { CORE_PATH, MODULES } from "@/content/course";
-import type { Lesson, Module } from "@/content/types";
+import { MODULES } from "@/content/course";
+import type { Module } from "@/content/types";
 import { checkStats, completedLessonsByUser, type CheckStat } from "./learningStore";
 import { listUsers } from "./userStore";
 
@@ -41,11 +41,6 @@ export function moduleActivity(): ModuleActivity[] {
     }
     return { module, coreTotal: core.length, started, finished };
   });
-}
-
-/** 스터디원이 필수 경로에서 다음에 할 핵심 레슨(모두 끝냈으면 undefined) */
-export function nextCoreLesson(done: Set<string> | undefined): Lesson | undefined {
-  return CORE_PATH.find((l) => !done?.has(l.id));
 }
 
 export interface CheckStatView extends CheckStat {

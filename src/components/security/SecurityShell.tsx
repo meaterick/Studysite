@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/lib/datetime";
 import type { SecurityView } from "@/lib/security/dashboard";
@@ -25,7 +25,7 @@ export default function SecurityShell({ view, counts, checkedAt, refreshHref, ch
           <p className={styles.description}>탐지·차단·재범 연장·해제·사건 종료는 시스템이 스스로 합니다. 운영자는 ‘확인이 필요한 일’만 보면 됩니다.</p>
         </div>
         <div className="shrink-0 text-right">
-          <Link href={refreshHref} prefetch={false} className="btn btn-secondary btn-sm">새로고침</Link>
+          <Link href={refreshHref} className="btn btn-secondary btn-sm">새로고침</Link>
           <p className="mt-2 hidden text-[10px] text-ink-muted sm:block">{formatDateTime(checkedAt)} 조회</p>
         </div>
       </header>
@@ -35,7 +35,7 @@ export default function SecurityShell({ view, counts, checkedAt, refreshHref, ch
             {NAV.map((item) => {
               const badge = item.badge ? counts[item.badge] : 0;
               return (
-                <Link key={item.key} href={`/operator/security?view=${item.key}`} prefetch={false} aria-current={view === item.key ? "page" : undefined} className={styles.navItem}>
+                <Link key={item.key} href={`/operator/security?view=${item.key}`} aria-current={view === item.key ? "page" : undefined} className={styles.navItem}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={styles.navIcon}><path d={item.path} strokeLinejoin="round" strokeLinecap="round" /></svg>
                   <span>{item.label}</span>
                   {badge > 0 && <span className={`${styles.badge} ${item.badge !== "deny" ? styles.badgeAlert : ""}`} aria-label={`${badge}건`}>{badge}</span>}

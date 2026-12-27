@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { AUDIT_ACTIONS, type AuditEntry } from "@/lib/security/audit";
 import { INCIDENT_SEVERITY_LABEL, INCIDENT_STATUS, THREAT_FAMILIES, type ThreatFamily } from "@/lib/security/catalog";
@@ -96,8 +96,8 @@ export function IncidentCard({ incident, open = false }: { incident: Incident; o
       </div>
       <h3 className={styles.rowTitle}>{incident.title}</h3>
       <p className="mt-1 text-xs text-ink-secondary">
-        {incident.ip ? <Link href={eventsHref(incident.ip)} prefetch={false} className={`${styles.mono} underline underline-offset-4`}>{incident.ip}</Link>
-          : incident.user_id ? <Link href={`/operator/members/${encodeURIComponent(incident.user_id)}`} prefetch={false} className="underline underline-offset-4">계정 {incident.user_id.slice(0, 8)}</Link> : "대상 정보 없음"}
+        {incident.ip ? <Link href={eventsHref(incident.ip)} className={`${styles.mono} underline underline-offset-4`}>{incident.ip}</Link>
+          : incident.user_id ? <Link href={`/operator/members/${encodeURIComponent(incident.user_id)}`} className="underline underline-offset-4">계정 {incident.user_id.slice(0, 8)}</Link> : "대상 정보 없음"}
         <span className="ml-2 text-ink-muted">처음 {formatDateTime(incident.first_at)} · 최고 위험 점수 {Math.round(incident.score_peak)} · 신호 {incident.signals.toLocaleString()}회</span>
       </p>
       {incident.needs_review ? <p className={styles.reason}>{incident.review_reason}</p> : null}
@@ -138,8 +138,8 @@ export function Pager({ page, pages, total, unit, href }: { page: number; pages:
     <nav aria-label="페이지" className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
       <span>{total.toLocaleString()}{unit} · {page}/{pages} 페이지</span>
       <div className="flex gap-2">
-        {page > 1 && <Link href={href(page - 1)} prefetch={false} className="btn btn-ghost btn-sm">이전</Link>}
-        {page < pages && <Link href={href(page + 1)} prefetch={false} className="btn btn-ghost btn-sm">다음</Link>}
+        {page > 1 && <Link href={href(page - 1)} className="btn btn-ghost btn-sm">이전</Link>}
+        {page < pages && <Link href={href(page + 1)} className="btn btn-ghost btn-sm">다음</Link>}
       </div>
     </nav>
   );

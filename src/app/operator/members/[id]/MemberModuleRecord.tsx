@@ -1,9 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Check, Exercise, Lesson, Predict } from "@/content/types";
 import { itemId, recallKey } from "@/content/course";
 import { lessonLabel } from "@/content/tiers";
-import { Inline, RichText } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { RichText } from "@/components/MarkdownBlocks";
 import ReviewPill from "@/components/ReviewPill";
 import Icon from "@/components/Icon";
 import { readLessonState, readRecallState, type CheckState, type ExerciseState, type LearningRecord, type PredictState, type ReviewStatus } from "@/lib/learningStore";

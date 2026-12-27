@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { safeReturnPath } from "@/lib/returnPath";
 
 export const metadata = { title: "로그인" };
@@ -36,7 +36,7 @@ export default async function LoginPage({
           {OAUTH_ERRORS[error] ?? OAUTH_ERRORS.oauth_failed}
         </p>
       )}
-      <Link href={googleHref} prefetch={false} className="btn btn-secondary btn-lg mt-10 w-full">
+      <Link href={googleHref} className="btn btn-secondary btn-lg mt-10 w-full">
         <GoogleMark />
         Google로 계속하기
       </Link>

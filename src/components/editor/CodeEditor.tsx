@@ -99,8 +99,7 @@ export interface CodeEditorProps {
 }
 
 /**
- * CodeMirror 6 기반 경량 코드 편집기.
- * Monaco(25 MB)를 대체하며 키 입력 시 React 옵션 재할당이 없고 모바일 터치 편집에도 안정적이다.
+ * CodeMirror 6 기반 경량 코드 편집기. 키 입력 시 React 옵션 재할당이 없고 모바일 터치 편집에도 안정적이다.
  */
 export default function CodeEditor({
   lang = "python",

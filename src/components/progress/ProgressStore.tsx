@@ -64,19 +64,3 @@ export function useProgressItem<V>(id: string, initial: ProgressEntry<V>) {
 export function useProgressStatuses(): Record<string, ProgressStatus> | null {
   return useContext(ProgressContext)?.statuses ?? null;
 }
-
-function countOf(statuses: Record<string, ProgressStatus> | null, ids: string[], field: keyof ProgressStatus): number {
-  return statuses ? ids.filter((id) => statuses[id]?.[field]).length : 0;
-}
-
-/** ids 가운데 끝낸(또는 다시 볼) 문항 수 */
-export function ProgressCount({ ids, field = "done" }: { ids: string[]; field?: keyof ProgressStatus }) {
-  return <>{countOf(useProgressStatuses(), ids, field)}</>;
-}
-
-/** 조건을 만족할 때만 children을 보여 준다: allDone(모두 끝냄) / anyWeak(다시 볼 문항이 있음) */
-export function ProgressShow({ ids, when, children }: { ids: string[]; when: "allDone" | "anyWeak"; children: ReactNode }) {
-  const statuses = useProgressStatuses();
-  const show = when === "allDone" ? ids.length > 0 && countOf(statuses, ids, "done") === ids.length : countOf(statuses, ids, "weak") > 0;
-  return show ? <>{children}</> : null;
-}

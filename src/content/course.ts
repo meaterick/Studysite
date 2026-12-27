@@ -180,10 +180,6 @@ export function modulesOfTrack(track: TrackId): Module[] {
 export const CORE_PATH: Lesson[] = MODULES.filter((m) => !isOptionalTrack(m.track)).flatMap((m) => m.lessons.filter((l) => l.tier === "core"));
 const PATH_INDEX = new Map(CORE_PATH.map((l, i) => [l.id, i]));
 
-export function pathIndex(lessonId: string): number | undefined {
-  return PATH_INDEX.get(lessonId);
-}
-
 /** 개념을 다루는 핵심 레슨(기본 순서) */
 export function lessonsOfConcept(conceptId: string): Lesson[] {
   return CORE_PATH.filter((l) => l.concepts?.includes(conceptId));
@@ -236,11 +232,6 @@ export function dependentsOf(lesson: Lesson): Lesson[] {
   return DEPENDENTS.get(lesson.id) ?? [];
 }
 
-/** 이 레슨이 다루는 개념(표시 번호 순) */
-export function conceptsOf(lesson: Lesson) {
-  return (lesson.concepts ?? []).map((c) => getConcept(c)).filter((c) => !!c).sort((a, b) => a!.order - b!.order);
-}
-
 export { CONCEPTS, TRACKS, getConcept, getTrack, isOptionalTrack };
 
 // ─── 문항·실습의 전역 id ─────────────────────────────────────────────────
@@ -275,6 +266,3 @@ export function courseDocuments(): { path: string; content: string }[] {
     content: [`# ${m.code} ${m.title}`, "", ...m.lessons.flatMap((l) => [`## ${l.title}`, "", l.body.trim(), ""])].join("\n"),
   }));
 }
-
-/** 이 과정의 과제 저장 키 전부(모듈 순서). 이전 과정의 제출물을 집계에서 빼는 데 쓴다. */
-export const ASSIGNMENT_KEYS: string[] = MODULES.flatMap((m) => (m.assignment ? [m.assignment.key] : []));

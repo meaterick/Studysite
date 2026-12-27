@@ -23,16 +23,13 @@ export interface CheckItem {
 export default function CheckSequence({
   lessonId,
   items,
-  completed,
   summaryMessage,
   summaryAction,
 }: {
   lessonId: string;
   items: CheckItem[];
-  /** 이미 「레슨 완료」를 누른 레슨인지(레거시 화면 호환) */
-  completed: boolean;
   /** 모든 문제를 맞혔을 때 요약 화면에 표시할 안내 문구 */
-  summaryMessage?: string;
+  summaryMessage: string;
   /** 모든 문제를 맞혔을 때 요약 화면에 보여 줄 다음 행동 버튼 */
   summaryAction?: ReactNode;
 }) {
@@ -159,7 +156,7 @@ export default function CheckSequence({
                 확인 문제 {items.length}개를 모두 맞혔습니다
               </p>
               <p className="mt-2 text-sm text-ink-muted">
-                {summaryMessage ?? (completed ? "완료한 레슨입니다." : "아래의 레슨 완료를 눌러 마무리하십시오.")}
+                {summaryMessage}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {summaryAction}

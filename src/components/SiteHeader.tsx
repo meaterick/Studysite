@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Suspense } from "react";
 import ThemeToggle from "./ThemeToggle";
 import HeaderAuthSection from "./HeaderAuthSection";
@@ -6,6 +6,8 @@ import HeaderMobileMenu from "./HeaderMobileMenu";
 import NavLink from "./NavLink";
 import SearchButton from "./SearchButton";
 import { NAV_STYLES } from "./navStyles";
+import { searchCatalog } from "@/content/searchIndex";
+import { shareSearch } from "@/lib/sharedSearch";
 
 const NAV = [
   { href: "/fields", label: "학습 분야" },
@@ -30,6 +32,7 @@ function BrandMark() {
 }
 
 export default function SiteHeader() {
+  shareSearch(searchCatalog);
   const bar = NAV_STYLES.bar;
   const menu = NAV_STYLES.menu;
   return (

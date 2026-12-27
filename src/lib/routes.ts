@@ -36,13 +36,10 @@ export function fieldModuleCodeOf(moduleSlug: string, fallback?: string): string
   return MODULE_CODE_MAP[moduleSlug] ?? fallback ?? moduleSlug;
 }
 
-export const fieldsHref = () => "/fields";
 export const fieldHref = (field: string) => `/fields/${field}`;
 export const learnHref = (field: string, module: string, lesson: string) => `/learn/${field}/${module}/${lesson}`;
 export const projectHref = (field: string, module: string) => `/learn/${field}/${module}/project`;
 
-// 레거시 호환 헬퍼(기존 내부 참조가 자동으로 새 통합 경로를 생성하도록 연결)
-export const trackHref = (track: string) => `/tracks/${track}`;
 export const moduleHref = (module: string) => {
   const field = MODULE_FIELD_MAP[module];
   return field ? `/fields/${field}#module-${module}` : `/modules/${module}`;
@@ -51,12 +48,8 @@ export const lessonHref = (module: string, lesson: string) => {
   const field = MODULE_FIELD_MAP[module];
   return field ? learnHref(field, module, lesson) : `/modules/${module}/lessons/${lesson}`;
 };
-export const practiceHref = (module: string, lesson: string) => lessonHref(module, lesson);
-export const experimentHref = (module: string, lesson: string) => `${lessonHref(module, lesson)}#experiment`;
 export const recallHref = (module: string) => moduleHref(module);
 export const assignmentHref = (module: string) => {
   const field = MODULE_FIELD_MAP[module];
   return field ? projectHref(field, module) : `/modules/${module}/assignment`;
 };
-export const reviewHref = (module: string) => moduleHref(module);
-export const diagnosticHref = (module: string) => moduleHref(module);

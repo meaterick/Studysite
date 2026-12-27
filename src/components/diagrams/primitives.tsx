@@ -109,29 +109,6 @@ export function Arrow({
   );
 }
 
-export function CurveArrow({
-  d,
-  color = ink,
-  dashed = false,
-  strokeWidth = 1.6,
-}: {
-  d: string;
-  color?: string;
-  dashed?: boolean;
-  strokeWidth?: number;
-}) {
-  return (
-    <path
-      d={d}
-      fill="none"
-      stroke={color}
-      strokeWidth={strokeWidth}
-      strokeDasharray={dashed ? "4 3" : undefined}
-      markerEnd="url(#arrowhead)"
-    />
-  );
-}
-
 export function Label({
   x,
   y,

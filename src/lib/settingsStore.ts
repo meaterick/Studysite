@@ -55,11 +55,3 @@ export function saveSettings(next: Omit<SiteSettings, "updatedAt">): SiteSetting
   );
   return clean;
 }
-
-/** 기수 시작일 기준 오늘이 몇째 주인지(시작 전이면 0). 시작일이 없으면 undefined */
-export function cohortWeek(now = new Date()): number | undefined {
-  const start = getSettings().cohortStart;
-  if (!start) return undefined;
-  const days = Math.floor((now.getTime() - new Date(`${start}T00:00:00+09:00`).getTime()) / 86_400_000);
-  return days < 0 ? 0 : Math.floor(days / 7) + 1;
-}

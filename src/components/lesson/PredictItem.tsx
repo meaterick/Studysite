@@ -35,7 +35,6 @@ export default function PredictItem({
   expected: serverExpected,
   explanation: serverExplanation,
   weak = false,
-  footer,
 }: {
   lessonId: string;
   itemKey: string;
@@ -47,7 +46,6 @@ export default function PredictItem({
   expected?: string;
   explanation?: ReactNode;
   weak?: boolean;
-  footer?: ReactNode;
 }) {
   const uid = useUserScope();
   const draftKey = `meatericked:predict-draft:${uid}:${lessonId}/${itemKey}`;
@@ -275,7 +273,6 @@ export default function PredictItem({
           </div>
         </div>
       )}
-      {footer}
     </div>
   );
 }

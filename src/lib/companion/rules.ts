@@ -21,15 +21,6 @@ export const REWARD_XP: Record<RewardSourceKind, number> = {
   field_milestone: 300,
 };
 
-export const REWARD_LABEL: Record<RewardSourceKind, string> = {
-  check_pass: "확인 문제 정답",
-  predict_pass: "출력 예측 정답",
-  lab_pass: "코딩 실습 통과",
-  project_pass: "미니 프로젝트 통과",
-  module_milestone: "모듈 완주",
-  field_milestone: "분야 완주",
-};
-
 /** 보상 종류 표시 순서(작은 보상부터) */
 export const REWARD_KINDS: RewardSourceKind[] = [
   "check_pass",
