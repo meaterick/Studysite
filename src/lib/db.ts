@@ -535,6 +535,9 @@ function open(): DbState {
     holder.__aegisDbSignalsBound = true;
     process.once("exit", closeDb);
     const onSignal = (signal: NodeJS.Signals) => {
+      // Next 서버는 같은 신호를 받으면 처리 중인 요청을 마친 뒤 process.exit()로 끝낸다. 먼저 닫으면 그 요청들이 DB를 읽지 못해
+      // 로그인이 풀린 화면이나 오류를 받으므로, 종료를 맡은 처리기가 따로 있으면 위의 exit에서 닫는다.
+      if (process.listenerCount(signal) > 0) return;
       closeDb();
       process.kill(process.pid, signal);
     };

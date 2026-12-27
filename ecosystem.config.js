@@ -61,8 +61,10 @@ module.exports = {
       exp_backoff_restart_delay: 200,
       watch: false,
       node_args: "--max-old-space-size=256",
-      // Conservative ceiling — the whole box only has 1GB.
-      max_memory_restart: "400M",
+      // 이 값을 넘으면 PM2가 앱을 다시 시작하고, 새 앱이 뜰 때까지 접속이 끊긴다. 레슨을 모두 연 뒤 50명이 쉬지 않고
+      // 요청해도 436MB까지만 썼으므로(2026-12-26 측정), 그보다 위에 두어 메모리가 계속 늘어나는 고장일 때만 다시 시작한다.
+      // 서버 메모리는 1GB(스왑 2GB)다. /operator/system은 500MB부터 경고한다.
+      max_memory_restart: "600M",
       // 옛 버전을 끌 때 처리 중인 요청을 마칠 시간을 준다.
       kill_timeout: 8000,
       // 로그는 한곳(DEPLOY_DIR/logs)에 모으고, logrotate가 크기·기간 기준으로 정리한다(deploy.sh).

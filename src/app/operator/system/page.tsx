@@ -94,7 +94,8 @@ export default async function OperatorSystemPage() {
         <Facts
           items={[
             { label: "가동 시간", value: duration(process.uptime()) },
-            { label: "메모리 (RSS)", value: bytes(mem.rss), warn: mem.rss > 350 * 1024 ** 2 },
+            // PM2가 다시 시작하는 기준(ecosystem.config.js의 600MB)에 닿기 전에 알린다.
+            { label: "메모리 (RSS)", value: bytes(mem.rss), warn: mem.rss > 500 * 1024 ** 2 },
             { label: "Node.js", value: process.version },
             { label: "24시간 오류", value: errors24h, warn: errors24h > 0 },
           ]}
