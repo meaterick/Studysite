@@ -1,0 +1,15 @@
+{
+ "127651w7gpm": "Generalization and validation",
+ "p10f7p5z5y": "Bias and variance, regularization, early stopping and learning curves, cross-validation and hyperparameter search",
+ "1cch00cx5mo": "A degree-12 polynomial fitted to a sine curve with 30 samples has a training error of 0.009 but a validation error above 45. You diagnose this as overfitting by comparing training error with validation error, and confirm with a simulation that retrains on different training data that most of the error is variance. You choose the strength of Ridge regularization and the number of gradient descent iterations by validation error, and use learning curves to judge whether collecting more data would help. Finally, you search for hyperparameters by cross-validating a pipeline that includes preprocessing with K-Fold, and evaluate the chosen model once on held-out test data.",
+ "cd1akjzvn1": "Diagnose overfitting and underfitting from training and validation errors, and compute squared bias and variance from predictions obtained by repeated training.",
+ "1tmjlm9mqkw": "Explain how L1 and L2 regularization differ in the way they shrink weights, and choose the regularization strength and early stopping point by validation error.",
+ "2ehinuvyv8d": "Use learning curves to decide whether to collect more data or change the model.",
+ "2d9j3dh6juo": "Choose among K-Fold, stratified, group, and time series cross-validation to match the data structure, and cross-validate a pipeline.",
+ "x2fe148tp1": "Choose hyperparameters with GridSearchCV and RandomizedSearchCV, and explain why best_score_ is optimistic and how to measure final performance.",
+ "22ax9w2xh31": "Define bias and variance in terms of predictions obtained by retraining on different training data, and describe how training error and validation error change as complexity increases, connecting this to underfitting and overfitting.",
+ "2fctqhncht8": "Describe the difference in how L1 and L2 regularization shrink weights in terms of the gradient of the penalty term, and state what criterion early stopping uses and which point's parameters it keeps.",
+ "13vaty7x0v8": "Describe how a high-variance model and a high-bias model look different on a learning curve, and state for each whether collecting more data helps.",
+ "2hrvhb7wjm": "Describe the procedure of K-Fold cross-validation and why the standard deviation of the fold scores should not be treated as a confidence interval, and give one case each where GroupKFold and TimeSeriesSplit are needed.",
+ "gii0e2gf42": "Describe what GridSearchCV does and why best_score_ is more optimistic than the actual performance, and give two ways to report the performance of the chosen model."
+}

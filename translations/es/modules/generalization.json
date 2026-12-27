@@ -1,0 +1,15 @@
+{
+ "127651w7gpm": "Generalización y validación",
+ "p10f7p5z5y": "Sesgo y varianza, regularización, parada temprana y curvas de aprendizaje, validación cruzada y búsqueda de hiperparámetros",
+ "1cch00cx5mo": "Un polinomio de grado 12 ajustado a una curva seno con 30 muestras tiene un error de entrenamiento de 0.009, pero un error de validación superior a 45. Lo diagnosticas como sobreajuste comparando el error de entrenamiento con el de validación, y compruebas con una simulación que vuelve a entrenar con distintos datos de entrenamiento que la mayor parte del error es varianza. Eliges la intensidad de la regularización Ridge y el número de iteraciones del descenso de gradiente según el error de validación, y con las curvas de aprendizaje juzgas si reunir más datos ayudaría. Por último, buscas hiperparámetros validando con K-Fold un pipeline que incluye el preprocesamiento, y evalúas una sola vez el modelo elegido con datos de prueba reservados.",
+ "cd1akjzvn1": "Diagnosticar el sobreajuste y el subajuste a partir de los errores de entrenamiento y validación, y calcular el sesgo al cuadrado y la varianza a partir de predicciones obtenidas con entrenamientos repetidos.",
+ "1tmjlm9mqkw": "Explicar en qué se diferencian las regularizaciones L1 y L2 al reducir los pesos, y elegir la intensidad de la regularización y el momento de la parada temprana según el error de validación.",
+ "2ehinuvyv8d": "Decidir con las curvas de aprendizaje si conviene reunir más datos o cambiar de modelo.",
+ "2d9j3dh6juo": "Elegir entre validación cruzada K-Fold, estratificada, por grupos y de series temporales según la estructura de los datos, y validar de forma cruzada un pipeline.",
+ "x2fe148tp1": "Elegir hiperparámetros con GridSearchCV y RandomizedSearchCV, y explicar por qué best_score_ es optimista y cómo medir el rendimiento final.",
+ "22ax9w2xh31": "Define el sesgo y la varianza mediante las predicciones obtenidas al volver a entrenar con distintos datos de entrenamiento, y describe cómo cambian el error de entrenamiento y el de validación al aumentar la complejidad, relacionándolo con el subajuste y el sobreajuste.",
+ "2fctqhncht8": "Describe mediante el gradiente del término de penalización la diferencia entre cómo reducen los pesos las regularizaciones L1 y L2, e indica qué criterio usa la parada temprana y de qué momento conserva los parámetros.",
+ "13vaty7x0v8": "Describe en qué se distinguen en una curva de aprendizaje un modelo con varianza alta y uno con sesgo alto, e indica para cada uno si reunir más datos ayuda.",
+ "2hrvhb7wjm": "Describe el procedimiento de la validación cruzada K-Fold y por qué no se debe tomar la desviación estándar de las puntuaciones de los folds como un intervalo de confianza, y da un caso en el que se necesite GroupKFold y otro en el que se necesite TimeSeriesSplit.",
+ "gii0e2gf42": "Describe qué hace GridSearchCV y por qué best_score_ es más optimista que el rendimiento real, y da dos formas de informar el rendimiento del modelo elegido."
+}

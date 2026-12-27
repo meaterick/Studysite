@@ -1,0 +1,14 @@
+{
+ "lr5i21bwv": "Funciones y sucesiones",
+ "1ebhq2jhn9r": "Funciones y composición; funciones lineales, cuadráticas, exponenciales y logarítmicas; notación sigma y sucesiones",
+ "mk5lfildrd": "Tratas como una sola función el error cuadrático medio $L(w) = \\frac{1}{n}\\sum_{i=1}^{n}(w x_i - y_i)^2$ que resulta al ajustar el modelo $\\hat y = wx$ a los datos $(1, 2), (2, 4), (3, 7)$, dibujas su gráfica y hallas la posición del mínimo con la fórmula del vértice. Calculas la sigmoide, que trabaja con probabilidades, y las sumas de logaritmos de probabilidades sin desbordamiento ni subdesbordamiento (underflow). A partir de aquí, todos los modelos y pérdidas se escriben como composiciones de estas funciones.",
+ "xef4ncsvx6": "Distinguir el dominio y el rango de una función, calcular funciones compuestas y representar como composición un modelo de varias capas.",
+ "1gri10auk2t": "Explicar las propiedades de las funciones lineales, cuadráticas, exponenciales y logarítmicas, y hallar el mínimo del error cuadrático medio con el vértice de una función cuadrática.",
+ "iuoban4s3g": "Usar las propiedades de los logaritmos para convertir un producto de probabilidades en una suma de logaritmos de probabilidades, y evitar el desbordamiento en los cálculos exponenciales.",
+ "1aw7idi9int": "Aplicar la notación $\\Sigma$ y las propiedades de las sumas, calcular las sumas de sucesiones aritméticas y geométricas, y pasar expresiones con $\\Sigma$ a código.",
+ "4ipuw9v9x6": "Escribe qué significa $(g \\circ f)(x)$, da un ejemplo en el que cambiar el orden cambie el resultado e indica el dominio de $\\ln(x - 1)$.",
+ "1uefi4mpv53": "Escribe la fórmula del vértice de la función cuadrática $y = ax^2 + bx + c$ y explica por qué el error cuadrático medio es una función cuadrática de un solo parámetro.",
+ "7t331rqwe7": "Escribe dos propiedades de los logaritmos y explica por qué se calcula una suma de logaritmos de probabilidades en lugar de un producto de probabilidades.",
+ "23ndqiyd5ai": "Escribe la media, la varianza, el error cuadrático medio y el producto punto como expresiones con $\\Sigma$, y pasa cada una a una línea de código.",
+ "1n0zd4pmmvv": "Escribe la fórmula de la suma de una sucesión geométrica y calcula el valor que la suma total de las tasas de aprendizaje no supera cuando la tasa se multiplica por 0.9 cada vez."
+}

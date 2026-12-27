@@ -1,0 +1,14 @@
+{
+ "18n9qibni0q": "Valores y flujo de control",
+ "1049zkyb7nw": "Variables y tipos de datos, operaciones básicas, condicionales y bucles",
+ "1fy1ue7nqs5": "Escribe un programa que convierta en números una lista dada de puntajes en forma de cadenas, descarte los valores no válidos, calcule el promedio, el puntaje más alto y la cantidad de personas por calificación, y muestre los resultados con un formato determinado. Es un programa que se puede escribir solo con valores y tipos de datos, operaciones, condicionales y bucles. Todo el código que más adelante, en las áreas de datos, aprendizaje automático y aprendizaje profundo, lee datos, los limpia y ejecuta bucles de entrenamiento es una ampliación de esta forma.",
+ "1z9rgiybd7n": "Explica cómo una sentencia de asignación vincula un nombre con un objeto y convierte correctamente a int, float o bool los valores que llegan como cadenas.",
+ "1g8anchnjvr": "Calcula el valor de expresiones aplicando operaciones aritméticas y de cadenas y la precedencia de operadores, y muestra los resultados con formato mediante f-strings.",
+ "24ehu6zmfml": "Escribe ramas condicionales con operaciones de comparación y lógicas e if/elif/else, y explica las reglas de valor de verdad y la evaluación de cortocircuito.",
+ "1k3ujfv4w3z": "Implementa acumulación, búsqueda y terminación condicional con bucles for y while y con break y continue.",
+ "pehzz04xj": "Usando las palabras nombre y objeto, explica qué ocurre cuando se ejecuta `x = 10` y después `x = x + 1`.",
+ "277a6grl645": "Escribe cómo convertir las cadenas dadas `\" 175.5 \"` y `\"no\"` en un número real y un booleano, respectivamente, para usarlos en cálculos, y explica por qué no se debe usar `bool(\"no\")`.",
+ "1x5beqcinhr": "Escribe los valores de `-7 / 2`, `-7 // 2` y `-7 % 2`, y da un ejemplo de dónde se usan `//` y `%` al dividir datos en partes de un tamaño fijo.",
+ "1ngu0df7972": "Da un ejemplo en el que el orden de las condiciones en if/elif/else cambie el resultado, y explica por qué `x == 1 or 2` es siempre verdadero.",
+ "vpc4gztnnb": "Escribe el código de un bucle que tenga tanto un número máximo de repeticiones como una condición de terminación anticipada, y explica la diferencia entre `break` y `continue`."
+}

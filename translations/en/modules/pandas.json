@@ -1,0 +1,14 @@
+{
+ "h06p2vvtd2": "pandas tabular data",
+ "15p81w511ay": "Series and DataFrame, selecting, filtering and sorting, group aggregation and merging, data types",
+ "219dcg3zo3h": "You read an order CSV that mixes prices containing commas, missing values written as `-` and dates read as strings, and convert each column to a suitable data type. You select and sort only the orders that meet a condition, build features such as order count and purchase amount per customer with group aggregation, and then merge them with a customer information table so that the number of rows does not change.",
+ "11cobwa1lz": "Explain the structure of Series and DataFrame, inspect a table with info and describe, and create new columns with column-wise calculations.",
+ "252ld2hlimh": "Read a CSV while specifying missing-value markers, select and sort rows and columns with loc, iloc and conditions, and assign values to selected rows safely.",
+ "mgjjdibfic": "Build group statistics with groupby, agg and transform, check the merge method and duplicate keys in merge, and reshape tables with melt and pivot.",
+ "f5czgzw64u": "Judge the data type of a column, convert to numeric, categorical and date types, and extract features from dates.",
+ "73vono4ogq": "Write what happens when you add two Series with different indexes, and write the difference between `df['a']` and `df[['a']]`.",
+ "dhelcyf1k7": "Write the difference between `loc` and `iloc`, including whether the end of a slice is included, and write the correct code for changing values in the rows that meet a condition.",
+ "21j92p3j64f": "Write the difference in the number of rows returned by `groupby(...).sum()` and `groupby(...).transform('sum')`, and give an example of when to use each.",
+ "15xkmvgzou5": "Write the cases in which the number of rows decreases or increases in `merge`, and write two checks that prevent this.",
+ "hbggxju7m1": "Give an example of a column that is written as numbers but is categorical, and write code that converts a price string and a date string to suitable data types."
+}

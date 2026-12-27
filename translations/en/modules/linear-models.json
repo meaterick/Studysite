@@ -1,0 +1,14 @@
+{
+ "290ihw0oe7t": "Linear models and evaluation metrics",
+ "1mp1yuw9u1f": "Linear regression and residuals, logistic regression and thresholds, classification metrics, ROC and PR curves, and class imbalance",
+ "28qk415oj7b": "You train a linear regression that predicts house prices from floor area and distance to the station using least squares, and read a weight as \"the price per 1 m² of area when the distance is the same\". If the residual plot shows a curved pattern, you add polynomial features, and you compare the model with a mean baseline using MAE, RMSE, and $R^2$. For spam classification, you use logistic regression to output the probability of spam and compute precision and recall from the confusion matrix. You change the threshold and confirm that the two metrics move in opposite directions, and for a mailbox where spam is rare, you compare models with the PR curve and average precision as well as ROC-AUC.",
+ "19z3jtkqwwk": "Interpret the weights of multiple linear regression, compute the least squares solution, and diagnose the model with a residual plot to add polynomial features.",
+ "2d87oy1jndf": "Compute MAE, MSE, RMSE, and $R^2$ to compare with a mean baseline, and interpret cases where $R^2$ is negative on evaluation data.",
+ "2crhkbo0xky": "Explain the probability, log odds, and decision boundary of logistic regression, train it with the gradient $(p - y)x$, and perform multiclass classification with softmax regression.",
+ "od7weoydtr": "Compute accuracy, precision, recall, F1, and specificity from a confusion matrix, and decide which metric to prioritize and which way to move the threshold based on the cost of errors.",
+ "ynpjf6lulf": "Compute and interpret the ROC curve with AUC and the PR curve with average precision, and explain how the two differ on data with rare positives and how to handle imbalanced data.",
+ "2f6ytsi4xd0": "Describe how to interpret the weights of linear regression and write the formula for the least squares solution. Then state what a curved shape and a funnel shape in a residual plot each mean. Explain $R^2$ in terms of a baseline model.",
+ "10zi0pqn9tr": "Describe how logistic regression produces a probability and what its decision boundary is, and derive the gradient $(p - y)x$ of binary cross-entropy. Also state what the gradient becomes in softmax regression.",
+ "qucvr6jv55": "Write the definitions of accuracy, precision, recall, and F1. Then state why accuracy alone is not enough on data with 1% positives, and how precision and recall change when you lower the threshold.",
+ "uiaoitep3q": "Explain AUC as a ranking probability, and use the denominators of TPR, FPR, and precision to explain why ROC-AUC and average precision respond differently on data with rare positives."
+}

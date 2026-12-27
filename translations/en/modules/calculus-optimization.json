@@ -1,0 +1,14 @@
+{
+ "1j7kvt7yoze": "Calculus and optimization",
+ "bd4d51966b": "Derivatives, partial derivatives and gradients, the chain rule, gradient descent",
+ "wdwk9pa2vy": "To fit the model $\\hat y = wx + b$ to the data $(1, 2), (2, 4), (3, 7)$, you take the partial derivatives of the mean squared error with respect to $w$ and $b$ to get the gradient, then repeatedly move the two parameters in the opposite direction until you reach the least-squares solution $w = 2.5$, $b \\approx -0.667$. You check the gradient you derived by hand against numerical differentiation, and you change the learning rate and use the factor by which the error is multiplied to explain when the process converges, oscillates or diverges.",
+ "2d3pz1dndm4": "Define the derivative as the limit of the average rate of change, find derivatives with the differentiation rules, and use the sign of the derivative to determine where a function increases, decreases and reaches its minimum.",
+ "shfit63b6z": "Build the gradient vector from partial derivatives, and use the directional derivative to explain why the gradient is the direction of fastest increase and is perpendicular to contour lines.",
+ "jm5pgthws4": "Use the chain rule to find the gradients of composite functions and multistep computations, and check the results with central differences.",
+ "19ra3ydp267": "Minimize single-variable and multivariable losses with gradient descent, and distinguish convergence, oscillation and divergence by learning rate, as well as the kinds of points where the gradient is 0.",
+ "zk2wui54oe": "State the definition of the derivative and use only that definition to show that $(x^2)' = 2x$. Explain what $\\frac{dL}{dw} = -6$ means.",
+ "1glptvtwv0i": "For $f(x, y) = x^2 + 3xy$, find the partial derivatives and the gradient at the point $(1, 2)$, and give the direction in which $f$ decreases fastest.",
+ "fg03ca52bh": "Write the chain rule as a formula, and derive $\\frac{dL}{dw}$ for $L = (wx - y)^2$ and $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$.",
+ "190t164ck93": "Write the gradient descent update rule, explain why the error in $L(w) = (w - 3)^2$ is multiplied by $(1 - 2\\eta)$ at every step, and describe what happens when $\\eta = 0.1, 0.75, 1.1$.",
+ "19xfd21ugdk": "Give two cases in which a point with zero gradient may not be a minimum, and explain how to check a hand-computed gradient with central differences and why $h$ must not be made too small."
+}

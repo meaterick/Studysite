@@ -1,0 +1,16 @@
+{
+ "1rqyg7svdrb": "Collections and functions",
+ "z1eaiwy97w": "Lists, tuples, dictionaries and sets, indexing and slicing, functions, references and copies, comprehensions and iterators",
+ "kll4jalw2k": "You will write functions that take a list of student records (name, subject, score) and build the average for each subject, the top-scoring student in each subject, and a name → score lookup table. The functions return new results without changing the original records, and you will also write functions that split data into a front and a back part or hand it out in batches of a fixed size, one after another. The structure of these functions carries over to the way tabular data is handled in [[lesson:dataframes]] and to the data loader in [[lesson:pytorch]].",
+ "10sz8vspnj7": "Compare the properties of lists, tuples, dictionaries and sets, choose the data structure that fits a problem, and add, look up, delete and iterate over items.",
+ "1gjhrf926fg": "Retrieve elements and ranges with indexing and slicing to split data and cut out contiguous segments.",
+ "r79pphsz1p": "Define functions with parameters, default values and return values, and apply the scoping rules for variables and the technique of passing a function as an argument.",
+ "nibom1awux": "Explain that assignment and argument passing share objects, and protect original data by distinguishing shallow copies from deep copies.",
+ "fejwmxjruw": "Write transformations and filters with comprehensions, and explain how iterators and generators behave.",
+ "5b1pegmwdc": "Make a table that compares lists, tuples, dictionaries and sets by order, duplicates and mutability, and give one use for each.",
+ "2ghvfvhg515": "Write code that splits data with `data[:k]` and `data[k:]`, and explain why the rule that the end index is excluded is convenient for this split.",
+ "1gu8hplcg2i": "Define a function that uses a parameter with a default value and a keyword argument, and explain what happens when you assign to a global variable inside a function.",
+ "23bbxrmm794": "Using a dictionary `a` that contains lists, explain the differences between `b = a`, `b = a.copy()` and `b = copy.deepcopy(a)`.",
+ "y7r0yyvcgm": "Think about the outer object and the inner objects separately.",
+ "kiecm0xtzi": "Build a label name → number dictionary with a comprehension, and explain what happens if you iterate over the result of `zip` twice."
+}

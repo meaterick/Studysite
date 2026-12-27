@@ -1,0 +1,15 @@
+{
+ "synajik5cc": "Files, errors and modules",
+ "lb87nrgw2j": "Text, CSV and JSON file input and output, error messages and exception handling, modules, packages and virtual environments",
+ "1dpob9a67p1": "You write a script that reads a CSV file of survey responses, skips bad lines while recording how many were skipped, and then saves summary statistics for each question to a JSON file. You split frequently used functions into a module file and record the dependencies so that the script can also run on another computer with the same package versions. All later code that handles data files ([[lesson:dataframes]], [[lesson:data-cleaning]]) follows this workflow.",
+ "fq92wdiy4u": "Read and write text files with `with` and `open`, and save and reload tabular and nested data with the csv and json modules.",
+ "28tlpmlb1bn": "Read the type and location of an exception from a traceback, handle only the exceptions you expect with try/except, and raise an exception for invalid input.",
+ "libtulx1i8": "Narrow down the cause of a bug with a minimal reproduction and by checking intermediate values.",
+ "143xdpuflsm": "Explain the import rules and the module search order, and isolate, record and reinstall dependencies with a virtual environment and requirements.txt.",
+ "28r0ep0uwel": "Describe the differences between the file open modes `r`, `w` and `a`, and explain why files are opened with `with`.",
+ "y799mjx14n": "Explain what changes (data types, keys, tuples) when you save the same data to CSV and to JSON and then read each one back.",
+ "c0fpfcd43m": "Describe the order in which you read a traceback, and give an example where the line that raised the error differs from the place where the cause originated.",
+ "1m81flokceg": "Explain why you should not catch every exception with `except:`, and where you use `assert` and where you use `raise`.",
+ "1rsx2hx7ygb": "List, in order, the commands from creating a virtual environment and installing packages to letting someone else build the same environment.",
+ "a2rhj8pbex": "Create, activate, install, record, reinstall"
+}

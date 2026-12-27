@@ -1,0 +1,14 @@
+{
+ "9bcyfk1cic": "Probabilidad",
+ "gjnpuxvbg6": "Sucesos e independencia, probabilidad condicional y teorema de Bayes, variables aleatorias, distribuciones normal y binomial",
+ "21pgl103xqi": "Con la probabilidad condicional y el teorema de Bayes, calculas por qué una persona que da positivo en una prueba con 1% de prevalencia, 99% de sensibilidad y 5% de falsos positivos tiene apenas un 16.7% de probabilidad de estar realmente enferma, y lo compruebas de nuevo contando personas sobre un total de 10,000. Con la distribución binomial, calculas cuántas de 10 preguntas acertará un modelo con exactitud 0.8 y usas la desviación estándar para mostrar cuánto oscila una evaluación con pocas preguntas.",
+ "tzsy2ka6le": "Definir la probabilidad mediante el espacio muestral y los sucesos, calcular probabilidades con la regla de la suma, el complemento y la regla del producto, y distinguir entre sucesos mutuamente excluyentes e independientes.",
+ "1begaktv8hf": "Aplicar la probabilidad condicional y la ley de la probabilidad total, actualizar la probabilidad a priori a la probabilidad a posteriori con el teorema de Bayes y explicar el efecto de la tasa base.",
+ "1y0k842atqd": "Distinguir la función de masa de probabilidad, la función de densidad de probabilidad y la función de distribución acumulada, calcular la esperanza y la varianza, y aplicar la linealidad de la esperanza y la propiedad de la varianza de una suma.",
+ "89xj1mjsdj": "Escribir la media y la varianza de las distribuciones de Bernoulli, binomial, uniforme y normal, y calcular probabilidades con la distribución binomial y la normal estándar.",
+ "2byk8v463xd": "Escribe la regla de la suma y la regla del producto para sucesos independientes, y explica por qué los sucesos mutuamente excluyentes no son independientes. Calcula la probabilidad de obtener al menos un 6 al lanzar un dado 4 veces.",
+ "1lpknp92cv9": "Escribe la definición de probabilidad condicional y el teorema de Bayes, y explica qué son la probabilidad a priori, la verosimilitud y la probabilidad a posteriori.",
+ "b61h7du96f": "En una prueba con 1% de prevalencia, 99% de sensibilidad y 5% de falsos positivos, calcula $P(\\text{enfermo} \\mid \\text{positivo})$ contando personas sobre un total de 10,000 y explica por qué el valor es bajo.",
+ "11qn52frxyv": "Escribe las definiciones de esperanza y varianza, y halla la esperanza y la varianza de un dado y de la suma de dos dados. Escribe también la condición bajo la cual se cumple la fórmula de la varianza de una suma.",
+ "22z5qjngwz9": "Escribe la función de masa de probabilidad, la media y la varianza de la distribución binomial, y escribe la regla 68-95-99.7 de la distribución normal y la definición de la puntuación z. Explica también la diferencia entre $\\mathcal{N}(\\mu, \\sigma^2)$ y el argumento `scale` de NumPy."
+}

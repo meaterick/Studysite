@@ -1,0 +1,14 @@
+{
+ "lr5i21bwv": "Functions and sequences",
+ "1ebhq2jhn9r": "Functions and composition; linear, quadratic, exponential and logarithmic functions; sigma notation and sequences",
+ "mk5lfildrd": "You treat the mean squared error $L(w) = \\frac{1}{n}\\sum_{i=1}^{n}(w x_i - y_i)^2$ obtained when fitting the model $\\hat y = wx$ to the data $(1, 2), (2, 4), (3, 7)$ as a single function, draw its graph, and find the location of the minimum with the vertex formula. You compute the sigmoid, which deals with probabilities, and sums of log probabilities without overflow or underflow. Every model and loss from here on is written as a composition of these functions.",
+ "xef4ncsvx6": "Distinguish the domain and range of a function, compute composite functions, and express a multilayer model as a composition.",
+ "1gri10auk2t": "Explain the properties of linear, quadratic, exponential and logarithmic functions, and find the minimum of the mean squared error using the vertex of a quadratic function.",
+ "iuoban4s3g": "Use the properties of logarithms to turn a product of probabilities into a sum of log probabilities, and avoid overflow in exponential calculations.",
+ "1aw7idi9int": "Apply $\\Sigma$ notation and the properties of sums, compute the sums of arithmetic and geometric sequences, and translate $\\Sigma$ expressions into code.",
+ "4ipuw9v9x6": "Write what $(g \\circ f)(x)$ means, give an example where changing the order changes the result, and state the domain of $\\ln(x - 1)$.",
+ "1uefi4mpv53": "Write the vertex formula of the quadratic function $y = ax^2 + bx + c$, and explain why the mean squared error is a quadratic function of a single parameter.",
+ "7t331rqwe7": "Write two properties of logarithms, and explain why a sum of log probabilities is computed instead of a product of probabilities.",
+ "23ndqiyd5ai": "Write the mean, variance, mean squared error and dot product as $\\Sigma$ expressions, and translate each into one line of code.",
+ "1n0zd4pmmvv": "Write the sum formula for a geometric sequence, and calculate the value that the total of the learning rates never exceeds when the learning rate is multiplied by 0.9 each time."
+}

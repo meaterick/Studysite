@@ -1,0 +1,14 @@
+{
+ "2gigktfvjvv": "Descriptive statistics and samples",
+ "1x37gl6l3yl": "Samples and sampling bias, summary statistics, covariance, correlation, and causation",
+ "ydwgze85xf": "Suppose you survey incomes in a region and people with higher incomes are more likely to respond. You will use sampling bias to explain why the estimated average income is then too high no matter how many respondents you collect. You will confirm by calculation that when one large value enters a set of salary data, the mean and standard deviation change a great deal while the median and interquartile range hardly change. Then you will find the correlation coefficient between study time and scores and set criteria for judging whether that correlation is causal.",
+ "260k3lu0pr5": "Distinguish population from sample and parameter from statistic, draw samples by simple random sampling and stratified sampling, and explain the types of sampling bias and their effects.",
+ "5alis66mys": "Calculate the mean, median, quantiles, interquartile range, variance, and standard deviation, and choose summary statistics suited to outliers and skewed distributions.",
+ "1f086laq9y0": "Explain why the sample variance divides by $n - 1$ and how the defaults of NumPy and pandas differ.",
+ "1vbbt3z0gdj": "Calculate covariance and the correlation coefficient, and explain the limits of the correlation coefficient and why correlation differs from causation.",
+ "1g5a21qcgxq": "Define population, sample, parameter, and statistic, and explain with an example a case where stratified sampling is better than simple random sampling.",
+ "19y2ifz56hd": "Give one example each of selection bias, survivorship bias, and nonresponse bias, and explain why enlarging the sample does not reduce bias.",
+ "2b3n4c46e1y": "State which error the mean and the median each minimize, and explain which measure of center and which measure of spread you should report together when there are outliers.",
+ "ipn33wgb03": "State the interquartile range and the 1.5 IQR outlier rule, and explain why the sample variance divides by $n - 1$.",
+ "lr03hwze80": "Write the formula for the Pearson correlation coefficient and interpret it as the cosine similarity of centered vectors. Give an example of a strong relationship with $r = 0$ and three reasons why correlation is not causation."
+}

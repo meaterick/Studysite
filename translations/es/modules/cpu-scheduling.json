@@ -1,0 +1,16 @@
+{
+ "3gp4o0zp23": "Planificación de la CPU",
+ "1k4fhbw2kd3": "Aprende cómo decidir qué tarea ejecuta la CPU, y durante cuánto tiempo, cuando hay varias tareas esperando, y calcula y compara cuánto espera cada tarea y cuánto tarda en terminar.",
+ "1i94myubbqx": "A un servidor llegaron al mismo tiempo una tarea de informe que tarda 24 segundos en ejecutarse y dos solicitudes de 3 segundos cada una. Al procesarlas en orden, empezando por el informe, las tres tareas esperaron en promedio 17 segundos para ejecutarse. Cuando se cambió para atender siempre primero las solicitudes urgentes, la tarea del informe no se ejecutó ni una sola vez mientras seguían llegando solicitudes.",
+ "21ex3it6w8d": "En este módulo escribes en tablas el orden de ejecución de las tareas y calculas los tiempos promedio. Al comparar los resultados, eliges un método que responda rápido a las solicitudes cortas y que también termine las tareas largas.",
+ "jhiudhgrmv": "Calcula el tiempo de retorno (desde la llegada hasta la finalización), el tiempo de espera (la suma del tiempo esperado para ejecutarse) y el tiempo de respuesta (desde la llegada hasta la primera ejecución). Usa estos valores para comparar FCFS (en orden de llegada), SJF (primero la tarea de menor tiempo de ejecución) y SRTF (primero la tarea de menor tiempo restante).",
+ "7fha02zu4x": "En round robin (un método que ejecuta las tareas por turnos), calcula cómo cambian el tiempo de respuesta y el número de cambios de contexto según el quantum (el tiempo máximo que una tarea se ejecuta de una vez) y elige un quantum adecuado.",
+ "82xb85beey": "En la planificación por prioridades, encuentra las condiciones que provocan inanición (un estado en el que una tarea de baja prioridad nunca consigue ejecutarse) y resuélvela con envejecimiento (un método que sube la prioridad de las tareas que llevan mucho tiempo esperando).",
+ "xgb381xebs": "Siguiendo las cinco reglas de MLFQ (un método que gestiona las tareas con varias colas de distinta prioridad), determina a qué cola pasa cada tarea y explica el problema que resuelve cada regla. En Linux, calcula la proporción de tiempo de CPU que recibe cada tarea según su valor nice (un número que determina cuánto tiempo de CPU recibe una tarea).",
+ "1lk0s2v6zy8": "Implementaste simuladores que calculan el orden de ejecución de las tareas, uno para SRTF, otro para round robin con un tiempo de llegada distinto para cada tarea y otro para MLFQ. Superaste todas las pruebas automáticas de los ejercicios.",
+ "x922a3ujfz": "Usando el tiempo de llegada, el instante de la primera ejecución, el instante de finalización y el tiempo de ejecución de una tarea, escribe las fórmulas del tiempo de retorno, el tiempo de espera y el tiempo de respuesta.",
+ "qi4ihnylo7": "Tres tareas con tiempos de ejecución de 24, 3 y 3 segundos llegaron todas en el instante 0. FCFS las ejecuta en el orden en que están escritas aquí. Calcula el tiempo de espera promedio con FCFS y con SJF.",
+ "c7dqmby530": "Escribe una cosa que mejora y una que empeora al acortar el quantum en round robin.",
+ "1jy6l40mexr": "Escribe qué es la inanición en la planificación por prioridades y explica por qué no se produce inanición cuando se aplica el envejecimiento.",
+ "1ak8c98ysjs": "Escribe en orden las cinco reglas de MLFQ y, para cada regla, un problema que resuelve."
+}
