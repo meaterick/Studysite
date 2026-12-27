@@ -43,7 +43,7 @@ export function Waveforms({
   const x = (i: number) => left + i * slot;
 
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-x">
       <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label} className="mx-auto block w-full" style={{ minWidth: minWidth ?? Math.min(300, width * 0.8), maxWidth: width * 1.4 }}>
         {ticks.map((t) => <text key={t.at} x={x(t.at)} y={12} textAnchor="middle" fontSize="10" fontFamily={mono} fill={inkMuted}>{t.text}</text>)}
         {bands.map((b, i) => {
@@ -66,9 +66,9 @@ export function Waveforms({
                   <rect
                     key={i}
                     x={x(i)}
-                    y={high - 5}
+                    y={high - 8}
                     width={slot}
-                    height={low - high + 10}
+                    height={rowHeight}
                     fill="transparent"
                     role="button"
                     tabIndex={0}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { mono } from "./chart";
-import { Measurements, PresetButtons, Slider, rowClass, thClass } from "./controls";
+import { Measurements, PresetButtons, rowClass, Slider, thClass, TOUCH } from "./controls";
 import { InputToggles, Panel } from "./LogicCircuitExperiments";
 import { GateShape, wireColor } from "./LogicCircuitView";
 import { unsignedValue, type Bit } from "./logicSimulations";
@@ -88,12 +88,12 @@ export function SrLatchExperiment() {
       controls={<PresetButtons label="입력" options={Object.keys(SR_INPUTS) as SrInput[]} value={input} onChange={apply} />}
       note="표의 아래쪽이 가장 최근의 입력이다. 같은 입력 S=0, R=0에서도 바로 전에 무엇을 저장했는지에 따라 Q가 다르다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 335 168" role="img" aria-label={`S ${s}, R ${r}, Q ${state.q ?? "정해지지 않음"}`} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 430 }}>
           <SrLatchGraphic s={s} r={r} state={state} />
         </svg>
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">입력 기록</caption>
           <thead><tr className={rowClass}>{["S", "R", "Q", "Q̅", "동작"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -216,7 +216,7 @@ export function FlipFlopTypesExperiment() {
   return (
     <Panel title="플립플롭의 종류와 출력" controls={<PresetButtons label="종류" options={["D", "T", "JK"] as const} value={type} onChange={setType} formatLabel={(t) => `${t} 플립플롭`} />} note="입력의 파형을 누르면 그 클록 주기의 값이 바뀐다. 점선은 상승 에지이고, Q는 상승 에지에서만 바뀐다. Q는 0에서 시작한다.">
       <Waveforms label={`${type} 플립플롭의 파형`} slot={14} left={46} rows={rows} guides={risingEdges(CYCLES)} ticks={risingEdges(CYCLES).map((at, i) => ({ at, text: String(i + 1) }))} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">상승 에지마다의 동작</caption>
           <thead><tr className={rowClass}>{["에지", ...names, "이전 Q", "동작", "다음 Q"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -309,11 +309,11 @@ export function ShiftRegisterExperiment() {
                 const next = shiftStep(current.bits, mode, serial, parallel);
                 setLog([...log.slice(-7), { ...next, action: moving ? `${mode} (SI = ${serial})` : mode }]);
               }}
-              className="rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)]"
+              className={`rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] ${TOUCH}`}
             >
               클록 1번
             </button>
-            <button type="button" onClick={() => setLog([start])} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">처음부터</button>
+            <button type="button" onClick={() => setLog([start])} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline ${TOUCH}`}>처음부터</button>
           </div>
         </>
       }
@@ -322,12 +322,12 @@ export function ShiftRegisterExperiment() {
       <div className="flex justify-center gap-2" aria-hidden="true">
         {current.bits.map((v, i) => (
           <div key={i} className="text-center">
-            <p className="font-mono text-[11px] text-ink-muted">Q{3 - i}</p>
+            <p className="font-mono text-2xs text-ink-muted">Q{3 - i}</p>
             <p className="mt-1 flex h-11 w-11 items-center justify-center rounded-lg border-2 font-mono text-lg font-bold" style={v ? { background: colors.orange, borderColor: colors.orange, color: "#fff" } : { borderColor: "var(--border-strong)", color: "var(--text-primary)" }}>{v}</p>
           </div>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums" aria-live="polite">
           <caption className="sr-only">클록마다의 상태</caption>
           <thead><tr className={rowClass}>{["동작", "Q3 Q2 Q1 Q0", "십진수", "나간 비트"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -410,7 +410,7 @@ export function SetupTimingExperiment() {
       }
       note={`플립플롭의 클록-출력 지연은 ${FLOP_TIMING.clockToQ} ns, 설정 시간은 ${FLOP_TIMING.setup} ns, 유지 시간은 ${FLOP_TIMING.hold} ns로 정했다. 첫째 점선은 값을 내보내는 상승 에지, 둘째 점선은 다음 상승 에지다.`}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 345 176" role="img" aria-label="클록 주기 안에서 신호가 도착하는 시각" className="mx-auto block w-full" style={{ minWidth: 300, maxWidth: 560 }}>
           <path d={`M10,40 H${x(0)} V16 H${x(period / 2)} V40 H${x(period)} V16 H${Math.min(338, x(period * 1.5))}`} fill="none" stroke={inkSecondary} strokeWidth={2.2} />
           <text x={8} y={12} fontSize="10.5" fontWeight="700" fill={inkSecondary}>CLK</text>

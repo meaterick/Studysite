@@ -157,16 +157,13 @@ export default function PredictItem({
   return (
     <div
       id={`predict-item-${itemKey}`}
-      className={`scroll-mt-24 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
-        solved
-          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
-          : "border-[var(--border-hairline)]"
-      }`}
+      className="task-card scroll-mt-24"
+      data-done={solved}
     >
       <div className="mb-3.5 flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-medium text-ink-muted">{label}</span>
+            <span className="font-mono text-2xs font-medium text-ink-muted">{label}</span>
             {solved && (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-good)]">
                 <Icon name="check" size={13} strokeWidth={2.2} />
@@ -174,13 +171,13 @@ export default function PredictItem({
               </span>
             )}
           </div>
-          <div className="mt-1 text-[15px] font-medium leading-relaxed text-ink">{question}</div>
+          <div className="mt-1 text-base font-medium leading-relaxed text-ink sm:text-[15px]">{question}</div>
         </div>
         {state?.correct && !retrying && (
           <button
             type="button"
             onClick={startRetry}
-            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="btn-text -my-1 max-sm:-mr-2"
           >
             다시 풀기
           </button>
@@ -192,7 +189,7 @@ export default function PredictItem({
               setRetrying(false);
               setRetryFeedback("idle");
             }}
-            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="btn-text -my-1 max-sm:-mr-2"
           >
             정답 보기
           </button>
@@ -213,11 +210,14 @@ export default function PredictItem({
         maxLength={4000}
         spellCheck={false}
         placeholder="실행 결과를 예측해 적어 주세요"
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
         className="mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-card px-3.5 py-2.5 font-mono text-sm leading-relaxed text-ink placeholder:text-ink-muted"
       />
       {!solved && (
         <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" onClick={submit} disabled={!answer.trim() || pending} className="btn btn-primary btn-sm">
+          <button type="button" onClick={submit} disabled={!answer.trim() || pending} className="btn btn-primary btn-sm max-sm:min-h-12 max-sm:flex-1 max-sm:text-base">
             {pending ? "확인 중…" : retrying ? "다시 확인" : revealed ? "다시 제출" : "정답 확인"}
           </button>
           {!revealed && !retrying && (
@@ -225,7 +225,7 @@ export default function PredictItem({
               type="button"
               onClick={giveUp}
               disabled={pending}
-              className="text-xs font-medium text-ink-muted transition hover:text-ink"
+              className="text-xs font-medium text-ink-muted transition hover:text-ink pointer-coarse:min-h-11 pointer-coarse:px-3 pointer-coarse:text-sm"
             >
               정답 보기
             </button>
@@ -252,19 +252,19 @@ export default function PredictItem({
       {revealed && (
         <div className="mt-4 space-y-3">
           <div>
-            <p className="mb-1 text-[11px] font-semibold text-ink-muted">실제 출력</p>
+            <p className="mb-1 text-2xs font-semibold text-ink-muted">실제 출력</p>
             <pre className="overflow-x-auto rounded-xl bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[13px] text-ink">{expected}</pre>
           </div>
           {explanation && (
-            <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-secondary">
-              <p className="mb-1 text-[11px] font-semibold text-ink-muted">해설</p>
+            <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm leading-relaxed text-ink-secondary sm:text-[13.5px]">
+              <p className="mb-1 text-2xs font-semibold text-ink-muted">해설</p>
               {explanation}
             </div>
           )}
-          <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+          <div className="bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
-              <span className="font-mono text-[11px] text-ink-muted">직접 실행해 확인</span>
-              <button type="button" onClick={() => void runCode()} disabled={running} className="btn btn-secondary btn-sm min-h-7 px-3 text-xs">
+              <span className="font-mono text-2xs text-ink-muted">직접 실행해 확인</span>
+              <button type="button" onClick={() => void runCode()} disabled={running} className="btn btn-secondary btn-code">
                 <Icon name="play" size={11} />
                 {running ? "실행 중…" : "실행"}
               </button>

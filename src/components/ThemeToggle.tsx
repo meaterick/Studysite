@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Icon from "./Icon";
 
 type Theme = "light" | "dark" | null;
@@ -34,8 +34,19 @@ function setTheme(theme: "light" | "dark") {
   listeners.forEach((l) => l());
 }
 
+// 브라우저 주소창 색(layout.tsx의 viewport와 같은 값)
+const PAGE_COLOR = { light: "#fbfcfe", dark: "#08090c" };
+
 export default function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  // 기기 설정과 다른 화면 모드를 골랐을 때 주소창만 다른 색으로 남지 않게 한다.
+  useEffect(() => {
+    if (!theme) return;
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = PAGE_COLOR[theme];
+    });
+  }, [theme]);
 
   const toggle = () => {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import DiagramFrame, { NARROW, card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { mono } from "./chart";
-import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, StepButtons, rowClass, thClass } from "./controls";
+import { CodeLines, ControlRow, ExperimentPanel, Measurements, PresetButtons, rowClass, Slider, StepButtons, thClass, TOUCH } from "./controls";
 import {
   ARITHMETIC_BASE,
   BUILD_CASES,
@@ -226,7 +226,7 @@ export function StringBufferExperiment() {
       <ol className="flex flex-wrap gap-1.5" aria-label="배열의 원소와 그 뒤의 메모리">
         {copy.cells.map((cell, i) => (
           <li key={i} className="w-11 text-center">
-            <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
+            <p className="font-mono text-[10.5px] max-md:text-2xs text-ink-muted">{i}</p>
             <p
               className="flex h-10 items-center justify-center rounded border-[1.5px] font-mono text-sm font-semibold"
               style={{
@@ -238,7 +238,7 @@ export function StringBufferExperiment() {
             >
               {cell.shown === " " ? "␣" : cell.shown}
             </p>
-            <p className="mt-0.5 font-mono text-[10.5px] text-ink-muted">{cell.byte ?? "-"}</p>
+            <p className="mt-0.5 font-mono text-[10.5px] max-md:text-2xs text-ink-muted">{cell.byte ?? "-"}</p>
           </li>
         ))}
       </ol>
@@ -287,7 +287,7 @@ export function PointerBoxesExperiment() {
               {POINTER_STATEMENTS.map((s) => (
                 <button key={s} type="button" disabled={state.crashed} onClick={() => setLog([...log, s])} className={`${actionClass} font-mono`}>{s}</button>
               ))}
-              <button type="button" onClick={() => setLog([])} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">처음부터</button>
+              <button type="button" onClick={() => setLog([])} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline ${TOUCH}`}>처음부터</button>
             </div>
           </div>
           <CodeLines lines={["int a = 5, b = 9;", "int *p = NULL;", ...log]} active={log.length + 1} label="지금까지 실행한 코드" />
@@ -479,7 +479,7 @@ export function ArrayGrowthExperiment() {
 
   return (
     <ExperimentPanel title="배열을 늘리는 방법과 옮긴 값의 수" controls={<Slider label="넣은 값의 수" min={10} max={1000} step={10} value={n} onChange={setN} format={(v) => `${fmt(v)}개`} />}>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-right text-sm tabular-nums">
           <caption className="sr-only">배열을 늘리는 방법마다 할당한 횟수와 옮긴 값의 수</caption>
           <thead>
@@ -704,9 +704,9 @@ export function BinarySearchExperiment() {
           const mid = i === now.mid;
           return (
             <li key={v} className="text-center">
-              <p className="font-mono text-[10.5px] text-ink-muted">{i}</p>
+              <p className="font-mono text-[10.5px] max-md:text-2xs text-ink-muted">{i}</p>
               <p
-                className="flex h-9 items-center justify-center rounded border font-mono text-[11px] font-semibold sm:text-[13px]"
+                className="flex h-9 items-center justify-center rounded border font-mono text-2xs font-semibold sm:text-[13px]"
                 style={mid ? { background: colors.orange, borderColor: colors.orange, color: "#ffffff" } : inside ? { background: card2Bg, borderColor: colors.blue, color: ink } : { borderColor: gridline, color: inkMuted, opacity: 0.6 }}
               >
                 {v}

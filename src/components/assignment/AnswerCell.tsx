@@ -40,7 +40,7 @@ export default function AnswerCell({
   }, [cell.source, mode]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+    <div className="bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-2 pr-3">
         <div className="flex items-center gap-1 text-xs font-medium" role="tablist" aria-label="답안 보기 방식">
           {(["write", "preview"] as const).map((m) => (
@@ -50,7 +50,7 @@ export default function AnswerCell({
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`rounded-full px-3 py-1 transition ${mode === m ? "bg-[var(--surface-card-2)] text-ink" : "text-ink-muted hover:text-ink"}`}
+              className={`rounded-full px-3 py-1 transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 ${mode === m ? "bg-[var(--surface-card-2)] text-ink" : "text-ink-muted hover:text-ink"}`}
             >
               {m === "write" ? "작성" : "미리보기"}
             </button>
@@ -63,7 +63,7 @@ export default function AnswerCell({
             {enough ? " ✓" : ""}
           </span>
           {onDelete && (
-            <button type="button" onClick={onDelete} className="rounded-full px-2 py-1 font-medium text-ink-muted transition hover:text-[var(--status-critical)]">
+            <button type="button" onClick={onDelete} className="rounded-full px-2 py-1 font-medium text-ink-muted transition hover:text-[var(--status-critical)] pointer-coarse:min-h-10 pointer-coarse:px-3">
               삭제
             </button>
           )}

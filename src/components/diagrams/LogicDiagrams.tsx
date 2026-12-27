@@ -83,9 +83,9 @@ function MapFigure({ title, names, ones, dontCares, caption }: { title: string; 
   const n = names.length as 3 | 4;
   const terms = minimalCover(n, ones, dontCares);
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+    <figure className="not-prose bleed my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <div className="border-b border-[var(--border-hairline)] px-4 py-2.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">그림 · Diagram</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted max-sm:hidden">그림 · Diagram</p>
         <h4 className="text-sm font-semibold text-ink">{title}</h4>
       </div>
       <div className="space-y-3 p-4">

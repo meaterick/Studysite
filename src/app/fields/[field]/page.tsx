@@ -100,12 +100,12 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-4xl px-4 py-8 max-sm:py-3 sm:px-6 sm:py-12">
       {/* 상단 최소 탐색 줄 */}
-      <div className="mb-7 flex items-center justify-between gap-3">
+      <div className="mb-7 flex items-center justify-between gap-3 max-sm:mb-3">
         <Link
           href="/fields"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink pointer-coarse:min-h-10 pointer-coarse:pr-3 pointer-coarse:text-sm"
         >
           <Icon name="arrowLeft" size={14} />
           학습 분야
@@ -135,11 +135,11 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
           {field.description}
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 max-sm:flex-col max-sm:items-stretch">
           {nextLesson && (
             <Link
               href={href(learnHref(field.slug, nextLesson.module, nextLesson.id))}
-              className="btn btn-primary"
+              className="btn btn-primary max-sm:h-12"
             >
               {startedAny ? "이어서 학습하기" : "첫 레슨 시작하기"}
               <Icon name="arrowRight" size={15} />
@@ -148,7 +148,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
 
           {user ? (
             <div className="flex items-center gap-2.5 text-xs tabular-nums">
-              <span className="meter block w-28 sm:w-36" aria-hidden="true">
+              <span className="meter block w-28 max-sm:flex-1 sm:w-36" aria-hidden="true">
                 <span style={{ width: `${pct}%`, background: pct === 100 ? "var(--status-good)" : field.color }} />
               </span>
               <span className="font-mono font-semibold text-ink">{pct}%</span>
@@ -157,7 +157,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
               </span>
             </div>
           ) : (
-            <span className="text-xs text-ink-muted">로그인 후 레슨과 실습이 열립니다</span>
+            <span className="text-xs text-ink-muted max-sm:text-center">로그인 후 레슨과 실습이 열립니다</span>
           )}
         </div>
 
@@ -168,7 +168,7 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
               <Link
                 key={pre.slug}
                 href={fieldHref(pre.slug)}
-                className="inline-flex items-center gap-1 font-medium text-ink-secondary underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-ink hover:decoration-current"
+                className="inline-flex items-center gap-1 font-medium text-ink-secondary underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-ink hover:decoration-current pointer-coarse:min-h-10 pointer-coarse:px-1"
               >
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: pre.color }} />
                 {pre.title}
@@ -200,12 +200,12 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
         <p id="other-fields" className="mb-3 text-xs font-medium text-ink-muted">
           다른 학습 분야
         </p>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] pointer-coarse:gap-y-0 sm:grid-cols-4">
           {FIELDS.filter((other) => other.slug !== field.slug).map((other) => (
             <li key={other.slug} className="min-w-0">
               <Link
                 href={fieldHref(other.slug)}
-                className="inline-flex max-w-full items-center gap-1.5 text-ink-secondary transition hover:text-ink"
+                className="inline-flex max-w-full items-center gap-1.5 text-ink-secondary transition hover:text-ink pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:text-sm"
               >
                 <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: other.color }} />
                 <span className="truncate">{other.title}</span>

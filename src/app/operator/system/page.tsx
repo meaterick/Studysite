@@ -66,7 +66,7 @@ export default async function OperatorSystemPage() {
   const lowDisk = disk ? disk.free < 2 * 1024 ** 3 : false;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="시스템" description="데이터 저장소와 서버 상태를 확인합니다." actions={<Link href="/operator/security" className="btn btn-secondary btn-sm">보안 기록</Link>} />
 
       {(lowDisk || errors24h > 0) && (
@@ -107,7 +107,7 @@ export default async function OperatorSystemPage() {
           <p className="text-sm text-ink-muted">기록된 오류가 없습니다.</p>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)]">
-            <table className="data-table">
+            <table className="data-table stack-table">
               <thead>
                 <tr>
                   {["시각", "요청", "내용"].map((h) => (
@@ -119,10 +119,10 @@ export default async function OperatorSystemPage() {
                 {errors.map((e) => (
                   <tr key={e.id}>
                     <td className="whitespace-nowrap text-xs tabular-nums text-ink-muted">{formatDateTime(e.at)}</td>
-                    <td className="whitespace-nowrap font-mono text-xs text-ink-secondary">
+                    <td data-row="" className="whitespace-nowrap font-mono text-xs text-ink-secondary max-sm:break-all">
                       {e.method} {e.path}
                     </td>
-                    <td className="min-w-[16rem] text-xs text-ink-body">
+                    <td data-row="" className="min-w-[16rem] text-xs text-ink-body max-sm:break-words">
                       {e.message}
                       {e.digest && <span className="ml-2 font-mono text-ink-muted">#{e.digest}</span>}
                     </td>

@@ -117,7 +117,7 @@ export function NumberConverterExperiment() {
       <div className="grid grid-cols-8 gap-1 text-center sm:gap-2">
         {bits.map((bit, i) => (
           <div key={i} className="min-w-0">
-            <div className="mb-1 font-mono text-[10.5px] tabular-nums text-ink-secondary sm:text-xs" style={weights[i] < 0 ? { color: colors.red, fontWeight: 700 } : undefined}>
+            <div className="mb-1 font-mono text-[10.5px] max-md:text-2xs tabular-nums text-ink-secondary sm:text-xs" style={weights[i] < 0 ? { color: colors.red, fontWeight: 700 } : undefined}>
               {signed(weights[i])}
             </div>
             <BitButton value={bit} label={`가중치 ${weights[i]} 자리, 현재 ${bit}`} onClick={() => setValue(value ^ (1 << (7 - i)))} />
@@ -174,7 +174,7 @@ export function AdditionOverflowExperiment() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-sm tabular-nums">
           <caption className="sr-only">자리별 계산</caption>
           <thead>
@@ -198,7 +198,7 @@ export function AdditionOverflowExperiment() {
         </table>
       </div>
       <Measurements values={[["캐리(가장 높은 자리에서 나감)", String(r.carry)], ["오버플로", String(r.overflow)]]} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">해석 방법별 결과</caption>
           <thead>

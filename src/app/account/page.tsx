@@ -30,7 +30,7 @@ export default async function AccountPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="내 계정" />
 
       <div className="flex items-center gap-4">

@@ -75,7 +75,7 @@ export default function RulesView({ mode, source, query, page, historyIp, histor
               </div>
             </div>
             <p className="break-words text-xs text-ink-secondary">{r.reason}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-3 text-[11px] sm:grid-cols-4">
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-2xs sm:grid-cols-4">
               <div><dt className="text-ink-muted">만료까지</dt><dd className="mt-0.5 font-semibold text-ink">{remaining(r.expires_at, now)}</dd></div>
               <div><dt className="text-ink-muted">설정 시각</dt><dd className="mt-0.5 text-ink-secondary">{formatDateTime(r.created_at)}</dd></div>
               <div><dt className="text-ink-muted">거절한 요청 · 24시간</dt><dd className="mt-0.5 font-semibold tabular-nums text-ink">{(activity[r.ip]?.count ?? 0).toLocaleString()}회</dd></div>

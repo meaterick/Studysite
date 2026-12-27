@@ -20,7 +20,8 @@ export default function InteractiveBiasVariance() {
   const xMax = 10;
   const yMax = 10;
   const px = (v: number) => padL + (v / xMax) * (width - padL - padR);
-  const py = (v: number) => height - padB - (Math.min(v, yMax) / yMax) * (height - padB - padT);
+  // Math.exp의 마지막 자리는 서버와 브라우저가 다를 수 있어 반올림한다.
+  const py = (v: number) => Math.round((height - padB - (Math.min(v, yMax) / yMax) * (height - padB - padT)) * 100) / 100;
 
   const mkPath = (f: (v: number) => number) => {
     const pts: string[] = [];
@@ -46,13 +47,14 @@ export default function InteractiveBiasVariance() {
       title="편향-분산 트레이드오프"
       viewBox={`0 0 ${width} ${height}`}
       interactive
+      phoneText={1.2}
       caption={`슬라이더로 모델 복잡도를 움직여 보십시오. 복잡도 ${x.toFixed(1)}에서 편향²=${bias2(x).toFixed(2)}, 분산=${variance(x).toFixed(2)}, 총 오차=${total(x).toFixed(2)}로, 지금은 "${zone}" 구간이다.`}
       controls={<Slider label="모델 복잡도" value={x} min={0} max={10} step={0.1} onChange={setX} format={(v) => v.toFixed(1)} color={zoneColor} />}
     >
       <ArrowDefs />
       <line x1={padL} y1={height - padB} x2={width - padR} y2={height - padB} stroke={gridline} />
       <line x1={padL} y1={padT} x2={padL} y2={height - padB} stroke={gridline} />
-      <Label x={width / 2} y={height - 10} text="모델 복잡도 →" color={inkMuted} />
+      <Label x={width - padR} y={height - padB + 16} text="모델 복잡도 →" color={inkMuted} anchor="end" />
       <Label x={16} y={padT + 8} text="오차" color={inkMuted} anchor="start" />
       <path d={mkPath(bias2)} fill="none" stroke={colors.blue} strokeWidth={2} />
       <path d={mkPath(variance)} fill="none" stroke={colors.orange} strokeWidth={2} />

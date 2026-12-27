@@ -109,13 +109,13 @@ export default function FieldModulesView({
   };
 
   return (
-    <section aria-labelledby="modules-heading" className="mb-14">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="modules-heading" className="mb-14 max-sm:mb-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 max-sm:mb-3 max-sm:gap-y-2">
         <h2 id="modules-heading" className="text-[15px] font-semibold tracking-[-0.015em] text-ink">
           커리큘럼
         </h2>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-sm:w-full max-sm:justify-between">
           {filterOptions.length > 1 && (
             <div
               className="inline-flex items-center rounded-full bg-[var(--surface-card-2)] p-0.5"
@@ -128,7 +128,7 @@ export default function FieldModulesView({
                   type="button"
                   aria-pressed={filter === opt.id}
                   onClick={() => applyFilter(opt.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition pointer-coarse:min-h-10 pointer-coarse:px-4 pointer-coarse:text-[13px] ${
                     filter === opt.id
                       ? "bg-[var(--surface-card)] text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                       : "text-ink-muted hover:text-ink"
@@ -144,7 +144,7 @@ export default function FieldModulesView({
             <button
               type="button"
               onClick={toggleAll}
-              className="text-xs font-medium text-ink-muted transition hover:text-ink"
+              className="ml-auto text-xs font-medium text-ink-muted transition hover:text-ink pointer-coarse:min-h-10 pointer-coarse:pl-3 pointer-coarse:text-[13px]"
             >
               {allExpanded ? "모두 접기" : "모두 펼치기"}
             </button>
@@ -172,9 +172,9 @@ export default function FieldModulesView({
                 type="button"
                 onClick={() => toggleModule(mod.slug)}
                 aria-expanded={isOpen}
-                className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--surface-card-2)_45%,transparent)] sm:items-center sm:px-6 sm:py-5"
+                className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[color-mix(in_srgb,var(--surface-card-2)_45%,transparent)] max-sm:gap-2.5 max-sm:px-4 sm:items-center sm:px-6 sm:py-5"
               >
-                <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+                <div className="flex min-w-0 items-start gap-3.5 max-sm:gap-3 sm:items-center">
                   <span
                     className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-xs font-semibold sm:mt-0 ${
                       mod.allDone
@@ -190,7 +190,7 @@ export default function FieldModulesView({
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] font-medium text-ink-muted">{mod.code}</span>
+                      <span className="font-mono text-2xs font-medium text-ink-muted">{mod.code}</span>
                       <h3 className="text-[15.5px] font-semibold leading-snug tracking-[-0.02em] text-ink">
                         {mod.title}
                       </h3>
@@ -212,7 +212,7 @@ export default function FieldModulesView({
                           }}
                         />
                       </span>
-                      <span className="font-mono text-[11px] text-ink-muted">
+                      <span className="font-mono text-2xs text-ink-muted">
                         {mod.done}/{mod.total}
                       </span>
                     </div>
@@ -232,21 +232,21 @@ export default function FieldModulesView({
               {isOpen && (
                 <div className="border-t border-[var(--border-hairline)]">
                   {hasGuide && (
-                    <details className="group border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--surface-card-2)_28%,transparent)] px-5 py-2.5 sm:px-6">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-ink-muted transition hover:text-ink [&::-webkit-details-marker]:hidden">
+                    <details className="group border-b border-[var(--border-hairline)] bg-[color-mix(in_srgb,var(--surface-card-2)_28%,transparent)] px-5 py-2.5 max-sm:px-4 sm:px-6">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-ink-muted transition hover:text-ink pointer-coarse:-my-2.5 pointer-coarse:min-h-11 pointer-coarse:text-[13px] [&::-webkit-details-marker]:hidden">
                         <span>이 모듈의 목표와 완료 기준 보기</span>
                         <Icon name="chevronDown" size={13} className="shrink-0 transition group-open:rotate-180" />
                       </summary>
                       <div className="mt-3 space-y-3 pb-1 text-[13px] leading-relaxed text-ink-secondary">
                         {mod.anchorNode && (
                           <div>
-                            <p className="mb-1 text-[11px] font-semibold text-ink-muted">목표 문제</p>
+                            <p className="mb-1 text-2xs font-semibold text-ink-muted">목표 문제</p>
                             <div className="text-[13px] [&_.prose-week]:space-y-2 [&_p]:text-[13px] [&_p]:leading-relaxed">{mod.anchorNode}</div>
                           </div>
                         )}
                         {mod.objectiveNodes && mod.objectiveNodes.length > 0 && (
                           <div>
-                            <p className="mb-1 text-[11px] font-semibold text-ink-muted">학습 목표</p>
+                            <p className="mb-1 text-2xs font-semibold text-ink-muted">학습 목표</p>
                             <ul className="list-disc space-y-1 pl-4">
                               {mod.objectiveNodes.map((obj, idx) => (
                                 <li key={idx}>{obj}</li>
@@ -256,7 +256,7 @@ export default function FieldModulesView({
                         )}
                         {mod.checkpointNode && (
                           <div className="rounded-xl bg-[var(--surface-card)] px-3.5 py-2.5">
-                            <p className="mb-0.5 text-[11px] font-semibold text-ink-muted">완료 점검</p>
+                            <p className="mb-0.5 text-2xs font-semibold text-ink-muted">완료 점검</p>
                             <p>{mod.checkpointNode}</p>
                           </div>
                         )}
@@ -280,7 +280,7 @@ export default function FieldModulesView({
                           <li key={lesson.id}>
                             <Link
                               href={lesson.href}
-                              className={`group relative flex items-start justify-between gap-3 px-5 py-3.5 transition-colors sm:items-center sm:gap-4 sm:px-6 ${
+                              className={`group relative flex items-start justify-between gap-3 px-5 py-3.5 transition-colors max-sm:px-4 sm:items-center sm:gap-4 sm:px-6 ${
                                 isNext
                                   ? "bg-[color-mix(in_srgb,var(--accent)_4%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_7.5%,transparent)]"
                                   : "hover:bg-[color-mix(in_srgb,var(--surface-card-2)_50%,transparent)]"
@@ -296,7 +296,7 @@ export default function FieldModulesView({
 
                               <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
                                 <span
-                                  className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[11px] font-medium sm:mt-0 ${
+                                  className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-2xs font-medium sm:mt-0 ${
                                     lesson.allDone
                                       ? "bg-[color-mix(in_srgb,var(--status-good)_14%,transparent)] text-[var(--status-good)]"
                                       : isNext
@@ -309,27 +309,27 @@ export default function FieldModulesView({
                                 </span>
 
                                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                                  <span className="text-[14.5px] font-medium leading-snug tracking-[-0.015em] text-ink transition-colors group-hover:text-[var(--accent)]">
+                                  <span className="text-[14.5px] font-medium leading-snug tracking-[-0.015em] text-ink max-sm:text-[15px] transition-colors group-hover:text-[var(--accent)]">
                                     {lesson.title}
                                   </span>
                                   {isNext && (
-                                    <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] px-2 py-0.5 text-[10.5px] font-semibold text-ink">
+                                    <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] px-2 py-0.5 text-[10.5px] max-md:text-2xs font-semibold text-ink">
                                       다음
                                     </span>
                                   )}
                                   {lesson.tier !== "core" && (
-                                    <span className="shrink-0 text-[11px] text-ink-muted">
+                                    <span className="shrink-0 text-2xs text-ink-muted">
                                       {lesson.tierLabel}
                                     </span>
                                   )}
                                 </div>
                               </div>
 
-                              <div className="mt-0.5 flex shrink-0 items-center gap-2.5 text-xs tabular-nums text-ink-muted sm:mt-0 sm:gap-3">
-                                <span>{lesson.minutes}분</span>
+                              <div className="mt-0.5 flex shrink-0 items-center gap-2.5 text-xs tabular-nums text-ink-muted max-sm:gap-1.5 sm:mt-0 sm:gap-3">
+                                <span className={loggedIn ? "max-sm:hidden" : ""}>{lesson.minutes}분</span>
                                 {loggedIn && lesson.total > 0 && (
                                   <span
-                                    className={`min-w-[2.5rem] text-right font-mono text-[11px] ${
+                                    className={`min-w-[2.5rem] text-right font-mono text-2xs ${
                                       lesson.allDone ? "font-semibold text-[var(--status-good)]" : ""
                                     }`}
                                   >
@@ -352,7 +352,7 @@ export default function FieldModulesView({
                         <li>
                           <Link
                             href={mod.project.href}
-                            className="group flex items-start justify-between gap-3 bg-[color-mix(in_srgb,var(--surface-card-2)_35%,transparent)] px-5 py-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--surface-card-2)_75%,transparent)] sm:items-center sm:gap-4 sm:px-6"
+                            className="group flex items-start justify-between gap-3 bg-[color-mix(in_srgb,var(--surface-card-2)_35%,transparent)] px-5 py-3.5 transition-colors max-sm:px-4 hover:bg-[color-mix(in_srgb,var(--surface-card-2)_75%,transparent)] sm:items-center sm:gap-4 sm:px-6"
                           >
                             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
                               <span
@@ -372,7 +372,7 @@ export default function FieldModulesView({
                                 <span className="text-[14px] font-medium leading-snug text-ink transition-colors group-hover:text-[var(--accent)]">
                                   {mod.project.title}
                                 </span>
-                                <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2 py-0.5 text-[10.5px] font-medium text-ink-secondary">
+                                <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2 py-0.5 text-[10.5px] max-md:text-2xs font-medium text-ink-secondary">
                                   프로젝트
                                 </span>
                               </div>

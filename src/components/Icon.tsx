@@ -30,7 +30,6 @@ const PATHS = {
     </>
   ),
   moon: <path d="M15.5 12.3A6.2 6.2 0 017.7 4.5a6.2 6.2 0 107.8 7.8z" />,
-  menu: <path d="M3.5 6.5h13m-13 7h13" />,
   close: <path d="M5 5l10 10M15 5L5 15" />,
   message: <path d="M4 5.5h12v8H8.5L5 16.5v-3H4v-8z" />,
   pencil: <path d="M12.6 4.4l3 3L7.8 15.2 4.4 16l.8-3.4 7.4-8.2zM11 6l3 3" />,
@@ -46,6 +45,28 @@ const PATHS = {
       <path d="M12.5 3.5v13M9.5 8l-2 2 2 2" />
     </>
   ),
+  home: <path d="M3.5 9L10 3.5 16.5 9v7.5h-4.5V12H8v4.5H3.5V9z" />,
+  layers: <path d="M10 3.5l7 3.5-7 3.5L3 7l7-3.5zM3 10.25l7 3.5 7-3.5M3 13.5L10 17l7-3.5" />,
+  search: (
+    <>
+      <circle cx="9" cy="9" r="5" />
+      <path d="M12.75 12.75L16.5 16.5" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="10" cy="7" r="3.25" />
+      <path d="M4 16.5c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5" />
+    </>
+  ),
+  sliders: <path d="M3.5 6h6.5m4 0h2.5M3.5 14H6m4 0h6.5M12 4v4m-4 4v4" />,
+  book: <path d="M10 5.5C8.5 4.3 6.3 4 3.5 4v11c2.8 0 5 .3 6.5 1.5 1.5-1.2 3.7-1.5 6.5-1.5V4c-2.8 0-5 .3-6.5 1.5zm0 0v11" />,
+  list: <path d="M7.5 5.5h9m-9 4.5h9m-9 4.5h9M3.7 5.5h.1m-.1 4.5h.1m-.1 4.5h.1" />,
+  expand: <path d="M11.5 3.5h5v5m0-5l-5.5 5.5M8.5 16.5h-5v-5m0 5L9 11" />,
+  indent: <path d="M3.5 5h13m-13 10h13M9.5 10h7M3.5 7.8L6 10l-2.5 2.2" />,
+  outdent: <path d="M3.5 5h13m-13 10h13M9.5 10h7M6 7.8L3.5 10 6 12.2" />,
+  undo: <path d="M6.5 4L3 7.5 6.5 11M3.5 7.5h8a4.5 4.5 0 010 9H8" />,
+  redo: <path d="M13.5 4L17 7.5 13.5 11M16.5 7.5h-8a4.5 4.5 0 000 9H12" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

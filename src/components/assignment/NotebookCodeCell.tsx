@@ -73,16 +73,16 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
         : { text: "오류", cls: "text-[var(--status-critical)]" };
 
   return (
-    <div ref={ref} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+    <div ref={ref} className="not-prose bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           {!file && <span className="font-mono text-ink-muted">[{execCount ?? " "}]</span>}
           <span className={`truncate font-medium text-ink-secondary ${file ? "font-mono" : ""}`}>{label ?? (cell.custom ? "추가한 코드 셀" : "코드")}</span>
           {live ? <span className="text-ink-muted">· 고치면 화면이 바로 바뀜</span> : <span className={state.cls}>· {state.text}</span>}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5">
           {onReset && (
-            <button type="button" onClick={onReset} disabled={running} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={onReset} disabled={running} className="btn btn-ghost btn-code">
               시작 코드로
             </button>
           )}
@@ -91,7 +91,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
               type="button"
               onClick={onDelete}
               disabled={running}
-              className="btn btn-ghost btn-sm min-h-7 px-3 text-xs hover:text-[var(--status-critical)]"
+              className="btn btn-ghost btn-code hover:text-[var(--status-critical)]"
             >
               삭제
             </button>
@@ -102,7 +102,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
               onClick={onRun}
               disabled={running || disabled}
               title="Shift+Enter"
-              className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
+              className="btn btn-primary btn-code"
             >
               {running ? "실행 중…" : "실행"}
             </button>
@@ -121,9 +121,7 @@ const NotebookCodeCell = memo(function NotebookCodeCell({
           ariaLabel={label ?? "노트북 코드 셀"}
         />
       ) : (
-        <button type="button" onClick={() => setActive(true)} className="block w-full cursor-text text-left">
-          <CodeBlock lang={lang} code={cell.source || " "} />
-        </button>
+        <CodeBlock lang={lang} code={cell.source || " "} bare />
       )}
       <CellOutputs outputs={cell.outputs} status={status} />
     </div>

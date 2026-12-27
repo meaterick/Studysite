@@ -1,25 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import DiagramFrame, { colors, inkSecondary } from "./DiagramFrame";
 import { Axes, linear, linePath, sample } from "./chart";
-import { ControlRow, PresetButtons, Slider } from "./controls";
+import { ControlRow, ExperimentPanel, PresetButtons, Slider } from "./controls";
 
 const numberFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
 const format = (value: number) => numberFormat.format(value);
 const quantity = (value: number, unit: string) => format(value) + " " + unit;
-
-function ExperimentPanel({ title, controls, children }: { title: string; controls: ReactNode; children: ReactNode }) {
-  return (
-    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
-      <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
-      <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
-        <ControlRow>{controls}</ControlRow>
-      </div>
-      <div className="space-y-4 px-4 py-4">{children}</div>
-    </figure>
-  );
-}
 
 function Measurements({ values }: { values: [label: string, value: string][] }) {
   return (

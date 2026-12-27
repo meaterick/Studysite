@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { mono } from "./chart";
+import { pressable } from "./controls";
 import { mapGroups, mapShape, type Implicant } from "./logicMinimize";
 
 export const GROUP_COLORS = [colors.blue, colors.orange, colors.green, colors.violet, colors.magenta, colors.aqua, colors.red, colors.yellow];
@@ -36,7 +37,7 @@ export function KarnaughMap({
   const text = (v: number, bits: number) => v.toString(2).padStart(bits, "0");
 
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-x">
       <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 430 }}>
         <defs>
           <clipPath id={clip}>
@@ -57,18 +58,7 @@ export function KarnaughMap({
             const mark = ones.includes(row) ? "1" : dontCares.includes(row) ? "X" : "0";
             const x = LEFT + j * CELL_W;
             const y = TOP + i * CELL_H;
-            const press = onToggle && {
-              role: "button",
-              tabIndex: 0,
-              "aria-label": `${row}번 칸, 현재 ${mark}`,
-              className: "cursor-pointer outline-none [&:focus-visible>rect]:stroke-[var(--series-blue)] [&:focus-visible>rect]:[stroke-width:3]",
-              onClick: () => onToggle(row),
-              onKeyDown: (e: React.KeyboardEvent) => {
-                if (e.key !== "Enter" && e.key !== " ") return;
-                e.preventDefault();
-                onToggle(row);
-              },
-            };
+            const press = onToggle && pressable(`${row}번 칸, 현재 ${mark}`, () => onToggle(row));
             return (
               <g key={row} {...press}>
                 <rect x={x} y={y} width={CELL_W} height={CELL_H} fill={mark === "0" ? cardBg : card2Bg} stroke={gridline} strokeWidth={1.2} />

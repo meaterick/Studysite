@@ -144,7 +144,7 @@ function GuideStep({ n, title, children }: { n: number; title: string; children:
     <li className="flex items-start gap-2.5">
       <span
         aria-hidden="true"
-        className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--surface-card)] font-mono text-[11px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--border-strong)]"
+        className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--surface-card)] font-mono text-2xs font-semibold text-ink shadow-[inset_0_0_0_1px_var(--border-strong)]"
       >
         {n}
       </span>
@@ -757,7 +757,7 @@ export default function PixelStage(props: PixelStageProps) {
                 취소
               </button>
             </div>
-            <p className={`text-[11px] ${renameError ? "text-[var(--status-bad)]" : "text-ink-muted"}`} role={renameError ? "alert" : undefined}>
+            <p className={`text-2xs ${renameError ? "text-[var(--status-bad)]" : "text-ink-muted"}`} role={renameError ? "alert" : undefined}>
               {renameError ?? `마을 이름은 ‘이름네 마을’이 돼요. 비워 두면 ‘${DEFAULT_HERO_NAME}’로 돌아가요.`}
             </p>
           </form>
@@ -772,7 +772,7 @@ export default function PixelStage(props: PixelStageProps) {
                   onClick={startEditing}
                   aria-label={`${heroName} 이름 바꾸기`}
                   title={`${heroName} 이름 바꾸기`}
-                  className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+                  className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink pointer-coarse:-my-1.5 pointer-coarse:h-10 pointer-coarse:w-10"
                 >
                   <Icon name="pencil" size={13} />
                 </button>
@@ -780,13 +780,13 @@ export default function PixelStage(props: PixelStageProps) {
                   {plan.tier.name} · {people}
                 </span>
               </div>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:flex-wrap">
                 <span
-                  className="town-wallet relative flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] py-1 pl-2.5 pr-3 text-xs text-ink-secondary"
+                  className="town-wallet relative flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] py-1 pl-2.5 pr-3 text-xs text-ink-secondary"
                   title="문제를 처음 맞힐 때마다 기운이 생겨요. 숲에서 한 번 모을 때 기운 1이 들어요"
                 >
                   <EnergyIcon />
-                  기운
+                  <span className="max-[22.5rem]:sr-only">기운</span>
                   <span className="font-mono text-sm font-bold tabular-nums text-ink">{shown.energy}</span>
                   {fresh && (
                     <span aria-hidden="true" className="town-wallet-fresh">
@@ -816,7 +816,7 @@ export default function PixelStage(props: PixelStageProps) {
                   onClick={ui.kind === "list" ? closeAll : openList}
                   aria-expanded={ui.kind !== "idle"}
                   aria-controls={panelId}
-                  className={`btn btn-sm ${ui.kind === "list" ? "btn-secondary" : "btn-primary"}`}
+                  className={`btn btn-sm max-sm:ml-auto ${ui.kind === "list" ? "btn-secondary" : "btn-primary"}`}
                 >
                   {ui.kind === "list" ? "닫기" : "짓기"}
                 </button>
@@ -851,12 +851,12 @@ export default function PixelStage(props: PixelStageProps) {
                           <span className="flex flex-col items-start gap-0.5 leading-tight">
                             <span className="text-xs font-semibold text-ink">{q.name}</span>
                             {done ? (
-                              <span className="flex items-center gap-0.5 text-[10px] text-ink-muted">
+                              <span className="flex items-center gap-0.5 text-[10px] max-md:text-2xs text-ink-muted">
                                 <Icon name="check" size={11} />
                                 지었어요
                               </span>
                             ) : (
-                              <span className="text-[10px]">
+                              <span className="text-[10px] max-md:text-2xs">
                                 <RecipeLine def={def} short={short} />
                               </span>
                             )}
@@ -898,7 +898,7 @@ export default function PixelStage(props: PixelStageProps) {
                           type="button"
                           aria-pressed={group === g.key}
                           onClick={() => setGroup(g.key)}
-                          className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                          className={`rounded-full px-3 py-1 text-xs font-semibold transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] ${
                             group === g.key
                               ? "bg-[var(--text-primary)] text-[var(--surface-card)]"
                               : "text-ink-secondary hover:bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] hover:text-ink"
@@ -934,8 +934,8 @@ export default function PixelStage(props: PixelStageProps) {
                                 </span>
                               )}
                             </span>
-                            <span className="block w-full truncate text-[11px] font-semibold text-ink">{d.name}</span>
-                            <span className={`block w-full truncate text-[10px] ${why ? "text-ink-muted" : "text-ink-secondary"}`}>
+                            <span className="block w-full truncate text-2xs font-semibold text-ink">{d.name}</span>
+                            <span className={`block w-full truncate text-[10px] max-md:text-2xs ${why ? "text-ink-muted" : "text-ink-secondary"}`}>
                               {locked ? why : <RecipeLine def={d} short={shortOf(shown, d)} />}
                             </span>
                           </button>

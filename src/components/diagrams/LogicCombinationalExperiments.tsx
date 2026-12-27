@@ -3,7 +3,7 @@
 import { useState } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { mono } from "./chart";
-import { Measurements, PresetButtons, Slider } from "./controls";
+import { Measurements, PresetButtons, Slider, pressable } from "./controls";
 import { CircuitExplorer, InputToggles, Panel, useInputs } from "./LogicCircuitExperiments";
 import { wireColor } from "./LogicCircuitView";
 import { SEGMENT_NAMES, addBits, bitsOf, hazardWaves, litSegments, signedValue, unsignedValue, type Bit } from "./logicSimulations";
@@ -13,20 +13,10 @@ const minus = (value: number) => (value < 0 ? `−${-value}` : String(value));
 
 /** 값을 적은 작은 네모. onClick이 있으면 눌러서 0과 1을 바꾼다. */
 function BitCell({ x, y, value, label, onClick }: { x: number; y: number; value: Bit; label: string; onClick?: () => void }) {
-  const press = onClick && {
-    role: "button",
-    tabIndex: 0,
-    "aria-label": `${label}, 현재 ${value}`,
-    className: "cursor-pointer outline-none [&:focus-visible>rect]:stroke-[var(--series-blue)] [&:focus-visible>rect]:[stroke-width:3]",
-    onClick,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault();
-      onClick();
-    },
-  };
+  const press = onClick && pressable(`${label}, 현재 ${value}`, onClick);
   return (
     <g {...press}>
+      {press && <rect x={x - 14} y={y - 20} width={28} height={40} fill="transparent" />}
       <rect x={x - 11} y={y - 11} width={22} height={22} rx={5} fill={value ? colors.orange : cardBg} stroke={wireColor(value)} strokeWidth={1.5} />
       <text x={x} y={y + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily={mono} fill={value ? "#fff" : ink}>{value}</text>
     </g>
@@ -127,7 +117,7 @@ export function AdderSubtractorExperiment() {
       }
       note="A와 B의 비트를 직접 눌러도 값이 바뀐다. ⊕는 XOR 게이트이고 M이 1이면 B의 비트를 모두 반대로 바꾼다. M은 0번 자리의 자리올림 입력에도 연결된다. 괄호 안은 부호 있는 수로 읽은 값이다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 430 222" role="group" aria-label="4비트 가감산기" className="mx-auto block w-full" style={{ minWidth: 330, maxWidth: 580 }}>
           <RippleGraphic a={a} b={b} subtract={subtract} withControl onA={(bit) => setA(a ^ (1 << bit))} onB={(bit) => setB(b ^ (1 << bit))} />
         </svg>
@@ -258,7 +248,7 @@ export function MuxExperiment() {
       controls={<PresetButtons<string> label="데이터 입력 D0 D1 D2 D3" options={options} value={current ?? ""} onChange={(k) => setData(MUX_PRESETS[k as MuxPreset])} formatLabel={(k) => `${k} (${MUX_PRESETS[k as MuxPreset].join("")})`} />}
       note="네모를 누르면 0과 1이 바뀐다. 굵은 선은 선택된 데이터 입력이 출력으로 연결된 경로다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 345 242" role="group" aria-label="4:1 멀티플렉서" className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 420 }}>
           <MuxGraphic data={data} select={select} onData={(i) => setData(data.map((v, k) => (k === i ? 1 - v : v)) as Bit[])} onSelect={(bit) => setSelect(select ^ (1 << bit))} />
         </svg>

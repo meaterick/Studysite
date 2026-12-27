@@ -80,7 +80,7 @@ export function BusExperiment() {
       }
       note="버스는 100 MHz로 동작하고 한 클록에 4바이트를 보낸다. 주소를 보내는 데 1클록이 걸린다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 330 118" role="img" aria-label={`한 워드씩 읽으면 ${rows[0].clocks}클록, 버스트 전송은 ${rows[1].clocks}클록이 걸린다.`} className="mx-auto block w-full" style={{ minWidth: 260, maxWidth: 560 }}>
           {rows.map((row, r) => (
             <g key={row.name}>
@@ -102,7 +102,7 @@ export function BusExperiment() {
           <span key={name} className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm" style={{ background: color }} aria-hidden="true" />{name === "대기" ? "메모리의 응답 대기" : `${name} 전송`}</span>
         ))}
       </p>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs">
           <thead><tr className={rowClass}>{["방법", "클록 수", "대역폭", "데이터를 보낸 비율"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
           <tbody>
@@ -206,7 +206,7 @@ export function IoCostExperiment() {
       note={`프로세서는 1 GHz로 동작한다. ${name === "키보드" ? "키보드는 1초에 최대 100글자를 보낸다고 보고 1바이트씩" : "데이터는 16바이트씩"} 처리한다. DMA의 한 번은 설정 1,000클록과 완료 인터럽트 500클록을 더한 값이다.`}
     >
       <Bars max={1} rows={rows.map((row) => ({ label: row.name, text: percent(shares[row.name]), parts: [{ value: shares[row.name], color: shares[row.name] > 1 ? colors.red : colors.orange }] }))} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs">
           <thead><tr className={rowClass}>{["방법", "1초에 하는 횟수", "한 번의 클록", "판정"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
           <tbody>
@@ -295,7 +295,7 @@ export function SimdExperiment() {
       }
       note={`원소 10개의 합 c = a + b를 구한다. 명령어 수는 본문의 두 반복문을 센 값이며, 스칼라 반복문은 원소마다 ${LOOP_INSTRUCTIONS.scalar}개, 벡터 반복문은 반복마다 ${LOOP_INSTRUCTIONS.vector}개다. 조건이 있을 때 비교에 필요한 명령어는 세지 않았다.`}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 296 118" role="img" aria-label={`원소 10개 가운데 ${finished}개를 계산했다.`} className="mx-auto block w-full" style={{ minWidth: 262, maxWidth: 520 }}>
           {rows.map(([name, value], r) => (
             <g key={name}>
@@ -407,7 +407,7 @@ export function MesiExperiment() {
               <p className="font-mono text-xl font-bold text-ink">{cache.state}</p>
               <p className="text-xs text-ink-secondary">{MESI_NAME[cache.state]}</p>
               <p className="mt-1 font-mono text-xs text-ink">값 {cache.state === "I" ? "-" : cache.value}</p>
-              <p className="mt-0.5 h-4 font-mono text-[11px] text-ink-muted">{changed ? `${changed.from} → ${changed.to}` : ""}</p>
+              <p className="mt-0.5 h-4 font-mono text-2xs text-ink-muted">{changed ? `${changed.from} → ${changed.to}` : ""}</p>
             </div>
           );
         })}
@@ -502,7 +502,7 @@ export function RaidExperiment() {
           return (
             <button key={disk} type="button" aria-pressed={broken} aria-label={`디스크 ${disk}, ${broken ? "고장" : "정상"}`} onClick={() => toggle(disk)} className="rounded-lg border-2 px-1 py-2 text-center transition" style={{ borderColor: broken ? colors.red : "var(--border-strong)", background: broken ? tint(colors.red, 10) : cardBg }}>
               <span className="block text-xs font-semibold text-ink">디스크 {disk}</span>
-              <span className="block text-[11px]" style={{ color: broken ? colors.red : inkMuted }}>{broken ? "고장" : "정상"}</span>
+              <span className="block text-2xs" style={{ color: broken ? colors.red : inkMuted }}>{broken ? "고장" : "정상"}</span>
               <span className="mt-1.5 flex flex-col gap-1">
                 {layout.map((row, r) => {
                   const parity = !row[disk].startsWith("D");

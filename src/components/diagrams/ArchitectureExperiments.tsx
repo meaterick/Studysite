@@ -30,7 +30,7 @@ export function WordMeaningExperiment() {
   return (
     <Panel title="같은 8비트를 해석하는 네 가지 방법" controls={<InputToggles names={WORD_BITS} values={values} onToggle={toggle} />} note="메모리에는 비트만 저장된다. 그 비트를 어떤 규칙으로 읽는지는 프로그램과 프로세서가 정한다.">
       <p className="text-center font-mono text-lg font-semibold tabular-nums tracking-wider text-ink">{byte(word)}</p>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs tabular-nums" aria-live="polite">
           <caption className="sr-only">8비트의 해석</caption>
           <thead><tr className={rowClass}>{["읽는 방법", "결과", "규칙"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -189,7 +189,7 @@ export function AmdahlExperiment() {
           { label: "개선 후", text: `${(100 / total).toFixed(1)}초`, parts: [{ value: 100 - percent, color: inkMuted }, { value: percent / factor, color: colors.orange }] },
         ]}
       />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 356 184" role="img" aria-label="부분의 속도 향상에 따른 전체 속도 향상 그래프" className="mx-auto block w-full" style={{ minWidth: 280, maxWidth: 480 }}>
           <Axes {...plot} sx={sx} sy={sy} xTicks={[1, 10, 20, 30, 40, 50]} yTicks={yTicks} xLabel="부분의 속도 향상(배)" yLabel="전체 속도 향상(배)" />
           <path d={`M${plot.left},${sy(limit)} H${plot.left + plot.width}`} stroke={colors.blue} strokeWidth={1.6} strokeDasharray="5 4" />

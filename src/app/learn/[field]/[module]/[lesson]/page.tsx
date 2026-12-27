@@ -182,14 +182,14 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
             <Link
               key={p.id}
               href={p.href}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] ${
                 p.done
                   ? "border-[color-mix(in_srgb,var(--status-good)_30%,transparent)] bg-[color-mix(in_srgb,var(--status-good)_6%,transparent)] text-ink-secondary hover:text-ink"
                   : "border-[var(--border-hairline)] bg-[var(--surface-card)] text-ink-secondary hover:border-[var(--border-strong)] hover:text-ink"
               }`}
             >
               {p.done && <Icon name="check" size={11} strokeWidth={2.3} className="text-[var(--status-good)]" />}
-              <span className="font-mono text-[10.5px] text-ink-muted">{p.code}</span>
+              <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{p.code}</span>
               <span>{p.title}</span>
             </Link>
           ))}
@@ -198,7 +198,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
 
       {lesson.why && (
         <aside aria-label="개념 활용" className="mb-7 border-l-2 border-[var(--border-strong)] pl-4">
-          <p className="text-[11px] font-semibold text-ink-muted">이 개념이 쓰이는 곳</p>
+          <p className="text-2xs font-semibold text-ink-muted">이 개념이 쓰이는 곳</p>
           <p className="mt-1 text-[14px] leading-relaxed text-ink-secondary">
             <Inline text={lesson.why} />
           </p>
@@ -210,8 +210,8 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       </section>
 
       {lesson.experiment && (
-        <section id="experiment" aria-labelledby="experiment-heading" className="mt-10 scroll-mt-24 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 sm:p-6">
-          <p className="text-[11px] font-semibold text-ink-muted">인터랙티브 실험</p>
+        <section id="experiment" aria-labelledby="experiment-heading" className="mt-10 scroll-mt-24 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-transparent max-sm:px-0 max-sm:pb-0 max-sm:pt-7 sm:p-6">
+          <p className="text-2xs font-semibold text-ink-muted">인터랙티브 실험</p>
           <h2 id="experiment-heading" className="mt-1 mb-4 text-lg font-bold tracking-[-0.025em] text-ink">
             {lesson.experiment.title}
           </h2>
@@ -220,7 +220,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
             <BlocksRenderer blocks={[{ type: "diagram", id: lesson.experiment.diagram }]} />
           </div>
           <details className="rounded-xl border border-[var(--border-hairline)] px-4 py-3">
-            <summary className="cursor-pointer text-sm font-semibold text-ink">관찰 결과 확인</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-ink pointer-coarse:-my-3 pointer-coarse:py-3">관찰 결과 확인</summary>
             <div className="mt-3">
               <BlocksRenderer blocks={parseMarkdown(lesson.experiment.expected)} />
             </div>
@@ -231,8 +231,8 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       {/* 비자동채점 활동(서술형·모듈 백지 복습)은 접이식으로 차분하게 제공 */}
       {((lesson.descriptive?.length ?? 0) > 0 || showModuleRecall) && (
         <section aria-label="선택 참고 점검" className="mt-10 border-t border-[var(--border-hairline)] pt-7">
-          <details className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5 max-sm:px-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink pointer-coarse:-my-3.5 pointer-coarse:min-h-12 [&::-webkit-details-marker]:hidden">
               <span>
                 스스로 점검해 보기 <span className="ml-1.5 text-xs font-normal text-ink-muted">선택</span>
               </span>
@@ -266,7 +266,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                         <Inline text={r.prompt} />
                         {r.hint && (
                           <details className="mt-1">
-                            <summary className="cursor-pointer text-xs font-medium text-ink-muted hover:text-ink">힌트 보기</summary>
+                            <summary className="cursor-pointer text-xs font-medium text-ink-muted hover:text-ink pointer-coarse:py-2">힌트 보기</summary>
                             <p className="mt-1 text-xs text-ink-secondary">
                               <Inline text={r.hint} />
                             </p>
@@ -292,9 +292,9 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               <Link
                 key={d.id}
                 href={d.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs text-ink-secondary transition hover:border-[var(--border-strong)] hover:text-ink"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs text-ink-secondary transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] hover:border-[var(--border-strong)] hover:text-ink"
               >
-                <span className="font-mono text-[10.5px] text-ink-muted">{d.code}</span>
+                <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{d.code}</span>
                 <span>{d.title}</span>
               </Link>
             ))}
@@ -415,7 +415,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
           className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-3.5 transition hover:border-[var(--border-strong)]"
         >
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-ink-muted">모듈 프로젝트</p>
+            <p className="text-2xs font-medium text-ink-muted">모듈 프로젝트</p>
             <p className="mt-0.5 truncate text-sm font-semibold text-ink group-hover:text-[var(--accent)]">{mod.assignment.title}</p>
           </div>
           <Icon name="arrowRight" size={15} className="shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
@@ -447,7 +447,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
             fieldSlug={canonicalField.slug}
             lessonId={lesson.id}
             label="내용 오류 제보"
-            className="text-xs text-ink-muted transition hover:text-ink"
+            className="text-xs text-ink-muted transition hover:text-ink pointer-coarse:min-h-10 pointer-coarse:px-2"
           />
         }
         exercisesPane={exercisesPane}

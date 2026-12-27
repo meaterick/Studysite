@@ -49,14 +49,14 @@ export default async function MemberLearningPage({ params, searchParams }: PageP
   const selected = rows.find((r) => r.module.slug === moduleParam) ?? rows.find((r) => r.module.slug === recent) ?? rows[0];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader
         back={{ href: "/operator/members", label: "학습자 관리" }}
         title={`${member.name}님의 학습 기록`}
         description={`${member.email} · 가입일 ${formatDate(member.createdAt)}`}
       />
 
-      <div className="mb-14 grid grid-cols-1 border-y border-[var(--border-hairline)] sm:grid-cols-2">
+      <div className="mb-14 grid grid-cols-1 border-y max-sm:mb-9 border-[var(--border-hairline)] sm:grid-cols-2">
         <Stat label="필수 경로(핵심 레슨)" value={`${course.coreDone} / ${course.coreTotal}`} />
         <Stat
           label="보충 · 심화 레슨"
@@ -100,7 +100,7 @@ export default async function MemberLearningPage({ params, searchParams }: PageP
         })}
       </ul>
 
-      <section id="module-record" aria-labelledby="module-record-heading" className="mt-16 scroll-mt-20">
+      <section id="module-record" aria-labelledby="module-record-heading" className="mt-16 scroll-mt-20 max-sm:mt-11">
         <p className="eyebrow">{member.name}님의 기록</p>
         <h2 id="module-record-heading" className="mt-1 text-[1.5rem] font-bold tracking-[-0.03em] text-ink">
           {fieldModuleCode(selected.module.slug)} · {selected.module.title}

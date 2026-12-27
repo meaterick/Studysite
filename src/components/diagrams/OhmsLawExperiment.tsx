@@ -19,7 +19,7 @@ export default function OhmsLawExperiment() {
   const overheated = power > ratedPower;
 
   return (
-    <figure className="diagram-frame not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+    <figure className="diagram-frame not-prose bleed my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">
         <span>저항 하나가 연결된 직류 회로</span>
         {overheated ? (

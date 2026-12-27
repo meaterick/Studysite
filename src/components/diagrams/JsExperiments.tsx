@@ -63,7 +63,7 @@ export function RegexMatchExperiment() {
               >
                 {char === " " ? "\u00a0" : char}
               </span>
-              <span className="mt-0.5 block text-[10px] text-ink-muted">{i}</span>
+              <span className="mt-0.5 block text-[10px] max-md:text-2xs text-ink-muted">{i}</span>
             </li>
           );
         })}

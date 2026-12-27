@@ -117,7 +117,7 @@ export default function DescriptiveItem({
   return (
     <div
       id={`desc-${itemKey}`}
-      className={`scroll-mt-24 rounded-2xl border p-5 sm:p-7 ${
+      className={`scroll-mt-24 rounded-2xl border p-4 sm:p-7 ${
         review === "correct"
           ? "border-[color-mix(in_srgb,var(--status-good)_40%,transparent)]"
           : review === "incorrect"
@@ -147,7 +147,7 @@ export default function DescriptiveItem({
             type="button"
             onClick={save}
             disabled={!text.trim() || pending}
-            className="btn btn-primary"
+            className="btn btn-primary max-sm:w-full"
           >
             {pending ? "저장 중…" : answered ? "수정한 답안 저장" : "답안 저장 후 모범 답안 보기"}
           </button>
@@ -167,8 +167,8 @@ export default function DescriptiveItem({
               <ul className="space-y-1">
                 {keyPoints.map((point, i) => (
                   <li key={i}>
-                    <label className="flex cursor-pointer items-start gap-2 text-ink-secondary">
-                      <input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} className="mt-1 accent-[var(--status-good)]" />
+                    <label className="flex cursor-pointer items-start gap-2 text-ink-secondary pointer-coarse:min-h-10 pointer-coarse:gap-3 pointer-coarse:py-2">
+                      <input type="checkbox" checked={checked.has(i)} onChange={() => toggle(i)} className="mt-1 accent-[var(--status-good)] pointer-coarse:h-5 pointer-coarse:w-5 pointer-coarse:shrink-0 pointer-coarse:mt-0.5" />
                       <span>{point}</span>
                     </label>
                   </li>
@@ -186,7 +186,7 @@ export default function DescriptiveItem({
               onClick={() => mark("correct")}
               disabled={pending}
               aria-pressed={review === "correct"}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition pointer-coarse:min-h-10 pointer-coarse:text-sm ${
                 review === "correct" ? "border-transparent bg-[var(--status-good)] text-[var(--on-accent)]" : "border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
               }`}
             >
@@ -197,7 +197,7 @@ export default function DescriptiveItem({
               onClick={() => mark("incorrect")}
               disabled={pending}
               aria-pressed={review === "incorrect"}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition pointer-coarse:min-h-10 pointer-coarse:text-sm ${
                 review === "incorrect" ? "border-transparent bg-[var(--status-critical)] text-[var(--on-accent)]" : "border-[var(--border-hairline)] text-ink-secondary hover:bg-[var(--surface-card-2)]"
               }`}
             >

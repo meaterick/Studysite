@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
-import { EditorView, drawSelection, dropCursor, highlightSpecialChars, keymap, lineNumbers } from "@codemirror/view";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Compartment, EditorState, RangeSetBuilder, type Extension } from "@codemirror/state";
+import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, drawSelection, dropCursor, highlightSpecialChars, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
@@ -10,6 +10,7 @@ import { python } from "@codemirror/lang-python";
 import { tags as t } from "@lezer/highlight";
 import type { CodeLang } from "@/content/types";
 import { cSupport } from "./cLanguage";
+import EditorKeys from "./EditorKeys";
 
 /** 웹 언어는 웹 실습에서만 쓰므로 편집기를 띄운 뒤에 불러온다. */
 const web = (lang: "javascript" | "html" | "css") => () => import("./webLanguages").then((m) => m.WEB_LANGUAGES[lang]());
@@ -40,7 +41,8 @@ const editorTheme = EditorView.theme({
   "&": {
     backgroundColor: "var(--code-bg)",
     color: "var(--text-primary)",
-    fontSize: "13px",
+    // 터치 기기에서는 16px(globals.css). 아이폰은 글자가 그보다 작은 입력란을 누르면 화면을 확대해 버린다.
+    fontSize: "var(--editor-font, 13px)",
     fontFamily: "var(--font-mono-code, ui-monospace, monospace)",
   },
   "&.cm-focused": {
@@ -66,6 +68,10 @@ const editorTheme = EditorView.theme({
     padding: "0 8px 0 6px",
     fontSize: "11.5px",
   },
+  // 한글 설명을 낱말 가운데에서 끊지 않는다.
+  ".cm-lineWrapping": {
+    wordBreak: "keep-all",
+  },
   ".cm-activeLine": {
     backgroundColor: "transparent",
   },
@@ -86,12 +92,53 @@ const editorTheme = EditorView.theme({
   },
 });
 
+/** 휴대폰에서는 줄을 바꾼다. 옆으로 밀어 가며 고치면 줄의 앞뒤를 함께 볼 수 없다. */
+const NARROW = "(width < 48rem)";
+
+const hanging = new Map<number, Decoration>();
+/** 바뀐 줄이 들여쓰기보다 두 칸 안쪽에서 이어지게 한다. 새 줄로 잘못 읽지 않는다. */
+function hangingLine(indent: number): Decoration {
+  const depth = Math.min(indent, 16) + 2;
+  let line = hanging.get(depth);
+  if (!line) hanging.set(depth, (line = Decoration.line({ attributes: { style: `text-indent:-${depth}ch;padding-left:calc(6px + ${depth}ch)` } })));
+  return line;
+}
+
+const wrapLines: Extension = [
+  EditorView.lineWrapping,
+  ViewPlugin.fromClass(
+    class {
+      decorations: DecorationSet;
+      constructor(view: EditorView) {
+        this.decorations = this.indent(view);
+      }
+      update(update: ViewUpdate) {
+        if (update.docChanged || update.viewportChanged) this.decorations = this.indent(update.view);
+      }
+      indent(view: EditorView): DecorationSet {
+        const builder = new RangeSetBuilder<Decoration>();
+        for (const { from, to } of view.visibleRanges) {
+          for (let at = from; at <= to; ) {
+            const line = view.state.doc.lineAt(at);
+            builder.add(line.from, line.from, hangingLine(line.text.search(/\S|$/)));
+            at = line.to + 1;
+          }
+        }
+        return builder.finish();
+      }
+    },
+    { decorations: (plugin) => plugin.decorations },
+  ),
+];
+
 export interface CodeEditorProps {
   lang?: CodeLang;
   value: string;
   onChange: (value: string) => void;
   onRun?: () => void;
   onGrade?: () => void;
+  /** 화면 키보드 위 단추 줄에 쓸 실행 단추의 이름 */
+  runLabel?: string;
   readOnly?: boolean;
   minHeight?: number;
   maxHeight?: number;
@@ -107,6 +154,7 @@ export default function CodeEditor({
   onChange,
   onRun,
   onGrade,
+  runLabel = "실행",
   readOnly = false,
   minHeight = 100,
   maxHeight = 520,
@@ -120,6 +168,9 @@ export default function CodeEditor({
   const onGradeRef = useRef(onGrade);
   const initialValueRef = useRef(value);
   const initialReadOnlyRef = useRef(readOnly);
+  const keysRef = useRef<HTMLDivElement>(null);
+  /** 손가락으로 쓰는 기기에서 초점이 들어온 편집기. 화면 키보드 위에 단추 줄을 붙인다. */
+  const [touched, setTouched] = useState<EditorView | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -137,6 +188,8 @@ export default function CodeEditor({
     const ro = readOnlyComp.current;
     const { indent, load } = LANGUAGE[lang];
     const language = new Compartment();
+    const wrapping = new Compartment();
+    const narrow = window.matchMedia(NARROW);
     const loaded = load();
     const shortcuts = keymap.of([
       {
@@ -182,6 +235,12 @@ export default function CodeEditor({
         language.of(loaded instanceof Promise ? [] : loaded),
         syntaxHighlighting(syntaxStyle),
         editorTheme,
+        wrapping.of(narrow.matches ? wrapLines : []),
+        // 커서가 단추 줄 뒤에 숨지 않게 한다.
+        EditorView.coveredMargins.of(() => {
+          const bar = keysRef.current;
+          return bar?.offsetHeight ? { bottom: (window.visualViewport?.height ?? window.innerHeight) - bar.offsetHeight, elt: bar } : null;
+        }),
         EditorView.contentAttributes.of({ "aria-label": ariaLabel }),
         ro.of([EditorState.readOnly.of(initialReadOnlyRef.current), EditorView.editable.of(!initialReadOnlyRef.current)]),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
@@ -189,12 +248,15 @@ export default function CodeEditor({
           if (update.docChanged) {
             onChangeRef.current(update.state.doc.toString());
           }
+          if (update.focusChanged) setTouched(update.view.hasFocus && window.matchMedia("(pointer: coarse)").matches ? update.view : null);
         }),
       ],
     });
 
     const view = new EditorView({ state, parent: host });
     viewRef.current = view;
+    const onResize = () => view.dispatch({ effects: wrapping.reconfigure(narrow.matches ? wrapLines : []) });
+    narrow.addEventListener("change", onResize);
     if (loaded instanceof Promise) {
       loaded.then(
         (extension) => {
@@ -204,8 +266,10 @@ export default function CodeEditor({
       );
     }
     return () => {
+      narrow.removeEventListener("change", onResize);
       view.destroy();
       viewRef.current = null;
+      setTouched(null);
     };
   }, [ariaLabel, lang]);
 
@@ -230,10 +294,23 @@ export default function CodeEditor({
   }, [readOnly]);
 
   return (
-    <div
-      ref={hostRef}
-      style={{ minHeight, maxHeight }}
-      className="cm-code-host overflow-auto [&_.cm-editor]:min-h-[inherit] [&_.cm-scroller]:max-h-[inherit]"
-    />
+    <>
+      {/* 휴대폰에서는 코드 길이만큼 늘려 페이지만 넘긴다. 칸 안을 또 넘기게 하면 코드를 누른 채로는 화면이 내려가지 않는다. */}
+      <div
+        ref={hostRef}
+        style={{ "--min": `${minHeight}px`, "--max": `${maxHeight}px` } as CSSProperties}
+        className="cm-code-host max-h-[var(--max)] min-h-[var(--min)] overflow-auto max-md:max-h-none max-md:min-h-24 [&_.cm-editor]:min-h-[inherit] [&_.cm-scroller]:max-h-[inherit]"
+      />
+      {touched && (
+        <EditorKeys
+          view={touched}
+          lang={lang}
+          barRef={keysRef}
+          runLabel={runLabel}
+          onRun={onRun && !readOnly ? () => onRunRef.current?.() : undefined}
+          onGrade={onGrade && !readOnly ? () => onGradeRef.current?.() : undefined}
+        />
+      )}
+    </>
   );
 }

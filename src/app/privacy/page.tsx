@@ -18,58 +18,73 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/** 구분, 처리 항목, 처리 목적, 보유 기간 */
+const PERSONAL_DATA = [
+  [
+    "계정",
+    "이름, 이메일, 계정 ID, 가입일, 권한, 세션 버전",
+    "가입자 식별, 로그인, 기기 세션 무효화 및 서비스 운영",
+    "회원 탈퇴 시까지",
+  ],
+  [
+    "Google 로그인",
+    "Google 계정 식별자, Google이 확인한 이름·이메일",
+    "Google OAuth 로그인과 계정 연결",
+    "회원 탈퇴 시까지",
+  ],
+  [
+    "학습·성장 기록",
+    "레슨별 확인 문제·출력 예측 응답, 코딩 실습·미니 프로젝트 자동 채점 결과, 선택 참고용 서술형 답안, 관심 분야 핀, 도트 캐릭터 경험치·성장 단계",
+    "학습 진도 관리, 이어 학습, 캐릭터 성장 상태 저장",
+    "회원 탈퇴 시까지",
+  ],
+  [
+    "프로젝트 초안·제보",
+    "프로젝트 코드·실행 결과 자동 저장본, 이용자가 자발적으로 제출한 콘텐츠 오류 제보",
+    "작업 이어쓰기 및 학습 자료 오류 수정",
+    "회원 탈퇴 시까지(제보는 탈퇴 시 계정 연결 해제 또는 삭제)",
+  ],
+  [
+    "보안 로그",
+    "발생 시각, IP 주소(신뢰할 프록시 사용 시), 계정 ID, 요청 경로·메서드·상태, 이벤트 종류·반복 횟수, 탐지 근거와 대응 상태·메모, IP 차단·허용 사유와 만료 시각, SSH 인증 결과·방식·root 여부(계정명·키·로그 원문 제외), 호스트 방화벽의 IP 규칙",
+    "인증·권한 공격과 과도한 요청 탐지·차단, 운영자 보안 점검",
+    "앱 기록 최대 30일·10,000개 묶음. IP 규칙 최대 30일·500개, 변경 이력 최대 30일·3,000건, 탐지 대응 최대 30일·1,000묶음 및 대응 이력 3,000건, 탐지 집계 10분·5,000개, 로그인 제한·재사용 방지 최대 5·10분 및 각 5,000개. nginx 현재 로그 및 최대 7개 회전 파일",
+  ],
+] as const;
+const DATA_COLUMNS = ["구분", "처리 항목", "처리 목적", "보유 기간"] as const;
+
 export default function PrivacyPage() {
   return (
-    <article className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+    <article className="mx-auto max-w-3xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="개인정보처리방침" description={`시행일 ${UPDATED_AT}`} />
       <p className="text-[15px] leading-8 text-ink-body">
         meaterickedu(이하 “서비스”)는 학습 서비스 제공에 필요한 최소한의 개인정보만 처리합니다. 이 방침은
         서비스에서 어떤 정보를 왜 처리하는지와 이용자가 행사할 수 있는 권리를 설명합니다.
       </p>
 
-      <div className="mt-14">
+      <div className="mt-14 max-sm:mt-9">
         <Section title="1. 처리하는 개인정보와 목적">
           <div className="overflow-x-auto rounded-xl border border-[var(--border-hairline)]">
-            <table className="w-full min-w-[620px] text-left text-xs leading-6 sm:text-sm">
+            <table data-long="" className="stack-table w-full text-left text-xs leading-6 max-sm:text-sm sm:min-w-[620px] sm:text-sm">
               <thead className="bg-[var(--surface-card-2)] text-ink">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">구분</th>
-                  <th className="px-4 py-3 font-semibold">처리 항목</th>
-                  <th className="px-4 py-3 font-semibold">처리 목적</th>
-                  <th className="px-4 py-3 font-semibold">보유 기간</th>
+                  {DATA_COLUMNS.map((name) => (
+                    <th key={name} scope="col" className="px-4 py-3 font-semibold">
+                      {name}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3">계정</td>
-                  <td className="px-4 py-3">이름, 이메일, 계정 ID, 가입일, 권한, 세션 버전</td>
-                  <td className="px-4 py-3">가입자 식별, 로그인, 기기 세션 무효화 및 서비스 운영</td>
-                  <td className="px-4 py-3">회원 탈퇴 시까지</td>
-                </tr>
-                <tr className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3">Google 로그인</td>
-                  <td className="px-4 py-3">Google 계정 식별자, Google이 확인한 이름·이메일</td>
-                  <td className="px-4 py-3">Google OAuth 로그인과 계정 연결</td>
-                  <td className="px-4 py-3">회원 탈퇴 시까지</td>
-                </tr>
-                <tr className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3">학습·성장 기록</td>
-                  <td className="px-4 py-3">레슨별 확인 문제·출력 예측 응답, 코딩 실습·미니 프로젝트 자동 채점 결과, 선택 참고용 서술형 답안, 관심 분야 핀, 도트 캐릭터 경험치·성장 단계</td>
-                  <td className="px-4 py-3">학습 진도 관리, 이어 학습, 캐릭터 성장 상태 저장</td>
-                  <td className="px-4 py-3">회원 탈퇴 시까지</td>
-                </tr>
-                <tr className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3">프로젝트 초안·제보</td>
-                  <td className="px-4 py-3">프로젝트 코드·실행 결과 자동 저장본, 이용자가 자발적으로 제출한 콘텐츠 오류 제보</td>
-                  <td className="px-4 py-3">작업 이어쓰기 및 학습 자료 오류 수정</td>
-                  <td className="px-4 py-3">회원 탈퇴 시까지(제보는 탈퇴 시 계정 연결 해제 또는 삭제)</td>
-                </tr>
-                <tr className="border-t border-[var(--border-hairline)]">
-                  <td className="px-4 py-3">보안 로그</td>
-                  <td className="px-4 py-3">발생 시각, IP 주소(신뢰할 프록시 사용 시), 계정 ID, 요청 경로·메서드·상태, 이벤트 종류·반복 횟수, 탐지 근거와 대응 상태·메모, IP 차단·허용 사유와 만료 시각, SSH 인증 결과·방식·root 여부(계정명·키·로그 원문 제외), 호스트 방화벽의 IP 규칙</td>
-                  <td className="px-4 py-3">인증·권한 공격과 과도한 요청 탐지·차단, 운영자 보안 점검</td>
-                  <td className="px-4 py-3">앱 기록 최대 30일·10,000개 묶음. IP 규칙 최대 30일·500개, 변경 이력 최대 30일·3,000건, 탐지 대응 최대 30일·1,000묶음 및 대응 이력 3,000건, 탐지 집계 10분·5,000개, 로그인 제한·재사용 방지 최대 5·10분 및 각 5,000개. nginx 현재 로그 및 최대 7개 회전 파일</td>
-                </tr>
+                {PERSONAL_DATA.map((row) => (
+                  <tr key={row[0]} className="border-t border-[var(--border-hairline)] max-sm:first:border-t-0">
+                    {row.map((cell, i) => (
+                      <td key={i} data-label={i > 0 ? DATA_COLUMNS[i] : undefined} className={`px-4 py-3 ${i === 0 ? "max-sm:font-semibold max-sm:text-ink" : ""}`}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

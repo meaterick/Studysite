@@ -26,7 +26,7 @@ export default function SecurityShell({ view, counts, checkedAt, refreshHref, ch
         </div>
         <div className="shrink-0 text-right">
           <Link href={refreshHref} className="btn btn-secondary btn-sm">새로고침</Link>
-          <p className="mt-2 hidden text-[10px] text-ink-muted sm:block">{formatDateTime(checkedAt)} 조회</p>
+          <p className="mt-2 hidden text-[10px] max-md:text-2xs text-ink-muted sm:block">{formatDateTime(checkedAt)} 조회</p>
         </div>
       </header>
       <div className={styles.workspace}>

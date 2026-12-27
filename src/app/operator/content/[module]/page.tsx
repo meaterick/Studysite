@@ -34,7 +34,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
   const next = MODULES[index + 1];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-4xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader
         back={{ href: "/operator/content", label: "콘텐츠" }}
         eyebrow={`${fieldModuleCode(mod.slug)} · ${field.title}`}
@@ -42,7 +42,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
         description={mod.summary}
       />
 
-      <nav aria-label="레슨" className="mb-12 flex flex-wrap gap-1">
+      <nav aria-label="레슨" className="mb-12 flex flex-wrap gap-1 max-sm:mb-8">
         {mod.lessons.map((l) => {
           const low = l.checks.filter((c) => stats.get(`${l.id}/${c.key}`)?.low).length;
           return (
@@ -64,7 +64,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
         )}
       </nav>
 
-      <div className="space-y-16">
+      <div className="space-y-16 max-sm:space-y-11">
         {mod.lessons.map((lesson) => {
           const desc = answers.get(lesson.id);
           return (
@@ -96,10 +96,10 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
                     return (
                       <li key={check.key} className="text-sm">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <p className="min-w-0 flex-1 font-medium text-ink">
+                          <div className="min-w-0 flex-1 font-medium text-ink max-sm:basis-full">
                             <span className="mr-1.5 tabular-nums text-ink-muted">{i + 1}.</span>
                             <RichText text={check.question} />
-                          </p>
+                          </div>
                           <span className={`shrink-0 text-xs tabular-nums ${s?.low ? "font-medium text-[var(--status-critical)]" : "text-ink-muted"}`}>
                             {s ? `응답 ${s.answered}명 · 첫 시도 정답 ${percent(s.rate)}${s.low ? " · 점검" : ""}` : "응답 없음"}
                           </span>
@@ -112,9 +112,9 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
                             </li>
                           ))}
                         </ul>
-                        <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        <div className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                           <RichText text={check.explanation} />
-                        </p>
+                        </div>
                       </li>
                     );
                   })}
@@ -135,10 +135,10 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
                   <ol className="space-y-5">
                     {lesson.descriptive!.map((d, i) => (
                       <li key={d.key} className="text-sm">
-                        <p className="font-medium text-ink">
+                        <div className="font-medium text-ink">
                           <span className="mr-1.5 tabular-nums text-ink-muted">{i + 1}.</span>
                           <RichText text={d.question} />
-                        </p>
+                        </div>
                         <div className="callout callout-good mt-2 text-[13px] text-ink-body">
                           <BlocksRenderer blocks={parseMarkdown(d.answer)} />
                           {d.keyPoints.length > 0 && (
@@ -163,17 +163,17 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
                     {lesson.predicts!.map((p, i) => (
                       <li key={p.key} className="text-sm">
                         {p.question && (
-                          <p className="font-medium text-ink">
+                          <div className="font-medium text-ink">
                             <span className="mr-1.5 tabular-nums text-ink-muted">{i + 1}.</span>
                             <RichText text={p.question} />
-                          </p>
+                          </div>
                         )}
                         <pre className="mt-2 overflow-x-auto rounded-lg bg-[var(--code-bg)] px-3 py-2 font-mono text-xs leading-relaxed text-ink">{p.code}</pre>
                         <p className="mt-2 text-xs text-ink-muted">정답 출력</p>
                         <pre className="mt-1 overflow-x-auto rounded-lg bg-[var(--code-bg)] px-3 py-2 font-mono text-xs text-[var(--status-good)]">{p.expected}</pre>
-                        <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        <div className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                           <RichText text={p.explanation} />
-                        </p>
+                        </div>
                       </li>
                     ))}
                   </ol>
@@ -245,7 +245,7 @@ export default async function OperatorModuleContentPage({ params }: PageProps<"/
               </span>
             </div>
             <div className="mt-4 overflow-x-auto rounded-2xl border border-[var(--border-hairline)]">
-              <table className="data-table text-sm">
+              <table data-long="" className="data-table stack-table text-sm">
                 <thead>
                   <tr>
                     <th>자기 점검 항목</th>

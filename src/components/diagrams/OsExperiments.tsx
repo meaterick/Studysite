@@ -3,7 +3,7 @@
 import { useState } from "react";
 import DiagramFrame, { card2Bg, cardBg, colors, gridline, ink, inkMuted, inkSecondary } from "./DiagramFrame";
 import { linear, mono } from "./chart";
-import { ControlRow, ExperimentPanel, Measurements, PresetButtons, Slider, rowClass, thClass } from "./controls";
+import { ControlRow, ExperimentPanel, Measurements, PresetButtons, rowClass, Slider, thClass, TOUCH } from "./controls";
 import {
   RACE_ORDERS,
   average,
@@ -81,7 +81,7 @@ export function SyscallBufferExperiment() {
           <span style={{ color: colors.orange }}>■</span> 커널 진입·복귀 {fmt(share * 100)}% · <span style={{ color: colors.blue }}>■</span> 데이터 복사 {fmt((1 - share) * 100)}%
         </p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-right font-mono text-xs tabular-nums">
           <caption className="sr-only">버퍼 크기별 호출 수와 시간</caption>
           <thead>
@@ -178,12 +178,12 @@ export function ProcessStatesExperiment() {
                 key={e.name}
                 type="button"
                 onClick={() => fire(e)}
-                className="rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)]"
+                className={`rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] ${TOUCH}`}
               >
                 {e.name}
               </button>
             ))}
-            <button type="button" onClick={reset} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">
+            <button type="button" onClick={reset} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline ${TOUCH}`}>
               처음부터
             </button>
           </div>
@@ -282,7 +282,7 @@ export function CpuSchedulingExperiment() {
               ["문맥 교환", `${slices.length - 1}회`],
             ]}
           />
-          <div className="overflow-x-auto">
+          <div className="scroll-x">
             <table className="w-full text-right font-mono text-xs tabular-nums">
               <caption className="sr-only">프로세스별 시간</caption>
               <thead>
@@ -363,7 +363,7 @@ export function RaceInterleavingExperiment() {
           ["최종 결과", finished ? (at!.counter === 2 ? "2 (올바름)" : `${at!.counter} (증가 1회가 누락됨)`) : "진행 중"],
         ]}
       />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">단계별 레지스터와 공유 변수 값</caption>
           <thead>
@@ -433,7 +433,7 @@ export function PagingTranslationExperiment() {
         </>
       }
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <div className="flex gap-0.5 font-mono text-sm font-semibold" role="img" aria-label={`이진수 ${bits}. 앞 ${vpnBits}비트가 페이지 번호`}>
           {[...bits].map((bit, i) => (
             <span key={i} className="w-6 rounded border py-1 text-center" style={{ borderColor: i < vpnBits ? colors.blue : colors.orange, color: i < vpnBits ? colors.blue : colors.orange, marginLeft: i === vpnBits ? 8 : 0 }}>
@@ -453,7 +453,7 @@ export function PagingTranslationExperiment() {
           ["페이지 테이블 항목 수", fmt(pages)],
         ]}
       />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full max-w-md text-center font-mono text-xs tabular-nums">
           <caption className="mb-1 text-left font-sans text-xs text-ink-muted">페이지 테이블(현재 페이지 주변의 항목 다섯 개)</caption>
           <thead>
@@ -520,7 +520,7 @@ export function PageReplacementExperiment() {
           ["알고리즘별 폴트 수", REPLACE_ALGOS.map((a) => `${a} ${faultCount(simulateReplacement(refs, frames, a))}`).join(" · ")],
         ]}
       />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">참조마다 프레임에 있는 페이지</caption>
           <thead>
@@ -558,7 +558,7 @@ export function PageReplacementExperiment() {
             <tr>
               <th scope="row" className={`${thClass} text-left`}>결과</th>
               {columns.map((c, i) => (
-                <td key={i} className="py-1 font-sans text-[11px]" style={{ color: c.fault ? colors.orange : inkMuted }}>{c.fault ? "폴트" : "적중"}</td>
+                <td key={i} className="py-1 font-sans text-2xs" style={{ color: c.fault ? colors.orange : inkMuted }}>{c.fault ? "폴트" : "적중"}</td>
               ))}
             </tr>
           </tbody>

@@ -102,7 +102,7 @@ export function LocalityExperiment() {
       }
       note={`원소가 4바이트인 8행 8열 배열을 읽는다. 캐시의 용량은 ${CAPACITY}바이트이므로 지금은 블록 ${CAPACITY / block}개를 저장할 수 있다. 가득 차면 가장 오래전에 사용한 블록을 버린다.`}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox={`0 0 ${8 * size + 34} ${8 * size + 20}`} role="img" aria-label={`8행 8열 배열의 원소마다 적중과 실패를 나타낸 그림. ${done}번 접근했다.`} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 360 }}>
           {Array.from({ length: 8 }, (_, i) => (
             <g key={i}>
@@ -243,7 +243,7 @@ export function DirectMappedExperiment() {
           </div>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs">
           <thead><tr className={rowClass}>{["인덱스", "유효", "태그", "저장된 주소"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
           <tbody>
@@ -342,7 +342,7 @@ export function SetAssociativeExperiment() {
       }
       note="캐시는 항상 블록 8개를 저장한다. 표의 숫자는 저장된 블록의 번호이고, 아래의 목록은 접근한 블록의 번호와 결과다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="mx-auto text-center font-mono text-xs">
           <thead><tr><th scope="col" className={thClass}>집합</th>{Array.from({ length: ways }, (_, k) => <th key={k} scope="col" className={thClass}>웨이 {k}</th>)}</tr></thead>
           <tbody>
@@ -494,7 +494,7 @@ export function TlbBitsExperiment() {
       }
       note="주소의 아래 20비트만 나타냈다. 블록의 크기는 64바이트다. 빨간색은 페이지 오프셋에 들어가지 않아 주소를 변환한 뒤에야 알 수 있는 인덱스 비트다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 292 104" role="img" aria-label={`32비트 주소에서 페이지 오프셋은 ${pageBits}비트, 인덱스는 ${index}비트, 블록 오프셋은 ${offset}비트다.`} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 520 }}>
           {bits([pageBits], 11)}
           {bar(top, pageBits, 16, "페이지 번호", colors.violet, "vpn")}

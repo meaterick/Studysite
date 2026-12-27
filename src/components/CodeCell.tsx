@@ -82,22 +82,22 @@ export default function CodeCell({
   const minHeight = Math.min(Math.max(lineCount * 21 + 20, minEditorHeight), 420);
 
   return (
-    <div ref={containerRef} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-        <span className="font-mono text-[11px] text-ink-muted">
+    <div ref={containerRef} className="not-prose bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2 max-sm:py-1">
+        <span className="font-mono text-2xs text-ink-muted">
           {runtime.label}
           <span className="max-sm:hidden"> · 편집·실행 가능</span>
         </span>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={handleReset} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
+          <button type="button" onClick={handleReset} className="btn btn-ghost btn-code">
             초기화
           </button>
           {running ? (
-            <button type="button" onClick={runtime.stop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={runtime.stop} className="btn btn-danger btn-code">
               중단
             </button>
           ) : (
-            <button type="button" onClick={handleRun} disabled={!loaded} title="Shift+Enter" className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={handleRun} disabled={!loaded} title="Shift+Enter" className="btn btn-primary btn-code">
               <Icon name="play" size={12} />
               실행
             </button>
@@ -110,7 +110,7 @@ export default function CodeCell({
         <pre
           aria-busy="true"
           style={{ minHeight }}
-          className="m-0 w-full overflow-hidden bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[13px] leading-[1.6] text-ink"
+          className="m-0 w-full overflow-hidden bg-[var(--code-bg)] px-4 py-2.5 font-mono text-[13px] leading-[1.6] text-ink max-md:whitespace-pre-wrap pointer-coarse:text-base pointer-coarse:leading-[1.6]"
         >
           {code}
         </pre>

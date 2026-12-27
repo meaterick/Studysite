@@ -75,10 +75,10 @@ export default function LazyCodeCell({ cellId, starterCode, stdin, lang = "pytho
       footer={stdin !== undefined && <StaticProgramInput text={stdin} />}
       action={
         <>
-          <button type="button" onClick={() => open(false)} disabled={active} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
+          <button type="button" onClick={() => open(false)} disabled={active} className="btn btn-ghost btn-code">
             편집
           </button>
-          <button type="button" onClick={() => open(true)} disabled={active} className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
+          <button type="button" onClick={() => open(true)} disabled={active} className="btn btn-primary btn-code">
             <Icon name="play" size={12} />
             실행
           </button>

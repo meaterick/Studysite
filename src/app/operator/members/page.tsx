@@ -82,7 +82,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="학습자 관리" description={`가입 ${members.length}명 · 관리자 ${adminCount}명. 이름을 누르면 전체 학습 기록을 확인할 수 있습니다.`} />
       <MembersTabs current="list" />
 
@@ -98,7 +98,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/operator
       )}
 
       <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)]">
-        <table className="data-table">
+        <table className="data-table stack-table">
           <thead>
             <tr>
               {["이름", "역할", "가입일", "완료 레슨", "서술형 기록", "마지막 활동", ""].map((h) => (
@@ -153,14 +153,18 @@ function MemberRow({
           {member.name}
         </Link>{" "}
         {member.id === adminId && <span className="text-xs font-normal text-ink-muted">(나)</span>}
-        <span className="block text-xs text-ink-muted">{member.email}</span>
+        <span className="block text-xs text-ink-muted max-sm:break-all">{member.email}</span>
       </td>
-      <td className="whitespace-nowrap text-ink-secondary">{ROLE_LABEL[member.role]}</td>
-      <td className="whitespace-nowrap tabular-nums text-ink-secondary">{formatDate(member.createdAt)}</td>
-      <td className="whitespace-nowrap tabular-nums text-ink-secondary">
+      <td data-label="역할" className="whitespace-nowrap text-ink-secondary">
+        {ROLE_LABEL[member.role]}
+      </td>
+      <td data-label="가입일" className="whitespace-nowrap tabular-nums text-ink-secondary">
+        {formatDate(member.createdAt)}
+      </td>
+      <td data-label="완료 레슨" className="whitespace-nowrap tabular-nums text-ink-secondary">
         {doneCount} / {TOTAL_LESSONS}
       </td>
-      <td className="whitespace-nowrap tabular-nums text-ink-secondary">
+      <td data-label="서술형 기록" className="whitespace-nowrap tabular-nums text-ink-secondary">
         {answers.total > 0 ? (
           <Link href={`/operator/members/${member.id}`} className="underline-offset-2 hover:text-ink hover:underline">
             {answers.total}개
@@ -169,9 +173,11 @@ function MemberRow({
           <span className="text-ink-muted">없음</span>
         )}
       </td>
-      <td className="whitespace-nowrap text-xs tabular-nums text-ink-muted">{lastActivity ? formatDateTime(lastActivity) : "기록 없음"}</td>
-      <td>
-        <div className="flex items-center justify-end gap-1">
+      <td data-label="마지막 활동" className="whitespace-nowrap text-xs tabular-nums text-ink-muted">
+        {lastActivity ? formatDateTime(lastActivity) : "기록 없음"}
+      </td>
+      <td data-row="">
+        <div className="flex items-center justify-end gap-1 max-sm:mt-2 max-sm:justify-start max-sm:gap-2">
           <Link href={`/operator/members/${member.id}`} className="btn btn-secondary btn-sm">
             학습 기록
           </Link>

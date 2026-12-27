@@ -10,6 +10,7 @@ export default function LabEditor({
   onChange,
   onRun,
   onGrade,
+  runLabel,
   readOnly,
 }: {
   lang: CodeLang;
@@ -17,6 +18,7 @@ export default function LabEditor({
   onChange: (value: string) => void;
   onRun: () => void;
   onGrade: () => void;
+  runLabel?: string;
   readOnly?: boolean;
 }) {
   const lineCount = Math.max(value.split("\n").length, 5);
@@ -29,6 +31,7 @@ export default function LabEditor({
       onChange={onChange}
       onRun={onRun}
       onGrade={onGrade}
+      runLabel={runLabel}
       readOnly={readOnly}
       minHeight={minHeight}
       maxHeight={560}

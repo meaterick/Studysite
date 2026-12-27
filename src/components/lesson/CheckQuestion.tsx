@@ -129,21 +129,15 @@ export default function CheckQuestion({
   };
 
   return (
-    <fieldset
-      className={`min-w-0 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
-        solved
-          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
-          : "border-[var(--border-hairline)]"
-      }`}
-    >
+    <fieldset className="task-card" data-done={solved}>
       <legend className="sr-only">확인 문제 {index + 1}</legend>
       <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="text-[15px] font-medium leading-relaxed text-ink">{question}</div>
+        <div className="min-w-0 text-base font-medium leading-relaxed text-ink sm:text-[15px]">{question}</div>
         {state?.correct && !retrying && (
           <button
             type="button"
             onClick={startRetry}
-            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="btn-text -my-1 max-sm:-mr-2"
           >
             다시 풀기
           </button>
@@ -155,7 +149,7 @@ export default function CheckQuestion({
               setRetrying(false);
               setRetryStatus("idle");
             }}
-            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+            className="btn-text -my-1 max-sm:-mr-2"
           >
             정답 보기
           </button>
@@ -181,7 +175,7 @@ export default function CheckQuestion({
                 if (retrying) setRetryStatus("idle");
               }}
               onKeyDown={(e) => handleRadioKeyDown(e, displayPos)}
-              className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-sm leading-relaxed transition ${
+              className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-[15px] leading-relaxed transition sm:text-sm ${
                 isCorrect
                   ? "border-[color-mix(in_srgb,var(--status-good)_55%,transparent)] bg-[color-mix(in_srgb,var(--status-good)_7%,transparent)] text-ink"
                   : isWrong
@@ -193,7 +187,7 @@ export default function CheckQuestion({
             >
               <span
                 aria-hidden="true"
-                className={`mt-0.5 grid h-[20px] w-[20px] shrink-0 place-items-center rounded-full font-mono text-[11px] font-semibold ${
+                className={`mt-0.5 grid h-[20px] w-[20px] shrink-0 place-items-center rounded-full font-mono text-2xs font-semibold leading-none ${
                   isCorrect
                     ? "bg-[var(--status-good)] text-[var(--on-accent)]"
                     : isWrong
@@ -213,7 +207,7 @@ export default function CheckQuestion({
 
       {!solved && (
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" onClick={submit} disabled={selected === null || pending || lastWrong} className="btn btn-primary btn-sm">
+          <button type="button" onClick={submit} disabled={selected === null || pending || lastWrong} className="btn btn-primary btn-sm max-sm:min-h-12 max-sm:w-full max-sm:text-base">
             {pending ? "확인 중…" : retrying ? "다시 확인" : "정답 확인"}
           </button>
           {retrying && retryStatus === "wrong" && (
@@ -237,8 +231,8 @@ export default function CheckQuestion({
         </p>
       )}
       {!retrying && explanation && (
-        <div className="mt-3 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-secondary">
-          <p className="mb-1 text-[11px] font-semibold text-ink-muted">해설</p>
+        <div className="mt-3 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm leading-relaxed text-ink-secondary sm:text-[13.5px]">
+          <p className="mb-1 text-2xs font-semibold text-ink-muted">해설</p>
           {explanation}
         </div>
       )}

@@ -123,14 +123,15 @@ export default async function OperatorAnswersPage({ searchParams }: PageProps<"/
   const recordHref = (userId: string) => `/operator/members/${userId}?module=${mod.slug}#module-record`;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader
         title="스터디원 관리"
         description="스터디원이 작성한 서술형 답안과 백지 복습을 문항별로 모아 봅니다. 자기 평가 결과를 함께 보여 주므로 보완이 필요한 개념을 확인할 수 있습니다."
       />
       <MembersTabs current="answers" />
 
-      <nav aria-label="모듈" className="flex flex-wrap gap-1">
+      {/* 휴대폰에서는 모듈 단추 수십 개 대신 아래의 고르는 칸을 쓴다. */}
+      <nav aria-label="모듈" className="flex flex-wrap gap-1 max-sm:hidden">
         {withDescriptive.map((m) => (
           <Link key={m.slug} href={href({ module: m.slug })} aria-current={m.slug === mod.slug ? "true" : undefined} className="chip">
             {m.code}
@@ -146,13 +147,20 @@ export default async function OperatorAnswersPage({ searchParams }: PageProps<"/
             </Link>
           ))}
         </nav>
-        <Form action="/operator/members/answers" className="flex items-center gap-2">
-          <input type="hidden" name="module" value={mod.slug} />
+        <Form action="/operator/members/answers" className="flex items-center gap-2 max-sm:w-full max-sm:flex-wrap">
+          {/* key: 링크로 모듈이나 스터디원을 바꾸어도 고르는 칸이 지금 화면의 값을 보인다. */}
+          <select key={mod.slug} name="module" aria-label="모듈" defaultValue={mod.slug} className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-card pl-3 pr-8 text-ink sm:hidden">
+            {withDescriptive.map((m) => (
+              <option key={m.slug} value={m.slug}>
+                {m.code} {m.title} ({moduleCount(m.slug)})
+              </option>
+            ))}
+          </select>
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
           <label htmlFor="answers-member" className="text-[13px] text-ink-muted">
             스터디원
           </label>
-          <select id="answers-member" name="member" defaultValue={member?.id ?? ""} className="h-8 rounded-full border border-[var(--border-strong)] bg-card pl-3 pr-8 text-[13px] text-ink">
+          <select key={member?.id ?? "all"} id="answers-member" name="member" defaultValue={member?.id ?? ""} className="h-8 rounded-full border border-[var(--border-strong)] bg-card pl-3 pr-8 text-[13px] text-ink pointer-coarse:h-11 max-sm:h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:rounded-xl">
             <option value="">전체</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
@@ -166,7 +174,7 @@ export default async function OperatorAnswersPage({ searchParams }: PageProps<"/
         </Form>
       </div>
 
-      <dl className="mt-10 grid grid-cols-2 border-y border-[var(--border-hairline)] sm:grid-cols-4">
+      <dl className="mt-10 grid grid-cols-2 max-sm:mt-6 border-y border-[var(--border-hairline)] sm:grid-cols-4">
         <SummaryStat label={member ? `${member.name}님의 답안` : "답안"} value={summary.total} />
         <SummaryStat label="보완 필요" value={summary.weak} tone={summary.weak > 0 ? "var(--status-critical)" : undefined} />
         <SummaryStat label="자기 평가 전" value={summary.unreviewed} />
