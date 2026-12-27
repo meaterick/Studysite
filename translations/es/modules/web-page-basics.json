@@ -1,0 +1,16 @@
+{
+ "2ad2gkf38y0": "Estructura y apariencia de las páginas web",
+ "q5m8sviy9k": "Aprende qué ocurre desde que escribes una dirección web hasta que aparece la pantalla, y crea páginas web con HTML (un lenguaje para escribir la estructura del contenido) y CSS (un lenguaje para indicar colores, tamaños y disposición).",
+ "2ceo4ri3vbe": "Al abrir la página de un producto, durante casi 0.5 segundos solo se ve una pantalla blanca. Cuando la página aparece, el extremo derecho de un campo de entrada sobresale de su tarjeta, y un botón configurado en azul se ve gris.",
+ "1d9ajtdcdb5": "En este módulo primero aprendes los pasos que sigue un navegador para leer una dirección y mostrar la pantalla, y averiguas por qué la primera pantalla tarda en aparecer. Después aprendes a calcular el ancho de un elemento y el orden que decide qué regla se aplica cuando varias reglas de estilo coinciden, y corriges los otros dos problemas.",
+ "1hutycx7ahg": "Divide una dirección web en sus partes y explica qué significa cada una, y calcula paso a paso el tiempo que pasa desde que se envía la solicitud hasta que aparece la primera pantalla.",
+ "d30508u9cr": "Arma un documento con etiquetas (notación de HTML que indica el tipo de contenido) acordes con el significado del contenido. Comprueba que también se pueda usar con un lector de pantalla (un programa que lee en voz alta el contenido de la pantalla) y con el teclado.",
+ "141llmt4f4w": "Cuando varias reglas CSS coinciden en un mismo elemento, calcula la especificidad y determina qué regla se aplica.",
+ "1kp08fiinci": "Obtén el tamaño de un elemento con el modelo de caja (una forma de calcular el tamaño a partir del contenido, el relleno, el borde y el margen). Usa Flexbox y Grid (funciones de CSS para disponer elementos) para organizar la página según el ancho de la pantalla.",
+ "2f2yj27vsdc": "Escribiste una página con etiquetas acordes con el significado y organizaste una lista de tarjetas y una barra de menú. El contenido no se desborda al cambiar el ancho de la pantalla, y los ejercicios superan todos los puntos de la evaluación.",
+ "13jt05i9cih": "Escribe en orden los pasos desde que se introduce una dirección hasta que aparece la primera pantalla. Explica además cómo cambia el momento en que aparece la primera pantalla al cargar un archivo JavaScript con `<script>` o con `<script defer>`.",
+ "1ees75op8lp": "Escribe tres diferencias entre crear un elemento en el que se puede hacer clic con `div` y con `button`. Incluye las diferencias al usar el teclado y al leerlo con un lector de pantalla.",
+ "26wyez5ruv3": "Escribe la especificidad de los selectores `#a .b p`, `.b .c` y `p.c` como tres números que indiquen la cantidad de ids, de clases y de nombres de etiqueta. Escribe también cuál se aplica cuando el valor heredado del padre es distinto del valor de una regla que selecciona directamente el elemento.",
+ "tbnw0tmhnt": "Escribe la fórmula del ancho de un elemento incluido su borde, tanto cuando `box-sizing` es `content-box` como cuando es `border-box`.",
+ "7o0ik7nl5x": "Escribe en qué se diferencia la forma en que `flex: 1` y `flex: 1 1 auto` reparten el ancho entre los elementos hijos, y escribe el criterio para elegir Grid en lugar de Flexbox."
+}

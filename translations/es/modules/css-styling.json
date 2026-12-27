@@ -1,0 +1,17 @@
+{
+ "2evtnqxqyku": "Dar estilo con CSS",
+ "27rpfo48jcr": "Define colores y fuentes legibles, fondos y sombras, crea apariencias que cambian al usar el ratón o el teclado y organiza el CSS para que sea fácil corregirlo después.",
+ "2507sb1708n": "Estas son las condiciones que debe cumplir una tarjeta de producto de una tienda en línea. La relación de contraste expresa la diferencia de luminosidad entre el texto y el fondo; cuanto mayor es el valor, más fácil es leer el texto.",
+ "13opt2to1q9": "1. La foto mantiene su relación de aspecto y llena un área 4:3 sin dejar huecos.\n2. Si el nombre del producto es largo, se muestran como máximo dos líneas.\n3. El precio es rojo y su relación de contraste con el fondo blanco es de 4.5 o más.\n4. Al pasar el ratón, la sombra se oscurece, pero las tarjetas vecinas no se mueven.\n5. La tarjeta para pantallas pequeñas solo tiene la mitad de espaciado; lo demás es igual.",
+ "1h7wlssajh9": "Al terminar este módulo, podrás decidir qué propiedad y valor de CSS usar para cada condición y explicar por qué elegiste ese valor.",
+ "20mpyryjj5c": "Calcula la relación de contraste (la proporción de la diferencia de luminosidad) entre el texto y el fondo, y elige un color que cumpla el criterio.",
+ "2ab8867heu7": "Define la altura de línea, la longitud de línea y las reglas de salto de línea del cuerpo de texto en coreano, y recorta a una o dos líneas el texto que no cabe en su área.",
+ "22jh5l71daq": "Selecciona elementos según el estado del ratón, del teclado o del formulario, o según el orden entre hermanos, y cambia su apariencia.",
+ "28n6ribpikn": "Usa variables CSS (valores guardados con un nombre) y calc (una función que calcula longitudes) para crear elementos con distinto espaciado o color cambiando un solo valor.",
+ "rmdwlt1dj7": "A partir de un color de marca, diseñamos la apariencia de cinco estados de un botón (predeterminado, con el ratón encima, presionado, foco de teclado y deshabilitado). En cada estado comprobamos que la relación de contraste entre texto y fondo sea de 4.5 o más.",
+ "7dpkyt01bo": "Calcula qué color se ve al pintar negro con 40% de opacidad, `rgb(0 0 0 / 40%)`, sobre un fondo blanco. Explica también en qué se diferencia de asignar `opacity: 40%` a un elemento.",
+ "23phhhkclk4": "Compara el valor que hereda un elemento hijo con distinto tamaño de letra cuando el elemento padre tiene `line-height: 1.5` y cuando tiene `line-height: 150%`.",
+ "1i6o6d8x477": "Escribe la regla con la que `contain` y `cover`, los valores que ajustan una imagen a un elemento, determinan la escala. Calcula también el tamaño dibujado en cada caso al ajustar una imagen de $600 \\times 300$ a un elemento de $200 \\times 200$.",
+ "9fylulcy3z": "Entre `border`, `outline` y `box-shadow`, escribe cuál ocupa espacio en la disposición. Escribe también cuál debes usar para marcar la tarjeta seleccionada, y por qué.",
+ "wfc8ul2a8c": "Si se define una variable CSS con el mismo nombre en `:root` y en `.compact`, escribe qué valor se aplica a los elementos dentro de `.compact`. Escribe también qué se aplica si el valor de la variable no se puede usar en esa propiedad."
+}

@@ -1,0 +1,17 @@
+{
+ "2evtnqxqyku": "Styling with CSS",
+ "27rpfo48jcr": "Set readable colors and fonts, backgrounds and shadows, create looks that change when a mouse or keyboard is used, and organize CSS so it is easy to fix later.",
+ "2507sb1708n": "The following are the conditions that one product card in an online shop must meet. Contrast ratio is a ratio that expresses the difference in brightness between text and background; the larger the value, the easier the text is to read.",
+ "13opt2to1q9": "1. The photo keeps its aspect ratio and fills a 4:3 area with no empty space.\n2. A long product name is shown on at most two lines.\n3. The price is red, and its contrast ratio against the white background is 4.5 or higher.\n4. On mouse hover the shadow gets darker, but the neighboring cards do not move.\n5. The card for small screens has only half the spacing; everything else is the same.",
+ "1h7wlssajh9": "After this module, you will be able to decide which CSS property and value to use for each condition and explain why you chose that value.",
+ "20mpyryjj5c": "Calculate the contrast ratio (the ratio of the brightness difference) between text and background, and choose a color that meets the standard.",
+ "2ab8867heu7": "Set the line height, line length and line-breaking rules for Korean body text, and shorten text that is longer than its area to one or two lines.",
+ "22jh5l71daq": "Select elements by mouse, keyboard or form state, or by their order among siblings, and change their appearance.",
+ "28n6ribpikn": "Use CSS variables (values stored under a name) and calc (a function that calculates lengths) to create elements with different spacing or colors by changing just one value.",
+ "rmdwlt1dj7": "Based on one brand color, we designed the look of five button states (default, hover, pressed, keyboard focus and disabled). For each state, we checked that the contrast ratio between text and background is 4.5 or higher.",
+ "7dpkyt01bo": "Calculate what color appears when black at 40% opacity, `rgb(0 0 0 / 40%)`, is painted over a white background. Also describe how this differs from setting `opacity: 40%` on an element.",
+ "23phhhkclk4": "Compare the value inherited by a child element with a different font size when the parent element has `line-height: 1.5` and when it has `line-height: 150%`.",
+ "1i6o6d8x477": "Write the rule by which each of `contain` and `cover`, the values that fit an image to an element, determines the scale. Also calculate the drawn size for each when a $600 \\times 300$ image is fitted to a $200 \\times 200$ element.",
+ "9fylulcy3z": "Among `border`, `outline` and `box-shadow`, write which one takes up space in layout. Also write which one you should use to mark a selected card, with the reason.",
+ "wfc8ul2a8c": "When a CSS variable with the same name is set on both `:root` and `.compact`, write which value applies to elements inside `.compact`. Also write what applies if the variable's value cannot be used for that property."
+}

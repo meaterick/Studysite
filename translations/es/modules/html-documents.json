@@ -1,0 +1,16 @@
+{
+ "16a5b4k7zb7": "Crear documentos con HTML",
+ "6vz01i6lnj": "Elige etiquetas HTML acordes con el significado del contenido, como títulos, párrafos y listas, e inserta enlaces, imágenes y tablas. También creas formularios (form), la parte de la página donde se ingresan datos como un nombre o un número de teléfono. Escribes documentos que entregan el mismo contenido en pantallas de distinto ancho y con un lector de pantalla, que lee en voz alta lo que aparece en la pantalla.",
+ "4yd9ogwqwg": "Para convertir el siguiente aviso en una página web, ¿qué elemento HTML debes usar en cada línea? El título, la fecha y el teléfono, la lista de cosas que llevar, la hora de salida de cada categoría y el formulario de inscripción son contenidos de distinto tipo. Al terminar este módulo, podrás elegir un elemento adecuado para cada línea y explicar por qué.",
+ "1do9nx7z5b2": "Carrera del río Han\nInscripción: hasta el 2 de marzo  ·  Informes: 02-345-6789\nQué llevar — zapatillas, agua, dorsal\nSalida por categoría — 5 km 9:00 / 10 km 8:30 / media 8:00\nInscripción — nombre, fecha de nacimiento, categoría, contacto de emergencia",
+ "1ua29sfbzji": "Elige elementos para párrafos, listas, citas y código según el significado del contenido.",
+ "2cmmnnpp1eo": "Calcula la dirección a la que apunta una ruta relativa y crea enlaces cuyo destino se entienda solo con leer el texto.",
+ "1uvnkw3i671": "Ofrece archivos de imagen adecuados al ancho y la escala de la pantalla, y escribe un texto alternativo apropiado para cada imagen.",
+ "1kn78sgkyyx": "Crea tablas con celdas combinadas. Crea formularios en los que cada campo tenga su nombre conectado con `<label>` y determina qué valores envía el formulario al servidor.",
+ "1zfzlpka2ub": "Apruebas si creas un formulario de inscripción que reciba nombre, teléfono y categoría, y compruebas tres cosas. Cada campo tiene un nombre conectado con `<label>`. No se envía si falta un campo obligatorio. Puedes decir qué nombres y valores se transmiten al servidor al enviarlo.",
+ "1pqisqcruwz": "La ruta de la página actual es `/a/b/c.html`. Escribe la ruta a la que apunta cada una de estas: `d.html`, `../d.html` y `/d.html`.",
+ "2esl4yuwcuh": "Escribe qué significan `800w` en `srcset` y `340px` en `sizes`. Escribe también de cuántos píxeles de ancho debe ser la imagen si se muestra con 340px de ancho y la escala de la pantalla es 2.",
+ "1qhm8wfv1ta": "Escribe tres ejemplos de campos cuyo valor no se envía al servidor aunque se envíe el formulario.",
+ "13etdvjkkr9": "Escribe qué entrada impiden enviar `required`, `pattern` y `type=\"email\"`, respectivamente. Escribe también, para cada uno, un caso en el que un valor incorrecto pasa de todos modos.",
+ "14yscu81z0u": "Para una confirmación de borrado, unas preguntas frecuentes y un menú de ordenamiento, elige en cada caso el adecuado entre `<details>`, `popover` y `<dialog>`, y explica por qué."
+}
