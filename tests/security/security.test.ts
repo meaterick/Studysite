@@ -89,6 +89,11 @@ test("security regression", async (t) => {
 
     assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png"))).status, 401);
     assert.equal((await proxy(request("/images/aegis-mark.svg"))).status, 200);
+    // 탭과 휴대폰 홈 화면의 아이콘은 로그인하기 전에도 받을 수 있어야 한다.
+    const { default: manifest } = await import("../../src/app/manifest");
+    for (const path of ["/manifest.webmanifest", "/favicon.ico", "/icon.svg", "/apple-icon.png", ...manifest().icons!.map((icon) => icon.src)]) {
+      assert.equal((await proxy(request(path))).status, 200, path);
+    }
     const validMemberToken = await encryptSession({ uid: member.id, role: "member", sv: 1 });
     assert.equal((await proxy(request("/images/electromagnetism/charge-forces.png", validMemberToken))).status, 200);
 
