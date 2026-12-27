@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { blockedIpActivity } from "@/lib/security/events";
 import { formatMinutes } from "@/lib/security/policy";
@@ -42,7 +42,7 @@ export default function RulesView({ mode, source, query, page, historyIp, histor
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <nav aria-label="규칙 종류" className="flex flex-wrap gap-2">
           {([["deny", "차단 중"], ["allow", "허용 목록"], ["all", "전체"]] as const).map(([key, label]) => (
-            <Link key={key} href={`${base}?${new URLSearchParams({ view: "rules", mode: key })}`} prefetch={false} aria-current={mode === key ? "page" : undefined} className={`btn btn-sm ${mode === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+            <Link key={key} href={`${base}?${new URLSearchParams({ view: "rules", mode: key })}`} aria-current={mode === key ? "page" : undefined} className={`btn btn-sm ${mode === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
           ))}
         </nav>
         <form method="get" className="flex flex-wrap items-end gap-2">
@@ -66,7 +66,7 @@ export default function RulesView({ mode, source, query, page, historyIp, histor
                 <span className={`${styles.mono} text-sm font-semibold text-ink`}>{r.ip}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={eventsHref(r.ip)} prefetch={false} className="btn btn-ghost btn-sm">기록</Link>
+                <Link href={eventsHref(r.ip)} className="btn btn-ghost btn-sm">기록</Link>
                 <SecurityForm>
                   <input type="hidden" name="operation" value="unblock" />
                   <input type="hidden" name="ip" value={r.ip} />
@@ -108,7 +108,7 @@ export default function RulesView({ mode, source, query, page, historyIp, histor
           <input type="hidden" name="view" value="rules" />
           <label className="flex flex-col gap-1 text-xs text-ink-secondary">이력 IP<input className={input} name="hip" defaultValue={historyIp} maxLength={45} placeholder="정확한 IP 주소" /></label>
           <button className="btn btn-secondary btn-sm">이력 조회</button>
-          {historyIp && <Link href={`${base}?view=rules`} prefetch={false} className="btn btn-ghost btn-sm">전체 IP</Link>}
+          {historyIp && <Link href={`${base}?view=rules`} className="btn btn-ghost btn-sm">전체 IP</Link>}
         </form>
         <div className={styles.panel}>
           {history.entries.length === 0 ? <p className={styles.empty}>표시할 변경 이력이 없습니다.</p> : history.entries.map((h) => (

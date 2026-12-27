@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import { EnergyIcon } from "./PixelIcons";
 import { REWARD_XP, XP_PER_UNIT, josa, pokeLine, resourceToast, type VillageView } from "@/lib/companion/rules";

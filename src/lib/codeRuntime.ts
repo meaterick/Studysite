@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import type { CodeLang, PageParts } from "@/content/types";
 import { cProjectFiles, cTestNames, splitCFiles, type CFile } from "./cHarness";
+import { CODE_LABELS } from "./codeLabels";
 import { forceStopC, gradeC, isCCompilerReady, preloadCCompiler, runC, type COutputFile, type CStatus } from "./cRunner";
 import { composePage, jsTestNames, showsPage } from "./jsJob";
 import { buildGradeProgram, parseGradeReport, pythonTestNames, type LabGradeReport } from "./labHarness";
@@ -67,7 +68,7 @@ const PYTHON_STATUS: Record<RunStatus, string> = {
 const GRADE_NS = "lab-grade";
 
 const python: CodeRuntime = {
-  label: "Python",
+  label: CODE_LABELS.python,
   testNames: pythonTestNames,
   prepareNear: preloadPyodide,
   async run(code, { onStatus, onStream }, { ns = "default", fresh }) {
@@ -101,7 +102,7 @@ const runCFiles = (files: CFile[], { onStatus, onStream }: RunHandlers, { input 
 export const runCProject = (cells: { name?: string; code: string }[], handlers: RunHandlers, options: RunOptions) => runCFiles(cProjectFiles(cells), handlers, options);
 
 const c: CodeRuntime = {
-  label: "C",
+  label: CODE_LABELS.c,
   testNames: cTestNames,
   prepareOnEdit: preloadCCompiler,
   run: (code, handlers, options) => runCFiles(splitCFiles(code), handlers, options),
@@ -113,8 +114,8 @@ const c: CodeRuntime = {
 const loadWebRunner = () => import("./jsRunner");
 
 /** run은 출력만 있는 JavaScript에 쓴다. 화면이 있는 실습은 PagePreview가 연다. */
-const web = (lang: "javascript" | "html" | "css", label: string): CodeRuntime => ({
-  label,
+const web = (lang: "javascript" | "html" | "css"): CodeRuntime => ({
+  label: CODE_LABELS[lang],
   testNames: jsTestNames,
   prepareNear: () => void loadWebRunner(),
   async run(code, { onStream }) {
@@ -138,9 +139,9 @@ const web = (lang: "javascript" | "html" | "css", label: string): CodeRuntime =>
 export const CODE_RUNTIMES: Record<CodeLang, CodeRuntime> = {
   python,
   c,
-  javascript: web("javascript", "JavaScript"),
-  html: web("html", "HTML"),
-  css: web("css", "CSS"),
+  javascript: web("javascript"),
+  html: web("html"),
+  css: web("css"),
 };
 
 /** 코드를 실행하면서 상태 문구와 출력을 모은다. */

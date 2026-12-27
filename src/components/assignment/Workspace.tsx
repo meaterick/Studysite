@@ -30,7 +30,7 @@ import { TIER_INFO, type Tier } from "@/content/tiers";
 import type { CodeLang } from "@/content/types";
 import { formatTime } from "@/lib/datetime";
 
-// Monaco 편집기는 무겁기 때문에 작업 공간이 열릴 때 별도 청크로 불러온다.
+// 코드 편집기는 무겁기 때문에 작업 공간이 열릴 때 별도 청크로 불러온다.
 const NotebookCodeCell = dynamic(() => import("./NotebookCodeCell"), {
   ssr: false,
   loading: () => (

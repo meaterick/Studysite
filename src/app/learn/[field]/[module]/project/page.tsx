@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
 import { getModule, itemId } from "@/content/course";
 import { fieldModuleCode, fieldOfModule } from "@/content/catalog";
 import { parseMarkdown } from "@/content/markdown";
-import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import Workspace from "@/components/assignment/Workspace";
 import CodingExercise from "@/components/lab/CodingExercise";
 import ReportIssueButton from "@/components/ReportIssueButton";

@@ -79,7 +79,6 @@ export async function proxy(req: NextRequest) {
   // 5) 정적 파일·상태 확인은 IP 차단만 거치고 세션 확인·CSP 없이 통과한다.
   if (
     pathname.startsWith("/_next/") ||
-    pathname.startsWith("/vendor/") ||
     pathname.startsWith("/sprites/") ||
     PUBLIC_STATIC_PATHS.has(pathname) ||
     PUBLIC_IMAGE_PATHS.has(pathname)

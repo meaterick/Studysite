@@ -9,7 +9,7 @@
 | 분야별 모듈·레슨, 학습 목표, 16주 추천 일정 | [커리큘럼 목차](curriculum/README.md) |
 | 필수 개념을 다루는 레슨과 선수 개념 | [개념 색인](curriculum/concept-index.md) |
 | 모듈별 레슨·문항·실습·그림 수와 예상 시간 | [집계표](curriculum/coverage.md) |
-| 레슨 완료 조건, 진단 평가, 실습, 백지 복습, 과제 이용법 | [사이트와 학습 흐름](development/site-guide.md) |
+| 화면 구성, 레슨과 실습의 규칙, 진도와 레슨 완료, 프로젝트 이용법 | [사이트와 학습 흐름](development/site-guide.md) |
 
 ## 개발자·콘텐츠 기여자
 

@@ -143,9 +143,9 @@ export function startSecurityAutomation(): void {
   const timer = setInterval(() => runAutomationTick(), TICK_MS);
   timer.unref();
   // Next 서버는 SIGINT/SIGTERM을 받으면 정리 후 process.exit()를 부른다. exit 이벤트는 동기 작업만 되므로
-  // 동기 SQLite로 버퍼에 남은 기록(최대 1초 분량)과 점수를 남긴다.
+  // 동기 SQLite로 버퍼에 남은 기록(최대 1초 분량)과 점수를 남긴다. DB를 닫는 처리기(db.ts)가 먼저 등록되어 있으므로 그 앞에 넣는다.
   const flushOnExit = () => { try { flushSecurityEvents(); persistEngine(); } catch {} };
-  process.once("exit", flushOnExit);
+  process.prependOnceListener("exit", flushOnExit);
 }
 
 export function automationHealth(): { state: "ready" | "stale" | "stopped"; at: string } {

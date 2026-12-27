@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { recentAudit } from "@/lib/security/audit";
 import { automationHealth } from "@/lib/security/automation";
@@ -102,7 +102,7 @@ export default function AutomationView({ who, page }: { who: "system" | "people"
           <h3 id="audit-heading" className="section-title">조치 기록</h3>
           <nav aria-label="조치 주체" className="flex gap-2">
             {([["system", "자동 대응"], ["people", "운영자"]] as const).map(([key, label]) => (
-              <Link key={key} href={`${base}?view=automation&who=${key}`} prefetch={false} aria-current={who === key ? "page" : undefined} className={`btn btn-sm ${who === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+              <Link key={key} href={`${base}?view=automation&who=${key}`} aria-current={who === key ? "page" : undefined} className={`btn btn-sm ${who === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
             ))}
           </nav>
         </div>

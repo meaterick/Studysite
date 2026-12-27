@@ -73,7 +73,7 @@ test("IP defense and risk engine", async (t) => {
   await t.test("blocks cover all routes/assets; stale admin JWT cannot bypass DB role; current admins can recover", async () => {
     const ip = "203.0.113.9";
     const staleAdmin = await encryptSession({ uid: member.id, role: "admin" });
-    for (const p of ["/", "/login", "/operator/security", "/api/health", "/_next/static/a.js", "/vendor/editor.js", "/images/week1/a.png", "/.env"]) {
+    for (const p of ["/", "/login", "/operator/security", "/api/health", "/_next/static/a.js", "/sprites/town/a.png", "/images/week1/a.png", "/.env"]) {
       const r = await proxy(req(ip, p)); assert.equal(r.status, 403, p); assert.match(r.headers.get("cache-control")!, /no-store/); assert.ok(Number(r.headers.get("retry-after")) > 0);
     }
     assert.equal((await proxy(req("::ffff:203.0.113.9", "/", staleAdmin))).status, 403);

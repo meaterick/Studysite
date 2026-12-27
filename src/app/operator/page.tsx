@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requireAdmin } from "@/lib/dal";
 import { securityHeadline } from "@/lib/security/dashboard";
 import { countOpenContentReports } from "@/lib/reportStore";

@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { all, get, run, tx, type Param } from "../db";
-import { cleanLogText, INCIDENT_STATUS, type IncidentSeverity, type IncidentStatus, type ThreatFamily } from "./catalog";
+import { cleanLogText, type IncidentSeverity, type IncidentStatus, type ThreatFamily } from "./catalog";
 
 // 사건(incident): 위험 점수 엔진이 열고, 자동 차단하면 "자동 차단됨", 조용해지면 스스로 닫는다.
 // 운영자에게는 자동화가 끝낼 수 없는 것(needs_review = 1)만 "확인이 필요한 일"로 보인다.
@@ -154,5 +154,3 @@ export function pruneIncidents(): void {
   run(`DELETE FROM security_incidents WHERE status IN ('resolved', 'dismissed') AND last_at < ?`, new Date(Date.now() - RETENTION_DAYS * 86400_000).toISOString());
   run(`DELETE FROM security_incidents WHERE id IN (SELECT id FROM security_incidents WHERE status IN ('resolved', 'dismissed') ORDER BY last_at DESC LIMIT -1 OFFSET ?)`, MAX_ROWS);
 }
-
-export { INCIDENT_STATUS };

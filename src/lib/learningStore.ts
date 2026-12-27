@@ -48,7 +48,7 @@ export interface LessonState {
   predicts: Record<string, PredictState>;
   startedAt?: string;
   completedAt?: string;
-  /** 진단 평가에서 확인 문제를 모두 맞혀 완료로 인정한 시각 */
+  /** 예전 진단 평가에서 확인 문제를 모두 맞혀 완료로 인정한 시각 */
   creditedAt?: string;
 }
 
@@ -114,27 +114,8 @@ interface ItemRow {
   data: string;
 }
 
-interface FlatItem extends ItemRow {
-  completedAt: string | null;
-}
-
-const keyOf = (r: Pick<ItemRow, "kind" | "week_slug" | "item_id">) => `${r.kind}\u0001${r.week_slug}\u0001${r.item_id}`;
-
 export function emptyRecord(): LearningRecord {
   return { lessons: {}, exercises: {}, projects: {}, recalls: {} };
-}
-
-function flatten(record: LearningRecord): FlatItem[] {
-  const items: FlatItem[] = [];
-  const push = (kind: ItemKind, slug: string, id: string, value: unknown, completedAt: string | null = null) =>
-    items.push({ kind, week_slug: slug, item_id: id, data: JSON.stringify(value), completedAt });
-  // completed_at 열은 운영자 집계용이다. 진단 평가로 인정받은 레슨도 완료로 센다.
-  for (const [id, state] of Object.entries(record.lessons)) push("lesson", "", id, state, state.completedAt ?? state.creditedAt ?? null);
-  for (const [id, state] of Object.entries(record.exercises)) push("exercise", "", id, state, state.passedAt ?? null);
-  for (const [id, state] of Object.entries(record.projects)) push("project", "", id, state, state.passedAt ?? null);
-  for (const [slug, state] of Object.entries(record.recalls)) push("recall", slug, "", state, state.submittedAt ?? null);
-  push("meta", "", "", { ...record.metaExtra, feedbackSeenAt: record.feedbackSeenAt, seenGrades: record.seenGrades });
-  return items;
 }
 
 function safeParseJson<T>(raw: string): T | null {
@@ -182,23 +163,6 @@ const UPSERT_ITEM = `INSERT INTO learning_items (user_id, kind, week_slug, item_
 
 function readItems(userId: string): ItemRow[] {
   return all<ItemRow>(`SELECT kind, week_slug, item_id, data FROM learning_items WHERE user_id = ? AND kind IN (${KIND_SQL})`, userId);
-}
-
-/** 바뀐 행만 쓰고, 기록에서 사라진 행(같은 kind 안에서)만 지운다. */
-function writeItems(userId: string, record: LearningRecord, updatedAt: string, prev: ItemRow[]): void {
-  const before = new Map(prev.map((r) => [keyOf(r), r.data]));
-  const nextKeys = new Set<string>();
-  for (const item of flatten(record)) {
-    const key = keyOf(item);
-    nextKeys.add(key);
-    if (before.get(key) === item.data) continue;
-    run(UPSERT_ITEM, userId, item.kind, item.week_slug, item.item_id, item.data, item.completedAt, updatedAt);
-  }
-  for (const row of prev) {
-    if (!nextKeys.has(keyOf(row))) {
-      run("DELETE FROM learning_items WHERE user_id = ? AND kind = ? AND week_slug = ? AND item_id = ?", userId, row.kind, row.week_slug, row.item_id);
-    }
-  }
 }
 
 export function getLearningRecord(userId: string): LearningRecord {
@@ -249,25 +213,6 @@ export function updateExerciseItem<T>(userId: string, exerciseId: string, mutate
   });
 }
 
-/** 단일 모듈 백지 복습 행만 트랜잭션 안에서 읽고 갱신한다. */
-export function updateRecallItem<T>(userId: string, moduleSlug: string, mutate: (prev: RecallState) => { next: RecallState; result: T }): T {
-  return tx(() => {
-    const row = get<{ data: string }>(
-      "SELECT data FROM learning_items WHERE user_id = ? AND kind = 'recall' AND week_slug = ? AND item_id = ''",
-      userId,
-      moduleSlug
-    );
-    const parsed = row ? safeParseJson<RecallState>(row.data) : null;
-    const prev: RecallState = { ...parsed, answers: parsed?.answers ?? {}, marks: parsed?.marks ?? {} };
-    const { next, result } = mutate(prev);
-    const serialized = JSON.stringify(next);
-    if (!row || row.data !== serialized) {
-      run(UPSERT_ITEM, userId, "recall", moduleSlug, "", serialized, next.submittedAt ?? null, new Date().toISOString());
-    }
-    return result;
-  });
-}
-
 /** 단일 자동 테스트 미니 프로젝트 행만 트랜잭션 안에서 읽고 갱신한다. */
 export function updateProjectItem<T>(userId: string, projectKey: string, mutate: (prev: ProjectState | undefined) => { next: ProjectState; result: T }): T {
   return tx(() => {
@@ -296,36 +241,9 @@ export function getExerciseItem(userId: string, exerciseId: string): ExerciseSta
   return row ? safeParseJson<ExerciseState>(row.data) ?? undefined : undefined;
 }
 
-/** 기록을 읽고 고친 뒤 바뀐 부분만 저장한다. 읽기부터 쓰기까지 한 트랜잭션이라 동시 저장에도 안전하다. */
-export function updateLearningRecord<T>(userId: string, mutate: (record: LearningRecord) => T): Promise<T> {
-  try {
-    return Promise.resolve(
-      tx(() => {
-        const prev = readItems(userId);
-        const record = assemble(prev);
-        const result = mutate(record);
-        record.updatedAt = new Date().toISOString();
-        writeItems(userId, record, record.updatedAt, prev);
-        return result;
-      })
-    );
-  } catch (err) {
-    return Promise.reject(err);
-  }
-}
-
 // ─── 기록 안의 항목 꺼내기 ─────────────────────────────────────────────────
 
 const emptyLessonState = (): LessonState => ({ checks: {}, answers: {}, predicts: {} });
-
-/** 레슨 상태를 꺼내되, 없으면 만들어 연결해 둔다(수정용). */
-export function ensureLessonState(record: LearningRecord, lessonId: string): LessonState {
-  const state = (record.lessons[lessonId] ??= emptyLessonState());
-  state.checks ??= {};
-  state.answers ??= {};
-  state.predicts ??= {};
-  return state;
-}
 
 export function readLessonState(record: LearningRecord, lessonId: string): LessonState {
   return { ...emptyLessonState(), ...record.lessons[lessonId] };

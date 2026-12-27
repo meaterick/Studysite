@@ -56,23 +56,3 @@ export async function resetCellCode(cellId: string): Promise<void> {
     // no-op
   }
 }
-
-/** 로그아웃·탈퇴 시 특정 계정의 로컬 코드 캐시를 정리한다. */
-export async function clearUserCellCodes(uid: string): Promise<void> {
-  if (typeof indexedDB === "undefined" || !uid) return;
-  try {
-    const db = await getDb();
-    const prefix = `${uid}::`;
-    const tx = db.transaction(STORE, "readwrite");
-    let cursor = await tx.store.openCursor();
-    while (cursor) {
-      if (typeof cursor.key === "string" && cursor.key.startsWith(prefix)) {
-        await cursor.delete();
-      }
-      cursor = await cursor.continue();
-    }
-    await tx.done;
-  } catch {
-    // no-op
-  }
-}

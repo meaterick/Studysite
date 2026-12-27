@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { FIELDS, fieldModuleCode, getField } from "@/content/catalog";
 import { TIER_INFO } from "@/content/tiers";
@@ -7,7 +7,8 @@ import Icon from "@/components/Icon";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import FieldModulesView, { type FieldModuleView } from "@/components/field/FieldModulesView";
 import { parseMarkdown } from "@/content/markdown";
-import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import { getCurrentUser } from "@/lib/dal";
 import { emptyRecord, getLearningRecord } from "@/lib/learningStore";
 import { getUserFields } from "@/lib/companion/engine";
@@ -138,7 +139,6 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
           {nextLesson && (
             <Link
               href={href(learnHref(field.slug, nextLesson.module, nextLesson.id))}
-              prefetch={user ? undefined : false}
               className="btn btn-primary"
             >
               {startedAny ? "이어서 학습하기" : "첫 레슨 시작하기"}

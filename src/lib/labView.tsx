@@ -1,7 +1,8 @@
 import "server-only";
 import type { AssignmentSource, Exercise } from "@/content/types";
 import { parseMarkdown } from "@/content/markdown";
-import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import type { ExerciseView } from "@/components/lab/CodingExercise";
 import type { AutoTestView } from "@/components/lab/AutoTestPanel";
 import { hintOutline } from "./hintOutline";

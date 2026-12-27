@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { SECURITY_KINDS, SEVERITY_LABEL } from "@/lib/security/catalog";
 import { edgeCursor, edgeHealth, recentEdgeEvents } from "@/lib/security/edge";
@@ -18,7 +18,7 @@ export default function EventsView({ source, filters }: { source: "app" | "nginx
     <>
       <nav aria-label="기록 출처" className="mb-6 flex flex-wrap gap-2">
         {([["app", "앱 보안 기록"], ["nginx", "nginx 요청"], ["ssh", "SSH 인증"]] as const).map(([key, label]) => (
-          <Link key={key} href={`${base}?view=events&source=${key}`} prefetch={false} aria-current={source === key ? "page" : undefined} className={`btn btn-sm ${source === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+          <Link key={key} href={`${base}?view=events&source=${key}`} aria-current={source === key ? "page" : undefined} className={`btn btn-sm ${source === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
         ))}
       </nav>
       {source === "app" && <AppEvents filters={filters} href={href} />}
@@ -36,7 +36,7 @@ function AppEvents({ filters, href }: { filters: SecurityFilters; href: (page?: 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 id="events-heading" className="section-title">앱 보안 기록</h2><span className="text-xs text-ink-muted">한국 시각 · 마지막 발생 순</span></div>
       <div className="mb-4 flex flex-wrap gap-2">
         {([["", "전체"], ["detections", "탐지·자동 대응"], ["changes", "차단·설정 변경"]] as const).map(([key, label]) => (
-          <Link key={key} href={href(1, { group: key, kind: "" })} prefetch={false} aria-current={filters.group === key ? "page" : undefined} className={`btn btn-sm ${filters.group === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+          <Link key={key} href={href(1, { group: key, kind: "" })} aria-current={filters.group === key ? "page" : undefined} className={`btn btn-sm ${filters.group === key ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
         ))}
       </div>
       <form className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-[var(--border-hairline)] bg-card p-4" method="get">
@@ -47,7 +47,7 @@ function AppEvents({ filters, href }: { filters: SecurityFilters; href: (page?: 
         <label className="flex flex-col gap-1 text-xs text-ink-secondary">위험도<select name="severity" defaultValue={filters.severity} className={input}><option value="">전체</option>{Object.entries(SEVERITY_LABEL).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label className="flex min-w-0 flex-col gap-1 text-xs text-ink-secondary">IP 주소<input name="ip" defaultValue={filters.ip} placeholder="정확한 IP 주소" maxLength={45} className={`${input} max-w-full`} /></label>
         <button className="btn btn-primary btn-sm">조회</button>
-        <Link href={`${base}?view=events`} prefetch={false} className="btn btn-ghost btn-sm">초기화</Link>
+        <Link href={`${base}?view=events`} className="btn btn-ghost btn-sm">초기화</Link>
       </form>
       <p className="mb-4 text-xs leading-relaxed text-ink-muted">같은 요청은 5분 단위로 묶어 횟수만 셉니다(30일·10,000묶음 보관). 요청 본문·쿠키·토큰·쿼리 문자열은 저장하지 않습니다. 기록을 펼치면 근거와 대응을 볼 수 있습니다.</p>
       <SecurityEventList events={result.events} ruleModes={modes} />
@@ -85,7 +85,7 @@ function EdgeEvents() {
                   </span>
                   <time dateTime={e.at} className="text-ink-muted">{formatDateTime(e.at)}</time>
                 </div>
-                <p className="mt-2 break-all font-mono text-xs text-ink-secondary"><Link className="underline underline-offset-4" href={eventsHref(e.ip)} prefetch={false}>{e.ip}</Link> · {e.method} {e.path}</p>
+                <p className="mt-2 break-all font-mono text-xs text-ink-secondary"><Link className="underline underline-offset-4" href={eventsHref(e.ip)}>{e.ip}</Link> · {e.method} {e.path}</p>
               </article>
             )) : <p className="rounded-xl bg-[var(--surface-card-2)] p-5 text-sm text-ink-muted">현재 파일에 표시할 요청이 없습니다.</p>}
           </div>

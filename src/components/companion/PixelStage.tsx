@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import KongPet from "./KongPet";
 import { EnergyIcon, ItemThumb, ResourceIcon } from "./PixelIcons";
 import TownStrip, { type TownGhost, type TownMode, type TownStripApi } from "./TownStrip";
@@ -310,7 +310,6 @@ export default function PixelStage(props: PixelStageProps) {
 
   // 마을 소식(완공·이사·새 시대)은 콩이가 말한다
   const onTownNews = useCallback((text: string) => speak(text), [speak]);
-
 
   // 주민이 망치질을 한 번 마칠 때마다 그만큼 올라간 공사장을 그린다
   const onBuildStep = useCallback(

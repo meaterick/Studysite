@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { formatDateTime } from "@/lib/datetime";
 import { THREAT_FAMILIES, type ThreatFamily } from "@/lib/security/catalog";
 import type { OverviewState } from "@/lib/security/dashboard";
@@ -33,23 +33,23 @@ export default function OverviewView({ state }: { state: OverviewState }) {
               : defense.level !== "normal" ? defense.detail : "탐지·자동 차단·재범 연장·만료 해제·사건 종료·보관 정리를 시스템이 처리합니다."}
           </p>
         </div>
-        <Link href={`${base}?view=posture`} prefetch={false} className={styles.grade} aria-label={`보안 점검 ${posture.grade}, ${posture.score}점`}>
+        <Link href={`${base}?view=posture`} className={styles.grade} aria-label={`보안 점검 ${posture.grade}, ${posture.score}점`}>
           <strong>{posture.grade}</strong>
           <span>보안 점검 {posture.score}점 →</span>
         </Link>
       </section>
 
       <dl className={styles.kpis}>
-        <Link href={`${base}?view=incidents&filter=review`} prefetch={false} className={`${styles.kpi} ${incidents.review ? styles.kpiAlert : ""}`}>
+        <Link href={`${base}?view=incidents&filter=review`} className={`${styles.kpi} ${incidents.review ? styles.kpiAlert : ""}`}>
           <dt>확인 필요</dt><dd>{incidents.review}</dd><p>자동으로 끝낼 수 없는 사건</p>
         </Link>
-        <Link href={`${base}?view=rules`} prefetch={false} className={styles.kpi}>
+        <Link href={`${base}?view=rules`} className={styles.kpi}>
           <dt>자동 차단 중</dt><dd>{rules.automatic}</dd><p>전체 차단 {rules.deny} · 허용 {rules.allow}</p>
         </Link>
-        <Link href={`${base}?view=events&group=detections`} prefetch={false} className={styles.kpi}>
+        <Link href={`${base}?view=events&group=detections`} className={styles.kpi}>
           <dt>위협 신호 · 24시간</dt><dd>{summary.signals.toLocaleString()}</dd><p>위험 IP {summary.ips.toLocaleString()}개 · 거절 {summary.refused.toLocaleString()}회</p>
         </Link>
-        <Link href={`${base}?view=automation`} prefetch={false} className={styles.kpi}>
+        <Link href={`${base}?view=automation`} className={styles.kpi}>
           <dt>자동 처리 · 24시간</dt><dd>{state.automated.toLocaleString()}</dd><p>차단 {(state.actions.auto_block ?? 0) + (state.actions.auto_escalate ?? 0)} · 해제 {state.actions.auto_release ?? 0} · 사건 종료 {state.actions.auto_resolve ?? 0}</p>
         </Link>
       </dl>
@@ -64,7 +64,7 @@ export default function OverviewView({ state }: { state: OverviewState }) {
         ) : (
           <>
             {review.map((incident) => <IncidentCard key={incident.id} incident={incident} open />)}
-            {incidents.review > review.length && <Link href={`${base}?view=incidents&filter=review`} prefetch={false} className={`${styles.row} text-xs text-ink-secondary`}>나머지 {incidents.review - review.length}건 더 보기 →</Link>}
+            {incidents.review > review.length && <Link href={`${base}?view=incidents&filter=review`} className={`${styles.row} text-xs text-ink-secondary`}>나머지 {incidents.review - review.length}건 더 보기 →</Link>}
             {failing.map((check) => <CheckRow key={check.id} check={check} />)}
           </>
         )}
@@ -88,7 +88,7 @@ export default function OverviewView({ state }: { state: OverviewState }) {
             return (
               <div key={actor.subject} className={styles.row}>
                 <div className={styles.rowTop}>
-                  <span className={`${styles.mono} text-xs text-ink`}>{actor.ip ? <Link href={eventsHref(actor.ip)} prefetch={false} className="underline underline-offset-4">{actor.ip}</Link> : `계정 ${actor.userId.slice(0, 8)}`}</span>
+                  <span className={`${styles.mono} text-xs text-ink`}>{actor.ip ? <Link href={eventsHref(actor.ip)} className="underline underline-offset-4">{actor.ip}</Link> : `계정 ${actor.userId.slice(0, 8)}`}</span>
                   <span className={`${styles.pill} ${actor.state === "blocked" || actor.state === "review" ? styles.high : ""}`}>{ACTOR_STATE[actor.state]}</span>
                 </div>
                 <div className={styles.meter} role="img" aria-label={`위험 점수 ${actor.score}, 자동 차단 기준 ${engine.config.block}`}>
@@ -100,7 +100,7 @@ export default function OverviewView({ state }: { state: OverviewState }) {
           })}
         </section>
         <section className={styles.panel} aria-labelledby="feed-heading">
-          <div className={styles.panelHead}><h2 id="feed-heading">자동 대응 기록</h2><Link href={`${base}?view=automation`} prefetch={false} className={styles.subtle}>전체 보기 →</Link></div>
+          <div className={styles.panelHead}><h2 id="feed-heading">자동 대응 기록</h2><Link href={`${base}?view=automation`} className={styles.subtle}>전체 보기 →</Link></div>
           <AuditFeed entries={state.feed} empty="아직 자동 대응이 없습니다." />
         </section>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import Icon from "@/components/Icon";
 
 export interface FieldLessonView {
@@ -280,7 +280,6 @@ export default function FieldModulesView({
                           <li key={lesson.id}>
                             <Link
                               href={lesson.href}
-                              prefetch={loggedIn ? undefined : false}
                               className={`group relative flex items-start justify-between gap-3 px-5 py-3.5 transition-colors sm:items-center sm:gap-4 sm:px-6 ${
                                 isNext
                                   ? "bg-[color-mix(in_srgb,var(--accent)_4%,transparent)] hover:bg-[color-mix(in_srgb,var(--accent)_7.5%,transparent)]"
@@ -353,7 +352,6 @@ export default function FieldModulesView({
                         <li>
                           <Link
                             href={mod.project.href}
-                            prefetch={loggedIn ? undefined : false}
                             className="group flex items-start justify-between gap-3 bg-[color-mix(in_srgb,var(--surface-card-2)_35%,transparent)] px-5 py-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--surface-card-2)_75%,transparent)] sm:items-center sm:gap-4 sm:px-6"
                           >
                             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">

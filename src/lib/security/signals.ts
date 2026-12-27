@@ -4,7 +4,7 @@ import type { SecurityContext } from "./context";
 import { logSecurityEvent } from "./events";
 import { observeKind } from "./engine";
 
-export { securityRequest, clientIp, type SecurityContext } from "./context";
+export { securityRequest, type SecurityContext } from "./context";
 
 /**
  * 보안 신호의 단일 입구: 기록(5분 묶음, 1초 단위 일괄 저장)과 위험 점수 반영을 함께 한다.

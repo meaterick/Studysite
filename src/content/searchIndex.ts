@@ -70,7 +70,8 @@ function buildSearchIndex(): SearchEntry[] {
   return entries;
 }
 
-const INDEX: SearchEntry[] = buildSearchIndex();
+// 모든 화면의 머리글이 이 파일을 읽으므로, 색인은 처음 검색할 때 만든다.
+let index: SearchEntry[] | undefined;
 
 /** 흔히 적지만 이 사이트에는 다르게 적힌 말. 낱말마다 바꾸어 찾는다. */
 const SPELLINGS: Record<string, string> = {
@@ -123,7 +124,8 @@ export function searchCatalog(rawQuery: string, limit = 24): Omit<SearchEntry, "
   });
   const scored: { score: number; entry: SearchEntry }[] = [];
 
-  for (const entry of INDEX) {
+  index ??= buildSearchIndex();
+  for (const entry of index) {
     if (!tokens.every((found) => found(entry.searchText))) continue;
     const titleLower = entry.title.toLowerCase();
     let score = 1;

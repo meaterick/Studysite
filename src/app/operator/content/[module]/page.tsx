@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/dal";
@@ -9,7 +9,8 @@ import { lessonLabel, TIER_INFO } from "@/content/tiers";
 import { descriptiveCountsByLesson, lessonCompletionCounts } from "@/lib/learningStore";
 import { checkStatMap } from "@/lib/operatorStats";
 import { assignmentHref, lessonHref, recallHref } from "@/lib/routes";
-import { BlocksRenderer, Inline, RichText } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer, RichText } from "@/components/MarkdownBlocks";
 import PageHeader from "@/components/PageHeader";
 import Icon from "@/components/Icon";
 

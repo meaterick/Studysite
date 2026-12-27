@@ -1,17 +1,16 @@
 "use server";
 
-import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { createElement, type ReactNode } from "react";
-import { getLesson, getModule, moduleOfAssignment, recallKey } from "@/content/course";
+import { getLesson, getModule, moduleOfAssignment } from "@/content/course";
 import { fieldOfModule } from "@/content/catalog";
 import { parseMarkdown } from "@/content/markdown";
-import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateRule } from "./rateLimit";
-import { updateLessonItem, updateProjectItem, updateRecallItem, type RecallMark, type ReviewStatus } from "./learningStore";
+import { updateLessonItem, updateProjectItem, type ReviewStatus } from "./learningStore";
 import { normalizeOutput } from "./labHarness";
-import { learnHref, recallHref } from "./routes";
+import { learnHref } from "./routes";
 import { awardCompanionReward, touchFieldActivity, type CompanionReward } from "./companion/engine";
 
 // 모든 액션은 브라우저에서 임의로 호출될 수 있으므로 로그인·입력값을 검증한다.
@@ -41,8 +40,6 @@ export interface CheckResult {
   correctIndex?: number;
   /** 맞히거나 두 번 틀린 뒤에만 */
   explanation?: ReactNode;
-  /** 진단 평가에서 이 답으로 레슨의 확인 문제를 모두 맞혀 완료로 인정되었는가 */
-  credited?: boolean;
   /** 이번 제출로 최초 정답 달성 여부(도트 성장 보상 트리거용) */
   firstPass?: boolean;
   /** 이미 맞힌 문항을 "다시 풀기"로 연습했을 때의 단발 채점 결과 */
@@ -51,10 +48,10 @@ export interface CheckResult {
 }
 
 /**
- * 확인 문제 답 제출.
+ * 확인 문제 답 제출. 레슨의 확인 문제를 모두 맞히면 그때 레슨을 완료로 기록한다.
  * - practiceRetry=true: 이미 맞힌 문항을 연습으로 다시 풀 때 사용(기존 기록/보상 중복 없이 정오답만 판정).
  */
-export async function answerCheck(lessonId: string, key: string, choice: number, credit = false, practiceRetry = false): Promise<CheckResult> {
+export async function answerCheck(lessonId: string, key: string, choice: number, practiceRetry = false): Promise<CheckResult> {
   const { user, lesson, module, field } = await loadLessonContext(lessonId);
   limit(user.id, "check", RATE_RULES.checkAnswer);
   const check = lesson.checks.find((c) => c.key === key);
@@ -86,16 +83,8 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
       };
     }
     const allChecksDone = lesson.checks.every((c) => st.checks[c.key]?.correct);
-    let credited = false;
-    if (allChecksDone && !st.completedAt && !st.creditedAt) {
-      if (credit) {
-        st.creditedAt = new Date().toISOString();
-        credited = true;
-      } else {
-        st.completedAt = new Date().toISOString();
-      }
-    }
-    return { state: st.checks[key], credited, firstPass };
+    if (allChecksDone && !st.completedAt && !st.creditedAt) st.completedAt = new Date().toISOString();
+    return { state: st.checks[key], firstPass };
   });
 
   const reward = result.firstPass
@@ -114,7 +103,6 @@ export async function answerCheck(lessonId: string, key: string, choice: number,
     state: { correct: state.correct, wrong: state.wrong, attempts: state.attempts },
     correctIndex: state.correct ? check.answer : undefined,
     explanation: reveal ? createElement(Inline, { text: check.explanation }) : undefined,
-    credited: result.credited,
     firstPass: result.firstPass,
     reward,
   };
@@ -281,65 +269,4 @@ export async function recordProjectAutoTests(assignmentKey: string, passed: numb
       })
     : undefined;
   return { ok: true as const, firstPass, reward };
-}
-
-// ─── 레슨 완료 ───────────────────────────────────────────────────────────
-
-/** 확인 문제를 모두 맞힌 레슨을 완료로 기록하고 다음 레슨으로 이동한다. */
-export async function completeLesson(lessonId: string) {
-  const { user, lesson, module, field } = await loadLessonContext(lessonId);
-  limit(user.id, "learn", RATE_RULES.learningWrite);
-  const ready = updateLessonItem(user.id, lesson.id, (st) => {
-    const ok = lesson.checks.every((c) => st.checks[c.key]?.correct);
-    if (ok) st.completedAt ??= new Date().toISOString();
-    return ok;
-  });
-  if (!ready) return { ok: false as const, error: "확인 문제를 모두 맞힌 뒤에 레슨을 완료할 수 있습니다." };
-  const after = module.lessons.slice(lesson.order);
-  const next = after[0];
-  if (next) redirect(learnHref(field.slug, module.slug, next.id));
-  redirect(`/fields/${field.slug}`);
-}
-
-// ─── 백지 복습(선택 참고) ────────────────────────────────────────────────
-
-async function loadRecallContext(moduleSlug: string) {
-  const mod = getModule(moduleSlug);
-  if (!mod) throw new Error("NOT_FOUND");
-  const user = await requireUser(recallHref(moduleSlug));
-  return { user, module: mod };
-}
-
-export async function saveRecall(moduleSlug: string, answers: Record<string, string>, submit: boolean) {
-  const { user, module } = await loadRecallContext(moduleSlug);
-  if (!consumeRate(`learn:${user.id}`, RATE_RULES.learningWrite)) return { ok: false as const, error: RATE_LIMIT_MESSAGE };
-  const clean: Record<string, string> = {};
-  module.recall.forEach((item, index) => {
-    const key = recallKey(item, index);
-    clean[key] = String(answers?.[key] ?? "").slice(0, ANSWER_MAX);
-  });
-  if (submit && Object.values(clean).some((v) => !v.trim())) {
-    return { ok: false as const, error: "모든 칸을 채운 뒤 제출해 주십시오. 떠오르지 않는 부분은 '기억나지 않음'이라고 적어도 됩니다." };
-  }
-  updateRecallItem(user.id, module.slug, (prev) => {
-    const now = new Date().toISOString();
-    return {
-      next: { ...prev, answers: clean, savedAt: now, submittedAt: submit ? prev.submittedAt ?? now : prev.submittedAt },
-      result: undefined,
-    };
-  });
-  refresh();
-  return { ok: true as const };
-}
-
-export async function markRecall(moduleSlug: string, field: string, mark: RecallMark) {
-  const { user, module } = await loadRecallContext(moduleSlug);
-  limit(user.id, "learn", RATE_RULES.learningWrite);
-  const keys = module.recall.map(recallKey);
-  if (!keys.includes(field) || (mark !== "ok" && mark !== "weak")) throw new Error("INVALID_MARK");
-  updateRecallItem(user.id, module.slug, (prev) => ({
-    next: { ...prev, marks: { ...prev.marks, [field]: mark } },
-    result: undefined,
-  }));
-  refresh();
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Form from "next/form";
 import { requireAdmin } from "@/lib/dal";
 import { listUsers } from "@/lib/userStore";
@@ -8,7 +8,8 @@ import { MODULES, getModule, recallKey } from "@/content/course";
 import { parseMarkdown } from "@/content/markdown";
 import type { Descriptive, Lesson } from "@/content/types";
 import { lessonLabel, TIER_INFO } from "@/content/tiers";
-import { BlocksRenderer, Inline, RichText } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer, RichText } from "@/components/MarkdownBlocks";
 import PageHeader from "@/components/PageHeader";
 import Icon from "@/components/Icon";
 import ReviewPill from "@/components/ReviewPill";

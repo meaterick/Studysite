@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 const LINKS = [
   { href: "/fields", label: "학습 분야" },

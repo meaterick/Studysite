@@ -1,6 +1,7 @@
 // 본문의 [[diagram:id]]가 가리키는 그림 레지스트리. 그림 컴포넌트는 주제별 파일에 있다
 // (w1~w8은 예전 8주 구성의 주제 묶음을 따른 파일 이름이며, 레슨의 위치와는 관계없다).
 // 새 그림은 해당 주제의 파일에 만들고 여기에 id로 등록한다. 쓰이지 않는 id는 validate:content가 알려 준다.
+// 조작하는 그림("use client" 파일)은 lazy.tsx에서 가져온다.
 import type { ComponentType } from "react";
 import {
   AiHierarchy,
@@ -327,14 +328,6 @@ import {
   MultipleTesting,
   BbseCorrection,
 } from "./w8";
-import InteractiveGradientDescent from "./InteractiveGradientDescent";
-import InteractiveBiasVariance from "./InteractiveBiasVariance";
-import InteractiveConv from "./InteractiveConv";
-import InteractiveAttention from "./InteractiveAttention";
-import InteractiveDecodingTemperature from "./InteractiveDecodingTemperature";
-import InteractiveThreshold from "./InteractiveThreshold";
-import OhmsLawExperiment from "./OhmsLawExperiment";
-import { CircuitExperiment, CoulombExperiment, InductionExperiment, RcExperiment, WaveExperiment } from "./ElectromagnetismExperiments";
 import { VoltageDividerDiagram, LorentzMotorForceDiagram } from "./ElectromagnetismExtraDiagrams";
 import {
   IfElifFlowDiagram,
@@ -363,14 +356,6 @@ import {
   SpiModesDiagram,
 } from "./EmbeddedDiagrams";
 import {
-  AdcQuantizationExperiment,
-  BinaryLedsExperiment,
-  RegisterBitsExperiment,
-  RtosScheduleExperiment,
-  TimerPwmExperiment,
-  UartFrameExperiment,
-} from "./EmbeddedExperiments";
-import {
   OsContextSwitchDiagram,
   OsDeadlockGraphDiagram,
   OsInodeBlocksDiagram,
@@ -381,7 +366,29 @@ import {
   OsSyscallPathDiagram,
   OsThreadMemoryDiagram,
 } from "./OsDiagrams";
+import { WebDomTreeDiagram, WebStateFlowDiagram } from "./WebDiagrams";
+import { CBuildFilesDiagram, CMemoryAreasDiagram } from "./CDiagrams";
+import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
+import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
 import {
+  InteractiveGradientDescent,
+  InteractiveBiasVariance,
+  InteractiveConv,
+  InteractiveAttention,
+  InteractiveDecodingTemperature,
+  InteractiveThreshold,
+  OhmsLawExperiment,
+  CircuitExperiment,
+  CoulombExperiment,
+  InductionExperiment,
+  RcExperiment,
+  WaveExperiment,
+  AdcQuantizationExperiment,
+  BinaryLedsExperiment,
+  RegisterBitsExperiment,
+  RtosScheduleExperiment,
+  TimerPwmExperiment,
+  UartFrameExperiment,
   CpuSchedulingExperiment,
   DiskSchedulingExperiment,
   PageReplacementExperiment,
@@ -389,9 +396,6 @@ import {
   ProcessStatesExperiment,
   RaceInterleavingExperiment,
   SyscallBufferExperiment,
-} from "./OsExperiments";
-import { WebDomTreeDiagram, WebStateFlowDiagram } from "./WebDiagrams";
-import {
   BoxModelExperiment,
   CookieExperiment,
   CorsExperiment,
@@ -402,8 +406,6 @@ import {
   PageLoadExperiment,
   ReferenceCopyExperiment,
   RequestTimelineExperiment,
-} from "./WebExperiments";
-import {
   CascadeExperiment,
   ContrastExperiment,
   EasingExperiment,
@@ -412,10 +414,11 @@ import {
   SrcsetExperiment,
   StackingExperiment,
   UrlResolveExperiment,
-} from "./HtmlCssExperiments";
-import { LazyPipelineExperiment, RecursionExperiment, RegexMatchExperiment, SearchStepsExperiment, TimeZonesExperiment } from "./JsExperiments";
-import { CBuildFilesDiagram, CMemoryAreasDiagram } from "./CDiagrams";
-import {
+  LazyPipelineExperiment,
+  RecursionExperiment,
+  RegexMatchExperiment,
+  SearchStepsExperiment,
+  TimeZonesExperiment,
   ArrayGrowthExperiment,
   BinarySearchExperiment,
   BuildStagesExperiment,
@@ -429,28 +432,90 @@ import {
   SortingExperiment,
   StringBufferExperiment,
   StructPaddingExperiment,
-} from "./CExperiments";
-import { AdditionOverflowExperiment, NoiseWaveformExperiment, NumberConverterExperiment } from "./LogicExperiments";
-import {
+  AdditionOverflowExperiment,
+  NoiseWaveformExperiment,
+  NumberConverterExperiment,
   AdderCircuitExperiment,
   CmosSwitchExperiment,
   EquivalenceExperiment,
   ExpressionCircuitExperiment,
   GateExplorer,
   NandConversionExperiment,
-} from "./LogicCircuitExperiments";
-import { AdderSubtractorExperiment, DecoderExperiment, HazardExperiment, MuxDiagram, MuxExperiment, RippleAdderDiagram, SevenSegmentExperiment } from "./LogicCombinationalExperiments";
-import { CounterExperiment, FlipFlopTypesExperiment, LatchFlipFlopExperiment, MasterSlaveDiagram, RegisterDiagram, SetupTimingExperiment, ShiftRegisterDiagram, ShiftRegisterExperiment, SrLatchDiagram, SrLatchExperiment } from "./LogicSequentialExperiments";
-import { FsmDetectorExperiment, FsmEncodingExperiment, FsmStructureDiagram, LutExperiment, MemoryCellsDiagram, RamExperiment, StateDiagram } from "./LogicStateExperiments";
-import { AluExperiment, AluStructure, BoothExperiment, FloatAdditionExperiment, FloatExplorer, FloatFormat, FloatSpacing, MultiplierExperiment } from "./ArchitectureArithmeticExperiments";
-import { AccessTimeExperiment, CacheOrganizations, CacheStructure, DirectMappedExperiment, LocalityExperiment, MemoryHierarchy, SetAssociativeExperiment, TlbBitsExperiment, TlbCachePath } from "./ArchitectureCacheExperiments";
-import { BusExperiment, FalseSharing, FlynnTaxonomy, IoCostExperiment, IoMemoryMap, IoTimeline, MesiExperiment, MesiStates, RaidExperiment, SimdExperiment } from "./ArchitectureIoExperiments";
-import { ComputerOrganization, InstructionFormats } from "./ArchitectureDiagrams";
-import { AmdahlExperiment, CpuTimeExperiment, InstructionCycleExperiment, PowerExperiment, WordMeaningExperiment } from "./ArchitectureExperiments";
-import { BranchFlush, BranchPredictorExperiment, ControlSignalExperiment, DatapathExperiment, ForwardingPaths, IssueScheduleExperiment, PipelineHazardExperiment, PipelineOverlap, PipelineStagesExperiment, SingleCycleDatapath } from "./ArchitecturePipelineExperiments";
-import { InstructionEncoderExperiment, RiscvArithmeticExperiment, RiscvBranchExperiment, RiscvMemoryExperiment, RiscvStackExperiment } from "./ArchitectureIsaExperiments";
-import { DigitMapDiagram, GateSymbolsDiagram, MajorityMapDiagram, TwosComplementWheelDiagram } from "./LogicDiagrams";
-import { CanonicalFormExperiment, FourVariableMapExperiment, ThreeVariableMapExperiment } from "./LogicMapExperiments";
+  AdderSubtractorExperiment,
+  DecoderExperiment,
+  HazardExperiment,
+  MuxDiagram,
+  MuxExperiment,
+  RippleAdderDiagram,
+  SevenSegmentExperiment,
+  CounterExperiment,
+  FlipFlopTypesExperiment,
+  LatchFlipFlopExperiment,
+  MasterSlaveDiagram,
+  RegisterDiagram,
+  SetupTimingExperiment,
+  ShiftRegisterDiagram,
+  ShiftRegisterExperiment,
+  SrLatchDiagram,
+  SrLatchExperiment,
+  FsmDetectorExperiment,
+  FsmEncodingExperiment,
+  FsmStructureDiagram,
+  LutExperiment,
+  MemoryCellsDiagram,
+  RamExperiment,
+  StateDiagram,
+  AluExperiment,
+  AluStructure,
+  BoothExperiment,
+  FloatAdditionExperiment,
+  FloatExplorer,
+  FloatFormat,
+  FloatSpacing,
+  MultiplierExperiment,
+  AccessTimeExperiment,
+  CacheOrganizations,
+  CacheStructure,
+  DirectMappedExperiment,
+  LocalityExperiment,
+  MemoryHierarchy,
+  SetAssociativeExperiment,
+  TlbBitsExperiment,
+  TlbCachePath,
+  BusExperiment,
+  FalseSharing,
+  FlynnTaxonomy,
+  IoCostExperiment,
+  IoMemoryMap,
+  IoTimeline,
+  MesiExperiment,
+  MesiStates,
+  RaidExperiment,
+  SimdExperiment,
+  AmdahlExperiment,
+  CpuTimeExperiment,
+  InstructionCycleExperiment,
+  PowerExperiment,
+  WordMeaningExperiment,
+  BranchFlush,
+  BranchPredictorExperiment,
+  ControlSignalExperiment,
+  DatapathExperiment,
+  ForwardingPaths,
+  IssueScheduleExperiment,
+  PipelineHazardExperiment,
+  PipelineOverlap,
+  PipelineStagesExperiment,
+  SingleCycleDatapath,
+  InstructionEncoderExperiment,
+  RiscvArithmeticExperiment,
+  RiscvBranchExperiment,
+  RiscvMemoryExperiment,
+  RiscvStackExperiment,
+  CanonicalFormExperiment,
+  FourVariableMapExperiment,
+  ThreeVariableMapExperiment,
+} from "./lazy";
 
 export const DIAGRAMS: Record<string, ComponentType> = {
   "ohms-law-experiment": OhmsLawExperiment,

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import NavLink from "./NavLink";
 import { NAV_BADGE, NAV_STYLES, type NavVariant } from "./navStyles";
 import { getCurrentUser } from "@/lib/dal";

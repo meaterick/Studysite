@@ -2,7 +2,8 @@ import "server-only";
 import type { AssignmentSource as AssignmentSpec } from "@/content/types";
 import { courseDocuments } from "@/content/course";
 import { parseMarkdown } from "@/content/markdown";
-import { BlocksRenderer, Inline } from "@/components/MarkdownBlocks";
+import Inline from "@/components/Inline";
+import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import type { WorkspaceTaskView } from "@/components/assignment/Workspace";
 
 // 과제 명세를 화면용 데이터로 바꾼다. 과제 설명·답안 안내 문구는 콘텐츠(신뢰할 수 있는 문자열)라

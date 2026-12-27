@@ -44,7 +44,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# 빌드 때 node_modules에서 복사하는 코드 편집기(Monaco) 파일 (scripts/copy-monaco.mjs)
+# 예전 코드 편집기(Monaco)의 복사본. 2026-12-12 전에 빌드한 컴퓨터에 남아 있을 수 있으며, 지워도 된다.
 /public/vendor/
 
 # Python host inventory checks

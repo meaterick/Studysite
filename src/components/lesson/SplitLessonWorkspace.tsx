@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import CodeCell from "@/components/CodeCell";
 import PageCell from "@/components/PageCell";
 import type { CodeLang } from "@/content/types";

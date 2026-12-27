@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { requireAdmin } from "@/lib/dal";
 import { MODULES } from "@/content/course";
 import { FIELDS, fieldModuleCode } from "@/content/catalog";

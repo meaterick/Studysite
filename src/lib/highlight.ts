@@ -84,16 +84,26 @@ function lineCommentChar(lang: string): string | undefined {
 
 const TOKEN_RE = /(#.*$)|(\/\/.*$)|(\/\*[\s\S]*?\*\/)|('''[\s\S]*?'''|"""[\s\S]*?""")|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(@\w+)|(\b\d+'[bdho][\dA-Fa-f_xz]+\b|\b0[xX][0-9A-Fa-f_]+[uUlL]*\b|\b0[bB][01_]+[uUlL]*\b|\b\d+(?:\.\d+)?[uUlLfF]*\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)|(\s+)|(.)/g;
 
-// 콘텐츠(code)는 빌드에 포함된 상수라 매 요청마다 다시 토큰화할 필요가 없다.
+// 콘텐츠(code)는 빌드에 포함된 상수라 매 요청마다 다시 토큰화할 필요가 없다. 학습자가 쓴 글의 코드도 여기를 거치므로
+// 보관하는 양에 한도를 두고, 넘치면 오래 쓰지 않은 것부터 버린다. 콘텐츠의 코드를 모두 합치면 62만 글자(12.5MB)다.
+const MAX_CACHED_CHARS = 1_000_000;
 const highlightCache = new Map<string, Token[][]>();
+let cachedChars = 0;
 
 /** 한 언어 전체 코드를 줄 단위 토큰 배열로 변환합니다. */
 export function highlightCode(code: string, lang?: string): Token[][] {
   const cacheKey = `${lang ?? ""}\u0000${code}`;
   const cached = highlightCache.get(cacheKey);
-  if (cached) return cached;
-  const result = highlightCodeUncached(code, lang);
+  // Map은 넣은 순서를 지키므로, 쓴 것을 뒤로 옮기면 맨 앞이 가장 오래 쓰지 않은 것이 된다.
+  if (cached) highlightCache.delete(cacheKey);
+  else cachedChars += cacheKey.length;
+  const result = cached ?? highlightCodeUncached(code, lang);
   highlightCache.set(cacheKey, result);
+  for (const oldest of highlightCache.keys()) {
+    if (cachedChars <= MAX_CACHED_CHARS) break;
+    highlightCache.delete(oldest);
+    cachedChars -= oldest.length;
+  }
   return result;
 }
 
