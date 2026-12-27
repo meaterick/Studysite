@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import DiagramFrame, { colors, ink, inkSecondary, inkMuted, card2Bg } from "./DiagramFrame";
+import { pressable } from "./controls";
 import { ArrowDefs, Arrow, Box, Label } from "./primitives";
 
 const TOKENS = ["고양이가", "생선을", "맛있게", "먹었다"];
@@ -27,11 +28,14 @@ export default function InteractiveAttention() {
       title="Self-Attention: Query가 Key들과의 유사도로 Value를 가중합"
       viewBox="0 0 620 300"
       interactive
+      phoneText={1.35}
       caption={`토큰을 선택하면 Query가 바뀐다. 현재 Query는 "${TOKENS[query]}"이다. 화살표가 굵을수록 그 토큰의 가중치가 크다. 실제 Transformer에서는 이 가중치를 softmax(Q·Kᵀ/√dk)로 계산한다.`}
     >
       <ArrowDefs />
       {TOKENS.map((t, i) => (
-        <g key={i} style={{ cursor: "pointer" }} onClick={() => setQuery(i)}>
+        <g key={i} {...pressable(`Query로 선택: ${t}`, () => setQuery(i), i === query)}>
+          {/* 줄여 그린 휴대폰에서도 손끝으로 누를 수 있게 누르는 자리를 넓힌다. */}
+          <rect x={tokX[i] - 66} y={0} width={132} height={tokY + 66} fill="transparent" />
           <Box
             x={tokX[i] - 44}
             y={tokY}

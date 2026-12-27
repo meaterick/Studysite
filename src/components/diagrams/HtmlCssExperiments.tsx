@@ -190,7 +190,7 @@ export function FormDataExperiment() {
             <tr key={f.label} className={rowClass}>
               <th scope="row" className={`${cellClass} font-normal text-ink`}>
                 {f.label}
-                <code className="mt-0.5 block font-mono text-[11px] text-ink-muted [overflow-wrap:anywhere]">{f.html}</code>
+                <code className="mt-0.5 block font-mono text-2xs text-ink-muted [overflow-wrap:anywhere]">{f.html}</code>
               </th>
               <td className={`${cellClass} text-right`}>
                 <span className="whitespace-nowrap font-mono font-semibold" style={{ color: f.sent ? colors.blue : "var(--text-muted)" }}>{f.sent ? `${f.name}=${f.value}` : "보내지 않는다"}</span>

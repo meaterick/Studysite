@@ -60,7 +60,7 @@ export default function AutoTestPanel({
   const passed = results ? tests.filter((t) => results[t.id]?.ok).length : 0;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border border-[var(--border-hairline)] p-5 sm:p-6">
+    <section aria-labelledby={headingId} className="task-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={headingId} className="text-base font-bold tracking-[-0.02em] text-ink">
           자동 테스트
@@ -70,7 +70,7 @@ export default function AutoTestPanel({
             </span>
           )}
         </h3>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 max-sm:order-last max-sm:mt-2 max-sm:w-full max-sm:*:flex-1">
           {runs.map(({ label, run }, i) => (
             <button key={label} type="button" onClick={() => void start(run)} disabled={running || disabled} className={`btn btn-sm ${i === 0 ? "btn-primary" : "btn-secondary"}`}>
               {label}
@@ -81,11 +81,11 @@ export default function AutoTestPanel({
       <p className="mt-1 text-sm text-ink-muted">{note}</p>
       {status && <p className="mt-2 text-xs text-ink-muted">{status}</p>}
       {error && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-[var(--status-critical)]">{error}</p>}
-      <ul className="mt-3 space-y-1.5 text-sm">
+      <ul className="mt-3 text-sm sm:space-y-1.5">
         {tests.map((t) => {
           const r = results?.[t.id];
           return (
-            <li key={t.id} className="rounded-xl border border-[var(--border-hairline)] px-4 py-3">
+            <li key={t.id} className="rounded-xl border border-[var(--border-hairline)] px-4 py-3 max-sm:rounded-none max-sm:border-x-0 max-sm:border-t-0 max-sm:px-0">
               <p className={`flex flex-wrap items-center gap-x-2 font-medium ${r ? (r.ok ? "text-[var(--status-good)]" : "text-[var(--status-critical)]") : "text-ink-secondary"}`}>
                 {r ? (
                   <Icon name={r.ok ? "check" : "close"} size={15} strokeWidth={2} />

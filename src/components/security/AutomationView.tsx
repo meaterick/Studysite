@@ -61,7 +61,7 @@ export default function AutomationView({ who, page }: { who: "system" | "people"
             <div className="p-5">
               <p className="text-lg font-semibold text-ink">{DEFENSE_LEVELS[defense.level].label}</p>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{DEFENSE_LEVELS[defense.level].detail}</p>
-              <p className="mt-2 text-[11px] text-ink-muted">{defense.since ? `${formatDateTime(defense.since)}부터` : "시작 이후"}{defense.reason ? ` · ${defense.reason}` : ""}{defense.pinnedUntil ? ` · ${formatDateTime(defense.pinnedUntil)}까지 고정` : ""}</p>
+              <p className="mt-2 text-2xs text-ink-muted">{defense.since ? `${formatDateTime(defense.since)}부터` : "시작 이후"}{defense.reason ? ` · ${defense.reason}` : ""}{defense.pinnedUntil ? ` · ${formatDateTime(defense.pinnedUntil)}까지 고정` : ""}</p>
               <p className="mt-3 text-xs leading-relaxed text-ink-muted">10분 안에 위험 IP가 5개(또는 15분에 자동 차단 3건) 넘으면 경계, 20개(10건) 넘으면 공격 대응으로 올리고, 20분 동안 조용하면 한 단계씩 내립니다.</p>
               <SecurityForm className="mt-4 flex flex-wrap items-end gap-2">
                 <input type="hidden" name="operation" value="defense" />

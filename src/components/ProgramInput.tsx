@@ -9,7 +9,7 @@ const MAX_ROWS = 8;
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex items-start gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-card)] px-4 py-2.5">
-      <span className="w-14 shrink-0 text-[11px] leading-[1.45rem] text-ink-muted">{label}</span>
+      <span className="w-14 shrink-0 text-2xs leading-[1.45rem] text-ink-muted">{label}</span>
       {children}
     </label>
   );

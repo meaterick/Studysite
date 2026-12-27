@@ -31,7 +31,7 @@ export default function DeviceSessions({ sessions }: { sessions: DeviceSessionVi
               <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
                 {s.device}
                 {s.current && (
-                  <span className="rounded-full border border-[var(--border-strong)] px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">지금 이 기기</span>
+                  <span className="rounded-full border border-[var(--border-strong)] px-2 py-0.5 text-2xs font-semibold text-ink-secondary">지금 이 기기</span>
                 )}
               </p>
               <p className="mt-0.5 text-xs text-ink-muted">

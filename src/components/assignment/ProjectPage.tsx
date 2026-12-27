@@ -58,7 +58,7 @@ export function ProjectPreview({ page }: { page: PageSource }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearScreen(ref);
   return (
-    <div ref={ref} className="overflow-hidden rounded-xl border border-t-0 border-[var(--border-hairline)]">
+    <div ref={ref} className="bleed overflow-hidden rounded-xl border border-t-0 border-[var(--border-hairline)]">
       <PagePreview page={near ? page : null} learner={page} />
     </div>
   );

@@ -84,3 +84,23 @@ a.kpi:hover { background:var(--surface-card-2); }
 .mono { font-family:var(--font-mono-code); }
 @media(max-width:1100px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:760px) { .navigation { grid-template-columns:repeat(3,minmax(0,1fr)); } .hero { grid-template-columns:minmax(0,1fr); padding:1.15rem; } .grade { text-align:left; } .grade strong { font-size:2.4rem; } .kpi dd { font-size:1.6rem; } .familyRow { grid-template-columns:5.5rem minmax(0,1fr) 2.2rem; } }
+/* 휴대폰과 터치 기기: 작은 글자를 읽을 수 있는 크기로, 접는 칸은 손가락으로 누를 수 있게 */
+@media(max-width:640px), (pointer:coarse) {
+  .eyebrow, .badge, .railNote, .subtle, .pill, .footer, .grade span, .kpi dt, .kpi p, .familyRow { font-size:.75rem; }
+  .heroMeta, .feedItem, .check p, .evidence, .reason, .noteInput, .choiceItem span, .empty { font-size:.8125rem; }
+  .rowTitle, .check h3, .choiceItem strong { font-size:.9375rem; }
+  .content summary { padding-block:.75rem; font-size:.8125rem; }
+}
+/* 휴대폰: 배치 */
+@media(max-width:640px) {
+  .header { position:relative; display:block; }
+  .header > :last-child { position:absolute; top:-.25rem; right:0; }
+  .eyebrow { display:none; }
+  .title { font-size:1.875rem; }
+  .description { font-size:.875rem; }
+  .navItem { position:relative; min-height:3.5rem; justify-content:center; font-size:.8125rem; }
+  .badge { display:block; position:absolute; top:.3rem; left:calc(50% + .5rem); line-height:1.1; }
+  .panelHead, .row, .check, .feedItem { padding-inline:1rem; }
+  .feedItem { grid-template-columns:minmax(0,1fr); }
+  .kpis { gap:.625rem; }
+}

@@ -131,9 +131,9 @@ export const SingleCycleDatapath = () => (
   </DiagramFrame>
 );
 
-/** 그림 아래에 놓는 데이터패스. 좁은 화면에서는 옆으로 밀어 본다. */
+/** 그림 아래에 놓는 데이터패스. 좁은 화면에서는 상자의 여백까지 쓰고 옆으로 밀어 본다. */
 const DatapathView = ({ label, ...props }: { label: string; ins: Instruction; signals: Signals; taken: boolean; z: number }) => (
-  <div className="overflow-x-auto">
+  <div className="scroll-x max-sm:-mx-4 max-sm:px-2">
     <svg viewBox={DATAPATH_VIEW} role="img" aria-label={label} className="mx-auto block w-full" style={{ minWidth: 440, maxWidth: 640 }}><DatapathGraphic {...props} /></svg>
   </div>
 );
@@ -177,7 +177,7 @@ export function DatapathExperiment() {
   return (
     <Panel title="명령어마다 값이 지나는 경로" controls={<PresetButtons label="명령어" options={DATAPATH_NAMES} value={name} onChange={setName} />} note={`${START_NOTE} 주황색은 이 명령어의 결과를 정하는 경로다.`}>
       <DatapathView label={`${name}을 실행할 때 값이 지나는 경로`} ins={ins} signals={signals} taken={v.taken} z={v.z} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs tabular-nums">
           <caption className="sr-only">부품마다 하는 일과 끝나는 시각</caption>
           <thead><tr className={rowClass}>{["부품", "하는 일", "지연", "끝나는 시각"].map((h, i) => <th key={h} scope="col" className={`${thClass} ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
@@ -226,7 +226,7 @@ export function ControlSignalExperiment() {
       note={`${START_NOTE} 명령어를 고르면 올바른 신호로 시작한다.`}
     >
       <DatapathView label={`${name}을 지금의 제어 신호로 실행한 경로`} ins={ins} signals={signals} taken={values.taken} z={values.z} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">다음 상승 에지에서 바뀌는 값</caption>
           <thead><tr className={rowClass}>{["", "다음 상승 에지에서 저장되는 값"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -371,7 +371,7 @@ function ClockChart({ rows, clocks, label, children }: { rows: { name: string; c
   const height = 22 + rows.length * ROW_H + 4;
   const width = LABEL_W + clocks * CELL_W + 4;
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-x">
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block" style={{ width: "100%", minWidth: width * 0.86, maxWidth: width * 1.25 }}>
         {Array.from({ length: clocks }, (_, i) => (
           <g key={i}>
@@ -511,9 +511,9 @@ export function BranchFlush() {
   const clocks = 8;
   const width = LABEL_W + clocks * CELL_W + 4;
   return (
-    <figure className="diagram-frame not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+    <figure className="diagram-frame not-prose bleed my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <div className="border-b border-[var(--border-hairline)] px-4 py-2.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">그림 · Diagram</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted max-sm:hidden">그림 · Diagram</p>
         <h4 className="text-sm font-semibold text-ink">분기가 이동할 때 취소되는 명령어</h4>
       </div>
       <div className="flex justify-center p-4">
@@ -568,12 +568,12 @@ export function BranchPredictorExperiment() {
       }
       note="T는 이동한 분기, N은 이동하지 않은 분기다. 그림은 2비트 예측기의 상태이며, 상태 10과 11에서 이동한다고 예측한다. 표에서 ✕는 예측이 틀린 분기다. 두 예측기 모두 이동하지 않는다고 예측하는 상태에서 시작한다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 414 136" role="img" aria-label={`2비트 예측기의 상태 전이도. 지금 상태는 ${state.toString(2).padStart(2, "0")}`} className="mx-auto block w-full" style={{ minWidth: 300, maxWidth: 520 }}>
           <StateGraph nodes={COUNTER_NODES} edges={COUNTER_EDGES} current={String(state)} lastEdge={edge} radius={31} fontSize={10} />
         </svg>
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs">
           <caption className="sr-only">분기마다의 실제 결과와 예측 결과</caption>
           <tbody>

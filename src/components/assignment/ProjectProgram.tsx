@@ -39,10 +39,10 @@ export function useProjectProgram(files: ProjectFile[], read: () => ProjectFile[
 export function ProjectProgram({ program }: { program: ReturnType<typeof useProjectProgram> }) {
   const { run, running, status, outputs, input, saved, clearSaved } = program;
   return (
-    <div className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+    <div className="not-prose bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
       <div className="flex items-center justify-between gap-2 py-1.5 pl-4 pr-2 text-xs">
         <span className="font-medium text-ink-secondary">프로그램 실행</span>
-        <button type="button" onClick={() => void run()} disabled={running} className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
+        <button type="button" onClick={() => void run()} disabled={running} className="btn btn-primary btn-code">
           <Icon name="play" size={11} />
           {running ? "실행 중…" : "실행"}
         </button>
@@ -54,7 +54,7 @@ export function ProjectProgram({ program }: { program: ReturnType<typeof useProj
           <span>
             다음 실행에도 남아 있는 파일: <span className="font-mono">{saved.join(", ")}</span>
           </span>
-          <button type="button" onClick={clearSaved} disabled={running} className="underline underline-offset-4 hover:text-ink">
+          <button type="button" onClick={clearSaved} disabled={running} className="underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             지우기
           </button>
         </p>

@@ -9,7 +9,7 @@ export default async function OperatorSettingsPage() {
   await requireAdmin("/operator/settings");
   const settings = getSettings();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-3xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="운영 설정" />
       <SettingsForm mode={settings.progressionMode} cohortStart={settings.cohortStart} />
     </div>

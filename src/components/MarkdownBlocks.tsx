@@ -1,11 +1,13 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { Block, CodeLang } from "@/content/types";
-import { RUNNABLE_CELLS, parseMarkdown } from "@/content/markdown";
+import { RUNNABLE_CELLS, parseMarkdown, renderInline } from "@/content/markdown";
 import { DIAGRAMS } from "@/components/diagrams";
 import CodeBlock from "@/components/CodeBlock";
 import Inline from "@/components/Inline";
 import LazyCodeCell from "@/components/LazyCodeCell";
 import PageCell from "@/components/PageCell";
+import { breakable, columnsOf } from "@/lib/codeShape";
 import { renderMath } from "@/lib/katex";
 
 export function slugify(text: string) {
@@ -25,6 +27,51 @@ const CALLOUT_STYLE: Record<string, { tone: string; icon: string }> = {
   tip: { tone: "var(--status-good)", icon: "참고 사항" },
   task: { tone: "var(--tier-advanced)", icon: "실습 안내" },
 };
+
+/** 휴대폰에서 표의 한 열에 두는 글의 폭(px). 이보다 긴 글은 줄을 바꾼다. */
+const PHONE_COLUMN = 108;
+/** 끊지 않는 낱말의 폭(px). globals.css의 .lesson-table이 이보다 긴 낱말만 끊는다. */
+const PHONE_WORD = 170;
+/** 이보다 좁은 표는 휴대폰 폭에 맞춰 줄인다. 조금 모자란다고 옆으로 넘기게 하지 않는다. */
+const PHONE_TABLE = 430;
+
+/** 수식에서 화면에 보이는 글자만 남긴다. 줄을 긋거나 글꼴을 정하는 명령은 빼고, 기호를 나타내는 명령은 한 글자로 센다. */
+const mathText = (math: string) =>
+  math
+    .replace(/\\(mathrm|mathbb|text|overline|hat|bar|frac)\b/g, "")
+    .replace(/\\(log|ln|max|cos|tanh)\b/g, "$1")
+    .replace(/\\[a-zA-Z]+/g, "x")
+    .replace(/\\.|[{}^_\s]/g, "");
+
+/** 칸의 글이 차지하는 폭(px)과 그 안에서 가장 긴 낱말의 폭(px). 서식 기호와 링크 주소는 세지 않고, 수식은 글자가 넓은 만큼 더 센다. */
+function measure(source: string): { all: number; word: number } {
+  let all = 0;
+  let word = 0;
+  const add = (text: string, size: number) => {
+    all += columnsOf(text) * size;
+    for (const piece of breakable(text).flatMap((part) => part.split(/\s+/))) word = Math.max(word, columnsOf(piece) * size);
+  };
+  for (const p of renderInline(source)) {
+    if (typeof p === "string") add(p, 8.4);
+    else if ("math" in p) all += columnsOf(mathText(p.math)) * 11; // 수식은 연산 기호에서 줄이 바뀐다.
+    else if ("bold" in p) {
+      const inner = measure(p.bold);
+      all += inner.all;
+      word = Math.max(word, inner.word);
+    } else add("italic" in p ? p.italic : "link" in p ? p.link : p.code, 8.4);
+  }
+  return { all, word };
+}
+
+/** 휴대폰에서 글이 한두 자씩 끊기지 않고 읽히는 표의 폭(px). 화면보다 넓으면 옆으로 넘겨 본다. */
+function phoneTableWidth(headers: string[], rows: string[][]): number {
+  const widths = headers.map((h, c) => {
+    const cells = [h, ...rows.map((row) => row[c] ?? "")].map(measure);
+    const [all, word] = [Math.max(...cells.map((x) => x.all)), Math.max(...cells.map((x) => x.word))];
+    return Math.max(Math.min(all, PHONE_COLUMN), Math.min(word, PHONE_WORD));
+  });
+  return Math.round(widths.reduce((sum, w) => sum + w + 20, 0));
+}
 
 export function BlocksRenderer({
   blocks,
@@ -84,15 +131,20 @@ export function BlocksRenderer({
                 ))}
               </ul>
             );
-          case "table":
+          case "table": {
+            const width = phoneTableWidth(b.headers, b.rows);
+            const wide = width > PHONE_TABLE;
             return (
-              <div key={i} className="not-prose overflow-x-auto rounded-xl border border-[var(--border-hairline)]">
-                <table className="w-full border-collapse text-sm leading-relaxed">
+              <div key={i} data-wide={wide || undefined} className="not-prose bleed scroll-x rounded-xl border border-[var(--border-hairline)]">
+                <table
+                  className={`lesson-table w-full border-collapse text-sm leading-relaxed ${wide ? "max-sm:min-w-[var(--table)]" : ""}`}
+                  style={wide ? ({ "--table": `${width}px` } as CSSProperties) : undefined}
+                >
                   <thead>
                     <tr className="bg-[var(--surface-card-2)]">
                       {b.headers.map((h, j) => (
-                        <th key={j} className="px-4 py-2.5 text-left text-[13px] font-semibold text-ink">
-                          <Inline text={h} />
+                        <th key={j} className="px-4 py-2.5 text-left text-[13px] font-semibold text-ink max-sm:px-2.5 max-sm:first:pl-4 max-sm:last:pr-4">
+                          <Inline text={h} cell />
                         </th>
                       ))}
                     </tr>
@@ -101,8 +153,8 @@ export function BlocksRenderer({
                     {b.rows.map((row, r) => (
                       <tr key={r}>
                         {row.map((cell, c) => (
-                          <td key={c} className="border-t border-[var(--border-hairline)] px-4 py-3 align-top">
-                            <Inline text={cell} />
+                          <td key={c} className="border-t border-[var(--border-hairline)] px-4 py-3 align-top max-sm:px-2.5 max-sm:py-2.5 max-sm:first:pl-4 max-sm:last:pr-4">
+                            <Inline text={cell} cell />
                           </td>
                         ))}
                       </tr>
@@ -111,6 +163,7 @@ export function BlocksRenderer({
                 </table>
               </div>
             );
+          }
           case "code": {
             const lang = interactiveCode && b.lang ? RUNNABLE_CELLS[b.lang.toLowerCase()] : undefined;
             // 실행하는 셀 바로 아래의 입력은 그 셀의 입력 칸이 된다.
@@ -134,7 +187,7 @@ export function BlocksRenderer({
             return (
               <div
                 key={i}
-                className="not-prose overflow-x-auto rounded-xl bg-[var(--surface-card-2)] px-5 py-4 text-center"
+                className="not-prose bleed overflow-x-auto overscroll-x-contain rounded-xl bg-[var(--surface-card-2)] px-5 py-4 text-center max-sm:px-4"
               >
                 <pre className="inline-block whitespace-pre text-left font-mono text-[13px] leading-relaxed text-ink">
                   {b.code}
@@ -145,13 +198,13 @@ export function BlocksRenderer({
             return (
               <div
                 key={i}
-                className="not-prose overflow-x-auto rounded-xl border border-[var(--border-hairline)] px-4 py-6 text-center"
+                className="not-prose bleed scroll-x rounded-xl border border-[var(--border-hairline)] px-4 py-6 text-center max-sm:py-3.5"
                 dangerouslySetInnerHTML={{ __html: renderMath(b.tex, true) }}
               />
             );
           case "image":
             return (
-              <figure key={i} className="not-prose my-8 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-card">
+              <figure key={i} className="not-prose bleed my-8 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-card">
                 {/* 투명 배경 그림(검은 선의 SVG 등)이 어두운 테마에서도 보이도록 흰 바탕 위에 그린다. */}
                 <div className="bg-white">
                   <Image
@@ -178,7 +231,7 @@ export function BlocksRenderer({
             return (
               <div
                 key={i}
-                className={quote ? "not-prose border-l-2 border-[var(--border-strong)] py-1 pl-5 text-[15px]" : "not-prose rounded-xl px-5 py-4 text-[15px]"}
+                className={quote ? "not-prose no-bleed border-l-2 border-[var(--border-strong)] py-1 pl-5 text-[15px] max-sm:pl-4" : "not-prose page-x-4 rounded-xl px-5 py-4 text-[15px] max-sm:px-4 max-sm:py-3.5"}
                 style={
                   quote
                     ? undefined

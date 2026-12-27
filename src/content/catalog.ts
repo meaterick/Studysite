@@ -57,7 +57,7 @@ const FIELD_SPECS: FieldSpec[] = [
     topics: ["값·연산·조건·반복", "컬렉션과 함수", "파일·예외·모듈", "클래스·상속·시간복잡도"],
     color: "var(--track-1)",
     recommendedPrerequisites: [],
-    studyGuide: "처음 코딩을 배운다면 1번 모듈부터 위에서 아래로 순서대로 읽고, 본문 코드 셀을 실행하기 전에 출력을 먼저 예상해 보십시오. 우측 준비 실습(ex0)으로 문법을 확인한 뒤 본 실습과 확인 문제를 풀면 무리 없이 이어집니다.",
+    studyGuide: "처음 코딩을 배운다면 1번 모듈부터 위에서 아래로 순서대로 읽고, 본문 코드 셀을 실행하기 전에 출력을 먼저 예상해 보십시오. 준비 실습(ex0)으로 문법을 확인한 뒤 본 실습과 확인 문제를 풀면 무리 없이 이어집니다.",
     moduleSlugs: FIELD_MODULE_SLUGS.python,
   },
   {
@@ -141,7 +141,7 @@ const FIELD_SPECS: FieldSpec[] = [
     topics: ["전하·전기장·전압", "옴의 법칙·직류 회로·전력", "RC 회로·전압 분배", "자기장·전자기 유도·전자기파"],
     color: "var(--track-e)",
     recommendedPrerequisites: ["math"],
-    studyGuide: "핵심 레슨을 위에서 순서대로 읽고, 본문의 인터랙티브 실험에서 먼저 결과를 예상한 뒤 변수를 하나씩 바꿔 관찰하십시오. 우측 Python 계산 실습과 확인 문제로 공식을 손에 익히고 직류 회로 프로젝트로 마무리하십시오.",
+    studyGuide: "핵심 레슨을 위에서 순서대로 읽고, 본문의 인터랙티브 실험에서 먼저 결과를 예상한 뒤 변수를 하나씩 바꿔 관찰하십시오. Python 계산 실습과 확인 문제로 공식을 손에 익히고 직류 회로 프로젝트로 마무리하십시오.",
     moduleSlugs: FIELD_MODULE_SLUGS.electromagnetism,
   },
   {
@@ -153,7 +153,7 @@ const FIELD_SPECS: FieldSpec[] = [
     topics: ["디지털 신호 · LED · 버튼", "MCU · 비트 · C 포인터 · MMIO", "인터럽트 · 타이머 · ADC", "UART · SPI · I2C · RTOS"],
     color: "var(--track-es)",
     recommendedPrerequisites: ["python"],
-    studyGuide: "전자회로나 C 경험이 없어도 ES-1의 디지털 신호·LED·버튼 입문부터 순서대로 따라갈 수 있습니다. C 언어는 ES-2의 ‘C 언어 첫걸음’에서 배우고, 그 뒤로는 레지스터·인터럽트·통신 버스를 다루는 함수를 브라우저에서 C로 작성해 채점받습니다. 인터랙티브 실험에서 먼저 결과를 예상해 보고, 우측 확인 문제·출력 예측·C와 Python 자동 채점 실습과 마지막 센서 노드 프로젝트로 마무리하십시오.",
+    studyGuide: "전자회로나 C 경험이 없어도 ES-1의 디지털 신호·LED·버튼 입문부터 순서대로 따라갈 수 있습니다. C 언어는 ES-2의 ‘C 언어 첫걸음’에서 배우고, 그 뒤로는 레지스터·인터럽트·통신 버스를 다루는 함수를 브라우저에서 C로 작성해 채점받습니다. 인터랙티브 실험에서 먼저 결과를 예상해 보고, 확인 문제·출력 예측·C와 Python 자동 채점 실습과 마지막 센서 노드 프로젝트로 마무리하십시오.",
     moduleSlugs: FIELD_MODULE_SLUGS.embedded,
   },
   {

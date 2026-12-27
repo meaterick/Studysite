@@ -20,10 +20,12 @@ export function revealBelow(result: HTMLElement | null, card: HTMLElement | null
   const at = result.getBoundingClientRect(), box = card.getBoundingClientRect();
   if (box.bottom < 0 || box.top > window.innerHeight) return;
   const pane = scrollPane(result), view = pane?.getBoundingClientRect();
-  const bottom = view?.bottom ?? window.innerHeight;
+  // 좁은 화면에서는 위아래에 붙어 있는 줄이 가리는 만큼을 뺀다(globals.css의 scroll-padding).
+  const covered = getComputedStyle(document.documentElement);
+  const bottom = view?.bottom ?? window.innerHeight - (parseFloat(covered.scrollPaddingBottom) || 0);
   if (at.bottom <= bottom) return;
   // 결과가 화면보다 길면 첫 줄부터 보인다. 페이지 위쪽은 머리글이 가리므로 그만큼 띄운다.
-  const top = view ? view.top + 16 : 160;
+  const top = view ? view.top + 16 : parseFloat(covered.scrollPaddingTop) || 160;
   const by = Math.min(at.bottom + 24 - bottom, at.top - top);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (by > 0) (pane ?? window).scrollBy({ top: by, behavior: still ? "instant" : "smooth" });

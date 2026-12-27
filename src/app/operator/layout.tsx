@@ -20,8 +20,8 @@ export default async function OperatorLayout({ children }: { children: ReactNode
     <>
       {user?.role === "admin" && (
         <div className="border-b border-[var(--border-hairline)] print:hidden">
-          <nav aria-label="운영자 메뉴" className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto px-4 sm:px-6">
-            <span className="kicker shrink-0">Operator</span>
+          <nav aria-label="운영자 메뉴" className="scroll-x relative mx-auto flex max-w-6xl items-center gap-6 px-4 max-sm:gap-5 sm:px-6">
+            <span className="kicker shrink-0 max-sm:hidden">Operator</span>
             {OPERATOR_NAV.map((item) => (
               <NavLink key={item.href} href={item.href} exact={item.exact} className="tab py-3 text-sm">
                 {item.label}

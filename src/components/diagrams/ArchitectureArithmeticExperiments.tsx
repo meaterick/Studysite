@@ -91,7 +91,7 @@ export function AluExperiment() {
       }
       note="4비트 ALU다. 주황색은 멀티플렉서가 고른 결과의 경로다. 고르지 않은 회로도 계산은 한다. N, C, V는 가감산기의 결과로 구하고 Z는 ALU의 결과로 구한다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox="0 0 376 274" role="img" aria-label={`${op}을 실행하는 ALU. A는 ${a}, B는 ${b}, 결과는 ${signed(out.result, 4)}`} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 520 }}>
           <AluGraphic values={{ ...out, a, b }} />
         </svg>
@@ -124,7 +124,7 @@ function StepTableExperiment<Name extends string>({ title, options, note, format
       }
       note={note}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center text-xs">
           <caption className="sr-only">단계마다의 레지스터 값</caption>
           <thead>
@@ -250,7 +250,7 @@ export function FloatExplorer() {
               aria-pressed={on === 1}
               aria-label={`${i}번 비트, 현재 ${on}`}
               onClick={() => toggle(i)}
-              className="h-7 w-[22px] rounded border font-mono text-xs font-bold transition"
+              className="h-7 w-[22px] rounded border font-mono text-xs font-bold transition pointer-coarse:h-11 pointer-coarse:text-sm"
               style={on ? { background: color, borderColor: color, color: "#fff" } : { background: "var(--surface-card)", borderColor: "var(--border-strong)", color: "var(--text-secondary)" }}
             >
               {on}

@@ -28,7 +28,7 @@ export function CheckRow({ check }: { check: PostureCheck }) {
     <div className={styles.check} data-check={check.id}>
       <StatusMark status={check.status} />
       <div className="min-w-0">
-        <h3>{check.title} <span className="ml-1 text-[11px] font-normal text-ink-muted">{CHECK_MARK[check.status].label}</span></h3>
+        <h3>{check.title} <span className="ml-1 text-2xs font-normal text-ink-muted">{CHECK_MARK[check.status].label}</span></h3>
         <p>{check.detail}</p>
         {check.fix && check.status !== "pass" && <p className={styles.fix}>할 일 · {check.fix}</p>}
       </div>
@@ -92,7 +92,7 @@ export function IncidentCard({ incident, open = false }: { incident: Incident; o
           <span className={styles.pill}>{INCIDENT_STATUS[incident.status]}</span>
           {incident.needs_review ? <span className={`${styles.pill} ${styles.high}`}>확인 필요</span> : null}
         </div>
-        <time dateTime={incident.last_at} className="text-[11px] tabular-nums text-ink-muted">{formatDateTime(incident.last_at)}</time>
+        <time dateTime={incident.last_at} className="text-2xs tabular-nums text-ink-muted">{formatDateTime(incident.last_at)}</time>
       </div>
       <h3 className={styles.rowTitle}>{incident.title}</h3>
       <p className="mt-1 text-xs text-ink-secondary">
@@ -107,7 +107,7 @@ export function IncidentCard({ incident, open = false }: { incident: Incident; o
         <summary className="cursor-pointer text-xs text-ink-secondary">탐지 근거</summary>
         <FamilyBars families={evidence.families} max={Math.max(100, incident.score_peak)} />
         {evidence.paths.length > 0 && <p className={`${styles.evidence} ${styles.mono} whitespace-pre-line`}>{evidence.paths.join("\n")}</p>}
-        <p className="mt-2 text-[11px] text-ink-muted">위험 점수는 10분 반감기로 줄어듭니다. 경로는 쿼리를 뺀 최근 경로만 보관합니다.</p>
+        <p className="mt-2 text-2xs text-ink-muted">위험 점수는 10분 반감기로 줄어듭니다. 경로는 쿼리를 뺀 최근 경로만 보관합니다.</p>
       </details>
       <IncidentActions incident={incident} />
     </article>

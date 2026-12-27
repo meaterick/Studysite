@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { colors, ink, inkMuted } from "./DiagramFrame";
-import { ControlRow, Measurements, PresetButtons, rowClass, thClass } from "./controls";
+import { ExperimentPanel, Measurements, PresetButtons, TOUCH, rowClass, thClass } from "./controls";
 import { CIRCUITS, CIRCUIT_PAIRS, GATE_INFO, NAND_PAIRS, evaluateCircuit, sameOutputs, singleGate, truthTable, type CircuitName, type CircuitSpec, type Signals } from "./logicCircuits";
 import { CircuitGraphic, Expr } from "./LogicCircuitView";
 import { CMOS_GATES, GATE_TYPES, cmosSwitches, type Bit, type CmosGate, type GateType } from "./logicSimulations";
@@ -24,7 +24,7 @@ export function InputToggles({ names, values, onToggle, label = "입력" }: { na
               aria-pressed={on}
               aria-label={`${label} ${name}, 현재 ${values[name]}`}
               onClick={() => onToggle(name)}
-              className="min-w-14 rounded-md border px-2.5 py-1 font-mono text-[12.5px] font-bold transition"
+              className={`min-w-14 rounded-md border px-2.5 py-1 font-mono text-[12.5px] font-bold transition ${TOUCH}`}
               style={
                 on
                   ? { background: "var(--series-orange)", borderColor: "var(--series-orange)", color: "#fff" }
@@ -58,7 +58,7 @@ interface Column {
 export function TruthTable({ names, rows, columns, current, differs }: { names: string[]; rows: Signals[]; columns: Column[]; current: InputValues; differs?: (row: number) => boolean }) {
   const active = rows.findIndex((row) => names.every((name) => row[name] === current[name]));
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-x">
       <table className="w-full text-center font-mono text-xs tabular-nums">
         <caption className="sr-only">진리표</caption>
         <thead>
@@ -100,7 +100,7 @@ export function TruthTable({ names, rows, columns, current, differs }: { names: 
 /** 회로 그림 하나를 화면 폭에 맞춰 놓는다. */
 export function CircuitFigure({ spec, values, title }: { spec: CircuitSpec; values: Signals; title: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="scroll-x">
       <svg viewBox={`0 0 ${spec.width} ${spec.height}`} role="img" aria-label={title} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: spec.width * 1.35 }}>
         <CircuitGraphic spec={spec} values={values} />
       </svg>
@@ -110,16 +110,10 @@ export function CircuitFigure({ spec, values, title }: { spec: CircuitSpec; valu
 
 export function Panel({ title, controls, children, note }: { title: string; controls: React.ReactNode; children: React.ReactNode; note: string }) {
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
-      <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
-      <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
-        <ControlRow>{controls}</ControlRow>
-      </div>
-      <div className="space-y-4 px-4 py-4">
-        {children}
-        <p className="text-xs text-ink-muted">{note}</p>
-      </div>
-    </figure>
+    <ExperimentPanel title={title} controls={controls}>
+      {children}
+      <p className="text-xs text-ink-muted">{note}</p>
+    </ExperimentPanel>
   );
 }
 
@@ -310,7 +304,7 @@ export function CmosSwitchExperiment() {
       }
       note="굵은 선은 켜진 트랜지스터를 지나는 연결이고, 전원이나 0 V까지 이어진 연결에만 색을 넣었다. 출력이 위의 전원과 연결되면 1, 아래의 0 V와 연결되면 0이다. pMOS는 입력이 0일 때, nMOS는 입력이 1일 때 연결된다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox={`0 0 320 ${bottom + 34}`} role="img" aria-label={`${gate} 게이트의 트랜지스터`} className="mx-auto block w-full" style={{ minWidth: 250, maxWidth: 430 }}>
           <text x={mid} y={16} textAnchor="middle" fontSize="12" fontWeight="700" fill={high}>전원 3.3 V</text>
           <line x1={60} x2={240} y1={24} y2={24} stroke={high} strokeWidth={3} />

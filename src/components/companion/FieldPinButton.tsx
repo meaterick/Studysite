@@ -31,7 +31,7 @@ export default function FieldPinButton({
         onClick={toggle}
         disabled={pending}
         aria-pressed={pinned}
-        className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+        className={`shrink-0 rounded-full px-2.5 py-1 text-2xs font-medium transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] ${
           pinned
             ? "bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] text-ink hover:bg-[color-mix(in_srgb,var(--status-critical)_14%,transparent)] hover:text-[var(--status-critical)]"
             : "bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] text-ink-secondary hover:bg-[var(--surface-card-2)] hover:text-ink"

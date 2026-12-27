@@ -230,12 +230,12 @@ export function InstructionEncoderExperiment() {
     >
       <div aria-live="polite" className="space-y-1.5 text-center">
         <p className="font-mono text-base font-semibold text-ink">{text}</p>
-        <p className="flex flex-wrap justify-center gap-x-1.5 font-mono text-[11.5px] font-bold sm:text-sm">
+        <p className="flex flex-wrap justify-center gap-x-1.5 font-mono text-[11.5px] max-md:text-2xs font-bold sm:text-sm">
           {fields.map((f) => <span key={f.name} style={{ color: fieldColor(f.name) }}>{f.bits}</span>)}
         </p>
         <p className="font-mono text-sm text-ink-secondary">{hex(encode({ op, rd, rs1, rs2, imm: value }), 8)} <span className="font-sans text-xs text-ink-muted">({format} 형식)</span></p>
       </div>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-left text-xs tabular-nums">
           <caption className="sr-only">명령어의 필드</caption>
           <thead><tr className={rowClass}>{["필드", "비트 번호", "값", "뜻"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>

@@ -1,8 +1,8 @@
 import Link from "@/components/Link";
 import { Suspense } from "react";
+import { BrandMark, Wordmark } from "./Brand";
 import ThemeToggle from "./ThemeToggle";
 import HeaderAuthSection from "./HeaderAuthSection";
-import HeaderMobileMenu from "./HeaderMobileMenu";
 import NavLink from "./NavLink";
 import SearchButton from "./SearchButton";
 import { NAV_STYLES } from "./navStyles";
@@ -17,37 +17,24 @@ function AuthSkeleton() {
   return <span aria-hidden className="h-8 w-20 animate-pulse rounded-full bg-[var(--surface-card-2)]" />;
 }
 
-/** 픽셀 감성의 간결한 meaterickedu 브랜드 마크 */
-function BrandMark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 12 12" aria-hidden="true" className="pixelated h-6 w-6 shrink-0">
-      <rect x="1" y="1" width="10" height="10" rx="2" fill="var(--accent)" />
-      <rect x="2.5" y="3" width="1.5" height="6" fill="var(--on-accent)" />
-      <rect x="8" y="3" width="1.5" height="6" fill="var(--on-accent)" />
-      <rect x="4" y="4" width="1.5" height="2" fill="var(--on-accent)" />
-      <rect x="6.5" y="4" width="1.5" height="2" fill="var(--on-accent)" />
-      <rect x="5.25" y="5.5" width="1.5" height="2" fill="var(--on-accent)" />
-    </svg>
-  );
-}
-
+/**
+ * 머리글. 넓은 화면에서는 위에 붙어 있고 메뉴를 모두 보인다.
+ * 휴대폰에서는 상표와 화면 모드만 두고 본문과 함께 밀려 올라간다(메뉴는 아래의 MobileTabBar가 맡는다).
+ */
 export default function SiteHeader() {
   shareSearch(searchCatalog);
-  const bar = NAV_STYLES.bar;
-  const menu = NAV_STYLES.menu;
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-page/80 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="meaterickedu 홈" className="flex shrink-0 items-center gap-2.5">
-          <BrandMark />
-          <span className="font-mono text-[15px] font-bold tracking-[-0.03em] text-ink">meaterickedu</span>
+    <header className="site-header z-40 border-b border-[var(--border-hairline)] bg-page pt-[env(safe-area-inset-top)] md:sticky md:top-0 md:bg-page/80 md:backdrop-blur-xl md:backdrop-saturate-150 print:hidden">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16">
+        <Link href="/" aria-label="meaterickedu 홈" className="flex h-11 shrink-0 items-center gap-2.5">
+          <BrandMark size={26} />
+          <Wordmark className="text-[17px]" />
         </Link>
 
-        {/* md 이상: 한 줄 가로 메뉴 */}
         <nav aria-label="주 메뉴" className="hidden min-w-0 flex-1 items-center justify-end gap-1 md:flex">
           <SearchButton />
           {NAV.map((item) => (
-            <NavLink key={item.href} href={item.href} className={bar.base} activeClassName={bar.active} inactiveClassName={bar.idle}>
+            <NavLink key={item.href} href={item.href} className={NAV_STYLES.base} activeClassName={NAV_STYLES.active} inactiveClassName={NAV_STYLES.idle}>
               {item.label}
             </NavLink>
           ))}
@@ -58,30 +45,8 @@ export default function SiteHeader() {
           <ThemeToggle />
         </nav>
 
-        {/* md 미만: 검색 + 햄버거 메뉴 */}
-        <div className="flex items-center gap-1 md:hidden">
-          <SearchButton compact />
-          <HeaderMobileMenu>
-            <div className="flex flex-col gap-0.5">
-              {NAV.map((item) => (
-                <NavLink key={item.href} href={item.href} className={menu.base} activeClassName={menu.active} inactiveClassName={menu.idle}>
-                  {item.label}
-                </NavLink>
-              ))}
-              <NavLink href="/search" className={menu.base} activeClassName={menu.active} inactiveClassName={menu.idle}>
-                전체 검색
-              </NavLink>
-              <div className="mx-3 my-1.5 border-t border-[var(--border-hairline)]" />
-              <Suspense fallback={<AuthSkeleton />}>
-                <HeaderAuthSection variant="menu" />
-              </Suspense>
-              <div className="mx-3 my-1.5 border-t border-[var(--border-hairline)]" />
-              <div className="flex items-center justify-between gap-2 px-3 py-1">
-                <span className="text-[13px] text-ink-muted">화면 모드</span>
-                <ThemeToggle />
-              </div>
-            </div>
-          </HeaderMobileMenu>
+        <div className="-mr-2.5 md:hidden">
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -22,9 +22,9 @@ export default function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={`mb-10 ${className}`}>
+    <header className={`mb-10 max-sm:mb-6 ${className}`}>
       {back && (
-        <Link href={back.href} className="group mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink">
+        <Link href={back.href} className="group mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted transition hover:text-ink pointer-coarse:-mt-2.5 pointer-coarse:mb-2.5 pointer-coarse:min-h-10">
           <Icon name="arrowLeft" size={15} className="transition group-hover:-translate-x-0.5" />
           {back.label}
         </Link>
@@ -33,7 +33,7 @@ export default function PageHeader({
         <div className="min-w-0">
           {eyebrow && <p className="eyebrow mb-2.5">{eyebrow}</p>}
           <h1 className="page-title">{title}</h1>
-          {description && <div className="page-lead mt-3">{description}</div>}
+          {description && <div className="page-lead mt-3 max-sm:mt-2">{description}</div>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>

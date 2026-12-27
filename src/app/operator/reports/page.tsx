@@ -24,7 +24,7 @@ export default async function OperatorReportsPage({ searchParams }: PageProps<"/
   const reports = listContentReports(statusFilter);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-14 max-sm:py-7 sm:px-6 sm:py-20">
       <PageHeader title="오류 제보 관리" description="학습자가 보낸 오타·수식·코드 오류 제보와 개선 의견을 확인하고 상태를 정리합니다." />
 
       <div className="mb-8 flex flex-wrap gap-2 border-b border-[var(--border-hairline)] pb-3">
@@ -32,7 +32,7 @@ export default async function OperatorReportsPage({ searchParams }: PageProps<"/
           <Link
             key={tab.value}
             href={tab.value === "open" ? "/operator/reports" : `/operator/reports?status=${tab.value}`}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition pointer-coarse:py-3 ${
               currentTab === tab.value
                 ? "bg-[var(--text-primary)] text-[var(--surface-page)]"
                 : "border border-[var(--border-hairline)] text-ink-secondary hover:text-ink"
@@ -48,7 +48,7 @@ export default async function OperatorReportsPage({ searchParams }: PageProps<"/
       ) : (
         <ul className="space-y-4">
           {reports.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5">
+            <li key={r.id} className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-5 max-sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-[var(--surface-card-2)] px-2 py-0.5 font-medium text-ink">

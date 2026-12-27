@@ -52,7 +52,7 @@ export default function InteractiveThreshold() {
     <DiagramFrame
       title="임계값을 움직이면: 혼동행렬의 네 칸과 ROC 곡선 위의 점"
       interactive
-      viewBox="0 0 720 270"
+      viewBox="0 0 720 276"
       minWidth={560}
       controls={
         <ControlRow>
@@ -75,7 +75,7 @@ export default function InteractiveThreshold() {
       <text x={dx(MU_POS)} y={dy(3.32) - 6} textAnchor="middle" fontSize={11} fontWeight={700} fill={colors.orange}>
         스팸
       </text>
-      <text x={D.left} y={D.top + D.height + 50} fontSize={11} fontWeight={700} fill={ink}>
+      <text x={D.left} y={D.top + D.height + 56} fontSize={11} fontWeight={700} fill={ink}>
         {`TPR = ${tpr.toFixed(2)} · FPR = ${fpr.toFixed(2)} · 정밀도 = ${precision.toFixed(2)}`}
       </text>
 

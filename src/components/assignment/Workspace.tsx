@@ -26,6 +26,8 @@ import AutoTestPanel, { type AutoTestView } from "@/components/lab/AutoTestPanel
 import TierBadge from "@/components/TierBadge";
 import StepMarker from "@/components/StepMarker";
 import Icon from "@/components/Icon";
+import Modal from "@/components/Modal";
+import { useKeyboardInset } from "@/components/useKeyboardInset";
 import { TIER_INFO, type Tier } from "@/content/tiers";
 import type { CodeLang } from "@/content/types";
 import { formatTime } from "@/lib/datetime";
@@ -149,6 +151,9 @@ export default function Workspace({
   const execSeq = useRef(0);
   const filesReady = useRef<Promise<void> | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** 좁은 화면에서 아래쪽 줄의 목차 단추로 여는 판 */
+  const [tocOpen, setTocOpen] = useState(false);
+  useKeyboardInset();
 
   const specCells = useMemo(() => {
     const map = new Map<string, WorkspaceCellView>();
@@ -437,89 +442,113 @@ export default function Workspace({
             ? `자동 저장됨 · ${formatTime(lastSaved)}`
             : "아직 저장한 내용 없음";
 
+  /** 과제 단계, 자동 테스트, 자기 점검으로 가는 링크. 휴대폰의 판(roomy)에서는 누르기 쉽게 크게 한다. */
+  const contents = (roomy: boolean) => {
+    const row = `flex rounded-lg px-2 transition hover:bg-[var(--surface-card-2)] ${roomy ? "min-h-12 py-2.5 text-[15px]" : "py-1.5 text-[13px]"}`;
+    const pick = () => setTocOpen(false);
+    const tested = !!autoTests && autoTests.length > 0;
+    return (
+      <ol className="space-y-0.5">
+        {tasks.map((t, i) => (
+          <li key={t.id}>
+            <a href={`#task-${t.id}`} onClick={pick} className={`${row} items-start gap-2.5 text-ink-secondary hover:text-ink`}>
+              <StepMarker size={roomy ? 22 : 18} state={checks.find((c) => c.taskId === t.id)?.complete ? "done" : "todo"} label={i + 1} />
+              <span className="min-w-0 leading-snug">
+                {t.title}
+                {t.optional && <span className="ml-1 text-2xs text-ink-muted">· {TIER_INFO[t.tier].label}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+        {tested && (
+          <li className="mt-2 border-t border-[var(--border-hairline)] pt-2">
+            <a href="#autotests" onClick={pick} className={`${row} items-center text-ink-secondary hover:text-ink`}>
+              자동 테스트
+            </a>
+          </li>
+        )}
+        <li className={tested ? "" : "mt-2 border-t border-[var(--border-hairline)] pt-2"}>
+          <a href="#self-check" onClick={pick} className={`${row} group items-center justify-between font-medium text-ink`}>
+            자기 점검
+            <Icon name="arrowRight" size={13} className="text-ink-muted transition group-hover:translate-x-0.5" />
+          </a>
+        </li>
+      </ol>
+    );
+  };
+  const done = checks.filter((c) => c.complete).length;
+
   return (
     <div className="grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
-      <aside className="print:hidden" aria-label="과제 목록">
+      <aside className="hidden lg:block print:hidden" aria-label="과제 목록">
         <div className="lg:sticky lg:top-24">
           <nav className="lg:border-l lg:border-[var(--border-hairline)] lg:pl-4">
-            <p className="px-2 text-xs font-semibold text-ink-muted">목차</p>
-            <ol className="mt-2.5 space-y-0.5">
-              {tasks.map((t, i) => {
-                const c = checks.find((x) => x.taskId === t.id);
-                return (
-                  <li key={t.id}>
-                    <a
-                      href={`#task-${t.id}`}
-                      className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-[13px] text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
-                    >
-                      <StepMarker size={18} state={c?.complete ? "done" : "todo"} label={i + 1} />
-                      <span className="min-w-0 leading-snug">
-                        {t.title}
-                        {t.optional && <span className="ml-1 text-[11px] text-ink-muted">· {TIER_INFO[t.tier].label}</span>}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-              {autoTests && autoTests.length > 0 && (
-                <li className="mt-2 border-t border-[var(--border-hairline)] pt-2">
-                  <a href="#autotests" className="flex items-center rounded-lg px-2 py-1.5 text-[13px] text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink">
-                    자동 테스트
-                  </a>
-                </li>
-              )}
-              <li className={autoTests && autoTests.length > 0 ? "" : "mt-2 border-t border-[var(--border-hairline)] pt-2"}>
-                <a href="#self-check" className="group flex items-center justify-between rounded-lg px-2 py-1.5 text-[13px] font-medium text-ink transition hover:bg-[var(--surface-card-2)]">
-                  자기 점검
-                  <Icon name="arrowRight" size={13} className="text-ink-muted transition group-hover:translate-x-0.5" />
-                </a>
-              </li>
-            </ol>
+            <p className="mb-2.5 px-2 text-xs font-semibold text-ink-muted">목차</p>
+            {contents(false)}
           </nav>
         </div>
       </aside>
+      <Modal open={tocOpen} onClose={() => setTocOpen(false)} labelledBy="project-contents">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-2 pl-5 pr-2">
+          <p id="project-contents" className="text-[15px] font-semibold text-ink">
+            목차
+          </p>
+          <button type="button" onClick={() => setTocOpen(false)} aria-label="닫기" className="icon-btn">
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">{contents(true)}</nav>
+        <div className="flex gap-2 border-t border-[var(--border-hairline)] px-3 py-3">
+          <button type="button" onClick={() => void saveNow()} disabled={saveState === "saving"} className="btn btn-secondary flex-1">
+            {saveState === "saving" ? "저장 중…" : "지금 저장"}
+          </button>
+          {!whole && (
+            <button
+              type="button"
+              onClick={() => {
+                setTocOpen(false);
+                void restartRuntime();
+              }}
+              disabled={busy}
+              className="btn btn-secondary flex-1"
+            >
+              실행 환경 초기화
+            </button>
+          )}
+        </div>
+      </Modal>
 
       <div className="min-w-0 space-y-10">
-        <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/95 py-2.5 backdrop-blur-md">
+        {/* 좁은 화면에서는 화면 아래에 붙는 줄, 넓은 화면에서는 작업 공간 위에 붙는 도구 줄이다. */}
+        <div className="dock print:hidden max-lg:mb-0 lg:sticky lg:top-16 lg:z-20 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-2 lg:border-b lg:border-[var(--border-hairline)] lg:bg-[var(--surface-page)]/95 lg:py-2.5 lg:backdrop-blur-md">
+          <button type="button" onClick={() => setTocOpen(true)} aria-haspopup="dialog" className="btn btn-ghost gap-1.5 px-3 lg:hidden">
+            <Icon name="list" size={18} />
+            목차
+            <span className="font-mono text-xs font-normal tabular-nums text-ink-muted">
+              {done}/{checks.length}
+            </span>
+          </button>
           <p
-            className={`text-xs ${saveState === "error" ? "text-[var(--status-critical)]" : "text-ink-muted"}`}
+            className={`min-w-0 flex-1 truncate text-xs max-lg:text-right lg:flex-initial ${saveState === "error" ? "text-[var(--status-critical)]" : "text-ink-muted"}`}
             aria-live="polite"
           >
             {saveLabel}
           </p>
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={() => void saveNow()}
-              disabled={saveState === "saving"}
-              className="btn btn-ghost btn-sm text-xs"
-            >
+          <div className="flex shrink-0 items-center gap-1 lg:flex-wrap">
+            <button type="button" onClick={() => void saveNow()} disabled={saveState === "saving"} className="btn btn-ghost btn-sm text-xs max-lg:hidden">
               저장
             </button>
             {!whole && (
-              <button
-                type="button"
-                onClick={() => void restartRuntime()}
-                disabled={busy}
-                className="btn btn-ghost btn-sm text-xs"
-              >
+              <button type="button" onClick={() => void restartRuntime()} disabled={busy} className="btn btn-ghost btn-sm text-xs max-lg:hidden">
                 초기화
               </button>
             )}
             {busy ? (
-              <button
-                type="button"
-                onClick={inC ? forceStopC : forceStop}
-                className="btn btn-danger btn-sm text-xs"
-              >
+              <button type="button" onClick={inC ? forceStopC : forceStop} className="btn btn-danger btn-sm max-lg:ml-1.5 lg:text-xs">
                 중단
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => (whole ? runProject() : void runAll())}
-                className="btn btn-primary btn-sm text-xs"
-              >
+              <button type="button" onClick={() => (whole ? runProject() : void runAll())} className="btn btn-primary btn-sm max-lg:ml-1.5 lg:text-xs">
                 <Icon name="play" size={11} />
                 {whole ? "실행" : "전체 실행"}
               </button>
@@ -532,17 +561,24 @@ export default function Workspace({
             {saveError}
           </p>
         )}
+        {/* 좁은 화면에서는 단추가 있는 아래쪽 줄 바로 위에 띄워, 어디를 보고 있든 결과를 알 수 있게 한다. */}
         {notice && (
-          <p className="callout" role="status">
-            {notice}
-          </p>
+          <div
+            role="status"
+            className="callout flex items-start gap-2 max-lg:mb-0 max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[calc(var(--tabbar-height)+0.75rem+env(safe-area-inset-bottom))] max-lg:z-30 max-lg:mx-auto max-lg:max-w-xl max-lg:pr-1.5 max-lg:text-ink max-lg:shadow-[var(--shadow-raised)]"
+          >
+            <p className="min-w-0 flex-1">{notice}</p>
+            <button type="button" onClick={() => setNotice(null)} aria-label="알림 닫기" className="icon-btn -my-2.5 shrink-0 lg:hidden">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
         )}
 
         {tasks.map((task, i) => {
           const cells = draft.tasks[task.id]?.cells ?? [];
           const c = checks.find((x) => x.taskId === task.id);
           return (
-            <section key={task.id} id={`task-${task.id}`} aria-labelledby={`task-title-${task.id}`} className="scroll-mt-32">
+            <section key={task.id} id={`task-${task.id}`} aria-labelledby={`task-title-${task.id}`} className="scroll-mt-16 lg:scroll-mt-32">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
                 <h3 id={`task-title-${task.id}`} className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-base font-bold tracking-[-0.025em] text-ink">
                   <span className="font-mono text-xs font-normal text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
@@ -639,7 +675,7 @@ export default function Workspace({
         })}
 
         {autoTests && autoTests.length > 0 && (
-          <div id="autotests" className="scroll-mt-32">
+          <div id="autotests" className="scroll-mt-16 lg:scroll-mt-32">
             <AutoTestPanel
               tests={autoTests}
               runs={
@@ -674,7 +710,7 @@ export default function Workspace({
           </div>
         )}
 
-        <section id="self-check" aria-labelledby="self-check-heading" className="scroll-mt-32 rounded-2xl border border-[var(--border-hairline)] p-6 sm:p-8">
+        <section id="self-check" aria-labelledby="self-check-heading" className="task-card scroll-mt-16 sm:p-8 lg:scroll-mt-32">
           <h3 id="self-check-heading" className="text-xl font-bold tracking-[-0.03em] text-ink">
             자기 점검
           </h3>

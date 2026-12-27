@@ -69,7 +69,7 @@ export function BinaryLedsExperiment() {
                 background: on ? "var(--surface-card-2)" : "var(--surface-card)",
               }}
             >
-              <span className="font-mono text-[10px] text-ink-muted">b{b}</span>
+              <span className="font-mono text-[10px] max-md:text-2xs text-ink-muted">b{b}</span>
               <span
                 className="h-3.5 w-3.5 rounded-full border"
                 style={{
@@ -80,8 +80,8 @@ export function BinaryLedsExperiment() {
               <span className="font-mono text-base font-bold" style={{ color: on ? accent : "var(--ink-muted)" }}>
                 {on ? "1" : "0"}
               </span>
-              <span className="font-mono text-[10px] text-ink-secondary">{on ? "3.3V" : "0V"}</span>
-              <span className="font-mono text-[10px] text-ink-muted">+{weight}</span>
+              <span className="font-mono text-[10px] max-md:text-2xs text-ink-secondary">{on ? "3.3V" : "0V"}</span>
+              <span className="font-mono text-[10px] max-md:text-2xs text-ink-muted">+{weight}</span>
             </button>
           );
         })}
@@ -131,18 +131,18 @@ export function RegisterBitsExperiment() {
       }
     >
       <p className="rounded-lg bg-[var(--code-bg)] px-3 py-2 font-mono text-xs text-ink">{expr}</p>
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">비트별 연산 전후 값</caption>
           <thead>
             <tr className="border-b border-[var(--border-hairline)] text-ink-muted">
               <th scope="col" className="py-1.5 text-left font-sans">단계</th>
               {bits.map((b) => (
-                <th key={b} scope="col" className="px-2 py-1.5" style={{ color: b === bitPos ? colors.orange : undefined }}>
+                <th key={b} scope="col" className="whitespace-nowrap px-2 py-1.5 max-sm:px-1" style={{ color: b === bitPos ? colors.orange : undefined }}>
                   b{b}
                 </th>
               ))}
-              <th scope="col" className="px-2 py-1.5 text-right">16진수</th>
+              <th scope="col" className="whitespace-nowrap px-2 py-1.5 text-right max-sm:px-0">16진수</th>
             </tr>
           </thead>
           <tbody>

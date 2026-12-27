@@ -97,13 +97,13 @@ try {
   assert.equal(landingRes.status, 200);
   const landingHtml = await landingRes.text();
   assert.ok(landingHtml.includes("meaterickedu"), "public landing renders meaterickedu brand");
-  assert.ok(landingHtml.includes("PIXEL FOREST VILLAGE"), "public landing previews the forest village");
+  assert.ok(landingHtml.includes(">콩 마을<"), "public landing previews the forest village");
   assert.ok(landingHtml.includes("야생 숲 한가운데에서 콩이와 친구들이 나무를 베고 열매를 따 모은 재료로 마을을 짓는 모습"), "public landing shows a live village strip");
   assert.ok(landingHtml.includes("가지 · 시대 9단계"), "public landing names the build list and the nine eras");
   assert.ok(landingHtml.includes("숲에서 모으기") && landingHtml.includes("벤 나무는 다시 자라고"), "public landing explains gathering in the forest");
   assert.ok(landingHtml.includes('data-prop="wild-') && !landingHtml.includes('data-prop="bigtree"'), "the landing village stands in the forest without a big tree");
   assert.ok(landingHtml.includes("시대의 과제를 모두 지으면"), "public landing explains how eras open");
-  for (const gone of ["PIXEL VILLAGE BUILDER", "텅 빈 들판", "파이썬 학당"]) assert.ok(!landingHtml.includes(gone), `public landing no longer mentions ${gone}`);
+  for (const gone of ["PIXEL VILLAGE BUILDER", "PIXEL FOREST VILLAGE", "텅 빈 들판", "파이썬 학당"]) assert.ok(!landingHtml.includes(gone), `public landing no longer mentions ${gone}`);
   for (const sprite of [
     "/sprites/resources.png",
     "/sprites/town/villagers.png",

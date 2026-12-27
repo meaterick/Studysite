@@ -61,7 +61,7 @@ export default function SettingsForm({
           name="cohortStart"
           aria-label="기수 시작일"
           defaultValue={cohortStart ?? ""}
-          className="rounded-lg border border-[var(--border-strong)] bg-card px-3 py-1.5 text-sm tabular-nums text-ink"
+          className="rounded-lg border border-[var(--border-strong)] bg-card px-3 py-1.5 text-sm tabular-nums text-ink pointer-coarse:min-h-11"
         />
       </fieldset>
 

@@ -1,5 +1,25 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { cardBg, colors } from "./DiagramFrame";
+
+/** 손가락으로 쓰는 기기에서 실험의 단추 크기 */
+export const TOUCH = "pointer-coarse:min-h-10 pointer-coarse:rounded-lg pointer-coarse:px-3.5 pointer-coarse:text-sm";
+
+/** 그림 안에서 눌러 고르는 부분(g)에 붙이는 속성. 마우스와 손가락, 키보드의 Enter와 스페이스로 누른다. */
+export function pressable(label: string, onPress: () => void, pressed?: boolean) {
+  return {
+    role: "button",
+    tabIndex: 0,
+    "aria-label": label,
+    "aria-pressed": pressed,
+    className: "cursor-pointer outline-none [&:focus-visible>rect]:stroke-[var(--series-blue)] [&:focus-visible>rect]:[stroke-width:3]",
+    onClick: onPress,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      onPress();
+    },
+  };
+}
 
 export function Slider({
   label,
@@ -21,7 +41,7 @@ export function Slider({
   color?: string;
 }) {
   return (
-    <label className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5 text-xs">
+    <label className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5 text-xs pointer-coarse:gap-0.5">
       <span className="flex items-center justify-between font-semibold text-ink">
         <span>{label}</span>
         <span className="font-mono" style={{ color }}>
@@ -37,7 +57,7 @@ export function Slider({
         aria-valuetext={format?.(value)}
         onChange={(e) => onChange(Number(e.target.value))}
         className="w-full accent-[var(--series-blue)]"
-        style={{ accentColor: color }}
+        style={{ accentColor: color, color, "--fill": `${((value - min) / (max - min || 1)) * 100}%` } as CSSProperties}
       />
     </label>
   );
@@ -68,7 +88,7 @@ export function PresetButtons<T extends string | number>({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(opt)}
-              className="rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-semibold transition"
+              className="rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-semibold transition pointer-coarse:min-h-10 pointer-coarse:min-w-11 pointer-coarse:rounded-lg pointer-coarse:px-3.5 pointer-coarse:text-sm"
               style={
                 active
                   ? { background: "var(--series-blue)", borderColor: "var(--series-blue)", color: "#fff" }
@@ -85,15 +105,15 @@ export function PresetButtons<T extends string | number>({
 }
 
 export function ControlRow({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap items-end gap-4">{children}</div>;
+  return <div className="control-row flex flex-wrap items-end gap-4 max-sm:grid max-sm:grid-cols-1 max-sm:gap-3.5 max-sm:[&>button]:justify-self-start">{children}</div>;
 }
 
 /** 조작 도구와 표·수치를 담는 실험 상자(SVG 그림이 없는 실험에 쓴다). */
 export function ExperimentPanel({ title, controls, children }: { title: string; controls: ReactNode; children: ReactNode }) {
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
+    <figure className="experiment not-prose bleed my-6 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-card">
       <figcaption className="border-b border-[var(--border-hairline)] px-4 py-2.5 text-sm font-semibold text-ink">{title}</figcaption>
-      <div className="border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
+      <div className="experiment-controls border-b border-[var(--border-hairline)] bg-[var(--surface-card-2)] px-4 py-3">
         <ControlRow>{controls}</ControlRow>
       </div>
       <div className="space-y-4 px-4 py-4">{children}</div>
@@ -122,16 +142,16 @@ export const rowClass = "border-b border-[var(--border-hairline)] last:border-0"
 /** 한 걸음씩 진행하는 실험의 단추 */
 export function StepButtons({ onNext, onReset, done }: { onNext: () => void; onReset: () => void; done: boolean }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="step-buttons flex flex-wrap gap-1.5">
       <button
         type="button"
         onClick={onNext}
         disabled={done}
-        className="rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45"
+        className={`rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45 ${TOUCH}`}
       >
         다음 단계
       </button>
-      <button type="button" onClick={onReset} className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline">
+      <button type="button" onClick={onReset} className={`rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline ${TOUCH}`}>
         처음부터
       </button>
     </div>
@@ -145,7 +165,9 @@ export function SmallButton({ children, onClick, plain = false, disabled = false
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={plain ? "rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-muted underline-offset-2 hover:underline disabled:opacity-45" : "rounded-md border border-[var(--border-hairline)] bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-[var(--border-strong)] disabled:opacity-45"}
+      className={`rounded-md px-2.5 py-1.5 text-xs font-semibold disabled:opacity-45 ${TOUCH} ${
+        plain ? "text-ink-muted underline-offset-2 hover:underline" : "border border-[var(--border-hairline)] bg-card text-ink transition hover:border-[var(--border-strong)]"
+      }`}
     >
       {children}
     </button>

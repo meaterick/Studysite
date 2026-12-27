@@ -57,8 +57,8 @@ function Hint({ order, hint, open }: { order: number; hint: ExerciseView["hints"
   const [opened, setOpened] = useState(false);
   const full = open || opened || !hint.outline;
   return (
-    <div className="rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-body">
-      <p className="mb-1 text-[11px] font-semibold text-ink-muted">힌트 {order}</p>
+    <div className="no-bleed rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-[13.5px] leading-relaxed text-ink-body max-sm:text-[14.5px]">
+      <p className="mb-1 text-2xs font-semibold text-ink-muted">힌트 {order}</p>
       <div>{full ? hint.full : hint.outline}</div>
       {!full && (
         <button type="button" onClick={() => setOpened(true)} className="btn btn-ghost btn-sm -ml-2.5 mt-1 text-xs">
@@ -79,11 +79,11 @@ function Criteria({ names, results }: { names: string[]; results: LabTestResult[
       <p className={`text-xs font-semibold tabular-nums ${results && passed === results.length ? "text-[var(--status-good)]" : "text-ink"}`}>
         {results ? `${passed}/${results.length} 통과` : "통과 조건"}
       </p>
-      <ul className="mt-2 space-y-2 text-[13px]">
+      <ul className="mt-2 space-y-2 text-[13px] max-sm:text-sm">
         {(results ?? names.map((name): Partial<LabTestResult> & { name: string } => ({ name }))).map((t, i) => (
           <li key={i} className={`flex items-start gap-2 ${t.ok ? "text-[var(--status-good)]" : i === firstFailed ? "text-ink" : "text-ink-secondary"}`}>
             {t.ok === undefined ? (
-              <span aria-hidden className="mx-[4.5px] mt-[8px] h-1 w-1 shrink-0 rounded-full bg-[var(--text-muted)]" />
+              <span aria-hidden className="mx-[4.5px] mt-[8px] h-1 w-1 shrink-0 max-sm:mt-[9px] rounded-full bg-[var(--text-muted)]" />
             ) : (
               <Icon name={t.ok ? "check" : "close"} size={13} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
             )}
@@ -272,22 +272,39 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
 
   const todos = countTodos(code);
   const slow = useSlow(!!busy);
+  /** 실행과 채점. 넓은 화면에서는 코드 위의 도구 줄에, 휴대폰에서는 엄지가 닿는 코드 아래에 크게 둔다. */
+  const actions = (size: string) =>
+    slow ? (
+      <button type="button" onClick={runtime.stop} className={`btn btn-danger ${size}`}>
+        중단
+      </button>
+    ) : (
+      <>
+        {!live && (
+          <button type="button" onClick={() => void handleRun()} disabled={!loaded || !!busy} title="코드 실행 (Shift+Enter)" className={`btn btn-secondary ${size}`}>
+            <Icon name="play" size={11} />
+            실행
+          </button>
+        )}
+        <button type="button" onClick={() => void handleGrade()} disabled={!loaded || !!busy} title="자동 채점 (Ctrl+Enter)" className={`btn btn-primary ${size}`}>
+          <Icon name="check" size={13} strokeWidth={2} />
+          채점
+        </button>
+      </>
+    );
 
   return (
     <article
       ref={ref}
       id={`exercise-${view.id}`}
-      className={`scroll-mt-24 rounded-2xl border bg-[var(--surface-card)] p-5 transition-colors sm:p-6 ${
-        passed
-          ? "border-[color-mix(in_srgb,var(--status-good)_34%,transparent)]"
-          : "border-[var(--border-hairline)]"
-      }`}
+      data-done={passed}
+      className="task-card scroll-mt-28 lg:scroll-mt-24"
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            {view.label && <span className="font-mono text-[11px] font-medium text-ink-muted">{view.label}</span>}
-            {view.optional && <span className="text-[11px] font-medium text-ink-muted">선택</span>}
+            {view.label && <span className="font-mono text-2xs font-medium text-ink-muted">{view.label}</span>}
+            {view.optional && <span className="text-2xs font-medium text-ink-muted">선택</span>}
             {passed ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-good)]" aria-live="polite">
                 <Icon name="check" size={13} strokeWidth={2.2} />
@@ -299,21 +316,21 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               </span>
             ) : null}
           </div>
-          <h3 className="mt-1 text-base font-semibold tracking-[-0.02em] text-ink">{view.title}</h3>
+          <h3 className="mt-1 text-base font-semibold tracking-[-0.02em] text-ink max-sm:text-[17px] max-sm:leading-snug">{view.title}</h3>
         </div>
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           aria-expanded={!collapsed}
           aria-label={collapsed ? `${view.title} 펼치기` : `${view.title} 접기`}
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink pointer-coarse:-mr-2.5 pointer-coarse:-mt-1.5 pointer-coarse:h-11 pointer-coarse:w-11"
         >
           <Icon name="chevronDown" size={15} className={`transition-transform duration-200 ${collapsed ? "" : "rotate-180"}`} />
         </button>
       </header>
 
       <div className={collapsed ? "hidden" : ""}>
-        <div className="mt-3 text-[14.5px] leading-relaxed text-ink-body">{view.prompt}</div>
+        <div className="mt-3 text-[14.5px] leading-relaxed text-ink-body max-sm:text-[15px]">{view.prompt}</div>
 
         {view.locked ? (
           <p className="mt-4 flex items-center gap-2 rounded-xl bg-[var(--surface-card-2)] px-4 py-3 text-sm text-ink-muted">
@@ -322,9 +339,9 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
           </p>
         ) : (
           <>
-            <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+            <div className="bleed mt-4 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] py-1.5 pl-3.5 pr-2 max-sm:py-1 max-sm:pl-4">
+                <div className="flex items-center gap-2 font-mono text-2xs text-ink-muted">
                   {given.length > 0 ? (
                     <div role="tablist" aria-label="파일" className="-ml-1.5 flex">
                       {[{ part: null, label: runtime.label }, ...given].map((p) => (
@@ -335,7 +352,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                           aria-selected={part === p.part}
                           title={p.part ? "읽기 전용" : undefined}
                           onClick={() => setPart(p.part)}
-                          className={`rounded-md px-1.5 py-1 transition ${part === p.part ? "bg-[var(--surface-card-2)] font-semibold text-ink" : "hover:text-ink"}`}
+                          className={`rounded-md px-1.5 py-1 transition pointer-coarse:min-h-10 pointer-coarse:px-2.5 pointer-coarse:text-[13px] ${part === p.part ? "bg-[var(--surface-card-2)] font-semibold text-ink" : "hover:text-ink"}`}
                         >
                           {p.label}
                         </button>
@@ -351,40 +368,11 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
                     type="button"
                     onClick={() => void handleReset()}
                     disabled={!!busy}
-                    className="btn btn-ghost btn-sm min-h-7 px-2.5 text-xs"
+                    className="btn btn-ghost btn-code px-2.5"
                   >
                     초기화
                   </button>
-                  {slow ? (
-                    <button type="button" onClick={runtime.stop} className="btn btn-danger btn-sm min-h-7 px-3 text-xs">
-                      중단
-                    </button>
-                  ) : (
-                    <>
-                      {!live && (
-                        <button
-                          type="button"
-                          onClick={() => void handleRun()}
-                          disabled={!loaded || !!busy}
-                          title="코드 실행 (Shift+Enter)"
-                          className="btn btn-secondary btn-sm min-h-7 px-3 text-xs"
-                        >
-                          <Icon name="play" size={11} />
-                          실행
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => void handleGrade()}
-                        disabled={!loaded || !!busy}
-                        title="자동 채점 (Ctrl+Enter)"
-                        className="btn btn-primary btn-sm min-h-7 px-3 text-xs"
-                      >
-                        <Icon name="check" size={13} strokeWidth={2} />
-                        채점
-                      </button>
-                    </>
-                  )}
+                  <span className="contents max-sm:hidden">{actions("btn-code")}</span>
                 </div>
               </div>
               {given.map((p) => (
@@ -394,12 +382,13 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               ))}
               <div className={part ? "hidden" : ""}>
                 {active && loaded ? (
-                  <LabEditor lang={view.lang} value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} readOnly={!!busy} />
+                  <LabEditor lang={view.lang} value={code} onChange={onChange} onRun={() => void handleRun()} onGrade={() => void handleGrade()} runLabel={live ? "화면" : "실행"} readOnly={!!busy} />
                 ) : (
                   <CodeBlock lang={view.lang} code={code} bare />
                 )}
               </div>
               {active && loaded && <ProgramInput program={program} onRun={() => void handleRun()} />}
+              <div className="flex gap-2.5 border-t border-[var(--border-hairline)] bg-[var(--surface-page)] px-4 py-3 sm:hidden">{actions("flex-1")}</div>
               {withPage && (
                 <div ref={pageRef}>
                   <PagePreview page={live ? livePage : opened} learner={learner} />
@@ -419,7 +408,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               </p>
             )}
 
-            <div ref={reportRef} className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm" aria-live="polite">
+            <div ref={reportRef} className="mt-3.5 rounded-xl bg-[var(--surface-card-2)]/70 px-4 py-3 text-sm max-sm:mt-4" aria-live="polite">
               {report?.error ? (
                 <>
                   <p className="font-medium text-[var(--status-critical)]">{view.lang === "c" ? "컴파일" : "문법"} 오류가 있어 채점하지 못했습니다.</p>

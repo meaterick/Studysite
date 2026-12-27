@@ -24,7 +24,7 @@ export function CanonicalFormExperiment() {
       title="진리표의 출력을 바꾸며 논리식 만들기"
       controls={<PresetButtons label="진리표 불러오기" options={Object.keys(SAMPLES) as Sample[]} value={selected ?? ("" as Sample)} onChange={(name) => setOnes(SAMPLES[name])} />}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">세 변수의 진리표와 최소항, 최대항</caption>
           <thead>
@@ -49,7 +49,7 @@ export function CanonicalFormExperiment() {
                       aria-pressed={on}
                       aria-label={`${row}행의 출력, 현재 ${on ? 1 : 0}`}
                       onClick={() => flip(row)}
-                      className="h-7 w-9 rounded-md border font-bold"
+                      className="h-7 w-9 rounded-md border font-bold pointer-coarse:h-9 pointer-coarse:w-12"
                       style={on ? { background: colors.orange, borderColor: colors.orange, color: "#fff" } : { background: "var(--surface-card)", borderColor: "var(--border-hairline)", color: inkSecondary }}
                     >
                       {on ? 1 : 0}
@@ -139,7 +139,7 @@ function KarnaughMapExperiment({ title, names, samples, allowDontCare, note }: {
         )) : "0"}
       </p>
       {terms.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="scroll-x">
           <table className="w-full text-left font-mono text-xs tabular-nums">
             <caption className="sr-only">묶음과 곱항</caption>
             <thead>

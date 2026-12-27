@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
+import { useDismiss } from "@/components/useDismiss";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import { EnergyIcon } from "./PixelIcons";
 import { REWARD_XP, XP_PER_UNIT, josa, pokeLine, resourceToast, type VillageView } from "@/lib/companion/rules";
@@ -87,15 +88,9 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
     };
   }, []);
 
-  // 펼친 카드도 Esc로 닫는다.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(rootRef, open, close);
 
   const toggleHide = (next: boolean) => {
     setHidden(next);
@@ -123,7 +118,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
         type="button"
         onClick={() => toggleHide(false)}
         title={`${initial.name} 다시 보이기`}
-        className="rounded-lg border border-[var(--border-hairline)] px-2 py-1 font-mono text-[11px] text-ink-muted transition hover:border-[var(--border-strong)] hover:text-ink"
+        className="rounded-lg border border-[var(--border-hairline)] px-2 py-1 font-mono text-2xs text-ink-muted transition pointer-coarse:min-h-10 hover:border-[var(--border-strong)] hover:text-ink"
       >
         기운 {energy}
       </button>
@@ -131,7 +126,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
   }
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         onClick={() => {
@@ -141,12 +136,12 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
         }}
         aria-expanded={open}
         aria-label={`${initial.name}: 기운 ${energy}`}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition hover:border-[var(--border-strong)]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition pointer-coarse:min-h-10 pointer-coarse:min-w-11 pointer-coarse:justify-center hover:border-[var(--border-strong)]"
       >
         <VillagerSprite mood={mood} row={heroRow(era)} scale={2} />
         <span className="hidden items-center gap-1.5 leading-none sm:flex">
           <EnergyIcon size={13} />
-          <span className="text-[11px] text-ink-secondary">기운</span>
+          <span className="text-2xs text-ink-secondary">기운</span>
           <span className="font-mono text-xs font-bold tabular-nums text-ink">{energy}</span>
         </span>
       </button>
@@ -165,48 +160,45 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
           <EnergyIcon />
           <span className="flex flex-col gap-0.5">
             <span className="text-xs font-bold text-ink">{resourceToast(toast.units)}</span>
-            <span className="text-[11px] text-ink-muted">허브의 숲에서 재료를 모아요!</span>
+            <span className="text-2xs text-ink-muted">허브의 숲에서 재료를 모아요!</span>
           </span>
         </div>
       )}
 
       {/* 눌렀을 때 펼쳐지는 마을 카드 */}
       {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 shadow-[var(--shadow-raised)]">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={poke}
-                aria-label={`${initial.heroName} 쓰다듬기`}
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
-              >
-                <VillagerSprite mood={mood} row={heroRow(era)} scale={3} />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-secondary">
-                  {tier.name} ·
-                  <EnergyIcon size={13} />
-                  기운 <span className="font-mono font-bold tabular-nums text-ink">{energy}</span>
-                </p>
-              </div>
-            </div>
-            <p className="mt-3 min-h-[2.5em] text-[11px] leading-relaxed text-ink-muted" aria-live="polite">
-              {line ??
-                `문제를 처음 맞힐 때마다 기운이 생겨요(확인 문제 하나면 ${checkUnits}). 허브의 숲에서 ${josa(initial.heroName, "이/가")} 기운으로 나무·돌·열매를 모아 와요!`}
-            </p>
-            <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
-              <Link href="/" onClick={() => setOpen(false)} className="font-medium text-[var(--accent)] hover:underline">
-                마을로 가기 →
-              </Link>
-              <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink">
-                접어두기
-              </button>
+        <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 shadow-[var(--shadow-raised)]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={poke}
+              aria-label={`${initial.heroName} 쓰다듬기`}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
+            >
+              <VillagerSprite mood={mood} row={heroRow(era)} scale={3} />
+            </button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-secondary">
+                {tier.name} ·
+                <EnergyIcon size={13} />
+                기운 <span className="font-mono font-bold tabular-nums text-ink">{energy}</span>
+              </p>
             </div>
           </div>
-        </>
+          <p className="mt-3 min-h-[2.5em] text-2xs leading-relaxed text-ink-muted" aria-live="polite">
+            {line ??
+              `문제를 처음 맞힐 때마다 기운이 생겨요(확인 문제 하나면 ${checkUnits}). 허브의 숲에서 ${josa(initial.heroName, "이/가")} 기운으로 나무·돌·열매를 모아 와요!`}
+          </p>
+          <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
+            <Link href="/" onClick={close} className="font-medium text-[var(--accent)] hover:underline pointer-coarse:py-2.5">
+              마을로 가기
+            </Link>
+            <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink pointer-coarse:py-2.5">
+              접어두기
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -134,9 +134,9 @@ export default function PagePreview({
   return (
     <div className="border-t border-[var(--border-hairline)]">
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-2 bg-[var(--surface-card)] pl-3.5 pr-2">
-        <span className="text-[11px] text-ink-muted">화면</span>
+        <span className="text-2xs text-ink-muted">화면</span>
         {responsive && (
-          <div role="radiogroup" aria-label="화면 폭" className="flex gap-0.5 py-1">
+          <div role="radiogroup" aria-label="화면 폭" className="flex gap-0.5 py-1 pointer-coarse:py-0.5">
             {[{ label: "맞춤", width: null }, ...WIDTHS].map((w) => (
               <button
                 key={w.label}
@@ -145,10 +145,10 @@ export default function PagePreview({
                 aria-checked={chosen === w.width}
                 title={w.width ? `폭 ${w.width}px` : "이 칸의 폭"}
                 onClick={() => setWidth(w.width)}
-                className={`rounded-md px-2 py-0.5 text-[11px] transition ${chosen === w.width ? "bg-[var(--surface-card-2)] font-semibold text-ink" : "text-ink-muted hover:text-ink"}`}
+                className={`rounded-md px-2 py-0.5 text-2xs transition pointer-coarse:min-h-10 pointer-coarse:min-w-11 pointer-coarse:px-2.5 pointer-coarse:text-[13px] ${chosen === w.width ? "bg-[var(--surface-card-2)] font-semibold text-ink" : "text-ink-muted hover:text-ink"}`}
               >
                 {w.label}
-                {w.width && <span className="ml-1 font-mono text-[10px] tabular-nums opacity-70">{w.width}</span>}
+                {w.width && <span className="ml-1 font-mono text-[10px] tabular-nums opacity-70 max-sm:hidden">{w.width}</span>}
               </button>
             ))}
           </div>

@@ -84,7 +84,7 @@ export default function MemberModuleRecord({
       <div className="mt-8 space-y-14">
         <Part id="lessons" title="레슨 진행">
           <div className="overflow-x-auto">
-            <table className="data-table text-xs">
+            <table className="data-table stack-table text-xs">
               <thead>
                 <tr>
                   <th>레슨</th>
@@ -103,18 +103,20 @@ export default function MemberModuleRecord({
                   const doneAt = state.completedAt ?? state.creditedAt;
                   return (
                     <tr key={lesson.id} className="text-ink-secondary">
-                      <td className="min-w-[14rem]">
+                      <td className="min-w-[14rem] max-sm:text-sm max-sm:text-ink">
                         {lessonLabel(lesson)} · {lesson.title}
                       </td>
-                      <td className={`whitespace-nowrap ${progress.completed ? "text-[var(--status-good)]" : ""}`}>
+                      <td data-label="상태" className={`whitespace-nowrap ${progress.completed ? "text-[var(--status-good)]" : ""}`}>
                         {progress.credited ? "진단 평가로 인정" : progress.completed ? "완료" : access === "current" ? "진행 중" : state.startedAt ? "시작함" : "—"}
                       </td>
-                      <td className="whitespace-nowrap tabular-nums text-ink-muted">{doneAt ? formatDateTime(doneAt) : "—"}</td>
-                      <td className="whitespace-nowrap tabular-nums">
+                      <td data-label="완료" className="whitespace-nowrap tabular-nums text-ink-muted">
+                        {doneAt ? formatDateTime(doneAt) : "—"}
+                      </td>
+                      <td data-label="확인 문제(오답 시도)" className="whitespace-nowrap tabular-nums">
                         {progress.checksDone}/{progress.checksTotal}
                         {wrongTries > 0 && <span className="text-[var(--status-critical)]"> ({wrongTries})</span>}
                       </td>
-                      <td className="whitespace-nowrap tabular-nums">
+                      <td data-label="서술형 자기 평가" className="whitespace-nowrap tabular-nums">
                         {progress.answersTotal === 0 ? (
                           "—"
                         ) : (
@@ -124,7 +126,9 @@ export default function MemberModuleRecord({
                           </>
                         )}
                       </td>
-                      <td className="whitespace-nowrap tabular-nums">{progress.exercisesTotal === 0 ? "—" : `${progress.exercisesPassed}/${progress.exercisesTotal}`}</td>
+                      <td data-label="코딩 실습" className="whitespace-nowrap tabular-nums">
+                        {progress.exercisesTotal === 0 ? "—" : `${progress.exercisesPassed}/${progress.exercisesTotal}`}
+                      </td>
                     </tr>
                   );
                 })}
@@ -162,7 +166,7 @@ export default function MemberModuleRecord({
             <ul className="space-y-2">
               {answers.map(({ lesson, item, answer }) => (
                 <li key={`${lesson.id}/${item.key}`} className="rounded-xl border border-[var(--border-hairline)] px-4 py-3">
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-muted">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-muted">
                     <span>
                       {lessonLabel(lesson)} · {lesson.title}
                     </span>
@@ -174,9 +178,9 @@ export default function MemberModuleRecord({
                     )}
                     <span className="ml-auto tabular-nums">{formatDateTime(answer.answeredAt)}</span>
                   </p>
-                  <p className="mt-1.5 text-[13px] font-medium text-ink">
+                  <div className="mt-1.5 text-[13px] font-medium text-ink">
                     <RichText text={item.question} />
-                  </p>
+                  </div>
                   <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-ink-secondary">{answer.text}</p>
                 </li>
               ))}
@@ -201,7 +205,7 @@ export default function MemberModuleRecord({
         {exercises.length > 0 && (
           <Part id="lab" title="코딩 실습" note="채점 결과는 학습자 브라우저에서 실행한 결과입니다. 작성한 코드는 서버에 저장되지 않습니다.">
             <div className="overflow-x-auto">
-              <table className="data-table text-xs">
+              <table className="data-table stack-table text-xs">
                 <thead>
                   <tr>
                     <th>문제</th>
@@ -277,7 +281,7 @@ function Empty({ children }: { children: ReactNode }) {
 function WrongCheck({ lesson, check, state }: { lesson: Lesson; check: Check; state: CheckState }) {
   return (
     <li className="py-3.5">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-muted">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-muted">
         <span>
           {lessonLabel(lesson)} · {lesson.title}
         </span>
@@ -313,7 +317,7 @@ function PredictRow({ lesson, item, state }: { lesson: Lesson; item: Predict; st
       : { label: `${state.attempts}회 시도 · 아직 오답`, tone: "bad" };
   return (
     <li className="py-3.5">
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-muted">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-ink-muted">
         <span>
           {lessonLabel(lesson)} · {lesson.title}
         </span>
@@ -346,10 +350,10 @@ function ExerciseRow({ ex, owner, state }: { ex: Exercise; owner: string; state?
   return (
     <tr className={tried || state?.passedAt ? "text-ink-secondary" : "text-ink-muted"}>
       <td className="min-w-[14rem]">
-        <span className="text-ink">{ex.title}</span>
-        <span className="block text-[11px] text-ink-muted">{owner}</span>
+        <span className="text-ink max-sm:text-sm">{ex.title}</span>
+        <span className="block text-2xs text-ink-muted">{owner}</span>
       </td>
-      <td className="whitespace-nowrap">
+      <td data-label="결과" className="whitespace-nowrap">
         {state?.passedAt ? (
           <span className="text-[var(--status-good)]">통과</span>
         ) : tried ? (
@@ -360,10 +364,18 @@ function ExerciseRow({ ex, owner, state }: { ex: Exercise; owner: string; state?
           "—"
         )}
       </td>
-      <td className="whitespace-nowrap tabular-nums">{state?.attempts ? `${state.attempts}회` : "—"}</td>
-      <td className="whitespace-nowrap tabular-nums">{state?.hintsUsed ? `${state.hintsUsed}/${ex.hints.length}` : "—"}</td>
-      <td className="whitespace-nowrap">{state?.solutionViewedAt ? "봄" : "—"}</td>
-      <td className="whitespace-nowrap tabular-nums text-ink-muted">{state?.lastGradedAt ? formatDateTime(state.lastGradedAt) : "—"}</td>
+      <td data-label="채점" className="whitespace-nowrap tabular-nums">
+        {state?.attempts ? `${state.attempts}회` : "—"}
+      </td>
+      <td data-label="힌트" className="whitespace-nowrap tabular-nums">
+        {state?.hintsUsed ? `${state.hintsUsed}/${ex.hints.length}` : "—"}
+      </td>
+      <td data-label="정답 코드" className="whitespace-nowrap">
+        {state?.solutionViewedAt ? "봄" : "—"}
+      </td>
+      <td data-label="마지막 채점" className="whitespace-nowrap tabular-nums text-ink-muted">
+        {state?.lastGradedAt ? formatDateTime(state.lastGradedAt) : "—"}
+      </td>
     </tr>
   );
 }

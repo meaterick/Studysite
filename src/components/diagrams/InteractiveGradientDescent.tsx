@@ -78,7 +78,7 @@ export default function InteractiveGradientDescent() {
       <ArrowDefs />
       <line x1={padL} y1={height - padB} x2={width - padR} y2={height - padB} stroke={gridline} strokeWidth={1} />
       <line x1={padL} y1={padT} x2={padL} y2={height - padB} stroke={gridline} strokeWidth={1} />
-      <Label x={width / 2} y={height - 6} text="w" color={inkMuted} />
+      <Label x={width - padR} y={height - padB + 16} text="w" color={inkMuted} anchor="end" />
       <Label x={16} y={padT + 8} text="L" color={inkMuted} anchor="start" />
       <line x1={px(3)} y1={py(0)} x2={px(3)} y2={padT} stroke={gridline} strokeDasharray="3 3" />
       <Label x={px(3)} y={height - padB + 16} text="w*=3" color={inkSecondary} />

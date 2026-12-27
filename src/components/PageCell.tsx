@@ -37,17 +37,17 @@ export default function PageCell({
   const still = <CodeBlock lang="html" code={code} bare />;
 
   return (
-    <div ref={ref} className="not-prose overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2">
-        <span className="font-mono text-[11px] text-ink-muted">HTML · {code === starterCode ? "고치면 화면이 바로 바뀜" : "내가 수정한 코드"}</span>
+    <div ref={ref} className="not-prose bleed overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--code-bg)]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-1.5 pl-4 pr-2 max-sm:py-1">
+        <span className="font-mono text-2xs text-ink-muted">HTML · {code === starterCode ? "고치면 화면이 바로 바뀜" : "내가 수정한 코드"}</span>
         <div className="flex items-center gap-1">
           {code !== starterCode && (
-            <button type="button" onClick={() => void reset()} className="btn btn-ghost btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onClick={() => void reset()} className="btn btn-ghost btn-code">
               초기화
             </button>
           )}
           {!editing && (
-            <button type="button" onPointerEnter={() => void loadEditor()} onClick={() => setEditing(true)} className="btn btn-primary btn-sm min-h-7 px-3 text-xs">
+            <button type="button" onPointerEnter={() => void loadEditor()} onClick={() => setEditing(true)} className="btn btn-primary btn-code">
               편집
             </button>
           )}

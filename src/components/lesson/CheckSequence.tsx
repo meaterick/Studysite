@@ -48,7 +48,8 @@ export default function CheckSequence({
   // 방금 맞혔으면 키보드 사용자가 바로 다음으로 갈 수 있게 버튼으로 초점을 옮긴다.
   const wasSolved = useRef(currentSolved);
   useEffect(() => {
-    if (currentSolved && !wasSolved.current) nextRef.current?.focus();
+    // 터치 화면에서는 초점을 따라 화면이 내려가 해설을 지나치지 않게 한다.
+    if (currentSolved && !wasSolved.current) nextRef.current?.focus({ preventScroll: window.matchMedia("(pointer: coarse)").matches });
     wasSolved.current = currentSolved;
   }, [currentSolved, index]);
 
@@ -94,7 +95,7 @@ export default function CheckSequence({
                   onClick={() => go(i)}
                   aria-current={active ? "step" : undefined}
                   aria-label={`문제 ${i + 1}${solved ? " (맞힘)" : ""}`}
-                  className={`grid h-6 w-6 place-items-center rounded-full font-mono text-[11px] tabular-nums transition ${
+                  className={`grid h-6 w-6 place-items-center rounded-full font-mono text-2xs tabular-nums transition pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:text-sm ${
                     active
                       ? "bg-[var(--inverse-bg)] font-semibold text-[var(--inverse-fg)]"
                       : solved
@@ -125,7 +126,7 @@ export default function CheckSequence({
           />
           <div className="mt-3.5 flex items-center justify-between gap-3">
             {index > 0 ? (
-              <button type="button" onClick={() => go(index - 1)} className="btn btn-ghost btn-sm -ml-2.5 text-xs">
+              <button type="button" onClick={() => go(index - 1)} className="btn btn-ghost btn-sm -ml-2.5 text-xs max-sm:text-sm">
                 <Icon name="arrowLeft" size={14} />
                 이전 문제
               </button>
@@ -137,7 +138,7 @@ export default function CheckSequence({
                 ref={nextRef}
                 type="button"
                 onClick={() => go(nextTarget())}
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm max-sm:min-h-12 max-sm:flex-1 max-sm:text-base"
               >
                 {items.some((it, i) => i !== index && !isSolved(it)) ? "다음 문제" : "결과 보기"}
                 <Icon name="arrowRight" size={14} />
@@ -146,7 +147,7 @@ export default function CheckSequence({
           </div>
         </>
       ) : (
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-6" aria-live="polite">
+        <div className="task-card max-sm:border max-sm:p-5" aria-live="polite">
           {allSolved ? (
             <>
               <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">

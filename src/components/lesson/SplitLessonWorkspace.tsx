@@ -8,6 +8,9 @@ import type { CodeLang } from "@/content/types";
 import { CODE_RUNTIMES } from "@/lib/codeRuntime";
 import { useProgressStatuses } from "@/components/progress/ProgressStore";
 import Icon from "@/components/Icon";
+import Modal from "@/components/Modal";
+import { useDismiss } from "@/components/useDismiss";
+import { openSearch } from "@/lib/searchDialog";
 
 const COLLAPSE_KEY = "meaterickedu:workbench-collapsed";
 const collapseListeners = new Set<() => void>();
@@ -82,10 +85,14 @@ int main(void) {
   },
 };
 
+/** 본문과 실습을 한 번에 하나씩 보이는 폭(lg 미만) */
+const isNarrow = () => window.matchMedia("(width < 64rem)").matches;
+
 /**
- * 데스크톱 2단 분할(좌측 개념 본문 / 우측 고정 워크벤치) + 모바일 상하 전환 통합 레슨 컨테이너.
- * 데스크톱에서 본문은 페이지와 함께 넘어가고, 워크벤치는 상단 바 아래에 붙은 채 안에서 따로 넘어간다.
- * 모바일 탭 전환 및 접힘 시 DOM을 언마운트하지 않고 hidden 토글해 편집 중인 코드·출력을 그대로 보존한다.
+ * 레슨 화면. 넓은 화면은 2단(왼쪽 개념 본문, 오른쪽 고정 워크벤치)이고 본문은 페이지와 함께, 워크벤치는 안에서 따로 넘어간다.
+ * 좁은 화면은 화면 아래의 전환 줄로 본문과 실습을 오가고, 둘 다 페이지와 함께 넘어간다. 사이트 머리글과 아래 메뉴는 숨기고(globals.css)
+ * 레슨 제목을 누르면 열리는 판에서 다른 레슨, 커리큘럼, 검색으로 간다.
+ * 전환하거나 접을 때 DOM을 언마운트하지 않고 hidden으로 가려 편집 중인 코드와 출력을 그대로 보존한다.
  */
 export default function SplitLessonWorkspace({
   lessonId,
@@ -150,12 +157,17 @@ export default function SplitLessonWorkspace({
   const [splitPct, setSplitPct] = useState(48);
   const [mobileView, setMobileView] = useState<"reading" | "workbench">("reading");
   const [tab, setTab] = useState<WorkbenchTabId>(defaultTab);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // 레슨 목록: 넓은 화면은 제목 아래로 펼치고(drop), 좁은 화면은 아래에서 올라오는 판(sheet)으로 연다.
+  const [menu, setMenu] = useState<"drop" | "sheet" | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useDismiss(menuRef, menu === "drop", closeMenu);
   const workbenchCollapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const draggingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const benchRef = useRef<HTMLDivElement>(null);
-  const benchScroll = useRef<Partial<Record<WorkbenchTabId, number>>>({});
+  const tops = useRef<Partial<Record<WorkbenchTabId | "reading", number>>>({});
+  const restore = useRef<number | null>(null);
   const statuses = useProgressStatuses();
 
   const toggleWorkbench = useCallback(() => {
@@ -199,14 +211,33 @@ export default function SplitLessonWorkspace({
     document.body.style.userSelect = "none";
   };
 
-  // 워크벤치는 탭마다 읽던 위치가 다르다. 떠날 때 적어 두었다가 돌아오면 그 자리에서 이어 본다.
+  // 본문과 탭마다 읽던 위치가 다르다. 떠날 때 적어 두었다가 돌아오면 그 자리에서 이어 본다(넓은 화면은 워크벤치 안쪽, 좁은 화면은 페이지의 위치).
+  const leave = () => {
+    const narrow = isNarrow();
+    tops.current[narrow && mobileView === "reading" ? "reading" : tab] = narrow ? window.scrollY : (benchRef.current?.scrollTop ?? 0);
+  };
   const openTab = (next: WorkbenchTabId) => {
-    benchScroll.current[tab] = benchRef.current?.scrollTop ?? 0;
+    if (next === tab) return;
+    leave();
+    restore.current = tops.current[next] ?? 0;
     setTab(next);
   };
+  const openView = (next: "reading" | "workbench") => {
+    if (next === mobileView) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    leave();
+    restore.current = tops.current[next === "reading" ? "reading" : tab] ?? 0;
+    setMobileView(next);
+  };
   useLayoutEffect(() => {
-    if (benchRef.current) benchRef.current.scrollTop = benchScroll.current[tab] ?? 0;
-  }, [tab]);
+    const top = restore.current;
+    if (top === null) return;
+    restore.current = null;
+    if (isNarrow()) window.scrollTo({ top, behavior: "instant" });
+    else if (benchRef.current) benchRef.current.scrollTop = top;
+  }, [tab, mobileView]);
 
   const countDone = (ids: string[]) => (statuses ? ids.filter((id) => statuses[id]?.done).length : 0);
   const exercisesDone = countDone(exerciseIds);
@@ -227,87 +258,93 @@ export default function SplitLessonWorkspace({
     { id: "scratchpad", label: "자유 실행" },
   ];
 
+  const lessonLinks = (roomy: boolean) => {
+    const row = roomy ? "min-h-12 gap-3 px-3 py-2.5 text-[15px]" : "gap-2 px-2.5 py-2 text-xs";
+    return (
+      <>
+        {lessons.map((item, idx) => {
+          const done = item.active ? totalAutoDone : item.done;
+          const total = item.active ? totalAutoItems : item.total;
+          const itemComplete = total > 0 && done === total;
+          return (
+            <li key={item.id}>
+              <Link
+                href={item.href}
+                onClick={closeMenu}
+                aria-current={item.active ? "page" : undefined}
+                className={`flex items-center justify-between rounded-xl transition ${row} ${
+                  item.active
+                    ? "bg-[var(--surface-card-2)] font-semibold text-ink"
+                    : "text-ink-secondary hover:bg-[var(--surface-card-2)]/70 hover:text-ink"
+                }`}
+              >
+                <span className={`flex min-w-0 items-center ${roomy ? "gap-3" : "gap-2"}`}>
+                  <span className={`w-4 shrink-0 text-center font-mono ${roomy ? "text-xs" : "text-2xs"} ${itemComplete ? "text-[var(--status-good)]" : "text-ink-muted"}`}>
+                    {itemComplete ? <Icon name="check" size={roomy ? 14 : 11} strokeWidth={2.3} className="inline" /> : idx + 1}
+                  </span>
+                  <span className={roomy ? "" : "truncate"}>{item.title}</span>
+                </span>
+                {total > 0 && (
+                  <span className={`shrink-0 font-mono tabular-nums ${roomy ? "text-xs" : "text-2xs"} ${itemComplete ? "text-[var(--status-good)]" : "text-ink-muted"}`}>
+                    {done}/{total}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+        {projectHref && (
+          <li className="mt-1 border-t border-[var(--border-hairline)] pt-1">
+            <Link
+              href={projectHref}
+              onClick={closeMenu}
+              className={`flex items-center justify-between rounded-xl font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink ${row}`}
+            >
+              <span className={roomy ? "" : "truncate"}>프로젝트 · {projectTitle}</span>
+              <Icon name="arrowRight" size={13} className="shrink-0" />
+            </Link>
+          </li>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="split-lesson-shell flex flex-col">
-      {/* 상단 학습 바 — 현재 위치, 실시간 진행률, 실습 접기, 이전/다음만 단정하게 배치 */}
-      <div className="sticky top-16 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/95 backdrop-blur-md">
-        <div className="relative mx-auto flex h-11 max-w-[1600px] items-center justify-between gap-2 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-1.5 text-xs sm:text-[13px]">
+      {/* 위쪽 줄: 현재 위치, 진행률, 실습 접기, 이전/다음 */}
+      <div className="lesson-bar sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--surface-page)]/95 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:top-16">
+        <div className="relative mx-auto flex h-12 max-w-[1600px] items-center justify-between gap-1 px-1.5 sm:px-4 lg:h-11 lg:gap-2 lg:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-0.5 lg:flex-initial lg:gap-1.5 lg:text-[13px]">
+            <Link href={fieldHref} aria-label={`${fieldTitle} 커리큘럼으로`} className="icon-btn shrink-0 lg:hidden">
+              <Icon name="arrowLeft" size={20} />
+            </Link>
             <Link
               href={fieldHref}
-              className="inline-flex shrink-0 items-center gap-1.5 font-medium text-ink-muted transition hover:text-ink"
+              className="hidden shrink-0 items-center gap-1.5 font-medium text-ink-muted transition hover:text-ink lg:inline-flex"
             >
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: fieldColor }} />
-              <span className="hidden sm:inline">{fieldTitle}</span>
-              <span className="sm:hidden">{moduleCode}</span>
+              {fieldTitle}
             </Link>
-            <span aria-hidden="true" className="text-ink-muted/40">/</span>
-            <div className="relative min-w-0">
+            <span aria-hidden="true" className="hidden text-ink-muted/40 lg:inline">/</span>
+            <div ref={menuRef} className="relative min-w-0">
               <button
                 type="button"
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-expanded={menuOpen}
-                className="flex max-w-[13rem] items-center gap-1.5 rounded-lg px-2 py-1 text-left font-medium text-ink transition hover:bg-[var(--surface-card-2)] sm:max-w-[24rem]"
+                onClick={() => setMenu((m) => (m ? null : isNarrow() ? "sheet" : "drop"))}
+                aria-expanded={menu !== null}
+                className="flex min-h-11 max-w-full items-center gap-2 rounded-lg px-1 text-left text-[15px] font-semibold text-ink transition hover:bg-[var(--surface-card-2)] lg:min-h-0 lg:max-w-[24rem] lg:gap-1.5 lg:px-2 lg:py-1 lg:text-[13px] lg:font-medium"
               >
-                <span className="shrink-0 font-mono text-[11px] text-ink-muted">{orderLabel}</span>
+                <span className="shrink-0 font-mono text-2xs font-normal text-ink-muted lg:font-medium">{orderLabel}</span>
                 <span className="truncate">{lessonTitle}</span>
-                <Icon name="chevronDown" size={13} className={`shrink-0 text-ink-muted transition ${menuOpen ? "rotate-180" : ""}`} />
+                <Icon name="chevronDown" size={13} className={`shrink-0 text-ink-muted transition ${menu ? "rotate-180" : ""}`} />
               </button>
-              {menuOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute left-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-2.5 shadow-[var(--shadow-raised)]">
-                    <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5 text-xs">
-                      <span className="truncate font-semibold text-ink">{moduleTitle}</span>
-                      <span className="shrink-0 font-mono text-[11px] text-ink-muted">{moduleCode}</span>
-                    </div>
-                    <ol className="max-h-[60vh] space-y-0.5 overflow-y-auto border-t border-[var(--border-hairline)] pt-1.5">
-                      {lessons.map((item, idx) => {
-                        const done = item.active ? totalAutoDone : item.done;
-                        const total = item.active ? totalAutoItems : item.total;
-                        const itemComplete = total > 0 && done === total;
-                        return (
-                          <li key={item.id}>
-                            <Link
-                              href={item.href}
-                              onClick={() => setMenuOpen(false)}
-                              aria-current={item.active ? "page" : undefined}
-                              className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition ${
-                                item.active
-                                  ? "bg-[var(--surface-card-2)] font-semibold text-ink"
-                                  : "text-ink-secondary hover:bg-[var(--surface-card-2)]/70 hover:text-ink"
-                              }`}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                <span className={`w-4 shrink-0 text-center font-mono text-[11px] ${itemComplete ? "text-[var(--status-good)]" : "text-ink-muted"}`}>
-                                  {itemComplete ? <Icon name="check" size={11} strokeWidth={2.3} className="inline" /> : idx + 1}
-                                </span>
-                                <span className="truncate">{item.title}</span>
-                              </span>
-                              {total > 0 && (
-                                <span className={`shrink-0 font-mono text-[11px] tabular-nums ${itemComplete ? "text-[var(--status-good)]" : "text-ink-muted"}`}>
-                                  {done}/{total}
-                                </span>
-                              )}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                      {projectHref && (
-                        <li className="mt-1 border-t border-[var(--border-hairline)] pt-1">
-                          <Link
-                            href={projectHref}
-                            onClick={() => setMenuOpen(false)}
-                            className="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-ink-secondary transition hover:bg-[var(--surface-card-2)] hover:text-ink"
-                          >
-                            <span className="truncate">프로젝트 · {projectTitle}</span>
-                            <Icon name="arrowRight" size={13} />
-                          </Link>
-                        </li>
-                      )}
-                    </ol>
+              {menu === "drop" && (
+                <div className="absolute left-0 top-full z-50 mt-2 w-[22rem] rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-2.5 shadow-[var(--shadow-raised)]">
+                  <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5 text-xs">
+                    <span className="truncate font-semibold text-ink">{moduleTitle}</span>
+                    <span className="shrink-0 font-mono text-2xs text-ink-muted">{moduleCode}</span>
                   </div>
-                </>
+                  <ol className="max-h-[60vh] space-y-0.5 overflow-y-auto border-t border-[var(--border-hairline)] pt-1.5">{lessonLinks(false)}</ol>
+                </div>
               )}
             </div>
           </div>
@@ -315,7 +352,7 @@ export default function SplitLessonWorkspace({
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {totalAutoItems > 0 && (
               <span
-                className={`hidden items-center gap-1 font-mono text-[11px] tabular-nums md:inline-flex ${
+                className={`hidden items-center gap-1 font-mono text-2xs tabular-nums md:inline-flex ${
                   lessonAllDone ? "font-semibold text-[var(--status-good)]" : "text-ink-muted"
                 }`}
                 aria-label={`이 레슨 자동 채점 진행 ${totalAutoDone}/${totalAutoItems}`}
@@ -350,7 +387,7 @@ export default function SplitLessonWorkspace({
 
             {topRightActions}
 
-            <div className="hidden items-center gap-0.5 sm:flex">
+            <div className="hidden items-center gap-0.5 lg:flex">
               {prevHref && (
                 <Link
                   href={prevHref}
@@ -387,44 +424,38 @@ export default function SplitLessonWorkspace({
             </div>
           )}
         </div>
-
-        {/* 모바일 전용 개념 / 실습 밑줄 탭 */}
-        <div className="grid grid-cols-2 border-t border-[var(--border-hairline)] bg-[var(--surface-page)] lg:hidden" role="tablist" aria-label="레슨 보기 전환">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileView === "reading"}
-            onClick={() => setMobileView("reading")}
-            className={`relative py-2.5 text-xs font-semibold transition ${
-              mobileView === "reading" ? "text-ink" : "text-ink-muted"
-            }`}
-          >
-            개념
-            {mobileView === "reading" && (
-              <span aria-hidden="true" className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-[var(--text-primary)]" />
-            )}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileView === "workbench"}
-            onClick={() => setMobileView("workbench")}
-            className={`relative py-2.5 text-xs font-semibold transition ${
-              mobileView === "workbench" ? "text-ink" : "text-ink-muted"
-            }`}
-          >
-            실습 · 문제{" "}
-            <span className="font-mono text-[11px] font-normal tabular-nums text-ink-muted">
-              {totalAutoDone}/{totalAutoItems}
-            </span>
-            {mobileView === "workbench" && (
-              <span aria-hidden="true" className="absolute inset-x-6 bottom-0 h-[2px] rounded-full bg-[var(--text-primary)]" />
-            )}
-          </button>
-        </div>
       </div>
 
-      {/* 데스크톱 2단 분할 / 모바일 전환 본체 */}
+      <Modal open={menu === "sheet"} onClose={closeMenu} label="레슨 목록">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-hairline)] py-2 pl-5 pr-2">
+          <p className="min-w-0 truncate text-[15px] font-semibold text-ink">{moduleTitle}</p>
+          <button type="button" onClick={closeMenu} aria-label="닫기" className="icon-btn shrink-0">
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <ol className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2">{lessonLinks(true)}</ol>
+        {/* 레슨에서는 사이트 메뉴를 숨기므로 다른 화면으로 가는 길을 여기에 둔다. */}
+        <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-[var(--border-hairline)] p-3">
+          <Link href={fieldHref} onClick={closeMenu} className="btn btn-secondary px-2">
+            커리큘럼
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              openSearch();
+            }}
+            className="btn btn-secondary px-2"
+          >
+            검색
+          </button>
+          <Link href="/" onClick={closeMenu} className="btn btn-secondary px-2">
+            홈
+          </Link>
+        </div>
+      </Modal>
+
+      {/* 넓은 화면은 2단, 좁은 화면은 한 번에 하나 */}
       <div
         ref={containerRef}
         className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:flex-row"
@@ -437,10 +468,10 @@ export default function SplitLessonWorkspace({
             workbenchCollapsed ? "lg:flex-1" : "lg:shrink-0 lg:border-r lg:border-[var(--border-hairline)]"
           } ${mobileView === "reading" ? "block" : "hidden"}`}
         >
-          <div className={`mx-auto px-5 py-8 sm:px-8 sm:py-10 ${workbenchCollapsed ? "max-w-[46rem]" : "max-w-[42rem]"}`}>
+          <div className={`page-x-5 mx-auto px-5 pb-8 pt-6 sm:px-8 sm:py-10 ${workbenchCollapsed ? "max-w-[46rem]" : "max-w-[42rem]"}`}>
             {readingPane}
 
-            {/* 데스크톱에서 실습 패널이 접혀 있을 때 본문 하단에서 바로 펼치기 */}
+            {/* 넓은 화면에서 실습 패널이 접혀 있을 때 본문 끝에서 바로 펼치기 */}
             {workbenchCollapsed && (
               <div className="mt-10 hidden items-center justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] px-5 py-4 lg:flex">
                 <p className="text-sm font-medium text-ink">개념을 읽었다면 실습으로 확인해 보세요.</p>
@@ -451,40 +482,40 @@ export default function SplitLessonWorkspace({
               </div>
             )}
 
-            {/* 모바일에서 바로 실습으로 넘어가기 */}
+            {/* 좁은 화면에서 다 읽고 바로 실습으로 넘어가기 */}
             <div className="mt-10 lg:hidden">
-              <button type="button" onClick={() => setMobileView("workbench")} className="btn btn-primary w-full">
+              <button type="button" onClick={() => openView("workbench")} className="btn btn-primary btn-lg w-full">
                 실습 · 문제 풀기 ({totalAutoDone}/{totalAutoItems})
               </button>
             </div>
 
             {/* 하단 이전/다음 레슨 이동 */}
-            <nav aria-label="레슨 이동" className="mt-12 grid grid-cols-2 gap-6 border-t border-[var(--border-hairline)] pt-7">
+            <nav aria-label="레슨 이동" className="mt-10 grid grid-cols-2 gap-x-6 border-t border-[var(--border-hairline)] pt-4 lg:mt-12 lg:pt-7">
               {prevHref ? (
-                <Link href={prevHref} className="group min-w-0">
-                  <span className="text-[11px] font-medium text-ink-muted">이전</span>
-                  <span className="mt-1 block truncate text-sm font-semibold text-ink-secondary transition group-hover:text-ink">{prevTitle}</span>
+                <Link href={prevHref} className="group min-w-0 py-2 lg:py-0">
+                  <span className="text-2xs font-medium text-ink-muted">이전</span>
+                  <span className="mt-1 line-clamp-2 text-sm font-semibold text-ink-secondary transition group-hover:text-ink lg:block lg:truncate">{prevTitle}</span>
                 </Link>
               ) : (
-                <Link href={fieldHref} className="group min-w-0">
-                  <span className="text-[11px] font-medium text-ink-muted">목록</span>
-                  <span className="mt-1 block truncate text-sm font-semibold text-ink-secondary transition group-hover:text-ink">{fieldTitle}</span>
+                <Link href={fieldHref} className="group min-w-0 py-2 lg:py-0">
+                  <span className="text-2xs font-medium text-ink-muted">목록</span>
+                  <span className="mt-1 line-clamp-2 text-sm font-semibold text-ink-secondary transition group-hover:text-ink lg:block lg:truncate">{fieldTitle}</span>
                 </Link>
               )}
               {nextHref ? (
-                <Link href={nextHref} className="group min-w-0 text-right">
-                  <span className="text-[11px] font-medium text-ink-muted">다음</span>
-                  <span className="mt-1 block truncate text-sm font-semibold text-ink-secondary transition group-hover:text-ink">{nextTitle}</span>
+                <Link href={nextHref} className="group min-w-0 py-2 text-right lg:py-0">
+                  <span className="text-2xs font-medium text-ink-muted">다음</span>
+                  <span className="mt-1 line-clamp-2 text-sm font-semibold text-ink-secondary transition group-hover:text-ink lg:block lg:truncate">{nextTitle}</span>
                 </Link>
               ) : projectHref ? (
-                <Link href={projectHref} className="group min-w-0 text-right">
-                  <span className="text-[11px] font-medium text-[var(--accent)]">프로젝트</span>
-                  <span className="mt-1 block truncate text-sm font-semibold text-ink transition group-hover:underline">{projectTitle} →</span>
+                <Link href={projectHref} className="group min-w-0 py-2 text-right lg:py-0">
+                  <span className="text-2xs font-medium text-[var(--accent)]">프로젝트</span>
+                  <span className="mt-1 line-clamp-2 text-sm font-semibold text-ink transition group-hover:underline lg:block lg:truncate">{projectTitle} →</span>
                 </Link>
               ) : (
-                <Link href={fieldHref} className="group min-w-0 text-right">
-                  <span className="text-[11px] font-medium text-ink-muted">완료</span>
-                  <span className="mt-1 block truncate text-sm font-semibold text-ink-secondary transition group-hover:text-ink">{fieldTitle}로 돌아가기</span>
+                <Link href={fieldHref} className="group min-w-0 py-2 text-right lg:py-0">
+                  <span className="text-2xs font-medium text-ink-muted">완료</span>
+                  <span className="mt-1 line-clamp-2 text-sm font-semibold text-ink-secondary transition group-hover:text-ink lg:block lg:truncate">{fieldTitle}로 돌아가기</span>
                 </Link>
               )}
             </nav>
@@ -521,9 +552,8 @@ export default function SplitLessonWorkspace({
             workbenchCollapsed ? "lg:hidden" : "lg:flex"
           } ${mobileView === "workbench" ? "flex" : "hidden"}`}
         >
-          {/* 정갈한 밑줄 탭 바 — 중복 접기 버튼·이중 알약 박스 제거 */}
-          <div className="flex h-11 shrink-0 items-center border-b border-[var(--border-hairline)] bg-[var(--surface-page)] px-5 sm:px-7">
-            <div className="flex h-full items-center gap-5 overflow-x-auto" role="tablist" aria-label="워크벤치 활동">
+          <div className="bench-tabs sticky top-[calc(3rem+1px+env(safe-area-inset-top))] z-20 flex h-12 shrink-0 items-center border-b border-[var(--border-hairline)] bg-[var(--surface-page)] lg:static lg:h-11 lg:px-7">
+            <div className="flex h-full w-full items-center gap-1 overflow-x-auto px-3 [scrollbar-width:none] sm:px-5 lg:w-auto lg:gap-5 lg:px-0 lg:[scrollbar-width:thin]" role="tablist" aria-label="워크벤치 활동">
               {tabs.map((t) => {
                 const active = tab === t.id;
                 const tabComplete = typeof t.total === "number" && t.total > 0 && t.done === t.total;
@@ -534,7 +564,7 @@ export default function SplitLessonWorkspace({
                     role="tab"
                     aria-selected={active}
                     onClick={() => openTab(t.id)}
-                    className={`relative inline-flex h-full shrink-0 items-center gap-1.5 text-[13px] transition ${
+                    className={`relative inline-flex h-full shrink-0 items-center gap-1.5 px-2 text-sm leading-normal transition lg:px-0 lg:text-[13px] ${
                       active ? "font-semibold text-ink" : "font-medium text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -543,13 +573,13 @@ export default function SplitLessonWorkspace({
                       tabComplete ? (
                         <Icon name="check" size={12} strokeWidth={2.4} className="text-[var(--status-good)]" />
                       ) : (
-                        <span className="font-mono text-[11px] font-normal tabular-nums text-ink-muted">
+                        <span className="font-mono text-2xs font-normal tabular-nums text-ink-muted">
                           {t.done ?? 0}/{t.total}
                         </span>
                       )
                     )}
                     {active && (
-                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--text-primary)]" />
+                      <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[var(--text-primary)] lg:inset-x-0" />
                     )}
                   </button>
                 );
@@ -558,7 +588,7 @@ export default function SplitLessonWorkspace({
           </div>
 
           {/* 워크벤치 본체(각 탭을 DOM에 유지해 편집 코드와 출력을 보존) */}
-          <div ref={benchRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7">
+          <div ref={benchRef} className="page-x-4 flex-1 px-4 py-5 sm:px-7 sm:py-7 lg:min-h-0 lg:overflow-y-auto">
             <div className="mx-auto max-w-2xl">
               {exercisesPane && (
                 <div className={tab === "exercises" ? "block" : "hidden"}>
@@ -579,6 +609,23 @@ export default function SplitLessonWorkspace({
             </div>
           </div>
         </section>
+      </div>
+
+      {/* 좁은 화면의 전환 줄: 엄지가 닿는 화면 아래에 둔다. 같은 쪽을 다시 누르면 맨 위로 간다. */}
+      <div className="lesson-switch dock print:hidden" role="tablist" aria-label="레슨 보기 전환">
+        <button type="button" role="tab" aria-selected={mobileView === "reading"} onClick={() => openView("reading")}>
+          <Icon name="book" size={18} />
+          개념
+        </button>
+        <button type="button" role="tab" aria-selected={mobileView === "workbench"} onClick={() => openView("workbench")}>
+          <Icon name="pencil" size={18} />
+          실습·문제
+          {totalAutoItems > 0 && (
+            <span className="font-mono text-xs font-normal tabular-nums opacity-80">
+              {totalAutoDone}/{totalAutoItems}
+            </span>
+          )}
+        </button>
       </div>
     </div>
   );

@@ -94,13 +94,13 @@ export default function OverviewView({ state }: { state: OverviewState }) {
                 <div className={styles.meter} role="img" aria-label={`위험 점수 ${actor.score}, 자동 차단 기준 ${engine.config.block}`}>
                   <div className={`${styles.meterFill} ${ratio >= 100 ? styles.meterHot : ratio >= 40 ? styles.meterWarm : ""}`} style={{ width: `${ratio}%` }} />
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-ink-muted">점수 {actor.score} · {families || "—"} · 신호 {actor.hits.toLocaleString()}회 · 마지막 {formatDateTime(actor.last)}</p>
+                <p className="mt-2 text-2xs leading-relaxed text-ink-muted">점수 {actor.score} · {families || "—"} · 신호 {actor.hits.toLocaleString()}회 · 마지막 {formatDateTime(actor.last)}</p>
               </div>
             );
           })}
         </section>
         <section className={styles.panel} aria-labelledby="feed-heading">
-          <div className={styles.panelHead}><h2 id="feed-heading">자동 대응 기록</h2><Link href={`${base}?view=automation`} className={styles.subtle}>전체 보기 →</Link></div>
+          <div className={styles.panelHead}><h2 id="feed-heading">자동 대응 기록</h2><Link href={`${base}?view=automation`} className={`${styles.subtle} pointer-coarse:-my-3 pointer-coarse:py-3`}>전체 보기 →</Link></div>
           <AuditFeed entries={state.feed} empty="아직 자동 대응이 없습니다." />
         </section>
       </div>

@@ -128,13 +128,13 @@ export function FsmDetectorExperiment() {
       }
       note={name === "무어 기계" ? "원 안의 아래쪽 수가 그 상태의 출력이다. 선 위의 수는 입력이다. 101이 들어온 다음 클록에서 출력이 1이 된다." : "선 위에는 입력/출력을 적었다. 마지막 1이 들어온 바로 그 클록에서 출력이 1이 된다."}
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <svg viewBox={name === "무어 기계" ? "0 0 320 190" : "0 0 320 160"} role="img" aria-label={`${name}의 상태 전이도, 현재 상태 S${state}`} className="mx-auto block w-full" style={{ minWidth: 260, maxWidth: 460 }}>
           <StateGraph nodes={graph.nodes} edges={graph.edges} current={`S${state}`} lastEdge={last && edgeOf(name, last.state, last.input)} start="S0" />
         </svg>
       </div>
       <Measurements values={[["현재 상태", `S${state}`], ["뜻", MEANING[state]], ["지금까지의 입력", inputs.slice(-12).join("") || "없음"], ["출력이 1인 횟수", `${steps.filter((s) => s.output).length + (name === "무어 기계" && machine.output[state][0] ? 1 : 0)}번`]]} />
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums" aria-live="polite">
           <caption className="sr-only">클록마다의 상태와 출력</caption>
           <thead><tr className={rowClass}>{["클록", "현재 상태", "X", "Z", "다음 상태"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -181,7 +181,7 @@ export function FsmEncodingExperiment() {
       }
       note="사용하지 않는 상태 번호는 무관항으로 두고 식을 줄였다. 리터럴은 식에 나타난 변수의 개수이며 게이트 입력의 수와 비슷하다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="w-full text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">상태표</caption>
           <thead><tr className={rowClass}>{["상태", "번호", "X=0의 다음", "X=1의 다음", "Z (X=0, 1)"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -285,7 +285,7 @@ export function RamExperiment() {
       }
       note="WE는 쓰기 신호다. 주소를 바꾸면 출력이 바로 바뀌지만, 저장된 값은 WE가 1일 때의 상승 에지에서만 바뀐다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="mx-auto w-full max-w-md text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">메모리의 내용</caption>
           <thead><tr className={rowClass}>{["주소", "디코더 출력", "저장된 4비트", "십진수"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -339,7 +339,7 @@ export function LutExperiment() {
       }
       note="설정 비트를 누르면 0과 1이 바뀐다. 입력 A, B, C는 설정 비트 여덟 개 가운데 하나를 고르는 선택 입력으로 쓰인다."
     >
-      <div className="overflow-x-auto">
+      <div className="scroll-x">
         <table className="mx-auto w-full max-w-md text-center font-mono text-xs tabular-nums">
           <caption className="sr-only">참조표의 설정 비트</caption>
           <thead><tr className={rowClass}>{["번호", "A B C", "설정 비트"].map((h) => <th key={h} scope="col" className={thClass}>{h}</th>)}</tr></thead>
@@ -354,7 +354,7 @@ export function LutExperiment() {
                     aria-pressed={bit === 1}
                     aria-label={`설정 비트 ${i}, 현재 ${bit}`}
                     onClick={() => setConfig(config.map((v, k) => (k === i ? 1 - v : v)) as Bit[])}
-                    className="min-w-9 rounded border px-2 py-0.5 font-bold"
+                    className="min-w-9 rounded border px-2 py-0.5 font-bold pointer-coarse:h-10 pointer-coarse:min-w-11"
                     style={bit ? { background: colors.orange, borderColor: colors.orange, color: "#fff" } : { borderColor: "var(--border-strong)", color: "var(--text-secondary)" }}
                   >
                     {bit}
