@@ -4,6 +4,7 @@
 //   콘솔 실습: 요청마다 새로 만드는 워커(public/js-worker.js). 끝나지 않으면 워커째 종료한다.
 //   화면 실습: 출처가 없는 프레임(public/web-sandbox.html). 채점할 때는 항목마다 프레임을 새로 연다.
 // 실행하는 코드는 lib/jsHarness.ts 하나이고, 받는 쪽은 그 글을 실행하는 껍데기다. 내려받는 것은 없다.
+import { trHere } from "@/i18n/client";
 import { cssProblems, formatJsError, formatJsSyntaxError, htmlProblems, type LocateLine } from "./jsDiagnostics";
 import { JS_HARNESS } from "./jsHarness";
 import { jsTestNames, type JsErrorInfo, type JsJob, type JsMessage, type JsScript, type PageSource } from "./jsJob";
@@ -244,7 +245,7 @@ export function pageProblems({ html = "", css = "" }: { html?: string; css?: str
 
 /** host 안에 화면을 연다. 닫을 때까지 학습자가 누르고 입력할 수 있다. */
 export function openPage(host: HTMLElement, source: PageSource, handlers: PageHandlers): OpenPage {
-  const frame = createFrame("실행 화면");
+  const frame = createFrame(trHere("실행 화면"));
   const scripts = source.scripts ?? [];
   const say = describe(scripts);
   const report = (text: string) => handlers.onError?.(text);
@@ -350,7 +351,7 @@ export async function gradePage(page: PageSource, tests: string, source: string)
     for (let only = 0; only < names.length && !all.syntax; only++) {
       const end = await follow(
         (receive, fail) => {
-          const frame = createFrame("채점용 화면");
+          const frame = createFrame(trHere("채점용 화면"));
           frame.style.cssText = HIDDEN_STYLE;
           frame.style.zoom = String(gradeZoom());
           frame.setAttribute("aria-hidden", "true");

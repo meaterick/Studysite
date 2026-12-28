@@ -1,8 +1,10 @@
+import { useTr } from "#i18n";
 import DiagramFrame, { colors, ink, inkSecondary, inkMuted, gridline, card2Bg } from "./DiagramFrame";
 import { ArrowDefs, Arrow, Box, Label } from "./primitives";
 import { Axes, Markers, Arr, Lines, Tag, linear, log10Scale, pow10Label, linePath, sample, seeded, starPath, mono } from "./chart";
 
 export function LlmPipeline() {
+  const tr = useTr();
   const stages = [
     { label: "웹·책·코드\n수조 토큰", stepLabel: "① 사전학습\n(다음 토큰 예측)", color: card2Bg },
     { label: "Base 모델\n(이어쓰기 기계)", stepLabel: "② SFT\n(지시,응답) 쌍", color: colors.blue },
@@ -23,15 +25,15 @@ export function LlmPipeline() {
         const x = 20 + i * (w + gap);
         return (
           <g key={i}>
-            <Box x={x} y={y} w={w} h={64} label={s.label.split("\n")[0]} sub={s.label.split("\n")[1]} fill={s.color} labelColor={i > 0 ? "#fff" : ink} subColor={i > 0 ? "#eaf2fd" : inkSecondary} fontSize={12} subSize={10} />
+            <Box x={x} y={y} w={w} h={64} label={tr(s.label).split("\n")[0]} sub={tr(s.label).split("\n")[1]} fill={s.color} labelColor={i > 0 ? "#fff" : ink} subColor={i > 0 ? "#eaf2fd" : inkSecondary} fontSize={12} subSize={10} />
             {i < stages.length - 1 && (
               <>
                 <Arrow x1={x + w} y1={y + 32} x2={x + w + gap - 4} y2={y + 32} />
                 <text x={x + w + gap / 2} y={y - 12} textAnchor="middle" fontSize={9.5} fill={colors.orange} fontWeight={700}>
-                  {s.stepLabel.split("\n")[0]}
+                  {tr(s.stepLabel).split("\n")[0]}
                 </text>
                 <text x={x + w + gap / 2} y={y - 2} textAnchor="middle" fontSize={9} fill={inkMuted}>
-                  {s.stepLabel.split("\n")[1]}
+                  {tr(s.stepLabel).split("\n")[1]}
                 </text>
               </>
             )}

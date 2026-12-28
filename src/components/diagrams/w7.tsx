@@ -1,8 +1,10 @@
+import { useTr } from "#i18n";
 import DiagramFrame, { colors, ink, inkMuted, inkSecondary, card2Bg } from "./DiagramFrame";
 import { ArrowDefs, Arrow, Box, Label } from "./primitives";
 import { Axes, Markers, Arr, ArrPath, Lines, Tag, linear, log10Scale, linePath, sample, seeded, gaussian, starPath, mono, GridCells } from "./chart";
 
 export function RagPipeline() {
+  const tr = useTr();
   const w = 108;
   const h = 46;
   const gap = 16;
@@ -20,7 +22,7 @@ export function RagPipeline() {
       <Label x={20} y={offlineY - 10} text="오프라인 색인" color={colors.blue} weight={700} anchor="start" />
       {offline.map((label, i) => {
         const x = 20 + i * (w + gap);
-        const [l1, l2] = label.split("\n");
+        const [l1, l2] = tr(label).split("\n");
         return (
           <g key={i}>
             <Box x={x} y={offlineY} w={w} h={h} label={l1} sub={l2} fill={card2Bg} fontSize={11.5} subSize={9.5} />
@@ -33,7 +35,7 @@ export function RagPipeline() {
       <Label x={20} y={onlineY - 10} text="온라인 질의" color={colors.orange} weight={700} anchor="start" />
       {online.map((label, i) => {
         const x = 20 + i * (w + gap);
-        const [l1, l2] = label.split("\n");
+        const [l1, l2] = tr(label).split("\n");
         return (
           <g key={i}>
             <Box
@@ -59,6 +61,7 @@ export function RagPipeline() {
 }
 
 export function AgentLoop() {
+  const tr = useTr();
   const cx = 300;
   const cy = 150;
   const r = 110;
@@ -82,7 +85,7 @@ export function AgentLoop() {
       <ArrowDefs />
       {nodes.map((n, i) => {
         const p = pos(n.angle);
-        const [l1, l2] = n.label.split("\n");
+        const [l1, l2] = tr(n.label).split("\n");
         return (
           <g key={i}>
             <Box x={p.x - 62} y={p.y - 26} w={124} h={52} label={l1} sub={l2} fill={i === 4 ? colors.violet : card2Bg} labelColor={i === 4 ? "#fff" : ink} fontSize={10.5} subSize={9.5} />
