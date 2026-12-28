@@ -1588,10 +1588,10 @@ export function MajorityVote() {
   const sx = linear(1, 41, G.left, G.left + G.width);
   const sy = linear(0, 1, G.top + G.height, G.top);
   const series = [
-    { t: "p = 0.8", f: (n: number) => binom(0.8, n), c: colors.green },
-    { t: "p = 0.6", f: (n: number) => binom(0.6, n), c: colors.blue },
-    { t: "p = 0.4, 오답이 흩어짐 (0.2 × 3)", f: plural, c: colors.violet },
-    { t: "p = 0.4, 오답이 한 갈래", f: (n: number) => binom(0.4, n), c: colors.red },
+    { t: ["p = 0.8"], f: (n: number) => binom(0.8, n), c: colors.green },
+    { t: ["p = 0.6"], f: (n: number) => binom(0.6, n), c: colors.blue },
+    { t: ["p = 0.4", "오답이 흩어짐 (0.2 × 3)"], f: plural, c: colors.violet },
+    { t: ["p = 0.4", "오답이 한 갈래"], f: (n: number) => binom(0.4, n), c: colors.red },
   ].map((s) => ({ ...s, ys: ns.map((n) => s.f(n)) }));
   const p21 = series[2].ys[10];
   return (
@@ -1603,7 +1603,7 @@ export function MajorityVote() {
     >
       <Axes {...G} sx={sx} sy={sy} xTicks={[1, 5, 11, 21, 31, 41]} yTicks={[0, 0.25, 0.5, 0.75, 1]} fmtY={(v) => `${Math.round(v * 100)}%`} xLabel="푼 횟수 n (다수결)" yLabel="정답률" />
       {series.map((s) => (
-        <g key={s.t}>
+        <g key={s.t.join()}>
           <path d={linePath(ns.map((n, i) => [sx(n), sy(s.ys[i])] as [number, number]))} fill="none" stroke={s.c} strokeWidth={2.4} />
           {ns.map((n, i) => (
             <circle key={n} cx={sx(n)} cy={sy(s.ys[i])} r={2.2} fill={s.c} />
@@ -1623,9 +1623,9 @@ export function MajorityVote() {
         {`21표: ${Math.round(p21 * 100)}%`}
       </text>
       {series.map((s, i) => (
-        <g key={`l${s.t}`}>
+        <g key={`l${s.t.join()}`}>
           <line x1={506} x2={530} y1={50 + i * 34} y2={50 + i * 34} stroke={s.c} strokeWidth={2.4} />
-          <Lines x={536} y={54 + i * 34} lines={s.t.split(", ")} size={10.5} anchor="start" color={s.c} weight={700} gap={1.2} />
+          <Lines x={536} y={54 + i * 34} lines={s.t} size={10.5} anchor="start" color={s.c} weight={700} gap={1.2} />
         </g>
       ))}
       <text x={506} y={196} fontSize={10} fill={inkSecondary}>
