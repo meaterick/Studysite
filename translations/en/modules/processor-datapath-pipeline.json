@@ -1,0 +1,18 @@
+{
+ "2qa4mkc50t": "Processor architecture and pipelining",
+ "1vc8esw14mp": "Design the datapath and control unit that execute instructions, and analyze how pipeline hazards and branch prediction affect performance.",
+ "285mpv0aar7": "So far you have learned instruction formats, the ALU, and the register file separately. In this module, you connect these parts to design a processor that executes RISC-V instructions.",
+ "1qcipsyqe0m": "First, you complete a circuit that executes one instruction per clock and see how much time is wasted because of the slowest instruction. Then you divide execution into five stages that overlap, and solve the resulting problems with forwarding and branch prediction.",
+ "13n34ktnw3m": "Mark the path that values travel for each instruction, and determine the clock period from the delays of the parts.",
+ "2dn0glx5vjf": "Write the truth table and logic expressions that derive the control signals from the bits of an instruction.",
+ "1uc7dwsyywv": "Calculate the clock period and total execution time of a pipeline, and distinguish the changes in response time and throughput.",
+ "21zot2sj2bn": "Find data hazards and compare the number of clocks when using stalls, forwarding, and reordering.",
+ "1or70w6dv12": "Trace the state of a branch predictor and calculate how mispredictions affect CPI.",
+ "ekwgq8h527": "Write the timing table, using forwarding, for a program in which an `add` uses the value right after `lw`, and explain why a stall remains and how to remove it by reordering.",
+ "e2arxqgm9l": "Draw the single-cycle datapath, and list in order the parts that values pass through when `lw` is executed.",
+ "sgrbadnwl8": "There are three multiplexers.",
+ "2dj7vkjd5ux": "Make a table of the control signals for R-type, `addi`, `lw`, `sw`, and `beq`, and distinguish the signals that can be left as don't-cares from those that must be 0.",
+ "gcgxwhag56": "When the stage delays are 200, 100, 200, 200, and 100 ps, calculate the clock periods of the single-cycle and pipelined processors and the execution time of 1 million instructions.",
+ "1j4bnjscd80": "Draw the timing tables, with stalls and with forwarding, for a `sub` that reads the result of a preceding `add`, and compare them with the case where a value is used right after `lw`.",
+ "1ozbgafmouf": "Draw the state transition diagram of a 2-bit predictor, and explain why it makes fewer mispredictions than a 1-bit predictor on a loop that repeats five times."
+}

@@ -24,7 +24,8 @@ export function langHere(): Lang {
 const loading = new Map<string, Promise<Messages>>();
 /** 파일에서 받은 문구. 나머지는 MessagesProvider로 준 채점 항목의 문구다. */
 const fromFiles = new WeakSet<Messages>();
-let runtime: Messages | undefined;
+/** 코드 실행 문구. 서버는 여러 언어의 화면을 함께 그리므로 언어별로 둔다. */
+const runtimes = new Map<Lang, Messages>();
 
 /** 문구 묶음 하나를 받는다. group은 src/i18n/messages/<언어>의 파일 이름이다. */
 function load(lang: Lang, group: string): Promise<Messages> {
@@ -34,7 +35,7 @@ function load(lang: Lang, group: string): Promise<Messages> {
     pending = import(`./messages/${lang}/${group}.json`).then((m) => {
       const messages = m.default as Messages;
       fromFiles.add(messages);
-      if (group === "runtime") runtime = messages;
+      if (group === "runtime") runtimes.set(lang, messages);
       if (typeof window !== "undefined") here = makeTranslate(lang, [messages, ...here.layers]);
       return messages;
     });
@@ -74,7 +75,7 @@ export async function loadRuntimeMessages(): Promise<void> {
   if (lang !== SOURCE_LANG) await load(lang, "runtime");
 }
 
-const forRuns = new WeakMap<Translate, Translate>();
+const forRuns = new WeakMap<Translate, { translate: Translate; runtime?: Messages }>();
 /**
  * 실행 오류와 채점 결과의 설명을 줄마다 번역한다. 그 문구만 찾으므로, 설명에 든 학습자의 값("정답" 같은 글)은 화면 문구로 잘못 바뀌지 않는다.
  * loadRuntimeMessages가 끝난 뒤에 부른다.
@@ -83,14 +84,22 @@ export function trRun(tr: Translate, text: string): string {
   // 저장해 둔 결과는 서버에서도 그린다. 브라우저에서는 trHere도 받으므로 페이지의 언어를 쓴다.
   const lang = typeof window === "undefined" ? tr.lang : langHere();
   if (lang === SOURCE_LANG || !hasHangul(text)) return text;
-  let translate = forRuns.get(tr);
-  if (!translate) forRuns.set(tr, (translate = makeTranslate(lang, [...tr.layers.filter((layer) => !fromFiles.has(layer)), runtime ?? {}])));
+  // 실행 문구를 받기 전에 그린 화면도 있으므로, 받은 뒤에는 다시 만든다.
+  const runtime = runtimes.get(lang);
+  let known = forRuns.get(tr);
+  if (!known || known.runtime !== runtime) forRuns.set(tr, (known = { translate: makeTranslate(lang, [...tr.layers.filter((layer) => !fromFiles.has(layer)), runtime ?? {}]), runtime }));
+  const { translate } = known;
   return text.split("\n").map((line) => line.replace(/^(\s*)(.*?)(\s*)$/, (_, before: string, body: string, after: string) => before + translate(body) + after)).join("\n");
 }
 
 /** 실행한 뒤에 나오는 설명 한 덩어리 */
 export function RunText({ text }: { text: string }) {
-  return trRun(useTr(), text);
+  const tr = useTr();
+  const shown = trRun(tr, text);
+  if (tr.lang === SOURCE_LANG || runtimes.has(tr.lang) || !hasHangul(shown)) return shown;
+  // 저장해 둔 결과는 코드를 실행하지 않아도 보이므로, 실행 문구가 필요하면 여기에서 받는다.
+  use(load(tr.lang, "runtime"));
+  return trRun(tr, text);
 }
 
 export const useTr = (): Translate => useContext(Context);

@@ -95,7 +95,7 @@
  "17gqj7kjx8v": "build_sum：两个值时的存储器内容",
  "29ekcy0erre": "长度：{len(got)}",
  "1tkqq7o6zsm": "前六个字：{got[:6]}",
- "23yvoxh9pbp": "build_sum：执行生成的程序后和被保存",
+ "23yvoxh9pbp": "build_sum：执行生成的程序后，和会被保存",
  "1j216tmmzdh": "{values} 的结果：{_run(build_sum(values))[15]}",
  "bmyhsi1d3j": "build_sum：存储空间不足时引发 ValueError",
  "igije64sr6": "值有七个时必须引发 ValueError"

@@ -83,7 +83,7 @@
  "1984n49nny8": "Wrote that a different program can be run without changing the circuits.",
  "10tmgibii5v": "Wrote that programs can be copied or created like data.",
  "1vpidy0pehj": "Mentioned the problem that instructions and data cannot be distinguished by bits alone or share a path.",
- "1exqydhti3z": "Section 14.2 explains the stored-program concept and the von Neumann architecture",
+ "1exqydhti3z": "Section 14.2 explains the stored-program concept and the von Neumann architecture (in English)",
  "1j85x3bhzv3": "assemble: a program that calculates 5 + 3",
  "cw9nim4mp7": "Result: {got}",
  "soerww5doa": "assemble: opcodes of all instructions",

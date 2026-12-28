@@ -1,0 +1,18 @@
+{
+ "2qa4mkc50t": "Estructura del procesador y segmentación",
+ "1vc8esw14mp": "Diseña la ruta de datos y la unidad de control que ejecutan instrucciones, y analiza cómo afectan al rendimiento los riesgos del pipeline y la predicción de saltos.",
+ "285mpv0aar7": "Hasta ahora aprendiste por separado los formatos de instrucción, la ALU y el banco de registros. En este módulo conectas estas piezas para diseñar un procesador que ejecuta instrucciones RISC-V.",
+ "1qcipsyqe0m": "Primero completas un circuito que ejecuta una instrucción por ciclo de reloj y compruebas cuánto tiempo se desperdicia por culpa de la instrucción más lenta. Después divides la ejecución en cinco etapas que se superponen y resuelves los problemas que surgen con reenvío y predicción de saltos.",
+ "13n34ktnw3m": "Marca la ruta que siguen los valores en cada instrucción y obtén el periodo de reloj a partir de los retardos de los componentes.",
+ "2dn0glx5vjf": "Escribe la tabla de verdad y las expresiones lógicas que obtienen las señales de control a partir de los bits de la instrucción.",
+ "1uc7dwsyywv": "Calcula el periodo de reloj y el tiempo total de ejecución de un pipeline, y distingue los cambios en el tiempo de respuesta y en el rendimiento (throughput).",
+ "21zot2sj2bn": "Encuentra los riesgos de datos y compara el número de ciclos al usar detenciones, reenvío y reordenamiento.",
+ "1or70w6dv12": "Sigue el estado de un predictor de saltos y calcula cómo afectan al CPI los errores de predicción.",
+ "ekwgq8h527": "Escribe, usando reenvío, la tabla de tiempos de un programa en el que un `add` usa el valor justo después de `lw`, y explica por qué queda una detención y cómo eliminarla reordenando.",
+ "e2arxqgm9l": "Dibuja la ruta de datos de ciclo único y escribe en orden los componentes por los que pasan los valores al ejecutar `lw`.",
+ "sgrbadnwl8": "Hay tres multiplexores.",
+ "2dj7vkjd5ux": "Escribe en una tabla las señales de control del tipo R, `addi`, `lw`, `sw` y `beq`, y distingue las señales que pueden quedar como indiferentes de las que deben ser 0 obligatoriamente.",
+ "gcgxwhag56": "Si los retardos de las etapas son 200, 100, 200, 200 y 100 ps, calcula el periodo de reloj del procesador de ciclo único y del segmentado, y el tiempo de ejecución de 1 millón de instrucciones.",
+ "1j4bnjscd80": "Dibuja las tablas de tiempos, con detenciones y con reenvío, de un `sub` que lee el resultado de un `add` anterior, y compáralas con el caso en que un valor se usa justo después de `lw`.",
+ "1ozbgafmouf": "Dibuja el diagrama de transición de estados de un predictor de 2 bits y explica por qué comete menos errores que un predictor de 1 bit en un bucle que se repite cinco veces."
+}

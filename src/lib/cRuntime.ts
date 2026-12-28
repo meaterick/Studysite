@@ -993,7 +993,7 @@ void aegis_check_output(const char *actual, const char *expected, const char *fo
     FORMAT(what);
     aegis_quote(a, sizeof a, from, got);
     aegis_quote(e, sizeof e, expected, want);
-    if (actual_ended && line == 1) snprintf(text, sizeof text, "%s: 아무것도 출력하지 않았습니다. (기대한 %s %s)", what, many ? "첫 줄" : "값", e);
+    if (actual_ended && line == 1) snprintf(text, sizeof text, many ? "%s: 아무것도 출력하지 않았습니다. (기대한 첫 줄 %s)" : "%s: 아무것도 출력하지 않았습니다. (기대한 값 %s)", what, e);
     else if (actual_ended) snprintf(text, sizeof text, "%s: 출력이 %d줄에서 끝났습니다. (%d번째 줄에 기대한 값 %s)", what, line - 1, line, e);
     else if (expected_ended) snprintf(text, sizeof text, "%s: %d번째 줄은 없어야 하는데 %s이(가) 출력되었습니다.", what, line, a);
     else if (many) snprintf(text, sizeof text, "%s: %d번째 줄 %s (기대한 값 %s)", what, line, a, e);

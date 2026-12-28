@@ -1,0 +1,17 @@
+{
+ "2mkwwq92u1": "Jerarquía de memoria y caché",
+ "1npu13yk8mg": "Aprende los principios de la jerarquía de memoria, que aprovecha la localidad, y calcula con un simulador cómo influyen la estructura y las políticas de la caché en el tiempo de ejecución.",
+ "1ralbb9y21t": "En el módulo anterior diseñaste una segmentación (pipeline) suponiendo que la memoria se puede leer en 200 ps. La memoria principal real es cientos de veces más lenta. Este módulo trata sobre la caché, que reduce la diferencia entre ambos tiempos.",
+ "16my9zskp29": "Primero buscas la localidad en los registros de accesos de los programas. Después construyes un circuito que encuentra los datos a partir de los bits de la dirección y comparas formas de decidir dónde guardar un bloque y cuál descartar. Por último, conviertes la tasa de fallos en tiempo de ejecución para calcular qué diseño es más rápido.",
+ "10i2jp34ipg": "Identifica la localidad temporal y la localidad espacial en un registro de accesos y calcula la tasa de fallos según el tamaño de bloque.",
+ "16w5tiarkoc": "Divide una dirección en etiqueta, índice y desplazamiento para determinar aciertos y fallos.",
+ "1b7q1f0832r": "Decide qué bloque reemplazar en una caché asociativa por conjuntos y clasifica las causas de los fallos en tres tipos.",
+ "3hmo04rnh2": "Compara el funcionamiento de las dos políticas de escritura y calcula el tiempo medio de acceso a memoria y el CPI.",
+ "sq5ajtola3": "Elige un registro de accesos, sigue en tablas el estado de una caché de correspondencia directa y de una caché asociativa de 2 vías, y calcula y compara el tiempo medio de acceso a memoria a partir de las dos tasas de fallos.",
+ "203q7psihxn": "Define la localidad temporal y la localidad espacial, y escribe los accesos en los que aparece cada una en un bucle que suma un arreglo.",
+ "1basyydg6md": "Dibuja cómo se divide una dirección de 32 bits en una caché de correspondencia directa con capacidad de 16 KiB y bloques de 32 bytes, y explica los pasos para determinar un acierto.",
+ "mi9zuypt12": "Hay 512 bloques.",
+ "1omet8gnqkc": "Al acceder en orden a los bloques 0, 8, 0, 16 y 0 en un conjunto de 2 vías, escribe en una tabla los bloques que guardan LRU y FIFO.",
+ "2m7yz9ba2l": "Escribe los criterios que distinguen los fallos obligatorios, de capacidad y de conflicto, y cómo reducir cada uno.",
+ "1xsqt78k163": "Una caché tiene un tiempo de acierto de 1 ciclo, una tasa de fallos del 4% y una penalización por fallo de 100 ciclos. Calcula el tiempo medio de acceso a memoria al añadir una caché de segundo nivel con un tiempo de acierto de 10 ciclos y una tasa de fallos local del 30%."
+}
