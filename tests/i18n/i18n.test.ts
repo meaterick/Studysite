@@ -68,6 +68,11 @@ test("값이 들어간 문구와 이은 문구를 번역한다", () => {
   assert.equal(tr("나무 6 · 돌 3"), "Wood 6 · Stone 3");
   assert.equal(tr("논리회로 6%"), "Logic circuits 6%");
   assert.equal(tr("2. 돌 3"), "2. Stone 3");
+  const figure = makeTranslate("en", [{ "교대로 0과 1": "Alternating 0 and 1", "안쪽 3 ≠ 2 → 곱할 수 없다": "Inner 3 ≠ 2 → cannot multiply", "균형: 대부분 0.7": "Balanced: mostly 0.7", "{0} {1}번 회로": "{0}: circuit {1}", "드모르간 ①": "De Morgan ①" }]);
+  assert.equal(figure("교대로 0과 1 (0101)"), "Alternating 0 and 1 (0101)");
+  assert.equal(figure("✗ 안쪽 3 ≠ 2 → 곱할 수 없다"), "✗ Inner 3 ≠ 2 → cannot multiply");
+  assert.equal(figure("균형: 대부분 0.7 (0.3: 96, 0.5: 73)"), "Balanced: mostly 0.7 (0.3: 96, 0.5: 73)");
+  assert.equal(figure("드모르간 ① 2번 회로"), "De Morgan ①: circuit 2");
   assert.equal(tr("없는 문구"), "없는 문구");
 });
 

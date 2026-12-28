@@ -29,7 +29,7 @@
  "olhsd2dnd0": "About the exercise starter code",
  "20x9pvjoc3e": "You will learn functions (def, return) and comprehensions in [[lesson:functions-scope]] and [[lesson:comprehensions-iterators]], and loops and zip in [[lesson:loops]], in turn. For now, keep the structure of the provided starter code and fill in only the marked TODOs. If running it is difficult, check the input and output of the completed example first; you can also come back to it after Python basics.",
  "xhywcg9mum": "Complete two calculations used in the lesson's two systems yourself.",
- "10ps7pycloh": "1. `mae(y_true, y_pred)`: Returns the average of the absolute values of the differences between answers and predictions (mean absolute error).\n2. `to_probs(counts)`: Takes a `{\"다음 글자\": 횟수}` dictionary and returns a `{\"다음 글자\": 확률}` dictionary. A probability is a count divided by the total count.",
+ "10ps7pycloh": "1. `mae(y_true, y_pred)`: Returns the average of the absolute values of the differences between answers and predictions (mean absolute error).\n2. `to_probs(counts)`: Takes a `{\"next character\": count}` dictionary and returns a `{\"next character\": probability}` dictionary. A probability is a count divided by the total count.",
  "uuvd28fncj": "`abs(x)` is the absolute value of x. Add up the absolute errors with `total += abs(p - t)`.",
  "1kp4e6auq4m": "The dictionary comprehension `{ch: n / total for ch, n in counts.items()}` creates a dictionary in which each character's count is divided by the total count.",
  "1uuwf6yuprc": "Count how many times each pair of adjacent characters (bigram) appears in a string. Predict the output.",

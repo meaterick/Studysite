@@ -29,7 +29,7 @@
  "olhsd2dnd0": "练习起始代码说明",
  "20x9pvjoc3e": "函数（def、return）和推导式在 [[lesson:functions-scope]]、[[lesson:comprehensions-iterators]] 中学习，循环和 zip 在 [[lesson:loops]] 中依次学习。现在请保持所给起始代码的结构，只填写标出的 TODO。如果运行有困难，可以先查看完整示例的输入和输出，学完 Python 基础后再回来做。",
  "xhywcg9mum": "亲手完成课程中两个系统用到的两种计算。",
- "10ps7pycloh": "1. `mae(y_true, y_pred)`：返回答案与预测之差的绝对值的平均（平均绝对误差）。\n2. `to_probs(counts)`：接收 `{\"다음 글자\": 횟수}` 字典，返回 `{\"다음 글자\": 확률}` 字典。概率是次数除以总次数得到的值。",
+ "10ps7pycloh": "1. `mae(y_true, y_pred)`：返回答案与预测之差的绝对值的平均（平均绝对误差）。\n2. `to_probs(counts)`：接收 `{\"下一个字符\": 次数}` 字典，返回 `{\"下一个字符\": 概率}` 字典。概率是次数除以总次数得到的值。",
  "uuvd28fncj": "`abs(x)` 是 x 的绝对值。用 `total += abs(p - t)` 累加误差的绝对值。",
  "1kp4e6auq4m": "字典推导式 `{ch: n / total for ch, n in counts.items()}` 生成一个字典，其中每个字符的次数都除以总次数。",
  "1uuwf6yuprc": "统计字符串中相邻两个字符组成的对（bigram）出现的次数。请预测输出。",

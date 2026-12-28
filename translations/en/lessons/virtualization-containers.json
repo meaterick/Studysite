@@ -96,7 +96,7 @@
  "6imymvr8tj": "The exact meaning of cpu.max and memory.max (in English)",
  "21c0j3o9mmd": "read: returns the upper layer's content when a path is in several layers",
  "wxs4z6e70w": "write: does not change the read-only layers",
- "1k00mea6c6s": "The image layers (layers) must not change",
+ "1k00mea6c6s": "The image layers must not change",
  "nivf2ds0gt": "delete: stores only a mark in the writable layer and leaves read-only layers unchanged",
  "253on0d21l7": "A file already deleted cannot be deleted again",
  "yvf0il7o9p": "listing: returns only the paths of currently visible files, sorted",

@@ -3,7 +3,7 @@
  "7j68romelb": "Lee el nombre, el mensaje y la ubicación de un error mostrado en la consola para encontrar la línea que lo causa. Cuando un resultado sea incorrecto, muestra valores intermedios para acotar lo que hay que revisar. Maneja con try y catch solo los errores que tengan una alternativa, y conviértelos en un valor predeterminado o un aviso.",
  "kjrscc57m1": "Cuando un programa se detiene mientras se ejecuta, no aparece nada en la pantalla o un botón no responde al pulsarlo. En ese momento la consola muestra qué salió mal y en qué línea se detuvo. Si sabes leerlo, puedes encontrar y corregir la línea que lo causa sin volver a escribir el código desde cero.",
  "1cu9nk10q8u": "### Leer los errores que muestra la consola",
- "see83sp3zr": "Un problema que impide que un programa siga ejecutándose se llama **error (error)**. Cuando ocurre un error, JavaScript detiene la ejecución en esa línea y muestra los detalles en la consola.",
+ "see83sp3zr": "Un problema que impide que un programa siga ejecutándose se llama **error**. Cuando ocurre un error, JavaScript detiene la ejecución en esa línea y muestra los detalles en la consola.",
  "kvtvkwo6kz": "El código de abajo se detiene al intentar mostrar el nombre de un usuario que no está en el arreglo. `find` es un método de arreglo que devuelve el primer elemento que cumple una condición, y devuelve `undefined` si ninguno la cumple.",
  "1ipelsr01s6": "Si guardas este código en un archivo `main.js` y lo ejecutas, la consola del navegador muestra lo siguiente.",
  "ral4tbrp4": "El `Uncaught` del principio significa que no hay código que maneje este error. El resto se divide en tres partes.",

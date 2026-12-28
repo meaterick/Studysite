@@ -18,7 +18,7 @@
  "59cvur7a6c": "| Method | Power | Throughput |\n| --- | ---: | ---: |\n| 1 core, voltage and frequency at 1.2 times | $1.2^3 \\approx 1.73$ times | 1.2 times |\n| 2 cores, voltage and frequency at 0.85 times | $2 \\times 0.85^3 \\approx 1.23$ times | $2 \\times 0.85 = 1.7$ times |",
  "2fjmd8r3kiu": "Using two cores a little more slowly raises throughput greatly while increasing power only a little. That is why **multicore processors**, which put several cores on a single chip, have been widely used since around 2005. However, this helps only if the work can be divided among the cores. If there is a part that cannot be divided, the effect is limited according to [[lesson:amdahls-law]].",
  "1i1561f57b0": "### Distinguishing power and energy",
- "14o305shagf": "**Energy (energy)** is power multiplied by time. The time you can use a device without a charger is determined by the energy stored in the battery.",
+ "14o305shagf": "**Energy** is power multiplied by time. The time you can use a device without a charger is determined by the energy stored in the battery.",
  "1is9lirhjpu": "| Method | Power | Execution time | Energy |\n| --- | ---: | ---: | ---: |\n| Frequency only at 0.5 times | 0.5 times | 2 times | 1 time |\n| Voltage at 0.6 times, frequency at 0.5 times | 0.18 times | 2 times | 0.36 times |",
  "sv68oxaxj6": "So a processor lowers its frequency and voltage together when there is little to do. This technique is called **dynamic voltage and frequency scaling (DVFS)**.",
  "tbaqt2ra2a": "Common misconception: halving the frequency uses only half the battery",

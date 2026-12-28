@@ -21,7 +21,7 @@
  "147cmayhg2p": "剩余任务数可以通过在待办数组中计数得到。如果连这种值也存入状态，每次修改待办时就必须同时修改两个值。漏掉一个，两个值就不一致了。",
  "1zztyhy0qaw": "因此，**能从其他值计算出来的值不存入状态，需要时再计算。**这样的值称为**派生值（derived value）**（由状态计算出的值）。",
  "12m0wdgrn5s": "在下面的代码中，`shown` 计算符合筛选条件的待办数组，`left` 计算剩余任务数。请确认改变筛选条件时这两个值分别如何变化。",
- "z95ixou25o": "- `function shown({ todos, filter })`：从传入的对象中读取 `todos` 和 `filter` 属性，作为同名变量使用。\n- `todos.filter(함수)`：返回只收集函数返回 `true` 的元素的新数组。它与状态的属性 `filter` 只是名称相同。\n- `!t.done`：`done` 为 `false` 时是 `true`，为 `true` 时是 `false`。",
+ "z95ixou25o": "- `function shown({ todos, filter })`：从传入的对象中读取 `todos` 和 `filter` 属性，作为同名变量使用。\n- `todos.filter(函数)`：返回只收集函数返回 `true` 的元素的新数组。它与状态的属性 `filter` 只是名称相同。\n- `!t.done`：`done` 为 `false` 时是 `true`，为 `true` 时是 `false`。",
  "2f5kge0ds2d": "第一行是筛选条件为 `\"all\"` 时的结果。`shown` 返回全部三项待办，`left` 统计 `done` 为 `false` 的“장보기”和“책 읽기”，返回 2。第二行是把筛选条件改为 `\"done\"` 后的结果。`shown` 只返回已完成任务“운동하기”，而 `left` 不管筛选条件、从全部待办中统计，所以仍然是 2。",
  "au1pg8kjbx": "渲染函数把这样计算出的值显示在屏幕上。下面的 `render` 为每项待办创建 `li` 元素放入列表，并显示剩余任务数。`replaceChildren(...items)` 删除元素原有的全部子节点，把 `items` 数组中的元素添加为新的子节点。",
  "23fey7z77sk": "下表是把屏幕所需的值分成两类的例子。同一行右边的值由左边的值计算得出。",

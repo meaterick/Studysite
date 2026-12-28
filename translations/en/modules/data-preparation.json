@@ -73,7 +73,7 @@
  "6re7mpym21": "- `fit_group_medians(train, value_col, group_col)`: `{\"by_group\": {group: median}, \"overall\": overall median}`\n- `fill_by_group(df, value_col, group_col, params)`: a copy in which missing values in `value_col` are filled with the group medians. Groups that were not in the training data use the overall median.",
  "ivf14afnbo": "`train.groupby(group_col)[value_col].median().to_dict()` gives the median for each group.",
  "1axuso4ujn3": "Build the fill value for each row with `df[group_col].map(params['by_group']).fillna(params['overall'])`.",
- "286uu0p1dqq": "Fill only the missing positions, as in `out[value_col] = out[value_col].fillna(채울 값)`, where `채울 값` stands for the fill values.",
+ "286uu0p1dqq": "Fill only the missing positions, as in `out[value_col] = out[value_col].fillna(fill_values)`.",
  "1w6ecyirl89": "Group medians and overall median of the training data",
  "21o10xzysf9": "Result: {p}",
  "1qv79csoi76": "Fills missing test values by group, using the overall median for unseen groups",

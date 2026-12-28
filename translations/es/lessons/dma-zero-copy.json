@@ -9,7 +9,7 @@
  "ikko7vrf5v": "- **Dirección de origen (Source)** y si la dirección se incrementa (por ejemplo, la dirección fija `ADC->DR`)\n- **Dirección de destino (Destination)** y si la dirección se incrementa (por ejemplo, el arreglo en SRAM `buf[0..N-1]`)\n- **Número de transferencias (Count)** y ancho de los datos (8/16/32 bits)",
  "agcc6rssh": "Mientras avanza la transferencia, la CPU queda libre para hacer otros cálculos de control o entrar en un modo de reposo de bajo consumo.",
  "9lg0ager4u": "### DMA circular y doble búfer con media transferencia",
- "1ee2mfd1yaj": "Para procesar un flujo continuo sin cortes, combina el **DMA circular (Circular)** con dos momentos de interrupción.",
+ "1ee2mfd1yaj": "Para procesar un flujo continuo sin cortes, combina el **DMA circular** con dos momentos de interrupción.",
  "237bf9u8gqk": "1. Cuando se llena la primera mitad del búfer, `buf[0 .. N/2 - 1]`, ocurre la **interrupción Half-Transfer (HT)**.\n2. Mientras el DMA llena la segunda mitad, `buf[N/2 .. N - 1]`, la CPU procesa la primera con seguridad.\n3. Cuando termina la segunda mitad, ocurre la **interrupción Transfer-Complete (TC)**, el DMA vuelve a llenar desde `buf[0]` y la CPU procesa la segunda mitad.",
  "5y7pdhdb2k": "Error frecuente: la CPU lee un búfer mientras el DMA escribe en él",
  "e6mkatpckw": "Si usas DMA circular sobre un solo búfer y calculas despacio después de la interrupción TC, antes de que termine el cálculo el DMA sobrescribe el principio del búfer con muestras nuevas y los datos se corrompen. Es obligatorio separar la zona de lectura de la de escritura con Half-Transfer y Transfer-Complete.",

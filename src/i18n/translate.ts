@@ -21,6 +21,8 @@ const fill = (text: string, values: (string | number)[]) => text.replace(/\{(\d+
 
 interface Pattern {
   regex: RegExp;
+  /** 앞의 자리에 되도록 긴 글이 들어가는 식. regex로 찾은 값이 번역되지 않을 때 쓴다. */
+  greedy: RegExp;
   text: string;
   order: number[];
   /** 고정된 글자가 거의 없어("{0}개") 아무 글에나 맞을 수 있는 문구 */
@@ -38,6 +40,7 @@ function compile(messages: Messages): Pattern[] {
     .sort((a, b) => fixedLength(b) - fixedLength(a))
     .map((key) => ({
       regex: new RegExp(`^${key.split(/\{\d+\}/).map(escape).join("([\\s\\S]*?)")}$`),
+      greedy: new RegExp(`^${key.split(/\{\d+\}/).map(escape).join("([\\s\\S]*)")}$`),
       text: messages[key],
       order: [...key.matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1])),
       loose: fixedLength(key) < 5,
@@ -69,22 +72,39 @@ export function makeTranslate(lang: Lang, layers: Messages[], lookup?: (text: st
     let partly: string | undefined;
     for (const layer of layers) {
       for (const p of patternsOf(layer)) {
-        const found = p.regex.exec(text);
-        if (!found) continue;
-        const values: string[] = [];
-        p.order.forEach((n, i) => (values[n] = tr(found[i + 1])));
-        const result = fill(p.text, values);
-        // 값까지 모두 번역되는 문구를 먼저 고른다("{0}개"가 "모듈 3개"를 가로채지 않게 한다).
-        if (!values.some((v) => v !== undefined && HANGUL.test(v))) return result;
-        if (!p.loose) partly ??= result;
+        for (const regex of p.order.length > 1 ? [p.regex, p.greedy] : [p.regex]) {
+          const found = regex.exec(text);
+          if (!found) break;
+          const values: string[] = [];
+          p.order.forEach((n, i) => (values[n] = tr(found[i + 1])));
+          const result = fill(p.text, values);
+          // 값까지 모두 번역되는 문구를 먼저 고른다("{0}개"가 "모듈 3개"를 가로채지 않게 한다).
+          if (!values.some((v) => v !== undefined && HANGUL.test(v))) return result;
+          if (!p.loose) partly ??= result;
+        }
       }
     }
     return partly;
   };
 
+  /** 문구의 앞이나 뒤에 한글이 없는 글이 붙은 것("✗ 곱할 수 없다", "교대로 0과 1 (0101)"). 문구를 되도록 길게 잡는다. */
+  const trimmed = (text: string): string | undefined => {
+    for (let i = text.indexOf(" "); i > 0 && !HANGUL.test(text.slice(0, i)); i = text.indexOf(" ", i + 1)) {
+      const known = exact(text.slice(i + 1));
+      if (known !== undefined) return text.slice(0, i + 1) + known;
+    }
+    for (let i = text.lastIndexOf(" "); i > 0 && !HANGUL.test(text.slice(i)); i = text.lastIndexOf(" ", i - 1)) {
+      const known = exact(text.slice(0, i));
+      if (known !== undefined) return known + text.slice(i);
+    }
+    return undefined;
+  };
+
   /** 여러 문구를 이은 글("나무 6 · 돌 3"), 앞에 번호가 붙은 글("1. 컴파일"), 뒤에 수가 붙은 글("논리회로 6%")은 나누어 번역한다. */
   const piecewise = (text: string): string | undefined => {
     if (text.length > LONGEST) return undefined;
+    const known = trimmed(text);
+    if (known !== undefined) return known;
     const parts = text.split(/((?:^| )[·→/—] |: |^(?:[✓✗]|\d+\.) )/);
     if (parts.length > 1) return parts.map((part, i) => (i % 2 ? part : tr(part))).join("");
     const counted = /^(\D*[^\d\s+-])(\s+[+-]?\d[\d,.]*%?)$/.exec(text);

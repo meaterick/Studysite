@@ -3,7 +3,7 @@
  "7nkkp53t2e": "Puedes escribir generadores que producen valores uno por uno y procesar solo lo necesario de datos infinitos o grandes.",
  "g9sm33xalx": "Supón que quieres mostrar solo diez líneas de error de un millón de líneas de registro. Si conviertes el millón de líneas y después buscas los errores, gastas casi todo el tiempo en líneas que no necesitas. Puedes ahorrar ese tiempo procesando línea por línea y deteniéndote en cuanto encuentres diez.",
  "10a72418lre": "### Cómo obtiene for...of los valores uno por uno",
- "1bkqp6t32eg": "Los arreglos, las cadenas, Map y Set se pueden recorrer con `for...of` y expandir en un arreglo con `[...x]`. Un objeto del que se pueden obtener valores uno tras otro así se llama **objeto iterable (iterable)**.",
+ "1bkqp6t32eg": "Los arreglos, las cadenas, Map y Set se pueden recorrer con `for...of` y expandir en un arreglo con `[...x]`. Un objeto del que se pueden obtener valores uno tras otro así se llama **objeto iterable**.",
  "5sss3swcz2": "Al empezar el recorrido, `for...of` obtiene de este objeto un iterador. Un **iterador (iterator)** es un objeto que devuelve el siguiente valor cada vez que llamas a `next()`.",
  "1hixtfysmms": "El siguiente código ejecuta a mano lo que `for...of` hace por dentro. Observa cómo cambia el objeto devuelto al llamar tres veces a `next()`.",
  "1i0rxqvzdx2": "- `Symbol.iterator`: un valor que JavaScript define como nombre del método que crea un iterador. No choca con los nombres de propiedad de tipo cadena.\n- `arreglo[Symbol.iterator]()`: llama al método cuyo nombre es el valor entre corchetes. Devuelve un iterador de ese arreglo.",

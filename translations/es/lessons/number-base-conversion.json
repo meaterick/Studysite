@@ -5,7 +5,7 @@
  "tyyg7af4ys": "### Un peso distinto en cada posición",
  "21jew58q4b7": "El número decimal 253 son tres dígitos escritos seguidos, pero cada dígito representa una cantidad distinta. El 2 representa 200, el 5 representa 50 y el 3 representa 3. El valor que depende de la posición del dígito y que se multiplica por el dígito de esa posición se llama **peso (weight)**.",
  "2bvv7oc0ppq": "| Posición | Tercera | Segunda | Primera |\n| --- | ---: | ---: | ---: |\n| Dígito | 2 | 5 | 3 |\n| Peso | $10^2 = 100$ | $10^1 = 10$ | $10^0 = 1$ |\n| Producto | 200 | 50 | 3 |",
- "y7u32vtkwy": "El número que indica cuántos dígitos distintos se usan en una posición se llama **base (base)**. El sistema decimal usa diez dígitos, del 0 al 9, así que su base es 10, y el peso se multiplica por 10 cada vez que te mueves una posición a la izquierda.",
+ "y7u32vtkwy": "El número que indica cuántos dígitos distintos se usan en una posición se llama **base**. El sistema decimal usa diez dígitos, del 0 al 9, así que su base es 10, y el peso se multiplica por 10 cada vez que te mueves una posición a la izquierda.",
  "1m9664zhd3m": "### Convertir de binario a decimal",
  "1rso0ikoc47": "Los circuitos lógicos solo distinguen 0 y 1, por eso usan **números binarios (binary number)**, de base 2. En binario, el peso se duplica cada vez que te mueves una posición a la izquierda. El número binario 1101 se convierte a decimal así.",
  "27ha38eikv6": "| Bit | 1 | 1 | 0 | 1 |\n| --- | ---: | ---: | ---: | ---: |\n| Peso | $2^3 = 8$ | $2^2 = 4$ | $2^1 = 2$ | $2^0 = 1$ |\n| Producto | 8 | 4 | 0 | 1 |",

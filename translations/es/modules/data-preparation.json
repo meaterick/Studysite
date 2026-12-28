@@ -73,7 +73,7 @@
  "6re7mpym21": "- `fit_group_medians(train, value_col, group_col)`: `{\"by_group\": {grupo: mediana}, \"overall\": mediana global}`\n- `fill_by_group(df, value_col, group_col, params)`: una copia con los faltantes de `value_col` rellenados con la mediana de cada grupo. Para los grupos que no estaban en los datos de entrenamiento se usa la mediana global.",
  "ivf14afnbo": "`train.groupby(group_col)[value_col].median().to_dict()` es la mediana de cada grupo.",
  "1axuso4ujn3": "Crea el valor de relleno de cada fila con `df[group_col].map(params['by_group']).fillna(params['overall'])`.",
- "286uu0p1dqq": "Rellena solo las posiciones faltantes, como en `out[value_col] = out[value_col].fillna(채울 값)`, donde `채울 값` representa los valores de relleno.",
+ "286uu0p1dqq": "Rellena solo las posiciones faltantes, como en `out[value_col] = out[value_col].fillna(valor_de_relleno)`.",
  "1w6ecyirl89": "Medianas por grupo y mediana global del entrenamiento",
  "21o10xzysf9": "Resultado: {p}",
  "1qv79csoi76": "Rellena por grupo los faltantes de prueba; los grupos ausentes usan la mediana global",

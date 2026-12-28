@@ -6,7 +6,7 @@
  "2dca8jwhy1n": "En un cable hay un voltaje entre $0\\,\\mathrm{V}$ y $3.3\\,\\mathrm{V}$. Si se dividiera en 10 niveles, por ejemplo $0.3\\,\\mathrm{V}$ para el dígito 1 y $0.6\\,\\mathrm{V}$ para el dígito 2, bastaría un poco de ruido eléctrico de un motor o de una señal de radio para que un dígito se leyera como el vecino.",
  "1zlns5ma8xi": "Por eso los circuitos digitales distinguen solo dos intervalos de voltaje.",
  "4oev5s9kbd": "- **LOW (0 lógico)**: un voltaje bajo, cercano a $0\\,\\mathrm{V}$ (normalmente $1.0\\,\\mathrm{V}$ o menos)\n- **HIGH (1 lógico)**: un voltaje alto, cercano a $3.3\\,\\mathrm{V}$ (normalmente $2.3\\,\\mathrm{V}$ o más)",
- "21xzvpq5ho9": "Entre los dos intervalos hay un margen amplio, así que el 0 y el 1 no se intercambian aunque se mezcle algo de ruido. La unidad de información más pequeña, que guarda un 0 o un 1, es **1 bit (bit)**, y un grupo de 8 bits es **1 byte (byte)**.",
+ "21xzvpq5ho9": "Entre los dos intervalos hay un margen amplio, así que el 0 y el 1 no se intercambian aunque se mezcle algo de ruido. La unidad de información más pequeña, que guarda un 0 o un 1, es **1 bit**, y un grupo de 8 bits es **1 byte**.",
  "2ctjsixg8wx": "### Valores posicionales de 8 bits (1 byte) y lectura de números binarios",
  "217y7j7udf4": "En los números decimales que usamos a diario, cada posición hacia la izquierda es 10 veces mayor ($1, 10, 100, \\dots$). Los **números binarios (Binary, prefijo `0b`)** usan solo los dos dígitos 0 y 1, así que cada posición hacia la izquierda es **2 veces** mayor ($1, 2, 4, 8, 16, 32, 64, 128$).",
  "tppwdpqtw2": "En sistemas embebidos, un grupo de 8 bits también puede ser un solo número que representa a la vez **el estado encendido o apagado de 8 pines (por ejemplo, 8 LED)**.",

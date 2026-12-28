@@ -48,7 +48,7 @@
  "p30r23i8gt": "对于必须在规定时刻前完成的任务，截止时间比比例更重要。Linux 另外提供了让这类任务先于普通任务运行的调度策略 `SCHED_FIFO` 和 `SCHED_DEADLINE`。其原理在 [[lesson:realtime-scheduling-sync]] 中学习。",
  "192lcach3e4": "vruntime 调度器与从等待状态返回的任务",
  "22ppczlnuln": "用三个函数编写公平调度器的核心计算。各 nice 值对应的权重在起始代码的 `WEIGHT` 中。例如 `WEIGHT[5]` 是 335。",
- "19nah1ici14": "| 函数 | 接收的值 | 返回的值 |\n| --- | --- | --- |\n| `shares(nices)` | nice 值的列表 | 按相同顺序保存各任务 CPU 份额（0 到 1 之间的数）的列表 |\n| `fair_run(tasks, slice_ms, count)` | `{이름: nice 값}`、一次运行的时间（ms）、选择次数 | `{이름: 실행한 시간(ms)}` |\n| `wake(vruntimes, name, bonus)` | `{이름: vruntime}`、变为就绪状态的任务名称、要减去的值 | 该任务的新 vruntime |",
+ "19nah1ici14": "| 函数 | 接收的值 | 返回的值 |\n| --- | --- | --- |\n| `shares(nices)` | nice 值的列表 | 按相同顺序保存各任务 CPU 份额（0 到 1 之间的数）的列表 |\n| `fair_run(tasks, slice_ms, count)` | `{名称: nice 值}`、一次运行的时间（ms）、选择次数 | `{名称: 已运行时间(ms)}` |\n| `wake(vruntimes, name, bonus)` | `{名称: vruntime}`、变为就绪状态的任务名称、要减去的值 | 该任务的新 vruntime |",
  "jeyktnkke4": "**规则**",
  "5g0732hme4": "1. `shares`：份额等于自身权重除以 `nices` 中所有任务的权重之和。\n2. `fair_run`：所有任务的 vruntime 从 0 开始。把“选择 vruntime 最小的任务并运行 `slice_ms`”重复 `count` 次。数值相同时，选择在 `tasks` 中先存入的任务。\n3. `fair_run`：给选中任务的运行时间加上 `slice_ms`，给其 vruntime 加上 `slice_ms × 1024 ÷ 가중치`。\n4. `wake`：从除 `name` 以外的任务的 vruntime 最小值中减去 `bonus`。返回该值与 `name` 当前 vruntime 中**较大的值**。\n5. `wake`：不要修改传入的字典 `vruntimes` 的内容。",
  "ksbmcyoqba": "**示例**：下面 `shares` 的结果四舍五入到小数点后三位表示。函数返回未经舍入的值。",

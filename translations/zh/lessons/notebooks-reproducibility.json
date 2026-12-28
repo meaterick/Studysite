@@ -18,7 +18,7 @@
  "no2irb3ojo": "同一种方法，准确率随种子在 0.72 到 0.86 之间变化。如果用单个种子的结果比较两种方法，就无法区分差异是由方法还是由种子造成的。",
  "2a5wlxx9e00": "### 记录环境与数据",
  "1bhkw03nwfv": "即使代码和种子相同，库版本或数据不同，结果也会不同。应与结果一起记录以下内容。",
- "fux11e7kxx": "| 要记录的内容 | 方法 |\n| --- | --- |\n| 代码版本 | Git 提交哈希（[[lesson:git-basics]]） |\n| 软件包和 Python 版本 | `requirements.txt`、`sys.version`、`패키지.__version__`（[[lesson:modules-environments]]） |\n| 数据版本 | 文件内容的哈希值（确认是否为同一数据） |\n| 设置和种子 | 把超参数和种子一起保存到结果文件中 |",
+ "fux11e7kxx": "| 要记录的内容 | 方法 |\n| --- | --- |\n| 代码版本 | Git 提交哈希（[[lesson:git-basics]]） |\n| 软件包和 Python 版本 | `requirements.txt`、`sys.version`、`包.__version__`（[[lesson:modules-environments]]） |\n| 数据版本 | 文件内容的哈希值（确认是否为同一数据） |\n| 设置和种子 | 把超参数和种子一起保存到结果文件中 |",
  "w8vvejgfkh": "文件的**哈希值**是根据文件内容计算出的定长字符串，内容只要有一个字符不同，值就完全不同。即使不把数据文件本身放入仓库，只要记录了哈希值，以后就能确认是否用同一数据运行。",
  "kexr16bprt": "路径不要使用只在自己电脑上存在的绝对路径（`C:/Users/me/Downloads/data.csv`），而应使用以项目文件夹为基准的相对路径（`data/data.csv`）（[[lesson:terminal-cli-basics]]）。",
  "2fph56nzofl": "### 本站与 Colab",

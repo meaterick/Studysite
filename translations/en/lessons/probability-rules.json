@@ -81,7 +81,7 @@
  "uuga0u994t": "high contains only the outcomes whose sum is 10 or more",
  "pn64gg14lf": "There are outcomes with a sum smaller than 10: {wrong}",
  "1r9f7mdnso6": "Result: {sorted(high)}",
- "daofsf89la": "p_high is the ratio of outcome counts as a reduced fraction (Fraction)",
+ "daofsf89la": "p_high is the ratio of outcome counts as a reduced fraction",
  "1iz7dmxbxxv": "The type of p_high is {type(p_high).__name__}. Calculate it with Fraction(number of outcomes, total number of outcomes).",
  "q4yvqn6h6i": "Result: {p_high}",
  "x2aibb1b61": "P(sum = 7) = 1/6, P(sum = 12) = 1/36",

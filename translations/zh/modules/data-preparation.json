@@ -73,7 +73,7 @@
  "6re7mpym21": "- `fit_group_medians(train, value_col, group_col)`：`{\"by_group\": {分组: 中位数}, \"overall\": 整体中位数}`\n- `fill_by_group(df, value_col, group_col, params)`：将 `value_col` 的缺失值用分组中位数填充后的副本。训练数据中没有的分组使用整体中位数。",
  "ivf14afnbo": "`train.groupby(group_col)[value_col].median().to_dict()` 就是各分组的中位数。",
  "1axuso4ujn3": "用 `df[group_col].map(params['by_group']).fillna(params['overall'])` 为每一行生成填充值。",
- "286uu0p1dqq": "像 `out[value_col] = out[value_col].fillna(채울 값)` 这样只填充缺失的位置，其中 `채울 값` 表示填充值。",
+ "286uu0p1dqq": "像 `out[value_col] = out[value_col].fillna(填充值)` 这样只填充缺失的位置。",
  "1w6ecyirl89": "训练数据的分组中位数和整体中位数",
  "21o10xzysf9": "结果：{p}",
  "1qv79csoi76": "按分组填充测试数据的缺失值，没有的分组用整体中位数",
