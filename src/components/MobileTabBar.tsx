@@ -1,3 +1,4 @@
+import { getTr } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/dal";
 import { countOpenContentReports } from "@/lib/reportStore";
 import Icon, { type IconName } from "./Icon";
@@ -9,11 +10,11 @@ import { NAV_BADGE } from "./navStyles";
  * 레슨과 프로젝트 화면에서는 그 화면의 전환 단추가 같은 자리를 쓰므로 숨긴다(globals.css의 .tabbar).
  */
 export default async function MobileTabBar() {
-  const user = await getCurrentUser();
+  const [user, tr] = await Promise.all([getCurrentUser(), getTr()]);
   const openReports = user?.role === "admin" ? countOpenContentReports() : 0;
   const tabs: { href: string; label: string; icon: IconName; exact?: boolean; search?: boolean; badge?: number }[] = [
     { href: "/", label: "홈", icon: "home", exact: true },
-    { href: "/fields", label: "분야", icon: "layers" },
+    { href: "/fields", label: tr.lang === "ko" ? "분야" : tr("분야 목록"), icon: "layers" },
     { href: "/search", label: "검색", icon: "search", search: true },
     ...(user?.role === "admin" ? [{ href: "/operator", label: "운영자", icon: "sliders" as const, badge: openReports }] : []),
     user ? { href: "/account", label: "내 계정", icon: "user" } : { href: "/login", label: "로그인", icon: "user" },

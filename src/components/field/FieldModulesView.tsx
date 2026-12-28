@@ -190,7 +190,7 @@ export default function FieldModulesView({
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-2xs font-medium text-ink-muted">{mod.code}</span>
+                      <span className="shrink-0 whitespace-nowrap font-mono text-2xs font-medium text-ink-muted">{mod.code}</span>
                       <h3 className="text-[15.5px] font-semibold leading-snug tracking-[-0.02em] text-ink">
                         {mod.title}
                       </h3>

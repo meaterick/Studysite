@@ -199,7 +199,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               }`}
             >
               {p.done && <Icon name="check" size={11} strokeWidth={2.3} className="text-[var(--status-good)]" />}
-              <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{p.code}</span>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{p.code}</span>
               <span>{p.title}</span>
             </Link>
           ))}
@@ -304,7 +304,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                 href={d.href}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs text-ink-secondary transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] hover:border-[var(--border-strong)] hover:text-ink"
               >
-                <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{d.code}</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{d.code}</span>
                 <span>{d.title}</span>
               </Link>
             ))}

@@ -278,9 +278,13 @@ body {
   font-family: var(--font-ui);
   /* Pretendard는 기본 자간이 넓은 편이라 조금 좁혀 단정하게 보이게 한다. */
   letter-spacing: -0.011em;
-  /* 한국어는 어절 단위로 줄을 바꿔야 읽기 쉽다(음절 중간에서 끊기지 않도록). 아주 긴 영문·URL만 예외로 끊는다. */
+  /* 한국어는 어절 단위로 줄을 바꿔야 읽기 쉽다(음절 중간에서 끊기지 않도록). 아주 긴 영문·URL만 예외로 끊는다.
+     띄어쓰기가 없는 중국어는 글자마다 줄을 바꿀 수 있어야 한다(아래 :lang(zh)). */
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+body:lang(zh) {
+  word-break: normal;
 }
 p,
 li,
@@ -992,9 +996,13 @@ code {
 }
 /* 레슨 본문의 표(components/MarkdownBlocks.tsx). 칸이 좁아도 낱말을 가운데에서 끊지 않고, 다 들어가지 않으면 옆으로 넘겨 본다.
    한 칸보다 긴 이름이나 주소만 끊는다. */
-.lesson-table :is(th, td, th code, td code) {
+.lesson-table:not(:lang(zh)) :is(th, td, th code, td code) {
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+/* 중국어 표: 긴 칸은 글자마다 줄을 바꾸고, 짧은 이름은 네 글자까지 한 줄에 들어가게 한다. */
+.lesson-table:lang(zh) :is(th, td) {
+  min-width: 5.5rem;
 }
 @media (width < 40rem) {
   .scroll-x {
@@ -1008,7 +1016,7 @@ code {
       linear-gradient(to left, var(--shade), transparent) right / 0.625rem 100% no-repeat scroll,
       var(--edge);
   }
-  .scroll-x :is(th, td) {
+  .scroll-x:not(:lang(zh)) :is(th, td) {
     word-break: keep-all;
   }
   /* 한 칸이 차지하는 폭을 12rem까지만 세어, 글이 긴 열이 짧은 열을 밀어내지 않게 한다. */
@@ -1891,7 +1899,6 @@ body,
   font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
-  word-break: keep-all;
   box-shadow:
     0 0 0 2px #2b2141,
     0 4px 0 2px rgba(43, 33, 65, 0.22);
