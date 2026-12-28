@@ -27,7 +27,7 @@
  "단정밀도 32비트의 구성": "Layout of the 32 bits in single precision",
  "-6.75를 저장한 비트다. 지수의 필드에는 실제 지수 2에 127을 더한 129를 저장하고, 가수의 필드에는 유효숫자에서 소수점 앞의 1을 뺀 부분을 저장한다.": "These are the bits that store -6.75. The exponent field stores 129, which is the actual exponent 2 plus 127, and the fraction field stores the significand without the 1 before the binary point.",
  "부호": "Sign",
- "음수": "Negative",
+ "음수": "Neg.",
  "지수 8비트": "Exponent, 8 bits",
  "가수 23비트": "Fraction, 23 bits",
  "유효숫자 1.1011 (십진수 1.6875)": "Significand 1.1011 (decimal 1.6875)",

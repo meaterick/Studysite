@@ -84,6 +84,7 @@
  "162bpfk699h": "Después de completar las dos funciones, escribe al final de `storage.js` código que haga lo siguiente.",
  "2bi7mr1jh1i": "1. Agrega `save` al arreglo `listeners`. Cada vez que `dispatch` cambia el estado, llama a las funciones de este arreglo pasándoles el estado.\n2. Pon el arreglo que devuelve `load()` en una acción `loaded` y envíala con `dispatch`.",
  "11w6e3ea51r": "**Comprobar que los `id` no se repitan**",
+ "1hc9u6pani5": "Al recargar la página, las variables de `app.js` vuelven a sus valores iniciales. Si asignaste los `id` en orden a partir de 1, el `id` de una tarea nueva puede coincidir con el `id` de una tarea guardada. En ese caso, al marcar una sola casilla cambian todas las tareas que tienen el mismo `id`. Solo en este caso corrige el código de `app.js` que asigna el `id`. No modifiques ninguna otra parte de `app.js`.",
  "qjddb03val": "Explica el diseño de la app terminada en las tres partes siguientes. Escribe de forma concreta, usando los nombres de funciones o variables del código que escribiste.",
  "1h49gzhyqsv": "(1) Describe dos valores que no guardaste en el estado, sino que calculaste a partir de él y mostraste, y por qué no los guardaste en el estado.",
  "1y5ppavy784": "(2) Explica por qué el código de `onerror` no se ejecuta aunque ingreses `<img src=x onerror=…>` en una tarea. Indica qué línea de tu código impide que se ejecute.",

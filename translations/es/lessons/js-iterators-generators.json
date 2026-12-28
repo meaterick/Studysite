@@ -70,6 +70,8 @@
  "58ti2ayf81": "El siguiente código obtiene un valor del generador `letters` y luego expande dos veces el mismo iterador. Escribe la línea que se imprime. Hay un espacio entre cada valor.",
  "1wzhvx0i9ap": "- `first`: es `가`, que produjo el primer `next()`.\n- Primer `[...it].length`: los valores restantes son \"나\" y \"다\", que produce `yield*`, así que es `2`.\n- Segundo `[...it].length`: el iterador ya se recorrió hasta el final, así que no quedan valores y es `0`.\n- `[...letters()].join(\"\")`: al volver a llamar a `letters()` se crea un iterador nuevo que empieza desde el principio. Al unir los tres valores se obtiene `가나다`.",
  "1epbr396hyv": "Después de definir el generador `function* f() { console.log(\"안\"); yield 1; }` se ejecutó `const g = f();`. ¿Qué se imprime en la consola en este momento?",
+ "lsha5cfwcl": "“안”",
+ "ib3fi3ml77": "“안” y 1",
  "r9jf3rcih0": "No se imprime nada",
  "60f6r93plj": "Llamar a un generador solo crea un iterador y no ejecuta el cuerpo. Por eso no se imprime nada. \"안\" se imprime al llamar a `g.next()` o al empezar a recorrer con `for...of`. `yield 1` solo entrega 1 a quien lo pidió y no lo imprime en la consola.",
  "ytjfuncuu": "¿Cuál es el resultado de ejecutar `for (const x of { a: 1, b: 2 }) console.log(x);`, que recorre un objeto común con `for...of`?",

@@ -54,6 +54,7 @@
  "jeyktnkke4": "**规则**",
  "1382fwzn84z": "1. 徽标距卡片**左上角各 `8px`**，放在照片上方。徽标不能改变其他元素的位置。\n2. 点击卡片任何位置都能点中名称链接。给链接创建伪元素 `::after` 覆盖整张卡片。`::after` 是链接的一部分，因此点击 `::after` 就是点击链接。\n3. 收藏按钮不被 `::after` 覆盖，可以单独点击。\n4. 链接只覆盖包含它的卡片。不影响其他卡片和卡片之外。",
  "1c9tud15k1y": "**结果示例**",
+ "1ylvwdevrbj": "| 点击的位置 | 被点击的元素 |\n| --- | --- |\n| 马克杯卡片的照片 | 马克杯链接 |\n| 马克杯卡片的收藏按钮 | 收藏按钮 |\n| 两张卡片之间的空白处 | 不会点到链接 |",
  "1b78u7cnuwz": "徽标和 `::after` 都以卡片为基准定位。先让卡片成为作为基准的祖先。然后按徽标、链接的 `::after`、收藏按钮的顺序编写规则。",
  "1q7si6j0jep": "链接的 `::after` 只有指定了 `content` 才会生成。如果给链接本身指定 `position: relative`，链接就成为基准，`::after` 只覆盖名称文字而不是卡片。收藏按钮要指定 `position`，`z-index` 才会生效。",
  "kyb4p3lsy9": "给卡片添加 `position: relative`，给徽标添加 `position: absolute; top: 8px; left: 8px`。为链接编写规则 `.card a::after { content: \"\"; position: absolute; inset: 0; }`。为收藏按钮编写规则 `.like { position: relative; z-index: 1; }`。",

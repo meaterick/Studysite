@@ -78,7 +78,7 @@
  "마감 충족 ({0} ≤ {1} ms)": "Deadline met ({0} ≤ {1} ms)",
  "t=0에 Low가 공유 자원 잠금을 획득하고, t=1에 High가 도착해 t=2에 같은 자원을 요청한다. 우선순위 상속을 켜면 Low가 일시적으로 High 우선순위를 이어받아 Mid의 선점을 막는다.": "At t=0 Low acquires the lock on a shared resource, at t=1 High arrives, and at t=2 High requests the same resource. With priority inheritance on, Low temporarily inherits High's priority, which keeps Mid from preempting it.",
  "시간 (ms)": "Time (ms)",
- "역전": "Inversion",
+ "역전": "Inv.",
  "상속": "Inherit",
  "다음 단계": "Next step",
  "처음부터": "Restart"

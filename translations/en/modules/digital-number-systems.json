@@ -1,0 +1,15 @@
+{
+ "208p0fqtkko": "Digital signals and number representation",
+ "10qqomzr1u6": "You learn the rule for reading the voltage on a wire as 0 or 1, and how to represent positive numbers, negative numbers, and fractions with only 0s and 1s. You carry out binary addition and subtraction yourself and decide whether the result is out of range.",
+ "1ovgua2sr6r": "A device that calculates with eight bits measures a temperature and adds a correction value. When the correction 30 was added to the measurement 100, the screen showed $-126$. The circuit was not broken, and it performed the addition according to the rules.",
+ "296ottlj8w0": "In this module you learn the rules for representing numbers with 0s and 1s, work through the device's eight bits yourself, and explain how $-126$ came out. You also find out what signal the circuit uses to report that the result is wrong.",
+ "13e62ihkrxr": "Read voltages as 0 or 1 according to logic levels, and calculate the noise margin, the largest noise at which a value is still not misread.",
+ "1hy9cyt5t9e": "Convert between decimal, binary, and hexadecimal, and find the value of a binary number with a radix point.",
+ "271xqvw1wi3": "Represent negative numbers in two's complement, find the range of values for a given number of bits, and widen a number with sign extension.",
+ "rsm2leubi": "Add and subtract binary numbers while marking the carries, and use carry and overflow to decide whether the result is correct.",
+ "1d9fcsduhgg": "You wrote functions for base conversion, two's complement conversion and sign extension, and addition and subtraction that compute the carries, and passed all the automated tests.",
+ "2df738svoeq": "Use the noise margin to explain why the output thresholds differ from the input thresholds, and write the formula for the noise margin of logic 1.",
+ "15n74r64hhz": "Write out, step by step, how to convert the decimal number 77 to binary and to hexadecimal.",
+ "1ga5pjtkpv6": "Write out how to represent $-9$ in eight-bit two's complement, and explain why it cannot be represented in four bits.",
+ "m66ap7uw2c": "Explain the difference between carry and overflow, and give one example of a four-bit addition where the carry is 1 but the result read as two's complement is correct."
+}

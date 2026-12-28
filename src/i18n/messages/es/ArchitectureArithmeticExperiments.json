@@ -27,7 +27,7 @@
  "단정밀도 32비트의 구성": "Composición de los 32 bits en precisión simple",
  "-6.75를 저장한 비트다. 지수의 필드에는 실제 지수 2에 127을 더한 129를 저장하고, 가수의 필드에는 유효숫자에서 소수점 앞의 1을 뺀 부분을 저장한다.": "Son los bits que almacenan -6.75. El campo del exponente guarda 129, que es el exponente real 2 más 127, y el campo de la fracción guarda la mantisa sin el 1 anterior al punto binario.",
  "부호": "signo",
- "음수": "Negativo",
+ "음수": "Neg.",
  "지수 8비트": "Exponente, 8 bits",
  "가수 23비트": "Fracción, 23 bits",
  "유효숫자 1.1011 (십진수 1.6875)": "Mantisa 1.1011 (decimal 1.6875)",

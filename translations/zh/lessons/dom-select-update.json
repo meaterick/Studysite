@@ -32,6 +32,7 @@
  "ylgc6ahty5": "1. 用 `document.createElement(\"li\")` 创建元素。这时它还没有连接到 DOM，页面上看不到。\n2. 把要显示的字符串赋给 `textContent`。\n3. 用父元素的 `append` 或 `prepend` 添加。`append` 添加到子元素的最后，`prepend` 添加到最前。",
  "2c9808780op": "下面的代码创建并添加两条备忘，最后把 `first` 再添加一次。在结果中确认备忘的顺序和数量。`notes.children` 是包含 `notes` 全部子元素的列表。`map((li) => li.textContent)` 读取每个 `li` 的文本并创建新数组。",
  "109ennfuihw": "`first` 添加了两次，但结果中只出现一次。列表的变化如下。",
+ "1nauaqyi57p": "| 执行的代码 | 列表的顺序 |\n| --- | --- |\n| 最初 | “첫 메모” |\n| `notes.append(item)` | “첫 메모” → “`<b>둘째</b>` 메모” |\n| `notes.prepend(first)` | “맨 앞 메모” → “첫 메모” → “`<b>둘째</b>` 메모” |\n| `notes.append(first)` | “첫 메모” → “`<b>둘째</b>` 메모” → “맨 앞 메모” |",
  "1q8wiel0kg8": "一个元素在 DOM 中只能处于一个位置。把已在 DOM 中的元素添加到别的位置，不会复制而是移动。`el.before(新元素)` 和 `el.after(新元素)` 添加到 `el` 的紧前面和紧后面，`el.remove()` 把 `el` 从 DOM 中移除。",
  "17nc3ytbt3t": "### 用于计算的值不要从页面读取",
  "1yoz1sj1t7w": "要读取页面上的 `\"12,000원\"` 来计算，必须去掉逗号和“원”再转换为数字。这样的代码只要显示格式改变就得不到正确的值。用于计算的值保存在变量或 `data-` 属性中，页面上只**显示**这些值。按照这一原则用变量的值绘制整个页面的方法在 [[lesson:state-driven-render]] 中讲解。",

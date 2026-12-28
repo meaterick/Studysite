@@ -14,6 +14,7 @@
  "z0hnxfqff2": "You learn `then` and `await` in the next lesson, [[lesson:promises-async-await]]. In this lesson, `Promise.resolve().then(f)` is used only as a statement that adds the function `f` to the microtask queue. If you chain `.then(g)` after it, `g` is added when `f` finishes.",
  "1czyy2hadhm": "The following code schedules one timer and one microtask. `setTimeout(function, 0)` schedules the function to be added to the task queue after 0 milliseconds. A **millisecond (ms)** is one thousandth of a second. Check how the output order differs from the order in which the code is written.",
  "wzhrpzdaie": "The two queues change as follows. “약속” is the Korean word for `Promise`, and the “promise callback” is the function passed to `then`.",
+ "1us6qmyq5sx": "| Code run | Output | Microtask queue | Task queue |\n| --- | --- | --- | --- |\n| Line 1 | “1 시작” | Empty | Empty |\n| Line 2 | None | Empty | Timer callback |\n| Line 3 | None | Promise callback | Timer callback |\n| Line 4 | “4 끝” | Promise callback | Timer callback |\n| Promise callback | “3 약속” | Empty | Timer callback |\n| Timer callback | “2 타이머” | Empty | Empty |",
  "2c6iwhll6k0": "Even if you set the time to 0, the timer's callback runs after the running code ends and the microtask queue is empty.",
  "1rji3nixueb": "Use the figure to follow the execution order of three pieces of code one step at a time. A function that reaches `await` pauses, and when the result is ready, the rest of the function's code is added to the microtask queue.",
  "283wogbdd2d": "### Timers",

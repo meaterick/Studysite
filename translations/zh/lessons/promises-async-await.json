@@ -16,6 +16,7 @@
  "1mzp1f4gvxs": "- **async 函数（async function）**：在 `function` 前加 `async` 声明的函数。箭头函数则像 `async (n) => n * 2` 那样加在形参前。它总是返回 Promise，`return` 的值成为该 Promise 兑现的值。\n- **await**：一个运算符，在其后 Promise 的结果确定之前，暂停**包含 `await` 的函数**的执行。Promise 兑现后，它的值成为 `await` 表达式的值。",
  "8jnntrilyx": "`await` 在 async 函数内使用。在本网站的代码执行中，函数外也可以使用。",
  "15uf2kqs3sd": "下面代码中的 `loadNotice` 代替从服务器获取公告的函数。它不发送实际请求，而是用 `wait(20)` 等待 20 毫秒。确认该函数等待期间外部的代码在执行。",
+ "1w0d3c2mjcc": "| 顺序 | 执行的代码 | 输出 |\n| --- | --- | --- |\n| 1 | 被调用的 `loadNotice` 的第一行 | “요청을 보낸다” |\n| 2 | 函数在 `await` 处暂停后，外部的下一行 | “기다리는 동안 다른 코드를 실행한다” |\n| 3 | 20 毫秒后，函数中 `await` 的下一行 | “응답을 받았다” |\n| 4 | 接收到 `return` 返回值的 `await notice` | “점검 안내” |",
  "1e9xzvf7p1h": "函数在 `await` 处暂停时，外部代码收到待定状态的 Promise，保存到 `notice` 并继续执行。暂停的只有 `loadNotice`，因此页面和其他代码不会停止。",
  "2c6qo3jvd30": "`await` 的 Promise 被拒绝时，会在该处发生错误。与同步代码一样用 `try`/`catch` 处理。下面代码中的 `throw` 是抛出错误的语句。如果 async 函数中发生的错误没有处理，该函数返回的 Promise 就会被拒绝。",
  "y4pekp81m5": "`loadUser(2)` 被拒绝，因此在 `await` 的那一行发生错误。`try` 的其余行没有执行，执行了 `catch` 中的代码。",

@@ -61,6 +61,7 @@
  "12orftgufh8": "This card can no longer be used on a screen without a shopping cart.",
  "dbzkf7j39e": "Pressing the card's button does not fire an event.",
  "ahrqgsgi5k": "An `import`ed array is always empty.",
+ "2fryd3p822q": "Because the card changes one particular cart array directly, it cannot be used on a screen that does not have that cart. If the card receives a function such as `onAdd` and calls it, the code that uses the card can decide what happens when the button is pressed. Adding to an array does not change the number of elements the card returns, and the button's events still fire normally. An array brought in with `import` holds exactly the values that its module stored.",
  "258e0r0sr13": "A search input field and a result list are each components, and both use the search term. Where should the search term state be stored?",
  "ib64j6daxd": "One each in the input field and the result list",
  "18jugjlr93e": "Only in the input field",

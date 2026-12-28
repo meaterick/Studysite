@@ -1,0 +1,15 @@
+{
+ "w3ie23no9l": "Compuertas lógicas y álgebra booleana",
+ "rwo5i6qxmr": "Resume en tablas de verdad las reglas de las compuertas lógicas, que calculan con 0 y 1, y convierte condiciones expresadas en palabras en expresiones booleanas y circuitos. Reduce expresiones con las leyes del álgebra booleana y aprende un procedimiento para convertir cualquier tabla de verdad en una expresión booleana.",
+ "7itskbc3t": "“Si el sistema de seguridad está activado y se abre la puerta o la ventana, suena la alarma”. La condición de una alarma cabe en una sola oración, pero para construirla como circuito hay que decidir qué compuertas conectar y en qué orden. Si un paréntesis queda mal puesto, la alarma suena cada vez que se abre la ventana, aunque el sistema no esté activado.",
+ "1cfdw6bhw11": "En este módulo expresas una condición como tabla de verdad, expresión booleana y circuito, y compruebas que las tres representaciones tienen la misma función. Después usas las leyes del álgebra booleana para construir la misma función con menos compuertas.",
+ "jrjttf1824": "Escribir las salidas de las siete compuertas lógicas como tablas de verdad y elegir la compuerta que corresponde a una condición.",
+ "26htxme6zyj": "Convertir una condición dada en palabras en una expresión booleana y un circuito, y obtener la expresión y la tabla de verdad a partir de un circuito.",
+ "1lyb18b6ofu": "Reducir expresiones booleanas con las leyes del álgebra booleana y las leyes de De Morgan, y comprobar en todas las entradas que dos expresiones son iguales.",
+ "1rbtfssaiot": "Escribir la suma de productos y el producto de sumas a partir de los minitérminos y maxitérminos de una tabla de verdad.",
+ "2ggzcdf4xuz": "Completaste una función que evalúa una lista de conexiones de compuertas y otra que compara dos expresiones booleanas, escribiste circuitos con la misma función usando un número limitado de compuertas y superaste todas las pruebas automáticas.",
+ "1g6l8i4awzv": "Escribe las tablas de verdad de NAND, NOR y XOR, e indica en una oración para cada una la condición en la que la salida es 1.",
+ "183izmt6we7": "Escribe las dos leyes de De Morgan como ecuaciones y explica con un contraejemplo por qué también hay que cambiar la operación al dividir la barra.",
+ "rn14ph608t": "Verifica con una tabla de verdad que se cumple $A + \\overline{A} \\cdot B = A + B$.",
+ "1j4oujn5y05": "Escribe como suma de productos y como producto de sumas la función cuya salida es 1 cuando exactamente una de tres entradas es 1."
+}

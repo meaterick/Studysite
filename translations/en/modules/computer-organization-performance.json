@@ -1,0 +1,15 @@
+{
+ "w986j7rva1": "Computer organization and performance",
+ "2fdus7gdalv": "Observe how a processor and memory execute instructions on a small example computer, and calculate execution time from instruction count, CPI, and clock rate.",
+ "4uvcyglgke": "Two programs that perform the same calculation can differ several times over in execution time. To explain which one is faster and why, you need to know how a processor executes instructions and which factors determine execution time.",
+ "12esxgwmxpx": "In this module, you follow how a program is stored and executed on an example computer with seven instructions. You then learn the performance equation, which splits execution time into three factors, and Amdahl's law, which calculates the effect of improving one part. These two formulas are the basis for comparing designs in all the modules that follow.",
+ "2oapqblxxf": "Explain the roles of the processor, main memory, and input/output devices, and the stored-program concept.",
+ "1ko4829mgmz": "Trace how registers change during the fetch, decode, and execute stages.",
+ "6rzp431wlz": "Calculate CPU time from instruction count, CPI, and clock rate, and compare two computers.",
+ "s2wmlcj835": "Calculate the effect and limit of an improvement with Amdahl's law, and decide which part to improve first.",
+ "jo6wwt8u5r": "You can execute a program on the example computer by hand, one instruction at a time, and calculate the speed difference between two designs with the performance equation and Amdahl's law.",
+ "1wbq18xghvj": "Draw a diagram of the components of a computer, and explain the roles of the datapath and the control unit.",
+ "24o4xx5dcpy": "Write how the PC and IR change in the fetch, decode, and execute stages, and explain how conditional branch instructions create a loop.",
+ "2ay3crr3qsq": "Write the formula that expresses CPU time in terms of instruction count, CPI, and clock rate, and construct an example in which the computer with the lower clock rate is faster.",
+ "3kd26gpy3n": "Derive the formula for Amdahl's law, and find the limit when you improve a part that takes 80% of the total time."
+}

@@ -11,6 +11,7 @@
  "1hiqhnz4pmf": "Escribiste una función que lee una línea del registro de pedidos con una expresión regular y la divide en nombre, monto (entero) y hora del pedido. Calculaste con un Map el total por fecha de Seúl y reuniste aparte las líneas que no cumplían el formato.",
  "25oe25wrao2": "Explica por qué el `length` de una cadena puede ser distinto del número de caracteres que se ven en pantalla. Da dos ejemplos de cadenas en las que los dos valores difieren y describe cómo contar los caracteres visibles.",
  "fb17fuy0xt": "Explica con un ejemplo qué entradas incorrectas pasan si omites `^` (inicio de la cadena) y `$` (fin de la cadena) al comprobar con una expresión regular el formato de toda la entrada.",
+ "vd2dx0ybv4": "Escribe cómo calcular con un número entero cuánto paga cada persona cuando tres personas se reparten 10,000 wones, y explica cómo tratar el won que sobra.",
  "izkm42sf8i": "Cuando un valor es `undefined`, `null` o `0`, resume en una tabla si el valor predeterminado de la desestructuración, `??` y `||` usan el valor original o el predeterminado.",
  "1lov4nmcsbj": "Escribe en qué zona horaria se interpreta cada una de las cadenas `\"2027-01-16\"` y `\"2027-01-16T00:00\"` al pasarlas a `new Date`. Compara también los resultados de ejecutar el mismo código en Seúl y en Nueva York."
 }

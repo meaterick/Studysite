@@ -1,0 +1,17 @@
+{
+ "ldxt7vymr5": "Arquitectura del conjunto de instrucciones y RISC-V",
+ "1v16xd0dhq": "Escribe código ensamblador con las instrucciones aritméticas, de memoria y de salto de RISC-V, y aprende las llamadas a funciones y la estructura del código máquina de 32 bits.",
+ "1sn3ci5u76j": "La computadora de ejemplo del módulo anterior usaba solo un acumulador y unas pocas instrucciones sencillas. En este módulo escribes arreglos, bucles y funciones en RISC-V, un conjunto de instrucciones que se usa en productos reales.",
+ "23f5kskmskr": "Aprendes en qué instrucciones se convierte una sentencia de un lenguaje de alto nivel y como qué bits se almacena una instrucción. Las instrucciones y la disposición de bits que se definen aquí se usan sin cambios cuando más adelante diseñes el circuito del procesador.",
+ "2ecsxwhxyhe": "Calcula expresiones con instrucciones aritméticas, lógicas y de desplazamiento, y explica el rango de los inmediatos y los límites de los resultados de 32 bits.",
+ "wad271zuur": "Calcula la dirección de un elemento de un arreglo y accede a él con instrucciones de carga y almacenamiento.",
+ "2eqxmqa7qvs": "Traduce condicionales y bucles a instrucciones de salto y calcula la cantidad de instrucciones ejecutadas.",
+ "1m3rg48efd0": "Escribe funciones que guarden registros en la pila y los restauren según la convención de llamada.",
+ "hwqyigexg0": "Convierte instrucciones en código máquina de 32 bits y viceversa.",
+ "1k7r8552r4b": "Escribe en ensamblador RISC-V una función que obtenga el máximo de un arreglo y explica la cantidad de instrucciones que ejecuta y los registros que deben guardarse en la pila.",
+ "2lz83z00en": "Escribe en orden las instrucciones de RISC-V que suman 1 al elemento $A[i]$ de un arreglo y explica por qué se necesita cada una.",
+ "9qzr2axyfx": "Divide el trabajo en cálculo de la dirección, lectura, suma y escritura.",
+ "ilcglrxcei": "Describe cómo se traducen if y else a instrucciones de salto y explica por qué se salta con la condición contraria a la original.",
+ "1d25yi7ygsm": "Distingue los registros que la función llamada debe conservar de los que puede cambiar, y explica por qué una función que llama a otra guarda su dirección de retorno en la pila.",
+ "1h9j2he8w1": "Explica por qué las instrucciones de salto de RISC-V almacenan una distancia en lugar de la dirección de destino y por qué el rango de un inmediato es limitado."
+}

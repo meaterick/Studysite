@@ -1,0 +1,16 @@
+{
+ "fykatocgb3": "Circuitos lógicos secuenciales",
+ "26p3etie5vy": "Construye circuitos que almacenan valores. Parte de un latch que guarda 1 bit mediante realimentación, diseña flip-flops sincronizados con el reloj, registros, registros de desplazamiento y contadores, y calcula el límite de la frecuencia de reloj.",
+ "orwyxyrk4c": "Cuando cambian las entradas de un circuito combinacional, este ya no sabe nada de las entradas anteriores. Para contar cuántas veces se presionó un botón, o para usar en el siguiente cálculo un valor calculado antes, se necesita un circuito que almacene valores.",
+ "fvh79t1zbf": "En este módulo empiezas almacenando 1 bit con dos compuertas. Luego usas un reloj para que todos los circuitos de almacenamiento cambien de valor en el mismo instante, y construyes circuitos que almacenan, desplazan y cuentan varios bits. Los registros y el contador de programa del procesador que estudiarás más adelante son estos circuitos.",
+ "14j6a76m00h": "Explica con las salidas de las compuertas cómo almacenan un valor el latch SR y el latch D.",
+ "1k6wlxgo4ee": "Distingue las formas de onda de latches y flip-flops, y determina el valor que se almacena en un flanco de subida.",
+ "26zw66ms1j4": "Escribe las tablas característica y de excitación de los flip-flops T y JK, y constrúyelos con flip-flops D.",
+ "1atqcw4eirv": "Diseña un registro con entrada de habilitación de carga, un registro de desplazamiento y un contador mod-N.",
+ "ilpinaoaf3": "Puedes obtener por tu cuenta las formas de onda de los flip-flops, y tu código de registros, registros de desplazamiento y contadores de varios dígitos supera todas las pruebas automáticas.",
+ "2dip5sl378q": "Dibuja de memoria el circuito de un latch SR hecho con dos compuertas NOR y explica cómo se conserva el valor aunque $S$ pase a 1 y vuelva a 0.",
+ "2ej3vn72oen": "Compara el latch D y el flip-flop D según el momento en que almacenan, el número de veces que cambia la salida y su comportamiento al conectarlos en serie.",
+ "2g81cxos06z": "Escribe la tabla característica de un flip-flop JK y explica cómo obtener a partir de ella la tabla de excitación.",
+ "b92h8a5lzy": "Dibuja la estructura de un registro con entrada de habilitación de carga y explica por qué no se bloquea el reloj con una AND.",
+ "1a5m7xx049v": "Describe cómo se decide el siguiente valor de un contador mod-6 y explica por qué hay que comprobar el 5 y no el 6."
+}

@@ -31,6 +31,7 @@
  "1agh2cokvn1": "In Flexbox, you can change the order in which items are placed on screen without editing the HTML.",
  "1k3n2o6z89o": "- `order`: an integer set on a child. Children with smaller values are placed first, and those with the same value follow the HTML order. The initial value is 0.\n- `flex-direction: row-reverse`: set on the parent. The direction of the main axis is reversed, so the first child is placed at the right end.",
  "17xok1c2dx3": "The two declarations change **only the position on screen**. The table below is the result of setting `row-reverse` on the parent of two buttons written in the HTML in the order \"다음\" (Next), \"이전\" (Previous). Compare the order on screen with the focus order.",
+ "yxsb6ndd40": "| Order checked | First | Second |\n| --- | --- | --- |\n| Order written in HTML | Next | Previous |\n| From the left of the screen | Previous | Next |\n| Focus order when pressing Tab | Next | Previous |",
  "1wsrgni2oao": "Common misconception: changing order also changes the Tab order",
  "1m6zbno80em": "Focus movement and screen reader output follow the order written in the HTML. In the example above, pressing the Tab key moves focus from the right of the screen to the left. If the order is meaningful, change the order in the HTML. Use `order` only where the meaning is the same whichever is read first, such as swapping the left and right positions of a photo and a description.",
  "p75zy0hj40": "A comment whose layout holds with a long name",

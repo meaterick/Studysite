@@ -70,6 +70,8 @@
  "58ti2ayf81": "The following code gets one value from the generator `letters` and then spreads the same iterator twice. Enter the one line that is printed. There is one space between values.",
  "1wzhvx0i9ap": "- `first`: `가`, which the first `next()` yielded.\n- First `[...it].length`: the remaining values are \"나\" and \"다\", which `yield*` yields, so it is `2`.\n- Second `[...it].length`: the iterator has already been run to the end, so there are no more values to yield and it is `0`.\n- `[...letters()].join(\"\")`: calling `letters()` again creates a new iterator that starts from the beginning. Joining the three values gives `가나다`.",
  "1epbr396hyv": "After defining the generator `function* f() { console.log(\"안\"); yield 1; }`, you have run `const g = f();`. What is printed to the console at this point?",
+ "lsha5cfwcl": "“안”",
+ "ib3fi3ml77": "“안” and 1",
  "r9jf3rcih0": "Nothing is printed",
  "60f6r93plj": "Calling a generator only creates an iterator and does not run the body. So nothing is printed. \"안\" is printed when you call `g.next()` or start iterating with `for...of`. `yield 1` only hands 1 to whoever requested it and does not print it to the console.",
  "ytjfuncuu": "What is the result of running `for (const x of { a: 1, b: 2 }) console.log(x);`, which loops over a plain object with `for...of`?",

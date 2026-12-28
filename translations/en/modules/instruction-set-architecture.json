@@ -1,0 +1,17 @@
+{
+ "ldxt7vymr5": "Instruction set architecture and RISC-V",
+ "1v16xd0dhq": "Write assembly code with RISC-V arithmetic, memory, and branch instructions, and learn function calls and the structure of 32-bit machine code.",
+ "1sn3ci5u76j": "The example computer in the previous module used only one accumulator and a few simple instructions. In this module you write arrays, loops, and functions in RISC-V, an instruction set used in real products.",
+ "23f5kskmskr": "You learn which instructions a statement in a high-level language turns into, and as which bits an instruction is stored. The instructions and bit layouts defined here are used unchanged when you design the processor circuit later.",
+ "2ecsxwhxyhe": "Calculate expressions with arithmetic, logical, and shift instructions, and explain the range of immediates and the limits of 32-bit results.",
+ "wad271zuur": "Compute the address of an array element and access it with load and store instructions.",
+ "2eqxmqa7qvs": "Translate conditionals and loops into branch instructions and calculate the number of instructions executed.",
+ "1m3rg48efd0": "Write functions that save registers on the stack and restore them according to the calling convention.",
+ "hwqyigexg0": "Convert between instructions and 32-bit machine code.",
+ "1k7r8552r4b": "Write a function in RISC-V assembly code that finds the maximum of an array, and explain the number of instructions it executes and the registers that must be saved on the stack.",
+ "2lz83z00en": "Write, in order, the RISC-V instructions that add 1 to the array element $A[i]$, and explain why each instruction is needed.",
+ "9qzr2axyfx": "Split the work into address calculation, read, addition, and write.",
+ "ilcglrxcei": "Describe how to translate if and else into branch instructions, and explain why the branch tests the opposite of the original condition.",
+ "1d25yi7ygsm": "Distinguish the registers that a called function must preserve from those it may change, and explain why a function that calls another function saves its return address on the stack.",
+ "1h9j2he8w1": "Explain why RISC-V branch instructions store a distance instead of the target address, and why the range of an immediate is limited."
+}
