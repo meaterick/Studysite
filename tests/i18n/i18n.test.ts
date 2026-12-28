@@ -67,6 +67,7 @@ test("값이 들어간 문구와 이은 문구를 번역한다", () => {
   assert.equal(tr("모듈 {0}개", 3), "3 modules");
   assert.equal(tr("나무 6 · 돌 3"), "Wood 6 · Stone 3");
   assert.equal(tr("논리회로 6%"), "Logic circuits 6%");
+  assert.equal(tr("2. 돌 3"), "2. Stone 3");
   assert.equal(tr("없는 문구"), "없는 문구");
 });
 
