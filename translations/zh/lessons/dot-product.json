@@ -36,7 +36,7 @@
  "8a4vbruf9p": "长度是 `np.sqrt((a ** 2).sum())`。距离是差向量 `d = a - b` 的长度 `np.sqrt((d ** 2).sum())`。",
  "7059xj9knb": "不用 NumPy 实现点积和余弦相似度",
  "1ihuu32i1zd": "用纯 Python 列表实现本课中点积、范数、余弦相似度的公式。不使用 NumPy 的 `@` 和 `np.linalg.norm`。",
- "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$，`norm(a)` $= \\sqrt{a \\cdot a}$，`cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`：返回 `{단어: 벡터}` 中与 `query` 余弦相似度最大的词。",
+ "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$，`norm(a)` $= \\sqrt{a \\cdot a}$，`cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`：返回 `{词: 向量}` 中与 `query` 余弦相似度最大的词。",
  "muos3x8eeg": "`sum(x * y for x, y in zip(a, b))` 就是点积。",
  "rc54wxony2": "`norm(a)` 可以写成 `dot(a, a) ** 0.5`。`cosine` 组合前面两个函数。",
  "2ga94r2wjro": "`max(words, key=lambda w: cosine(query, words[w]))` 返回余弦相似度最大的键（词）。",

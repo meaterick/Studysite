@@ -45,7 +45,7 @@
  "1zbpvno53cw": "**示例**：在初始屏幕按下 `남은 일` 按钮，会显示“장보기”和“책 읽기”。这时点击“장보기”，它变为已完成任务，因此从列表中消失，`#left` 变为 `1개 남음`。",
  "27by7xmhri": "先只完成 `render()`。计算要显示的待办和剩余任务数，然后依次绘制列表、剩余任务数、筛选按钮和提示文字。把起始代码中的 `filter: \"all\"` 改为 `\"done\"` 后运行，即使没有事件监听器也能确认 `render()` 是否正确。之后再注册事件监听器。",
  "1fj7l6372v0": "容易出错的地方有三个。第一，剩余任务数要从 `state.todos` 全体中统计，而不是从符合筛选条件的列表中统计。第二，`#empty` 的 `hidden` 每次都要赋 `true` 或 `false`。如果只有显示它的代码，出现过一次的提示就不会再隐藏。第三，`li.dataset.id` 是字符串，必须用 `Number(li.dataset.id)` 转换后才能与待办的 `id` 比较。",
- "saglkxm8e2": "要显示的待办：筛选条件为 `\"active\"` 时是 `state.todos.filter((t) => !t.done)`；为 `\"done\"` 时是 `state.todos.filter((t) => t.done)`；为 `\"all\"` 时是 `state.todos`。如果把这个数组存入 `items`，就用 `document.querySelector(\"#empty\").hidden = items.length > 0;` 隐藏或显示提示。用 `document.querySelectorAll(\"#filters button\")` 找到全部筛选按钮。对每个按钮调用 `button.setAttribute(\"aria-pressed\", button.dataset.filter === state.filter)`。点击待办时，用 `state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))` 创建新数组。这段代码只复制被点击的待办并将其 `done` 取反。新数组用 `setState({ todos: 새 배열 })` 传入。",
+ "saglkxm8e2": "要显示的待办：筛选条件为 `\"active\"` 时是 `state.todos.filter((t) => !t.done)`；为 `\"done\"` 时是 `state.todos.filter((t) => t.done)`；为 `\"all\"` 时是 `state.todos`。如果把这个数组存入 `items`，就用 `document.querySelector(\"#empty\").hidden = items.length > 0;` 隐藏或显示提示。用 `document.querySelectorAll(\"#filters button\")` 找到全部筛选按钮。对每个按钮调用 `button.setAttribute(\"aria-pressed\", button.dataset.filter === state.filter)`。点击待办时，用 `state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))` 创建新数组。这段代码只复制被点击的待办并将其 `done` 取反。新数组用 `setState({ todos: 新数组 })` 传入。",
  "ecit71hdsc": "从状态计算屏幕要用的值",
  "3pt482ltms": "请完成函数 `view(state)`，它从状态中计算出商品列表屏幕要显示的全部值。这个屏幕把商品按每**三个**分开显示，分出的每一组称为“页”。",
  "166x69in47i": "**接收的值**：有四个属性的状态对象。",

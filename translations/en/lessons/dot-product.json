@@ -36,7 +36,7 @@
  "8a4vbruf9p": "The length is `np.sqrt((a ** 2).sum())`. The distance is the length of the difference vector `d = a - b`, `np.sqrt((d ** 2).sum())`.",
  "7059xj9knb": "Dot product and cosine similarity without NumPy",
  "1ihuu32i1zd": "Implement the lesson's formulas for the dot product, norm and cosine similarity with pure Python lists. Do not use NumPy's `@` or `np.linalg.norm`.",
- "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$, `norm(a)` $= \\sqrt{a \\cdot a}$, `cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`: returns the word in `{단어: 벡터}` that has the largest cosine similarity with `query`.",
+ "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$, `norm(a)` $= \\sqrt{a \\cdot a}$, `cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`: returns the word in `{word: vector}` that has the largest cosine similarity with `query`.",
  "muos3x8eeg": "`sum(x * y for x, y in zip(a, b))` is the dot product.",
  "rc54wxony2": "`norm(a)` can be written as `dot(a, a) ** 0.5`. `cosine` combines the two previous functions.",
  "2ga94r2wjro": "`max(words, key=lambda w: cosine(query, words[w]))` returns the key (word) with the largest cosine similarity.",

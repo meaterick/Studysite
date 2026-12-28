@@ -24,7 +24,7 @@
  "lgr5pmojs0": "Resume por tipo las líneas omitidas y explica por qué omitiste los puntajes con problemas en lugar de cambiarlos a 0.",
  "25m5dkay1pt": "Resúmenes por materia y por estudiante",
  "11no1r5vh21": "Completa tres funciones. Redondea las medias a dos decimales (`round(valor, 2)`). Para reunir los puntajes por materia o por estudiante, junta listas en un diccionario, como en `groups.setdefault(clave, []).append(puntaje)`, y crea el resumen con una comprensión de diccionario ([[lesson:collections]], [[lesson:comprehensions-iterators]]).",
- "jnfdxmr9lh": "- `subject_summary(records)`: `{materia: {\"count\": cantidad, \"mean\": media, \"max\": puntaje máximo}}`\n- `student_means(records)`: `{nombre: media}`\n- `top_students(means, n)`: `n` nombres ordenados de mayor a menor media. Si las medias son iguales, por orden de nombre. Usa `(-평균, 이름)` como `key` de `sorted`.",
+ "jnfdxmr9lh": "- `subject_summary(records)`: `{materia: {\"count\": cantidad, \"mean\": media, \"max\": puntaje máximo}}`\n- `student_means(records)`: `{nombre: media}`\n- `top_students(means, n)`: `n` nombres ordenados de mayor a menor media. Si las medias son iguales, por orden de nombre. Usa `(-media, nombre)` como `key` de `sorted`.",
  "ng6gainjhv": "Calcular los resúmenes",
  "23vq7n52i2d": "Resume las medias por materia y los 3 mejores estudiantes, y explica las limitaciones de comparar estudiantes solo por su media (por ejemplo, cuando rindieron distinta cantidad de materias).",
  "2bcn5n2jjbw": "| Materia | Cantidad | Media | Máximo |\n| --- | --- | --- | --- |\n| “수학” |  |  |  |\n| “영어” |  |  |  |\n| “과학” |  |  |  |",

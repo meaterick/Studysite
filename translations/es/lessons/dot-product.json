@@ -36,7 +36,7 @@
  "8a4vbruf9p": "La longitud es `np.sqrt((a ** 2).sum())`. La distancia es la longitud del vector diferencia `d = a - b`, `np.sqrt((d ** 2).sum())`.",
  "7059xj9knb": "Producto punto y similitud coseno sin NumPy",
  "1ihuu32i1zd": "Implementa con listas de Python puro las fórmulas de la lección para el producto punto, la norma y la similitud coseno. No uses `@` de NumPy ni `np.linalg.norm`.",
- "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$, `norm(a)` $= \\sqrt{a \\cdot a}$, `cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`: devuelve la palabra de `{단어: 벡터}` con mayor similitud coseno con `query`.",
+ "ppu07br3gr": "- `dot(a, b)` $= \\sum_i a_i b_i$, `norm(a)` $= \\sqrt{a \\cdot a}$, `cosine(a, b)` $= \\dfrac{a \\cdot b}{\\lVert a \\rVert \\lVert b \\rVert}$\n- `most_similar(query, words)`: devuelve la palabra de `{palabra: vector}` con mayor similitud coseno con `query`.",
  "muos3x8eeg": "`sum(x * y for x, y in zip(a, b))` es el producto punto.",
  "rc54wxony2": "`norm(a)` se puede escribir como `dot(a, a) ** 0.5`. `cosine` combina las dos funciones anteriores.",
  "2ga94r2wjro": "`max(words, key=lambda w: cosine(query, words[w]))` devuelve la clave (palabra) con mayor similitud coseno.",

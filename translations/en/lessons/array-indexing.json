@@ -13,7 +13,7 @@
  "emzau3g799": "### Boolean masking",
  "bypmoe7upx": "Indexing with a bool array (**mask**), the result of a comparison, selects only the elements at the `True` positions into a one-dimensional array. Combine multiple conditions with `&` (and), `|` (or) and `~` (not), and put parentheses around each comparison.",
  "e5bd94ew9v": "Selecting with a mask takes two steps. First `scores >= 70` computes `True`/`False` for each element, and then `scores[passed]` collects only the values at the `True` positions (0, 1, 3 and 5).",
- "gbspd7os8i": "`True` counts as 1 and `False` as 0, so the `sum` of a mask is the number of elements meeting the condition and the `mean` is their proportion. The accuracy of a classification model is `(pred == y).mean()`. The result selected with a mask is a **copy**, not a view. The original array changes only when you assign, as in `x[mask] = 값`.",
+ "gbspd7os8i": "`True` counts as 1 and `False` as 0, so the `sum` of a mask is the number of elements meeting the condition and the `mean` is their proportion. The accuracy of a classification model is `(pred == y).mean()`. The result selected with a mask is a **copy**, not a view. The original array changes only when you assign, as in `x[mask] = value`.",
  "1akn37qtrch": "To select rows, use a mask with one bool value per row. Given a feature matrix `X` and labels `y`, `X[y == 1]` is the matrix containing only the rows of samples whose label is 1.",
  "2cbkr5s7xsu": "### Selecting with integer arrays",
  "26xuimqro3g": "With an integer array holding indices, you can select the elements you want in the order you want (fancy indexing). When you give integer arrays for both axes, elements are selected by pairing the indices in the same position.",

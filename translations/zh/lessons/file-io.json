@@ -20,7 +20,7 @@
  "1hl7sadjmph": "CSV（comma-separated values）是一种文本格式，一行就是一条记录，值之间用逗号分隔。第一行通常写列名（表头）。保存两名学生分数的 CSV 文件内容如下。",
  "rxtnu3xwy1": "name,score,comment\n민수,88,\"복습 필요, 2회차\"\n지현,95,",
  "5ue8lnmbjo": "值中含有逗号时，必须像第二行的备注那样用双引号括起来。因此如果自己用 `split(\",\")` 切分，引号内的逗号处也会被切开，得到错误的结果。标准库 `csv` 会处理引号规则。",
- "1i96oosis8t": "- 写入：用 `csv.DictWriter(f, fieldnames=[...])` 逐行写入字典。`writeheader()` 写表头行，`writerows(리스트)` 写所有行。打开文件时加 `newline=\"\"`（防止在 Windows 上插入空行）。\n- 读取：`csv.DictReader(f)` 逐行给出以表头为键的字典。",
+ "1i96oosis8t": "- 写入：用 `csv.DictWriter(f, fieldnames=[...])` 逐行写入字典。`writeheader()` 写表头行，`writerows(列表)` 写所有行。打开文件时加 `newline=\"\"`（防止在 Windows 上插入空行）。\n- 读取：`csv.DictReader(f)` 逐行给出以表头为键的字典。",
  "s9u50vo9zu": "含逗号的值是用引号括起来保存的。用 `DictReader` 重新读取该文件。",
  "106pmebugbe": "CSV 中没有类型信息。保存时是整数 88 的分数，读入后是字符串 `'88'`。读到的值**全部是字符串**，因此计算前要先转换（[[lesson:variables-types]]）。",
  "10n40jsyjwj": "### JSON：嵌套数据",

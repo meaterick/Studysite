@@ -34,7 +34,7 @@
  "q5j09os5z2": "保留最新行的理由：",
  "p851vk9k5z": "删除价格错误行的理由：",
  "1eknzf2206w": "以训练数据为基准构建模型输入",
- "8nf3wd5xim": "用种子 42 将数据划分为 80% 训练、20% 测试，之后基准只从训练数据中计算（[[lesson:encoding-scaling]]、[[lesson:feature-engineering]]）。\n- `leakage_candidates(df, target, threshold)`：除目标变量外的数值型列中，与目标变量的相关系数绝对值大于 `threshold` 的列（按相关性从大到小排列）。候选并不都是泄漏，因此要对每个候选判断其值在预测时点是否可知，并写在答案中。\n- `fit_cleaner(train)`：返回 `year`、`mileage_km`、`accidents` 在训练数据上的中位数，以及训练数据中的燃料列表和品牌列表（已排序）。\n- `make_features(df, params)`：返回按以下顺序生成各列的表。`mileage_km_missing`、`accidents_missing`（原本缺失则为 1）→ 用中位数填充后的 `year`、`mileage_km`、`accidents` → `age`（2024 − 年份）→ `km_per_year`（里程除以车龄的值，车龄最小取 1）→ 每种燃料一列 `fuel_<값>` → 每个品牌一列 `brand_<값>`（符合则为 1），其中 `<값>` 表示类别值。不要放入与挂牌编号、日期、价格相关的列。",
+ "8nf3wd5xim": "用种子 42 将数据划分为 80% 训练、20% 测试，之后基准只从训练数据中计算（[[lesson:encoding-scaling]]、[[lesson:feature-engineering]]）。\n- `leakage_candidates(df, target, threshold)`：除目标变量外的数值型列中，与目标变量的相关系数绝对值大于 `threshold` 的列（按相关性从大到小排列）。候选并不都是泄漏，因此要对每个候选判断其值在预测时点是否可知，并写在答案中。\n- `fit_cleaner(train)`：返回 `year`、`mileage_km`、`accidents` 在训练数据上的中位数，以及训练数据中的燃料列表和品牌列表（已排序）。\n- `make_features(df, params)`：返回按以下顺序生成各列的表。`mileage_km_missing`、`accidents_missing`（原本缺失则为 1）→ 用中位数填充后的 `year`、`mileage_km`、`accidents` → `age`（2024 − 年份）→ `km_per_year`（里程除以车龄的值，车龄最小取 1）→ 每种燃料一列 `fuel_<值>` → 每个品牌一列 `brand_<值>`（符合则为 1），其中 `<值>` 表示类别值。不要放入与挂牌编号、日期、价格相关的列。",
  "1c4lx3macmp": "划分、基准与特征",
  "21633sb0spv": "对每个被列为泄漏候选的列，判断其值在预测时点是否可知，并写出排除和保留各列的理由。同时说明为什么只用训练数据计算填充值。",
  "2n2a50yzxy": "数据卡片",

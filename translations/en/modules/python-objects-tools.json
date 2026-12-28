@@ -24,7 +24,7 @@
  "lgr5pmojs0": "Summarize the skipped lines by type, and explain why you skipped the problem scores instead of changing them to 0.",
  "25m5dkay1pt": "Summaries by subject and by student",
  "11no1r5vh21": "Complete three functions. Round means to two decimal places (`round(value, 2)`). To collect scores by subject or student, gather lists in a dictionary, as in `groups.setdefault(key, []).append(score)`, and build the summary with a dictionary comprehension ([[lesson:collections]], [[lesson:comprehensions-iterators]]).",
- "jnfdxmr9lh": "- `subject_summary(records)`: `{subject: {\"count\": count, \"mean\": mean, \"max\": highest score}}`\n- `student_means(records)`: `{name: mean}`\n- `top_students(means, n)`: `n` names in descending order of mean. Ties in the mean are ordered by name. Use `(-평균, 이름)` as the `key` of `sorted`.",
+ "jnfdxmr9lh": "- `subject_summary(records)`: `{subject: {\"count\": count, \"mean\": mean, \"max\": highest score}}`\n- `student_means(records)`: `{name: mean}`\n- `top_students(means, n)`: `n` names in descending order of mean. Ties in the mean are ordered by name. Use `(-mean, name)` as the `key` of `sorted`.",
  "ng6gainjhv": "Compute the summaries",
  "23vq7n52i2d": "Summarize the means by subject and the top 3 students, and explain the limitations of comparing students by their mean alone (for example, when they took different numbers of subjects).",
  "2bcn5n2jjbw": "| Subject | Count | Mean | Highest |\n| --- | --- | --- | --- |\n| “수학” |  |  |  |\n| “영어” |  |  |  |\n| “과학” |  |  |  |",

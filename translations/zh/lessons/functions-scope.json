@@ -48,7 +48,7 @@
  "aj1hg0269b": "- **混淆 `print` 和 `return`。**把只做 `print` 的函数结果赋给变量，得到的是 `None`。\n- **把无默认值的形参放在有默认值的形参之后。**`def f(a=1, b):` 是 `SyntaxError`。\n- **在函数内部给全局变量做加法。**在函数中写 `count += 1`，`count` 会成为局部变量，引发 `UnboundLocalError`。应以实参接收值并返回。\n- **漏掉函数名后的括号。**`mean` 是函数对象，`mean(xs)` 才是调用。\n- **只定义函数而不调用。**`def` 代码块只有调用时才执行。",
  "1mz2ds82k43": "损失函数与评估函数",
  "e7lqhpyfa2": "完成两个函数。",
- "27sazrx7ahh": "1. `mse(y_true, y_pred)`：返回两个等长列表的误差平方的平均值。\n2. `evaluate(predict, xs, ys, metric)`：对 `xs` 的每个元素应用预测函数 `predict` 生成预测列表，返回 `metric(ys, 예측)`（第二个实参是预测列表）的值。省略 `metric` 时使用 `mse`。",
+ "27sazrx7ahh": "1. `mse(y_true, y_pred)`：返回两个等长列表的误差平方的平均值。\n2. `evaluate(predict, xs, ys, metric)`：对 `xs` 的每个元素应用预测函数 `predict` 生成预测列表，返回 `metric(ys, 预测值)`（第二个实参是预测列表）的值。省略 `metric` 时使用 `mse`。",
  "1t5feaedwky": "`evaluate` 以函数作为实参，因此即使更换预测方式或指标，也无需修改 `evaluate` 本身。",
  "12zxxj3hnn9": "用 `for y, p in zip(y_true, y_pred): total += (y - p) ** 2` 累加误差平方。",
  "12sfe99z9xo": "像 `for x in xs: preds.append(predict(x))` 这样，直接调用通过形参接收的函数。",

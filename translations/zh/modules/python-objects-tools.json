@@ -24,7 +24,7 @@
  "lgr5pmojs0": "按类型整理跳过的行，并说明为什么跳过有问题的分数而不是改为 0 分。",
  "25m5dkay1pt": "按科目和按学生的汇总",
  "11no1r5vh21": "补全三个函数。平均值四舍五入到小数点后两位（`round(值, 2)`）。按科目、按学生收集分数时，像 `groups.setdefault(键, []).append(分数)` 那样在字典中收集列表，汇总用字典推导式生成（[[lesson:collections]]、[[lesson:comprehensions-iterators]]）。",
- "jnfdxmr9lh": "- `subject_summary(records)`：`{科目: {\"count\": 个数, \"mean\": 平均值, \"max\": 最高分}}`\n- `student_means(records)`：`{姓名: 平均值}`\n- `top_students(means, n)`：按平均分从高到低的 `n` 个姓名。平均分相同时按姓名排序。`sorted` 的 `key` 使用 `(-평균, 이름)`。",
+ "jnfdxmr9lh": "- `subject_summary(records)`：`{科目: {\"count\": 个数, \"mean\": 平均值, \"max\": 最高分}}`\n- `student_means(records)`：`{姓名: 平均值}`\n- `top_students(means, n)`：按平均分从高到低的 `n` 个姓名。平均分相同时按姓名排序。`sorted` 的 `key` 使用 `(-平均分, 姓名)`。",
  "ng6gainjhv": "计算汇总",
  "23vq7n52i2d": "整理各科目的平均分和前 3 名，并说明只用每名学生的平均分比较学生的局限（例如考试科目数不同的情况）。",
  "2bcn5n2jjbw": "| 科目 | 个数 | 平均分 | 最高分 |\n| --- | --- | --- | --- |\n| “수학” |  |  |  |\n| “영어” |  |  |  |\n| “과학” |  |  |  |",
