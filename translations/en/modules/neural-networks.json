@@ -37,6 +37,7 @@
  "10t6g57dygy": "Solve your own computational graph by hand",
  "16mty6zoicj": "Design your own computational graph with 4 to 6 nodes. It must use at least two of multiplication, addition and power. In the answer box, organize the forward values and the backpropagation gradients of all nodes in a table, then reproduce the same computation with `Value` in the code cell and confirm that it matches the values you obtained by hand.",
  "10efykdk75h": "Present the expression of the computational graph, the forward value of each node and the backpropagation gradients in a table.",
+ "1ytnb6wcexl": "Expression:",
  "qd558k4qfs": "| Node | Definition | Forward value | ∂L/∂(node) |\n| --- | --- | --- | --- |\n|  |  |  |  |",
  "2faamrcdvqy": "Reproduce with Value",
  "94gb1uerjw": "Supplementary: compare with a vectorized NumPy implementation",

@@ -12,8 +12,9 @@ export type MapText = (text: string, kind: SegmentKind) => string;
 
 export const hasHangul = (text: string) => /[가-힣]/.test(text);
 
-/** 원문이 바뀌면 달라지는 짧은 키(cyrb53). 번역은 이 키로 찾으므로, 고친 원문에 예전 번역이 붙지 않는다. */
-export function textKey(text: string): string {
+/** 원문이 바뀌면 달라지는 짧은 키(cyrb53). 끝의 빈칸은 세지 않는다. 번역은 이 키로 찾으므로, 고친 원문에 예전 번역이 붙지 않는다. */
+export function textKey(source: string): string {
+  const text = source.trimEnd();
   let a = 0xdeadbeef;
   let b = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {

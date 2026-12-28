@@ -37,6 +37,7 @@
  "10t6g57dygy": "Resolver a mano tu propio grafo computacional",
  "16mty6zoicj": "Diseña tu propio grafo computacional de 4 a 6 nodos. Debe usar al menos dos de estas operaciones: multiplicación, suma y potencia. En el cuadro de respuesta, organiza en una tabla los valores de la propagación hacia adelante y los gradientes de retropropagación de todos los nodos; luego reproduce el mismo cálculo con `Value` en la celda de código y confirma que coincide con los valores obtenidos a mano.",
  "10efykdk75h": "Presenta en una tabla la expresión del grafo computacional, el valor hacia adelante de cada nodo y los gradientes de retropropagación.",
+ "1ytnb6wcexl": "Expresión:",
  "qd558k4qfs": "| Nodo | Definición | Valor hacia adelante | ∂L/∂(nodo) |\n| --- | --- | --- | --- |\n|  |  |  |  |",
  "2faamrcdvqy": "Reproducir con Value",
  "94gb1uerjw": "Complementario: comparar con una implementación vectorizada en NumPy",
