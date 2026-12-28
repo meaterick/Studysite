@@ -82,6 +82,7 @@
  "z2hybbn4u1": "El valor se guarda dos veces.",
  "2bzlf5ajcgu": "Termina normalmente sin error.",
  "1imwubxa634": "El valor guardado cambia a `undefined`.",
+ "g4398s1gn9": "`set` debe devolver `true` o `false` según la asignación tenga éxito. Sin `return` devuelve `undefined`, y `undefined` se considera falso. Así, aunque el valor se escribió en el original, en modo estricto se considera un fallo y se produce un `TypeError`. El valor ya guardado no se vuelve a guardar ni cambia a `undefined`. Se resuelve devolviendo el resultado con `return Reflect.set(…)`.",
  "181641u5699": "`state` es un Proxy que envuelve `{ user: { name: \"하나\" } }`. `handler` solo tiene `set(target, key, value) { render(); return Reflect.set(target, key, value); }`. `render()` lee `state` y muestra el nombre en pantalla. ① Al ejecutar `state.user.name = \"두리\"` no se ejecuta `render`. ② Al ejecutar `state.user = { name: \"두리\" }` la pantalla muestra el nombre anterior. Escribe la causa de cada problema y cómo corregirlo.",
  "lqzc4dk756": "① `state.user.name = \"두리\"` lee `state.user` y asigna a `name` del objeto interior devuelto. Ese objeto no está envuelto en un Proxy, así que `set` no se ejecuta. Añade `get` a `handler` para que, si el valor leído es un objeto, devuelva un Proxy que lo envuelva con el mismo `handler`.",
  "ibls563m18": "② En `set` se llama a `render()` **antes** de escribir el valor. En ese momento `state` aún tiene el valor anterior, así que se muestra el nombre anterior. Cambia el orden para escribir primero el valor y después llamar a `render()`.",

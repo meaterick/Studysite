@@ -1,0 +1,17 @@
+{
+ "9gqnf96blq": "Estructuras y memoria dinámica",
+ "1jar5aqkks4": "Crea un tipo de dato que agrupe valores relacionados, como un nombre y una puntuación. Aprende a solicitar, mientras el programa se ejecuta, memoria del tamaño que necesitas, a usarla y a devolverla cuando termines.",
+ "jgg8ga1iq5": "Un programa guarda una lista sin saber cuántas líneas se van a ingresar. Si le das 100 elementos al arreglo, no puede guardar la línea 101. Si le das 1,000,000, en cada ejecución la mayor parte del espacio queda sin usar y se desperdicia memoria.",
+ "1calh1e5qvt": "Si el programa solicita mientras se ejecuta la memoria que necesita y la amplía cuando le falta, se evitan los dos problemas. A cambio, tu código debe controlar **cuánta memoria solicitó y cuándo la devuelve**. En este módulo aprenderás las reglas para solicitar y devolver memoria, y cómo encontrar los errores que aparecen cuando no se cumplen.",
+ "woap3zctyq": "Agrupar valores relacionados en una estructura, guardar estructuras en arreglos y pasarlas a funciones.",
+ "28ewspeqj6q": "Asignar con malloc memoria del tamaño necesario y liberarla con free una sola vez al terminar.",
+ "1l7rfqqmjm6": "Construir un arreglo que crece y que lleva la cuenta de los elementos guardados (longitud) y de los que puede guardar (capacidad).",
+ "2wzcux252c": "Construir una lista enlazada en la que cada valor se guarda junto con la dirección del siguiente, y agregar, recorrer y eliminar valores.",
+ "1eeye7vedtz": "Leer mensajes de error para identificar el tipo y la causa de los errores de memoria.",
+ "23aakb5zww": "Puedes construir arreglos que crecen y listas enlazadas sin fugas de memoria, y encontrar en un mensaje de error de memoria la línea que lo causa.",
+ "hmohh6egel": "Escribe cómo se lee un miembro de una variable de estructura y cómo se lee a través de un puntero a una estructura.",
+ "gud1w4djk4": "Escribe en orden los cuatro pasos que van desde la sentencia que asigna con malloc memoria para n valores int hasta la sentencia que la libera.",
+ "2ernk6b45t9": "Compara cuántas veces se copian los elementos existentes cuando la capacidad de un arreglo crece de 1 en 1 y cuando se duplica.",
+ "1bu6kn4c426": "Escribe el orden de los pasos para eliminar un nodo intermedio de una lista enlazada y explica qué error ocurre si se cambia ese orden.",
+ "1y0tay9vrf2": "Escribe el nombre de cinco errores de memoria y una forma de prevenir cada uno."
+}

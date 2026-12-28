@@ -1,0 +1,16 @@
+{
+ "1u6elwbitwj": "Arrays and strings",
+ "1fsa6cd1eeh": "This module covers arrays, which store several values of the same type under one name, and strings, which store characters in an array. You will learn to read, compare and concatenate strings, and to handle them without going past the storage you set aside.",
+ "1dumklao1xs": "You typed a new name into an address book program, and someone else's phone number changed. The program set aside 10 bytes for a name, a longer name was entered, and the phone number stored in the memory right after it was overwritten with the end of the name. C does not automatically check whether what you are storing is longer than the space for it. In this module you learn to read and store values only within the space you set aside, and to detect when the space is too small or the input is wrong.",
+ "renmjmdd4a": "Visit every element of an array in order, staying within its bounds, and compute a sum, a maximum and a count.",
+ "27obyi3814y": "Calculate the number of bytes needed to store a string, and examine its characters one by one until you reach the null character.",
+ "1vosj3olauy": "Compare strings with strcmp, build strings with snprintf, and check whether the end was cut off.",
+ "2bzzpbkgbbg": "Read one line with fgets and detect invalid input while converting it to an integer with strtol.",
+ "166k91397m4": "Examine the neighbors of an element in a two-dimensional array without going outside the array.",
+ "fm7ayxbmmg": "You built a program that reads lines in the form ‘name count’ until the input ends, prints the line number of each badly formatted line, and adds up only the counts on valid lines.",
+ "27352yhksaj": "State the range of valid indexes for an array with n elements, and explain how C behaves when you use an index outside that range.",
+ "1w9jop401yl": "State how many bytes are needed to store \"banana\" and why, and explain the difference between strlen and sizeof.",
+ "7scuu4jib5": "Explain what it means when strcmp returns 0, and why a condition that checks whether two strings are equal uses == 0.",
+ "1nz7y9ksjez": "Explain how to use the return value of snprintf to check whether the end of a string was cut off.",
+ "13vhq99e739": "Write the two conditions needed to check with strtol that an entire string was converted to an integer."
+}

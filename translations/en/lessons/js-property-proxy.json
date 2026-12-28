@@ -82,6 +82,7 @@
  "z2hybbn4u1": "The value is stored twice.",
  "2bzlf5ajcgu": "It finishes normally without an error.",
  "1imwubxa634": "The stored value changes to `undefined`.",
+ "g4398s1gn9": "`set` must return `true` or `false` to indicate whether the assignment succeeded. Without `return`, `undefined` is returned, and `undefined` counts as false. So even though the value was written to the original, strict mode treats it as a failure and throws a `TypeError`. The stored value is not stored again or changed to `undefined`. Returning the result with `return Reflect.set(…)` fixes it.",
  "181641u5699": "`state` is a Proxy wrapping `{ user: { name: \"하나\" } }`. `handler` has only `set(target, key, value) { render(); return Reflect.set(target, key, value); }`. `render()` reads `state` and shows the name on screen. ① Running `state.user.name = \"두리\"` does not run `render`. ② Running `state.user = { name: \"두리\" }` shows the old name on screen. Explain the cause of each problem and how to fix it.",
  "lqzc4dk756": "① `state.user.name = \"두리\"` reads `state.user` and then assigns to the `name` of the returned inner object. The inner object is not wrapped in a Proxy, so `set` does not run. Add `get` to `handler` so that if the value read is an object, it returns a Proxy wrapping it with the same `handler`.",
  "ibls563m18": "② `set` calls `render()` **before** writing the value. At that point `state` still has the old value, so the old name is shown. Change the order so that the value is written first and then `render()` is called.",
