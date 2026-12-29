@@ -30,7 +30,7 @@
  "120f11zoktn": "### Comparing sorted and unsorted arrays",
  "565wyyedh2": "The following program counts the values in an array that are 50 or more. `m.branches` is a list that stores, in order, `(branch address, whether taken)` for every branch executed. Gather the outcomes by address and find the number of mispredictions with a 2-bit predictor.",
  "21jeiynkwca": "The two runs count the same number of values and execute the same number of instructions. However, the prediction of `blt` is wrong 506 times out of 1,000 on the random array and only 4 times on the sorted array. This is because sorting gathers the taken branches at the front and the not-taken ones at the back.",
- "2g67xjr3sar": "If 15 clocks are lost on every misprediction, the random array needs $509 \\times 15 = 7635$ more clocks. That is more than the number of instructions executed.",
+ "1ijueiboa73": "If 15 clocks are lost on every misprediction, the two branches are mispredicted $506 + 3 = 509$ times in total for the random array, so it needs $509 \\times 15 = 7635$ more clocks. That is more than the number of instructions executed.",
  "1km2mriu8t3": "Replacing a branch with computation",
  "1p28t6egt7v": "The result of a comparison with `slt` is 0 or 1. Adding this value to the count removes the `blt`, and the execution time is no longer affected by the order of the data. Compilers sometimes make this transformation automatically.",
  "76cn9x2mo6": "Comparing prediction accuracy by branch pattern",

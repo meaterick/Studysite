@@ -3598,7 +3598,7 @@
  "사실이 '예'인 사람": "Truth is “yes”",
  "사실이 '아니오'인 사람": "Truth is “no”",
  "1,000명 중 400명 '예' → π̂ = 2(0.4 − 0.25) = 0.3": "400 of 1,000 say “yes” → π̂ = 2(0.4 − 0.25) = 0.3",
- "대가: 오차가 직접 물을 때(±0.022)의 두 배 이상(±0.058)": "Cost: error (±0.058) is more than double that of asking directly (±0.022)",
+ "대가: 오차가 직접 물을 때(±0.025)의 두 배 이상(±0.059)": "Cost: error (±0.059) is more than double that of asking directly (±0.025)",
  "라플라스 메커니즘: ε이 작을수록 잡음이 커진다": "Laplace mechanism: the smaller ε is, the larger the noise",
  "참 개수 12에 척도 1/ε인 라플라스 잡음을 더해 공개할 때 나올 수 있는 값의 분포다(두 그래프의 세로 눈금은 다르다). 개수 질의는 한 사람이 들어가거나 빠져도 답이 최대 1만 바뀌므로(민감도 1), 이렇게 공개하면 ε-차등 프라이버시가 된다. ε = 1이면 잡음이 ±1~2 정도라 본문 코드의 공개값(점)도 12.1~14.4에 모였지만, ε = 0.1이면 잡음의 평균 크기가 10이라 공개값이 −1.9부터 39.7까지 흩어졌다. 같은 잡음이라도 큰 집단의 개수에서는 상대 오차가 작고, 작은 집단의 개수에서는 상대 오차가 크다.": "This is the distribution of values that can be released when Laplace noise of scale 1/ε is added to a true count of 12 (the two graphs have different vertical scales). A counting query changes by at most 1 when one person is added or removed (sensitivity 1), so releasing it this way gives ε-differential privacy. With ε = 1 the noise is about ±1–2, and the released values from the lesson code (dots) also cluster between 12.1 and 14.4. With ε = 0.1 the average size of the noise is 10, so the released values spread from −1.9 to 39.7. The same noise gives a small relative error for the count of a large group and a large one for a small group.",
  "잡음 척도 1/ε = {0}": "Noise scale 1/ε = {0}",

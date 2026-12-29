@@ -18,7 +18,7 @@
  "1fgwkqapgta": "把活动时间降到 0.5% 并利用 Stop 模式后，同一块 1000 mAh 电池的寿命从 2.1 天增加到约 379 天，接近 180 倍。",
  "4ew74fn9hx": "### 固件调试基础：SWD/JTAG、逻辑分析仪、HardFault",
  "5gxg42a8ml": "嵌入式电路板没有屏幕和键盘，代码停止时不会直接显示错误消息。实际工作中组合使用三种工具来追查原因。",
- "e67kzim9uh": "- **SWD / JTAG 调试器**：仅用 2 根线（`SWDIO`、`SWCLK`）就能让正在运行的 MCU 暂停（Breakpoint），实时查看 CPU 寄存器、MMIO 寄存器、调用栈和 SRAM 变量。\n- **逻辑分析仪 / 示波器**：捕获 UART、SPI、I2C、PWM 引脚的实际数字和模拟波形，直观验证波特率误差、SPI 模式不匹配、I2C NACK、上拉上升时间不良。\n- **HardFault 异常追踪**：发生空指针解引用、非对齐内存访问、栈溢出时，ARM Cortex-M 会进入 `HardFault_Handler`。此时通过 SWD 读取 **`CFSR`（Configurable Fault Status Register）**和自动保存在栈中的 **`PC`（出错指令地址）**，就能准确找到是在哪一行崩溃的。",
+ "97rk56t5n9": "- **SWD / JTAG 调试器**：SWD 使用 2 根信号线（`SWDIO`、`SWCLK`），JTAG 基本使用 4 根信号线（`TCK`、`TMS`、`TDI`、`TDO`）。两种方式都能让正在运行的 MCU 暂停（Breakpoint），实时查看 CPU 寄存器、MMIO 寄存器、调用栈和 SRAM 变量。\n- **逻辑分析仪 / 示波器**：捕获 UART、SPI、I2C、PWM 引脚的实际数字和模拟波形，直观验证波特率误差、SPI 模式不匹配、I2C NACK、上拉上升时间不良。\n- **HardFault 异常追踪**：发生空指针解引用、非对齐内存访问、栈溢出时，ARM Cortex-M 会进入 `HardFault_Handler`。此时通过 SWD 读取 **`CFSR`（Configurable Fault Status Register）**和自动保存在栈中的 **`PC`（出错指令地址）**，就能准确找到是在哪一行崩溃的。",
  "g16ncpypxt": "进阶课程 [[lesson:response-time-analysis-edf]] 讲解用数学方法完整验证硬实时系统的响应时间分析（RTA）和 EDF 调度。",
  "1esb0oep7br": "看门狗签到监视与睡眠电池寿命计算",
  "1p6phktvurd": "完成两个保障无人值守嵌入式设备可靠性的函数。",

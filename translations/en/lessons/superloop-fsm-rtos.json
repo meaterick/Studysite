@@ -14,7 +14,7 @@
  "25i5jyiuiv0": "When you write a control task with a 10 ms period in FreeRTOS, the two delay functions behave differently.",
  "1aenxrap8ye": "Common mistake: using a `for` loop for busy waiting (busy-wait) inside an RTOS task",
  "2f8ekyup6i1": "If a task passes time with an empty loop instead of entering the Blocked state with `vTaskDelayUntil`, it keeps occupying the CPU. As a result, the task stays in the Running or Ready state and causes starvation of lower-priority tasks.",
- "10bwk69c5wq": "The code below simulates a non-blocking FSM that changes state on 1 ms ticks without any `delay`.",
+ "z14kp43f76": "The code below simulates a non-blocking FSM that runs once every 10 ms, without any `delay`, and changes state.",
  "2fgryng99p5": "Because the function returns immediately at every 10 ms step, communication reception or button checks in the same loop also run without being blocked. The next lesson, [[lesson:realtime-scheduling-sync]], quantitatively analyzes the preemptive scheduling with which an RTOS meets the deadlines of several tasks, and the priority inversion problem.",
  "5z9g3gzqxp": "Non-blocking wraparound-safe periodic runner and debounce FSM",
  "lhasb48ccd": "Write two functions that work without `delay()` in a bare-metal superloop.",

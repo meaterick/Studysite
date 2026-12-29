@@ -52,7 +52,7 @@
  "2b1jxwkrkgs": "**示例**",
  "xv14129o49": "先全部检查，最后再保存。依次确认是否有 `=`、名称是否非空、名称能否放进数组、值是否为大于等于 0 的整数。只要有一项不符合，就立即返回 `false`。起始代码中的 `strchr` 返回 `=` 的地址，没有时返回 `NULL`。",
  "1q7eq01oc1c": "`equal` 是 `=` 的地址，因此名称长度是 `equal - line`。空字符也要保存，所以长度必须小于 `size`。值从 `equal + 1` 起用 `strtol` 转换，并检查是否没有读到数字、后面是否还有字符。如果先保存名称，当值无效时 `name` 已经被改掉了。",
- "rerdb1byyu": "长度用 `size_t length = equal - line;` 求得。值的求法是先声明 `char *end;`，再执行 `long number = strtol(equal + 1, &end, 10);`。如果 `end == equal + 1`，说明没有读到数字；如果 `*end != '\\0'`，说明后面还剩其他字符。通过所有检查后，用 `snprintf(name, size, \"%.*s\", (int)length, line);` 保存名称。`%.*s` 是只使用字符串开头 `length` 个字符的格式。最后执行 `*value = number;` 并返回 `true`。",
+ "d2sme7qfee": "长度用 `size_t length = equal - line;` 求得。值的求法是先声明 `char *end;`，再执行 `long number = strtol(equal + 1, &end, 10);`。如果 `end == equal + 1`，说明没有读到数字；如果 `*end != '\\0'`，说明后面还剩其他字符；如果 `number < 0`，说明是负数。通过所有检查后，用 `snprintf(name, size, \"%.*s\", (int)length, line);` 保存名称。`%.*s` 是只使用字符串开头 `length` 个字符的格式。最后执行 `*value = number;` 并返回 `true`。",
  "1hzdivbzznh": "当 `n` 为偶数时，`half` 把它的一半保存到 `*out` 并返回 `true`。为奇数时不保存，返回 `false`。请原样输入程序输出的内容，包括换行。",
  "rr2kjlef2h": "调用 `half(value, &value)` 时，`value` 的值被复制到 `n`，`out` 中保存 `value` 的地址。40 是偶数，所以把 20 保存到 `value` 并返回 `true`。`while` 的条件为真，因此输出 20 并再次调用。同样地输出 10 和 5。",
  "1wh4y6vjvxz": "5 是奇数，因此返回 `false`，循环结束。这时不向 `*out` 保存，所以 `value` 保持 5，最后一行是 `끝 5`。",

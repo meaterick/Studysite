@@ -58,7 +58,7 @@ for (;;) {
 태스크가 \`vTaskDelayUntil\`로 Blocked 상태에 들어가지 않고 빈 반복문으로 시간을 끌면 CPU를 계속 점유한다. 그 결과 해당 태스크는 Running·Ready 상태에 머물며 낮은 우선순위 태스크의 기아(starvation)를 일으킨다.
 :::
 
-아래 코드는 비블로킹 FSM이 \`delay\` 없이 1 ms 틱마다 상태를 전환하는 동작을 시뮬레이션한다.
+아래 코드는 비블로킹 FSM을 \`delay\` 없이 10 ms마다 한 번씩 실행해 상태를 바꾸는 동작을 시뮬레이션한다.
 
 \`\`\`python
 # 히터 제어 비블로킹 FSM: IDLE -> HEATING -> HOLD -> IDLE

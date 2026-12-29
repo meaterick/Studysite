@@ -30,7 +30,7 @@
 | 3 | [C 언어 첫걸음: 컴파일, 자료형과 배열](#lesson-c-language-basics) | 핵심 | 55분 | — |
 | 4 | [임베디드 C 기초: 포인터, 구조체와 레지스터 매크로](#lesson-embedded-c-pointers-structs) | 핵심 | 40분 | — |
 | 5 | [하드웨어 레지스터(MMIO)와 volatile](#lesson-mmio-registers-volatile) | 핵심 | 30분 | — |
-| 6 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 25분 | — |
+| 6 | [고정소수점 연산과 FPU 없는 계산](#lesson-fixed-point-arithmetic) | 보충 | 30분 | — |
 
 ## 핵심 레슨
 
@@ -181,7 +181,7 @@
 
 ### 6. 고정소수점 연산과 FPU 없는 계산
 
-보충 · 25분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
+보충 · 30분 · [본문 원본](../../src/content/modules/embedded-architecture/fixed-point-arithmetic.ts) · [실습 원본](../../src/content/modules/embedded-architecture/labs/fixed-point-arithmetic.ts)
 
 **학습 목표:** Q 형식 고정소수점 수의 해상도와 범위를 계산하고, 정수 연산과 비트 시프트만으로 덧셈·곱셈·포화 연산을 구현한다.
 

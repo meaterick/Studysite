@@ -217,7 +217,7 @@ JavaScript는 모든 웹 브라우저가 실행할 수 있는 프로그래밍 �
 | [CA-1 컴퓨터의 구성과 성능](CA-1-computer-organization-performance.md) | 4 | 1 | 0 | 165분 | — |
 | [CA-2 명령어 집합 구조와 RISC-V](CA-2-instruction-set-architecture.md) | 5 | 1 | 0 | 200분 | — |
 | [CA-3 컴퓨터의 산술 연산](CA-3-computer-arithmetic.md) | 4 | 0 | 1 | 165분 | — |
-| [CA-4 프로세서의 구조와 파이프라인](CA-4-processor-datapath-pipeline.md) | 5 | 0 | 1 | 200분 | — |
+| [CA-4 프로세서의 구조와 파이프라인](CA-4-processor-datapath-pipeline.md) | 5 | 0 | 1 | 205분 | — |
 | [CA-5 메모리 계층과 캐시](CA-5-memory-hierarchy-cache.md) | 4 | 1 | 0 | 170분 | — |
 | [CA-6 입출력과 병렬 처리](CA-6-io-parallel-architecture.md) | 4 | 1 | 0 | 190분 | 실행 시간을 계산하는 RISC-V 시뮬레이터 |
 
