@@ -376,17 +376,19 @@ export type PoiKind =
 /** "지어요"·"지었어요"·"짓는" 대신 쓰는 말(나무는 "심어요", 모닥불은 "피워요") */
 export interface BuildWords {
   verb: string;
+  /** 뒤에 "볼게요"·"보려면"을 붙이는 꼴 */
+  stem: string;
   done: string;
   doing: string;
 }
 
-const BUILD: BuildWords = { verb: "지어요", done: "지었어요", doing: "짓는" };
-const PLANT: BuildWords = { verb: "심어요", done: "심었어요", doing: "심는" };
-const PUT: BuildWords = { verb: "놓아요", done: "놓았어요", doing: "놓는" };
-const RAISE: BuildWords = { verb: "세워요", done: "세웠어요", doing: "세우는" };
-const MAKE: BuildWords = { verb: "만들어요", done: "만들었어요", doing: "만드는" };
-const STACK: BuildWords = { verb: "쌓아요", done: "쌓았어요", doing: "쌓는" };
-const DIG: BuildWords = { verb: "파요", done: "팠어요", doing: "파는" };
+const BUILD: BuildWords = { verb: "지어요", stem: "지어", done: "지었어요", doing: "짓는" };
+const PLANT: BuildWords = { verb: "심어요", stem: "심어", done: "심었어요", doing: "심는" };
+const PUT: BuildWords = { verb: "놓아요", stem: "놓아", done: "놓았어요", doing: "놓는" };
+const RAISE: BuildWords = { verb: "세워요", stem: "세워", done: "세웠어요", doing: "세우는" };
+const MAKE: BuildWords = { verb: "만들어요", stem: "만들어", done: "만들었어요", doing: "만드는" };
+const STACK: BuildWords = { verb: "쌓아요", stem: "쌓아", done: "쌓았어요", doing: "쌓는" };
+const DIG: BuildWords = { verb: "파요", stem: "파", done: "팠어요", doing: "파는" };
 
 export interface TownItemDef {
   /** DB에 적는 이름(바꾸지 않는다) */
@@ -422,7 +424,7 @@ const LAYER_Z: Record<TownLayer, number> = { far: 2, tree: 44, back: 58, front: 
 /** 짓기 목록(묶음 안에서는 이 차례로 보인다) */
 const DEFS: Def[] = [
   // 집
-  { kind: "tent", name: "천막", r: [9, 0, 3], era: 1, group: "home", layer: "back", residents: 1, words: { verb: "쳐요", done: "쳤어요", doing: "치는" } },
+  { kind: "tent", name: "천막", r: [9, 0, 3], era: 1, group: "home", layer: "back", residents: 1, words: { verb: "쳐요", stem: "쳐", done: "쳤어요", doing: "치는" } },
   { kind: "hut-a", name: "초가 오두막", r: [21, 3, 6], era: 3, group: "home", layer: "back", residents: 1 },
   { kind: "hut-b", name: "둥근 초가집", r: [21, 3, 6], era: 3, group: "home", layer: "back", residents: 1 },
   { kind: "cottage-a", name: "분홍 지붕 집", r: [27, 12, 9], era: 4, group: "home", layer: "back", residents: 2 },
@@ -432,9 +434,9 @@ const DEFS: Def[] = [
   { kind: "inn", name: "달빛 여관", r: [54, 36, 30], era: 5, group: "home", layer: "back", residents: 2, poi: "inn" },
   { kind: "castle", name: "별빛 성", r: [90, 240, 30], era: 6, group: "home", layer: "far", residents: 2, unique: true },
   // 마을 건물
-  { kind: "campfire", name: "모닥불", r: [6, 0, 0], era: 1, group: "village", layer: "front", z: 72, poi: "fire", anim: 3, words: { verb: "피워요", done: "피웠어요", doing: "피우는" } },
+  { kind: "campfire", name: "모닥불", r: [6, 0, 0], era: 1, group: "village", layer: "front", z: 72, poi: "fire", anim: 3, words: { verb: "피워요", stem: "피워", done: "피웠어요", doing: "피우는" } },
   { kind: "woodpile", name: "장작더미", r: [12, 0, 0], era: 2, group: "village", layer: "back", poi: "chop", words: STACK },
-  { kind: "beanfield", name: "콩밭", r: [3, 0, 15], era: 2, group: "village", layer: "back", poi: "farm", words: { verb: "일궈요", done: "일궜어요", doing: "일구는" } },
+  { kind: "beanfield", name: "콩밭", r: [3, 0, 15], era: 2, group: "village", layer: "back", poi: "farm", words: { verb: "일궈요", stem: "일궈", done: "일궜어요", doing: "일구는" } },
   { kind: "well", name: "우물", r: [6, 18, 0], era: 3, group: "village", layer: "back", poi: "well", words: DIG },
   { kind: "noticeboard", name: "마을 게시판", r: [15, 3, 0], era: 3, group: "village", layer: "back", poi: "board", words: RAISE },
   { kind: "bakery", name: "콩빵집", r: [27, 21, 24], era: 4, group: "village", layer: "back", poi: "bakery" },
@@ -468,7 +470,7 @@ const DEFS: Def[] = [
   { kind: "deco-swing", name: "그네", r: [15, 0, 0], era: 4, group: "deco", layer: "front", z: 64, anim: 2, words: MAKE },
   { kind: "deco-pond", name: "작은 연못", r: [0, 18, 6], era: 5, group: "deco", layer: "front", z: 90, poi: "fish", words: DIG },
   { kind: "deco-telescope", name: "망원경", r: [12, 18, 0], era: 6, group: "deco", layer: "front", z: 66, poi: "stargaze", words: PUT },
-  { kind: "deco-balloon", name: "열기구", r: [45, 0, 45], era: 8, group: "deco", layer: "sky", words: { verb: "띄워요", done: "띄웠어요", doing: "띄우는" } },
+  { kind: "deco-balloon", name: "열기구", r: [45, 0, 45], era: 8, group: "deco", layer: "sky", words: { verb: "띄워요", stem: "띄워", done: "띄웠어요", doing: "띄우는" } },
   // 자연
   { kind: "tree-round", name: "참나무", r: [0, 0, 6], era: 1, group: "nature", layer: "tree", words: PLANT },
   { kind: "tree-pine", name: "소나무", r: [0, 0, 6], era: 1, group: "nature", layer: "tree", words: PLANT },

@@ -1,0 +1,17 @@
+{
+ "fcoupmkw4e": "Getting started with C",
+ "gqq9pxhr3m": "Starting with how to write and run C code and fix errors, you will finish small programs that calculate with input values and print the results.",
+ "1zvlfh4ba0f": "A program that converts Fahrenheit to Celsius prints 0 degrees no matter what value you enter. A program that counts views prints a negative number as soon as the count passes about 2.1 billion. A program that expects a number repeats the same action endlessly when you enter `abc`.",
+ "11ib4v15ygr": "All three problems come from the rules C follows to store values, calculate with them and read input. In this module you check those rules one at a time with small programs, then find and fix the cause of each of the three problems.",
+ "2bbe5aheh6k": "Identify which of the four stages that C code goes through before it runs (preprocessing, compiling, linking, running) produced an error, and fix the code by reading the line number and description in the error message.",
+ "utarrxzqlf": "Choose the data type (the rule that sets the kind and range of a value) and the format specifier (the mark that sets the output format in `printf`) that fit the value you store. Predict the result of dividing integers and of type conversion (changing the data type of a value).",
+ "23fuwu4e3tc": "Write given rules as conditionals (statements that decide which code runs based on a condition) and loops (statements that run the same code several times), and check that the results are correct at the values where the range changes.",
+ "58zi5g5e0d": "Split the work of a program into functions (named code that runs when you call it), and explain when variables (memory spaces that store values) are created and destroyed.",
+ "9q4tscikp5": "Use the return value of `scanf` (a function that reads input and stores it in variables) to check that the input was read correctly, and read values until the input ends.",
+ "26mxqs55a7l": "You wrote a program that reads scores until the input ends and prints their count, average and maximum. The program does not loop endlessly or terminate abnormally even when you enter a value that is not a number. It passed every grading item of the exercise.",
+ "fjtt1o4ts": "Write, in order, the four stages that C source code goes through before it runs, and give one example of a problem found at each stage.",
+ "28qpefazars": "Write the format specifier used to print a value of each of `int`, `long long`, `double` and `char` with `printf`. Explain what problem occurs when the data type of the value and the format specifier do not match.",
+ "4wanf76mfm": "Write the results of `5 / 9`, `5 / 9.0`, `-7 / 2` and `-7 % 2`, and explain in one sentence each why you get that value.",
+ "ygjnc4soul": "Compare when a local variable, a global variable and a `static` local variable are each created and destroyed.",
+ "ijvao1glzv": "`while (scanf(\"%d\", &x) == 1)` is a loop that reads integers one at a time. Describe the two cases in which this loop ends."
+}

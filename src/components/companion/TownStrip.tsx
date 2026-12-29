@@ -12,6 +12,7 @@ import {
   type Ref,
 } from "react";
 import { PixelHeart } from "./PixelIcons";
+import { trHere } from "@/i18n/client";
 import { josa, type Resource } from "@/lib/companion/rules";
 import { SEASONS } from "@/lib/companion/world";
 import {
@@ -607,7 +608,9 @@ export default function TownStrip({
       if (beanEl && world.contains(beanEl)) {
         const b = s.beans.get(Number(beanEl.dataset.bean));
         if (!b || b.hidden) return null;
-        const label = b.v.hero && b.act === "nap" ? `${b.v.name} · 쿨쿨` : b.v.name;
+        // 콩이의 이름은 학습자가 지은 것이므로 번역하지 않는다.
+        const name = b.v.hero ? b.v.name : trHere(b.v.name);
+        const label = b.v.hero && b.act === "nap" ? trHere("{0} · 쿨쿨", name) : name;
         return {
           key: `bean:${b.v.id}`,
           kind: "bean",
@@ -710,7 +713,8 @@ export default function TownStrip({
           hit.top = b.y + 12;
         }
       } else if (hit.kind === "train") hit.cx = s.train.x + TOWN_SPRITES.train.w / 2;
-      if (el.textContent !== hit.thing.label) el.textContent = hit.thing.label;
+      const label = hit.kind === "bean" ? hit.thing.label : trHere(hit.thing.label);
+      if (el.textContent !== label) el.textContent = label;
       const w = el.offsetWidth / S;
       const h = el.offsetHeight / S;
       const view = viewRange();

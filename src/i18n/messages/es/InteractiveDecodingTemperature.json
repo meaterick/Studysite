@@ -1,0 +1,14 @@
+{
+ "사과": "manzana",
+ "바나나": "Plátano",
+ "포도": "Uva",
+ "수박": "Sandía",
+ "딸기": "Fresa",
+ "낮은 온도: 확률이 가장 높은 토큰에 선택이 집중된다(다양성 감소)": "Temperatura baja: la elección se concentra en el token más probable (menos diversidad)",
+ "중간 온도: 확률이 높은 후보를 중심으로 선택의 다양성을 유지한다": "Temperatura media: se mantiene la diversidad, centrada en los candidatos más probables",
+ "높은 온도: 낮은 확률의 토큰도 자주 선택된다(다양성 증가, 관련성 저하 위험)": "Temperatura alta: los tokens poco probables también se eligen a menudo (más diversidad, riesgo de perder relevancia)",
+ "Temperature가 다음 토큰 확률분포에 미치는 영향": "Efecto de temperature en la distribución de probabilidad del siguiente token",
+ "\"나는 __를 먹었다\"의 다음 단어 후보 5개에 대한 모델의 원점수(logit)는 고정되어 있다. Temperature(T)는 이 점수를 확률로 바꾸는 softmax(zᵢ/T)에서 나누는 값이다. {0}": "Las puntuaciones originales (logits) del modelo para 5 candidatos a siguiente palabra en \"Me comí __\" son fijas. Temperature (T) es el valor que divide esas puntuaciones en softmax(zᵢ/T), que las convierte en probabilidades. {0}",
+ "다음 단계": "Siguiente",
+ "처음부터": "Reiniciar"
+}

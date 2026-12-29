@@ -1,0 +1,16 @@
+{
+ "2bpsn89jy4u": "Asincronía y comunicación",
+ "26ll62cekri": "Crea una pantalla que no se congele mientras llegan datos del servidor y maneja también las respuestas tardías o fallidas.",
+ "y1pz92dzhx": "Escribes \"가방\" en un buscador, pero los resultados de \"가\", que se pidieron antes, llegan tarde y aparecen en la pantalla. Si el servidor no responde, en la pantalla queda solo el aviso \"Cargando\". Si esperas seis datos uno por uno, la primera pantalla aparece recién a los 2 segundos. En este módulo primero aprendes el orden en que JavaScript ejecuta el código. Después resuelves los tres problemas manejando el orden, el fallo y la cancelación de las solicitudes.",
+ "jn730zfdpk": "Determina el orden de salida de código asíncrono con las reglas de la pila de llamadas y las dos colas (la cola de microtareas y la cola de tareas).",
+ "1fbh5kyhful": "Envía juntas las solicitudes independientes y envía en orden las que necesitan un resultado anterior.",
+ "kz5emaby1b": "Envía solicitudes e interpreta respuestas según el significado de los métodos HTTP (el tipo de solicitud) y los códigos de estado (números que indican el resultado).",
+ "i0etzm2gz5": "Muestra en la pantalla los cuatro estados: cargando, éxito, vacío y error.",
+ "1s00agy9zzd": "Cancela solicitudes para que una respuesta anterior que llega tarde no sobrescriba los resultados nuevos, y reenvía las solicitudes fallidas.",
+ "24n3rxeci5n": "Creaste una pantalla que obtiene una lista del servidor, muestra los estados de carga, éxito, vacío y error, y permite reintentar si falla. Aprobaste todos los criterios del ejercicio.",
+ "m6lecs5fgo": "Si programas un callback con `setTimeout(…, 0)` y otro con `Promise.resolve().then(…)`, escribe en qué orden se ejecutan los dos y por qué.",
+ "21gjt9x3w6d": "Explica con ejemplos en qué casos se usa `Promise.all` y en cuáles `Promise.allSettled`.",
+ "pbjw4tzrtc": "`fetch` no produce un error aunque el servidor responda con 404 (el dato solicitado no existe). Escribe el código que hay que añadir por este motivo.",
+ "18qxi1uqq6p": "Escribe cuándo se usa cada uno de los métodos HTTP GET, POST, PATCH y DELETE, y distingue cuáles es seguro volver a enviar y cuáles no.",
+ "b0ky9wc4te": "Explica el problema de que la respuesta a una solicitud anterior de un buscador llegue tarde y sobrescriba los resultados nuevos, y escribe dos formas de evitarlo."
+}

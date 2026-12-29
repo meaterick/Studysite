@@ -1,0 +1,14 @@
+{
+ "6wv6ih0mnb": "NumPy arrays",
+ "136fdvs2mz9": "Array axes, shapes and data types, indexing and broadcasting, vectorization and random seeds",
+ "29u5h7sdwwz": "From an array holding the subject scores of several hundred students, you compute per-subject means and student rankings without loops and pick out only the students who pass a threshold. You find the nearest point by computing all distances among thousands of points in one array operation, and you split data into training and evaluation sets identically every time with the same seed.",
+ "wu6p7lx1mw": "Create NumPy arrays, check and convert their data types, and predict the results and shapes of element-wise operations and axis-wise aggregations.",
+ "116uponcjfm": "Select elements with indexing, slicing, boolean masking and integer arrays, and distinguish views from copies.",
+ "kyaox8rc4f": "Predict the result of operations on arrays of different shapes using the broadcasting rules, and find bugs that mix (n, 1) with (n,).",
+ "x484plijw2": "Replace loops with array operations, and reproduce random processes with a random generator and a seed.",
+ "qzfx4d8y9l": "For an array of shape `(n, d)`, write the shape and meaning of the results of `sum(axis=0)` and `sum(axis=1)`. Also write when you use `keepdims=True`.",
+ "eummldfw2": "Write what happens when you put a float into an integer array, and when you create an array from a list that contains strings.",
+ "1z8s44bzck": "State whether slicing and boolean masking each return a view or a copy, and write a mask expression that applies two conditions together.",
+ "igahlhm061": "Write the three broadcasting rules, then explain what shape you get when you subtract `(n,)` from `(n, 1)` and why this is dangerous.",
+ "xamnieelh0": "Write an expression that uses broadcasting to compute all squared distances between n points and m points, and explain why a seeded generator must be created only once, outside the loop."
+}

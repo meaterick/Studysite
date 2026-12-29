@@ -1,0 +1,9 @@
+{
+ "합성곱 연산: 5×5 입력 · 3×3 커널 → 3×3 출력": "Convolución: entrada 5×5 · kernel 3×3 → salida 3×3",
+ "출력 칸을 선택하면 그 값을 계산한 커널의 위치가 입력에 표시된다. 현재 선택한 칸 ({0}, {1}): {2} = {3}. 왼쪽(밝음)에서 오른쪽(어두움)으로 바뀌는 세로 경계에서 값이 크다.": "Al seleccionar una celda de salida, en la entrada se marca la posición del kernel que calculó ese valor. Celda seleccionada ({0}, {1}): {2} = {3}. El valor es grande en los bordes verticales que cambian de izquierda (claro) a derecha (oscuro).",
+ "입력 5×5": "Entrada 5×5",
+ "출력 {0}행 {1}열, 값 {2}": "Salida fila {0}, columna {1}, valor {2}",
+ "출력 3×3 (칸을 선택)": "Salida 3×3 (elige una celda)",
+ "다음 단계": "Siguiente",
+ "처음부터": "Reiniciar"
+}

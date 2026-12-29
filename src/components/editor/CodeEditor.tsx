@@ -8,6 +8,7 @@ import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighl
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { python } from "@codemirror/lang-python";
 import { tags as t } from "@lezer/highlight";
+import { useTr } from "@/i18n/client";
 import type { CodeLang } from "@/content/types";
 import { cSupport } from "./cLanguage";
 import EditorKeys from "./EditorKeys";
@@ -160,6 +161,7 @@ export default function CodeEditor({
   maxHeight = 520,
   ariaLabel = "코드 편집기",
 }: CodeEditorProps) {
+  const label = useTr()(ariaLabel);
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const readOnlyComp = useRef(new Compartment());
@@ -241,7 +243,7 @@ export default function CodeEditor({
           const bar = keysRef.current;
           return bar?.offsetHeight ? { bottom: (window.visualViewport?.height ?? window.innerHeight) - bar.offsetHeight, elt: bar } : null;
         }),
-        EditorView.contentAttributes.of({ "aria-label": ariaLabel }),
+        EditorView.contentAttributes.of({ "aria-label": label }),
         ro.of([EditorState.readOnly.of(initialReadOnlyRef.current), EditorView.editable.of(!initialReadOnlyRef.current)]),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.updateListener.of((update) => {
@@ -271,7 +273,7 @@ export default function CodeEditor({
       viewRef.current = null;
       setTouched(null);
     };
-  }, [ariaLabel, lang]);
+  }, [label, lang]);
 
   // 외부 상태 변경(초기화 버튼·비동기 저장 복원 등)만 에디터 문서에 반영한다.
   useEffect(() => {

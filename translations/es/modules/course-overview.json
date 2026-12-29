@@ -1,0 +1,14 @@
+{
+ "1fi71u8d0e4": "Panorama de los sistemas de IA",
+ "1r1fid0rkt5": "La relación entre la IA, el aprendizaje automático, el aprendizaje profundo y la IA generativa, y el proceso completo desde los datos hasta la predicción y la generación",
+ "kuf3wkt19v": "Ejecutas directamente en el navegador un modelo de regresión que predice el precio a partir de la superficie de una casa y un modelo de lenguaje que elige el siguiente carácter a partir de los anteriores. Los dos sistemas hacen cosas distintas, pero funcionan según el mismo principio: **los parámetros se determinan con datos y el resultado se evalúa con una pérdida**. Al terminar este módulo podrás explicar en qué etapa de este proceso se usa cada concepto que aprendas en las áreas posteriores.",
+ "1eljazfx6lb": "Explica la relación entre la IA, el aprendizaje automático, el aprendizaje profundo, la IA generativa y los modelos fundacionales, junto con los criterios de clasificación (método y función).",
+ "sqtja274nx": "Define el aprendizaje como el problema de encontrar los parámetros $\\theta$ que minimizan la pérdida $L(\\theta)$ y calcula la pérdida a mano en un ejemplo pequeño.",
+ "jr2prwfh2n": "Relaciona el proceso de división de datos → entrenamiento → evaluación → predicción y generación con un modelo de regresión y con un modelo de lenguaje, respectivamente.",
+ "1ho50fwigvt": "Representa en un diagrama la relación entre la IA, el aprendizaje automático, el aprendizaje profundo y la IA generativa, y explica por qué la IA generativa debe clasificarse aparte de AI ⊃ ML ⊃ DL.",
+ "2clc1zgqyc5": "Empieza por anotar cuál es el criterio de cada una de las dos clasificaciones.",
+ "nx17n6glmi": "Escribe el aprendizaje en el aprendizaje automático como una fórmula de una línea y explica qué significa cada símbolo.",
+ "ia1u0nknrf": "Escribe en orden el proceso para construir un modelo que predice el precio a partir de la superficie de una casa, desde la división de los datos hasta la predicción para una entrada nueva.",
+ "28cievvpihk": "Incluye cuándo y por qué se reservan aparte los datos de evaluación.",
+ "1g64dz2jaxw": "Explica cómo genera oraciones un modelo de lenguaje a nivel de carácter, usando la expresión “distribución de probabilidad del siguiente carácter”."
+}

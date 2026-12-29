@@ -1,0 +1,15 @@
+{
+ "w3ie23no9l": "Logic gates and Boolean algebra",
+ "rwo5i6qxmr": "Summarize the rules of logic gates, which compute with 0 and 1, in truth tables, and turn conditions stated in words into Boolean expressions and circuits. Simplify expressions with the laws of Boolean algebra, and learn a procedure for turning any truth table into a Boolean expression.",
+ "7itskbc3t": "\"Sound the alarm if the security system is armed and the door or the window opens.\" The condition for an alarm device is a single sentence, but to build it as a circuit you have to decide which gates to connect and in what order. If one parenthesis is in the wrong place, the alarm goes off every time the window opens, even when the system is not armed.",
+ "1cfdw6bhw11": "In this module, you express a condition as a truth table, a Boolean expression, and a circuit, and check that the three representations have the same function. Then you use the laws of Boolean algebra to build the same function with fewer gates.",
+ "jrjttf1824": "Write the outputs of the seven logic gates as truth tables, and choose the gate that fits a condition.",
+ "26htxme6zyj": "Turn a condition given in words into a Boolean expression and a circuit, and derive the expression and truth table from a circuit.",
+ "1lyb18b6ofu": "Simplify Boolean expressions with the laws of Boolean algebra and De Morgan's laws, and check on every input that two expressions are equal.",
+ "1rbtfssaiot": "Write the sum of products and the product of sums from the minterms and maxterms of a truth table.",
+ "2ggzcdf4xuz": "You completed a function that evaluates a list of gate connections and a function that compares two Boolean expressions, wrote circuits with the same function within a limited number of gates, and passed all automated tests.",
+ "1g6l8i4awzv": "Write the truth tables of NAND, NOR, and XOR, and state in one sentence each the condition under which the output is 1.",
+ "183izmt6we7": "Write both of De Morgan's laws as equations, and use a counterexample to explain why the operation must also change when you split the bar.",
+ "rn14ph608t": "Verify with a truth table that $A + \\overline{A} \\cdot B = A + B$ holds.",
+ "1j4oujn5y05": "Write the function whose output is 1 when exactly one of three inputs is 1, both as a sum of products and as a product of sums."
+}

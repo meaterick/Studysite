@@ -27,6 +27,7 @@ jobs:
       - run: npm run test:security:python
       - run: npm run lint
       - run: npm run test:curriculum
+      - run: npm run test:i18n
       - run: npm run validate:content
       - run: npm run docs:check
       - run: npm run build

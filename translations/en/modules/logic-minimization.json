@@ -1,0 +1,14 @@
+{
+ "w811ahjhl1": "Logic expression minimization",
+ "12fh0ejr8g3": "Move a truth table into a Karnaugh map to spot terms that can be combined, and use input combinations that never occur to reduce the expression further. Then convert the reduced expression into NAND and NOR circuits, which are widely used in real chips.",
+ "1zh4cxq93o2": "The top segment of a numeric display lights up for the digits 0, 2, 3, 5, 6, 7, 8 and 9. If you turn the 1s of the truth table directly into an expression, you have to add eight terms of four variables each. The same function can also be built as $A + C + B \\cdot D + \\overline{B} \\cdot \\overline{D}$.",
+ "1juirqg9yyq": "In this module you learn a procedure for turning a long expression into a short one. It covers, in order, how to find terms that can be combined, the criterion for deciding that no further reduction is possible, and how to build the reduced expression with a single type of gate.",
+ "21fajugzuhr": "Move a truth table into a three-variable Karnaugh map and obtain product terms by grouping adjacent 1s.",
+ "1duupaydj6h": "Find the essential prime implicants in a four-variable Karnaugh map and use don't-care terms to reduce the expression further.",
+ "127useym55d": "Convert a sum of products into a NAND circuit and a product of sums into a NOR circuit, and compare the number of gates required.",
+ "dbww7qsse6": "You reduced the segment expressions of a 7-segment display with Karnaugh maps, completed a function that evaluates a sum of products with two levels of NAND, and passed all the automated tests.",
+ "1hqovcoyp8g": "Write the row and column labels and the numbers of the sixteen cells of a four-variable Karnaugh map from memory, and explain why the order is set to 00, 01, 11, 10.",
+ "10no3irydel": "Find the product term obtained by grouping $\\sum m(1, 3, 9, 11)$, and explain how to tell the eliminated variables from the remaining ones.",
+ "5kwwezudsk": "State the criterion for deciding whether to treat a don't-care term as 1 or 0, and a case in which a combination must not be treated as a don't-care.",
+ "2e2uhlrvjdf": "Write out, using expressions, how to build $A \\cdot B + \\overline{C}$ with NAND only, and find the number of NANDs required."
+}

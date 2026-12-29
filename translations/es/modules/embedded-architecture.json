@@ -1,0 +1,16 @@
+{
+ "qkrxzhynb9": "Interior del MCU, bits, C embebido y MMIO",
+ "1uf4t47qdyi": "Sobre las bases de binario y GPIO, aprendes enteros de ancho fijo y máscaras de bits, el mapa de memoria y el arranque del MCU, los fundamentos del lenguaje C con punteros y estructuras, y el control de registros volatile y MMIO.",
+ "1i15rajlfea": "Examinas cómo un MCU pequeño, que justo después de encenderse cuenta solo con decenas de KB de SRAM, ejecuta el firmware guardado en la Flash, inicializa las variables de la SRAM y controla de forma segura un único pin de LED con punteros de C, macros de estructuras y máscaras de bits.",
+ "znojjaupeo": "Aplica la conversión entre binario y hexadecimal, los enteros de ancho fijo, el complemento a dos, las operaciones con máscaras de bits y la conversión de endianness.",
+ "2bqez3cd3nw": "Distingue las regiones Flash, SRAM y MMIO en el mapa de memoria del MCU y la ubicación en el arranque de las secciones del enlazador (.text, .rodata, .data, .bss).",
+ "7br7yjz704": "Compila y ejecuta programas en C, y escribe funciones cortas con tipos de datos, funciones y arreglos.",
+ "g1v6w2lb3x": "Interpreta direcciones (&), punteros (*), estructuras (->), macros MMIO y las reglas de escritura en registros W1C en C embebido.",
+ "no6rtrm68h": "Identifica qué optimizaciones impide la palabra clave volatile al acceder a registros MMIO y qué problema de concurrencia Read-Modify-Write no puede impedir.",
+ "glcwhtdpbe": "Cambias de forma segura solo un campo específico de un registro MMIO de 32 bits con punteros a estructuras y máscaras de bits, y explicas la ubicación de las secciones en Flash y SRAM y las reglas de volatile, W1C y BSRR.",
+ "npmha9fokt": "Escribe la expresión de bits que pone en 1 el bit 3 y en 0 el bit 0 del valor 0x25 de un registro de 8 bits sin signo, y calcula el resultado en hexadecimal.",
+ "1lrff701ydx": "Explica cómo se ubican en la Flash y la SRAM y cómo se inicializan las secciones del enlazador `.text`, `.rodata`, `.data` y `.bss` al encender el dispositivo.",
+ "9bfwkeo8bi": "Distingue dónde se guardan los valores iniciales de `.data` y dónde está `.data` durante la ejecución.",
+ "gte0rjvfes": "Explica cada token de la macro `(*(volatile uint32_t *)0x40020014U)` y cómo se calcula el desplazamiento de `GPIOA->ODR`.",
+ "wmiv3t9mrk": "Escribe el problema que surge al omitir `volatile` en un puntero a un registro MMIO y por qué `volatile` no garantiza la atomicidad de RMW."
+}

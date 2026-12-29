@@ -1,0 +1,13 @@
+{
+ "임계값을 움직이면: 혼동행렬의 네 칸과 ROC 곡선 위의 점": "Moving the threshold: the four confusion matrix cells and the point on the ROC curve",
+ "임계값 t (이 점수 이상이면 '스팸')": "Threshold t (at or above this score: 'spam')",
+ "왼쪽은 정상 메일(파랑)과 스팸(주황)이 받는 점수의 분포, 보라 선이 임계값이다. 선 오른쪽의 진한 부분이 '스팸'으로 판정된 메일로, 주황 진한 부분이 TP, 파랑 진한 부분이 FP다. 지금 t = {0}에서 TPR(재현율) = {1}, FPR = {2}, 정밀도 = {3}(스팸 비율 30% 가정)이다. 임계값을 낮추면 놓치는 스팸은 줄지만 스팸으로 잘못 걸리는 정상 메일이 늘어, 오른쪽 ROC 곡선 위의 점이 오른쪽 위로 이동한다. 곡선 자체(AUC ≈ {4})는 임계값과 무관하게 모델이 양성과 음성을 구분하는 정도를 나타낸다.": "On the left are the score distributions of legitimate mail (blue) and spam (orange), and the purple line is the threshold. The darker area to the right of the line is the mail judged as 'spam': dark orange is TP and dark blue is FP. At the current t = {0}, TPR (recall) = {1}, FPR = {2}, and precision = {3} (assuming 30% of mail is spam). Lowering the threshold misses less spam but flags more legitimate mail as spam, so the point on the ROC curve on the right moves up and to the right. The curve itself (AUC ≈ {4}) shows how well the model separates positives from negatives, independent of the threshold.",
+ "모델 점수 (스팸일 확률)": "Model score (probability of spam)",
+ "정상 메일": "Legit mail",
+ "스팸": "Spam",
+ "TPR = {0} · FPR = {1} · 정밀도 = {2}": "TPR = {0} · FPR = {1} · Precision = {2}",
+ "ROC 곡선": "ROC curve",
+ "TPR (재현율)": "TPR (recall)",
+ "다음 단계": "Next step",
+ "처음부터": "Restart"
+}

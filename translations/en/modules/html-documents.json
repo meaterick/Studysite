@@ -1,0 +1,16 @@
+{
+ "16a5b4k7zb7": "Building documents with HTML",
+ "6vz01i6lnj": "Choose HTML tags that match the meaning of the content, such as headings, paragraphs, and lists, and add links, images, and tables. You also build forms, the part of a page that takes input such as a name or a phone number. You write documents that give the same content on screens of different widths and through a screen reader, which reads the screen content aloud.",
+ "4yd9ogwqwg": "To turn the following notice into a web page, which HTML element should you use for each line? The title, date and phone number, list of things to bring, start time for each course, and application form are different kinds of content. After this module, you can choose a suitable element for each line and explain why.",
+ "1do9nx7z5b2": "Han River Running Race\nSign up: by March 2  ·  Contact: 02-345-6789\nBring — running shoes, water, race bib\nStart time by course — 5 km 9:00 / 10 km 8:30 / half 8:00\nApplication — name, birthday, course, emergency contact",
+ "1ua29sfbzji": "Choose elements for paragraphs, lists, quotations, and code according to the meaning of the content.",
+ "2cmmnnpp1eo": "Calculate the address that a relative path points to, and write links whose destination is clear from the text alone.",
+ "1uvnkw3i671": "Provide image files that suit the screen width and scale, and write suitable alternative text for each image.",
+ "1kn78sgkyyx": "Build tables with merged cells. Build forms in which every field is connected to a name with `<label>`, and determine which values the form sends to the server.",
+ "1zfzlpka2ub": "You pass if you build an application form that takes a name, phone number, and course, and you check three things. Every field has a name connected with `<label>`. The form is not submitted while a required field is empty. You can state the names and values sent to the server on submission.",
+ "1pqisqcruwz": "The path of the current page is `/a/b/c.html`. Write the path that each of `d.html`, `../d.html`, and `/d.html` points to.",
+ "2esl4yuwcuh": "Write what `800w` in `srcset` and `340px` in `sizes` each mean. Also write the width in pixels of the image needed when the image is displayed 340px wide and the screen scale is 2.",
+ "1qhm8wfv1ta": "Give three examples of form fields whose values are not sent to the server even when the form is submitted.",
+ "13etdvjkkr9": "Write which input `required`, `pattern`, and `type=\"email\"` each prevent from being submitted. For each, also write one case in which a wrong value still gets through.",
+ "14yscu81z0u": "For a delete confirmation, frequently asked questions, and a sort menu, choose the suitable one of `<details>`, `popover`, and `<dialog>` for each, and explain why."
+}

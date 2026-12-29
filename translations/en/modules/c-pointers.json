@@ -1,0 +1,17 @@
+{
+ "2ciwhwuy0ii": "Pointers",
+ "184js6qddz": "The number that indicates the location in memory where a variable is stored is called an address, and a variable that stores an address is called a pointer. You learn to process arrays and strings with pointers and to receive several results from a single function.",
+ "2arg5hxs5la": "Suppose there is a function `parse_time` that extracts the hour and the minute from `\"09:30\"` and stores them in two variables. When this function was called as `parse_time(\"09:30\", hour, minute)`, the hour and minute were not stored and an error occurred. For the function to store its results, it needs to know where in memory the variables `hour` and `minute` are. However, the calling code passed the values stored in the variables, not their locations.",
+ "pecev1555r": "The number that indicates the location of a variable in memory is called an **address**. In this module, you learn to tell apart a variable's name, address, and stored value, and to correctly pass the address of the variable in which a function should store its result.",
+ "dh7al19sob": "Get the address of a variable with & and *, and read and change the value stored at that address.",
+ "8srqfdwkhi": "Distinguish NULL, uninitialized pointers, and pointers to variables that no longer exist.",
+ "o3mtqfhx6x": "Add integers to a pointer to read the elements of an array and the characters of a string one by one, without going outside the bounds of the array.",
+ "1nje6iljmy": "Write functions that return whether they succeeded and store the result in the variable at an address they receive.",
+ "vqwmgmdq94": "Pass a comparison function that decides the order of two values to the sorting function qsort, and read the arguments entered when running a program from argv.",
+ "4ktk619jry": "You wrote a function that splits a line in the form ‘name=value’, stores the name and the value in two variables, and changes nothing if the line is malformed.",
+ "1m6xns5jhdq": "Given int a = 5; int *p = &a;, show the name, address, and stored value of a and p in a table, and explain what p, *p, and &p each are.",
+ "261b6k0ps02": "List three kinds of pointers that must not be used, and explain in what situation each one arises.",
+ "17rcyhv5iiw": "For a pointer p to an int array, explain how many bytes larger the address of p + 1 is, and where the position just past the last element is used.",
+ "189187c3cjw": "Write the declaration of a function that delivers two results and a success flag, and the code that calls it.",
+ "2btpz5zox8j": "Explain the difference between int a[] written as a function parameter and int a[10] written as a local variable."
+}

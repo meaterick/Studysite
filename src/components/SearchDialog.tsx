@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "@/components/Link";
+import { useLang } from "@/i18n/client";
+import { withLang } from "@/i18n/config";
 import { OPEN_SEARCH_EVENT } from "@/lib/searchDialog";
 import Icon from "./Icon";
 import Modal from "./Modal";
@@ -34,6 +36,7 @@ const NO_ANSWER: Answer = { query: "", hits: [] };
 
 /** 어느 화면에서나 여는 검색 창(Ctrl+K, 머리글의 검색, 휴대폰 아래 메뉴의 검색). 아직 입력하지 않았을 때는 분야로 바로 가는 목록을 보인다. */
 export default function SearchDialog({ shortcuts }: { shortcuts: SearchShortcut[] }) {
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [answer, setAnswer] = useState(NO_ANSWER);
@@ -66,7 +69,7 @@ export default function SearchDialog({ shortcuts }: { shortcuts: SearchShortcut[
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: ctrl.signal });
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}${lang === "ko" ? "" : `&lang=${lang}`}`, { signal: ctrl.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as { results?: SearchHit[] };
         setAnswer({ query: trimmed, hits: data.results ?? [] });
@@ -79,14 +82,14 @@ export default function SearchDialog({ shortcuts }: { shortcuts: SearchShortcut[
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [trimmed, open]);
+  }, [trimmed, open, lang]);
 
   const close = () => setOpen(false);
 
   return (
     <Modal open={open} onClose={close} label="학습 자료 빠른 검색" variant="full" className="search-dialog">
       {/* 입력하고 키보드의 "검색"을 누르면 전체 검색 화면으로 간다. */}
-      <form action="/search" method="get" role="search" className="flex shrink-0 items-center gap-2 border-b border-[var(--border-hairline)] px-4 py-2 has-[input:focus-visible]:border-[var(--accent)] md:py-3">
+      <form action={withLang(lang, "/search")} method="get" role="search" className="flex shrink-0 items-center gap-2 border-b border-[var(--border-hairline)] px-4 py-2 has-[input:focus-visible]:border-[var(--accent)] md:py-3">
         <Icon name="search" size={18} className="shrink-0 text-ink-muted md:hidden" />
         <input
           ref={inputRef}

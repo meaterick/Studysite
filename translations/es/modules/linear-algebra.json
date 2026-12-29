@@ -1,0 +1,14 @@
+{
+ "23b93ddnqss": "Vectores y matrices",
+ "nx501b0tio": "Escalares, vectores, matrices y tensores; operaciones con vectores; producto punto y similitud; multiplicación de matrices; transformaciones lineales y bases",
+ "wwodrfg055": "Representas como vectores las calificaciones que tres personas dieron a cinco películas y usas la similitud coseno para encontrar las dos personas con gustos más parecidos. Apilas 100 muestras de 4 características en una matriz $X$ de $100 \\times 4$ y calculas con una sola multiplicación de matrices la forma y los valores de salida de una capa con 3 salidas, $XW + b$ ($W$: $4 \\times 3$). Observas las columnas de una matriz para leer cómo transforma el plano y explicas por qué una matriz con determinante 0 hace imposible recuperar la entrada.",
+ "19uq1ei17um": "Distinguir escalares, vectores, matrices y tensores por su número de dimensiones y su forma, y representar datos de tablas, imágenes y oraciones como arreglos de formas adecuadas.",
+ "1e6boxajydz": "Calcular componente por componente la suma de vectores, la multiplicación por un escalar y las combinaciones lineales, y comparar el parecido de dos vectores obteniendo el producto punto, la longitud, la distancia y la similitud coseno.",
+ "pdelieibs": "Calcular productos matriz-vector y multiplicaciones de matrices mediante productos punto, y aplicar la regla de las formas y la regla de la transposición para escribir el cálculo de una capa de una red neuronal sobre un lote de muestras.",
+ "qzv2sd7nye": "Leer las columnas de una matriz como las imágenes de los vectores de la base, determinar la independencia lineal, las bases y las coordenadas, y decidir con el determinante si existe la matriz inversa.",
+ "184hrl2z2rq": "En un tensor de un lote de imágenes a color con forma $(16, 28, 28, 3)$, escribe qué representa cada eje y calcula el número de elementos y la longitud del vector que resulta al aplanar una imagen.",
+ "4w6gu79v7t": "Escribe las definiciones de producto punto y similitud coseno, y calcula la similitud coseno de $a = [1, 2]$ y $b = [2, 1]$. Explica por qué la similitud coseno no cambia al hacer $b$ 10 veces más grande.",
+ "1sgse2y0gtg": "Escribe la forma del producto de una matriz $(m \\times n)$ por una matriz $(n \\times p)$ y la fórmula de su elemento $(i, j)$, da un ejemplo en el que $AB \\ne BA$ y escribe la expresión de $(AB)^\\top$ en términos de transpuestas.",
+ "csurf8yq7n": "Al aplicar una capa $XW + b$ con $k$ salidas a un lote de muestras $X$ ($n \\times d$), escribe las formas de $W$ y $b$ y la forma del resultado.",
+ "27ntblxdv8e": "Escribe las dos propiedades de una transformación lineal y explica qué es $Ae_1$ respecto de $A$. Da un ejemplo de una matriz $2 \\times 2$ con determinante 0 y explica por qué no tiene inversa."
+}

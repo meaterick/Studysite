@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
+import { getTr } from "@/i18n/server";
 import { REWARD_XP, XP_PER_UNIT, heroGreeting, josa } from "@/lib/companion/rules";
 import { getCompanionSnapshot, getUserFields, townKeyOf } from "@/lib/companion/engine";
 import { BUILD_ITEMS, GATHER_YIELD, STARTER_ENERGY, TOWN_TIERS, civComplete, townSeed } from "@/lib/companion/town";
@@ -16,12 +17,11 @@ import { EnergyIcon } from "@/components/companion/PixelIcons";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
-export const metadata = {
-  title: "meaterickedu | 다분야 자율 학습",
-};
+export const generateMetadata = async () => ({ title: (await getTr())("meaterickedu | 다분야 자율 학습") });
 
 export default async function HomePage() {
   const user = await getCurrentUser();
+  await getTr();
   if (user) {
     return <LearningHub userId={user.id} userName={user.name} />;
   }
@@ -291,7 +291,8 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
   );
 }
 
-function PublicLanding() {
+async function PublicLanding() {
+  const tr = await getTr();
   const totalLessons = FIELDS.reduce((n, f) => n + f.lessons.length, 0);
   const totalAuto = FIELDS.reduce((n, f) => n + f.checksTotal + f.exercisesTotal + f.predictsTotal, 0);
   const checkUnits = Math.floor(REWARD_XP.check_pass / XP_PER_UNIT);
@@ -357,7 +358,7 @@ function PublicLanding() {
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[10px] max-md:text-2xs leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => t.name).join(" → ")}</p>
+          <p className="mt-3 text-[10px] max-md:text-2xs leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => tr(t.name)).join(" → ")}</p>
           <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
             처음엔 야생 숲에 맨몸의 콩이 혼자예요. 문제를 처음 맞힐 때마다 기운이 생기고(처음 {josa(String(STARTER_ENERGY), "은/는")} 선물), 숲의 나무·바위·덤불을 누르면 콩이가 기운 하나로 나무·돌·열매를 {GATHER_YIELD}개씩 모아 와요. 모은 재료로 모닥불·천막부터 성·기차역·로켓까지 원하는 자리에 지어요. 시대의 과제를 모두 지으면 다음 시대가 열리고 콩이의 옷차림도 바뀌어요. 첫 집은 콩이의 집이고, 그다음 집부터 친구가 이사 와요. 벤 나무는 다시 자라고, 허물면 재료가 그대로 돌아와요.
           </p>

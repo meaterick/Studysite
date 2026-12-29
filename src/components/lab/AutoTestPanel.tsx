@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import type { AutoTestOutcome } from "@/lib/autoTests";
 import type { AutoTestResult } from "@/lib/labHarness";
 import Icon from "@/components/Icon";
+import { RunText, loadRuntimeMessages, trHere, trRun } from "@/i18n/client";
 
 export interface AutoTestView {
   id: string;
@@ -44,8 +45,9 @@ export default function AutoTestPanel({
     setRunning(true);
     setError(null);
     try {
+      await loadRuntimeMessages();
       const outcome = await run(setStatus);
-      setError(outcome.error ?? null);
+      setError(outcome.error ? trRun(trHere, outcome.error) : null);
       if (!outcome.results) return;
       const map = Object.fromEntries(outcome.results.map((r) => [r.id, r]));
       setResults(map);
@@ -98,7 +100,7 @@ export default function AutoTestPanel({
               </p>
               {r && !r.ok && (
                 <div className="mt-1 space-y-1 text-xs">
-                  {r.message && <p className="whitespace-pre-wrap break-words font-mono text-[var(--status-critical)]">{r.message}</p>}
+                  {r.message && <p className="whitespace-pre-wrap break-words font-mono text-[var(--status-critical)]"><RunText text={r.message} /></p>}
                   {t.hint && <p className="text-ink-muted">도움말: {t.hint}</p>}
                 </div>
               )}

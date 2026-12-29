@@ -1,0 +1,16 @@
+{
+ "1ywio0o2epc": "Memory management",
+ "1oto3bdeuzu": "Learn how the operating system divides memory among many programs. You calculate, and write as code, how the addresses a program uses are translated into addresses in real memory, and how some data is moved to disk when memory runs short.",
+ "87warovnr9": "A server with 16 GiB of memory (1 GiB is 1,024 MiB) is running several jobs. The memory allocated to the jobs adds up to 200 GiB, yet they ran without any problem. Then one more job was started, CPU utilization dropped, and every job nearly stopped.",
+ "22lkpi99jeg": "In this module you learn why more memory can be allocated than physically exists, and how long it takes to read data from disk when it is not in memory. You find the cause of the server stall by working out how much memory each job has actually used recently, and you decide how many jobs can run together.",
+ "mrhb1u8edj": "Split a virtual address used by a program into a page number and an offset, translate it into a physical address in real memory, and check the access permissions.",
+ "2c57eumxv1h": "Distinguish external fragmentation, where free space is scattered in many places, from internal fragmentation, where allocated space is left unused, and calculate the allocation results for different placement methods.",
+ "3bthl2unrk": "Calculate the effective access time (the average time to access memory) from the hit ratio of the TLB, which stores address translation results, and from the rate of page faults, which occur when the accessed page is not in memory. Explain how the access order affects this time.",
+ "1k7uzavi5o8": "Compare the number of page faults of the page replacement methods FIFO, OPT, LRU and Clock. Diagnose thrashing, a sharp drop in processing speed caused by a lack of memory, using the size of the working set (the set of recently used pages).",
+ "y6mwcfbab0": "You implemented contiguous allocation, address translation with permission checks, TLB hit ratio measurement, copy-on-write, and LRU and OPT page replacement, and passed all the automated tests.",
+ "lppy88r47e": "Explain the difference between external and internal fragmentation, and state which of the two does not occur when paging is used.",
+ "256z1mq3ope": "The page size is 4 KiB and page 3 is stored in frame 9. Write the steps for finding the physical address of virtual address `0x3C10`.",
+ "1r19d8ggvfs": "Checking the TLB takes 1 ns, one memory access takes 100 ns, and the TLB hit ratio is 95%. Calculate the effective access time.",
+ "1f0zmnbok5s": "The accessed page is not in memory and must be read from disk. List the steps for handling the page fault in order.",
+ "23c8nr0v7g3": "State what Belady's anomaly is, and explain why it does not occur with LRU."
+}

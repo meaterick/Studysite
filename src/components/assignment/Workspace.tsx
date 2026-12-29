@@ -15,6 +15,7 @@ import {
 } from "@/lib/notebook";
 import { saveAssignmentDraft, saveAssignmentDraftPatch, type ActionResult } from "@/lib/assignmentActions";
 import { recordProjectAutoTests } from "@/lib/studyActions";
+import { loadRuntimeMessages, trHere, trRun } from "@/i18n/client";
 import { forceStop, onRuntimeReset, preloadPyodide, resetNamespace, runPython, writeRuntimeFiles, type RunStatus } from "@/lib/pyRunner";
 import { runCAutoTests, runPageAutoTests, runPythonAutoTests, type AutoTestOutcome } from "@/lib/autoTests";
 import { forceStopC } from "@/lib/cRunner";
@@ -279,7 +280,7 @@ export default function Workspace({
   };
 
   const deleteCell = (taskId: string, cellId: string) => {
-    if (!confirm("이 셀을 삭제하시겠습니까? 되돌릴 수 없습니다.")) return;
+    if (!confirm(trHere("이 셀을 삭제하시겠습니까? 되돌릴 수 없습니다."))) return;
     commit((prev) => {
       const cells = prev.tasks[taskId]?.cells ?? [];
       return { ...prev, tasks: { ...prev.tasks, [taskId]: { cells: cells.filter((c) => c.id !== cellId) } } };
@@ -340,11 +341,12 @@ export default function Workspace({
       setNotice(null);
       setRunStatus(STATUS_TEXT["loading-runtime"]);
       try {
+        await loadRuntimeMessages();
         await ensureFiles();
       } catch (err) {
         setRunningCell(null);
         setRunStatus(null);
-        setNotice(err instanceof Error ? err.message : "실습 데이터 파일을 준비하지 못했습니다.");
+        setNotice(err instanceof Error ? trRun(trHere, err.message) : "실습 데이터 파일을 준비하지 못했습니다.");
         return false;
       }
       let outputs: NotebookOutput[] = [];
@@ -377,7 +379,7 @@ export default function Workspace({
         { ns }
       );
       if (result.ok && result.result !== undefined) outputs.push({ type: "result", text: result.result });
-      if (!result.ok) outputs.push({ type: "error", text: result.error ?? "알 수 없는 오류가 발생했습니다." });
+      if (!result.ok) outputs.push({ type: "error", text: trRun(trHere, result.error ?? "알 수 없는 오류가 발생했습니다.") });
       for (const img of result.images ?? []) outputs.push({ type: "image", data: img });
       execSeq.current += 1;
       setExecCounts((prev) => ({ ...prev, [cellId]: execSeq.current }));
@@ -422,7 +424,7 @@ export default function Workspace({
   };
 
   const restartRuntime = async () => {
-    if (!confirm("실행 환경을 초기화하면 지금까지 만든 변수가 모두 사라집니다. 셀의 코드와 출력은 그대로 남습니다. 계속하시겠습니까?")) return;
+    if (!confirm(trHere("실행 환경을 초기화하면 지금까지 만든 변수가 모두 사라집니다. 셀의 코드와 출력은 그대로 남습니다. 계속하시겠습니까?"))) return;
     await resetNamespace(ns);
     filesReady.current = null;
     setExecCounts({});
@@ -634,7 +636,7 @@ export default function Workspace({
                         onReset={
                           view?.starter !== undefined
                             ? () => {
-                                if (confirm("이 셀을 시작 코드로 되돌리시겠습니까? 수정한 코드와 출력은 사라집니다."))
+                                if (confirm(trHere("이 셀을 시작 코드로 되돌리시겠습니까? 수정한 코드와 출력은 사라집니다.")))
                                   updateCell(task.id, cell.id, { source: view.starter ?? "", outputs: [], executedAt: undefined, runOk: undefined, stale: false });
                                 if (live) page.openSoon();
                               }

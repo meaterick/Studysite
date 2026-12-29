@@ -1,0 +1,17 @@
+{
+ "2mkwwq92u1": "Memory hierarchy and caches",
+ "1npu13yk8mg": "Learn the principles of the memory hierarchy, which exploits locality, and use a simulator to calculate how cache structure and policies affect execution time.",
+ "1ralbb9y21t": "In the previous module, you designed a pipeline on the assumption that memory can be read within 200 ps. Real main memory is hundreds of times slower than this. This module covers caches, which narrow the gap between the two times.",
+ "16my9zskp29": "First, you find locality in the access traces of programs. Next, you build a circuit that locates data using the bits of an address, and compare ways of deciding where to store a block and which block to evict. Finally, you convert miss rates into execution time to calculate which design is faster.",
+ "10i2jp34ipg": "Find temporal locality and spatial locality in an access trace, and calculate the miss rate for different block sizes.",
+ "16w5tiarkoc": "Split an address into tag, index and offset to determine hits and misses.",
+ "1b7q1f0832r": "Decide which block to replace in a set-associative cache, and classify the causes of misses into three kinds.",
+ "3hmo04rnh2": "Compare how the two write policies behave, and calculate the average memory access time and CPI.",
+ "sq5ajtola3": "Choose one access trace, track the state of a direct-mapped cache and a 2-way set-associative cache in tables, and calculate and compare the average memory access time from the two miss rates.",
+ "203q7psihxn": "Define temporal locality and spatial locality, and write down the accesses that show each of them in a loop that sums an array.",
+ "1basyydg6md": "Draw how a 32-bit address is split in a direct-mapped cache with a capacity of 16 KiB and 32-byte blocks, and explain the steps for determining a hit.",
+ "mi9zuypt12": "There are 512 blocks.",
+ "1omet8gnqkc": "When blocks 0, 8, 0, 16 and 0 are accessed in order in one 2-way set, make a table of the blocks that LRU and FIFO keep.",
+ "2m7yz9ba2l": "Write the criteria that distinguish compulsory, capacity and conflict misses, and how to reduce each of them.",
+ "1xsqt78k163": "A cache has a hit time of 1 clock, a miss rate of 4% and a miss penalty of 100 clocks. Calculate the average memory access time after adding a second-level cache with a hit time of 10 clocks and a local miss rate of 30%."
+}

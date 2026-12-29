@@ -1,22 +1,15 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { Block, CodeLang } from "@/content/types";
-import { RUNNABLE_CELLS, parseMarkdown, renderInline } from "@/content/markdown";
+import { RUNNABLE_CELLS, parseMarkdown, renderInline, slugify } from "@/content/markdown";
 import { DIAGRAMS } from "@/components/diagrams";
 import CodeBlock from "@/components/CodeBlock";
+import Raw from "@/components/Raw";
 import Inline from "@/components/Inline";
 import LazyCodeCell from "@/components/LazyCodeCell";
 import PageCell from "@/components/PageCell";
 import { breakable, columnsOf } from "@/lib/codeShape";
 import { renderMath } from "@/lib/katex";
-
-export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s가-힣-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
 
 // 본문 상자: 색은 제목 글자와 아주 옅은 바탕에만 쓴다. 인용(quote)은 왼쪽 가는 선만 둔다.
 const CALLOUT_STYLE: Record<string, { tone: string; icon: string }> = {
@@ -190,7 +183,7 @@ export function BlocksRenderer({
                 className="not-prose bleed overflow-x-auto overscroll-x-contain rounded-xl bg-[var(--surface-card-2)] px-5 py-4 text-center max-sm:px-4"
               >
                 <pre className="inline-block whitespace-pre text-left font-mono text-[13px] leading-relaxed text-ink">
-                  {b.code}
+                  <Raw text={b.code} />
                 </pre>
               </div>
             );

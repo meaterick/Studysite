@@ -5,6 +5,7 @@ import katex from "katex";
 import type { Block } from "@/content/types";
 import { parseMarkdownUncached, renderInline } from "@/content/markdown";
 import CodeBlock from "@/components/CodeBlock";
+import Raw from "@/components/Raw";
 
 // 학습자가 작성한 답안(마크다운)을 렌더링한다. 콘텐츠 렌더러(MarkdownBlocks)와 같은 문법을 쓰되,
 // 사용자 입력이므로 이미지·다이어그램·실행 가능한 코드 셀은 만들지 않고, 모든 텍스트는
@@ -22,19 +23,19 @@ function UserInline({ text }: { text: string }) {
   return (
     <>
       {renderInline(text).map((p, i) => {
-        if (typeof p === "string") return <span key={i}>{p}</span>;
+        if (typeof p === "string") return <span key={i}><Raw text={p} /></span>;
         if ("bold" in p) return <strong key={i} className="font-semibold text-ink"><UserInline text={p.bold} /></strong>;
-        if ("italic" in p) return <em key={i}>{p.italic}</em>;
+        if ("italic" in p) return <em key={i}><Raw text={p.italic} /></em>;
         if ("link" in p)
           return (
             <a key={i} href={p.href} target="_blank" rel="noopener noreferrer nofollow" className="text-[var(--accent)] underline">
-              {p.link}
+              <Raw text={p.link} />
             </a>
           );
         if ("math" in p) return <span key={i} dangerouslySetInnerHTML={{ __html: mathHtml(p.math, false) }} />;
         return (
           <code key={i} className="rounded-md bg-[var(--surface-card-2)] px-1.5 py-0.5 font-mono text-[0.86em] text-ink">
-            {p.code}
+            <Raw text={p.code} />
           </code>
         );
       })}
@@ -104,7 +105,7 @@ function renderBlock(b: Block, i: number) {
     case "formula":
       return (
         <pre key={i} className="overflow-x-auto rounded-xl bg-[var(--code-bg)] px-4 py-3 font-mono text-[13px]">
-          {b.code}
+          <Raw text={b.code} />
         </pre>
       );
     case "math":

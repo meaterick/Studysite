@@ -1,0 +1,14 @@
+{
+ "21ektqc4jsk": "Comunicación con sensores y PC: buses UART, SPI e I2C",
+ "kvbnd9vbm8": "Compara la estructura eléctrica y la temporización de tramas de UART asíncrono, SPI síncrono de alta velocidad e I2C de bus compartido, e implementa la detección de errores y el uso de búferes.",
+ "111maa9x6zt": "A un solo MCU conectas al mismo tiempo una consola de depuración en la PC (UART), un sensor inercial de alta velocidad y una memoria flash externa (SPI), y varios sensores de temperatura, humedad y presión (I2C). Para cada bus calculas el número de cables, el método de sincronización de reloj, las restricciones de las resistencias pull-up y el búfer circular de recepción, y diseñas una comunicación sin pérdida de datos.",
+ "18oa8whmxwu": "Calcula el orden de los bits, la tasa de transferencia efectiva y el límite de error de reloj de una trama UART 8N1, e implementa un búfer circular de recepción.",
+ "234lcnln6sj": "Explica el funcionamiento de los registros de desplazamiento full-dúplex de 4 cables de SPI y distingue los 4 modos de reloj de CPOL y CPHA.",
+ "13w2azcyryl": "Explica la restricción de tiempo de subida del circuito pull-up de drenador abierto de I2C, el empaquetado de la dirección de 7 bits con R/W y el flujo de ACK/NACK.",
+ "27xi5jrj17z": "Elige un bus de comunicación según el número de cables, la velocidad, la capacidad de expansión y la inmunidad al ruido, y aplica la detección de errores CRC.",
+ "11u5lkjuwkm": "Calcula la tasa efectiva de bytes y la tolerancia de baud rate de un UART 8N1 a 115200 bps, y explica las causas de la falta de coincidencia de modos en SPI y la conversión de direcciones I2C de 7 bits en bytes de dirección.",
+ "6mbi4p5mmt": "Escribe el orden de los bits que forman una trama UART 8N1 (incluido el estado de reposo) y calcula el número máximo de bytes de datos que se pueden enviar por segundo a 115200 bps.",
+ "1nb7diymnxa": "Explica por qué se produce un error de trama en la recepción UART cuando la suma de los errores de reloj del transmisor y del receptor supera aproximadamente el 5%.",
+ "1b84gfun6y2": "Escribe por qué el maestro SPI debe enviar un byte de relleno (dummy) incluso cuando solo lee 1 byte del esclavo, y qué significan CPOL y CPHA.",
+ "1d96i7sy5h9": "La dirección de 7 bits de un sensor I2C es 0x48. Obtén en hexadecimal el byte de dirección de escritura y el de lectura, y explica por qué SDA y SCL necesitan resistencias pull-up externas."
+}

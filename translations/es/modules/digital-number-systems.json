@@ -1,0 +1,15 @@
+{
+ "208p0fqtkko": "Señales digitales y representación de números",
+ "10qqomzr1u6": "Aprendes la regla para interpretar el voltaje de un cable como 0 o 1 y cómo representar números positivos, negativos y fraccionarios usando solo 0 y 1. Calculas tú mismo sumas y restas binarias y determinas si el resultado se salió del rango.",
+ "1ovgua2sr6r": "Un dispositivo que calcula con ocho bits mide una temperatura y le suma un valor de corrección. Al sumar la corrección 30 al valor medido 100, la pantalla mostró $-126$. El circuito no estaba averiado y realizó la suma según las reglas.",
+ "296ottlj8w0": "En este módulo aprendes las reglas para representar números con 0 y 1, calculas tú mismo los ocho bits de este dispositivo y explicas cómo salió $-126$. Además, compruebas con qué señal avisa el circuito de que el resultado está mal.",
+ "13e62ihkrxr": "Interpretar un voltaje como 0 o 1 según los niveles lógicos y calcular el margen de ruido, es decir, el ruido máximo con el que el valor no se interpreta mal.",
+ "1hy9cyt5t9e": "Convertir entre decimal, binario y hexadecimal, y hallar el valor de un número binario con punto fraccionario.",
+ "271xqvw1wi3": "Representar números negativos en complemento a dos, hallar el rango de valores según la cantidad de bits y ampliar la cantidad de bits con extensión de signo.",
+ "rsm2leubi": "Sumar y restar números binarios marcando los acarreos, y determinar con el acarreo y el desbordamiento si el resultado es correcto.",
+ "1d9fcsduhgg": "Escribiste como funciones la conversión de bases, la conversión a complemento a dos y la extensión de signo, y la suma y la resta que calculan los acarreos, y superaste todas las pruebas automáticas.",
+ "2df738svoeq": "Explica con el margen de ruido por qué los umbrales de salida y de entrada son distintos, y escribe la expresión para calcular el margen de ruido del 1 lógico.",
+ "15n74r64hhz": "Escribe paso a paso cómo convertir el número decimal 77 a binario y a hexadecimal.",
+ "1ga5pjtkpv6": "Escribe cómo representar $-9$ en complemento a dos de ocho bits y explica por qué no se puede representar con cuatro bits.",
+ "m66ap7uw2c": "Explica la diferencia entre acarreo y desbordamiento, y escribe un ejemplo de suma de cuatro bits en la que el acarreo es 1 pero el resultado leído en complemento a dos es correcto."
+}

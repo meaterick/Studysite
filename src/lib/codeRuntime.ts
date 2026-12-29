@@ -3,6 +3,7 @@
 // 언어마다 다른 실행 환경(Python은 Pyodide, C는 Clang, 웹 언어는 브라우저 자신)을 코드 셀·실습·자유 실행 화면이 같은 방법으로 쓰도록 감싼다.
 import { useCallback, useState } from "react";
 import type { CodeLang, PageParts } from "@/content/types";
+import { loadRuntimeMessages, trHere, trRun } from "@/i18n/client";
 import { cProjectFiles, cTestNames, splitCFiles, type CFile } from "./cHarness";
 import { CODE_LABELS } from "./codeLabels";
 import { forceStopC, gradeC, isCCompilerReady, preloadCCompiler, runC, type COutputFile, type CStatus } from "./cRunner";
@@ -157,12 +158,13 @@ export function useCodeRun<T>(start: (code: T, handlers: RunHandlers, options: R
         setOutputs(collected);
       };
       show();
-      const res = await start(code, { onStatus: setStatus, onStream: (name, text) => show({ type: "stream", name, text }) }, options);
+      await loadRuntimeMessages();
+      const res = await start(code, { onStatus: setStatus, onStream: (name, text) => show({ type: "stream", name, text: name === "stderr" ? trRun(trHere, text) : text }) }, options);
       setStatus(null);
       show(
         ...(res.images ?? []).map((data) => ({ type: "image" as const, data })),
         ...(res.files ?? []).filter((f) => f.changed).map(({ name, text }) => ({ type: "file" as const, name, text })),
-        ...(res.ok ? (res.result === undefined ? [] : [{ type: "result" as const, text: res.result }]) : [{ type: "error" as const, text: res.error ?? "알 수 없는 오류가 발생했습니다." }])
+        ...(res.ok ? (res.result === undefined ? [] : [{ type: "result" as const, text: res.result }]) : [{ type: "error" as const, text: trRun(trHere, res.error ?? "알 수 없는 오류가 발생했습니다.") }])
       );
       return res;
     },

@@ -1,0 +1,17 @@
+{
+ "9gqnf96blq": "Structs and dynamic memory",
+ "1jar5aqkks4": "Create a data type that groups related values, such as a name and a score. Learn how to request memory of the size you need while the program is running, use it, and return it when you are done.",
+ "jgg8ga1iq5": "Suppose a program stores a list without knowing how many lines will be entered. If you give the array 100 elements, it cannot store the 101st line. If you give it 1,000,000 elements, most of the space goes unused on every run, which wastes memory.",
+ "1calh1e5qvt": "If the program requests as much memory as it needs while running and enlarges it when it runs short, both problems go away. In return, your code has to manage **how much it requested and when to return it**. In this module you learn the rules for requesting and returning memory, and how to find the errors that occur when those rules are broken.",
+ "woap3zctyq": "Group related values into a struct, store structs in arrays, and pass them to functions.",
+ "28ewspeqj6q": "Allocate memory of the required size with malloc, and free it exactly once when you are done.",
+ "1l7rfqqmjm6": "Build a growable array that keeps track of the number of stored elements (length) and the number of elements it can hold (capacity).",
+ "2wzcux252c": "Build a linked list in which each value is stored together with the address of the next one, then add, traverse, and delete values.",
+ "1eeye7vedtz": "Read error messages to identify the type and cause of memory errors.",
+ "23aakb5zww": "You can build growable arrays and linked lists without memory leaks, and find the line that causes a memory error from its error message.",
+ "hmohh6egel": "Write how to read a member from a struct variable and how to read a member through a pointer to a struct.",
+ "gud1w4djk4": "Write, in order, the four steps from the statement that allocates memory for n int values with malloc to the statement that frees it.",
+ "2ernk6b45t9": "Compare how many times existing elements are copied when an array's capacity grows by 1 and when it doubles.",
+ "1bu6kn4c426": "Write the order of steps for deleting a node in the middle of a linked list, and explain what error occurs if the order is changed.",
+ "1y0tay9vrf2": "Name five memory errors and give one way to prevent each."
+}

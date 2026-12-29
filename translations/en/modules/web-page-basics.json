@@ -1,0 +1,16 @@
+{
+ "2ad2gkf38y0": "The structure and appearance of web pages",
+ "q5m8sviy9k": "Learn what happens from the moment you enter a web address until the screen appears, and build web pages with HTML (a language for writing the structure of content) and CSS (a language for specifying color, size and placement).",
+ "2ceo4ri3vbe": "When you open a product page, you see only a white screen for nearly 0.5 seconds. Once the page appears, the right end of an input field sticks out of its card, and a button that was set to blue looks gray.",
+ "1d9ajtdcdb5": "In this module you first learn the steps a browser takes to read an address and display the screen, and find out why the first screen appears late. Then you learn how to calculate the width of an element and the order that decides which rule applies when several style rules overlap, and fix the other two problems.",
+ "1hutycx7ahg": "Split a web address into its parts and explain what each part means, and calculate step by step how long it takes from sending a request until the first screen appears.",
+ "d30508u9cr": "Build a document with tags (HTML notation for the kind of content) that match the meaning of the content. Check that it can also be used with a screen reader (a program that reads the content of the screen aloud) and a keyboard.",
+ "141llmt4f4w": "When several CSS rules overlap on one element, calculate specificity and determine which rule applies.",
+ "1kp08fiinci": "Find the size of an element with the box model (a way of calculating size from content, padding, border and margin). Use Flexbox and Grid (CSS features for arranging elements) to lay out a page to fit the screen width.",
+ "2f2yj27vsdc": "You wrote a page with tags that match the meaning and laid out a card list and a menu bar. The content does not overflow when the screen width changes, and all grading items of the exercises pass.",
+ "13jt05i9cih": "Write in order the steps from entering an address until the first screen appears. Also explain how the time of the first screen differs between loading a JavaScript file with `<script>` and with `<script defer>`.",
+ "1ees75op8lp": "Write three differences between making a clickable element with `div` and with `button`. Include the differences when using a keyboard and when reading with a screen reader.",
+ "26wyez5ruv3": "Write the specificity of the selectors `#a .b p`, `.b .c` and `p.c` as three numbers giving the count of ids, classes and tag names. Also state which applies when a value inherited from the parent differs from the value of a rule that selects the element directly.",
+ "tbnw0tmhnt": "Write the formula for the width of an element including its border, for `box-sizing` set to `content-box` and set to `border-box`.",
+ "7o0ik7nl5x": "Write how `flex: 1` and `flex: 1 1 auto` differ in the way they distribute width among child elements, and write the criterion for choosing Grid instead of Flexbox."
+}

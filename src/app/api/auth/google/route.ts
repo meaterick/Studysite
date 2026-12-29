@@ -7,6 +7,7 @@ import {
   pkceChallenge,
   startGoogleOAuthState,
 } from "@/lib/googleOAuth";
+import { splitLang, withLang } from "@/i18n/config";
 import { consumeAuthRequest } from "@/lib/security/guard";
 import { recordSecurityEvent, securityRequest } from "@/lib/security/signals";
 import { publicOrigin } from "@/lib/publicOrigin";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
   const config = getGoogleOAuthConfig();
   const returnPath = safeReturnPath(request.nextUrl.searchParams.get("from") ?? "");
   if (!config) {
-    const url = new URL("/login", publicOrigin(request));
+    const url = new URL(withLang(splitLang(returnPath).lang, "/login"), publicOrigin(request));
     url.searchParams.set("error", "oauth_config");
     if (returnPath !== "/account") url.searchParams.set("from", returnPath);
     return NextResponse.redirect(url);

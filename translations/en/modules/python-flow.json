@@ -1,0 +1,14 @@
+{
+ "18n9qibni0q": "Values and control flow",
+ "1049zkyb7nw": "Variables and data types, basic operations, conditionals, and loops",
+ "1fy1ue7nqs5": "Write a program that converts a given list of score strings to numbers, filters out invalid values, calculates the average, the highest score, and the number of people in each grade, and prints the results in a specified format. You can write it using only values and data types, operations, conditionals, and loops. All the code you will later see in the data, machine learning, and deep learning fields that reads data, cleans it, and runs training loops is an extension of this form.",
+ "1z9rgiybd7n": "Explain how an assignment statement connects a name to an object, and correctly convert values received as strings to int, float, or bool.",
+ "1g8anchnjvr": "Calculate the value of expressions by applying arithmetic and string operations and operator precedence, and print formatted results with f-strings.",
+ "24ehu6zmfml": "Write conditional branches using comparison and logical operations with if/elif/else, and explain truth value rules and short-circuit evaluation.",
+ "1k3ujfv4w3z": "Implement accumulation, searching, and conditional termination using for and while loops with break and continue.",
+ "pehzz04xj": "Using the words name and object, explain what happens when you run `x = 10` followed by `x = x + 1`.",
+ "277a6grl645": "Describe how to convert the given strings `\" 175.5 \"` and `\"no\"` into a float and a boolean to use in calculations, and explain why you must not use `bool(\"no\")`.",
+ "1x5beqcinhr": "Write the values of `-7 / 2`, `-7 // 2`, and `-7 % 2`, and give an example of where you use `//` and `%` when splitting data into chunks of a fixed size.",
+ "1ngu0df7972": "Give one example in which the order of conditions in if/elif/else changes the result, and explain why `x == 1 or 2` is always true.",
+ "vpc4gztnnb": "Write code for a loop that has both a maximum number of iterations and an early stopping condition, and explain the difference between `break` and `continue`."
+}

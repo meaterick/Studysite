@@ -1,0 +1,14 @@
+{
+ "1fi71u8d0e4": "Overview of AI systems",
+ "1r1fid0rkt5": "How AI, machine learning, deep learning, and generative AI relate to each other, and the whole process from data to prediction and generation",
+ "kuf3wkt19v": "You run two things directly in the browser: a regression model that predicts a price from the area of a house, and a language model that chooses the next character by looking at the preceding ones. The two systems do different jobs, but they work on the same principle: **parameters are determined from data, and the result is evaluated with a loss**. After finishing this module, you will be able to explain at which stage of this process each concept you learn in later fields is used.",
+ "1eljazfx6lb": "Explain the relationships among AI, machine learning, deep learning, generative AI, and foundation models, together with the criteria used to classify them (method and function).",
+ "sqtja274nx": "Define learning as the problem of finding the parameters $\\theta$ that minimize the loss $L(\\theta)$, and calculate the loss by hand in a small example.",
+ "jr2prwfh2n": "Map the process of data splitting → training → evaluation → prediction and generation onto a regression model and a language model, respectively.",
+ "1ho50fwigvt": "Draw a diagram of how AI, machine learning, deep learning, and generative AI are related, and explain why generative AI has to be classified separately from AI ⊃ ML ⊃ DL.",
+ "2clc1zgqyc5": "Start by writing down the criterion behind each of the two classifications.",
+ "nx17n6glmi": "Write learning in machine learning as a one-line formula, and explain what each symbol means.",
+ "ia1u0nknrf": "Write, in order, the process of building a model that predicts a price from the area of a house, from data splitting to prediction for a new input.",
+ "28cievvpihk": "Include when and why evaluation data is set aside.",
+ "1g64dz2jaxw": "Explain how a character-level language model generates sentences, using the expression “probability distribution of the next character.”"
+}

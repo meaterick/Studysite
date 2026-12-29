@@ -1,0 +1,14 @@
+{
+ "h06p2vvtd2": "Datos tabulares con pandas",
+ "15p81w511ay": "Series y DataFrame, consulta, filtrado y ordenamiento, agregación por grupos y combinación, tipos de datos",
+ "219dcg3zo3h": "Lees un CSV de pedidos que mezcla precios con comas, valores faltantes escritos como `-` y fechas leídas como cadenas, y lo conviertes a los tipos de datos adecuados. Seleccionas y ordenas solo los pedidos que cumplen una condición, creas con agregación por grupos características como el número de pedidos y el importe de compra por cliente, y después lo combinas con la tabla de información de clientes sin que cambie el número de filas.",
+ "11cobwa1lz": "Explicar la estructura de Series y DataFrame, revisar una tabla con info y describe, y crear columnas nuevas con cálculos por columna.",
+ "252ld2hlimh": "Leer un CSV indicando las marcas de valores faltantes, seleccionar y ordenar filas y columnas con loc, iloc y condiciones, y asignar valores de forma segura a las filas seleccionadas.",
+ "mgjjdibfic": "Crear estadísticas por grupo con groupby, agg y transform, revisar el tipo de combinación y las claves duplicadas en merge, y cambiar la forma de las tablas con melt y pivot.",
+ "f5czgzw64u": "Determinar el tipo de datos de una columna, convertirla a tipos numéricos, categóricos o de fecha, y extraer características de las fechas.",
+ "73vono4ogq": "Escribe qué ocurre al sumar dos Series con índices distintos y la diferencia entre `df['a']` y `df[['a']]`.",
+ "dhelcyf1k7": "Escribe la diferencia entre `loc` e `iloc`, incluyendo si se incluye el final de un slice, y el código correcto para cambiar valores en las filas que cumplen una condición.",
+ "21j92p3j64f": "Escribe la diferencia en el número de filas que devuelven `groupby(...).sum()` y `groupby(...).transform('sum')`, y da un ejemplo de cuándo usar cada uno.",
+ "15xkmvgzou5": "Escribe en qué casos disminuye o aumenta el número de filas en `merge`, y dos comprobaciones para evitarlo.",
+ "hbggxju7m1": "Da un ejemplo de una columna escrita con números pero categórica, y escribe código que convierta una cadena de precio y una cadena de fecha a los tipos de datos adecuados."
+}

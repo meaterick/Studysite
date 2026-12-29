@@ -1,0 +1,16 @@
+{
+ "1rqyg7svdrb": "Colecciones y funciones",
+ "z1eaiwy97w": "Listas, tuplas, diccionarios y conjuntos, indexación y slicing, funciones, referencias y copias, comprensiones e iteradores",
+ "kll4jalw2k": "Escribirás funciones que reciben una lista de registros de estudiantes (nombre, materia, puntaje) y obtienen el promedio por materia, el estudiante con el puntaje más alto en cada materia y una tabla de consulta nombre → puntaje. Las funciones devuelven resultados nuevos sin modificar los registros originales, y también escribirás funciones que dividen los datos en una parte inicial y otra final o que los entregan sucesivamente en lotes de tamaño fijo. La estructura de estas funciones continúa en la forma de manejar datos tabulares de [[lesson:dataframes]] y en el cargador de datos de [[lesson:pytorch]].",
+ "10sz8vspnj7": "Comparar las propiedades de listas, tuplas, diccionarios y conjuntos, elegir la estructura de datos adecuada para un problema y agregar, consultar, eliminar y recorrer sus elementos.",
+ "1gjhrf926fg": "Extraer elementos y tramos con indexación y slicing para dividir datos y recortar tramos contiguos.",
+ "r79pphsz1p": "Definir funciones con parámetros, valores predeterminados y valores de retorno, y aplicar las reglas de alcance de las variables y la forma de pasar una función como argumento.",
+ "nibom1awux": "Explicar que la asignación y el paso de argumentos comparten objetos, y proteger los datos originales distinguiendo entre copia superficial y copia profunda.",
+ "fejwmxjruw": "Escribir transformaciones y filtros con comprensiones y explicar cómo funcionan los iteradores y los generadores.",
+ "5b1pegmwdc": "Haz una tabla que compare listas, tuplas, diccionarios y conjuntos según el orden, los duplicados y la mutabilidad, y escribe un uso para cada uno.",
+ "2ghvfvhg515": "Escribe código que divida datos con `data[:k]` y `data[k:]`, y explica por qué la regla de no incluir el índice final resulta práctica en esta división.",
+ "1gu8hplcg2i": "Define una función que use un parámetro con valor predeterminado y un argumento por palabra clave, y explica qué ocurre si asignas un valor a una variable global dentro de una función.",
+ "23bbxrmm794": "Con un diccionario `a` que contiene listas, explica la diferencia entre `b = a`, `b = a.copy()` y `b = copy.deepcopy(a)`.",
+ "y7r0yyvcgm": "Piensa por separado en el objeto exterior y en los objetos interiores.",
+ "kiecm0xtzi": "Crea con una comprensión un diccionario nombre de etiqueta → número, y explica qué ocurre si recorres dos veces el resultado de `zip`."
+}

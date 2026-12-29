@@ -1,0 +1,12 @@
+{
+ "21avgrljgjt": "Vision and generative models",
+ "7vlikrsvsq": "Generative models, evaluating detection and segmentation, and the math of generative models",
+ "1toqyjg6wgq": "A classification model picks the correct answer for a given input, but creating new images, locating objects, or segmenting at the pixel level calls for different model architectures and evaluation metrics. This module compares how autoencoders, VAEs, GANs, and diffusion models create new data, and you implement the forward process and noise prediction of a diffusion model. You calculate the results of object detection and segmentation with IoU, NMS, AP, and Dice, and in the advanced lesson you derive the ELBO, the reparameterization trick, and the loss of diffusion models. Multimodal models (CLIP and VLMs) are covered in [[lesson:multimodal]].",
+ "qekj742zeb": "Explain how autoencoders, VAEs, GANs, and diffusion models create new data, and how they differ in quality, diversity, generation speed, and training stability.",
+ "1pzlxs9cxmm": "Implement the forward process of a diffusion model in closed form, and calculate how noise prediction recovers the original.",
+ "26ld47f62jg": "Calculate the IoU and Dice of boxes and masks, remove duplicate boxes with NMS, and compute AP from detection results ordered by score.",
+ "9ay5to83ai": "Derive the ELBO with Jensen's inequality, and explain why the reparameterization trick is needed and what the noise prediction loss of diffusion models is.",
+ "11h5wnkn0zr": "State what autoencoders and VAEs map an input to in the latent space, and use the KL term to explain why a VAE can generate new data.",
+ "1juov8eoujl": "State what the generator and the discriminator of a GAN each learn, and describe the forward and reverse processes of a diffusion model and what its neural network predicts.",
+ "b8oywekzld": "Calculate the IoU of the boxes $(0, 0, 4, 4)$ and $(2, 2, 6, 6)$, and describe the NMS procedure and why segmentation uses Dice instead of pixel accuracy."
+}

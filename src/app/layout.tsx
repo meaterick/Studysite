@@ -18,15 +18,18 @@ import { UserScopeProvider } from "@/components/UserScope";
 import { FIELDS } from "@/content/catalog";
 import { getCurrentUser } from "@/lib/dal";
 import { fieldHref } from "@/lib/routes";
+import { LanguageProvider } from "@/i18n/client";
+import { HTML_LANG } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: {
-    default: "meaterickedu | 다분야 자율 학습",
-    template: "%s | meaterickedu",
-  },
-  description:
-    "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제, 웹 개발, C 언어, 논리회로, 컴퓨터 구조론까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meaterickedu입니다.",
-};
+const TITLE = "meaterickedu | 다분야 자율 학습";
+const DESCRIPTION =
+  "Python, 수학, 개발 도구, 데이터, 머신러닝, 딥러닝, LLM, 전자기학, 임베디드, 운영체제, 웹 개발, C 언어, 논리회로, 컴퓨터 구조론까지 — 원하는 분야를 골라 브라우저에서 바로 실습하며 성장하는 자율 학습 플랫폼 meaterickedu입니다.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getTr();
+  return { title: { default: tr(TITLE), template: "%s | meaterickedu" }, description: tr(DESCRIPTION) };
+}
 
 export const viewport: Viewport = {
   // 카메라 자리가 있는 화면도 끝까지 쓴다. 가려지지 않게 하는 여백은 globals.css의 env(safe-area-inset-*)가 맡는다.
@@ -39,14 +42,13 @@ export const viewport: Viewport = {
   ],
 };
 
-const SEARCH_SHORTCUTS = FIELDS.map((f) => ({ title: f.title, href: fieldHref(f.slug), color: f.color }));
-
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
+  const tr = await getTr();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
-      lang="ko"
+      lang={HTML_LANG[tr.lang]}
       className="h-full antialiased"
       suppressHydrationWarning
     >
@@ -60,19 +62,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-page text-ink">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--inverse-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--inverse-fg)] focus:shadow-lg"
-        >
-          본문으로 건너뛰기
-        </a>
-        <UserScopeProvider uid={user?.id ?? "guest"}>
-          <SiteHeader />
-          <main id="main-content" className="flex-1">{children}</main>
-          <SiteFooter />
-          <MobileTabBar />
-          <SearchDialog shortcuts={SEARCH_SHORTCUTS} />
-        </UserScopeProvider>
+        <LanguageProvider lang={tr.lang}>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--inverse-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--inverse-fg)] focus:shadow-lg"
+          >
+            본문으로 건너뛰기
+          </a>
+          <UserScopeProvider uid={user?.id ?? "guest"}>
+            <SiteHeader />
+            <main id="main-content" className="flex-1">{children}</main>
+            <SiteFooter />
+            <MobileTabBar />
+            <SearchDialog shortcuts={FIELDS.map((f) => ({ title: tr(f.title), href: fieldHref(f.slug), color: f.color }))} />
+          </UserScopeProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

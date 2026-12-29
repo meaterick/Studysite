@@ -1,8 +1,10 @@
 import Link from "@/components/Link";
 import { BrandMark } from "@/components/Brand";
+import { withLang } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
 import { safeReturnPath } from "@/lib/returnPath";
 
-export const metadata = { title: "로그인" };
+export const generateMetadata = async () => ({ title: (await getTr())("로그인") });
 
 const OAUTH_ERRORS: Record<string, string> = {
   oauth_config: "Google 로그인 설정이 아직 완료되지 않았습니다. 운영자에게 문의해 주십시오.",
@@ -16,7 +18,8 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; from?: string }>;
 }) {
   const { error, from } = await searchParams;
-  const returnPath = safeReturnPath(from ?? "");
+  const account = withLang((await getTr()).lang, "/account");
+  const returnPath = safeReturnPath(from ?? "", account);
   const googleHref = `/api/auth/google${returnPath !== "/account" ? `?from=${encodeURIComponent(returnPath)}` : ""}`;
 
   return (
@@ -24,7 +27,7 @@ export default async function LoginPage({
       <BrandMark size={52} className="mb-7" />
       <h1 className="page-title">meaterickedu 로그인</h1>
       <p className="mt-3 text-[15px] text-ink-secondary">처음 로그인하면 학습자 계정이 자동으로 만들어지며 진도와 도트 캐릭터 성장이 저장됩니다.</p>
-      {from && returnPath !== "/account" && <p className="callout mt-8 w-full text-left">로그인하면 보려던 페이지로 이동합니다.</p>}
+      {from && returnPath !== account && <p className="callout mt-8 w-full text-left">로그인하면 보려던 페이지로 이동합니다.</p>}
       {error && (
         <p role="alert" className="callout callout-danger mt-8 w-full text-left text-[var(--status-critical)]">
           {OAUTH_ERRORS[error] ?? OAUTH_ERRORS.oauth_failed}

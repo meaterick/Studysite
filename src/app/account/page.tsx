@@ -1,3 +1,4 @@
+import { getTr } from "@/i18n/server";
 import { getCurrentSession, requireUser } from "@/lib/dal";
 import { formatDate, formatDateTime } from "@/lib/datetime";
 import { logoutAllDevices } from "@/lib/accountActions";
@@ -7,7 +8,7 @@ import DeleteAccountButton from "@/components/account/DeleteAccountButton";
 import DeviceSessions, { type DeviceSessionView } from "@/components/account/DeviceSessions";
 import PageHeader from "@/components/PageHeader";
 
-export const metadata = { title: "내 계정" };
+export const generateMetadata = async () => ({ title: (await getTr())("내 계정") });
 
 const ROLE_LABEL: Record<string, string> = { admin: "관리자", member: "학습자" };
 

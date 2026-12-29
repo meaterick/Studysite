@@ -1,0 +1,16 @@
+{
+ "1hng7vq7vuz": "Circuitos lógicos combinacionales",
+ "2by9ehkmewq": "Diseña circuitos cuya salida queda determinada solo por las entradas actuales. Construye con compuertas sumadores y restadores, comparadores, decodificadores y codificadores, y multiplexores, y calcula cómo afecta el retardo de las compuertas a la velocidad y a la salida del circuito.",
+ "1u2w3ljiqr5": "Cuando un procesador suma dos números, comprueba si el resultado es 0, selecciona una celda de la memoria o envía uno de dos valores a la siguiente unidad, de todo ese trabajo se encargan circuitos lógicos combinacionales.",
+ "1tlimamgjf5": "Hasta el módulo anterior trabajaste con funciones pequeñas cuya tabla de verdad estaba dada. Este módulo empieza por convertir una tarea en una tabla de verdad y llega hasta la forma de conectar circuitos pequeños para construir circuitos grandes. Al final se estudia un problema de tiempo que no aparece en la tabla de verdad.",
+ "200esuqn7k1": "Conecta sumadores completos para construir un sumador-restador de varios bits y compara dos números con indicadores de estado.",
+ "1ktb4k6qur9": "Obtén las expresiones de los decodificadores y los codificadores de prioridad, y construye la función lógica que quieras con un decodificador.",
+ "6i23kab8uh": "Selecciona valores de varios bits con multiplexores y crea funciones lógicas colocando una tabla de verdad en las entradas de datos.",
+ "2952cp12t4g": "Calcula el retardo de la ruta más larga, y encuentra los riesgos estáticos y elimínalos agregando términos.",
+ "6dgh4f6v9v": "Tu sumador-restador y tus funciones de comparación funcionan correctamente con todas las entradas de 4 bits, y tu función que halla la ruta más larga supera todas las pruebas automáticas.",
+ "1sqb8xbg3xx": "Escribe de memoria la tabla de verdad de un sumador completo y obtén las expresiones de la suma y del acarreo. Explica también cómo construirlo con dos semisumadores.",
+ "bbdodohzff": "Dibuja los dos lugares donde se conecta la señal de control $M$ en un sumador-restador y explica por qué el circuito resta cuando $M = 1$.",
+ "1hxawt0i598": "Compara en una tabla las entradas y salidas de un decodificador, un codificador, un multiplexor y un demultiplexor.",
+ "ll2fn9q8g2": "Halla los valores que debes poner en las entradas de datos para obtener una función NOR con un multiplexor 4:1, y explica cómo obtener otras funciones con el mismo circuito.",
+ "1uvgld8piwz": "En $Y = A \\cdot \\overline{B} + B \\cdot C$, encuentra el cambio de entrada que produce un pulso espurio (glitch), y escribe el término que lo elimina y por qué la tabla de verdad no cambia al agregarlo."
+}

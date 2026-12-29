@@ -1,0 +1,16 @@
+{
+ "1u6elwbitwj": "Arreglos y cadenas",
+ "1fsa6cd1eeh": "Este módulo trata los arreglos, que guardan varios valores del mismo tipo con un solo nombre, y las cadenas, que guardan caracteres en un arreglo. Aprenderás a leer, comparar y concatenar cadenas, y a procesarlas sin pasarte del espacio de almacenamiento que reservaste.",
+ "1dumklao1xs": "Escribiste un nombre nuevo en un programa de agenda y cambió el número de teléfono de otra persona. El programa había reservado 10 bytes para el nombre, se escribió uno más largo y el teléfono que estaba justo después en la memoria quedó sobrescrito con el final del nombre. C no comprueba automáticamente si lo que vas a guardar es más largo que el espacio disponible. En este módulo aprenderás a leer y guardar valores solo dentro del espacio reservado, y a detectar cuándo el espacio no alcanza o la entrada es incorrecta.",
+ "renmjmdd4a": "Revisar en orden todos los elementos de un arreglo sin salirte de sus límites y obtener la suma, el máximo y la cantidad.",
+ "27obyi3814y": "Calcular cuántos bytes se necesitan para guardar una cadena y revisar sus caracteres uno por uno hasta encontrar el carácter nulo.",
+ "1vosj3olauy": "Comparar cadenas con strcmp, construir cadenas con snprintf y comprobar si se cortó la parte final.",
+ "2bzzpbkgbbg": "Leer una línea con fgets y detectar entradas incorrectas al convertirla en entero con strtol.",
+ "166k91397m4": "Revisar los elementos vecinos de un elemento en un arreglo de dos dimensiones sin salirte del arreglo.",
+ "fm7ayxbmmg": "Creaste un programa que lee líneas con el formato ‘nombre cantidad’ hasta que termina la entrada, muestra el número de cada línea mal formada y suma solo las cantidades de las líneas correctas.",
+ "27352yhksaj": "Escribe el rango de índices que se pueden usar en un arreglo de n elementos y explica cómo se comporta C cuando usas un índice fuera de ese rango.",
+ "1w9jop401yl": "Escribe cuántos bytes se necesitan para guardar \"banana\" y por qué, y explica la diferencia entre strlen y sizeof.",
+ "7scuu4jib5": "Explica qué significa que strcmp devuelva 0 y por qué la condición que comprueba si dos cadenas son iguales usa == 0.",
+ "1nz7y9ksjez": "Explica cómo comprobar con el valor de retorno de snprintf si se cortó la parte final de una cadena.",
+ "13vhq99e739": "Escribe las dos condiciones necesarias para comprobar con strtol que toda la cadena se convirtió en un entero."
+}

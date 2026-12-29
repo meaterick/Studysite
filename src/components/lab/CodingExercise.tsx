@@ -6,6 +6,7 @@ import CodeBlock from "@/components/CodeBlock";
 import CellOutputs from "@/components/assignment/CellOutputs";
 import { useUserScope } from "@/components/UserScope";
 import { useProgressItem } from "@/components/progress/ProgressStore";
+import { RunText, loadRuntimeMessages, trHere, trRun } from "@/i18n/client";
 import { exerciseKey } from "@/lib/progressIds";
 import { useNearScreen } from "@/lib/useNearScreen";
 import { revealBelow, useRevealWhenDone } from "@/lib/useRevealWhenDone";
@@ -88,10 +89,10 @@ function Criteria({ names, results }: { names: string[]; results: LabTestResult[
               <Icon name={t.ok ? "check" : "close"} size={13} strokeWidth={2} className={`mt-[3px] shrink-0 ${t.ok ? "" : "text-[var(--status-critical)]"}`} />
             )}
             <div className="min-w-0">
-              {t.name}
+              <RunText text={t.name} />
               {t.ok !== undefined && <span className="sr-only">{t.ok ? " (통과)" : " (미통과)"}</span>}
               {t.message && (
-                <p className={`mt-0.5 whitespace-pre-wrap break-words font-mono text-xs ${i === firstFailed ? "text-[var(--status-critical)]" : "text-ink-muted"}`}>{t.message}</p>
+                <p className={`mt-0.5 whitespace-pre-wrap break-words font-mono text-xs ${i === firstFailed ? "text-[var(--status-critical)]" : "text-ink-muted"}`}><RunText text={t.message} /></p>
               )}
             </div>
           </li>
@@ -206,11 +207,12 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     setOutputs([]);
     setReport(null);
     if (withPage && !live) openPage();
+    await loadRuntimeMessages();
     const { report: rep, error, images } = await runtime.grade(codeRef.current, view.tests, setStatus, view.page);
     setStatus(null);
     setBusy(null);
     if (!rep) {
-      setNotice(error ?? "채점을 마치지 못했습니다. 다시 시도하십시오.");
+      setNotice(error ? trRun(trHere, error) : "채점을 마치지 못했습니다. 다시 시도하십시오.");
       return;
     }
     setReport(rep);
@@ -221,7 +223,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
     const good = rep.tests.filter((t) => t.ok).length;
     const solved = good > 0 && good === rep.tests.length;
     // 통과하지 못했으면 컴파일러의 경고가 까닭을 알려 줄 때가 많다.
-    if (rep.warnings && !solved) out.push({ type: "stream", name: "stderr", text: rep.warnings });
+    if (rep.warnings && !solved) out.push({ type: "stream", name: "stderr", text: trRun(trHere, rep.warnings) });
     setOutputs(out);
     // 조건은 다 맞았지만 코드가 도중에 멈춘 경우는 통과가 아니다.
     const ok = solved ? total : Math.min(good, total - 1);
@@ -244,7 +246,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
   }, [busy, codeRef, live, openPage, runtime, setOutputs, setStatus, total, updateProgress, view.id, view.page, view.tests, withPage]);
 
   const handleReset = async () => {
-    if (!confirm("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다.")) return;
+    if (!confirm(trHere("시작 코드로 되돌리시겠습니까? 지금까지 작성한 코드는 사라집니다."))) return;
     await reset();
     if (withPage && !live) openPage();
     setOutputs([]);
@@ -412,7 +414,7 @@ export default function CodingExercise({ view }: { view: ExerciseView }) {
               {report?.error ? (
                 <>
                   <p className="font-medium text-[var(--status-critical)]">{view.lang === "c" ? "컴파일" : "문법"} 오류가 있어 채점하지 못했습니다.</p>
-                  <pre className="mt-1 whitespace-pre-wrap break-keep break-words font-mono text-xs text-[var(--status-critical)]">{report.error}</pre>
+                  <pre className="mt-1 whitespace-pre-wrap break-keep break-words font-mono text-xs text-[var(--status-critical)]"><RunText text={report.error} /></pre>
                 </>
               ) : (
                 <Criteria names={testNames} results={report?.tests ?? null} />

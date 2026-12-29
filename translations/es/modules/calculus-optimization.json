@@ -1,0 +1,14 @@
+{
+ "1j7kvt7yoze": "Cálculo y optimización",
+ "bd4d51966b": "Derivadas, derivadas parciales y gradiente, regla de la cadena, descenso de gradiente",
+ "wdwk9pa2vy": "Para ajustar el modelo $\\hat y = wx + b$ a los datos $(1, 2), (2, 4), (3, 7)$, se deriva parcialmente el error cuadrático medio con respecto a $w$ y $b$ para obtener el gradiente, y se desplazan repetidamente los dos parámetros en la dirección opuesta hasta llegar a la solución de mínimos cuadrados $w = 2.5$, $b \\approx -0.667$. El gradiente deducido a mano se comprueba con derivación numérica, y al cambiar la tasa de aprendizaje se explica, mediante el factor por el que se multiplica el error, en qué condiciones hay convergencia, oscilación o divergencia.",
+ "2d3pz1dndm4": "Definir la derivada como el límite de la tasa de variación media, obtener derivadas con las reglas de derivación y determinar el crecimiento, el decrecimiento y el mínimo a partir del signo de la derivada.",
+ "shfit63b6z": "Construir el vector gradiente con derivadas parciales y explicar con la derivada direccional por qué el gradiente es la dirección de crecimiento más rápido y es perpendicular a las curvas de nivel.",
+ "jm5pgthws4": "Obtener con la regla de la cadena los gradientes de funciones compuestas y de cálculos en varias etapas, y comprobar los resultados con diferencias centrales.",
+ "19ra3ydp267": "Minimizar con descenso de gradiente pérdidas de una y varias variables, y distinguir la convergencia, la oscilación y la divergencia según la tasa de aprendizaje, así como los tipos de puntos con gradiente 0.",
+ "zk2wui54oe": "Escribe la definición de derivada y demuestra usando solo la definición que $(x^2)' = 2x$. Explica qué significa $\\frac{dL}{dw} = -6$.",
+ "1glptvtwv0i": "Para $f(x, y) = x^2 + 3xy$, calcula las derivadas parciales y el gradiente en el punto $(1, 2)$, e indica la dirección en la que $f$ disminuye más rápido.",
+ "fg03ca52bh": "Escribe la regla de la cadena como fórmula y deduce $\\frac{dL}{dw}$ de $L = (wx - y)^2$ y $\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$.",
+ "190t164ck93": "Escribe la regla de actualización del descenso de gradiente, explica por qué en $L(w) = (w - 3)^2$ el error se multiplica por $(1 - 2\\eta)$ en cada paso y qué ocurre cuando $\\eta = 0.1, 0.75, 1.1$.",
+ "19xfd21ugdk": "Indica dos casos en los que un punto con gradiente 0 puede no ser un mínimo, y explica cómo comprobar con diferencias centrales un gradiente calculado a mano y por qué no se debe hacer $h$ demasiado pequeño."
+}

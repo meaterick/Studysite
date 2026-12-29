@@ -1,0 +1,16 @@
+{
+ "1hng7vq7vuz": "Combinational logic circuits",
+ "2by9ehkmewq": "Design circuits whose outputs are determined by the current inputs alone. Build adders and subtractors, comparators, decoders and encoders, and multiplexers from gates, and calculate how gate delay affects the speed and output of a circuit.",
+ "1u2w3ljiqr5": "When a processor adds two numbers, checks whether a result is 0, selects one cell of memory, or sends one of two values on to the next unit, combinational logic circuits do all of that work.",
+ "1tlimamgjf5": "Up to the previous module, you worked with small functions whose truth table was given. This module starts with turning a task into a truth table and goes on to how small circuits are connected into large ones. At the end, you look at a matter of timing that does not show up in a truth table.",
+ "200esuqn7k1": "Connect full adders to build a multi-bit adder-subtractor, and compare two numbers using status flags.",
+ "1ktb4k6qur9": "Derive the expressions for decoders and priority encoders, and construct a desired logic function with a decoder.",
+ "6i23kab8uh": "Select multi-bit values with multiplexers, and create logic functions by placing a truth table on the data inputs.",
+ "2952cp12t4g": "Calculate the delay of the longest path, and find static hazards and remove them by adding terms.",
+ "6dgh4f6v9v": "Your adder-subtractor and comparison functions work correctly for all 4-bit inputs, and your function that finds the longest path passes all the automated tests.",
+ "1sqb8xbg3xx": "Write the truth table of a full adder from memory and derive the expressions for the sum and the carry. Also explain how to build it from two half adders.",
+ "bbdodohzff": "Draw the two places where the control signal $M$ is connected in an adder-subtractor, and explain why the circuit subtracts when $M = 1$.",
+ "1hxawt0i598": "Compare the inputs and outputs of a decoder, encoder, multiplexer and demultiplexer in a table.",
+ "ll2fn9q8g2": "Find the values to put on the data inputs to make a NOR function with a 4:1 multiplexer, and explain how to make other functions with the same circuit.",
+ "1uvgld8piwz": "For $Y = A \\cdot \\overline{B} + B \\cdot C$, find the input change that causes a glitch, and write the term that removes it and why adding that term leaves the truth table unchanged."
+}

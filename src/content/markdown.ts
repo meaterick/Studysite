@@ -9,14 +9,26 @@ import type { Block, CalloutTone, CodeLang } from "./types";
 // 콘텐츠는 빌드에 포함된 상수 문자열이라 같은 입력은 항상 같은 결과를 낸다.
 // 페이지가 동적 렌더링되더라도(로그인 상태 확인 때문에) 매 요청마다 정규식
 // 파싱을 반복하지 않도록, 서버 프로세스가 떠 있는 동안 결과를 재사용한다.
+// 다른 언어의 글까지 쌓이지 않게 개수를 정해 두고, 넘치면 오래된 것부터 지운다.
 const parseCache = new Map<string, Block[]>();
+const CACHED_TEXTS = 3000;
 
 export function parseMarkdown(source: string): Block[] {
   const cached = parseCache.get(source);
   if (cached) return cached;
   const blocks = parseMarkdownUncached(source);
   parseCache.set(source, blocks);
+  if (parseCache.size > CACHED_TEXTS) parseCache.delete(parseCache.keys().next().value!);
   return blocks;
+}
+
+/** 제목의 위치 이름. 제목에 {#이름}을 적지 않았을 때 쓴다. */
+export function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s가-힣-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
 }
 
 /**

@@ -1,0 +1,14 @@
+{
+ "2gigktfvjvv": "Estadística descriptiva y muestras",
+ "1x37gl6l3yl": "Muestras y sesgo muestral, estadísticos de resumen, covarianza, correlación y causalidad",
+ "ydwgze85xf": "Si al encuestar los ingresos de una región la tasa de respuesta es mayor cuanto más altos son los ingresos, el ingreso promedio se estima por encima del real sin importar cuántas respuestas reúnas. Explicarás la razón mediante el sesgo muestral. Comprobarás con cálculos que, cuando en los datos de sueldos anuales se mezcla un valor grande, la media y la desviación estándar cambian mucho, pero la mediana y el rango intercuartílico casi no cambian. Después calcularás el coeficiente de correlación entre las horas de estudio y las calificaciones y establecerás criterios para juzgar si esa correlación es una relación causal.",
+ "260k3lu0pr5": "Distinguir entre población y muestra y entre parámetro y estadístico, extraer muestras con muestreo aleatorio simple y muestreo estratificado, y explicar los tipos de sesgo muestral y sus efectos.",
+ "5alis66mys": "Calcular la media, la mediana, los cuantiles, el rango intercuartílico, la varianza y la desviación estándar, y elegir estadísticos de resumen adecuados para valores atípicos y distribuciones asimétricas.",
+ "1f086laq9y0": "Explicar por qué la varianza muestral divide entre $n - 1$ y en qué difieren los valores predeterminados de NumPy y pandas.",
+ "1vbbt3z0gdj": "Calcular la covarianza y el coeficiente de correlación, y explicar los límites del coeficiente de correlación y por qué la correlación es distinta de la causalidad.",
+ "1g5a21qcgxq": "Define población, muestra, parámetro y estadístico, y explica con un ejemplo un caso en el que el muestreo estratificado es mejor que el muestreo aleatorio simple.",
+ "19y2ifz56hd": "Da un ejemplo de sesgo de selección, uno de sesgo de supervivencia y uno de sesgo de no respuesta, y explica por qué el sesgo no disminuye aunque se aumente la muestra.",
+ "2b3n4c46e1y": "Escribe qué error minimiza la media y cuál minimiza la mediana, y explica qué medida central y qué medida de dispersión se deben reportar juntas cuando hay valores atípicos.",
+ "ipn33wgb03": "Escribe el rango intercuartílico y el criterio de 1.5 IQR para valores atípicos, y explica por qué la varianza muestral divide entre $n - 1$.",
+ "lr03hwze80": "Escribe la fórmula del coeficiente de correlación de Pearson e interprétalo como la similitud coseno de los vectores centrados. Escribe un ejemplo en el que haya una relación fuerte con $r = 0$ y tres razones por las que la correlación no implica causalidad."
+}

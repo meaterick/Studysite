@@ -1,0 +1,16 @@
+{
+ "qkrxzhynb9": "MCU internals, bits, embedded C, and MMIO",
+ "1uf4t47qdyi": "Building on binary and GPIO basics, you learn fixed-width integers and bit masks, the MCU memory map and booting, C language basics with pointers and structs, and control of volatile and MMIO registers.",
+ "1i15rajlfea": "You examine how a small MCU that has only tens of KB of SRAM right after power-on runs the firmware stored in Flash, initializes SRAM variables, and safely controls just one specific LED pin with C pointers, struct macros, and bit masks.",
+ "znojjaupeo": "Apply binary and hexadecimal conversion, fixed-width integers, two's complement, bit mask operations, and endianness conversion.",
+ "2bqez3cd3nw": "Distinguish the Flash, SRAM, and MMIO regions in the MCU memory map and the boot-time placement of the linker sections (.text, .rodata, .data, .bss).",
+ "7br7yjz704": "Compile and run C programs, and write short functions using data types, functions, and arrays.",
+ "g1v6w2lb3x": "Interpret addresses (&), pointers (*), structs (->), MMIO macros, and W1C register write rules in embedded C.",
+ "no6rtrm68h": "Identify which optimizations the volatile keyword blocks in MMIO register access and which Read-Modify-Write concurrency problem it cannot prevent.",
+ "glcwhtdpbe": "You safely change only a specific field of a 32-bit MMIO register with struct pointers and bit masks, and explain Flash and SRAM section placement and the volatile, W1C, and BSRR rules.",
+ "npmha9fokt": "Write the bit expression that sets bit 3 to 1 and clears bit 0 to 0 in the unsigned 8-bit register value 0x25, and calculate the result in hexadecimal.",
+ "1lrff701ydx": "Explain how the linker sections `.text`, `.rodata`, `.data`, and `.bss` are placed in Flash and SRAM and initialized when power is turned on.",
+ "9bfwkeo8bi": "Distinguish where the initial values of `.data` are stored from where `.data` lives at run time.",
+ "gte0rjvfes": "Explain each token of the macro `(*(volatile uint32_t *)0x40020014U)` and how the offset of `GPIOA->ODR` is calculated.",
+ "wmiv3t9mrk": "Write the problem that occurs when `volatile` is omitted from an MMIO register pointer, and why `volatile` does not guarantee RMW atomicity."
+}

@@ -1,0 +1,14 @@
+{
+ "2ff7mzci2zo": "Magnetic fields, electromagnetic induction, and electromagnetic waves",
+ "3hn5lk89gx": "From how a current creates a magnetic field to the induced voltage of a generator and electromagnetic waves.",
+ "zgkrpxylzf": "When you pass a current through a wire, a compass needle nearby turns. Conversely, when you move a magnet close to a coil, a voltage appears across the coil. First you determine the direction of the magnetic field that a current creates, and then you calculate the voltage that appears across a coil when the magnetic field changes. Finally, you see that changes in electric and magnetic fields traveling through space are electromagnetic waves.",
+ "251nh9n2svk": "Determine the direction of the magnetic field around magnets and currents.",
+ "ut2a85017r": "Find the magnitude of the induced voltage and the direction of the magnetic field when the magnetic flux through a coil changes.",
+ "2c9mlcodg5m": "Use the relationship between wavelength and frequency of an electromagnetic wave to calculate its wavelength in vacuum.",
+ "24jta4q7j02": "Compare the emf when a magnet approaches a coil with the emf when it has stopped, and explain how the wavelength changes when the frequency doubles in vacuum.",
+ "3c2yfzwxzz": "Use the right-hand rule to explain how the direction of the magnetic field around a straight wire changes when the direction of the current in the wire is reversed.",
+ "11ng3huwl3y": "For a magnet near a coil, explain when an induced voltage appears in the coil: when the magnet is at rest or when it is moving.",
+ "19cgrg5v7kw": "Check the change in the magnetic flux through the coil.",
+ "1iyjm0ats26": "How does the wavelength change when the frequency of an electromagnetic wave in vacuum becomes four times as large? Include the equation you used.",
+ "2ecj89jmso2": "In a coil with 10 turns, the magnetic flux through each turn changes by 0.002 Wb. Calculate the magnitude of the induced emf when this change takes 0.1 s and when it takes 0.2 s."
+}

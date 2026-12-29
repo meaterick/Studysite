@@ -15,6 +15,9 @@ import { getUserFields } from "@/lib/companion/engine";
 import { fieldAutoProgress, lessonAutoProgress, moduleAutoProgress } from "@/lib/study";
 import { gatedHref } from "@/lib/returnPath";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
+import { localizeModule } from "@/content/localized";
+import { withLang } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
 
 export function generateStaticParams() {
   return FIELDS.map((f) => ({ field: f.slug }));
@@ -23,7 +26,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/fields/[field]">): Promise<Metadata> {
   const { field: slug } = await params;
   const field = getField(slug);
-  return field ? { title: field.title, description: field.summary } : {};
+  const tr = await getTr();
+  return field ? { title: tr(field.title), description: tr(field.summary) } : {};
 }
 
 export default async function FieldDetailPage({ params }: PageProps<"/fields/[field]">) {
@@ -32,11 +36,12 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
   if (!field) notFound();
 
   const user = await getCurrentUser();
+  const tr = await getTr();
   const record = user ? getLearningRecord(user.id) : emptyRecord();
   const isPinned = user ? getUserFields(user.id).some((f) => f.fieldSlug === field.slug && f.pinned) : false;
   const fieldProg = fieldAutoProgress(field, record);
   const pct = Math.round(fieldProg.ratio * 100);
-  const href = (path: string) => gatedHref(!!user, path);
+  const href = (path: string) => gatedHref(!!user, withLang(tr.lang, path));
   const totalMinutes = field.lessons.reduce((sum, l) => sum + l.minutes, 0);
   const totalHours = Math.max(1, Math.round(totalMinutes / 60));
 
@@ -55,7 +60,8 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
     .filter((f): f is NonNullable<typeof f> => !!f)
     .filter((f) => !user || fieldAutoProgress(f, record).done === 0);
 
-  const moduleViews: FieldModuleView[] = field.modules.map((mod, idx) => {
+  const moduleViews: FieldModuleView[] = field.modules.map((original, idx) => {
+    const mod = localizeModule(tr.lang, original);
     const mCode = fieldModuleCode(mod.slug);
     const mProg = moduleAutoProgress(mod, record);
     const mPct = mProg.total > 0 ? Math.round(mProg.ratio * 100) : 0;
@@ -79,10 +85,10 @@ export default async function FieldDetailPage({ params }: PageProps<"/fields/[fi
         return {
           id: lesson.id,
           order: lIdx + 1,
-          title: lesson.title,
+          title: tr(lesson.title),
           href: href(learnHref(field.slug, mod.slug, lesson.id)),
           tier: lesson.tier,
-          tierLabel: TIER_INFO[lesson.tier].label,
+          tierLabel: tr(TIER_INFO[lesson.tier].label),
           minutes: lesson.minutes,
           done: lp.done,
           total: lp.total,

@@ -1,3 +1,4 @@
+import Raw from "@/components/Raw";
 import { keepsShape } from "@/lib/codeShape";
 import type { NotebookOutput } from "@/lib/notebook";
 
@@ -32,7 +33,7 @@ export default function CellOutputs({ outputs, status }: { outputs?: NotebookOut
         if (Array.isArray(part))
           return (
             <pre key={i} className={`${shape(part.map((o) => o.text).join(""))} ${part[0].name === "stderr" ? "text-[var(--status-critical)]" : "text-ink-body"}`}>
-              {part.map((o, j) => (o.name === "stdin" ? <span key={j} className="text-[var(--accent)]">{o.text}</span> : o.text))}
+              {part.map((o, j) => (o.name === "stdin" ? <span key={j} className="text-[var(--accent)]"><Raw text={o.text} /></span> : <Raw key={j} text={o.text} />))}
             </pre>
           );
         if (part.type === "image")
@@ -48,13 +49,13 @@ export default function CellOutputs({ outputs, status }: { outputs?: NotebookOut
         if (part.type === "file")
           return (
             <figure key={i} className="mt-2 border-l-2 border-[var(--border-strong)] pl-3">
-              <figcaption className="text-2xs text-ink-muted">파일 {part.name}</figcaption>
-              <pre className={`${shape(part.text)} text-ink-body`}>{part.text || "(빈 파일)"}</pre>
+              <figcaption className="text-2xs text-ink-muted">파일 <Raw text={part.name} /></figcaption>
+              <pre className={`${shape(part.text)} text-ink-body`}>{part.text ? <Raw text={part.text} /> : "(빈 파일)"}</pre>
             </figure>
           );
         return (
           <pre key={i} className={`${shape(part.text)} ${part.type === "error" ? "text-[var(--status-critical)]" : "text-ink-body"}`}>
-            {part.text}
+            <Raw text={part.text} />
           </pre>
         );
       })}

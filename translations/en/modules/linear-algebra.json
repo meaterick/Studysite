@@ -1,0 +1,14 @@
+{
+ "23b93ddnqss": "Vectors and matrices",
+ "nx501b0tio": "Scalars, vectors, matrices and tensors; vector operations; dot product and similarity; matrix multiplication; linear maps and bases",
+ "wwodrfg055": "You represent three people's ratings of five movies as vectors and use cosine similarity to find the two people whose tastes are most alike. You stack 100 samples with 4 features into a $100 \\times 4$ matrix $X$ and compute the output shape and values of a layer with 3 outputs, $XW + b$ ($W$: $4 \\times 3$), with a single matrix multiplication. You look at the columns of a matrix to read how it transforms the plane, and explain why a matrix with determinant 0 makes it impossible to recover the input.",
+ "19uq1ei17um": "Distinguish scalars, vectors, matrices and tensors by number of dimensions and shape, and represent table, image and sentence data as arrays of suitable shapes.",
+ "1e6boxajydz": "Compute vector addition, scalar multiplication and linear combinations component by component, and compare how similar two vectors are by finding the dot product, length, distance and cosine similarity.",
+ "pdelieibs": "Compute matrix-vector and matrix-matrix products with dot products, and apply the shape rule and the transpose rule to write the computation of one neural network layer for a batch of samples.",
+ "qzv2sd7nye": "Read the columns of a matrix as the images of the basis vectors, determine linear independence, bases and coordinates, and use the determinant to decide whether an inverse exists.",
+ "184hrl2z2rq": "For a batch tensor of color images with shape $(16, 28, 28, 3)$, state what each axis means, and calculate the number of elements and the length of the vector obtained by flattening one image.",
+ "4w6gu79v7t": "Write the definitions of the dot product and cosine similarity, and calculate the cosine similarity of $a = [1, 2]$ and $b = [2, 1]$. Explain why the cosine similarity does not change when $b$ is made 10 times longer.",
+ "1sgse2y0gtg": "Write the shape of the product of an $(m \\times n)$ matrix and an $(n \\times p)$ matrix and the formula for its $(i, j)$ element, give an example where $AB \\ne BA$, and express $(AB)^\\top$ using transposes.",
+ "csurf8yq7n": "When a layer $XW + b$ with $k$ outputs is applied to a batch of samples $X$ ($n \\times d$), write the shapes of $W$ and $b$ and the shape of the result.",
+ "27ntblxdv8e": "Write the two properties of a linear map and explain what $Ae_1$ is with respect to $A$. Give an example of a $2 \\times 2$ matrix with determinant 0 and explain why it has no inverse."
+}

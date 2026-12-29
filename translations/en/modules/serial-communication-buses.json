@@ -1,0 +1,14 @@
+{
+ "21ektqc4jsk": "Talking to sensors and PCs: the UART, SPI and I2C buses",
+ "kvbnd9vbm8": "Compare the electrical structure and frame timing of asynchronous UART, high-speed synchronous SPI and shared-bus I2C, and implement error detection and buffering.",
+ "111maa9x6zt": "You connect a PC debug console (UART), a high-speed inertial sensor and external flash (SPI), and several temperature, humidity and pressure sensors (I2C) to a single MCU at the same time. For each bus, you work out the wire count, the clock synchronization method, the pull-up resistor constraints and the receive ring buffer, and design the system to communicate without losing data.",
+ "18oa8whmxwu": "Calculate the bit order, effective data rate and clock error limit of a UART 8N1 frame, and implement a receive ring buffer.",
+ "234lcnln6sj": "Explain the operation of SPI's 4-wire full-duplex shift registers and tell apart the four CPOL/CPHA clock modes.",
+ "13w2azcyryl": "Explain the rise time constraint of the I2C open-drain pull-up circuit, the packing of the 7-bit address with R/W, and the ACK/NACK flow.",
+ "27xi5jrj17z": "Select a communication bus based on wire count, speed, expandability and noise immunity, and apply CRC error detection.",
+ "11u5lkjuwkm": "Calculate the effective byte rate and baud rate tolerance of a 115200 bps 8N1 UART, and explain the causes of SPI mode mismatch and the conversion of I2C 7-bit addresses into address bytes.",
+ "6mbi4p5mmt": "Write the order of the bits that make up a UART 8N1 frame (including the idle state), and calculate the maximum number of data bytes that can be sent per second at 115200 bps.",
+ "1nb7diymnxa": "Explain why a framing error occurs in UART reception when the combined clock error of the transmitter and receiver exceeds roughly 5%.",
+ "1b84gfun6y2": "Explain why the SPI master must send a dummy byte even when it only reads 1 byte from the slave, and state what CPOL and CPHA mean.",
+ "1d96i7sy5h9": "The 7-bit address of an I2C sensor is 0x48. Find the write address byte and the read address byte in hexadecimal, and explain why SDA and SCL need external pull-up resistors."
+}

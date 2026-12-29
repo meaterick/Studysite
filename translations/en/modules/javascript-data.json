@@ -1,0 +1,17 @@
+{
+ "1io6rradzs2": "Working with data",
+ "otxzrai9j9": "Check the format of strings, numbers and dates that a server sends or a user types, extract the values you need, and turn them into data suited to calculation and display.",
+ "etvpo5cby2": "The server of an online shop (the computer that receives requests and sends data) has sent its order records. Phone numbers come in different formats, such as `010-1234-5678` and `01012345678`, and amounts are not numbers but strings like `\"12,000원\"`. Some orders have no address. Order times are recorded in Coordinated Universal Time (UTC), the worldwide reference time, so they differ from Seoul time by 9 hours.",
+ "vhlpzs4keg": "From these records you want to find “the total amount for each person who ordered yesterday by the Seoul date.” In this module you learn how to check formats, extract numbers from strings, handle missing values, and convert times to Seoul dates.",
+ "253f59ndj10": "Count and cut strings by the characters visible on screen. Check formats and extract the parts you need with regular expressions (a notation that describes the format of a string).",
+ "5e7ja1do92": "Recognize when calculations with decimals and large integers produce errors, calculate money in integers, and convert numbers entered as strings only after checking their format.",
+ "1i8dvl8nd2x": "Read the values you need from objects nested inside objects, even when a value is missing or null, and merge objects without changing the originals.",
+ "1p8nn9xz4qa": "Count items, group data and compare two lists with Map (a data type that stores keys paired with values) and Set (a data type that stores values without duplicates).",
+ "ioiwvti9hg": "Store instants (a single moment) and dates (one day on the calendar) as different things, and display them in the format that fits a time zone and a country.",
+ "1hiqhnz4pmf": "You wrote a function that reads one line of an order record with a regular expression and splits it into a name, an amount (integer) and an order time. You calculated the total amount per Seoul date with a Map, and collected the lines that did not match the format separately.",
+ "25oe25wrao2": "Explain why the `length` of a string can differ from the number of characters visible on screen. Give two example strings for which the two values differ, and describe how to count the visible characters.",
+ "fb17fuy0xt": "Explain with an example what invalid input gets through if you leave out `^` (start of the string) and `$` (end of the string) when checking the format of an entire input with a regular expression.",
+ "vd2dx0ybv4": "Write the process of calculating, as a whole number, the amount each person pays when three people split 10,000 won, and explain how to handle the remaining 1 won.",
+ "izkm42sf8i": "When a value is `undefined`, `null` or `0`, make a table showing whether a destructuring default, `??` and `||` each use the original value or the default.",
+ "1lov4nmcsbj": "State in which time zone `\"2027-01-16\"` and `\"2027-01-16T00:00\"` are each interpreted when passed to `new Date`. Also compare the results of running the same code in Seoul and in New York."
+}

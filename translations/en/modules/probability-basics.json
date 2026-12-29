@@ -1,0 +1,14 @@
+{
+ "9bcyfk1cic": "Probability",
+ "gjnpuxvbg6": "Events and independence, conditional probability and Bayes' theorem, random variables, normal and binomial distributions",
+ "21pgl103xqi": "Using conditional probability and Bayes' theorem, you calculate why a person who tests positive on a test with 1% prevalence, 99% sensitivity and a 5% false positive rate has only about a 16.7% chance of actually having the disease, and you check the result again by counting people out of 10,000. With the binomial distribution, you calculate how many of 10 questions a model with 0.8 accuracy will answer correctly, and you use the standard deviation to show how much an evaluation with few questions fluctuates.",
+ "tzsy2ka6le": "Define probability using sample spaces and events, calculate probabilities with the addition rule, complements and the multiplication rule, and distinguish mutually exclusive events from independent ones.",
+ "1begaktv8hf": "Apply conditional probability and the law of total probability, update a prior to a posterior with Bayes' theorem, and explain the effect of the base rate.",
+ "1y0k842atqd": "Distinguish the probability mass function, probability density function and cumulative distribution function, calculate expected values and variances, and apply linearity of expectation and the rule for the variance of a sum.",
+ "89xj1mjsdj": "State the mean and variance of the Bernoulli, binomial, uniform and normal distributions, and calculate probabilities with the binomial and standard normal distributions.",
+ "2byk8v463xd": "Write the addition rule and the multiplication rule for independent events, and explain why mutually exclusive events are not independent. Calculate the probability of getting at least one 6 in 4 rolls of a die.",
+ "1lpknp92cv9": "Write the definition of conditional probability and Bayes' theorem, and explain what the prior, likelihood and posterior are.",
+ "b61h7du96f": "For a test with 1% prevalence, 99% sensitivity and a 5% false positive rate, calculate $P(\\text{sick} \\mid \\text{positive})$ by counting people out of 10,000, and explain why the value is low.",
+ "11qn52frxyv": "Write the definitions of expected value and variance, and find the expected value and variance of one die and of the sum of two dice. Also state the condition under which the formula for the variance of a sum holds.",
+ "22z5qjngwz9": "Write the probability mass function, mean and variance of the binomial distribution, and state the 68-95-99.7 rule of the normal distribution and the definition of the z-score. Also explain the difference between $\\mathcal{N}(\\mu, \\sigma^2)$ and NumPy's `scale`."
+}

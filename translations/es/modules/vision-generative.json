@@ -1,0 +1,12 @@
+{
+ "21avgrljgjt": "Visión y modelos generativos",
+ "7vlikrsvsq": "Modelos generativos, evaluación de detección y segmentación, y matemáticas de los modelos generativos",
+ "1toqyjg6wgq": "Un modelo de clasificación elige la respuesta correcta para una entrada dada, pero para crear imágenes nuevas, localizar objetos o segmentar píxel por píxel se necesitan otras arquitecturas y métricas de evaluación. Este módulo compara cómo los autoencoders, los VAE, las GAN y los modelos de difusión crean datos nuevos, e implementa el proceso directo y la predicción de ruido de un modelo de difusión. Calcularás los resultados de la detección de objetos y la segmentación con IoU, NMS, AP y Dice, y en la lección avanzada deducirás el ELBO, el truco de reparametrización y la pérdida de los modelos de difusión. Los modelos multimodales (CLIP y VLM) se tratan en [[lesson:multimodal]].",
+ "qekj742zeb": "Explica cómo crean datos nuevos los autoencoders, los VAE, las GAN y los modelos de difusión, y en qué se diferencian en calidad, diversidad, velocidad de generación y estabilidad del entrenamiento.",
+ "1pzlxs9cxmm": "Implementa el proceso directo de un modelo de difusión en forma cerrada y calcula cómo se recupera el original a partir de la predicción del ruido.",
+ "26ld47f62jg": "Calcula el IoU y el Dice de cajas y máscaras, elimina cajas duplicadas con NMS y obtén el AP a partir de detecciones ordenadas por puntuación.",
+ "9ay5to83ai": "Deduce el ELBO con la desigualdad de Jensen y explica por qué se necesita el truco de reparametrización y en qué consiste la pérdida de predicción de ruido de los modelos de difusión.",
+ "11h5wnkn0zr": "Escribe a qué elemento del espacio latente asignan una entrada el autoencoder y el VAE, y explica con el término KL por qué un VAE puede generar datos nuevos.",
+ "1juov8eoujl": "Escribe qué aprenden el generador y el discriminador de una GAN, y describe los procesos directo e inverso de un modelo de difusión y qué predice su red neuronal.",
+ "b8oywekzld": "Calcula el IoU de las cajas $(0, 0, 4, 4)$ y $(2, 2, 6, 6)$, y describe el procedimiento de NMS y por qué en segmentación se usa Dice en lugar de la exactitud por píxel."
+}

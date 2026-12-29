@@ -1,0 +1,18 @@
+{
+ "과소적합(underfitting)": "Subajuste (underfitting)",
+ "과적합(overfitting)": "Sobreajuste (overfitting)",
+ "적정 복잡도 근처": "Cerca de la complejidad adecuada",
+ "편향-분산 트레이드오프": "Equilibrio entre sesgo y varianza",
+ "슬라이더로 모델 복잡도를 움직여 보십시오. 복잡도 {0}에서 편향²={1}, 분산={2}, 총 오차={3}로, 지금은 \"{4}\" 구간이다.": "Mueve el control deslizante para cambiar la complejidad del modelo. Con complejidad {0}, sesgo²={1}, varianza={2} y error total={3}; ahora estás en la zona \"{4}\".",
+ "모델 복잡도": "Complejidad del modelo",
+ "모델 복잡도 →": "Complejidad del modelo →",
+ "오차": "Error",
+ "최적 복잡도": "Complejidad óptima",
+ "편향²": "Sesgo²",
+ "분산": "Varianza",
+ "총 오차": "Error total",
+ "과소적합": "Subajuste",
+ "과적합": "Sobreajuste",
+ "다음 단계": "Siguiente",
+ "처음부터": "Reiniciar"
+}

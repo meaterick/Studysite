@@ -3,6 +3,7 @@ import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
 import { getField, fieldModuleCode, fieldOfModule } from "@/content/catalog";
 import { dependentsOf, directPrerequisitesOf, getLesson, getModuleLesson, itemId } from "@/content/course";
+import { localizeLesson, localizeModule, testMessages, untranslatedCount } from "@/content/localized";
 import { parseMarkdown } from "@/content/markdown";
 import { TIER_INFO } from "@/content/tiers";
 import type { Lesson, TrackId } from "@/content/types";
@@ -26,11 +27,16 @@ import ReportIssueButton from "@/components/ReportIssueButton";
 import MiniCompanion from "@/components/companion/MiniCompanion";
 import { getCompanionSnapshot, touchFieldActivity } from "@/lib/companion/engine";
 import Icon from "@/components/Icon";
+import TranslationNote from "@/components/TranslationNote";
+import { MessagesProvider } from "@/i18n/client";
+import { withLang } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[field]/[module]/[lesson]">): Promise<Metadata> {
   const { module: moduleSlug, lesson: lessonId } = await params;
   const found = getModuleLesson(moduleSlug, lessonId);
-  return found ? { title: `${found.lesson.title} · ${found.module.title}` } : {};
+  const tr = await getTr();
+  return found ? { title: `${tr(found.lesson.title)} · ${tr(found.module.title)}` } : {};
 }
 
 /** 자유 실행 칸에서 고를 수 있는 언어. 웹과 JavaScript, C 분야가 아니면 Python이 언제나 있고, 레슨에서 쓰는 다른 언어를 더한다. */
@@ -48,19 +54,21 @@ function scratchLanguages(lesson: Lesson, track: TrackId): ScratchLang[] {
 
 export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[field]/[module]/[lesson]">) {
   const { field: fieldSlug, module: moduleSlug, lesson: lessonId } = await params;
+  const tr = await getTr();
+  const { lang } = tr;
   const found = getModuleLesson(moduleSlug, lessonId);
   if (!found) {
     const moved = getLesson(lessonId);
     if (moved) {
       const targetField = fieldOfModule(moved.module);
-      redirect(learnHref(targetField.slug, moved.module, moved.id));
+      redirect(withLang(lang, learnHref(targetField.slug, moved.module, moved.id)));
     }
     notFound();
   }
 
   const canonicalField = fieldOfModule(found.module.slug);
   if (fieldSlug !== canonicalField.slug || !getField(fieldSlug)) {
-    redirect(learnHref(canonicalField.slug, found.module.slug, found.lesson.id));
+    redirect(withLang(lang, learnHref(canonicalField.slug, found.module.slug, found.lesson.id)));
   }
 
   const user = await requireUser(learnHref(canonicalField.slug, found.module.slug, found.lesson.id));
@@ -71,7 +79,8 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
   }
   const companion = getCompanionSnapshot(user.id);
   const record = getLearningRecord(user.id);
-  const { module: mod, lesson } = found;
+  const mod = localizeModule(lang, found.module);
+  const lesson = localizeLesson(lang, found.lesson);
   const modCode = fieldModuleCode(mod.slug);
   const state = readLessonState(record, lesson.id);
 
@@ -80,9 +89,9 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
     const p = lessonAutoProgress(l, record);
     return {
       id: l.id,
-      title: l.title,
+      title: tr(l.title),
       href: learnHref(canonicalField.slug, mod.slug, l.id),
-      tierLabel: TIER_INFO[l.tier].label,
+      tierLabel: tr(TIER_INFO[l.tier].label),
       done: p.done,
       total: p.total,
       active: l.id === lesson.id,
@@ -173,6 +182,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
             <Inline text={lesson.goal} />
           </p>
         )}
+        {lang !== "ko" && <TranslationNote missing={untranslatedCount(lang, found.lesson) > 0} />}
       </header>
 
       {prereqs.length > 0 && (
@@ -189,7 +199,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               }`}
             >
               {p.done && <Icon name="check" size={11} strokeWidth={2.3} className="text-[var(--status-good)]" />}
-              <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{p.code}</span>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{p.code}</span>
               <span>{p.title}</span>
             </Link>
           ))}
@@ -246,7 +256,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                     key={d.key}
                     lessonId={lesson.id}
                     itemKey={d.key}
-                    label={`서술형 ${i + 1}`}
+                    label={tr("서술형 {0}", i + 1)}
                     question={<RichText text={d.question} />}
                     savedText={a?.text}
                     review={a?.review}
@@ -294,7 +304,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
                 href={d.href}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs text-ink-secondary transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] hover:border-[var(--border-strong)] hover:text-ink"
               >
-                <span className="font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{d.code}</span>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-ink-muted max-md:text-2xs">{d.code}</span>
                 <span>{d.title}</span>
               </Link>
             ))}
@@ -331,9 +341,11 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         <h2 id="practice-heading" className="sr-only">
           코딩 실습 ({exercisesCount})
         </h2>
-        {lesson.exercises!.map((ex, i) => (
-          <CodingExercise key={ex.key} view={exerciseView(itemId(lesson.id, ex.key), ex, record, `실습 ${i + 1}`)} />
-        ))}
+        {lesson.exercises!.map((ex, i) => {
+          const exercise = <CodingExercise key={ex.key} view={exerciseView(itemId(lesson.id, ex.key), ex, record, tr("실습 {0}", i + 1))} />;
+          const messages = testMessages(lang, { lesson: lesson.id }, ex.tests);
+          return messages ? <MessagesProvider key={ex.key} messages={messages}>{exercise}</MessagesProvider> : exercise;
+        })}
       </div>
     ) : undefined;
 
@@ -352,8 +364,8 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
               lessonId={lesson.id}
               itemKey={p.key}
               lang={p.lang}
-              label={`예측 ${i + 1}`}
-              question={<Inline text={p.question ?? "출력 결과를 예측해 보세요."} />}
+              label={tr("예측 {0}", i + 1)}
+              question={<Inline text={p.question ?? tr("출력 결과를 예측해 보세요.")} />}
               code={p.code}
               state={s ? { correct: !!s.correct, attempts: s.attempts, lastAnswer: s.lastAnswer, revealed: !!s.revealed } : null}
               expected={revealed ? p.expected : undefined}
@@ -388,13 +400,13 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
       </h2>
       <CheckSequence
         lessonId={lesson.id}
-        summaryMessage={
+        summaryMessage={tr(
           nextLessonUrl
             ? "다음 레슨으로 넘어가거나 위 번호를 눌러 다시 복습할 수 있습니다."
             : modProjectUrl
               ? "모듈 프로젝트로 이어서 실습하거나 다시 복습할 수 있습니다."
               : "위 번호를 눌러 언제든 다시 복습할 수 있습니다."
-        }
+        )}
         summaryAction={checkSummaryAction}
         items={lesson.checks.map((check) => {
           const s = state.checks[check.key] ?? null;
@@ -428,7 +440,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
     <ProgressProvider key={lesson.id} items={progressItems}>
       <SplitLessonWorkspace
         lessonId={lesson.id}
-        fieldTitle={canonicalField.title}
+        fieldTitle={tr(canonicalField.title)}
         fieldHref={fieldHref(canonicalField.slug)}
         fieldColor={canonicalField.color}
         moduleCode={modCode}
@@ -436,9 +448,9 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
         lessonTitle={lesson.title}
         lessons={navItems}
         prevHref={prevItem ? learnHref(canonicalField.slug, prevItem.mod.slug, prevItem.lesson.id) : undefined}
-        prevTitle={prevItem?.lesson.title}
+        prevTitle={prevItem && tr(prevItem.lesson.title)}
         nextHref={nextLessonUrl}
-        nextTitle={nextItem?.lesson.title}
+        nextTitle={nextItem && tr(nextItem.lesson.title)}
         projectHref={modProjectUrl}
         projectTitle={mod.assignment?.title}
         readingPane={readingPane}
@@ -446,7 +458,7 @@ export default async function UnifiedLessonPage({ params }: PageProps<"/learn/[f
           <ReportIssueButton
             fieldSlug={canonicalField.slug}
             lessonId={lesson.id}
-            label="내용 오류 제보"
+            label={tr("내용 오류 제보")}
             className="text-xs text-ink-muted transition hover:text-ink pointer-coarse:min-h-10 pointer-coarse:px-2"
           />
         }

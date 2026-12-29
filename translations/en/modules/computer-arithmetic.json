@@ -1,0 +1,16 @@
+{
+ "10imq9cgjlz": "Computer arithmetic",
+ "fqo8jgmer": "Learn the structure of ALUs, multipliers and dividers, and the bit layout and rounding error of IEEE 754 floating point.",
+ "1c36l8uv7i1": "In the previous module you wrote programs using arithmetic instructions. This module covers the circuits that execute those instructions, and how numbers with fractions are stored and calculated.",
+ "1v9a35vasux": "You connect the adders and multiplexers built in logic circuits to form an ALU, and perform multiplication and division with addition and shifting. For floating point, you follow the bit layout and the steps of addition to find where error comes from.",
+ "4chzf0voe9": "Build an ALU from operation circuits and multiplexers, and determine the control signals each instruction needs.",
+ "dlxxu39hrk": "Trace how the registers of a multiplier and a divider change, and explain why the two operations differ in speed.",
+ "nr3pofnnqk": "Convert between real numbers and the 32 bits of IEEE 754 single precision, and calculate the gap to the neighboring number.",
+ "12l5pbkbt42": "Work through the four steps of floating-point addition, and rewrite expressions with large error into more accurate ones.",
+ "1f9f5o0blwc": "Find the 32 bits that store 0.1 in single precision, and use the steps of addition to explain why adding 0.1 many times does not give an exact result.",
+ "1t6hquuzsp4": "Draw the internal structure of an ALU, and write the control signals and the selected result when it executes `add`, `sub` and `slt`.",
+ "u7fhcg7d3a": "There are two control signals, $M$ and $S$.",
+ "234z9rkfkzx": "Write how the product register changes when a 4-bit multiplier calculates $6 \\times 5$, and explain why division is slower than multiplication.",
+ "1nhgoqnqu7e": "Write the three fields of single precision and their bit counts, and explain the process of converting $-6.75$ to 32 bits.",
+ "28yv510hn5x": "Write the four steps of floating-point addition, and give an example where adding a small number to a large number does not change the result."
+}

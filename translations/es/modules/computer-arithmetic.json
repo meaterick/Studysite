@@ -1,0 +1,16 @@
+{
+ "10imq9cgjlz": "Aritmética de computadoras",
+ "fqo8jgmer": "Aprende la estructura de la ALU, los multiplicadores y los divisores, y la composición de bits y el error de redondeo del punto flotante IEEE 754.",
+ "1c36l8uv7i1": "En el módulo anterior escribiste programas con instrucciones aritméticas. Este módulo trata los circuitos que ejecutan esas instrucciones y las formas de almacenar y calcular números con decimales.",
+ "1v9a35vasux": "Conectarás los sumadores y multiplexores construidos en circuitos lógicos para formar una ALU, y harás multiplicaciones y divisiones con sumas y desplazamientos. En punto flotante, seguirás la composición de bits y los pasos de la suma para encontrar de dónde surge el error.",
+ "4chzf0voe9": "Construye una ALU con circuitos de operación y multiplexores, y determina las señales de control que necesita cada instrucción.",
+ "dlxxu39hrk": "Sigue cómo cambian los registros de un multiplicador y un divisor, y explica por qué las dos operaciones tienen distinta velocidad.",
+ "nr3pofnnqk": "Convierte entre números reales y los 32 bits de la precisión simple de IEEE 754, y calcula la separación con el número vecino.",
+ "12l5pbkbt42": "Calcula los cuatro pasos de la suma en punto flotante y transforma expresiones con mucho error en otras más precisas.",
+ "1f9f5o0blwc": "Obtén los 32 bits con los que se almacena 0.1 en precisión simple y explica con los pasos de la suma por qué sumar 0.1 muchas veces no da un resultado exacto.",
+ "1t6hquuzsp4": "Dibuja la estructura interna de una ALU y escribe las señales de control y el resultado seleccionado al ejecutar `add`, `sub` y `slt`.",
+ "u7fhcg7d3a": "Las señales de control son dos: $M$ y $S$.",
+ "234z9rkfkzx": "Escribe cómo cambia el registro del producto cuando un multiplicador de 4 bits calcula $6 \\times 5$, y explica por qué la división es más lenta que la multiplicación.",
+ "1nhgoqnqu7e": "Escribe los tres campos de la precisión simple y sus cantidades de bits, y explica el proceso de convertir $-6.75$ a 32 bits.",
+ "28yv510hn5x": "Escribe los cuatro pasos de la suma en punto flotante y da un ejemplo en el que sumar un número pequeño a uno grande no cambie el resultado."
+}

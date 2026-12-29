@@ -1,0 +1,14 @@
+{
+ "w811ahjhl1": "Simplificación de expresiones lógicas",
+ "12fh0ejr8g3": "Traslada una tabla de verdad a un mapa de Karnaugh para encontrar a simple vista los términos que se pueden combinar, y aprovecha las combinaciones que nunca se introducen para reducir aún más la expresión. Después convierte la expresión reducida en circuitos NAND y NOR, muy usados en los chips reales.",
+ "1zh4cxq93o2": "El segmento superior de un visualizador numérico se enciende con los dígitos 0, 2, 3, 5, 6, 7, 8 y 9. Si conviertes directamente los 1 de la tabla de verdad en una expresión, tienes que sumar ocho términos de cuatro variables. La misma función también se puede construir como $A + C + B \\cdot D + \\overline{B} \\cdot \\overline{D}$.",
+ "1juirqg9yyq": "En este módulo aprendes el procedimiento para convertir una expresión larga en una corta. Se tratan, en orden, cómo encontrar los términos que se pueden combinar, el criterio para determinar que ya no se puede reducir más y cómo construir la expresión reducida con un solo tipo de compuerta.",
+ "21fajugzuhr": "Traslada una tabla de verdad a un mapa de Karnaugh de tres variables y agrupa los 1 adyacentes para obtener los términos producto.",
+ "1duupaydj6h": "Encuentra los implicantes primos esenciales en un mapa de Karnaugh de cuatro variables y usa los términos indiferentes para reducir aún más la expresión.",
+ "127useym55d": "Convierte una suma de productos en un circuito NAND y un producto de sumas en un circuito NOR, y compara la cantidad de compuertas necesarias.",
+ "dbww7qsse6": "Redujiste con mapas de Karnaugh las expresiones de los segmentos de un visualizador de 7 segmentos, completaste una función que calcula una suma de productos con dos niveles de NAND y superaste todas las pruebas automáticas.",
+ "1hqovcoyp8g": "Escribe de memoria los nombres de las filas y columnas y los números de las dieciséis celdas de un mapa de Karnaugh de cuatro variables, y explica por qué se eligió el orden 00, 01, 11, 10.",
+ "10no3irydel": "Halla el término producto que se obtiene al agrupar $\\sum m(1, 3, 9, 11)$ y explica cómo distinguir las variables eliminadas de las que quedan.",
+ "5kwwezudsk": "Escribe el criterio para decidir si un término indiferente se toma como 1 o como 0, y un caso en el que no se debe tratar una combinación como indiferente.",
+ "2e2uhlrvjdf": "Escribe con expresiones el proceso para construir $A \\cdot B + \\overline{C}$ solo con NAND y halla la cantidad de NAND necesarias."
+}

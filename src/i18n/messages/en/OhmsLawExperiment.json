@@ -1,0 +1,13 @@
+{
+ "저항 하나가 연결된 직류 회로": "DC circuit with one resistor",
+ "<0/>0.25 W 정격 초과 · 과열 위험 ({0}배)": "<0/>Over 0.25 W rating · Overheating risk ({0}×)",
+ "0.25 W 정격 이내 · 안전": "Within 0.25 W rating · Safe",
+ "대기 (0 W)": "Idle (0 W)",
+ "전압": "Voltage",
+ "저항": "Resistance",
+ "전류 I = {0} A": "Current I = {0} A",
+ "소비 전력 P = V · I = {0} W": "Power P = V · I = {0} W",
+ "표준 탄소피막 저항 정격: 0.25 W": "Standard carbon film resistor rating: 0.25 W",
+ "다음 단계": "Next step",
+ "처음부터": "Restart"
+}

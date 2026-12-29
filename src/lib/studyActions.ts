@@ -2,10 +2,12 @@
 
 import { createElement, type ReactNode } from "react";
 import { getLesson, getModule, moduleOfAssignment } from "@/content/course";
+import { localizeLesson } from "@/content/localized";
 import { fieldOfModule } from "@/content/catalog";
 import { parseMarkdown } from "@/content/markdown";
 import Inline from "@/components/Inline";
 import { BlocksRenderer } from "@/components/MarkdownBlocks";
+import { getLang } from "@/i18n/lang";
 import { requireUser } from "./dal";
 import { consumeRate, RateLimitError, RATE_LIMIT_MESSAGE, RATE_RULES, type RateRule } from "./rateLimit";
 import { updateLessonItem, updateProjectItem, type ReviewStatus } from "./learningStore";
@@ -23,8 +25,9 @@ function limit(userId: string, name: string, rule: RateRule) {
 }
 
 async function loadLessonContext(lessonId: string) {
-  const lesson = getLesson(lessonId);
-  if (!lesson) throw new Error("NOT_FOUND");
+  const found = getLesson(lessonId);
+  if (!found) throw new Error("NOT_FOUND");
+  const lesson = localizeLesson(await getLang(), found);
   const mod = getModule(lesson.module)!;
   const field = fieldOfModule(mod.slug);
   const user = await requireUser(learnHref(field.slug, mod.slug, lesson.id));

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "@/components/Link";
 import { notFound, redirect } from "next/navigation";
 import { getModule, itemId } from "@/content/course";
 import { fieldModuleCode, fieldOfModule } from "@/content/catalog";
+import { localizeModule, testMessages } from "@/content/localized";
 import { parseMarkdown } from "@/content/markdown";
 import Inline from "@/components/Inline";
 import { BlocksRenderer } from "@/components/MarkdownBlocks";
 import Workspace from "@/components/assignment/Workspace";
 import CodingExercise from "@/components/lab/CodingExercise";
 import ReportIssueButton from "@/components/ReportIssueButton";
+import TranslationNote from "@/components/TranslationNote";
 import MiniCompanion from "@/components/companion/MiniCompanion";
 import { getCompanionSnapshot } from "@/lib/companion/engine";
 import Icon from "@/components/Icon";
@@ -20,26 +23,39 @@ import { mergeDraft } from "@/lib/notebook";
 import { courseDocFiles, workspaceTasks } from "@/lib/assignmentView";
 import { autoTestViews, exerciseView } from "@/lib/labView";
 import { fieldHref, learnHref, projectHref } from "@/lib/routes";
+import { MessagesProvider } from "@/i18n/client";
+import { withLang } from "@/i18n/config";
+import { getTr } from "@/i18n/server";
+import type { Messages } from "@/i18n/translate";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[field]/[module]/project">): Promise<Metadata> {
   const { module: slug } = await params;
   const mod = getModule(slug);
-  return mod?.assignment ? { title: `${mod.assignment.title} · ${mod.title}` } : {};
+  const local = mod && localizeModule((await getTr()).lang, mod);
+  return local?.assignment ? { title: `${local.assignment.title} · ${local.title}` } : {};
+}
+
+/** 채점 항목의 이름과 설명은 채점 코드에 한국어로 적혀 있으므로, 이 안에서 보여 줄 때 번역한다. */
+function WithTestMessages({ messages, children }: { messages?: Messages; children: ReactNode }) {
+  return messages ? <MessagesProvider messages={messages}>{children}</MessagesProvider> : children;
 }
 
 export default async function ModuleProjectPage({ params }: PageProps<"/learn/[field]/[module]/project">) {
   const { field: fieldSlug, module: slug } = await params;
-  const mod = getModule(slug);
-  if (!mod?.assignment) notFound();
+  const tr = await getTr();
+  const { lang } = tr;
+  const original = getModule(slug);
+  if (!original?.assignment) notFound();
+  const mod = localizeModule(lang, original);
   const field = fieldOfModule(mod.slug);
   if (fieldSlug !== field.slug) {
-    redirect(projectHref(field.slug, mod.slug));
+    redirect(withLang(lang, projectHref(field.slug, mod.slug)));
   }
 
   const user = await requireUser(projectHref(field.slug, mod.slug));
   const companion = getCompanionSnapshot(user.id);
   const record = getLearningRecord(user.id);
-  const spec = mod.assignment;
+  const spec = mod.assignment!;
   const key = spec.key;
   const savedDraft = readDraft(user.id, key);
   const draft = mergeDraft(spec, savedDraft ?? readLegacyAssignmentDraft(user.id, key));
@@ -101,6 +117,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
               ? "코드 셀을 완성한 뒤 아래 자동 테스트를 실행해 결과를 확인하세요."
               : "자동 테스트 없이 자유롭게 구현해 보는 선택 실습입니다."}
           </p>
+          <TranslationNote />
         </header>
 
         <div className="space-y-12">
@@ -129,6 +146,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
             <h2 id="workspace-heading" className="sr-only">
               실습 작업 공간
             </h2>
+            <WithTestMessages messages={testMessages(lang, { module: mod.slug }, spec.autoTests.map((t) => t.code).join("\n"))}>
             <Workspace
               assignmentKey={key}
               spec={{ tasks: spec.tasks }}
@@ -150,9 +168,10 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
                   </details>
                 ) : undefined
               }
-              autoTests={autoTestViews(spec)}
+              autoTests={autoTestViews(spec, tr)}
               stdin={spec.stdin}
             />
+            </WithTestMessages>
           </section>
 
           {spec.challenges.length > 0 && (
@@ -162,7 +181,9 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
               </h2>
               <div className="sm:space-y-5">
                 {spec.challenges.map((ex, i) => (
-                  <CodingExercise key={ex.key} view={exerciseView(itemId(key, ex.key), ex, record, `챌린지 ${i + 1}`)} />
+                  <WithTestMessages key={ex.key} messages={testMessages(lang, { module: mod.slug }, ex.tests)}>
+                    <CodingExercise view={exerciseView(itemId(key, ex.key), ex, record, tr("챌린지 {0}", i + 1))} />
+                  </WithTestMessages>
                 ))}
               </div>
             </section>
@@ -176,7 +197,7 @@ export default async function ModuleProjectPage({ params }: PageProps<"/learn/[f
             <ReportIssueButton
               fieldSlug={field.slug}
               lessonId={`project:${key}`}
-              label="내용 오류 제보"
+              label={tr("내용 오류 제보")}
               className="text-xs text-ink-muted transition hover:text-ink pointer-coarse:min-h-10"
             />
           </div>

@@ -1,0 +1,16 @@
+{
+ "3gp4o0zp23": "CPU scheduling",
+ "1k4fhbw2kd3": "Learn how to decide which task the CPU runs, and for how long, when several tasks are waiting to run, and calculate and compare how long each task waits and how long it takes to finish.",
+ "1i94myubbqx": "One report task that takes 24 seconds to run and two requests that take 3 seconds each arrived at a server at the same time. When they were processed in order, starting with the report, the three tasks waited 17 seconds on average to run. After the server was changed to always process urgent requests first, the report task never ran once while requests kept arriving.",
+ "21ex3it6w8d": "In this module you write the execution order of tasks as tables and calculate average times. By comparing the results, you choose a method that responds quickly to short requests and still finishes long tasks.",
+ "jhiudhgrmv": "Calculate turnaround time (from arrival to completion), waiting time (the total time spent waiting to run), and response time (from arrival to first run). Use these values to compare FCFS (in order of arrival), SJF (shortest run time first), and SRTF (shortest remaining time first).",
+ "7fha02zu4x": "In round robin (a method that runs tasks in turns), calculate how response time and the number of context switches change with the time slice (the longest time a task runs at once), and choose a suitable time slice.",
+ "82xb85beey": "In priority scheduling, find the conditions that cause starvation (a state in which a low-priority task keeps being unable to run), and solve it with aging (a method that raises the priority of tasks that have waited a long time).",
+ "xgb381xebs": "Following the five rules of MLFQ (a method that manages tasks with several queues of different priorities), determine which queue each task moves to, and explain the problem each rule solves. In Linux, calculate the share of CPU time that tasks receive according to their nice values (numbers that set how much CPU time a task gets).",
+ "1lk0s2v6zy8": "You implemented simulators that compute the execution order of tasks, one each for SRTF, round robin with a different arrival time for each task, and MLFQ. You passed all the automated tests in the exercises.",
+ "x922a3ujfz": "Using a task's arrival time, first run time, completion time, and run time, write the formulas for turnaround time, waiting time, and response time.",
+ "qi4ihnylo7": "Three tasks with run times of 24 seconds, 3 seconds, and 3 seconds all arrived at time 0. FCFS runs them in the order written here. Calculate the average waiting time under FCFS and under SJF.",
+ "c7dqmby530": "Write one thing that gets better and one thing that gets worse when you shorten the time slice in round robin.",
+ "1jy6l40mexr": "Write what starvation is in priority scheduling, and explain why starvation does not occur when aging is applied.",
+ "1ak8c98ysjs": "Write the five rules of MLFQ in order, and for each rule write one problem it solves."
+}

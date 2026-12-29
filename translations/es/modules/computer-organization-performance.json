@@ -1,0 +1,15 @@
+{
+ "w986j7rva1": "Organización y rendimiento del computador",
+ "2fdus7gdalv": "Comprueba con una pequeña computadora de ejemplo cómo el procesador y la memoria ejecutan instrucciones, y calcula el tiempo de ejecución a partir del número de instrucciones, el CPI y la frecuencia de reloj.",
+ "4uvcyglgke": "A veces dos programas que hacen el mismo cálculo tardan tiempos que difieren varias veces. Para explicar cuál es más rápido y por qué, necesitas saber cómo ejecuta instrucciones un procesador y qué factores determinan el tiempo de ejecución.",
+ "12esxgwmxpx": "En este módulo observas cómo se almacena y se ejecuta un programa en una computadora de ejemplo con siete instrucciones. Después aprendes la ecuación de rendimiento, que divide el tiempo de ejecución en tres factores, y la ley de Amdahl, que calcula el efecto de mejorar una parte. Estas dos fórmulas son la base para comparar diseños en todos los módulos posteriores.",
+ "2oapqblxxf": "Explica las funciones del procesador, la memoria principal y los dispositivos de entrada y salida, y el concepto de programa almacenado.",
+ "1ko4829mgmz": "Sigue cómo cambian los registros en las etapas de búsqueda, decodificación y ejecución.",
+ "6rzp431wlz": "Calcula el tiempo de CPU a partir del número de instrucciones, el CPI y la frecuencia de reloj, y compara dos computadoras.",
+ "s2wmlcj835": "Calcula con la ley de Amdahl el efecto y el límite de una mejora, y decide qué parte mejorar primero.",
+ "jo6wwt8u5r": "Puedes ejecutar a mano, instrucción por instrucción, un programa de la computadora de ejemplo, y calcular la diferencia de velocidad entre dos diseños con la ecuación de rendimiento y la ley de Amdahl.",
+ "1wbq18xghvj": "Dibuja un diagrama de los componentes de una computadora y explica las funciones de la ruta de datos y de la unidad de control.",
+ "24o4xx5dcpy": "Escribe cómo cambian el PC y el IR en las etapas de búsqueda, decodificación y ejecución, y explica cómo las instrucciones de salto condicional forman un bucle.",
+ "2ay3crr3qsq": "Escribe la fórmula que expresa el tiempo de CPU a partir del número de instrucciones, el CPI y la frecuencia de reloj, y construye un ejemplo en el que la computadora con menor frecuencia de reloj sea más rápida.",
+ "3kd26gpy3n": "Deduce la fórmula de la ley de Amdahl y halla el límite cuando se mejora una parte que ocupa el 80% del tiempo total."
+}

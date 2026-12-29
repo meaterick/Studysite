@@ -1,0 +1,15 @@
+{
+ "1g4k1rkgdah": "深度神经网络的训练技术",
+ "1d1mjm8sx6e": "PyTorch 训练循环、权重初始化与归一化层、Dropout 与残差连接、迁移学习与训练诊断",
+ "2ghfdezbxug": "首先把前一模块中亲手实现的自动微分和梯度下降迁移到 PyTorch 的张量、autograd、优化器和 DataLoader 上，掌握 GPU 训练与验证循环。接着深入分析：训练一个由 20 个宽度为 256 的 ReLU 层构成的神经网络时，为什么损失从一开始就不下降。如果用标准正态分布初始化权重，激活值每经过一层就增大约 11 倍；如果初始化得太小，激活值则趋近于 0。通过方差计算推导出 He 初始化来保持激活值的大小，并比较 BatchNorm、LayerNorm、RMSNorm 进行归一化的轴和计算方式。然后用 Dropout 减轻过拟合，并用残差连接 $y = F(x) + x$ 使梯度在层数很深时也能传到前面的层。最后学习从预训练模型出发的迁移学习，以及训练失败时利用初始损失 $\\ln C$ 和单批次过拟合来缩小原因范围的诊断步骤。",
+ "28fzp02ttkw": "用 PyTorch 的张量、autograd、nn.Module、优化器和 DataLoader 编写 GPU 训练循环和验证循环。",
+ "1n2vycgfmb9": "说明反向传播中梯度因局部导数连乘而消失或爆炸的原理，并通过方差计算推导 Xavier 初始化和 He 初始化。",
+ "1q00yez0orq": "区分 BatchNorm、LayerNorm、RMSNorm 进行归一化的轴和计算上的差异，并说明训练模式与评估模式的区别。",
+ "1mtc4a65d0": "计算反向 Dropout 的校正和残差连接的梯度 $F'(x) + 1$，并说明退化问题为什么是优化问题。",
+ "tkqkef4xeo": "根据数据量和相似度选择特征提取或微调，并用初始损失和单批次过拟合诊断训练失败的原因。",
+ "wxg9tibv1q": "推导 $\\mathrm{Var}(z) \\approx \\text{fan\\_in}\\cdot\\mathrm{Var}(w)\\cdot\\mathrm{Var}(x)$，并写出 He 初始化的方差为什么是 $2/\\text{fan\\_in}$。再写出每层变为 0.8 倍的信号在 10 层之后变为原来的多少倍。",
+ "hhb1zzu1sg": "对 $z = \\begin{pmatrix}2 & 4\\\\ 6 & 8\\end{pmatrix}$（行为样本）分别应用 BatchNorm 和 LayerNorm 时，写出各自使用的均值和方差，并写出 Transformer 使用 LayerNorm 的原因。",
+ "otp23jokd8": "写出反向 Dropout 在训练时把保留下来的值乘以 $1/(1-p)$ 的原因，以及评估时不调用 `model.eval()` 会发生什么。",
+ "27mtvymdlwb": "写出残差连接 $y = F(x) + x$ 的 $dy/dx$，并比较有残差连接和没有残差连接时经过 50 个块后的梯度。",
+ "2aiyq1dg0v1": "按顺序写出 PyTorch 训练循环的六个步骤，并写出每一步对应亲手实现的自动微分引擎中的哪一部分。同时写出 10 分类问题中正常的初始损失值。"
+}

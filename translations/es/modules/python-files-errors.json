@@ -1,0 +1,15 @@
+{
+ "synajik5cc": "Archivos, errores y módulos",
+ "lb87nrgw2j": "Entrada y salida de archivos de texto, CSV y JSON; mensajes de error y manejo de excepciones; módulos, paquetes y entornos virtuales",
+ "1dpob9a67p1": "Escribes un script que lee un archivo CSV con respuestas de una encuesta, omite las líneas incorrectas y registra cuántas omitió, y después guarda en un archivo JSON las estadísticas de resumen de cada pregunta. Separas las funciones que usas con frecuencia en un archivo de módulo y registras las dependencias para que el script también pueda ejecutarse en otra computadora con las mismas versiones de los paquetes. Todo el código posterior que trabaja con archivos de datos ([[lesson:dataframes]], [[lesson:data-cleaning]]) sigue este flujo.",
+ "fq92wdiy4u": "Leer y escribir archivos de texto con `with` y `open`, y guardar y volver a leer datos tabulares y anidados con los módulos csv y json.",
+ "28tlpmlb1bn": "Leer en un traceback el tipo y la ubicación de una excepción, manejar con try/except solo las excepciones previstas y lanzar una excepción ante una entrada incorrecta.",
+ "libtulx1i8": "Acotar la causa de un error mediante una reproducción mínima y la comprobación de valores intermedios.",
+ "143xdpuflsm": "Explicar las reglas de import y el orden de búsqueda de módulos, y aislar, registrar y reinstalar dependencias con un entorno virtual y requirements.txt.",
+ "28r0ep0uwel": "Describe las diferencias entre los modos de apertura `r`, `w` y `a`, y explica por qué los archivos se abren con `with`.",
+ "y799mjx14n": "Explica qué cambia en cada caso (tipos de datos, claves, tuplas) cuando guardas los mismos datos en CSV y en JSON y luego los vuelves a leer.",
+ "c0fpfcd43m": "Describe el orden en que se lee un traceback y da un ejemplo en el que la línea donde ocurre el error sea distinta del lugar donde se origina la causa.",
+ "1m81flokceg": "Explica por qué no se deben capturar todas las excepciones con `except:`, y dónde se usa `assert` y dónde `raise`.",
+ "1rsx2hx7ygb": "Escribe en orden los comandos necesarios desde crear un entorno virtual e instalar paquetes hasta permitir que otra persona cree el mismo entorno.",
+ "a2rhj8pbex": "Crear, activar, instalar, registrar, reinstalar"
+}

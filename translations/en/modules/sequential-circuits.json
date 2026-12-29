@@ -1,0 +1,16 @@
+{
+ "fykatocgb3": "Sequential logic circuits",
+ "26p3etie5vy": "Build circuits that store values. Start with a latch that holds 1 bit through feedback, design clocked flip-flops, registers, shift registers, and counters, and calculate the limit on clock frequency.",
+ "orwyxyrk4c": "Once the inputs of a combinational circuit change, it knows nothing about the earlier inputs. To count how many times a button was pressed, or to use a previously calculated value in the next calculation, you need a circuit that stores values.",
+ "fvh79t1zbf": "In this module you start by storing 1 bit with two gates. You then use a clock so that all storage circuits change their values at the same instant, and build circuits that store, move, and count multiple bits. The registers and program counter of the processor you study later are these circuits.",
+ "14j6a76m00h": "Explain how SR latches and D latches store a value in terms of gate outputs.",
+ "1k6wlxgo4ee": "Distinguish the waveforms of latches and flip-flops, and determine the value stored at a rising edge.",
+ "26zw66ms1j4": "Write the characteristic and excitation tables of T and JK flip-flops, and build them from D flip-flops.",
+ "1atqcw4eirv": "Design a register with a load enable input, a shift register, and a mod-N counter.",
+ "ilpinaoaf3": "You can work out flip-flop waveforms yourself, and your code for registers, shift registers, and multi-digit counters passes all the automated tests.",
+ "2dip5sl378q": "Draw from memory the circuit of an SR latch built from two NOR gates, and explain how the value is held even after $S$ is set to 1 and returned to 0.",
+ "2ej3vn72oen": "Compare a D latch and a D flip-flop in terms of when they store, how many times the output changes, and how they behave when connected in series.",
+ "2g81cxos06z": "Write the characteristic table of a JK flip-flop, and explain how to derive the excitation table from it.",
+ "b92h8a5lzy": "Draw the structure of a register with a load enable input, and explain why the clock is not gated with an AND.",
+ "1a5m7xx049v": "Describe how the next value of a mod-6 counter is chosen, and explain why you must check for 5 rather than 6."
+}

@@ -3,6 +3,7 @@ import type { AssignmentSource, Exercise } from "@/content/types";
 import { parseMarkdown } from "@/content/markdown";
 import Inline from "@/components/Inline";
 import { BlocksRenderer } from "@/components/MarkdownBlocks";
+import type { Translate } from "@/i18n/translate";
 import type { ExerciseView } from "@/components/lab/CodingExercise";
 import type { AutoTestView } from "@/components/lab/AutoTestPanel";
 import { hintOutline } from "./hintOutline";
@@ -39,7 +40,7 @@ export function exerciseView(id: string, exercise: Exercise, record: LearningRec
   };
 }
 
-export function autoTestViews(assignment: AssignmentSource): AutoTestView[] {
-  const titles = new Map(assignment.tasks.map((t, i) => [t.id, `과제 ${i + 1}. ${t.title}`]));
+export function autoTestViews(assignment: AssignmentSource, tr: Translate): AutoTestView[] {
+  const titles = new Map(assignment.tasks.map((t, i) => [t.id, tr("과제 {0}. {1}", i + 1, t.title)]));
   return assignment.autoTests.map((t) => ({ id: t.id, title: t.title, taskTitle: titles.get(t.taskId) ?? t.taskId, code: t.code, hint: t.hint ? <Inline text={t.hint} /> : undefined }));
 }

@@ -1,8 +1,10 @@
+import { useTr } from "#i18n";
 import DiagramFrame, { colors, ink, inkSecondary, inkMuted, gridline, card2Bg } from "./DiagramFrame";
 import { ArrowDefs, Arrow, Box, Label } from "./primitives";
 import { Axes, Markers, Arr, Lines, Tag, linear, log10Scale, pow10Label, linePath, sample, seeded, starPath, mono } from "./chart";
 
 export function LlmPipeline() {
+  const tr = useTr();
   const stages = [
     { label: "웹·책·코드\n수조 토큰", stepLabel: "① 사전학습\n(다음 토큰 예측)", color: card2Bg },
     { label: "Base 모델\n(이어쓰기 기계)", stepLabel: "② SFT\n(지시,응답) 쌍", color: colors.blue },
@@ -23,15 +25,15 @@ export function LlmPipeline() {
         const x = 20 + i * (w + gap);
         return (
           <g key={i}>
-            <Box x={x} y={y} w={w} h={64} label={s.label.split("\n")[0]} sub={s.label.split("\n")[1]} fill={s.color} labelColor={i > 0 ? "#fff" : ink} subColor={i > 0 ? "#eaf2fd" : inkSecondary} fontSize={12} subSize={10} />
+            <Box x={x} y={y} w={w} h={64} label={tr(s.label).split("\n")[0]} sub={tr(s.label).split("\n")[1]} fill={s.color} labelColor={i > 0 ? "#fff" : ink} subColor={i > 0 ? "#eaf2fd" : inkSecondary} fontSize={12} subSize={10} />
             {i < stages.length - 1 && (
               <>
                 <Arrow x1={x + w} y1={y + 32} x2={x + w + gap - 4} y2={y + 32} />
                 <text x={x + w + gap / 2} y={y - 12} textAnchor="middle" fontSize={9.5} fill={colors.orange} fontWeight={700}>
-                  {s.stepLabel.split("\n")[0]}
+                  {tr(s.stepLabel).split("\n")[0]}
                 </text>
                 <text x={x + w + gap / 2} y={y - 2} textAnchor="middle" fontSize={9} fill={inkMuted}>
-                  {s.stepLabel.split("\n")[1]}
+                  {tr(s.stepLabel).split("\n")[1]}
                 </text>
               </>
             )}
@@ -1588,10 +1590,10 @@ export function MajorityVote() {
   const sx = linear(1, 41, G.left, G.left + G.width);
   const sy = linear(0, 1, G.top + G.height, G.top);
   const series = [
-    { t: "p = 0.8", f: (n: number) => binom(0.8, n), c: colors.green },
-    { t: "p = 0.6", f: (n: number) => binom(0.6, n), c: colors.blue },
-    { t: "p = 0.4, 오답이 흩어짐 (0.2 × 3)", f: plural, c: colors.violet },
-    { t: "p = 0.4, 오답이 한 갈래", f: (n: number) => binom(0.4, n), c: colors.red },
+    { t: ["p = 0.8"], f: (n: number) => binom(0.8, n), c: colors.green },
+    { t: ["p = 0.6"], f: (n: number) => binom(0.6, n), c: colors.blue },
+    { t: ["p = 0.4", "오답이 흩어짐 (0.2 × 3)"], f: plural, c: colors.violet },
+    { t: ["p = 0.4", "오답이 한 갈래"], f: (n: number) => binom(0.4, n), c: colors.red },
   ].map((s) => ({ ...s, ys: ns.map((n) => s.f(n)) }));
   const p21 = series[2].ys[10];
   return (
@@ -1603,7 +1605,7 @@ export function MajorityVote() {
     >
       <Axes {...G} sx={sx} sy={sy} xTicks={[1, 5, 11, 21, 31, 41]} yTicks={[0, 0.25, 0.5, 0.75, 1]} fmtY={(v) => `${Math.round(v * 100)}%`} xLabel="푼 횟수 n (다수결)" yLabel="정답률" />
       {series.map((s) => (
-        <g key={s.t}>
+        <g key={s.t.join()}>
           <path d={linePath(ns.map((n, i) => [sx(n), sy(s.ys[i])] as [number, number]))} fill="none" stroke={s.c} strokeWidth={2.4} />
           {ns.map((n, i) => (
             <circle key={n} cx={sx(n)} cy={sy(s.ys[i])} r={2.2} fill={s.c} />
@@ -1623,9 +1625,9 @@ export function MajorityVote() {
         {`21표: ${Math.round(p21 * 100)}%`}
       </text>
       {series.map((s, i) => (
-        <g key={`l${s.t}`}>
+        <g key={`l${s.t.join()}`}>
           <line x1={506} x2={530} y1={50 + i * 34} y2={50 + i * 34} stroke={s.c} strokeWidth={2.4} />
-          <Lines x={536} y={54 + i * 34} lines={s.t.split(", ")} size={10.5} anchor="start" color={s.c} weight={700} gap={1.2} />
+          <Lines x={536} y={54 + i * 34} lines={s.t} size={10.5} anchor="start" color={s.c} weight={700} gap={1.2} />
         </g>
       ))}
       <text x={506} y={196} fontSize={10} fill={inkSecondary}>

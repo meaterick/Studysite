@@ -1,0 +1,17 @@
+{
+ "1io6rradzs2": "Manejo de datos",
+ "otxzrai9j9": "Comprueba el formato de las cadenas, los números y las fechas que envía un servidor o que escribe un usuario, extrae los valores necesarios y conviértelos en datos aptos para calcular y mostrar.",
+ "etvpo5cby2": "El servidor de una tienda en línea (la computadora que recibe solicitudes y envía datos) mandó sus registros de pedidos. Los números de teléfono vienen en formatos distintos, como `010-1234-5678` y `01012345678`, y los montos no son números, sino cadenas como `\"12,000원\"`. Hay pedidos sin dirección. La hora de cada pedido está registrada en tiempo universal coordinado (UTC), la hora de referencia común en todo el mundo, por lo que difiere 9 horas de la hora de Seúl.",
+ "vhlpzs4keg": "Con estos registros quieres averiguar “cuánto suma el total de cada persona que hizo pedidos ayer según la fecha de Seúl”. En este módulo aprenderás a comprobar formatos, extraer números de cadenas, tratar valores que faltan y convertir horas en fechas de Seúl.",
+ "253f59ndj10": "Cuenta y corta cadenas según los caracteres que se ven en pantalla. Comprueba formatos y extrae las partes necesarias con expresiones regulares (una notación que describe el formato de una cadena).",
+ "5e7ja1do92": "Distingue cuándo los cálculos con decimales y enteros grandes producen errores, calcula los montos en enteros y convierte los números escritos como cadenas solo después de comprobar su formato.",
+ "1i8dvl8nd2x": "Lee los valores que necesitas de objetos anidados dentro de otros objetos, incluso cuando un valor falta o es null, y combina objetos sin modificar los originales.",
+ "1p8nn9xz4qa": "Cuenta elementos, agrupa datos y compara dos listas con Map (un tipo de dato que guarda claves emparejadas con valores) y Set (un tipo de dato que guarda valores sin duplicados).",
+ "ioiwvti9hg": "Guarda por separado los instantes (un momento concreto) y las fechas (un día del calendario), y muéstralos en el formato que corresponde a cada zona horaria y país.",
+ "1hiqhnz4pmf": "Escribiste una función que lee una línea del registro de pedidos con una expresión regular y la divide en nombre, monto (entero) y hora del pedido. Calculaste con un Map el total por fecha de Seúl y reuniste aparte las líneas que no cumplían el formato.",
+ "25oe25wrao2": "Explica por qué el `length` de una cadena puede ser distinto del número de caracteres que se ven en pantalla. Da dos ejemplos de cadenas en las que los dos valores difieren y describe cómo contar los caracteres visibles.",
+ "fb17fuy0xt": "Explica con un ejemplo qué entradas incorrectas pasan si omites `^` (inicio de la cadena) y `$` (fin de la cadena) al comprobar con una expresión regular el formato de toda la entrada.",
+ "vd2dx0ybv4": "Escribe cómo calcular con un número entero cuánto paga cada persona cuando tres personas se reparten 10,000 wones, y explica cómo tratar el won que sobra.",
+ "izkm42sf8i": "Cuando un valor es `undefined`, `null` o `0`, resume en una tabla si el valor predeterminado de la desestructuración, `??` y `||` usan el valor original o el predeterminado.",
+ "1lov4nmcsbj": "Escribe en qué zona horaria se interpreta cada una de las cadenas `\"2027-01-16\"` y `\"2027-01-16T00:00\"` al pasarlas a `new Date`. Compara también los resultados de ejecutar el mismo código en Seúl y en Nueva York."
+}

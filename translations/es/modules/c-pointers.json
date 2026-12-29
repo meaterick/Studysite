@@ -1,0 +1,17 @@
+{
+ "2ciwhwuy0ii": "Punteros",
+ "184js6qddz": "El número que indica la posición de memoria donde se guarda una variable se llama dirección, y una variable que guarda una dirección se llama puntero. Aprenderás a procesar arreglos y cadenas con punteros y a recibir varios resultados de una sola función.",
+ "2arg5hxs5la": "Hay una función `parse_time` que extrae la hora y los minutos de `\"09:30\"` y los guarda en dos variables. Al llamarla como `parse_time(\"09:30\", hour, minute)`, la hora y los minutos no se guardaron y se produjo un error. Para que la función guarde los resultados, necesita saber en qué parte de la memoria están las variables `hour` y `minute`. Sin embargo, el código que la llamó no pasó la posición de las variables, sino los valores guardados en ellas.",
+ "pecev1555r": "El número que indica la posición de una variable en la memoria se llama **dirección**. En este módulo aprenderás a distinguir el nombre, la dirección y el valor guardado de una variable, y a pasar correctamente la dirección de la variable donde una función debe guardar su resultado.",
+ "dh7al19sob": "Obtén la dirección de una variable con & y *, y lee y cambia el valor guardado en esa dirección.",
+ "8srqfdwkhi": "Distingue NULL, los punteros sin inicializar y los punteros que apuntan a variables que ya no existen.",
+ "o3mtqfhx6x": "Suma enteros a un puntero para leer uno por uno los elementos de un arreglo y los caracteres de una cadena, sin salirte de los límites del arreglo.",
+ "1nje6iljmy": "Escribe funciones que devuelvan si tuvieron éxito y guarden el resultado en la variable de la dirección que reciben.",
+ "vqwmgmdq94": "Pasa a la función de ordenamiento qsort una función de comparación que decida el orden de dos valores, y lee desde argv los argumentos ingresados al ejecutar un programa.",
+ "4ktk619jry": "Escribiste una función que divide una línea con el formato ‘nombre=valor’, guarda el nombre y el valor en dos variables y no cambia nada si la línea tiene un formato incorrecto.",
+ "1m6xns5jhdq": "Dado int a = 5; int *p = &a;, muestra en una tabla el nombre, la dirección y el valor guardado de a y p, y explica qué es cada uno de p, *p y &p.",
+ "261b6k0ps02": "Escribe tres tipos de punteros que no se deben usar y explica en qué caso surge cada uno.",
+ "17rcyhv5iiw": "Para un puntero p que apunta a un arreglo de int, explica cuántos bytes aumenta la dirección en p + 1 y dónde se usa la posición siguiente al último elemento.",
+ "189187c3cjw": "Escribe la declaración de una función que entregue dos resultados y si tuvo éxito, y el código que la llama.",
+ "2btpz5zox8j": "Explica la diferencia entre int a[] escrito como parámetro de una función e int a[10] como variable local."
+}

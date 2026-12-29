@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { splitLang, withLang } from "@/i18n/config";
 import { publicOrigin } from "@/lib/publicOrigin";
 import { revokeSessionBySid } from "@/lib/security/sessions";
 import { recordSecurityEvent, securityRequest } from "@/lib/security/signals";
@@ -16,5 +17,7 @@ export async function POST(req: Request) {
     recordSecurityEvent("session_revoked", { ...securityRequest(req, session.uid), detail: "로그아웃" });
   }
   await deleteSession();
-  return NextResponse.redirect(new URL("/", publicOrigin(req)), 303);
+  // 로그아웃한 화면의 언어로 돌아간다.
+  const from = URL.parse(req.headers.get("referer") ?? "")?.pathname ?? "/";
+  return NextResponse.redirect(new URL(withLang(splitLang(from).lang, "/"), publicOrigin(req)), 303);
 }

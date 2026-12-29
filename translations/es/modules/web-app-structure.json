@@ -1,0 +1,16 @@
+{
+ "rjx87rzf7d": "Crear aplicaciones",
+ "12blvluqwso": "Guarda en un solo lugar los valores que necesita la pantalla y divídela en unidades pequeñas para crear una aplicación fácil de corregir aunque aumenten las funciones.",
+ "20ulrq4hb93": "Cada vez que agregas una función a una aplicación de tareas, otra función empieza a fallar. En la parte superior de la pantalla dice \"3 tareas pendientes\", pero en la lista solo hay dos, y un error que corregiste la última vez vuelve a aparecer.",
+ "xvav085ys1": "En este módulo aprenderás primero a guardar en un solo lugar los valores que necesita la pantalla y a redibujarla leyendo solo los valores guardados. Después resolverás los dos problemas separando el código que calcula del código que modifica la pantalla y escribiendo pruebas que comprueban automáticamente si los resultados calculados son correctos.",
+ "25jj3wbs2nh": "Divide los valores que necesita la pantalla entre los que se guardan en el estado (los valores actuales que almacena la aplicación) y los que se calculan, y dibuja toda la pantalla leyendo solo el estado.",
+ "1vlblordjqd": "Separa el código que usa la hora actual, el almacenamiento y la pantalla del código que calcula. Escribe los cálculos como funciones puras (funciones que siempre devuelven el mismo resultado si reciben los mismos valores y que no modifican ningún valor fuera de la función).",
+ "1xg0s7re613": "Divide la pantalla en componentes (funciones que reciben datos y construyen una parte de la pantalla) y pasa los datos del padre al hijo y los eventos del hijo al padre.",
+ "1kmxdlzl3yo": "Elige los valores límite en los que cambia el resultado de una regla y escribe pruebas que detecten código incorrecto.",
+ "1a7v7cpi1iv": "Creaste una pantalla en la que la lista, el filtro y el total siempre coinciden gracias a un único estado. Escribiste pruebas que detectan las cinco versiones del código escritas mal a propósito y aprobaste todos los criterios de evaluación de los ejercicios.",
+ "8lspjvm5t8": "Divide los valores que se muestran en la pantalla de un carrito de compras entre los que se guardan en el estado y los que se calculan a partir del estado, y escribe por qué los dividiste así.",
+ "i1jc68dq3k": "Dibuja en un diagrama el orden en que cambian el estado y la pantalla después de que ocurre un evento, y escribe por qué no se deben leer los valores actuales desde la pantalla.",
+ "1v059nk6hk3": "Escribe las dos condiciones de una función pura y cómo convertir en pura una función que lee la hora actual dentro de su cuerpo.",
+ "2ag8y318bpt": "Escribe qué hace un componente cuando el usuario presiona un botón dentro de él, en lugar de cambiar el estado directamente.",
+ "2c2ivswvhlz": "Elige cinco valores de entrada para probar la regla \"envío gratis a partir de 50,000 wones, con cargo adicional para las islas\" y escribe por qué elegiste cada uno."
+}

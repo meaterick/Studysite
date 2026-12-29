@@ -1,0 +1,16 @@
+{
+ "rjx87rzf7d": "Building apps",
+ "12blvluqwso": "Store the values a screen needs in one place and split the screen into small units, so that you build an app that stays easy to fix as features are added.",
+ "20ulrq4hb93": "Every time you add a feature to a to-do app, another feature starts to misbehave. The top of the screen says \"3 tasks left\" but the list has only two, and an error you fixed last time appears again.",
+ "xvav085ys1": "In this module you first learn how to store the values a screen needs in one place and redraw the screen by reading only the stored values. Then you solve the two problems by separating the code that calculates from the code that changes the screen, and by writing tests that automatically check whether the calculated results are correct.",
+ "25jj3wbs2nh": "Divide the values a screen needs into those to store in state (the current values the app stores) and those to calculate, and draw the whole screen by reading only the state.",
+ "1vlblordjqd": "Separate the code that uses the current time, storage and the screen from the code that calculates. Write calculations as pure functions (functions that always return the same result for the same arguments and do not change any value outside the function).",
+ "1xg0s7re613": "Split the screen into components (functions that receive data and build one part of the screen), and pass data from parent to child and events from child to parent.",
+ "1kmxdlzl3yo": "Choose boundary values where the result of a rule changes, and write tests that catch incorrect code.",
+ "1a7v7cpi1iv": "You built a screen whose list, filter and total always agree because they come from a single state. You wrote tests that catch all five deliberately incorrect versions of the code, and you passed every grading item of the exercises.",
+ "8lspjvm5t8": "Divide the values shown on a shopping cart screen into those to store in state and those to calculate from the state, and write why you divided them that way.",
+ "i1jc68dq3k": "Draw a diagram of the order in which the state and the screen change after an event occurs, and write why the current values must not be read from the screen.",
+ "1v059nk6hk3": "Write the two conditions of a pure function, and write how to turn a function that reads the current time inside its body into a pure function.",
+ "2ag8y318bpt": "Write what a component does when the user presses a button inside it, instead of changing the state directly.",
+ "2c2ivswvhlz": "Choose five input values for testing the rule \"free shipping for orders of 50,000 won or more, with an extra fee for island areas\", and write why you chose each one."
+}
