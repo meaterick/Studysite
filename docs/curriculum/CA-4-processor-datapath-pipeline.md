@@ -31,7 +31,7 @@
 | 2 | [제어 장치의 설계](#lesson-control-unit-design) | 핵심 | 40분 | — |
 | 3 | [파이프라인의 구조와 성능](#lesson-pipelining-throughput) | 핵심 | 40분 | — |
 | 4 | [데이터 해저드와 전달](#lesson-data-hazards-forwarding) | 핵심 | 40분 | — |
-| 5 | [제어 해저드와 분기 예측](#lesson-control-hazards-branch-prediction) | 핵심 | 40분 | — |
+| 5 | [제어 해저드와 분기 예측](#lesson-control-hazards-branch-prediction) | 핵심 | 45분 | — |
 | 6 | [슈퍼스칼라와 비순차 실행](#lesson-superscalar-out-of-order) | 심화 | 40분 | — |
 
 ## 핵심 레슨
@@ -176,7 +176,7 @@
 
 ### 5. 제어 해저드와 분기 예측
 
-핵심 · 40분 · [본문 원본](../../src/content/modules/processor-datapath-pipeline/control-hazards-branch-prediction.ts) · [실습 원본](../../src/content/modules/processor-datapath-pipeline/labs/control-hazards-branch-prediction.ts)
+핵심 · 45분 · [본문 원본](../../src/content/modules/processor-datapath-pipeline/control-hazards-branch-prediction.ts) · [실습 원본](../../src/content/modules/processor-datapath-pipeline/labs/control-hazards-branch-prediction.ts)
 
 **학습 목표:** 분기 때문에 잃는 클록을 구하고, 1비트와 2비트 예측기의 동작을 추적해 정확도와 CPI를 계산한다.
 

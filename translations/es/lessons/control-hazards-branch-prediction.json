@@ -30,7 +30,7 @@
  "120f11zoktn": "### Comparar un arreglo ordenado y uno sin ordenar",
  "565wyyedh2": "El siguiente programa cuenta los valores de un arreglo que son 50 o más. `m.branches` es una lista que guarda en orden `(dirección del salto, si se saltó)` por cada salto ejecutado. Reúne los resultados por dirección y obtén cuántas veces falla la predicción con un predictor de 2 bits.",
  "21jeiynkwca": "Las dos ejecuciones cuentan la misma cantidad de valores y ejecutan el mismo número de instrucciones. Sin embargo, la predicción de `blt` falla 506 veces de 1,000 en el arreglo aleatorio y solo 4 veces en el ordenado. Esto se debe a que al ordenar, los saltos que se toman quedan al principio y los que no, al final.",
- "2g67xjr3sar": "Si se pierden 15 ciclos en cada error de predicción, el arreglo aleatorio necesita $509 \\times 15 = 7635$ ciclos más. Es más que el número de instrucciones ejecutadas.",
+ "1ijueiboa73": "Si se pierden 15 ciclos en cada error de predicción, con el arreglo aleatorio la predicción de los dos saltos falla en total $506 + 3 = 509$ veces, así que se necesitan $509 \\times 15 = 7635$ ciclos más. Es más que el número de instrucciones ejecutadas.",
  "1km2mriu8t3": "Reemplazar un salto por un cálculo",
  "1p28t6egt7v": "El resultado de comparar con `slt` es 0 o 1. Si se suma este valor al conteo, desaparece `blt` y el tiempo de ejecución ya no depende del orden de los datos. Los compiladores a veces hacen esta transformación automáticamente.",
  "76cn9x2mo6": "Comparar la precisión de predicción según el patrón de saltos",

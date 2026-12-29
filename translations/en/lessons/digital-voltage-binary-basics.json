@@ -3,7 +3,7 @@
  "1dfyv9elmcg": "Understand how pin voltages (0 V and 3.3 V) correspond to logic 0 and 1, and convert 8-bit binary numbers to and from decimal and hexadecimal (0x).",
  "14ftqtvg5g": "Embedded chip datasheets and firmware code write pin states, memory addresses, and register settings in binary and hexadecimal.",
  "1kthkhogdv6": "### Why computers and MCUs use only 0 and 1",
- "2dca8jwhy1n": "A wire carries a voltage between $0\\,\\mathrm{V}$ and $3.3\\,\\mathrm{V}$. If you divided this into 10 levels, such as $0.3\\,\\mathrm{V}$ for the digit 1 and $0.6\\,\\mathrm{V}$ for the digit 2, even a little electrical noise from a motor or a radio signal would cause a digit to be misread as the neighboring one.",
+ "1ky5i168c7r": "The voltage on a wire is a value between $0\\,\\mathrm{V}$ and $3.3\\,\\mathrm{V}$. If you divided this into 10 levels, such as $0.3\\,\\mathrm{V}$ for the digit 1 and $0.6\\,\\mathrm{V}$ for the digit 2, even a little electrical noise from a motor or a radio signal would cause a digit to be misread as the neighboring one.",
  "1zlns5ma8xi": "So digital circuits distinguish just two voltage ranges.",
  "4oev5s9kbd": "- **LOW (logic 0)**: a low voltage near $0\\,\\mathrm{V}$ (usually $1.0\\,\\mathrm{V}$ or less)\n- **HIGH (logic 1)**: a high voltage near $3.3\\,\\mathrm{V}$ (usually $2.3\\,\\mathrm{V}$ or more)",
  "21xzvpq5ho9": "There is a wide margin between the two ranges, so 0 and 1 are not swapped even if some noise is mixed in. The smallest unit of information, holding either 0 or 1, is **1 bit**, and a group of 8 bits is **1 byte**.",

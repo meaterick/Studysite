@@ -93,7 +93,7 @@ best-of-n (p = 0.3):
 다수결·best-of-n처럼 외부 루프로 후보를 여러 번 뽑는 방식에서 더 나아가, 최근의 **추론 특화 모델**(OpenAI o1/o3, DeepSeek-R1 등)은 모델 스스로 긴 사고 사슬(Chain-of-Thought)을 생성하며 가설을 세우고 오류를 되짚어 수정하도록 강화학습으로 직접 훈련한다.
 
 - **RLVR (Reinforcement Learning with Verifiable Rewards)**: 사람의 선호를 흉내 내는 보상 모델 대신, 수학 최종 답안 일치 여부나 코드 단위 테스트 통과 여부처럼 **자동으로 검증 가능한 보상**을 사용한다. 보상 모델의 오차를 파고드는 보상 해킹이 크게 줄어, 모델이 더 긴 추론 토큰을 쓸수록 정답률이 실제로 높아지는 행동을 스스로 학습한다.
-- **GRPO (Group Relative Policy Optimization)**: [[lesson:policy-gradient]]의 PPO는 정책 모델 외에 상태 가치를 추정하는 별도의 Critic(가치) 신경망이 필요해 메모리가 크게 든다. GRPO는 같은 프롬프트에 대해 후보 응답 $G$개를 뽑아 각각의 검증 보상 $r_1, \dots, r_G$를 얻은 뒤, 그룹 내 평균과 표준편차로 정규화한 상대 이득 $A_i = \frac{r_i - \bar r}{\sigma_r + \epsilon}$을 베이스라인으로 삼아 Critic 네트워크 없이 정책을 안정적으로 갱신한다.
+- **GRPO (Group Relative Policy Optimization)**: [[lesson:policy-gradient]]의 PPO는 정책 모델 외에 상태 가치를 추정하는 별도의 Critic(가치) 신경망이 필요해 메모리가 크게 든다. GRPO는 같은 프롬프트에 대해 후보 응답 $G$개를 뽑아 각각의 검증 보상 $r_1, \dots, r_G$를 얻은 뒤, 그룹의 평균 $\bar r$를 베이스라인으로 빼고 표준편차로 나눈 상대 이득 $A_i = \frac{r_i - \bar r}{\sigma_r + \epsilon}$을 사용해 Critic 네트워크 없이 정책을 안정적으로 갱신한다.
 
 :::warn 흔한 실수
 - **한 번 정답률 $p < 0.5$인 문제에도 다수결 투표 수 $n$만 늘리면 정확도가 오른다고 생각한다.** 이진 선택에서 $p < 0.5$이면 $n$을 키울수록 오답이 다수가 되어 정답률은 오히려 0에 수렴한다.

@@ -73,7 +73,7 @@ print(f"상시 활성 수명: {battery_mah / i_active_ma / 24:.1f}일 -> 슬립 
 
 임베디드 보드는 화면과 키보드가 없어 코드가 멈춰도 오류 메시지를 직접 띄워 주지 않는다. 실무에서는 세 가지 도구를 조합해 원인을 추적한다.
 
-- **SWD / JTAG 디버거**: 2선(\`SWDIO\`, \`SWCLK\`)만으로 실행 중인 MCU를 중단(Breakpoint)시키고 CPU 레지스터·MMIO 레지스터·콜 스택·SRAM 변수를 실시간으로 들여다본다.
+- **SWD / JTAG 디버거**: SWD는 신호선 2개(\`SWDIO\`, \`SWCLK\`), JTAG는 신호선 4개(\`TCK\`, \`TMS\`, \`TDI\`, \`TDO\`)를 기본으로 쓴다. 두 방식 모두 실행 중인 MCU를 중단(Breakpoint)시키고 CPU 레지스터·MMIO 레지스터·콜 스택·SRAM 변수를 실시간으로 들여다본다.
 - **로직 애널라이저 / 오실로스코프**: UART·SPI·I2C·PWM 핀의 실제 디지털·아날로그 파형을 포착해 보드레이트 오차, SPI 모드 불일치, I2C NACK, 풀업 상승 시간 불량을 눈으로 검증한다.
 - **HardFault 예외 추적**: 널 포인터 역참조, 정렬되지 않은 메모리 접근, 스택 오버플로가 일어나면 ARM Cortex-M은 \`HardFault_Handler\`로 진입한다. 이때 **\`CFSR\`(Configurable Fault Status Register)**과 스택에 자동 저장된 **\`PC\`(오류 명령 주소)**를 SWD로 읽으면 정확히 어느 줄에서 죽었는지 찾아낼 수 있다.
 

@@ -3,7 +3,7 @@
  "1rbz03fgnhs": "Reduce expressions by finding the essential prime implicants in a four-variable Karnaugh map, and obtain simpler expressions by using don't-care terms.",
  "2hyql16yz5": "Representing one decimal digit takes four bits, and six of the combinations are never input. If you also make use of the combinations that are never input, you can build the same function with far fewer gates.",
  "92e460mmfa": "### Layout of a four-variable map",
- "xrb7ja58qk": "With four variables, put $AB$ on the rows and $CD$ on the columns. Write both the rows and the columns in the order 00, 01, 11, 10. The number in each cell is the truth table row number.",
+ "n75sufedzr": "With four variables, put $AB$ on the rows and $CD$ on the columns. Write both the rows and the columns in the order 00, 01, 11, 10. The number in each cell is the truth table row number.",
  "7kwmi0lwah": "The third row is $AB = 11$, so it starts at 12, and the fourth row is $AB = 10$, so it starts at 8. As in the three-variable map, the leftmost and rightmost columns are adjacent, and so are the top and bottom rows. Therefore each cell has four neighbors.",
  "18d8ct4ldnr": "| Cells in the group | Variables left | Example |\n| ---: | ---: | --- |\n| 1 | 4 | $A \\cdot \\overline{B} \\cdot C \\cdot D$ |\n| 2 | 3 | $A \\cdot \\overline{B} \\cdot C$ |\n| 4 | 2 | $A \\cdot \\overline{B}$ |\n| 8 | 1 | $A$ |",
  "1od1t3w22pe": "The four corners (0, 2, 8 and 10) connect both vertically and horizontally, so they form one group. $B = 0$ and $D = 0$ are the same in all four cells, so the product term is $\\overline{B} \\cdot \\overline{D}$. Take care not to group the 1s in the corners separately.",

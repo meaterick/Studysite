@@ -3598,7 +3598,7 @@
  "사실이 '예'인 사람": "La verdad es “sí”",
  "사실이 '아니오'인 사람": "La verdad es “no”",
  "1,000명 중 400명 '예' → π̂ = 2(0.4 − 0.25) = 0.3": "400 de 1,000 dicen “sí” → π̂ = 2(0.4 − 0.25) = 0.3",
- "대가: 오차가 직접 물을 때(±0.022)의 두 배 이상(±0.058)": "Costo: el error (±0.058) supera el doble del de preguntar directo (±0.022)",
+ "대가: 오차가 직접 물을 때(±0.025)의 두 배 이상(±0.059)": "Costo: el error (±0.059) supera el doble del de preguntar directo (±0.025)",
  "라플라스 메커니즘: ε이 작을수록 잡음이 커진다": "Mecanismo de Laplace: cuanto menor es ε, mayor es el ruido",
  "참 개수 12에 척도 1/ε인 라플라스 잡음을 더해 공개할 때 나올 수 있는 값의 분포다(두 그래프의 세로 눈금은 다르다). 개수 질의는 한 사람이 들어가거나 빠져도 답이 최대 1만 바뀌므로(민감도 1), 이렇게 공개하면 ε-차등 프라이버시가 된다. ε = 1이면 잡음이 ±1~2 정도라 본문 코드의 공개값(점)도 12.1~14.4에 모였지만, ε = 0.1이면 잡음의 평균 크기가 10이라 공개값이 −1.9부터 39.7까지 흩어졌다. 같은 잡음이라도 큰 집단의 개수에서는 상대 오차가 작고, 작은 집단의 개수에서는 상대 오차가 크다.": "Es la distribución de los valores que pueden publicarse al sumar ruido de Laplace de escala 1/ε al conteo real 12 (los dos gráficos tienen escalas verticales distintas). En una consulta de conteo, agregar o quitar a una persona cambia la respuesta como máximo en 1 (sensibilidad 1), así que publicarla así cumple ε-privacidad diferencial. Con ε = 1 el ruido es de unos ±1–2 y los valores publicados del código de la lección (puntos) se concentran entre 12.1 y 14.4; con ε = 0.1 el tamaño medio del ruido es 10 y los valores se dispersan de −1.9 a 39.7. El mismo ruido da un error relativo pequeño en el conteo de un grupo grande y grande en el de un grupo pequeño.",
  "잡음 척도 1/ε = {0}": "Escala de ruido 1/ε = {0}",

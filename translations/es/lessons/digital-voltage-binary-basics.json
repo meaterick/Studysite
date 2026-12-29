@@ -3,7 +3,7 @@
  "1dfyv9elmcg": "Comprende cómo los voltajes de los pines (0 V y 3.3 V) corresponden a los valores lógicos 0 y 1, y convierte números binarios de 8 bits a decimal y hexadecimal (0x) y viceversa.",
  "14ftqtvg5g": "Las hojas de datos de los chips embebidos y el código de firmware escriben los estados de los pines, las direcciones de memoria y los valores de los registros en binario y hexadecimal.",
  "1kthkhogdv6": "### Por qué las computadoras y los MCU usan solo 0 y 1",
- "2dca8jwhy1n": "En un cable hay un voltaje entre $0\\,\\mathrm{V}$ y $3.3\\,\\mathrm{V}$. Si se dividiera en 10 niveles, por ejemplo $0.3\\,\\mathrm{V}$ para el dígito 1 y $0.6\\,\\mathrm{V}$ para el dígito 2, bastaría un poco de ruido eléctrico de un motor o de una señal de radio para que un dígito se leyera como el vecino.",
+ "1ky5i168c7r": "El voltaje de un cable es un valor entre $0\\,\\mathrm{V}$ y $3.3\\,\\mathrm{V}$. Si se dividiera en 10 niveles, por ejemplo $0.3\\,\\mathrm{V}$ para el dígito 1 y $0.6\\,\\mathrm{V}$ para el dígito 2, bastaría un poco de ruido eléctrico de un motor o de una señal de radio para que un dígito se leyera como el vecino.",
  "1zlns5ma8xi": "Por eso los circuitos digitales distinguen solo dos intervalos de voltaje.",
  "4oev5s9kbd": "- **LOW (0 lógico)**: un voltaje bajo, cercano a $0\\,\\mathrm{V}$ (normalmente $1.0\\,\\mathrm{V}$ o menos)\n- **HIGH (1 lógico)**: un voltaje alto, cercano a $3.3\\,\\mathrm{V}$ (normalmente $2.3\\,\\mathrm{V}$ o más)",
  "21xzvpq5ho9": "Entre los dos intervalos hay un margen amplio, así que el 0 y el 1 no se intercambian aunque se mezcle algo de ruido. La unidad de información más pequeña, que guarda un 0 o un 1, es **1 bit**, y un grupo de 8 bits es **1 byte**.",

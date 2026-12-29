@@ -1667,7 +1667,7 @@ export function RandomizedResponse() {
         1,000명 중 400명 &apos;예&apos; → π̂ = 2(0.4 − 0.25) = 0.3
       </text>
       <text x={566} y={202} textAnchor="middle" fontSize={9.5} fill={inkSecondary}>
-        대가: 오차가 직접 물을 때(±0.022)의 두 배 이상(±0.058)
+        대가: 오차가 직접 물을 때(±0.025)의 두 배 이상(±0.059)
       </text>
     </DiagramFrame>
   );

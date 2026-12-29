@@ -14,7 +14,7 @@
  "25i5jyiuiv0": "在 FreeRTOS 中编写周期为 10 ms 的控制任务时，两个延时函数的行为不同。",
  "1aenxrap8ye": "常见错误：在 RTOS 任务中用 `for` 循环做忙等待（busy-wait）",
  "2f8ekyup6i1": "如果任务不用 `vTaskDelayUntil` 进入 Blocked 状态，而是用空循环拖时间，就会一直占用 CPU。结果该任务停留在 Running 或 Ready 状态，导致低优先级任务饥饿（starvation）。",
- "10bwk69c5wq": "下面的代码模拟非阻塞 FSM 不用 `delay`、按 1 ms 节拍切换状态的行为。",
+ "z14kp43f76": "下面的代码模拟非阻塞 FSM 不用 `delay`、每 10 ms 运行一次并切换状态的行为。",
  "2fgryng99p5": "函数在每个 10 ms 步长都立即返回，因此同一循环中的通信接收和按键检查也能不受阻塞地同时执行。下一课 [[lesson:realtime-scheduling-sync]] 定量分析 RTOS 保证多个任务截止时间的抢占式调度以及优先级反转问题。",
  "5z9g3gzqxp": "非阻塞、回绕安全的周期执行器与消抖 FSM",
  "lhasb48ccd": "编写两个在裸机超级循环中不使用 `delay()` 即可工作的函数。",
