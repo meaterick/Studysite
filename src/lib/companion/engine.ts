@@ -9,11 +9,15 @@ import { kstDayNumber } from "./time";
 import {
   GATHER_YIELD,
   MAX_REGROW_MS,
+  centerOf,
   checkGather,
   energyGained,
   fitProblem,
+  footprint,
+  itemDef,
   legacyEraOf,
   placeProblem,
+  settleLegacy,
   townCost,
   townSeed,
   townState,
@@ -21,10 +25,12 @@ import {
   type GatherProblem,
   type PlaceProblem,
   type TownItem,
+  type TownSpot,
   type TownState,
 } from "./town";
+import { legacyX } from "./legacy";
 
-/** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+/** 마지막 학습 뒤 이만큼 지나면 마을 화면에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** character_state.character_id에 적는 값(마을 하나를 짓는 상태) */
@@ -137,7 +143,7 @@ function convertLegacyTown(userId: string): void {
   tx(() => {
     const row = get<{ town_legacy: number }>("SELECT town_legacy FROM character_state WHERE user_id = ?", userId);
     if (row?.town_legacy !== 1) return;
-    const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
+    const items = all<{ kind: string }>("SELECT kind FROM town_items WHERE user_id = ? ORDER BY id", userId);
     const cost = townCost(items);
     // 새 재료 수는 예전 자원의 GATHER_YIELD배이므로 예전에 쓴 자원 = 새 규모 ÷ GATHER_YIELD
     const spent = Math.round(townValue(items) / GATHER_YIELD);
@@ -156,11 +162,44 @@ function convertLegacyTown(userId: string): void {
   });
 }
 
+interface ItemRow {
+  id: number;
+  kind: string;
+  x: number;
+  gx: number | null;
+  gz: number | null;
+  rot: number;
+}
+
+/** 이전 버전이 읽는 x 열에 적을 값 */
+function oldX(kind: string, at: TownSpot): number {
+  const def = itemDef(kind);
+  return legacyX(def ? centerOf(footprint(def, at)).x : at.x);
+}
+
+/**
+ * 마을에 놓인 것들. 섬으로 옮기기 전에 지은 것(gx가 빈 것)이 있으면 자리를 정해 적는다.
+ * 놓을 자리가 끝내 없는 것은 허문다. 재료는 서 있는 것으로 계산하므로 그대로 돌아온다.
+ */
+function loadItems(userId: string): TownItem[] {
+  const read = () => all<ItemRow>("SELECT id, kind, x, gx, gz, rot FROM town_items WHERE user_id = ? ORDER BY id", userId);
+  const settled = (rows: ItemRow[]): TownItem[] => rows.filter((r) => r.gx !== null && r.gz !== null).map((r) => ({ id: r.id, kind: r.kind, x: r.gx!, z: r.gz!, r: r.rot }));
+  const rows = read();
+  if (rows.every((r) => r.gx !== null && r.gz !== null)) return settled(rows);
+  return tx(() => {
+    const now = read();
+    const moved = settleLegacy(settled(now), now.filter((r) => r.gx === null || r.gz === null));
+    for (const it of moved.items) run("UPDATE town_items SET gx = ?, gz = ?, rot = ? WHERE user_id = ? AND id = ?", it.x, it.z, it.r, userId, it.id);
+    for (const id of moved.lost) run("DELETE FROM town_items WHERE user_id = ? AND id = ?", userId, id);
+    return settled(read());
+  });
+}
+
 /** 마을에 놓인 것, 기운(받은 것 − 쓴 것)과 재료(모은 것 − 서 있는 것들에 든 것), 다시 자라는 중인 곳, 다다른 시대 */
 function loadTown(userId: string, now = Date.now()): TownState {
   convertLegacyTown(userId);
   const row = get<TownRow>("SELECT xp, town_peak, town_era, town_wood, town_stone, town_food, town_energy_used FROM character_state WHERE user_id = ?", userId);
-  const items = all<TownItem>("SELECT id, kind, x FROM town_items WHERE user_id = ? ORDER BY id", userId);
+  const items = loadItems(userId);
   const taken: Record<string, number> = {};
   for (const r of all<{ source: string; taken_at: number }>("SELECT source, taken_at FROM town_sources WHERE user_id = ? AND taken_at > ?", userId, now - MAX_REGROW_MS)) {
     taken[r.source] = r.taken_at;
@@ -453,33 +492,33 @@ function raiseTownSeq(userId: string, seq: number, now: string): void {
   );
 }
 
-/** 짓기 목록의 것(kind)을 들판의 x(왼쪽 끝)에 놓는다. 시대·재료·자리를 서버에서 다시 확인한다 */
-export function placeTownItem(userId: string, kind: string, x: number): TownEditResult {
+/** 짓기 목록의 것(kind)을 섬의 한 자리에 놓는다. 시대·재료·자리를 서버에서 다시 확인한다 */
+export function placeTownItem(userId: string, kind: string, at: TownSpot): TownEditResult {
   return tx(() => {
     const town = loadTown(userId);
-    const problem = placeProblem(town, kind, x);
+    const problem = placeProblem(town, kind, at);
     if (problem) return { ok: false as const, problem, town };
     // 번호는 계속 늘어난다: 허문 것의 번호를 다시 쓰지 않는다
     const maxId = get<{ m: number | null }>("SELECT MAX(id) AS m FROM town_items WHERE user_id = ?", userId)?.m ?? 0;
     const seq = get<{ s: number | null }>("SELECT town_seq AS s FROM character_state WHERE user_id = ?", userId)?.s ?? 0;
     const id = Math.max(maxId, seq) + 1;
     const now = new Date().toISOString();
-    run("INSERT INTO town_items (user_id, id, kind, x, created_at) VALUES (?, ?, ?, ?, ?)", userId, id, kind, x, now);
+    run("INSERT INTO town_items (user_id, id, kind, x, gx, gz, rot, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", userId, id, kind, oldX(kind, at), at.x, at.z, at.r, now);
     raiseTownSeq(userId, id, now);
-    return { ok: true as const, town: loadTown(userId), item: { id, kind, x } };
+    return { ok: true as const, town: loadTown(userId), item: { id, kind, x: at.x, z: at.z, r: at.r } };
   });
 }
 
-/** 놓인 것을 다른 자리로 옮긴다(재료는 그대로) */
-export function moveTownItem(userId: string, id: number, x: number): TownEditResult {
+/** 놓인 것을 다른 자리로 옮기거나 돌린다(재료는 그대로) */
+export function moveTownItem(userId: string, id: number, at: TownSpot): TownEditResult {
   return tx(() => {
     const town = loadTown(userId);
     const item = town.items.find((it) => it.id === id);
     if (!item) return { ok: false as const, problem: "missing" as const, town };
-    const problem = fitProblem(town.items, item.kind, x, id);
+    const problem = fitProblem(town.items, item.kind, at, id);
     if (problem) return { ok: false as const, problem, town };
-    run("UPDATE town_items SET x = ? WHERE user_id = ? AND id = ?", x, userId, id);
-    return { ok: true as const, town: loadTown(userId), item: { ...item, x } };
+    run("UPDATE town_items SET x = ?, gx = ?, gz = ?, rot = ? WHERE user_id = ? AND id = ?", oldX(item.kind, at), at.x, at.z, at.r, userId, id);
+    return { ok: true as const, town: loadTown(userId), item: { ...item, x: at.x, z: at.z, r: at.r } };
   });
 }
 
@@ -526,7 +565,7 @@ export function touchFieldActivity(userId: string, fieldSlug: FieldSlug, lessonI
   );
 }
 
-/** 사용자가 허브나 분야 페이지에서 관심 분야를 핀 고정하거나 해제한다. */
+/** 사용자가 홈이나 분야 페이지에서 관심 분야를 핀 고정하거나 해제한다. */
 export function setFieldPinned(userId: string, fieldSlug: FieldSlug, pinned: boolean): void {
   const now = new Date().toISOString();
   run(

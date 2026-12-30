@@ -52,6 +52,13 @@ const PATHS = {
     </>
   ),
   home: <path d="M3.5 9L10 3.5 16.5 9v7.5h-4.5V12H8v4.5H3.5V9z" />,
+  // 마을: 지붕과 굴뚝이 있는 작은 집 옆의 나무
+  town: (
+    <>
+      <path d="M2.75 16.5V10l4.5-4 4.5 4v6.5h-9zM6 16.5V13h2.5v3.5" />
+      <path d="M15 16.5V12m0 0c-1.6 0-2.5-1.2-2.5-2.9S13.5 5.5 15 4c1.5 1.500 2.500 3.400 2.500 5.100S16.600 12 15 12z" />
+    </>
+  ),
   layers: <path d="M10 3.5l7 3.5-7 3.5L3 7l7-3.5zM3 10.25l7 3.5 7-3.5M3 13.5L10 17l7-3.5" />,
   search: (
     <>
@@ -73,6 +80,12 @@ const PATHS = {
   outdent: <path d="M3.5 5h13m-13 10h13M9.5 10h7M6 7.8L3.5 10 6 12.2" />,
   undo: <path d="M6.5 4L3 7.5 6.5 11M3.5 7.5h8a4.5 4.5 0 010 9H8" />,
   redo: <path d="M13.5 4L17 7.5 13.5 11M16.5 7.5h-8a4.5 4.5 0 000 9H12" />,
+  plus: <path d="M10 4.5v11M4.5 10h11" />,
+  minus: <path d="M4.5 10h11" />,
+  // 한 방향으로 도는 화살표
+  rotate: <path d="M15.8 11.5a6 6 0 11-1.300-5.600M15 3v3.500h-3.500" />,
+  // 네 귀퉁이: 한눈에 보기
+  frame: <path d="M3.5 7.500v-4h4m5 0h4v4m0 5v4h-4m-5 0h-4v-4" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

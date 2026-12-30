@@ -77,9 +77,10 @@
 | `src/components/Brand.tsx`, `src/app/icon.svg`·`favicon.ico`·`apple-icon.png`, `public/brand/` | 상표와 탭·홈 화면 아이콘 | 도형이나 색은 모두 함께 바꾸고, 새 파일은 `src/app/manifest.ts`와 `src/proxy.ts`의 `PUBLIC_STATIC_PATHS`에 등록 |
 | `public/images/` | 레슨에 쓰는 교육 이미지(로그인한 사용자만 열람)와 예전 상표 `aegis-*` | URL을 사용하는 외부 설정도 고려 |
 | `public/pyodide-worker.js`, `public/c-worker.js`, `public/js-worker.js`, `public/web-sandbox.html` | 격리된 브라우저 Python·C·JavaScript·HTML 실행 | 실행 시간·네트워크 제한 유지 |
-| `public/sprites/` | 콩 마을의 도트 그림 | `scripts/sprites/`의 Python 스크립트로 다시 만듦 |
+| `public/sprites/` | 콩 마을의 3D 모형을 미리 찍은 그림(홈·레슨·첫 화면·짓기 목록) | `node scripts/town/render.mjs`로 다시 찍음. [콩 마을](village.md) 참고 |
 | `scripts/content/` | 콘텐츠 검증·실습 검증·참조 과제 | npm 명령으로 실행 |
 | `scripts/i18n/` | 번역할 글 추출, 번역 검사와 저장, 번역 지침 | [다국어 화면과 번역](translation.md) |
+| `scripts/town/` | 콩 마을의 모형으로 그림 찍기 | Playwright와 Chromium이 있는 곳에서 실행 |
 | `scripts/docs/` | 커리큘럼 문서(`docs/curriculum/`) 생성·문서 링크 검사 | 원본과 문서의 동기화 보장 |
 | `scripts/security/` | 격리 벤치마크·HTTP 스모크 검사 | 운영 데이터와 분리 |
 | `scripts/deploy/` | standalone 번들 조립, 배포, nginx, 로그 회전, 호스트 수집 | PR 검사와 배포에서 같은 번들 조립 명령 사용 |
@@ -99,7 +100,7 @@
 | 문서 | `npm run docs:check`로 커리큘럼 생성 결과와 내부 링크 확인 |
 | 커리큘럼 원본 | `npm run docs:generate`로 목차·모듈 문서·개념 색인·집계표 생성 후 `npm run docs:check`, `npm run validate:content`, `npm run test:curriculum` |
 | TypeScript와 UI | `npm run lint`, `npm run typecheck`, `npm run build` |
-| 콩 마을 | `npm run test:companion` |
+| 콩 마을 | `npm run test:companion`. 모형이나 옷차림을 고쳤으면 `node scripts/town/render.mjs`로 그림도 다시 찍음 |
 | 번역 | `npm run test:i18n`. 빠진 화면 문구는 `npm run i18n:messages`로 확인 |
 | 실습과 과제 코드 | `npm run check:labs` |
 | 학습자료 품질 감사 | `npm run audit:content`, `npm run audit:comments`. 채점 절차는 [개념 감사 안내](../../.claude/skills/concept-auditor/SKILL.md) 참고 |

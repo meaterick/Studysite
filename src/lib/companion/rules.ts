@@ -45,22 +45,18 @@ export const XP_PER_UNIT = 5;
 /** 숲에서 모으는 재료: 나무(나무를 베어서)·돌(바위를 캐서)·열매(덤불에서 따서) */
 export type Resource = "wood" | "stone" | "food";
 
-/** 아이콘 순서. resources.png와 town/site-piles.png의 칸 순서와 같다 */
+/** 보여 주는 순서 */
 export const RESOURCES: Resource[] = ["wood", "stone", "food"];
 
 export interface ResourceInfo {
   name: string;
-  /** public/sprites/resources.png 안의 순서(16×16 아이콘) */
-  icon: number;
 }
 
 export const RESOURCE_INFO: Record<Resource, ResourceInfo> = {
-  wood: { name: "나무", icon: 0 },
-  stone: { name: "돌", icon: 1 },
-  food: { name: "열매", icon: 2 },
+  wood: { name: "나무" },
+  stone: { name: "돌" },
+  food: { name: "열매" },
 };
-
-export const RESOURCE_SPRITE = { url: "/sprites/resources.png", size: 16, count: RESOURCES.length } as const;
 
 /** 받은 보상 XP로 생긴 기운 한 줄: "기운 +2" */
 export function resourceToast(units: number): string {
@@ -201,7 +197,7 @@ export interface GreetingContext {
   seed?: number;
 }
 
-/** 허브에 들어왔을 때 콩이가 하는 첫마디 */
+/** 마을 화면에 들어왔을 때 콩이가 하는 첫마디 */
 export function heroGreeting(ctx: GreetingContext): string {
   if (ctx.sleepy) return "쿨쿨… 새근새근… (눌러서 깨워 주세요)";
   if (ctx.empty) {

@@ -1,11 +1,10 @@
 import { KST_OFFSET_MS } from "./time";
 
 // 콩 마을의 계절과 밤. 서버와 브라우저가 함께 쓰는 순수 함수만 둔다.
-// 마을에는 하늘·언덕 같은 배경이 없다. 계절은 나무 색과 지붕의 눈으로, 밤은 창문 불빛과 집에 들어간 주민으로 드러난다.
+// 3D 장면(town3d)이 이 값으로 나무 색과 쌓인 눈, 하늘과 햇빛, 창문 불빛, 주민이 집에 들어가는 때를 정한다.
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
 
-/** 나무 그림 칸 순서와 같다 */
 export const SEASONS: Season[] = ["spring", "summer", "autumn", "winter"];
 
 function kstDate(now: number): Date {

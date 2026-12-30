@@ -1,19 +1,19 @@
 import { cookies } from "next/headers";
 import Link from "@/components/Link";
-import { FIELDS, type Field } from "@/content/catalog";
-import { getLesson } from "@/content/course";
+import { FIELDS } from "@/content/catalog";
 import { getCurrentUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
-import { fieldAutoProgress, lessonAutoProgress } from "@/lib/study";
+import { resumeLessonOf, studyPlanOf } from "@/lib/nextStudy";
+import { fieldAutoProgress } from "@/lib/study";
 import { fieldHref, learnHref } from "@/lib/routes";
 import { getTr } from "@/i18n/server";
-import { REWARD_XP, XP_PER_UNIT, heroGreeting, josa } from "@/lib/companion/rules";
-import { getCompanionSnapshot, getUserFields, townKeyOf } from "@/lib/companion/engine";
-import { BUILD_ITEMS, GATHER_YIELD, STARTER_ENERGY, TOWN_TIERS, civComplete, townSeed } from "@/lib/companion/town";
-import { TOWN_GUIDE_COOKIE, TOWN_INCOME_COOKIE, parseTownIncome, townGuideCookie, townGuideSeen, townIncomeCookie } from "@/lib/companion/townCookie";
-import PixelStage from "@/components/companion/PixelStage";
-import TownShowcase from "@/components/companion/TownShowcase";
-import { EnergyIcon } from "@/components/companion/PixelIcons";
+import { REWARD_XP, XP_PER_UNIT, josa } from "@/lib/companion/rules";
+import { getCompanionSnapshot, townKeyOf } from "@/lib/companion/engine";
+import { BUILD_ITEMS, GATHER_YIELD, STARTER_ENERGY, TOWN_TIERS, tierAt } from "@/lib/companion/town";
+import { TOWN_INCOME_COOKIE, parseTownIncome } from "@/lib/companion/townCookie";
+import TownCard from "@/components/companion/TownCard";
+import TownPicture from "@/components/companion/TownPicture";
+import { EnergyIcon } from "@/components/companion/TownIcons";
 import FieldPinButton from "@/components/companion/FieldPinButton";
 import Icon from "@/components/Icon";
 
@@ -28,75 +28,23 @@ export default async function HomePage() {
   return <PublicLanding />;
 }
 
-function resolveResumeLesson(field: Field, lastLessonId: string, record: ReturnType<typeof getLearningRecord>) {
-  if (lastLessonId) {
-    const remembered = getLesson(lastLessonId);
-    if (remembered && field.modules.some((m) => m.slug === remembered.module)) {
-      const p = lessonAutoProgress(remembered, record);
-      if (p.total === 0 || p.done < p.total) return remembered;
-    }
-  }
-  return (
-    field.lessons.find((l) => {
-      const p = lessonAutoProgress(l, record);
-      return p.total > 0 && p.done < p.total;
-    }) ?? field.lessons[0]
-  );
-}
-
 async function LearningHub({ userId, userName }: { userId: string; userName: string }) {
   const record = getLearningRecord(userId);
   const snapshot = getCompanionSnapshot(userId);
-  const now = snapshot.now;
-  const userFields = getUserFields(userId);
-  const userFieldMap = new Map(userFields.map((uf) => [uf.fieldSlug, uf]));
-
-  // 콩 마을: 지난번 허브에 온 뒤 문제를 맞혀 새로 생긴 기운은 콩이가 알린다. 어디까지 알렸는지는 쿠키가 기억한다
-  // (처음이거나 다른 사람의 쿠키면 알리지 않고 인사만 한다). 무엇을 배웠는지(분야)는 마을과 상관없다.
-  const town = snapshot.town;
-  const townKey = townKeyOf(userId);
-  const jar = await cookies();
-  const seenIncome = parseTownIncome(jar.get(TOWN_INCOME_COOKIE)?.value, townKey);
-  const gained = seenIncome === null ? 0 : Math.max(0, town.income - seenIncome);
-  const incomeCookie = seenIncome !== town.income ? townIncomeCookie(townKey, town.income) : null;
-  const greeting = heroGreeting({
-    tier: town.era,
-    empty: town.items.length === 0,
-    civDone: civComplete(town.items, town.era),
-    heroName: snapshot.village.heroName,
-    sleepy: snapshot.sleepy,
-    seed: snapshot.greetingSeed,
-  });
-
-  // 내 학습 분야: 핀 고정되었거나 자동 채점 진행 이력이 있는 분야(최근 활동 순)
-  const myFields = FIELDS.filter((f) => {
-    const entry = userFieldMap.get(f.slug);
-    if (entry) return entry.pinned;
-    return fieldAutoProgress(f, record).done > 0;
-  }).sort((a, b) => {
-    const ua = userFieldMap.get(a.slug)?.updatedAt ?? "";
-    const ub = userFieldMap.get(b.slug)?.updatedAt ?? "";
-    return ub.localeCompare(ua);
-  });
-
+  const { entries: userFieldMap, myFields, next } = studyPlanOf(userId, record);
+  const nextProgress = next && fieldAutoProgress(next.field, record);
   const myFieldSlugs = new Set(myFields.map((f) => f.slug));
   const otherFields = FIELDS.filter((f) => !myFieldSlugs.has(f.slug));
 
-  // 콩 마을 상자의 "문제 풀러 가기": 가장 최근에 공부한 분야의 다음 레슨(아직 고른 분야가 없으면 첫 분야의 첫 레슨)
-  const nextField = myFields[0] ?? FIELDS[0];
-  const nextLesson = nextField ? resolveResumeLesson(nextField, userFieldMap.get(nextField.slug)?.lastLesson ?? "", record) : undefined;
-  const nextProgress = nextField && fieldAutoProgress(nextField, record);
-  const studyHref = nextField && nextLesson ? learnHref(nextField.slug, nextLesson.module, nextLesson.id) : null;
-
-  // "키우는 법" 안내: 처음 온 날과, 아직 아무것도 짓지 않았을 때(첫 정답 전)에는 펼쳐 둔다
-  const guideSeen = townGuideSeen(jar.get(TOWN_GUIDE_COOKIE)?.value, townKey);
+  // 지난번 마을에 간 뒤 문제를 맞혀 새로 생긴 기운. 어디까지 알렸는지는 마을 화면이 쿠키에 적는다.
+  const seenIncome = parseTownIncome((await cookies()).get(TOWN_INCOME_COOKIE)?.value, townKeyOf(userId));
+  const gained = seenIncome === null ? 0 : Math.max(0, snapshot.town.income - seenIncome);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 max-sm:py-5 sm:px-6 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3 max-sm:mb-4">
         <div>
-          <p className="kicker max-sm:hidden">내 학습 허브</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-ink max-sm:mt-0 max-sm:text-xl sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-ink max-sm:text-xl sm:text-3xl">
             안녕하세요, {userName}님
           </h1>
         </div>
@@ -112,13 +60,13 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
       </div>
 
       {/* 휴대폰에서는 하던 공부를 맨 위에서 바로 잇는다. 넓은 화면에서는 아래의 분야 카드가 같은 일을 한다. */}
-      {studyHref && nextLesson && nextProgress && (
-        <Link href={studyHref} className="spotlight mb-4 flex items-center gap-4 py-4 pl-5 pr-4 sm:hidden">
+      {next && nextProgress && (
+        <Link href={next.href} className="spotlight mb-3 flex items-center gap-4 py-4 pl-5 pr-4 sm:hidden">
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-medium text-[#a9c1ff]">{myFields.length > 0 ? "이어서 학습" : "첫 레슨 시작하기"}</span>
-            <span className="mt-1 line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.02em] text-white">{nextLesson.title}</span>
+            <span className="mt-1 line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.02em] text-white">{next.lesson.title}</span>
             <span className="spotlight-muted mt-1.5 block truncate text-[13px]">
-              {nextField.title}
+              {next.field.title}
               {nextProgress.done > 0 && ` ${Math.round(nextProgress.ratio * 100)}%`}
             </span>
           </span>
@@ -128,25 +76,19 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
         </Link>
       )}
 
-      {/* 콩 마을: 야생 숲의 맨몸 콩이 하나에서 시작해, 문제를 맞혀 생긴 기운으로 숲에서 재료를 모아 문명을 일으킨다 */}
-      <PixelStage
-        userName={userName}
-        village={snapshot.village}
-        town={town}
+      {/* 콩 마을은 따로 있는 화면(/town)이다. 홈에서는 지금 상태만 한 줄로 알리고, 공부를 먼저 보인다. */}
+      <TownCard
+        heroName={snapshot.village.heroName}
+        villageName={snapshot.village.name}
+        tierName={tierAt(snapshot.town.era).name}
+        era={snapshot.town.era}
+        energy={snapshot.town.energy}
         gained={gained}
-        greeting={greeting}
         sleepy={snapshot.sleepy}
-        now={now}
-        townSeed={townSeed(townKey)}
-        incomeCookie={incomeCookie}
-        storageKey={`kong-town:${townKey}`}
-        studyHref={studyHref}
-        guideOpen={!guideSeen || town.items.length === 0}
-        guideCookie={guideSeen ? null : townGuideCookie(townKey)}
       />
 
       {/* 내가 선택한 / 진행 중인 학습 분야 */}
-      <section aria-labelledby="my-fields-heading" className="mt-12 max-sm:mt-8">
+      <section aria-labelledby="my-fields-heading" className="mt-12 max-sm:mt-7">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 max-sm:mb-3">
           <div>
             <h2 id="my-fields-heading" className="section-title">
@@ -170,7 +112,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
               const prog = fieldAutoProgress(field, record);
               const pct = Math.round(prog.ratio * 100);
               const entry = userFieldMap.get(field.slug);
-              const resumeLesson = resolveResumeLesson(field, entry?.lastLesson ?? "", record);
+              const resumeLesson = resumeLessonOf(field, entry?.lastLesson ?? "", record);
               return (
                 <article
                   key={field.slug}
@@ -246,7 +188,15 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
 
       {/* 다른 분야 둘러보기 */}
       {otherFields.length > 0 && (
-        <section aria-labelledby="explore-fields-heading" className="mt-14 max-sm:mt-9">
+        <>
+        {/* 휴대폰: 이미 고른 분야가 있으면 긴 목록 대신 분야 화면으로 가는 한 줄만 둔다. 아직 고르지 않았으면 여기서 바로 고른다. */}
+        {myFields.length > 0 && (
+          <Link href="/fields" className="glass-card mt-4 flex min-h-13 items-center justify-between gap-3 px-4 text-[15px] font-medium text-ink sm:hidden">
+            다른 분야 {otherFields.length}개 둘러보기
+            <Icon name="chevronRight" size={16} className="text-ink-muted" />
+          </Link>
+        )}
+        <section aria-labelledby="explore-fields-heading" className={`mt-14 max-sm:mt-9 ${myFields.length > 0 ? "max-sm:hidden" : ""}`}>
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 max-sm:mb-3">
             <h2 id="explore-fields-heading" className="section-title">
               다른 분야 둘러보기
@@ -286,6 +236,7 @@ async function LearningHub({ userId, userName }: { userId: string; userName: str
             ))}
           </div>
         </section>
+        </>
       )}
     </div>
   );
@@ -326,42 +277,42 @@ async function PublicLanding() {
           </p>
         </div>
 
-        {/* 콩 마을 짓기 미리보기 카드 */}
-        <div className="glass-card relative overflow-hidden p-6 max-sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-sm font-bold text-ink">콩 마을</span>
-            <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-2xs text-ink-muted">
-              {`짓기 ${BUILD_ITEMS.length}가지 · 시대 ${TOWN_TIERS.length}단계`}
-            </span>
-          </div>
-          <div className="-mx-2 mt-3">
-            <TownShowcase />
-          </div>
-          <ol className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
-            {[
-              { title: "문제 맞히기", body: `한 문제에 기운 ${checkUnits}부터` },
-              { title: "숲에서 모으기", body: "나무·돌·열매" },
-              { title: "짓고 발전하기", body: "과제를 지으면 새 시대" },
-            ].map((step, i) => (
-              <li key={step.title} className="flex items-start gap-1.5 text-2xs leading-tight">
-                {i === 0 ? (
-                  <EnergyIcon size={14} className="mt-px" />
-                ) : (
-                  <span aria-hidden="true" className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] font-mono text-[9px] max-md:text-2xs font-bold text-ink">
-                    {i + 1}
+        {/* 콩 마을 미리보기 카드: 마을 사진과 노는 방법 */}
+        <div className="glass-card relative overflow-hidden">
+          <TownPicture className="block aspect-[3/2] h-auto w-full object-cover" />
+          <div className="p-6 max-sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-sm font-bold text-ink">콩 마을</span>
+              <span className="rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] px-2.5 py-0.5 font-mono text-2xs text-ink-muted">
+                {`짓기 ${BUILD_ITEMS.length}가지 · 시대 ${TOWN_TIERS.length}단계`}
+              </span>
+            </div>
+            <ol className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
+              {[
+                { title: "문제 맞히기", body: `한 문제에 기운 ${checkUnits}부터` },
+                { title: "숲에서 모으기", body: "나무·돌·열매" },
+                { title: "짓고 발전하기", body: "과제를 지으면 새 시대" },
+              ].map((step, i) => (
+                <li key={step.title} className="flex items-start gap-1.5 text-2xs leading-tight">
+                  {i === 0 ? (
+                    <EnergyIcon size={14} className="mt-px" />
+                  ) : (
+                    <span aria-hidden="true" className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--text-primary)_8%,transparent)] font-mono text-[9px] max-md:text-2xs font-bold text-ink">
+                      {i + 1}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="font-semibold text-ink">{step.title}</span>
+                    <span className="block text-[10px] max-md:text-2xs text-ink-muted">{step.body}</span>
                   </span>
-                )}
-                <span className="min-w-0">
-                  <span className="font-semibold text-ink">{step.title}</span>
-                  <span className="block text-[10px] max-md:text-2xs text-ink-muted">{step.body}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-[10px] max-md:text-2xs leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => tr(t.name)).join(" → ")}</p>
-          <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
-            처음엔 야생 숲에 맨몸의 콩이 혼자예요. 문제를 처음 맞힐 때마다 기운이 생기고(처음 {josa(String(STARTER_ENERGY), "은/는")} 선물), 숲의 나무·바위·덤불을 누르면 콩이가 기운 하나로 나무·돌·열매를 {GATHER_YIELD}개씩 모아 와요. 모은 재료로 모닥불·천막부터 성·기차역·로켓까지 원하는 자리에 지어요. 시대의 과제를 모두 지으면 다음 시대가 열리고 콩이의 옷차림도 바뀌어요. 첫 집은 콩이의 집이고, 그다음 집부터 친구가 이사 와요. 벤 나무는 다시 자라고, 허물면 재료가 그대로 돌아와요.
-          </p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-3 text-[10px] max-md:text-2xs leading-relaxed text-ink-muted">{TOWN_TIERS.map((t) => tr(t.name)).join(" → ")}</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink-secondary">
+              처음엔 야생 숲에 맨몸의 콩이 혼자예요. 문제를 처음 맞힐 때마다 기운이 생기고(처음 {josa(String(STARTER_ENERGY), "은/는")} 선물), 숲의 나무·바위·덤불을 누르면 콩이가 기운 하나로 나무·돌·열매를 {GATHER_YIELD}개씩 모아 와요. 모은 재료로 모닥불·천막부터 성·기차역·로켓까지 원하는 자리에 지어요. 시대의 과제를 모두 지으면 다음 시대가 열리고 콩이의 옷차림도 바뀌어요. 첫 집은 콩이의 집이고, 그다음 집부터 친구가 이사 와요. 벤 나무는 다시 자라고, 허물면 재료가 그대로 돌아와요.
+            </p>
+          </div>
         </div>
       </section>
 

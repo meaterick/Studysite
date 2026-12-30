@@ -483,9 +483,16 @@ export default function SplitLessonWorkspace({
             )}
 
             {/* 좁은 화면에서 다 읽고 바로 실습으로 넘어가기 */}
-            <div className="mt-10 lg:hidden">
-              <button type="button" onClick={() => openView("workbench")} className="btn btn-primary btn-lg w-full">
-                실습 · 문제 풀기 ({totalAutoDone}/{totalAutoItems})
+            <div className="mt-10 flex flex-col gap-2.5 lg:hidden">
+              {/* 모두 풀었으면 다음에 할 일은 다음 레슨이다. */}
+              {lessonAllDone && nextHref && (
+                <Link href={nextHref} className="btn btn-primary btn-lg w-full">
+                  다음 레슨으로
+                  <Icon name="arrowRight" size={16} />
+                </Link>
+              )}
+              <button type="button" onClick={() => openView("workbench")} className={`btn btn-lg w-full ${lessonAllDone && nextHref ? "btn-secondary" : "btn-primary"}`}>
+                {lessonAllDone ? "푼 문제 다시 보기" : `실습 · 문제 풀기 (${totalAutoDone}/${totalAutoItems})`}
               </button>
             </div>
 

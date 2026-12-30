@@ -17,6 +17,7 @@
 | --- | --- |
 | 저장소 구조, 데이터 흐름, 검증과 빌드 명령 | [기술 구조와 저장소 지도](development/architecture.md) |
 | 영어·중국어·스페인어 화면의 구조, 번역을 더하고 고치는 방법 | [다국어 화면과 번역](development/translation.md) |
+| 콩 마을의 규칙과 3D 장면, 짓는 것을 더하는 방법 | [콩 마을](development/village.md) |
 | 모듈·레슨·실습·과제 작성 형식과 보존해야 하는 ID | [학습 콘텐츠 편집 안내](contributing/content-authoring.md) |
 | 학습자료 초안을 작성할 때 쓰는 보조 프롬프트 | [학습자료 생성 프롬프트](contributing/prompts/learning-content-generator-prompt.md) |
 
