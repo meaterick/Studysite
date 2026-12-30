@@ -149,29 +149,37 @@ try {
     assert.equal((await request(gone)).status, 404, `removed village sprite is gone: ${gone}`);
   }
 
-  const hubRes = await request("/", { cookie: cookies.member });
-  assert.equal(hubRes.status, 200);
-  const hubHtml = await hubRes.text();
-  assert.ok(hubHtml.includes("내 학습 허브"), "logged-in home renders Learning Hub");
-  assert.ok(hubHtml.includes("콩이네 마을"), "logged-in hub shows the hero's village");
-  assert.ok(hubHtml.includes("야생 숲") && hubHtml.includes("콩이 혼자 지내요"), "a new village starts in the wild forest with one hero");
-  assert.ok(hubHtml.includes('data-prop="wild-l-tree-0"'), "콩이 starts in a forest");
-  assert.ok(!hubHtml.includes('data-prop="bigtree"') && !hubHtml.includes("town-critter"), "there is no big tree and no animals");
-  assert.ok(hubHtml.includes("모닥불을 피워 보려면 나무 6이 더 필요해요. 숲에서 나무를 베요!"), "the box tells a new learner what to gather first");
-  assert.ok(hubHtml.includes("기운 6, 나무 0"), "a new learner gets six starter 기운 and no materials yet");
-  assert.ok(hubHtml.includes(">짓기<"), "the box has a build button");
-  assert.ok(hubHtml.includes("다음 시대 · 원시 시대") && hubHtml.includes("과제 0/1"), "the box names the next era and its quests");
-  assert.ok(hubHtml.includes('aria-label="원시 시대를 여는 과제"') && hubHtml.includes('aria-label="모닥불, 나무 6, 나무 6 더 필요해요"'), "the first quest is the campfire");
+  // 콩 마을은 홈과 떨어진 화면이다: 로그인해야 열리고, 홈에는 마을로 가는 상자만 있다
+  const townOut = await request("/town");
+  assert.ok(townOut.status === 307 && townOut.headers.get("location")?.includes("/login?from=%2Ftown"), "the village asks for a login");
+  const townRes = await request("/town", { cookie: cookies.member });
+  assert.equal(townRes.status, 200);
+  const townHtml = await townRes.text();
+  assert.ok(townHtml.includes("콩이네 마을"), "the village page shows the hero's village");
+  assert.ok(townHtml.includes("야생 숲") && townHtml.includes("콩이 혼자 지내요"), "a new village starts in the wild forest with one hero");
+  assert.ok(townHtml.includes('data-prop="wild-l-tree-0"'), "콩이 starts in a forest");
+  assert.ok(!townHtml.includes('data-prop="bigtree"') && !townHtml.includes("town-critter"), "there is no big tree and no animals");
+  assert.ok(townHtml.includes("모닥불을 피워 보려면 나무 6이 더 필요해요. 숲에서 나무를 베요!"), "the box tells a new learner what to gather first");
+  assert.ok(townHtml.includes("기운 6, 나무 0"), "a new learner gets six starter 기운 and no materials yet");
+  assert.ok(townHtml.includes(">짓기<"), "the box has a build button");
+  assert.ok(townHtml.includes("다음 시대 · 원시 시대") && townHtml.includes("과제 0/1"), "the box names the next era and its quests");
+  assert.ok(townHtml.includes('aria-label="원시 시대를 여는 과제"') && townHtml.includes('aria-label="모닥불, 나무 6, 나무 6 더 필요해요"'), "the first quest is the campfire");
   // 처음 온 학습자도 무엇을 하면 되는지 안다: 다음 할 일 한 문장, 첫 레슨으로 가는 버튼, 펼쳐진 "키우는 법"
-  assert.ok(hubHtml.includes("첫 문제 풀러 가기") && hubHtml.includes('href="/learn/'), "the box links straight to the first lesson");
-  assert.ok(hubHtml.includes("키우는 법") && hubHtml.includes("이렇게 키워요") && hubHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how to build and what to try");
+  assert.ok(townHtml.includes("첫 문제 풀러 가기") && townHtml.includes('href="/learn/'), "the box links straight to the first lesson");
+  assert.ok(townHtml.includes("키우는 법") && townHtml.includes("이렇게 키워요") && townHtml.includes("마을에서 해 볼 수 있어요"), "a new learner sees how to build and what to try");
   // 마을의 것들은 마우스를 올리면 이름표가 뜨고 누르면 반응한다
-  assert.ok(hubHtml.includes("눌러 보기") && hubHtml.includes('class="town-tag"'), "the town's things can be hovered and tapped");
-  for (const gone of ["빈 들판", "자원 6개", "공사 진행률", "개어치", "큰 나무"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
-  for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!hubHtml.includes(gone), `logged-in hub no longer mentions ${gone}`);
-  assert.ok(hubHtml.includes("다른 분야 둘러보기"), "logged-in hub keeps the regular field card layout");
-  assert.ok(hubHtml.includes('data-kong-perch="home"') && hubHtml.includes("콩이 마을로 부르기"), "the hero can wander off from the info box");
-  assert.ok(hubHtml.includes('data-kong-perch="field"'), "field cards are perches the hero can visit");
+  assert.ok(townHtml.includes("눌러 보기") && townHtml.includes('class="town-tag"'), "the town's things can be hovered and tapped");
+  for (const gone of ["빈 들판", "자원 6개", "공사 진행률", "개어치", "큰 나무"]) assert.ok(!townHtml.includes(gone), `the village page no longer mentions ${gone}`);
+  for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!townHtml.includes(gone), `the village page no longer mentions ${gone}`);
+  const homeRes = await request("/", { cookie: cookies.member });
+  assert.equal(homeRes.status, 200);
+  const homeHtml = await homeRes.text();
+  assert.ok(homeHtml.includes("안녕하세요, ") && homeHtml.includes("학습 분야"), "logged-in home greets the learner and lists the fields");
+  assert.ok(homeHtml.includes('href="/town"') && homeHtml.includes("콩이네 마을"), "logged-in home links to the village");
+  assert.ok(!homeHtml.includes('data-prop="wild-l-tree-0"'), "the village itself is not drawn on the home page");
+  assert.ok(homeHtml.includes("다른 분야 둘러보기"), "logged-in home keeps the regular field card layout");
+  assert.ok(homeHtml.includes('data-kong-perch="home"') && homeHtml.includes("콩이 마을로 부르기"), "the hero can wander off from the info box");
+  assert.ok(homeHtml.includes('data-kong-perch="field"'), "field cards are perches the hero can visit");
 
   const fieldsRes = await request("/fields");
   assert.equal(fieldsRes.status, 200);

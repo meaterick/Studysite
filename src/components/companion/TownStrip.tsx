@@ -46,17 +46,17 @@ import {
 
 // 콩 마을: 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 처음엔 야생 숲 빈터에 맨몸의 콩이 혼자다.
 // 건물·나무·주민이 모두 바닥선(상자 윗변)을 딛고 서고, 깊이는 겹치는 순서(z)로만 나타낸다.
-// 숲의 나무·바위·덤불을 누르면 허브에 알리고(onSource), 허브가 맡기면(api.gather) 콩이(친구가 생기면 손이 빈 친구)가 달려가
+// 숲의 나무·바위·덤불을 누르면 마을 화면에 알리고(onSource), 마을 화면이 맡기면(api.gather) 콩이(친구가 생기면 손이 빈 친구)가 달려가
 // 나무를 베고·바위를 캐고·열매를 딴다. 서버가 받아 준 뒤(api.confirmGather) 일을 마치면 나무가 넘어가고 모은 재료를 머리 위로
-// 들어 보이며, onGathered를 알린다. 허브가 그곳을 다시 자라는 중으로 그리면 그루터기·돌 부스러기·열매 없는 덤불이 된다.
-// 학습자가 짓기 목록에서 고른 것을 마을에 놓으면(허브가 plan에 공사장으로 넣는다) 손이 빈 주민(처음엔 콩이)이 달려와
-// 망치질한다. 망치질 한 번이 끝날 때마다 onBuildStep을 알리고, 허브가 그만큼 올린 공사장을 다시 그린다.
+// 들어 보이며, onGathered를 알린다. 마을 화면이 그곳을 다시 자라는 중으로 그리면 그루터기·돌 부스러기·열매 없는 덤불이 된다.
+// 학습자가 짓기 목록에서 고른 것을 마을에 놓으면(마을 화면이 plan에 공사장으로 넣는다) 손이 빈 주민(처음엔 콩이)이 달려와
+// 망치질한다. 망치질 한 번이 끝날 때마다 onBuildStep을 알리고, 마을 화면이 그만큼 올린 공사장을 다시 그린다.
 // 높은 건물에는 비계를 세워 올라가 망치질하고, 다 지으면 다 같이 만세를 부른다.
-// 놓을 자리를 고를 때(mode "place")는 마우스가 가리키는 곳·누른 곳을 허브에 알리고(onAim·onSpot) 흐린 그림자를 그린다.
-// 옮기거나 허물 것을 고를 때(mode "edit")는 누른 것을 허브에 알린다(onPickItem).
+// 놓을 자리를 고를 때(mode "place")는 마우스가 가리키는 곳·누른 곳을 마을 화면에 알리고(onAim·onSpot) 흐린 그림자를 그린다.
+// 옮기거나 허물 것을 고를 때(mode "edit")는 누른 것을 마을 화면에 알린다(onPickItem).
 // 시대 과제를 다 지어 새 시대가 열리면 콩이의 옷차림이 바뀌고 소식을 알린다.
 // 기차역이 생기면 가끔 기차가 지나가고, 별빛 로켓을 만들면 가끔 하늘로 날아올랐다가 새 로켓이 선다.
-// 콩이(주인공)는 눌러서 쓰다듬을 수 있고, 오래 쉬다 오면 쉼터에서 낮잠을 잔다. 가끔 허브의 다른 곳으로 놀러 간다(KongPet).
+// 콩이(주인공)는 눌러서 쓰다듬을 수 있고, 오래 쉬다 오면 쉼터에서 낮잠을 잔다. 홈의 다른 곳으로 놀러 가는 콩이는 KongPet이 따로 그린다.
 // 주민은 100ms마다 DOM을 직접 움직인다(React 렌더링 없이). 움직임 줄이기 설정에서는 모두 제자리에 멈춰 있고,
 // 놓은 것은 곧바로 다 지어진다. 마을이 상자보다 넓으면 옆으로 밀어(끌기·손가락) 둘러본다.
 
@@ -114,14 +114,8 @@ function prefersReducedMotion(): boolean {
 /** 움직이지 않는 마을(첫 화면 소개, 움직임 줄이기 설정) */
 const frozen = (still: boolean) => still || prefersReducedMotion();
 
-/** 허브가 콩이(주인공)와 마을 화면을 다룰 때 쓰는 손잡이 */
+/** 마을 화면(PixelStage)이 도트 마을을 다룰 때 쓰는 손잡이 */
 export interface TownStripApi {
-  /** 콩이가 한가하고 화면에 보인다(공사·낮잠·밤·짓기 중이 아니다): 허브 다른 곳에 놀러 가도 된다 */
-  heroFree(): boolean;
-  /** 콩이가 그 자리에서 쏙 숨는다(놀러 가기 직전). 다 숨으면 끝난다 */
-  heroDuck(): Promise<void>;
-  /** 놀러 갔던 콩이가 마을로 돌아와 빼꼼 나타난다(할 말이 있으면 말풍선) */
-  heroPop(line?: string): void;
   /** 지금 화면에 보이는 마을 가운데(마을 x). 처음 놓을 자리를 여기에 둔다 */
   viewCenter(): number;
   /** 다음에 옮기는 그림자가 화면 밖이면 그리로 따라간다(빈자리가 멀리 있을 때) */
@@ -151,7 +145,7 @@ interface Bean {
   /** 바닥선에서 발까지(서 있으면 0) */
   y: number;
   dir: 1 | -1;
-  mode: "walk" | "act" | "inside" | "held" | "fall" | "climb" | "away";
+  mode: "walk" | "act" | "inside" | "held" | "fall" | "climb";
   target: number;
   /** 가는 곳·머무는 곳(POI key, HOME은 집, null은 산책) */
   poi: string | null;
@@ -212,10 +206,6 @@ interface Sim {
   bubble: { id: number; until: number; x?: number } | null;
   ticks: number;
   running: boolean;
-  /** 숨기 전에 서 있던 곳(돌아올 자리) */
-  heroSpot: number | null;
-  /** 콩이가 놀러 가 있는 동안 받은 말 */
-  heroLater: string | null;
   /** called: 기차역을 눌러 기차를 부른 곳(역 가운데). 보이는 화면 바로 밖에서 들어온다 */
   train: { x: number; dir: 1 | -1; on: boolean; next: number; called: number | null };
   /** id: 지금 서 있는 로켓 그림(옮기거나 허물면 바뀐다) */
@@ -414,6 +404,8 @@ export interface TownStripProps {
   cheer?: number;
   /** 완공·이사·새 시대 같은 마을 소식 */
   onNews?: (text: string) => void;
+  /** 부모의 높이를 채운다(하늘까지 마을 화면). 비우면 그림 높이만큼만 차지한다 */
+  fill?: boolean;
   /** 멈춘 그림: 주민이 움직이지 않고 들어 올릴 수도 없다 */
   still?: boolean;
   /** 처음 화면 가운데에 둘 곳(마을 x). 비우면 콩이가 서 있는 곳 */
@@ -446,7 +438,7 @@ export interface TownStripProps {
   onCancel?: () => void;
   /** play: 숲의 나무·바위·덤불(모을 수 있는 곳, 다시 자라는 중인 곳 포함)을 눌렀다 */
   onSource?: (source: string) => void;
-  /** 모으기를 마쳤다(나무가 넘어갔다): 허브가 그곳을 다시 자라는 중으로 그린다 */
+  /** 모으기를 마쳤다(나무가 넘어갔다): 마을 화면이 그곳을 다시 자라는 중으로 그린다 */
   onGathered?: (source: string) => void;
   /** 이름표에 덧붙일 말(모을 수 있는 곳: "베면 나무 +3" · 다시 자라는 곳: "다시 자라는 중") */
   sourceTag?: (source: TownSource) => string;
@@ -460,6 +452,7 @@ export default function TownStrip({
   cheer = 0,
   onNews,
   still = false,
+  fill = false,
   focusX,
   label,
   heroLine = null,
@@ -505,7 +498,7 @@ export default function TownStrip({
   const onSourceRef = useRef(onSource);
   const onGatheredRef = useRef(onGathered);
   const sourceTagRef = useRef(sourceTag);
-  /** 넘어간 나무·부서진 바위: 허브가 다시 그려 모습이 바뀌면(그루터기) 표시를 지운다. id → 그때의 그림 */
+  /** 넘어간 나무·부서진 바위: 마을 화면이 다시 그려 모습이 바뀌면(그루터기) 표시를 지운다. id → 그때의 그림 */
   const fallen = useRef(new Map<string, string>());
   /** 키보드로 그림자·고른 것을 옮겼다: 화면 밖이면 따라가 보여 준다 */
   const followRef = useRef(false);
@@ -524,8 +517,6 @@ export default function TownStrip({
     bubble: null,
     ticks: 0,
     running: false,
-    heroSpot: null,
-    heroLater: null,
     train: { x: 0, dir: 1, on: false, next: 0, called: null },
     rocket: { id: null, stage: "pad", next: 0 },
   });
@@ -575,7 +566,7 @@ export default function TownStrip({
   // ─── 눌러 보기: 나무·바위·건물에 마우스를 올리면 테두리가 빛나며 이름표가 뜨고,
   //     누르면 소리 글자와 부스러기가 튀며 살짝 움직인다(집을 두드리면 주민이 나온다).
   //     손가락으로 누르면 이름표를 잠깐 보여 준다. 그림의 투명한 곳은 누른 것으로 치지 않는다.
-  //     놓을 자리를 고를 때는 가리키는 곳·누른 곳을 허브에 알리고, 옮기거나 허물 것을 고를 때는 지은 것만 빛나고 고른다. ───
+  //     놓을 자리를 고를 때는 가리키는 곳·누른 곳을 마을 화면에 알리고, 옮기거나 허물 것을 고를 때는 지은 것만 빛나고 고른다. ───
   const [touch] = useState(() => {
     let hover: TownHit | null = null;
     /** 마우스가 마을 위에 있는 곳(화면 좌표) */
@@ -763,7 +754,7 @@ export default function TownStrip({
       show(hitAt(pointer.x, pointer.y, document.elementFromPoint(pointer.x, pointer.y)));
     };
 
-    /** 놓을 자리를 고를 때: 마우스가 가리키는 곳을 허브에 알린다 */
+    /** 놓을 자리를 고를 때: 마우스가 가리키는 곳을 마을 화면에 알린다 */
     const aim = () => {
       if (!pointer || modeRef.current !== "place" || (pan.current && !tap)) return;
       const at = worldAt(pointer.x, pointer.y);
@@ -858,7 +849,7 @@ export default function TownStrip({
         }
         if (!hit) return;
         poke(hit);
-        // 숲의 나무·바위·덤불: 허브가 콩이를 보낼지 정한다(기운이 없거나 다시 자라는 중이면 콩이가 그렇다고 말한다)
+        // 숲의 나무·바위·덤불: 마을 화면이 콩이를 보낼지 정한다(기운이 없거나 다시 자라는 중이면 콩이가 그렇다고 말한다)
         if (hit.kind === "prop" && planRef.current.sources.some((x) => x.id === hit.id)) onSourceRef.current?.(hit.id);
         window.clearTimeout(tagTimer);
         if (e.pointerType !== "touch") {
@@ -887,7 +878,7 @@ export default function TownStrip({
     };
   });
 
-  // ─── 허브가 넘긴 손잡이·모드 ───
+  // ─── 마을 화면이 넘긴 손잡이·모드 ───
   useLayoutEffect(() => {
     talkRef.current = talk;
     onNewsRef.current = onNews;
@@ -987,7 +978,7 @@ export default function TownStrip({
     }
     // 로켓을 옮기거나 허물거나 새로 만들면 발사 순서를 처음부터
     if (s.rocket.id !== plan.rocket) s.rocket = { id: plan.rocket, stage: "pad", next: 0 };
-    // 넘어간 나무·부서진 바위: 허브가 다시 그려 그루터기·돌 부스러기가 되었으면 표시를 지우고 통 튀어나오게 한다
+    // 넘어간 나무·부서진 바위: 마을 화면이 다시 그려 그루터기·돌 부스러기가 되었으면 표시를 지우고 통 튀어나오게 한다
     for (const [id, sprite] of fallen.current) {
       const p = plan.props.find((q) => q.id === id);
       if (p && p.sprite === sprite) continue;
@@ -1011,14 +1002,21 @@ export default function TownStrip({
     touch.reset();
   }, [plan, sleepyAtFirst, touch]);
 
-  // ─── 처음 화면: 콩이가 서 있는 곳(또는 허브가 정한 곳)이 가운데 오도록 ───
+  // ─── 처음 화면: 콩이가 서 있는 곳(또는 마을 화면이 정한 곳)이 가운데 오도록 ───
   const focusRef = useRef(focusX);
   useLayoutEffect(() => {
     const box = scrollRef.current;
     if (!box || box.scrollWidth <= box.clientWidth) return;
     const p = planRef.current;
     const heroV = p.villagers[0];
-    const center = focusRef.current ?? (heroV ? initialBean(p, heroV, sleepyAtFirst).x : 0);
+    let center = focusRef.current ?? (heroV ? initialBean(p, heroV, sleepyAtFirst).x : 0);
+    // 좁은 화면: 콩이만 보이면 무엇을 누를지 알 수 없으므로, 모을 수 있는 가장 가까운 곳이 함께 보이게 옆으로 비켜 선다
+    if (focusRef.current === undefined) {
+      const half = box.clientWidth / S / 2;
+      const near = p.sources.filter((q) => q.takenAt === null).sort((a, b) => Math.abs(a.face - center) - Math.abs(b.face - center))[0];
+      const gap = near ? near.face - center : 0;
+      if (Math.abs(gap) + 24 > half) center += Math.sign(gap) * Math.min(Math.abs(gap) + 24 - half, half - 20);
+    }
     box.scrollLeft = Math.max(0, box.scrollWidth / 2 + center * S - box.clientWidth / 2);
     // sleepyAtFirst는 처음 값 그대로라 한 번만 돈다
   }, [sleepyAtFirst]);
@@ -1260,7 +1258,7 @@ export default function TownStrip({
       let indoor: Bean | null = null;
       const nearer = (a: Bean | null, b: Bean) => !a || Math.abs(b.x - x) < Math.abs(a.x - x);
       for (const b of s.beans.values()) {
-        if (b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
+        if (b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb") continue;
         if (b.mode === "inside") {
           if (nearer(indoor, b)) indoor = b;
         } else if (b.y > 4) {
@@ -1392,7 +1390,7 @@ export default function TownStrip({
       const id = src.id;
       window.setTimeout(() => {
         onGatheredRef.current?.(id);
-        // 허브가 다시 그리지 않았으면 원래 모습으로 돌아온다
+        // 마을 화면이 다시 그리지 않았으면 원래 모습으로 돌아온다
         window.setTimeout(() => {
           for (const el of worldRef.current?.querySelectorAll<HTMLElement>(`[data-prop="${id}-berries"]`) ?? []) delete el.dataset.picked;
           if (!fallen.current.delete(id)) return;
@@ -1538,7 +1536,7 @@ export default function TownStrip({
     cheerRef.current = (ms: number) => {
       const now = clock();
       for (const b of s.beans.values()) {
-        if (b.hidden || b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb" || b.mode === "away") continue;
+        if (b.hidden || b.job || b.task || b.act === "nap" || b.mode === "held" || b.mode === "fall" || b.mode === "climb") continue;
         b.mode = "act";
         b.act = "cheer";
         b.until = now + ms + roll() * 600;
@@ -1742,7 +1740,6 @@ export default function TownStrip({
             break;
           }
           case "held":
-          case "away":
             break;
         }
         const el = beanEls.current.get(b.v.id);
@@ -1809,10 +1806,6 @@ export default function TownStrip({
     const s = sim.current;
     const b = s.beans.get(0);
     if (!b) return;
-    if (b.mode === "away") {
-      s.heroLater = heroLine.text;
-      return;
-    }
     if (b.mode === "inside") {
       // 집 안에 있었으면 얼른 나와서 말한다
       b.hidden = false;
@@ -1906,64 +1899,10 @@ export default function TownStrip({
     celebrations.current.add(timer);
   }, [plan, storageKey, addEffect]);
 
-  // ─── 허브가 콩이를 부르는 손잡이 ───
+  // ─── 마을 화면이 쓰는 손잡이 ───
   useImperativeHandle(
     apiRef,
     () => ({
-      heroFree: () => {
-        const s = sim.current;
-        const b = s.beans.get(0);
-        const plan = planRef.current;
-        if (!s.running || !b || plan.night || plan.sites.length > 0 || s.jobs.size > 0 || s.gathers.size > 0 || s.drag || modeRef.current !== "play") return false;
-        if (b.hidden || b.job || b.task || b.act === "nap" || b.y > 0 || (b.mode !== "act" && b.mode !== "walk")) return false;
-        const view = viewRange();
-        return b.x > view.lo + 8 && b.x < view.hi - 8;
-      },
-      heroDuck: () =>
-        new Promise<void>((resolve) => {
-          const s = sim.current;
-          const b = s.beans.get(0);
-          const el = beanEls.current.get(0);
-          if (!b || !el) {
-            resolve();
-            return;
-          }
-          s.heroSpot = b.x;
-          b.mode = "away";
-          b.poi = null;
-          b.frame = "idle";
-          paintBean(el, b);
-          el.dataset.duck = "true";
-          window.setTimeout(() => {
-            delete el.dataset.duck;
-            // 그사이 돌아왔으면(heroPop) 숨기지 않는다
-            if (b.mode === "away") b.hidden = true;
-            paintBean(el, b);
-            resolve();
-          }, 320);
-        }),
-      heroPop: (line) => {
-        const s = sim.current;
-        const b = s.beans.get(0);
-        const el = beanEls.current.get(0);
-        if (!b || !el) return;
-        const view = viewRange();
-        const spot = s.heroSpot;
-        b.x = spot !== null && spot > view.lo + 8 && spot < view.hi - 8 ? spot : Math.round((view.lo + view.hi) / 2);
-        b.y = 0;
-        b.hidden = false;
-        b.mode = "act";
-        b.act = "cheer";
-        b.poi = null;
-        b.until = clock() + 1400;
-        delete el.dataset.duck;
-        paintBean(el, b);
-        el.dataset.pop = "true";
-        window.setTimeout(() => delete el.dataset.pop, 520);
-        const text = line ?? s.heroLater;
-        s.heroLater = null;
-        if (text) say(0, text);
-      },
       viewCenter: () => {
         const view = viewRange();
         return (view.lo + view.hi) / 2;
@@ -1976,26 +1915,13 @@ export default function TownStrip({
         const s = sim.current;
         if (s.gathers.has(source) || !planRef.current.sources.some((x) => x.id === source)) return false;
         s.gathers.set(source, { source, bean: null, stage: "go", ok: false, until: 0, since: s.ticks });
-        // 놀러 갔던 콩이는 돌아와서 일한다
-        const hero = s.beans.get(0);
-        if (hero?.mode === "away") {
-          hero.mode = "act";
-          hero.hidden = false;
-          hero.act = "idle";
-          hero.until = 0;
-          const el = beanEls.current.get(0);
-          if (el) {
-            delete el.dataset.duck;
-            paintBean(el, hero);
-          }
-        }
         return true;
       },
       confirmGather: (source) => {
         const s = sim.current;
         const g = s.gathers.get(source);
         if (g) g.ok = true;
-        // 움직이지 않는 마을, 또는 이미 일을 내려놓은 곳: 곧바로 마친 것으로 친다(허브가 그루터기로 다시 그린다)
+        // 움직이지 않는 마을, 또는 이미 일을 내려놓은 곳: 곧바로 마친 것으로 친다(마을 화면이 그루터기로 다시 그린다)
         if (!g || !s.running) {
           s.gathers.delete(source);
           const src = planRef.current.sources.find((x) => x.id === source);
@@ -2021,7 +1947,7 @@ export default function TownStrip({
         }
       },
     }),
-    [say, viewRange, addEffect]
+    [viewRange, addEffect]
   );
 
   // ─── 주민 들었다 놓기, 콩이 쓰다듬기 ───
@@ -2053,7 +1979,7 @@ export default function TownStrip({
       return;
     }
     const b = s.beans.get(id);
-    if (!b || b.hidden || s.drag || b.mode === "away") return;
+    if (!b || b.hidden || s.drag) return;
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -2095,7 +2021,7 @@ export default function TownStrip({
     b.poi = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     if (b.v.hero && (!d.moved || d.napping)) {
-      // 콩이를 콕 누르면 쓰다듬기(말은 허브가 정한다)
+      // 콩이를 콕 누르면 쓰다듬기(말은 마을 화면이 정한다)
       hearts(b, d.napping ? 1 : 2);
       onHeroPokeRef.current?.(d.napping);
       return;
@@ -2111,7 +2037,7 @@ export default function TownStrip({
     if (modeRef.current !== "play") return;
     const s = sim.current;
     const b = s.beans.get(0);
-    if (!b || b.hidden || b.mode === "away") return;
+    if (!b || b.hidden) return;
     const napping = b.act === "nap";
     if (!s.running) {
       if (napping) {
@@ -2240,7 +2166,7 @@ export default function TownStrip({
   });
 
   return (
-    <div className="town" data-still={still ? "true" : undefined} data-mode={mode} style={{ height: plan.height * S }}>
+    <div className="town" data-still={still ? "true" : undefined} data-mode={mode} style={{ height: fill ? "100%" : plan.height * S }}>
       <div
         ref={scrollRef}
         className="town-scroll"

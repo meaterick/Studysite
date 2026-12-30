@@ -3,14 +3,12 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
 import { heroRow } from "@/lib/companion/town";
-import type { TownStripApi } from "./TownStrip";
 
-// 놀러 다니는 콩이: 평소에는 마을(정보 상자 윗변의 도트 마을)에서 지내다가, 한가할 때 가끔 마을에서 쏙 숨어
-// 화면에 보이는 분야 카드 위 빈자리로 빼꼼 나타난다. 거기서 걷고, 공부하고, 옆 카드로 폴짝 건너가다가
-// 마을로 돌아와 놀다 온 이야기를 한다(말은 마을 안의 콩이가 한다). 짓기를 열면 곧바로 마을로 돌아온다.
-// 서는 곳은 [data-kong-perch="field"] 요소(분야 카드)의 윗변이다. 좌표는 정보 상자([data-kong-perch="home"]) 기준이라 스크롤과 상관없다.
+// 놀러 다니는 콩이: 평소에는 홈의 마을 카드([data-kong-perch="home"])에서 지내다가, 한가할 때 가끔 쏙 숨어
+// 화면에 보이는 분야 카드 위 빈자리로 빼꼼 나타난다. 거기서 걷고, 공부하고, 옆 카드로 폴짝 건너가다가 마을 카드로 돌아온다.
+// 서는 곳은 [data-kong-perch="field"] 요소(분야 카드)의 윗변이다. 좌표는 마을 카드 기준이라 스크롤과 상관없다.
 // 화면의 글자·단추·카드는 절대 가리지 않는다: 머리 위가 비어 있는 자리에만 서고, 말풍선 없이 조용히 논다.
-// 마을에 있을 때는 이 그림이 보이지 않는다(마을 안의 콩이가 그 콩이다). 놀러 나간 콩이를 누르면 곧바로 마을로 돌아온다.
+// 마을 카드에 있을 때는 이 그림이 보이지 않는다(카드 안의 콩이가 그 콩이다). 놀러 나간 콩이를 누르면 곧바로 돌아온다.
 // 마우스를 올리거나 키보드로 고르면 그 자리에 멈춘다. 움직임 줄이기 설정에서는 놀러 나가지 않는다.
 
 /** 그림 키(CSS px: 9×12 도트의 2배) */
@@ -43,15 +41,6 @@ function prefersReducedMotion(): boolean {
 function pick<T>(list: T[]): T {
   return list[Math.floor(roll() * list.length)];
 }
-
-/** 카드 위에서 놀다가 마을에 돌아와서 하는 말 */
-const BACK_LINES = [
-  "저쪽에 놀러 갔다 왔어요!",
-  "킁킁, 저쪽에서 달콤한 냄새가 났어요!",
-  "구경 잘 했어요. 이제 뭘 지어 볼까요?",
-  "폴짝폴짝 뛰어다녔더니 신나요!",
-  "다녀왔어요! 마을이 그새 더 예뻐졌어요.",
-];
 
 /** 서 있는 곳: 분야 카드 윗변의 가운데에서 몇 px 옆인지 */
 interface Spot {
@@ -91,19 +80,25 @@ function syncPause(s: PetState) {
   else if (!stop && a.playState === "paused") a.play();
 }
 
+/** 콩이가 사는 곳(홈의 마을 카드)을 다루는 손잡이 */
+export interface KongHome {
+  /** 콩이가 한가하다: 놀러 가도 된다 */
+  heroFree(): boolean;
+  /** 콩이가 쏙 숨는다(놀러 가기 직전). 다 숨으면 끝난다 */
+  heroDuck(): Promise<void>;
+  /** 놀러 갔던 콩이가 돌아왔다 */
+  heroPop(): void;
+}
+
 export interface KongPetProps {
   /** 마을 안의 콩이를 다루는 손잡이 */
-  api: RefObject<TownStripApi | null>;
+  api: RefObject<KongHome | null>;
   heroName: string;
   /** 지금 시대(콩이의 옷차림) */
   era: number;
-  /** 놀러 나간 콩이를 눌렀다(마을로 돌아온 뒤에 부른다) */
-  onPoke: () => void;
-  /** 바뀔 때마다 놀러 나간 콩이가 곧바로 마을로 돌아온다(짓기를 열었을 때) */
-  recall?: number;
 }
 
-export default function KongPet({ api, heroName, era, onPoke, recall = 0 }: KongPetProps) {
+export default function KongPet({ api, heroName, era }: KongPetProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const riseRef = useRef<HTMLSpanElement>(null);
   const puffRef = useRef<HTMLSpanElement>(null);
@@ -162,7 +157,7 @@ export default function KongPet({ api, heroName, era, onPoke, recall = 0 }: Kong
 
     const snap = () => {
       if (s.anim || !s.spot) return;
-      // 서 있던 분야 카드가 사라지면(허브에 담기 등) 곧바로 마을로 돌아온다
+      // 서 있던 분야 카드가 사라지면(내 분야에서 빼기 등) 곧바로 마을로 돌아온다
       if (!s.spot.el.isConnected) {
         settleHome();
         api.current?.heroPop();
@@ -419,12 +414,11 @@ export default function KongPet({ api, heroName, era, onPoke, recall = 0 }: Kong
       return (await peek()) && my === s.token;
     };
 
-    /** 마을로 돌아간다: 카드 뒤로 쏙 숨고, 마을의 콩이가 빼꼼 나와 어디에 다녀왔는지 말한다 */
+    /** 마을 카드로 돌아간다: 카드 뒤로 쏙 숨고, 마을 카드에 다시 보인다 */
     const goHome = async (my: number) => {
-      const from = s.spot?.el;
       if (!(await duck()) || my !== s.token) return false;
       settleHome();
-      api.current?.heroPop(from && roll() < 0.6 ? pick(BACK_LINES) : undefined);
+      api.current?.heroPop();
       return true;
     };
 
@@ -510,23 +504,12 @@ export default function KongPet({ api, heroName, era, onPoke, recall = 0 }: Kong
     };
   }, [api]);
 
-  // 짓기를 열면 놀러 나간 콩이가 마을로 돌아와 공사를 돕는다
-  const recallSeen = useRef(recall);
-  useEffect(() => {
-    if (recall === recallSeen.current) return;
-    recallSeen.current = recall;
-    st.current.recall?.();
-  }, [recall]);
-
   const hold = (on: boolean, kind: "hover" | "focus") => {
     st.current[kind] = on;
     syncPause(st.current);
   };
 
-  const poke = () => {
-    st.current.recall?.();
-    onPoke();
-  };
+  const poke = () => st.current.recall?.();
 
   return (
     <div ref={anchorRef} className="kong-pet" data-home="true">

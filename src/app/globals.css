@@ -1422,12 +1422,11 @@ body,
 }
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을(TownStrip): 정보 상자 윗변에 서 있는 배경 없는 도트 마을. 야생 숲 빈터에서 콩이 혼자 시작해,
+   콩 마을(TownStrip): 옆에서 본 2D 도트 마을. 마을 화면(/town)에서는 하늘과 땅이 있는 배경 앞에, 소개 화면에서는 배경 없이 선다. 야생 숲 빈터에서 콩이 혼자 시작해,
    숲에서 모은 재료로 무엇이든 골라 원하는 곳에 놓으면 콩이와 친구들이 뚝딱뚝딱 짓는다.
-   모든 그림이 띠 아래쪽(상자 윗변)을 딛고 서고, 깊이는 z로만 나타낸다.
+   모든 그림이 띠 아래쪽을 딛고 서고, 깊이는 z로만 나타낸다.
    겹치는 순서(띠 안): 건물·비계·나무·소품·주민 깊이순(철길·기차 79 · 주민 80)
    · 놓을 자리 그림자 200 · 부스러기 340 · 글자 350 · 하트 360 · 말풍선 380 · 드는 주민 400
-   띠 아래(상자 윗변 밑)는 잘려 보이지 않는다. 콩이가 상자 뒤로 숨을 때 이 경계로 쏙 내려간다.
    ────────────────────────────────────────────────────────────── */
 .town {
   position: relative;
@@ -1510,8 +1509,8 @@ body,
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 18px;
-  height: 24px;
+  width: 27px;
+  height: 36px;
   background-image: url(/sprites/town/villagers.png);
   background-repeat: no-repeat;
   image-rendering: -moz-crisp-edges;
@@ -1527,21 +1526,16 @@ body,
 .town-bean[data-held="true"] {
   cursor: grabbing;
 }
-/* 콩이가 놀러 갈 때: 상자 윗변 아래로 쏙 내려가 숨는다(띠 아래는 잘린다) */
-.town-bean[data-duck="true"] {
-  translate: 0 26px;
-  opacity: 0;
-}
 /* 숲에서 모은 재료(통나무·돌·열매 바구니)를 머리 위로 들어 보인다 */
 .town-goods {
   display: none;
   position: absolute;
-  left: 2px;
-  bottom: 19px;
-  width: 14px;
-  height: 14px;
+  left: 3px;
+  bottom: 30px;
+  width: 21px;
+  height: 21px;
   background-image: url(/sprites/town/goods.png);
-  background-size: 42px 14px;
+  background-size: 63px 21px;
   background-repeat: no-repeat;
   image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
@@ -1552,12 +1546,12 @@ body,
   display: block;
 }
 .town-bean[data-goods="stone"] .town-goods {
-  background-position: -14px 0;
+  background-position: -21px 0;
 }
 .town-bean[data-goods="food"] .town-goods {
-  background-position: -28px 0;
+  background-position: -42px 0;
 }
-/* 숲에서 모으기: 넘어가는 나무, 부서지는 바위, 따서 사라지는 열매(허브가 다시 그리면 그루터기·돌 부스러기가 된다) */
+/* 숲에서 모으기: 넘어가는 나무, 부서지는 바위, 따서 사라지는 열매(마을 화면이 다시 그리면 그루터기·돌 부스러기가 된다) */
 .town-s[data-fell="true"],
 .town-s[data-crumble="true"],
 .town-s[data-picked="true"] {
@@ -1604,9 +1598,9 @@ body,
 .town-chips i {
   position: absolute;
   bottom: 0;
-  left: -2px;
-  width: 4px;
-  height: 4px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
   background: var(--chip, #c98d55);
   opacity: 0;
 }
@@ -1652,12 +1646,12 @@ body,
   --town-hover: #ffe27a;
 }
 .town [data-hover="true"] {
-  filter: brightness(1.08) drop-shadow(2px 0 0 var(--town-hover)) drop-shadow(-2px 0 0 var(--town-hover))
-    drop-shadow(0 2px 0 var(--town-hover)) drop-shadow(0 -2px 0 var(--town-hover));
+  filter: brightness(1.08) drop-shadow(3px 0 0 var(--town-hover)) drop-shadow(-3px 0 0 var(--town-hover))
+    drop-shadow(0 3px 0 var(--town-hover)) drop-shadow(0 -3px 0 var(--town-hover));
 }
 .town .town-ghost[data-hover="true"] {
-  filter: grayscale(1) drop-shadow(2px 0 0 var(--town-hover)) drop-shadow(-2px 0 0 var(--town-hover))
-    drop-shadow(0 2px 0 var(--town-hover)) drop-shadow(0 -2px 0 var(--town-hover));
+  filter: grayscale(1) drop-shadow(3px 0 0 var(--town-hover)) drop-shadow(-3px 0 0 var(--town-hover))
+    drop-shadow(0 3px 0 var(--town-hover)) drop-shadow(0 -3px 0 var(--town-hover));
 }
 .town-tag {
   position: absolute;
@@ -1668,7 +1662,7 @@ body,
   border-radius: 6px;
   background: #2b2141;
   color: #fffdf7;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -1706,18 +1700,18 @@ body,
 /* 놓을 자리의 그림자: 한 칸 테두리로 둘러 눈 덮인 겨울 그림도 잘 보인다(놓을 수 있으면 초록, 없으면 빨강) */
 .town-place .town-s {
   opacity: 0.85;
-  filter: drop-shadow(2px 0 0 #3fb26a) drop-shadow(-2px 0 0 #3fb26a) drop-shadow(0 2px 0 #3fb26a) drop-shadow(0 -2px 0 #3fb26a);
+  filter: drop-shadow(3px 0 0 #3fb26a) drop-shadow(-3px 0 0 #3fb26a) drop-shadow(0 3px 0 #3fb26a) drop-shadow(0 -3px 0 #3fb26a);
 }
 .town-place[data-ok="false"] .town-s {
   opacity: 0.6;
-  filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-40deg) brightness(0.95) drop-shadow(2px 0 0 #e0475b) drop-shadow(-2px 0 0 #e0475b)
-    drop-shadow(0 2px 0 #e0475b) drop-shadow(0 -2px 0 #e0475b);
+  filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-40deg) brightness(0.95) drop-shadow(3px 0 0 #e0475b) drop-shadow(-3px 0 0 #e0475b)
+    drop-shadow(0 3px 0 #e0475b) drop-shadow(0 -3px 0 #e0475b);
 }
 .town-footprint {
   position: absolute;
   bottom: 0;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 0;
   background: #3fb26a;
   box-shadow: 0 0 0 1px rgb(43 33 65 / 0.35);
 }
@@ -1725,12 +1719,12 @@ body,
   background: #e0475b;
 }
 .town [data-selected="true"] {
-  filter: brightness(1.06) drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--accent)) drop-shadow(0 2px 0 var(--accent))
-    drop-shadow(0 -2px 0 var(--accent));
+  filter: brightness(1.06) drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent))
+    drop-shadow(0 -3px 0 var(--accent));
 }
 .town .town-ghost[data-selected="true"] {
-  filter: grayscale(1) drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--accent)) drop-shadow(0 2px 0 var(--accent))
-    drop-shadow(0 -2px 0 var(--accent));
+  filter: grayscale(1) drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent))
+    drop-shadow(0 -3px 0 var(--accent));
 }
 .town [data-moving="true"] {
   opacity: 0.3;
@@ -1866,7 +1860,7 @@ body,
   translate: -50% 0;
   white-space: nowrap;
   pointer-events: none;
-  font: 700 12px/1 var(--font-mono-code), ui-monospace, monospace;
+  font: 700 14px/1 var(--font-mono-code), ui-monospace, monospace;
   color: #ffffff;
   text-shadow:
     1px 0 0 #2b2141,
@@ -1876,7 +1870,7 @@ body,
     0 2px 0 #2b2141;
 }
 .town-effect[data-big="true"] {
-  font-size: 14px;
+  font-size: 16px;
   color: #ffe27a;
 }
 .town-heart {
@@ -1891,14 +1885,14 @@ body,
   left: 50%;
   z-index: 380;
   width: max-content;
-  max-width: 210px;
-  padding: 5px 9px;
+  max-width: 230px;
+  padding: 6px 11px;
   border-radius: 10px;
   background: #fffdf7;
   color: #2b2141;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
   box-shadow:
     0 0 0 2px #2b2141,
     0 4px 0 2px rgba(43, 33, 65, 0.22);
@@ -1924,8 +1918,221 @@ body,
 }
 
 /* ──────────────────────────────────────────────────────────────
-   놀러 나간 콩이(KongPet): 마을에서 상자 뒤로 쏙 숨었다가, 화면에 보이는 분야 카드 윗변에 빼꼼 나타나 논다.
-   마을에 있을 때(data-home)는 이 그림을 숨기고 마을 속 콩이가 대신 보인다.
+   마을 화면(/town): 위는 하늘·언덕·숲·땅이 있는 마을, 아래는 지금 할 일.
+   하늘과 땅의 색은 사이트의 밝은·어두운 화면이 아니라 마을의 계절과 밤을 따른다. 도트 그림과 어울리게 하늘도 띠로 끊어 칠한다.
+   ────────────────────────────────────────────────────────────── */
+.town-page {
+  display: flex;
+  max-width: 72rem;
+  flex-direction: column;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+.town-scene {
+  --ground: 42px;
+  --sky-1: #7cc7ee;
+  --sky-2: #9ed7f3;
+  --sky-3: #c3e8f7;
+  --sky-4: #e2f4f6;
+  --hills: #a6d9b0;
+  --forest: #6fbb87;
+  --turf: #55ad57;
+  --turf-edge: #7fcf6c;
+  --soil: #8a5a3c;
+  --soil-dot: #744a30;
+  position: relative;
+  height: 26rem;
+  overflow: hidden;
+  border-radius: 1rem 1rem 0 0;
+  background: linear-gradient(var(--sky-1) 0 30%, var(--sky-2) 30% 52%, var(--sky-3) 52% 72%, var(--sky-4) 72%);
+}
+.town-scene[data-season="spring"] {
+  --sky-1: #a5d8f0;
+  --sky-2: #bfe4f4;
+  --sky-3: #d9eff5;
+  --sky-4: #f7ecf1;
+  --hills: #bfe3bb;
+  --forest: #8ccb93;
+  --turf: #6cbf6a;
+  --turf-edge: #a0dd8a;
+}
+.town-scene[data-season="autumn"] {
+  --sky-1: #8fbfe0;
+  --sky-2: #b4d3e4;
+  --sky-3: #dfdfd5;
+  --sky-4: #f8e3c4;
+  --hills: #e6c795;
+  --forest: #cf9560;
+  --turf: #b39a4b;
+  --turf-edge: #d6bd66;
+}
+.town-scene[data-season="winter"] {
+  --sky-1: #9cc4e6;
+  --sky-2: #b8d6ee;
+  --sky-3: #d2e6f4;
+  --sky-4: #e9f3fa;
+  --hills: #dbe8f4;
+  --forest: #a9c4dc;
+  --turf: #dfeaf6;
+  --turf-edge: #ffffff;
+  --soil: #8b7886;
+  --soil-dot: #766473;
+}
+.town-scene[data-night] {
+  --sky-1: #131a3a;
+  --sky-2: #1a234d;
+  --sky-3: #243162;
+  --sky-4: #324378;
+  --town-hover: #ffe27a;
+}
+/* 밤에는 같은 계절 색을 어둡게 섞는다 */
+.town-scene[data-night] .town-hills {
+  color: color-mix(in srgb, var(--hills) 22%, #1d2850);
+}
+.town-scene[data-night] .town-forest {
+  color: color-mix(in srgb, var(--forest) 22%, #141c3e);
+}
+.town-scene[data-night] .town-ground {
+  filter: brightness(0.55) saturate(0.85);
+}
+.town-scene > .town {
+  position: absolute;
+  inset: 0 0 var(--ground);
+  height: auto !important;
+}
+.town-scene .town-scroll:focus-visible {
+  border-radius: 0;
+}
+.town-backdrop,
+.town-backdrop > * {
+  position: absolute;
+  pointer-events: none;
+}
+.town-backdrop {
+  inset: 0;
+}
+.town-hills,
+.town-forest {
+  left: 0;
+  bottom: var(--ground);
+}
+.town-hills {
+  color: var(--hills);
+}
+.town-forest {
+  color: var(--forest);
+}
+.town-ground {
+  inset: auto 0 0;
+  height: var(--ground);
+  background:
+    linear-gradient(var(--turf-edge) 0 3px, var(--turf) 3px 12px, transparent 12px),
+    conic-gradient(from 90deg at calc(100% - 9px) calc(100% - 3px), var(--soil-dot) 25%, transparent 0) 0 6px / 48px 30px,
+    conic-gradient(from 90deg at calc(100% - 6px) calc(100% - 3px), var(--soil-dot) 25%, transparent 0) 27px 21px / 66px 30px,
+    var(--soil);
+}
+.town-star {
+  width: 3px;
+  height: 3px;
+  background: #fff8dc;
+}
+.town-moon {
+  top: 27%;
+  left: 12%;
+}
+.town-cloud {
+  opacity: 0.85;
+}
+/* 화면 위의 정보: 말풍선과 같은 종이 색과 도트 테두리 */
+.town-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  pointer-events: none;
+}
+.town-chip {
+  position: relative;
+  display: flex;
+  min-height: 2.125rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 10px;
+  background: #fffdf7;
+  color: #2b2141;
+  box-shadow: 0 0 0 2px #2b2141;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.town-panel {
+  position: relative;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--border-hairline);
+  border-top: 0;
+  border-radius: 0 0 1rem 1rem;
+  background: var(--surface-card);
+}
+@media (width < 48rem) {
+  /* 머리글과 아래 메뉴 사이를 꽉 채운다. 할 일이 길어지면 마을이 줄고, 그래도 모자라면 화면을 내린다. */
+  .town-page {
+    min-height: calc(100dvh - 3.5rem - 1px - var(--tabbar-height) - 1px - env(safe-area-inset-bottom));
+    padding: 0;
+  }
+  .town-scene {
+    height: auto;
+    min-height: 19rem;
+    flex: 1;
+    border-radius: 0;
+  }
+  .town-panel {
+    padding: 0.875rem 1rem 1rem;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 0;
+  }
+  body:has(.town-page) > footer {
+    display: none;
+  }
+}
+@media (width < 40rem) {
+  .town-shelf {
+    display: flex;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .town-shelf::-webkit-scrollbar {
+    display: none;
+  }
+  .town-shelf > li {
+    width: 6.25rem;
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+/* 홈의 마을 카드에서 콩이가 서 있는 자리 */
+.town-card-stage {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #55ad57 16%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   놀러 나간 콩이(KongPet): 홈의 마을 카드에서 쏙 숨었다가, 화면에 보이는 분야 카드 윗변에 빼꼼 나타나 논다.
+   마을 카드에 있을 때(data-home)는 이 그림을 숨기고 카드 속 콩이가 대신 보인다.
    스크립트가 transform으로 옮긴다. --kong-w·--kong-h는 몸 크기(CSS px)이고, 누르는 자리가 몸에 붙어 다닌다.
    ────────────────────────────────────────────────────────────── */
 .kong-pet {
@@ -2051,14 +2258,6 @@ body,
   .town-chips i:nth-child(3) {
     --chip-dx: 11px;
     --chip-up: -8px;
-  }
-  .town-bean[data-duck="true"] {
-    transition:
-      translate 0.3s ease-in,
-      opacity 0.3s ease-in;
-  }
-  .town-bean[data-pop="true"] {
-    animation: town-bean-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
   .town-heart {
     animation: companion-heart 1s ease-out forwards;
@@ -2238,17 +2437,6 @@ body,
   100% {
     opacity: 0;
     translate: var(--chip-dx, 0) var(--chip-up, -12px);
-  }
-}
-@keyframes town-bean-pop {
-  0% {
-    translate: 0 24px;
-  }
-  60% {
-    translate: 0 -5px;
-  }
-  100% {
-    translate: 0 0;
   }
 }
 @keyframes town-float {

@@ -148,7 +148,7 @@ export function courseProgress(record: LearningRecord): CourseProgress {
   return { coreDone: done, coreTotal: CORE_PATH.length, next: CORE_PATH.find((l) => !isLessonComplete(record, l.id)), byModule };
 }
 
-// ─── 통일된 자동 채점 진도 지표(허브·분야 카탈로그·분야 상세·통합 레슨 공통) ─────
+// ─── 통일된 자동 채점 진도 지표(홈·분야 카탈로그·분야 상세·통합 레슨 공통) ─────
 
 export interface AutoGradableProgress {
   checksDone: number;

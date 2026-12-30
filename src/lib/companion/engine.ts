@@ -24,7 +24,7 @@ import {
   type TownState,
 } from "./town";
 
-/** 마지막 학습 뒤 이만큼 지나면 허브에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
+/** 마지막 학습 뒤 이만큼 지나면 마을 화면에서 콩이가 낮잠을 잔다(눌러서 깨우면 반갑게 인사한다). */
 export const SLEEP_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** character_state.character_id에 적는 값(마을 하나를 짓는 상태) */
@@ -526,7 +526,7 @@ export function touchFieldActivity(userId: string, fieldSlug: FieldSlug, lessonI
   );
 }
 
-/** 사용자가 허브나 분야 페이지에서 관심 분야를 핀 고정하거나 해제한다. */
+/** 사용자가 홈이나 분야 페이지에서 관심 분야를 핀 고정하거나 해제한다. */
 export function setFieldPinned(userId: string, fieldSlug: FieldSlug, pinned: boolean): void {
   const now = new Date().toISOString();
   run(

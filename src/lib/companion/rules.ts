@@ -201,7 +201,7 @@ export interface GreetingContext {
   seed?: number;
 }
 
-/** 허브에 들어왔을 때 콩이가 하는 첫마디 */
+/** 마을 화면에 들어왔을 때 콩이가 하는 첫마디 */
 export function heroGreeting(ctx: GreetingContext): string {
   if (ctx.sleepy) return "쿨쿨… 새근새근… (눌러서 깨워 주세요)";
   if (ctx.empty) {

@@ -15,6 +15,7 @@ export default async function MobileTabBar() {
   const tabs: { href: string; label: string; icon: IconName; exact?: boolean; search?: boolean; badge?: number }[] = [
     { href: "/", label: "홈", icon: "home", exact: true },
     { href: "/fields", label: tr.lang === "ko" ? "분야" : tr("분야 목록"), icon: "layers" },
+    ...(user ? [{ href: "/town", label: "마을", icon: "town" as const }] : []),
     { href: "/search", label: "검색", icon: "search", search: true },
     ...(user?.role === "admin" ? [{ href: "/operator", label: "운영자", icon: "sliders" as const, badge: openReports }] : []),
     user ? { href: "/account", label: "내 계정", icon: "user" } : { href: "/login", label: "로그인", icon: "user" },

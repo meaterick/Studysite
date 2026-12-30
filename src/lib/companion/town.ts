@@ -21,10 +21,10 @@ import { SEASONS, isNightAt, seasonAt, type Season } from "./world";
 // - 계절은 한국 시간의 진짜 계절을 따른다. 밤에는 친구들이 집에 들어가고, 집이 생기기 전의 콩이는 모닥불 곁에서 쉰다.
 // - 나쁜 일은 일어나지 않는다(무처벌 원칙). 기운과 재료는 저절로 줄지 않고, 지은 것은 학습자가 허물 때만 사라진다.
 //
-// 좌표는 "그림 픽셀"이고 1그림 픽셀은 화면 2px(TOWN_SCALE)이다. x는 들판 가운데가 0, 왼쪽이 음수다.
+// 좌표는 "그림 픽셀"이고 1그림 픽셀은 화면 3px(TOWN_SCALE)이다. x는 들판 가운데가 0, 왼쪽이 음수다.
 // y는 그림 아래쪽이 바닥선에서 얼마나 위에 있는지다(서 있으면 0).
 
-export const TOWN_SCALE = 2;
+export const TOWN_SCALE = 3;
 export const MAX_VILLAGERS = 24;
 /** 마을에 놓을 수 있는 것의 수 */
 export const MAX_ITEMS = 160;
@@ -561,7 +561,7 @@ export interface TownLedger {
   era: number;
 }
 
-/** 마을의 지금 상태(서버가 계산해 허브·레슨 위젯에 넘긴다) */
+/** 마을의 지금 상태(서버가 계산해 마을 화면·레슨 위젯에 넘긴다) */
 export interface TownState {
   items: TownItem[];
   /** 지금까지 받은 기운(처음 선물 + 문제를 맞혀 생긴 것) */
@@ -821,7 +821,7 @@ export const GATHER_PROBLEM_TEXT: Record<GatherProblem, string> = {
   energy: "기운이 없어요. 문제를 맞히면 기운이 생겨요!",
 };
 
-/** 이 곳(id)에서 지금 모을 수 있는가: 모을 수 있으면 그곳을, 아니면 까닭을 돌려준다(서버와 허브가 같은 규칙으로 본다) */
+/** 이 곳(id)에서 지금 모을 수 있는가: 모을 수 있으면 그곳을, 아니면 까닭을 돌려준다(서버와 마을 화면이 같은 규칙으로 본다) */
 export function checkGather(
   state: Pick<TownState, "items" | "taken" | "energy">,
   seed: number,
@@ -1466,7 +1466,7 @@ export function villagerLine(ctx: TownTalkContext, villager: TownVillager, roll:
 // ─── 눌러 보기 ────────────────────────────────────────────────────
 // 마을의 나무·바위·풀·건물에 마우스를 올리면 이름표가 뜨고, 누르면 소리 글자와 부스러기가 튀며 살짝 움직인다.
 // 여기서는 무엇인지(이름·소리·부스러기·움직임)만 정한다. 집을 두드리면 주민이 나오는 일은 TownStrip이 한다.
-// 놀잇거리일 뿐이라 기운·재료는 바뀌지 않는다(숲에서 모으기는 허브가 따로 맡긴다).
+// 놀잇거리일 뿐이라 기운·재료는 바뀌지 않는다(숲에서 모으기는 마을 화면이 따로 맡긴다).
 
 /** 눌렀을 때 튀는 부스러기: 나무·돌·풀잎·단풍잎·눈·열매·꽃잎·불티·물방울 */
 export type TownChips = "wood" | "stone" | "leaf" | "fall" | "snow" | "berry" | "petal" | "spark" | "water";

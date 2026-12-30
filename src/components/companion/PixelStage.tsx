@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import Link from "@/components/Link";
-import KongPet from "./KongPet";
+import TownBackdrop from "./TownBackdrop";
 import { EnergyIcon, ItemThumb, ResourceIcon } from "./PixelIcons";
 import TownStrip, { type TownGhost, type TownMode, type TownStripApi } from "./TownStrip";
 import Icon from "@/components/Icon";
@@ -64,7 +64,7 @@ export interface PixelStageProps {
   village: VillageView;
   /** 서버가 계산한 마을(놓인 것·기운·재료·시대·다시 자라는 중인 곳) */
   town: TownState;
-  /** 지난번 허브에 온 뒤 문제를 맞혀 새로 생긴 기운 */
+  /** 지난번 마을 화면에 온 뒤 문제를 맞혀 새로 생긴 기운 */
   gained: number;
   greeting: string;
   sleepy: boolean;
@@ -201,7 +201,8 @@ const roll = () => Math.random();
 const wallClock = () => Date.now();
 
 /**
- * 로그인 홈("내 학습 허브")의 콩 마을. 정보는 상자 하나에 모으고, 도트 마을은 배경 없이 그 상자 윗변에 선다.
+ * 콩 마을 화면(/town). 위에는 하늘·숲·땅이 있는 옆에서 본 2D 마을, 아래에는 지금 할 일과 짓기 목록을 둔다.
+ * 휴대폰에서는 마을과 할 일이 스크롤 없이 한 화면에 들어온다.
  * 처음엔 야생 숲 빈터에 맨몸의 콩이 혼자다. 문제를 맞히면 기운이 생기고, 숲의 나무·바위·덤불을 누르면
  * 콩이(친구가 생기면 친구들도)가 기운 1을 써서 나무·돌·열매를 3개씩 모아 온다. 모은 재료로 짓기 목록에서 무엇이든 골라
  * 아무 데나 놓으면 뚝딱뚝딱 짓는다. 놓은 것은 언제든 옮기거나 허물 수 있고, 허물면 재료가 그대로 돌아온다.
@@ -237,7 +238,6 @@ export default function PixelStage(props: PixelStageProps) {
   }));
   const [fresh, setFresh] = useState(gained > 0);
   const [cheer, setCheer] = useState(0);
-  const [recall, setRecall] = useState(0);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(props.village.customName);
   const [renameError, setRenameError] = useState<string | null>(null);
@@ -308,7 +308,6 @@ export default function PixelStage(props: PixelStageProps) {
     },
     [userName, speak]
   );
-  const onPetPoke = useCallback(() => onHeroPoke(false), [onHeroPoke]);
 
   // 마을 소식(완공·이사·새 시대)은 콩이가 말한다
   const onTownNews = useCallback((text: string) => speak(text), [speak]);
@@ -563,10 +562,7 @@ export default function PixelStage(props: PixelStageProps) {
     if (x === null) {
       const text = `${def.name} 놓을 빈자리가 없어요. ‘옮기기·허물기’로 자리를 만들어 주세요(재료는 그대로 돌아와요).`;
       if (ui.kind === "list") setNotice(text);
-      else {
-        setRecall((r) => r + 1);
-        speak(text);
-      }
+      else speak(text);
       return;
     }
     setUi({ kind: "place", item: def.kind, quest });
@@ -582,7 +578,6 @@ export default function PixelStage(props: PixelStageProps) {
       startPlace(def, true);
       return;
     }
-    setRecall((r) => r + 1);
     const short = shortOf(shown, def);
     const need = shortText(short);
     if (!need) speak(listProblem(def)!);
@@ -610,7 +605,6 @@ export default function PixelStage(props: PixelStageProps) {
     setUi({ kind: "list" });
     setGhost(null);
     setNotice(null);
-    setRecall((r) => r + 1);
   };
 
   const closeAll = () => {
@@ -689,51 +683,95 @@ export default function PixelStage(props: PixelStageProps) {
   const selectedItem = ui.kind === "edit" && ui.selected !== null ? town.items.find((it) => it.id === ui.selected) : undefined;
   const selectedDef = selectedItem ? itemDef(selectedItem.kind) : undefined;
   const placingDef = ui.kind === "place" ? itemDef(ui.item) : ui.kind === "move" ? itemDef(town.items.find((it) => it.id === ui.id)?.kind ?? "") : undefined;
-  const studyLink = studyHref && (
-    <Link href={studyHref} className="btn btn-primary btn-sm flex-1 justify-center sm:flex-none">
-      {cta}
-      <Icon name="arrowRight" size={13} />
-    </Link>
-  );
+  const canPlay = !sleepy && (shown.energy > 0 || (!!goal && !shortText(shortOf(shown, goal))));
 
   return (
-    <section aria-label={`${villageName}: 문제를 맞혀 생긴 기운으로 숲에서 재료를 모아 무엇이든 짓는 마을`} className="relative">
-      {/* 도트 마을: 배경 없이 상자 윗변에 선다 */}
-      <TownStrip
-        plan={plan}
-        talk={talk}
-        onBuildStep={onBuildStep}
-        storageKey={storageKey}
-        cheer={cheer}
-        onNews={onTownNews}
-        heroLine={heroLine}
-        onHeroPoke={onHeroPoke}
-        heroSleepy={props.sleepy}
-        heroLabel={sleepy ? `${heroName} 깨우기` : `${heroName} 쓰다듬기`}
-        apiRef={townApi}
-        mode={mode}
-        ghost={mode === "place" ? ghost : null}
-        moving={ui.kind === "move" ? ui.id : null}
-        selected={ui.kind === "edit" ? ui.selected : null}
-        onAim={onAim}
-        onSpot={onSpot}
-        onPickItem={onPickItem}
-        onCancel={onCancel}
-        onSource={onSource}
-        onGathered={onGathered}
-        sourceTag={sourceTag}
-        label={
-          mode === "place"
-            ? `${villageName}: 놓을 곳을 누르거나 왼쪽·오른쪽 화살표로 옮긴 뒤 Enter로 놓아요. Esc는 그만두기.`
-            : mode === "edit"
-              ? `${villageName}: 옮기거나 허물 것을 누르거나 왼쪽·오른쪽 화살표로 골라요. Esc는 그만두기.`
-              : `${villageName}(${plan.tier.name}): ${plan.population === 1 ? `${heroName} 혼자` : `주민 ${plan.population}명`}, 지은 것 ${town.items.length}개, 기운 ${shown.energy}, ${materialsText(shown.materials)}. 숲의 나무·바위·덤불을 누르거나 왼쪽·오른쪽 화살표로 고른 뒤 Enter를 누르면 ${josa(heroName, "이/가")} 모아 와요.`
-        }
-      />
+    <section aria-label={`${villageName}: 문제를 맞혀 생긴 기운으로 숲에서 재료를 모아 무엇이든 짓는 마을`} className="town-page">
+      <h1 className="sr-only">{villageName}</h1>
+      <div className="town-scene" data-night={plan.night ? "true" : undefined} data-season={plan.season}>
+        <TownBackdrop night={plan.night} />
+        <TownStrip
+          fill
+          plan={plan}
+          talk={talk}
+          onBuildStep={onBuildStep}
+          storageKey={storageKey}
+          cheer={cheer}
+          onNews={onTownNews}
+          heroLine={heroLine}
+          onHeroPoke={onHeroPoke}
+          heroSleepy={props.sleepy}
+          heroLabel={sleepy ? `${heroName} 깨우기` : `${heroName} 쓰다듬기`}
+          apiRef={townApi}
+          mode={mode}
+          ghost={mode === "place" ? ghost : null}
+          moving={ui.kind === "move" ? ui.id : null}
+          selected={ui.kind === "edit" ? ui.selected : null}
+          onAim={onAim}
+          onSpot={onSpot}
+          onPickItem={onPickItem}
+          onCancel={onCancel}
+          onSource={onSource}
+          onGathered={onGathered}
+          sourceTag={sourceTag}
+          label={
+            mode === "place"
+              ? `${villageName}: 놓을 곳을 누르거나 왼쪽·오른쪽 화살표로 옮긴 뒤 Enter로 놓아요. Esc는 그만두기.`
+              : mode === "edit"
+                ? `${villageName}: 옮기거나 허물 것을 누르거나 왼쪽·오른쪽 화살표로 골라요. Esc는 그만두기.`
+                : `${villageName}(${plan.tier.name}): ${plan.population === 1 ? `${heroName} 혼자` : `주민 ${plan.population}명`}, 지은 것 ${town.items.length}개, 기운 ${shown.energy}, ${materialsText(shown.materials)}. 숲의 나무·바위·덤불을 누르거나 왼쪽·오른쪽 화살표로 고른 뒤 Enter를 누르면 ${josa(heroName, "이/가")} 모아 와요.`
+          }
+        />
 
-      <div data-kong-perch="home" className="glass-card relative px-4 py-3.5 sm:px-5">
-        <KongPet api={townApi} heroName={heroName} era={shownEra} onPoke={onPetPoke} recall={recall} />
+        {/* 화면 위: 마을 이름과 시대 / 기운과 재료 */}
+        <div className="town-hud">
+          <div className="town-chip min-w-0 pr-1">
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold leading-tight">{villageName}</span>
+              <span className="block truncate text-xs leading-tight opacity-75">
+                {plan.tier.name} · {people}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={startEditing}
+              aria-label={`${heroName} 이름 바꾸기`}
+              title={`${heroName} 이름 바꾸기`}
+              className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full opacity-70 transition hover:opacity-100 pointer-coarse:-my-1 pointer-coarse:h-10 pointer-coarse:w-10"
+            >
+              <Icon name="pencil" size={14} />
+            </button>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-start">
+            <span className="town-chip town-wallet" title="문제를 처음 맞힐 때마다 기운이 생겨요. 숲에서 한 번 모을 때 기운 1이 들어요">
+              <EnergyIcon />
+              <span className="text-xs">기운</span>
+              <span className="font-mono text-sm font-bold tabular-nums">{shown.energy}</span>
+              {fresh && (
+                <span aria-hidden="true" className="town-wallet-fresh">
+                  +{gained}
+                </span>
+              )}
+            </span>
+            <span className="town-chip town-wallet gap-2.5" title={`숲에서 모은 재료: ${materialsText(shown.materials)}`}>
+              {RESOURCES.map((r) => (
+                <span key={r} className="town-stock relative flex items-center gap-0.5" data-got={got?.res === r ? "true" : undefined}>
+                  <ResourceIcon res={r} />
+                  <span className="sr-only">{RESOURCE_INFO[r].name}</span>
+                  <span className="font-mono text-sm font-bold tabular-nums">{shown.materials[r]}</span>
+                  {got?.res === r && (
+                    <span key={got.key} aria-hidden="true" className="town-wallet-fresh">
+                      +{GATHER_YIELD}
+                    </span>
+                  )}
+                </span>
+              ))}
+            </span>
+          </div>
+        </div>
+      </div>
 
+      <div className="town-panel">
         {editing ? (
           <form onSubmit={submitRename} className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5">
@@ -765,72 +803,25 @@ export default function PixelStage(props: PixelStageProps) {
           </form>
         ) : (
           <>
-            {/* 마을 이름 · 시대 · 주민 / 기운 · 재료 · 짓기 */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-base font-bold tracking-[-0.02em] text-ink">{villageName}</span>
-                <button
-                  type="button"
-                  onClick={startEditing}
-                  aria-label={`${heroName} 이름 바꾸기`}
-                  title={`${heroName} 이름 바꾸기`}
-                  className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-muted transition hover:bg-[var(--surface-card-2)] hover:text-ink pointer-coarse:-my-1.5 pointer-coarse:h-10 pointer-coarse:w-10"
-                >
-                  <Icon name="pencil" size={13} />
-                </button>
-                <span className="whitespace-nowrap text-xs font-medium text-ink-secondary">
-                  {plan.tier.name} · {people}
-                </span>
-              </div>
-              <div className="ml-auto flex items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:flex-wrap">
-                <span
-                  className="town-wallet relative flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] py-1 pl-2.5 pr-3 text-xs text-ink-secondary"
-                  title="문제를 처음 맞힐 때마다 기운이 생겨요. 숲에서 한 번 모을 때 기운 1이 들어요"
-                >
-                  <EnergyIcon />
-                  <span className="max-[22.5rem]:sr-only">기운</span>
-                  <span className="font-mono text-sm font-bold tabular-nums text-ink">{shown.energy}</span>
-                  {fresh && (
-                    <span aria-hidden="true" className="town-wallet-fresh">
-                      +{gained}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className="town-wallet relative flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] py-1 pl-1.5 pr-3 text-xs text-ink-secondary"
-                  title={`숲에서 모은 재료: ${materialsText(shown.materials)}`}
-                >
-                  {RESOURCES.map((r) => (
-                    <span key={r} className="town-stock relative flex items-center gap-0.5" data-got={got?.res === r ? "true" : undefined}>
-                      <ResourceIcon res={r} />
-                      <span className="sr-only">{RESOURCE_INFO[r].name}</span>
-                      <span className="font-mono text-sm font-bold tabular-nums text-ink">{shown.materials[r]}</span>
-                      {got?.res === r && (
-                        <span key={got.key} aria-hidden="true" className="town-wallet-fresh">
-                          +{GATHER_YIELD}
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                </span>
-                <button
-                  type="button"
-                  onClick={ui.kind === "list" ? closeAll : openList}
-                  aria-expanded={ui.kind !== "idle"}
-                  aria-controls={panelId}
-                  className={`btn btn-sm max-sm:ml-auto ${ui.kind === "list" ? "btn-secondary" : "btn-primary"}`}
-                >
-                  {ui.kind === "list" ? "닫기" : "짓기"}
-                </button>
-              </div>
-            </div>
-
             {/* 다음 시대의 과제: 모두 지으면 열리고, 열린 시대는 허물어도 그대로다. 누르면 놓을 자리를 고른다 */}
-            <div className="mt-3">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs">
-                <span className="text-ink-secondary">{plan.civDone ? "문명 완성" : nextEra ? `다음 시대 · ${nextEra.name}` : "마지막 과제"}</span>
-                <span className="text-ink-muted">{plan.civDone ? `${TOWN_TIERS.length}개 시대를 모두 지났어요` : `과제 ${quests.length - questsLeft}/${quests.length}`}</span>
-              </div>
+            {ui.kind === "idle" && (
+              <div className="mb-3">
+                <div className="mb-1.5 flex items-center justify-between gap-x-3 text-xs">
+                  <span className="min-w-0 truncate text-ink-secondary">
+                    <span>{plan.civDone ? "문명 완성" : nextEra ? `다음 시대 · ${nextEra.name}` : "마지막 과제"}</span>
+                    <span className="ml-2 text-ink-muted">{plan.civDone ? `${TOWN_TIERS.length}개 시대를 모두 지났어요` : `과제 ${quests.length - questsLeft}/${quests.length}`}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setGuide((g) => !g)}
+                    aria-expanded={guide}
+                    aria-controls={guideId}
+                    className="-my-2 flex shrink-0 cursor-pointer items-center gap-1 py-2 font-medium text-ink-secondary hover:text-ink pointer-coarse:min-h-10"
+                  >
+                    키우는 법
+                    <Icon name="chevronDown" size={13} className={`transition-transform ${guide ? "rotate-180" : ""}`} />
+                  </button>
+                </div>
               {!plan.civDone && (
                 <ul className="flex flex-wrap gap-2" aria-label={`${nextEra ? `${nextEra.name}를 여는` : "마지막"} 과제`}>
                   {quests.map((q) => {
@@ -869,18 +860,23 @@ export default function PixelStage(props: PixelStageProps) {
                   })}
                 </ul>
               )}
-            </div>
+              </div>
+            )}
 
-            <div id={panelId} className="mt-3 border-t border-[var(--border-hairline)] pt-3">
+            <div id={panelId}>
               {ui.kind === "idle" && (
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-                  <p className="min-w-0 text-sm font-medium text-ink">{step}</p>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  <p className="min-w-0 text-sm font-medium text-ink max-sm:text-[15px]">{step}</p>
+                  {/* 지금 할 수 있는 일을 진한 단추로 둔다: 기운이나 지을 재료가 있으면 짓기, 다 썼으면 문제 풀기 */}
                   <div className="flex w-full items-center gap-2 sm:w-auto">
-                    <button type="button" onClick={() => setGuide((g) => !g)} aria-expanded={guide} aria-controls={guideId} className="btn btn-secondary btn-sm">
-                      키우는 법
-                      <Icon name="chevronDown" size={13} className={`transition-transform ${guide ? "rotate-180" : ""}`} />
+                    <button type="button" onClick={openList} aria-expanded={false} aria-controls={panelId} className={`btn flex-1 justify-center sm:flex-none ${canPlay ? "btn-primary" : "btn-secondary order-2"}`}>
+                      짓기
                     </button>
-                    {studyLink}
+                    {studyHref && (
+                      <Link href={studyHref} className={`btn flex-1 justify-center whitespace-nowrap sm:flex-none ${canPlay ? "btn-secondary" : "btn-primary"}`}>
+                        {cta}
+                      </Link>
+                    )}
                   </div>
                 </div>
               )}
@@ -900,7 +896,7 @@ export default function PixelStage(props: PixelStageProps) {
                           type="button"
                           aria-pressed={group === g.key}
                           onClick={() => setGroup(g.key)}
-                          className={`rounded-full px-3 py-1 text-xs font-semibold transition pointer-coarse:min-h-10 pointer-coarse:px-3.5 pointer-coarse:text-[13px] ${
+                          className={`rounded-full px-3 py-1 text-xs font-semibold transition pointer-coarse:min-h-10 pointer-coarse:text-[13px] ${
                             group === g.key
                               ? "bg-[var(--text-primary)] text-[var(--surface-card)]"
                               : "text-ink-secondary hover:bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] hover:text-ink"
@@ -910,11 +906,12 @@ export default function PixelStage(props: PixelStageProps) {
                         </button>
                       ))}
                     </div>
-                    <button type="button" onClick={startEdit} disabled={town.items.length === 0} className="btn btn-secondary btn-sm">
-                      옮기기·허물기
+                    <button type="button" onClick={closeAll} className="btn btn-secondary btn-sm">
+                      닫기
                     </button>
                   </div>
-                  <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">
+                  {/* 휴대폰에서는 옆으로 넘기는 한 줄이라, 고르는 동안에도 마을이 보인다. */}
+                  <ul key={group} className="town-shelf mt-3 grid gap-2 sm:grid-cols-5 lg:grid-cols-8">
                     {BUILD_ITEMS.filter((d) => d.group === group).map((d) => {
                       const why = listProblem(d);
                       const locked = d.era > town.era;
@@ -949,11 +946,9 @@ export default function PixelStage(props: PixelStageProps) {
                     <p className="min-w-0 text-xs text-ink-muted" role="status">
                       {notice ?? `재료는 숲에서 모아요(기운 1로 3개). 확인 문제 하나를 맞히면 기운 ${unitsOf("check_pass")}, 코딩 실습은 ${josa(String(unitsOf("lab_pass")), "이/가")} 생겨요.`}
                     </p>
-                    {studyHref && (
-                      <Link href={studyHref} className="text-xs font-medium text-[var(--accent)] hover:underline">
-                        {cta} →
-                      </Link>
-                    )}
+                    <button type="button" onClick={startEdit} disabled={town.items.length === 0} className="btn btn-secondary btn-sm max-sm:w-full">
+                      옮기기·허물기
+                    </button>
                   </div>
                 </div>
               )}

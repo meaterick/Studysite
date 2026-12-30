@@ -24,7 +24,7 @@ const HIDE_KEY = "meatericked:mini-companion-hidden";
 /**
  * 레슨·프로젝트 상단의 작은 마을 위젯. 콩이의 기운을 보여 준다.
  * 확인 문제·출력 예측·코딩 실습·프로젝트 자동 테스트를 처음 통과하면 "기운 +N"이 톡 튀어나오고,
- * 허브에 가면 그 기운으로 숲에서 나무·돌·열매를 모아 무엇이든 지을 수 있다. 무엇을 배우는지(분야)는 마을과 상관없다.
+ * 마을(/town)에 가면 그 기운으로 숲에서 나무·돌·열매를 모아 무엇이든 지을 수 있다. 무엇을 배우는지(분야)는 마을과 상관없다.
  */
 export default function MiniCompanion({ initial, energy: initialEnergy, era }: { initial: VillageView; energy: number; era: number }) {
   const [energy, setEnergy] = useState(initialEnergy);
@@ -74,7 +74,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
         return;
       }
       setToast({ id: Date.now(), units });
-      setAnnounce(`${resourceToast(units)}. 허브의 숲에서 재료를 모을 수 있어요.`);
+      setAnnounce(`${resourceToast(units)}. 마을의 숲에서 재료를 모을 수 있어요.`);
       window.clearTimeout(t.toast);
       t.toast = window.setTimeout(() => setToast(null), 2800);
       react("cheer", 2000);
@@ -160,7 +160,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
           <EnergyIcon />
           <span className="flex flex-col gap-0.5">
             <span className="text-xs font-bold text-ink">{resourceToast(toast.units)}</span>
-            <span className="text-2xs text-ink-muted">허브의 숲에서 재료를 모아요!</span>
+            <span className="text-2xs text-ink-muted">마을의 숲에서 재료를 모아요!</span>
           </span>
         </div>
       )}
@@ -188,10 +188,10 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
           </div>
           <p className="mt-3 min-h-[2.5em] text-2xs leading-relaxed text-ink-muted" aria-live="polite">
             {line ??
-              `문제를 처음 맞힐 때마다 기운이 생겨요(확인 문제 하나면 ${checkUnits}). 허브의 숲에서 ${josa(initial.heroName, "이/가")} 기운으로 나무·돌·열매를 모아 와요!`}
+              `문제를 처음 맞힐 때마다 기운이 생겨요(확인 문제 하나면 ${checkUnits}). 마을의 숲에서 ${josa(initial.heroName, "이/가")} 기운으로 나무·돌·열매를 모아 와요!`}
           </p>
           <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-xs">
-            <Link href="/" onClick={close} className="font-medium text-[var(--accent)] hover:underline pointer-coarse:py-2.5">
+            <Link href="/town" onClick={close} className="font-medium text-[var(--accent)] hover:underline pointer-coarse:py-2.5">
               마을로 가기
             </Link>
             <button type="button" onClick={() => toggleHide(true)} className="text-ink-muted hover:text-ink pointer-coarse:py-2.5">

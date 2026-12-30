@@ -44,7 +44,7 @@ export async function renameHeroAction(rawName: string) {
 
 // ─── 콩 마을: 숲에서 모으기와 짓기 ───
 // 브라우저에서 임의 값이 올 수 있으므로 종류·자리·번호를 서버에서 다시 확인한다(시대·기운·재료·겹침·다시 자라는 중인지는 engine이 트랜잭션 안에서 본다).
-// 결과에는 언제나 서버의 마을 전체가 담겨 허브가 그대로 다시 그리므로, 페이지를 새로 그리지 않는다.
+// 결과에는 언제나 서버의 마을 전체가 담겨 마을 화면이 그대로 다시 그리므로, 페이지를 새로 그리지 않는다.
 
 type TownActionResult = { ok: true; town: TownState; itemId: number | null } | { ok: false; error: string; town?: TownState };
 

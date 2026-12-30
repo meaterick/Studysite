@@ -1082,7 +1082,7 @@ test("the wild forest: a bare 콩이 alone in a clearing with trees, rocks and b
     "four hours later the forest is whole again"
   );
 
-  // 서버와 허브가 같은 규칙으로 모을 수 있는지 본다
+  // 서버와 마을 화면이 같은 규칙으로 모을 수 있는지 본다
   const st = (energy: number) => ({ items: [], taken, energy });
   assert.deepEqual(town.checkGather(st(1), 31, tree.id, spring), { ok: false, problem: "resting" });
   assert.deepEqual(town.checkGather(st(1), 31, tree.id, spring - 1000 + town.REGROW_MS.tree), {

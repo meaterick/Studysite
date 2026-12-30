@@ -37,7 +37,7 @@ export default function FieldPinButton({
             : "bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] text-ink-secondary hover:bg-[var(--surface-card-2)] hover:text-ink"
         }`}
       >
-        {pinned ? "허브 고정됨 ✓" : "+ 허브 담기"}
+        {pinned ? "담음 ✓" : "+ 담기"}
       </button>
     );
   }
@@ -50,7 +50,7 @@ export default function FieldPinButton({
       aria-pressed={pinned}
       className={`btn btn-sm ${pinned ? "btn-secondary" : "btn-ghost"}`}
     >
-      {pinned ? "내 허브에 담김 ✓" : "+ 내 허브에 담기"}
+      {pinned ? "내 분야에 담음 ✓" : "+ 내 분야에 담기"}
     </button>
   );
 }

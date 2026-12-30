@@ -19,7 +19,10 @@ export default async function HeaderAuthSection() {
   return (
     <>
       <NavLink href="/" exact className={NAV_STYLES.base} activeClassName={NAV_STYLES.active} inactiveClassName={NAV_STYLES.idle}>
-        내 허브
+        홈
+      </NavLink>
+      <NavLink href="/town" className={NAV_STYLES.base} activeClassName={NAV_STYLES.active} inactiveClassName={NAV_STYLES.idle}>
+        마을
       </NavLink>
       {user.role === "admin" && (
         <NavLink href="/operator" className={NAV_STYLES.base} activeClassName={NAV_STYLES.active} inactiveClassName={NAV_STYLES.idle}>
