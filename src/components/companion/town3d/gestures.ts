@@ -15,8 +15,6 @@ export interface GestureEvents {
   tap(x: number, y: number, touch: boolean): void;
   /** 여기에 집을 것이 있으면 돌려준다. held는 손가락으로 잠깐 누르고 있었다 */
   lift(x: number, y: number, touch: boolean, held: boolean): Carry | null;
-  /** 꾹 눌렀다. 받아 주면 true(손을 떼도 tap으로 치지 않는다) */
-  press(x: number, y: number): boolean;
   /** 마우스가 지나간다(밖으로 나가면 null) */
   hover(at: { x: number; y: number } | null): void;
   /** 마을이 움직였다 */
@@ -25,7 +23,6 @@ export interface GestureEvents {
 
 const SLOP = { touch: 9, mouse: 4 };
 const LIFT_MS = 240;
-const PRESS_MS = 520;
 /** 두 손가락이 이만큼(라디안) 비틀려야 돌기 시작한다. 벌리기만 할 때 흔들리지 않는다 */
 const TWIST = 0.14;
 
@@ -36,11 +33,10 @@ interface Point {
 
 export class Gestures {
   private readonly points = new Map<number, Point>();
-  private mode: "idle" | "wait" | "pan" | "turn" | "pinch" | "carry" | "done" = "idle";
+  private mode: "idle" | "wait" | "pan" | "turn" | "pinch" | "carry" = "idle";
   private from: Point & { touch: boolean } = { x: 0, y: 0, touch: false };
   private carry: Carry | null = null;
   private liftTimer = 0;
-  private pressTimer = 0;
   private trail: (Point & { t: number })[] = [];
   private pinch = { dist: 1, angle: 0, mid: { x: 0, y: 0 }, twist: 0, turning: false };
   private box: DOMRect;
@@ -76,13 +72,8 @@ export class Gestures {
     return { x: e.clientX - this.box.left, y: e.clientY - this.box.top };
   }
 
-  private quiet() {
-    window.clearTimeout(this.liftTimer);
-    window.clearTimeout(this.pressTimer);
-  }
-
   private drop() {
-    this.quiet();
+    window.clearTimeout(this.liftTimer);
     this.carry?.end();
     this.carry = null;
   }
@@ -103,7 +94,7 @@ export class Gestures {
     this.camera.halt();
     if (this.points.size === 2) {
       if (this.mode === "carry") return;
-      this.quiet();
+      window.clearTimeout(this.liftTimer);
       this.mode = "pinch";
       this.pinch = { ...this.gauge(), twist: 0, turning: false };
       return;
@@ -121,9 +112,6 @@ export class Gestures {
       this.carry = this.events.lift(p.x, p.y, true, true);
       if (this.carry) this.mode = "carry";
     }, LIFT_MS);
-    this.pressTimer = window.setTimeout(() => {
-      if (this.mode === "wait" && this.events.press(p.x, p.y)) this.mode = "done";
-    }, PRESS_MS);
   };
 
   private gauge() {
@@ -146,7 +134,7 @@ export class Gestures {
     if (this.mode === "wait") {
       const { from } = this;
       if (Math.hypot(p.x - from.x, p.y - from.y) < (from.touch ? SLOP.touch : SLOP.mouse)) return;
-      this.quiet();
+      window.clearTimeout(this.liftTimer);
       this.carry = this.events.lift(from.x, from.y, from.touch, false);
       this.mode = this.carry ? "carry" : "pan";
       if (this.mode === "pan") {
@@ -177,7 +165,7 @@ export class Gestures {
     const p = this.points.get(e.pointerId);
     if (!p) return;
     this.points.delete(e.pointerId);
-    this.quiet();
+    window.clearTimeout(this.liftTimer);
     const { mode, from } = this;
     this.events.wake();
     if (mode === "pinch") {

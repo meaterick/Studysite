@@ -7,7 +7,7 @@ import { TownScene, type TownGhost } from "./scene";
 
 // 마을 장면을 손끝과 잇는다: 무엇을 눌렀는지 보고, 말풍선과 이름표를 띄우고, 화면(TownStage)에 알린다.
 
-export type TownMode = "play" | "place" | "edit";
+export type TownMode = "play" | "place";
 
 export interface TownInsets {
   top: number;
@@ -26,7 +26,7 @@ export interface WorldView {
   ghost: TownGhost | null;
   /** 옮기는 중이라 그림자로만 보이는 것(TownProp id) */
   hide: string | null;
-  /** 옮기거나 허물려고 고른 것(TownProp id) */
+  /** 고른 것(TownProp id) */
   selected: string | null;
   /** 안내 판과 단추에 가려진 곳(px) */
   insets: TownInsets;
@@ -51,20 +51,18 @@ export interface WorldEvents {
   hero: (napping: boolean) => void;
   /** 모을 곳을 눌렀다. 모으러 보냈으면 true */
   source: (id: string) => boolean;
-  /** 지은 것을 골랐다(빈 곳이면 null) */
-  item: (id: number | null) => void;
+  /** 지은 것을 눌러 골랐다 */
+  item: (id: number) => void;
+  /** 고를 것이 없는 곳을 눌렀다 */
+  clear: () => void;
   /** 놓을 곳(땅의 점). commit이면 거기에 놓는다 */
   spot: (x: number, z: number, commit: boolean) => void;
-  /** 고른 것을 끌기 시작했다. 옮기기로 바뀌면 true */
-  drag: () => boolean;
   nudge: (dx: number, dz: number) => void;
-  /** 고를 것을 하나씩 넘긴다 */
+  /** 지은 것을 하나씩 넘기며 고른다 */
   next: (by: number) => void;
   rotate: () => void;
   commit: () => void;
   cancel: () => void;
-  /** 끌거나 벌려 보았다(처음 온 사람에게 보이는 도움말을 접는다) */
-  moved: () => void;
 }
 
 const TOUCH = 22;
@@ -122,12 +120,8 @@ export class TownWorld {
     this.gestures = new Gestures(host, this.scene.camera, {
       tap: (x, y, touch) => this.tap(x, y, touch),
       lift: (x, y, touch, held) => this.lift(x, y, touch, held),
-      press: (x, y) => this.press(x, y),
       hover: (at) => this.hover(at),
-      wake: () => {
-        this.wake();
-        on.current.moved();
-      },
+      wake: () => this.wake(),
     });
     this.sizes = new ResizeObserver(() => this.measure());
     this.sizes.observe(host);
@@ -274,16 +268,19 @@ export class TownWorld {
       if (g) on.spot(g.x, g.z, !touch);
       return;
     }
-    if (view.mode === "edit") {
-      const hit = scene.pick(x, y, touch ? TOUCH : 4, (p) => p.item !== undefined);
-      on.item(hit?.type === "prop" ? hit.prop.item! : null);
-      return;
-    }
+    // 지은 것은 골라서 옮기거나 허물고, 숲의 것은 모아 온다
     const hit = scene.pick(x, y, touch ? TOUCH : 4);
-    if (!hit) return this.overlay.tag(null);
-    if (hit.type === "bean") return this.pokeHero(hit.id);
-    if (touch) this.label(hit.prop, 1900);
-    if (view.plan.sources.some((s) => s.id === hit.prop.id) && on.source(hit.prop.id)) return;
+    if (hit?.type === "bean") {
+      if (!view.plan.villagers.find((v) => v.id === hit.id)?.hero) on.clear();
+      return this.pokeHero(hit.id);
+    }
+    if (hit?.prop.item !== undefined) on.item(hit.prop.item);
+    else {
+      on.clear();
+      if (!hit) return this.overlay.tag(null);
+      if (view.plan.sources.some((s) => s.id === hit.prop.id) && on.source(hit.prop.id)) return;
+      if (touch) this.label(hit.prop, 1900);
+    }
     this.poke(hit.prop);
   }
 
@@ -325,27 +322,17 @@ export class TownWorld {
     else if (who) this.overlay.say(who.v.id, doorLine(who.v.hero, Math.random()));
   }
 
-  private press(x: number, y: number): boolean {
-    if (this.view.mode !== "play") return false;
-    const hit = this.scene.pick(x, y, TOUCH, (p) => p.item !== undefined);
-    if (hit?.type !== "prop") return false;
-    navigator.vibrate?.(14);
-    this.on.current.item(hit.prop.item!);
-    return true;
-  }
-
   // ─── 끌기 ───
 
   private lift(x: number, y: number, touch: boolean, held: boolean): Carry | null {
     const { view, scene } = this;
     const { camera, crew } = scene;
-    if (view.mode === "place" || view.mode === "edit") {
-      // 놓을 자리의 그림자(또는 고른 것)를 손가락으로 끌어 옮긴다. 마우스는 가리키기만 해도 따라온다
-      const from = camera.ground(x, y);
-      const rect = view.mode === "place" ? (touch ? view.ghost?.rect : undefined) : view.plan.props.find((p) => p.id === view.selected)?.rect;
-      const edge = touch ? 0.8 : 0;
-      if (!from || !rect || from.x < rect.x - edge || from.x > rect.x + rect.w + edge || from.z < rect.z - edge || from.z > rect.z + rect.d + edge) return null;
-      if (view.mode === "edit" && !this.on.current.drag()) return null;
+    if (view.mode === "place") {
+      // 놓을 자리의 그림자를 손가락으로 끌어 옮긴다. 마우스는 가리키기만 해도 따라온다
+      const rect = touch ? view.ghost?.rect : undefined;
+      const from = rect && camera.ground(x, y);
+      const edge = 0.8;
+      if (!rect || !from || from.x < rect.x - edge || from.x > rect.x + rect.w + edge || from.z < rect.z - edge || from.z > rect.z + rect.d + edge) return null;
       const off = { x: rect.x + rect.w / 2 - from.x, z: rect.z + rect.d / 2 - from.z };
       return {
         move: (px, py) => {
@@ -394,10 +381,10 @@ export class TownWorld {
   private label(p: TownProp, ms = 0) {
     const { view } = this;
     const top = this.scene.props.placed.get(p.id)?.top ?? 1;
-    const src = view.mode === "play" ? view.plan.sources.find((s) => s.id === p.id) : undefined;
-    const name = view.mode === "edit" ? p.name : townThing(p, view.plan.season)?.label;
-    if (!name) return this.overlay.tag(null);
-    this.overlay.tag(src && !view.busy[src.id] ? `${name} · ${view.sourceTag(src)}` : name, () => ({ x: p.x, y: top + 0.08, z: p.z }), ms);
+    const src = p.item === undefined ? view.plan.sources.find((s) => s.id === p.id) : undefined;
+    const text = src && !view.busy[src.id] ? view.sourceTag(src) : townThing(p, view.plan.season)?.label;
+    if (!text) return this.overlay.tag(null);
+    this.overlay.tag(text, () => ({ x: p.x, y: top + 0.08, z: p.z }), ms);
   }
 
   private hover(at: { x: number; y: number } | null) {
@@ -421,7 +408,7 @@ export class TownWorld {
     const at = this.hoverAt;
     const { mode, plan } = this.view;
     if (!at || mode === "place") return;
-    const hit = this.scene.pick(at.x, at.y, 3, mode === "edit" ? (p) => p.item !== undefined : undefined);
+    const hit = this.scene.pick(at.x, at.y, 3);
     if (hit) this.host.dataset.point = "true";
     else delete this.host.dataset.point;
     if (!hit || this.hoverSeen < this.quietUntil) this.overlay.tag(null);
@@ -441,8 +428,7 @@ export class TownWorld {
     const arrow = ARROWS[key];
     if (arrow) {
       const [ax, ay] = arrow;
-      if (mode === "edit") on.next(ax || ay);
-      else if (mode === "place") {
+      if (mode === "place") {
         // 화면에서 본 방향에 가장 가까운 칸 쪽으로 옮긴다
         const c = Math.cos(camera.goal.yaw);
         const s = Math.sin(camera.goal.yaw);
@@ -456,7 +442,8 @@ export class TownWorld {
     else if (key === "[" || key === "q") this.turn(-1);
     else if (key === "]" || key === "e") this.turn(1);
     else if (key === "Home" || key === "0") this.frameAll();
-    else if (key === "Escape" && mode !== "play") on.cancel();
+    else if (key === "Escape") on.cancel();
+    else if (mode === "play" && (key === "," || key === ".")) on.next(key === "," ? -1 : 1);
     else if (mode === "place" && key === "r") on.rotate();
     else if (mode === "place" && (key === "Enter" || key === " ")) on.commit();
     else return false;
@@ -464,20 +451,20 @@ export class TownWorld {
     return true;
   }
 
-  // ─── 화면의 단추 ───
-
-  zoom(k: number) {
+  private zoom(k: number) {
     this.scene.camera.zoom(k);
     this.wake();
   }
 
   /** 45도씩 돌아가며 본다 */
-  turn(by: number) {
+  private turn(by: number) {
     const step = Math.PI / 4;
     const { camera } = this.scene;
     camera.go({ yaw: camera.goal.yaw + by * step });
     this.wake();
   }
+
+  // ─── 화면의 단추 ───
 
   /** 마을 전체와 가운데를 번갈아 본다 */
   frameAll() {
@@ -517,12 +504,6 @@ export class TownWorld {
   cancel(id: string) {
     this.scene.crew.cancel(id);
     this.scene.invalidate();
-  }
-
-  /** 단추로 콩이를 깨운다 */
-  pokeFirst() {
-    const hero = this.view.plan.villagers.find((v) => v.hero);
-    if (hero) this.pokeHero(hero.id);
   }
 
   /** 새로 지은 것 위에 뜨는 글자 */

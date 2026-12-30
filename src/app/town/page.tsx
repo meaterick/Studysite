@@ -4,7 +4,7 @@ import { getTr } from "@/i18n/server";
 import { getCompanionSnapshot, townKeyOf } from "@/lib/companion/engine";
 import { heroGreeting } from "@/lib/companion/rules";
 import { civComplete, townSeed } from "@/lib/companion/town";
-import { TOWN_GUIDE_COOKIE, TOWN_INCOME_COOKIE, parseTownIncome, townGuideCookie, townGuideSeen, townIncomeCookie } from "@/lib/companion/townCookie";
+import { TOWN_GOAL_COOKIE, TOWN_INCOME_COOKIE, parseTownGoal, parseTownIncome, townIncomeCookie } from "@/lib/companion/townCookie";
 import { requireUser } from "@/lib/dal";
 import { getLearningRecord } from "@/lib/learningStore";
 import { studyPlanOf } from "@/lib/nextStudy";
@@ -23,8 +23,6 @@ export default async function TownPage() {
   const townKey = townKeyOf(user.id);
   const jar = await cookies();
   const seenIncome = parseTownIncome(jar.get(TOWN_INCOME_COOKIE)?.value, townKey);
-  // 처음 온 날에는 둘러보는 방법을 알려 준다
-  const guideSeen = townGuideSeen(jar.get(TOWN_GUIDE_COOKIE)?.value, townKey);
 
   return (
     <TownStage
@@ -44,10 +42,9 @@ export default async function TownPage() {
       now={snapshot.now}
       townSeed={townSeed(townKey)}
       incomeCookie={seenIncome !== town.income ? townIncomeCookie(townKey, town.income) : null}
-      storageKey={`kong-town:${townKey}`}
-      studyHref={next?.href ?? null}
-      firstVisit={!guideSeen}
-      visitCookie={guideSeen ? null : townGuideCookie(townKey)}
+      townKey={townKey}
+      wish={parseTownGoal(jar.get(TOWN_GOAL_COOKIE)?.value, townKey)}
+      studyHref={next?.href ?? "/fields"}
     />
   );
 }

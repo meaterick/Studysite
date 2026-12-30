@@ -410,10 +410,8 @@ test("Korean particles, 콩이's name and what 콩이 says read naturally", asyn
   );
 });
 
-test("the income cookie and the guide cookie only trust their own village key", async () => {
-  const { TOWN_INCOME_COOKIE, parseTownIncome, townIncomeCookie, TOWN_GUIDE_COOKIE, townGuideCookie, townGuideSeen } = await import(
-    "../../src/lib/companion/townCookie"
-  );
+test("the income cookie and the goal cookie only trust their own village key", async () => {
+  const { TOWN_INCOME_COOKIE, parseTownIncome, townIncomeCookie, TOWN_GOAL_COOKIE, parseTownGoal, townGoalCookie } = await import("../../src/lib/companion/townCookie");
   const key = "0123456789abcdef";
   const cookie = townIncomeCookie(key, 42.9);
   assert.equal(cookie, `${TOWN_INCOME_COOKIE}=${key}.42; path=/; max-age=31536000; samesite=lax`);
@@ -429,12 +427,16 @@ test("the income cookie and the guide cookie only trust their own village key", 
   assert.equal(parseTownIncome(`${key}.0`, key), 0);
   assert.equal(townIncomeCookie(key, -10).split(";")[0], `${TOWN_INCOME_COOKIE}=${key}.0`);
 
-  // "키우는 법" 안내를 본 사람: 자기 마을 열쇠만 믿는다
-  assert.equal(townGuideCookie(key), `${TOWN_GUIDE_COOKIE}=${key}; path=/; max-age=31536000; samesite=lax`);
-  assert.equal(townGuideSeen(key, key), true);
-  assert.equal(townGuideSeen("fedcba9876543210", key), false, "another learner on the same browser still gets the guide once");
-  assert.equal(townGuideSeen(undefined, key), false);
-  assert.equal(townGuideSeen("", key), false);
+  // 짓기 목록에서 고른 목표: 자기 마을 열쇠와 짧은 이름만 받는다
+  const goal = townGoalCookie(key, "hut-a");
+  assert.equal(goal, `${TOWN_GOAL_COOKIE}=${key}.hut-a; path=/; max-age=31536000; samesite=lax`);
+  assert.equal(parseTownGoal(goal.split(";")[0].split("=")[1], key), "hut-a");
+  assert.equal(parseTownGoal(`${key}.hut-a`, "fedcba9876543210"), null, "another learner on the same browser starts without a goal");
+  assert.equal(parseTownGoal(undefined, key), null);
+  assert.equal(parseTownGoal("", key), null);
+  assert.equal(parseTownGoal(`${key}.<b>`, key), null);
+  assert.equal(parseTownGoal(`${key}.${"a".repeat(33)}`, key), null);
+  assert.equal(townGoalCookie(key, null), `${TOWN_GOAL_COOKIE}=; path=/; max-age=0; samesite=lax`, "clearing the goal removes the cookie");
 });
 
 test("rewards bring 기운; each trip to the forest spends 1 for 3 materials and the spot regrows; the server checks every gather and placement, refunds removals in full and never closes an era", async () => {

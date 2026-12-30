@@ -20,16 +20,17 @@ export function townIncomeCookie(key: string, income: number): string {
   return `${TOWN_INCOME_COOKIE}=${key}.${Math.max(0, Math.floor(income))}; path=/; max-age=31536000; samesite=lax`;
 }
 
-// "마을 키우는 법" 안내를 이미 본 사람(마을 열쇠)을 기억하는 쿠키. 안내는 처음 온 날(과 아직 아무것도 짓지 않았을 때)에만
-// 펼쳐 두고, 그다음부터는 접어 둔다(상자의 "키우는 법" 버튼으로 언제든 다시 연다).
-export const TOWN_GUIDE_COOKIE = "kong_town_guide";
+// 짓기 목록에서 고른 목표(짓는 것의 종류)를 기억하는 쿠키. 문제를 풀고 돌아와도 그 재료를 이어서 모은다.
+// 값은 "<마을 열쇠>.<종류>"이다. 지을 수 있는 것인지는 화면이 다시 확인한다.
+export const TOWN_GOAL_COOKIE = "kong_town_goal";
 
-/** 이 마을 열쇠의 주인이 안내를 이미 봤나 */
-export function townGuideSeen(raw: string | undefined, key: string): boolean {
-  return !!raw && raw === key;
+/** 쿠키 값에서 고른 목표를 읽는다. 다른 사람의 것이거나 형식이 틀리면 null */
+export function parseTownGoal(raw: string | undefined, key: string): string | null {
+  const m = /^([0-9a-f]{8,32})\.([a-z0-9-]{1,32})$/.exec(raw ?? "");
+  return m && m[1] === key ? m[2] : null;
 }
 
-/** 브라우저가 document.cookie에 그대로 쓰는 문자열(1년 동안 기억) */
-export function townGuideCookie(key: string): string {
-  return `${TOWN_GUIDE_COOKIE}=${key}; path=/; max-age=31536000; samesite=lax`;
+/** 브라우저가 document.cookie에 그대로 쓰는 문자열(1년 동안 기억). kind가 null이면 지운다 */
+export function townGoalCookie(key: string, kind: string | null): string {
+  return `${TOWN_GOAL_COOKIE}=${kind ? `${key}.${kind}` : ""}; path=/; max-age=${kind ? 31536000 : 0}; samesite=lax`;
 }

@@ -118,18 +118,15 @@ try {
   assert.equal(townRes.status, 200);
   const townHtml = await townRes.text();
   assert.ok(townHtml.includes("콩이네 마을"), "the village page shows the hero's village");
-  assert.ok(townHtml.includes("야생 숲") && townHtml.includes("콩이 혼자 지내요"), "a new village starts in the wild forest with one hero");
   assert.ok(townHtml.includes('data-view="loading"') && !townHtml.includes("<canvas"), "the 3D scene is drawn in the browser after the page opens");
-  assert.ok(townHtml.includes("모닥불을 피워 보려면 나무 6이 더 필요해요. 숲에서 나무를 베요!"), "the box tells a new learner what to gather first");
-  assert.ok(/>기운<\/span><span[^>]*>6</.test(townHtml) && townHtml.includes('aria-label="나무 0 · 나무 베기"'), "a new learner gets six starter 기운 and no materials yet");
-  assert.ok(townHtml.includes(">짓기<"), "the box has a build button");
-  assert.ok(townHtml.includes("다음 시대 · 원시 시대") && townHtml.includes("과제 0/1"), "the box names the next era and its quests");
-  assert.ok(townHtml.includes('aria-label="원시 시대를 여는 과제"') && townHtml.includes('aria-label="모닥불, 나무 6, 나무 6 더 필요해요"'), "the first quest is the campfire");
-  // 처음 온 학습자도 무엇을 하면 되는지 안다: 다음 할 일 한 문장, 첫 레슨으로 가는 버튼, 누르면 펼쳐지는 "키우는 법"
-  assert.ok(townHtml.includes("첫 문제 풀러 가기") && townHtml.includes('href="/learn/'), "the box links straight to the first lesson");
-  assert.ok(townHtml.includes("키우는 법"), "the guide on how to play is one tap away");
+  // 화면에는 가진 것 한 줄과 할 일 한 줄만 있다: 처음 온 학습자도 단추 하나로 무엇을 하면 되는지 안다
+  assert.ok(townHtml.includes("기운 6 · 나무 0 · 돌 0 · 열매 0"), "a new learner gets six starter 기운 and no materials yet");
+  assert.ok(townHtml.includes('aria-label="지을 것 고르기 · 모닥불 · 나무 6 더 필요해요"') && townHtml.includes(">0/6<"), "the goal is the first task, the campfire, with what it still needs");
+  assert.ok(townHtml.includes('class="btn btn-primary">나무 베기<'), "the main button gathers what the goal needs first");
+  const townStage = townHtml.slice(townHtml.indexOf('class="town-page"'), townHtml.indexOf("</section>", townHtml.indexOf('class="town-page"')));
+  assert.equal(townStage.match(/<button/g)?.length, 2, "the village screen opens with two buttons only: the goal and the next step");
   for (const gone of ["빈 들판", "자원 6개", "공사 진행률", "개어치", "큰 나무"]) assert.ok(!townHtml.includes(gone), `the village page no longer mentions ${gone}`);
-  for (const gone of ["콩알", "간식", "상점", "심부름꾼"]) assert.ok(!townHtml.includes(gone), `the village page no longer mentions ${gone}`);
+  for (const gone of ["키우는 법", "과제 0/1", "콩알", "간식", "상점", "심부름꾼"]) assert.ok(!townHtml.includes(gone), `the village page no longer mentions ${gone}`);
   const homeRes = await request("/", { cookie: cookies.member });
   assert.equal(homeRes.status, 200);
   const homeHtml = await homeRes.text();

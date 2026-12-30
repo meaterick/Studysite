@@ -1398,9 +1398,9 @@ body,
 }
 
 /* ──────────────────────────────────────────────────────────────
-   콩 마을 화면(/town): 3D 섬이 화면을 채우고, 그 위에 마을 이름·재료·지금 할 일을 얹는다.
-   안내 판이 길어지거나 짧아져도 장면의 크기는 그대로고, 카메라가 가려지지 않은 쪽으로 비켜 선다.
-   겹치는 순서: 장면 0(그 안에서 모으는 곳 1 · 떠오르는 글자 2 · 이름표 3 · 말풍선 4) · 안내와 단추 1
+   콩 마을 화면(/town): 3D 섬이 화면을 채우고, 위에는 가진 것 한 줄, 아래에는 할 일 한 줄만 얹는다.
+   아래 줄이 길어져도 장면의 크기는 그대로고, 카메라가 가려지지 않은 쪽으로 비켜 선다.
+   겹치는 순서: 장면 0(그 안에서 모으는 곳 1 · 떠오르는 글자 2 · 이름표 3 · 말풍선 4) · 글과 단추 1
    ────────────────────────────────────────────────────────────── */
 .town-scene {
   --sky-top: #86c9ef;
@@ -1411,10 +1411,10 @@ body,
   display: grid;
   grid-template:
     "hud" auto
-    "mid" minmax(5.5rem, 1fr)
+    "mid" minmax(0, 1fr)
     "panel" auto / minmax(0, 1fr);
   height: calc(100dvh - 4rem - 1px);
-  min-height: 27rem;
+  min-height: 15rem;
   overflow: hidden;
   background: linear-gradient(var(--sky-top), var(--sky-low) 80%);
 }
@@ -1587,265 +1587,215 @@ body:has(.town-page) > footer {
   box-shadow: 0 2px 6px rgb(15 23 42 / 0.35);
 }
 
-/* 화면 위: 마을 이름, 기운, 재료 */
+/* 화면 위: 가진 것(기운과 재료), 한눈에 보기 */
 .town-hud {
   z-index: 1;
-  display: grid;
+  display: flex;
   grid-area: hud;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: start;
+  justify-content: space-between;
   gap: 0.5rem;
   padding: 0.75rem;
   pointer-events: none;
 }
-.town-chip {
-  position: relative;
+.town-purse {
   display: flex;
   min-height: 2.75rem;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.875rem;
-  border-radius: 1rem;
+  gap: 0 clamp(0.5rem, 2.4vw, 0.875rem);
+  padding: 0 0.9375rem 0 0.8125rem;
+  border-radius: 999px;
   background: var(--surface-card);
   color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   box-shadow: var(--town-shadow);
-  white-space: nowrap;
-  pointer-events: auto;
 }
-.town-name {
-  width: fit-content;
-  max-width: 100%;
-  padding-right: 0.25rem;
-}
-.town-stocks {
-  gap: 0;
-  padding: 0.125rem;
-}
-.town-stock {
-  position: relative;
+.town-purse > [aria-hidden] {
   display: flex;
-  min-width: 3.25rem;
-  min-height: 2.5rem;
   align-items: center;
-  justify-content: center;
-  gap: 0.3125rem;
-  padding: 0 0.5625rem;
-  border-radius: 0.875rem;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.town-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-secondary);
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color 0.15s;
 }
-.town-stock:hover {
+.town-icon:hover {
   background: var(--surface-card-2);
+  color: var(--text-primary);
 }
-.town-stock:active {
-  scale: 0.95;
+.town-icon:active {
+  scale: 0.94;
 }
-.town-stock:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-/* 새로 생긴 기운과 재료(+N)가 잠깐 떠오른다 */
-.town-fresh {
-  position: absolute;
-  top: -0.5rem;
-  right: -0.125rem;
-  padding: 0.0625rem 0.4375rem;
-  border-radius: 999px;
-  background: #ffd54a;
-  color: #3b2b00;
-  font: 700 0.6875rem/1.35 var(--font-mono-code), ui-monospace, monospace;
-  pointer-events: none;
-}
-
-/* 장면이 그대로 보이는 가운데: 둘러보는 단추와 도움말 */
-.town-mid {
-  container-type: size;
-  position: relative;
-  z-index: 1;
-  grid-area: mid;
-  pointer-events: none;
-}
-.town-tools {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  display: grid;
-  overflow: hidden;
-  border-radius: 1rem;
+.town-hud > .town-icon {
   background: var(--surface-card);
   box-shadow: var(--town-shadow);
   pointer-events: auto;
 }
-.town-tools button {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  cursor: pointer;
-  place-items: center;
-  background: var(--surface-card);
-  color: var(--text-secondary);
-  touch-action: manipulation;
-}
-.town-tools button + button {
-  box-shadow: inset 0 1px var(--border-hairline);
-}
-.town-tools button:hover {
-  background: var(--surface-card-2);
-  color: var(--text-primary);
-}
-.town-tools button:focus-visible {
+.town-icon:focus-visible,
+.town-goal:focus-visible,
+.town-card:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: 1px;
 }
-@container (height < 13.5rem) {
-  .town-tools {
-    grid-template-columns: auto auto;
-  }
-  .town-tools button:nth-child(2) {
-    box-shadow: none;
-  }
-  /* 자리가 좁으면 말풍선과 겹치므로 도움말은 ‘키우는 법’에서만 보인다 */
-  .town-hint {
-    display: none;
-  }
+
+/* 장면이 그대로 보이는 가운데. 불러오는 동안과 3D를 그릴 수 없는 기기에서만 글이 있다 */
+.town-mid {
+  z-index: 1;
+  display: flex;
+  grid-area: mid;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  text-align: center;
+  pointer-events: none;
 }
-.town-hint,
+.town-mid > * {
+  max-width: 24rem;
+}
+.town-mid > button {
+  pointer-events: auto;
+}
 .town-loading {
   padding: 0.4375rem 0.875rem;
-  border-radius: 999px;
+  border-radius: 1rem;
   background: rgb(20 27 46 / 0.78);
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
 }
-.town-hint {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  max-width: calc(100% - 5rem);
-}
-.town-cover {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  text-align: center;
-}
-.town-cover > * {
-  max-width: 24rem;
-}
-.town-cover > .town-loading:not(:only-child) {
-  border-radius: 1rem;
-}
 
-/* 화면 아래: 지금 할 일과 짓기 */
+/* 화면 아래의 한 줄: 지금의 목표와 할 일 하나. 지을 것 목록은 그 위로 펴진다 */
 .town-panel {
   z-index: 1;
   grid-area: panel;
   justify-self: center;
-  width: min(100% - 1.5rem, 58rem);
-  max-height: min(24rem, 62dvh);
+  width: min(100% - 1.5rem, 30rem);
   margin-bottom: 0.75rem;
-  padding: 0.875rem 1rem 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: 1.25rem;
+  padding: 0.625rem;
+  border-radius: 1.375rem;
   background: var(--surface-card);
   box-shadow: var(--town-shadow);
 }
-.town-guide {
-  margin-top: 0.625rem;
-  padding: 0.875rem;
-  border-radius: 0.875rem;
-  background: var(--surface-card-2);
-}
-.town-quests {
+.town-row {
   display: flex;
-  gap: 0.5rem;
-  margin: 0.375rem -1rem 0;
-  padding: 0.125rem 1rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-padding-inline: 1rem;
-  scrollbar-width: none;
-}
-.town-quests::-webkit-scrollbar {
-  display: none;
-}
-.town-quests > li {
-  flex: none;
-}
-.town-quest {
-  display: flex;
-  min-height: 3.25rem;
+  min-height: 3rem;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.875rem 0.25rem 0.375rem;
-  border: 1px solid var(--border-hairline);
+  gap: 0.5rem;
+}
+/* 할 일이 바뀌어도 단추의 자리와 크기는 그대로다 */
+.town-goal + .btn {
+  min-width: 7.25rem;
+}
+.town-goal {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.125rem 0.5rem 0.125rem 0.25rem;
   border-radius: 0.875rem;
-  background: var(--surface-card);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: border-color 0.15s;
+  transition: background-color 0.15s;
 }
-.town-quest:hover {
-  border-color: var(--border-strong);
+.town-goal:hover {
+  background: var(--surface-card-2);
 }
-/* 지금 지을 수 있는 과제 */
-.town-quest[data-state="ok"] {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface-card));
+.town-goal > svg {
+  flex: none;
+  color: var(--text-muted);
 }
-.town-quest[data-state="done"] {
-  border-style: dashed;
-  background: transparent;
-  cursor: default;
-}
-.town-now,
-.town-place {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.625rem 1rem;
-}
-.town-now {
-  margin-top: 0.625rem;
-}
-.town-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* 짓기 목록의 묶음 이름. 긴 언어에서는 옆으로 넘긴다 */
-.town-groups {
-  display: flex;
+.town-text {
+  display: grid;
   min-width: 0;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex: 1;
+  gap: 0.125rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.35;
 }
-.town-groups::-webkit-scrollbar {
-  display: none;
+.town-text > b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.town-row > .town-text {
+  padding-left: 0.5rem;
+}
+.town-text > [data-bad] {
+  color: color-mix(in srgb, var(--danger-solid) 78%, var(--text-primary));
+}
+.town-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.town-amounts > span {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+  white-space: nowrap;
+}
+.town-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  font-variant-numeric: tabular-nums;
+}
+.town-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.875rem;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 1rem;
 }
 
-/* 짓기 목록: 넓은 화면에서는 여러 줄, 휴대폰에서는 옆으로 넘기는 한 줄 */
+/* 지을 것 목록 */
 .town-shelf {
   display: grid;
-  max-height: 15.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
-  gap: 0.5rem;
-  margin: 0.625rem -0.25rem 0;
-  padding: 0.125rem 0.25rem;
+  max-height: min(20rem, 44dvh);
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+  padding: 0.1875rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.town-note {
+  padding: 0.375rem 0.5rem 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+.town-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.25rem;
 }
 .town-card {
   display: flex;
@@ -1854,105 +1804,43 @@ body:has(.town-page) > footer {
   flex-direction: column;
   align-items: center;
   gap: 0.125rem;
-  padding: 0.25rem 0.375rem 0.5rem;
-  border: 1px solid var(--border-hairline);
+  padding: 0.375rem 0.25rem 0.5rem;
   border-radius: 0.875rem;
-  background: var(--surface-card);
+  color: var(--text-body);
+  font-size: 0.75rem;
+  line-height: 1.3;
   text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   cursor: pointer;
   touch-action: manipulation;
-  transition: border-color 0.15s;
+  transition: background-color 0.15s;
 }
 .town-card:hover {
-  border-color: var(--border-strong);
+  background: var(--surface-card-2);
 }
-.town-quest:focus-visible,
-.town-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+/* 재료가 모자란 것 */
+.town-card[data-short] {
+  color: var(--text-muted);
 }
-.town-card[data-state="short"] img {
-  opacity: 0.55;
+.town-card[data-short] img {
+  opacity: 0.5;
 }
-.town-card[data-state="locked"] {
-  border-style: dashed;
-  background: transparent;
-  cursor: default;
-}
-.town-card[data-state="locked"] img {
-  filter: grayscale(1) contrast(0.4);
-  opacity: 0.32;
-}
-.town-card-lock {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--text-secondary);
+.town-cards + .town-cards {
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--border-hairline);
 }
 
+/* 휴대폰에서는 마을이 화면을 다 쓴다. 다른 화면으로는 아래 메뉴로 간다 */
 @media (width < 48rem) {
-  /* 머리글과 아래 메뉴 사이를 꽉 채운다 */
-  .town-scene {
-    height: calc(100dvh - 3.5rem - 1px - var(--tabbar-height) - 1px - env(safe-area-inset-bottom));
-  }
-}
-@media (width < 40rem) {
-  /* 재료는 둘째 줄로 내려 마을 이름이 다 보이게 한다 */
-  .town-hud {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .town-stocks {
-    grid-column: 1 / -1;
-    justify-self: end;
-  }
-  .town-panel {
-    width: 100%;
-    margin-bottom: 0;
-    border-radius: 1.25rem 1.25rem 0 0;
-  }
-  .town-acts {
-    width: 100%;
-  }
-  .town-acts > * {
-    flex: 1 1 auto;
-  }
-  .town-shelf {
-    display: flex;
-    max-height: none;
-    margin-inline: -1rem;
-    padding-inline: 1rem;
-    overflow: auto hidden;
-    scroll-padding-inline: 1rem;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-  .town-shelf::-webkit-scrollbar {
+  body:has(.town-page) > .site-header {
     display: none;
   }
-  .town-shelf > li {
-    width: 6.5rem;
-    flex: none;
-    scroll-snap-align: start;
-  }
-}
-/* 가로로 눕힌 휴대폰: 안내 판이 옆에 선다 */
-@media (height < 30rem) and (width >= 40rem) {
   .town-scene {
-    min-height: 15rem;
-    grid-template:
-      "hud panel" auto
-      "mid panel" minmax(0, 1fr) / minmax(0, 1fr) 19rem;
+    height: calc(100dvh - var(--tabbar-height) - 1px - env(safe-area-inset-bottom));
   }
-  .town-panel {
-    align-self: end;
-    width: calc(100% - 0.75rem);
-    max-height: calc(100% - 1.5rem);
-    margin: 0.75rem 0.75rem 0.75rem 0;
-  }
-  .town-shelf {
-    max-height: none;
-    overflow: visible;
+  .town-hud {
+    padding-top: calc(0.75rem + env(safe-area-inset-top));
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1967,9 +1855,6 @@ body:has(.town-page) > footer {
   }
   .town-mark > div {
     animation: town-bob 0.9s ease-in-out infinite alternate;
-  }
-  .town-fresh {
-    animation: town-fresh 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both;
   }
   .town-loading {
     animation: town-breathe 1.6s ease-in-out infinite alternate;
@@ -1995,12 +1880,6 @@ body:has(.town-page) > footer {
 @keyframes town-bob {
   to {
     translate: -50% -155%;
-  }
-}
-@keyframes town-fresh {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.7);
   }
 }
 @keyframes town-breathe {

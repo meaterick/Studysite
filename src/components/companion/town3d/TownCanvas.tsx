@@ -4,7 +4,7 @@ import { useEffect, useImperativeHandle, useRef, type RefObject } from "react";
 import { TownWorld, type WorldEvents, type WorldView } from "./world";
 
 /** 화면의 단추가 장면을 움직이는 손잡이. 장면이 준비되기 전에는 null이다 */
-export type TownApi = Pick<TownWorld, "gather" | "confirm" | "cancel" | "centre" | "show" | "zoom" | "turn" | "frameAll" | "pokeFirst" | "shout"> & { focus: () => void };
+export type TownApi = Pick<TownWorld, "gather" | "confirm" | "cancel" | "centre" | "show" | "frameAll" | "shout"> & { focus: () => void };
 
 export interface TownCanvasProps {
   view: WorldView;
@@ -63,10 +63,7 @@ export default function TownCanvas({ view, on, api, label, onFail }: TownCanvasP
       cancel: (id) => world.current?.cancel(id),
       centre: () => world.current?.centre() ?? { x: 0, z: 0 },
       show: (x, z) => world.current?.show(x, z),
-      zoom: (k) => world.current?.zoom(k),
-      turn: (by) => world.current?.turn(by),
       frameAll: () => world.current?.frameAll(),
-      pokeFirst: () => world.current?.pokeFirst(),
       shout: (id, text) => world.current?.shout(id, text),
       focus: () => host.current?.focus({ preventScroll: true }),
     }),
