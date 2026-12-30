@@ -3,10 +3,9 @@
 import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import Link from "@/components/Link";
-import { heroRow } from "@/lib/companion/town";
+import HeroSprite from "./HeroSprite";
 import KongPet, { type KongHome } from "./KongPet";
-import { EnergyIcon } from "./PixelIcons";
-import VillagerSprite from "./VillagerSprite";
+import { EnergyIcon } from "./TownIcons";
 
 /**
  * 홈의 콩 마을 카드: 콩이와 남은 기운을 한 줄로 보이고, 누르면 마을(/town)로 간다.
@@ -41,8 +40,8 @@ export default function TownCard({
       <KongPet api={home} heroName={heroName} era={era} />
       <Link href="/town" className="flex min-h-[4.5rem] items-center gap-3.5 px-4 py-3 sm:px-5">
         <span className="town-card-stage" aria-hidden="true">
-          <span className="block transition-opacity duration-200" style={{ opacity: away ? 0 : 1 }}>
-            <VillagerSprite mood={sleepy ? "sleep" : gained > 0 ? "cheer" : "idle"} row={heroRow(era)} scale={3} />
+          <span className="town-card-hero" style={{ opacity: away ? 0 : 1 }}>
+            <HeroSprite mood={sleepy ? "sleep" : gained > 0 ? "glad" : "idle"} era={era} size={58} />
           </span>
         </span>
         <span className="min-w-0 flex-1">

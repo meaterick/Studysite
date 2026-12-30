@@ -14,7 +14,7 @@ import {
   type TownEditResult,
 } from "./engine";
 import type { Resource } from "./rules";
-import { GATHER_PROBLEM_TEXT, LAND_HALF, PLACE_PROBLEM_TEXT, SOURCE_ID_RE, itemDef, type GatherProblem, type TownState } from "./town";
+import { GATHER_PROBLEM_TEXT, PLACE_PROBLEM_TEXT, SOURCE_ID_RE, isSpot, itemDef, type GatherProblem, type TownSpot, type TownState } from "./town";
 
 export async function toggleFieldPinAction(fieldSlug: string, pinned: boolean) {
   const field = getField(fieldSlug);
@@ -55,7 +55,13 @@ function townResult(res: TownEditResult): TownActionResult {
   return { ok: false, error: res.problem === "missing" ? MISSING_TEXT : PLACE_PROBLEM_TEXT[res.problem], town: res.town };
 }
 
-const validX = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && Math.abs(x) <= LAND_HALF;
+/** 자리 값(칸과 돌린 횟수)만 골라 담는다. 꼴이 틀리면 null */
+function spotOf(raw: unknown): TownSpot | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { x, z, r } = raw as Record<string, unknown>;
+  const at = { x, z, r };
+  return isSpot(at) ? at : null;
+}
 const validId = (id: unknown): id is number => typeof id === "number" && Number.isInteger(id) && id > 0 && id < 1e9;
 
 async function townUser() {
@@ -79,21 +85,24 @@ export async function gatherTownSourceAction(source: unknown): Promise<GatherAct
   return { ok: false, error: GATHER_PROBLEM_TEXT[res.problem], problem: res.problem, town: res.town };
 }
 
-/** 짓기 목록의 것을 들판에 놓는다 */
-export async function placeTownItemAction(kind: unknown, x: unknown): Promise<TownActionResult> {
-  if (typeof kind !== "string" || kind.length > 40 || !itemDef(kind) || !validX(x)) return { ok: false, error: PLACE_PROBLEM_TEXT.unknown };
+/** 짓기 목록의 것을 섬에 놓는다 */
+export async function placeTownItemAction(kind: unknown, spot: unknown): Promise<TownActionResult> {
+  if (typeof kind !== "string" || kind.length > 40 || !itemDef(kind)) return { ok: false, error: PLACE_PROBLEM_TEXT.unknown };
+  const at = spotOf(spot);
+  if (!at) return { ok: false, error: PLACE_PROBLEM_TEXT.bounds };
   const user = await townUser();
   if (!user) return { ok: false, error: RATE_LIMIT_MESSAGE };
-  const res = townResult(placeTownItem(user.id, kind, x));
+  const res = townResult(placeTownItem(user.id, kind, at));
   return res;
 }
 
-/** 놓인 것을 옮긴다 */
-export async function moveTownItemAction(id: unknown, x: unknown): Promise<TownActionResult> {
-  if (!validId(id) || !validX(x)) return { ok: false, error: PLACE_PROBLEM_TEXT.bounds };
+/** 놓인 것을 옮기거나 돌린다 */
+export async function moveTownItemAction(id: unknown, spot: unknown): Promise<TownActionResult> {
+  const at = spotOf(spot);
+  if (!validId(id) || !at) return { ok: false, error: PLACE_PROBLEM_TEXT.bounds };
   const user = await townUser();
   if (!user) return { ok: false, error: RATE_LIMIT_MESSAGE };
-  const res = townResult(moveTownItem(user.id, id, x));
+  const res = townResult(moveTownItem(user.id, id, at));
   return res;
 }
 

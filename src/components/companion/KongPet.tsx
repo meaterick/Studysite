@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
-import { heroRow } from "@/lib/companion/town";
+import HeroSprite, { type HeroMood } from "./HeroSprite";
 
 // 놀러 다니는 콩이: 평소에는 홈의 마을 카드([data-kong-perch="home"])에서 지내다가, 한가할 때 가끔 쏙 숨어
 // 화면에 보이는 분야 카드 위 빈자리로 빼꼼 나타난다. 거기서 걷고, 공부하고, 옆 카드로 폴짝 건너가다가 마을 카드로 돌아온다.
@@ -11,14 +10,14 @@ import { heroRow } from "@/lib/companion/town";
 // 마을 카드에 있을 때는 이 그림이 보이지 않는다(카드 안의 콩이가 그 콩이다). 놀러 나간 콩이를 누르면 곧바로 돌아온다.
 // 마우스를 올리거나 키보드로 고르면 그 자리에 멈춘다. 움직임 줄이기 설정에서는 놀러 나가지 않는다.
 
-/** 그림 키(CSS px: 9×12 도트의 2배) */
-const SIZE = 24;
+/** 그림 한 칸의 키(CSS px). 몸은 그 4분의 3쯤이다. globals.css의 --kong-h와 같아야 한다 */
+const SIZE = 38;
 /**
  * 가리면 안 되는 것과 겹치는지 볼 때 쓰는 넉넉한 상자의 반폭과 키(그림 바닥 기준).
- * 돌아다닐 때의 모습(걷기·망치질, 만세 부르며 들썩이는 높이까지)이 이 안에 들어간다.
+ * 돌아다닐 때의 모습(걷기·책 읽기, 만세 부르며 뛰는 높이까지)이 이 안에 들어간다.
  */
 const BODY_HALF = 14;
-const BODY_TALL = SIZE + 6;
+const BODY_TALL = 34;
 /** 카드 양 끝에서 이만큼 안쪽에만 선다(몸 반쪽 + 둥근 모서리) */
 const EDGE = 30;
 /** 화면 위쪽(사이트 머리글)에 가리지 않고 몸이 다 보이는 윗변 높이 */
@@ -115,7 +114,7 @@ export default function KongPet({ api, heroName, era }: KongPetProps) {
     timer: 0,
     recall: null,
   });
-  const [activity, setActivity] = useState<VillagerMood>("idle");
+  const [activity, setActivity] = useState<HeroMood>("idle");
 
   // ─── 놀러 다니기 ───
   useEffect(() => {
@@ -355,7 +354,7 @@ export default function KongPet({ api, heroName, era }: KongPetProps) {
       return null;
     };
 
-    const act = async (m: VillagerMood, ms: number, my: number) => {
+    const act = async (m: HeroMood, ms: number, my: number) => {
       setActivity(m);
       const ok = await wait(ms, my);
       setActivity("idle");
@@ -460,7 +459,7 @@ export default function KongPet({ api, heroName, era }: KongPetProps) {
           if (!myRun() || s.away > 3) await leave(my);
           else if (next) await hop(next, my);
           else if (r < 0.55) await walk(my);
-          else if (r < 0.75) await act("work", 4000 + roll() * 3000, my);
+          else if (r < 0.75) await act("read", 4000 + roll() * 3000, my);
           else await leave(my);
         }
       }
@@ -527,7 +526,7 @@ export default function KongPet({ api, heroName, era }: KongPetProps) {
         <span ref={riseRef} className="kong-pet-rise">
           <span className="kong-pet-step">
             <span className="kong-pet-face">
-              <VillagerSprite mood={activity} row={heroRow(era)} scale={2} />
+              <HeroSprite mood={activity} era={era} size={SIZE} />
             </span>
           </span>
         </span>

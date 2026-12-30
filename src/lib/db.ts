@@ -487,6 +487,14 @@ MIGRATIONS.push({ version: 15, name: "town-wild", sql: `
 MIGRATIONS.push({ version: 16, name: "town-era", sql: `
   ALTER TABLE character_state ADD COLUMN town_era INTEGER NOT NULL DEFAULT 0;` });
 
+// v17: 옆에서 본 한 줄 들판(x) 대신 섬의 칸에 짓는다. gx·gz는 왼쪽 뒤 칸, rot은 돌린 횟수(0~3)다.
+// gx가 비어 있는 것은 섬으로 옮기기 전의 것으로, 그 마을을 처음 열 때 한 번 자리를 정해 적는다(companion/town.ts settleLegacy).
+// 예전 x 열에도 비슷한 자리를 함께 적으므로 무중단 배포 중 잠깐 함께 도는 이전 버전도 그대로 동작한다.
+MIGRATIONS.push({ version: 17, name: "town-island", sql: `
+  ALTER TABLE town_items ADD COLUMN gx INTEGER;
+  ALTER TABLE town_items ADD COLUMN gz INTEGER;
+  ALTER TABLE town_items ADD COLUMN rot INTEGER NOT NULL DEFAULT 0;` });
+
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 interface DbState {

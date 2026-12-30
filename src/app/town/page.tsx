@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import PixelStage from "@/components/companion/PixelStage";
+import TownStage from "@/components/companion/TownStage";
 import { getTr } from "@/i18n/server";
 import { getCompanionSnapshot, townKeyOf } from "@/lib/companion/engine";
 import { heroGreeting } from "@/lib/companion/rules";
@@ -23,11 +23,11 @@ export default async function TownPage() {
   const townKey = townKeyOf(user.id);
   const jar = await cookies();
   const seenIncome = parseTownIncome(jar.get(TOWN_INCOME_COOKIE)?.value, townKey);
-  // "키우는 법" 안내는 처음 온 날에만 펼쳐 둔다
+  // 처음 온 날에는 둘러보는 방법을 알려 준다
   const guideSeen = townGuideSeen(jar.get(TOWN_GUIDE_COOKIE)?.value, townKey);
 
   return (
-    <PixelStage
+    <TownStage
       userName={user.name}
       village={village}
       town={town}
@@ -46,8 +46,8 @@ export default async function TownPage() {
       incomeCookie={seenIncome !== town.income ? townIncomeCookie(townKey, town.income) : null}
       storageKey={`kong-town:${townKey}`}
       studyHref={next?.href ?? null}
-      guideOpen={!guideSeen}
-      guideCookie={guideSeen ? null : townGuideCookie(townKey)}
+      firstVisit={!guideSeen}
+      visitCookie={guideSeen ? null : townGuideCookie(townKey)}
     />
   );
 }

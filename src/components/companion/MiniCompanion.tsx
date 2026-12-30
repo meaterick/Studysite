@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 import { useDismiss } from "@/components/useDismiss";
-import VillagerSprite, { type VillagerMood } from "./VillagerSprite";
-import { EnergyIcon } from "./PixelIcons";
+import HeroSprite, { type HeroMood } from "./HeroSprite";
+import { EnergyIcon } from "./TownIcons";
 import { REWARD_XP, XP_PER_UNIT, josa, pokeLine, resourceToast, type VillageView } from "@/lib/companion/rules";
-import { heroRow, tierAt } from "@/lib/companion/town";
+import { tierAt } from "@/lib/companion/town";
 import type { CompanionReward } from "@/lib/companion/engine";
 
 interface CompanionEventDetail {
@@ -28,7 +28,7 @@ const HIDE_KEY = "meatericked:mini-companion-hidden";
  */
 export default function MiniCompanion({ initial, energy: initialEnergy, era }: { initial: VillageView; energy: number; era: number }) {
   const [energy, setEnergy] = useState(initialEnergy);
-  const [mood, setMood] = useState<VillagerMood>("idle");
+  const [mood, setMood] = useState<HeroMood>("idle");
   const [toast, setToast] = useState<GainToast | null>(null);
   const [announce, setAnnounce] = useState("");
   const [line, setLine] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
 
   useEffect(() => {
     const t = timers.current;
-    const react = (next: VillagerMood, ms: number) => {
+    const react = (next: HeroMood, ms: number) => {
       setMood(next);
       window.clearTimeout(t.mood);
       t.mood = window.setTimeout(() => setMood("idle"), ms);
@@ -138,7 +138,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
         aria-label={`${initial.name}: 기운 ${energy}`}
         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] py-1 pl-2 pr-2.5 text-xs transition pointer-coarse:min-h-10 pointer-coarse:min-w-11 pointer-coarse:justify-center hover:border-[var(--border-strong)]"
       >
-        <VillagerSprite mood={mood} row={heroRow(era)} scale={2} />
+        <HeroSprite mood={mood} era={era} size={34} className="-mb-1 -mt-2" />
         <span className="hidden items-center gap-1.5 leading-none sm:flex">
           <EnergyIcon size={13} />
           <span className="text-2xs text-ink-secondary">기운</span>
@@ -175,7 +175,7 @@ export default function MiniCompanion({ initial, energy: initialEnergy, era }: {
               aria-label={`${initial.heroName} 쓰다듬기`}
               className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card-2)] transition hover:border-[var(--border-strong)]"
             >
-              <VillagerSprite mood={mood} row={heroRow(era)} scale={3} />
+              <HeroSprite mood={mood} era={era} size={54} className="-translate-y-1" />
             </button>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-ink">{initial.name}</p>
